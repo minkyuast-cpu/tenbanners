@@ -23,47 +23,11 @@ function mid(c) { var q = [0, 0, 0]; c.hits(function (x, y) { q[0] += x; q[1] +=
 function burstT(x, y, n, r0, r1, sq, ph) { var T = [], i, an; for (i = 0; i < n; i++) { an = i / n * PI * 2 + (ph || 0); var r = r1 * (i % 2 ? 0.7 : 1); T.push(x + cos(an - 0.14) * r0, y + sin(an - 0.14) * r0 * sq, x + cos(an) * r, y + sin(an) * r * sq, x + cos(an + 0.14) * r0, y + sin(an + 0.14) * r0 * sq); } return T; }
 
 // ───────── 벤 그림 · 두들겨 팰 시간 / 돌은 안 부서진다 ─────────
-//   주황 바위판이 맞물린 커다란 주먹이 밑에서 올려 치고, 마지막엔 두 주먹으로 땅을 내려찍어 바위판이 일어선다. 바위
-var TH = { o: '#e8823a', d: '#7a3a14', l: '#ffc88a', c: '#3a1a08', s: '#b8a088' };
-var RFIST = [[-14, 10], [-16, -6], [-12, -20], [-2, -26], [12, -24], [20, -14], [20, 2], [12, 12], [-4, 14]];
-function rockFist(g, a) {      // 바위판 주먹 (앞이 위쪽 −y): 판 사이 금과 마디
-  three(g, a, TH.o, TH.d, function (m) { pl(g, RFIST, m, 2, -6); });
-  al(g, a); g.strokeStyle = TH.c; g.lineWidth = 1.8; g.beginPath();
-  g.moveTo(-14, -4); g.lineTo(-4, -8); g.lineTo(6, -4); g.lineTo(18, -8); g.moveTo(-4, -8); g.lineTo(-2, -24); g.moveTo(6, -4); g.lineTo(10, 10); g.moveTo(-12, -18); g.lineTo(-4, -8); g.moveTo(-8, 4); g.lineTo(2, 12); g.stroke();
-  g.fillStyle = TH.l; g.fillRect(-8, -20, 6, 2); g.fillRect(6, -18, 7, 2); g.fillRect(-12, -2, 5, 2);
-  three(g, a, TH.o, TH.d, function (m) { pl(g, [[-16, 14], [-14, 30], [12, 32], [14, 14]], m, 0, 22); });
-  al(g, a); g.strokeStyle = TH.c; g.beginPath(); g.moveTo(-15, 22); g.lineTo(13, 24); g.stroke();
-}
-X.kind('thing_upper', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 밑에서 비스듬히 올려 치는 바위 주먹
-  var h = p.hit, k = u01(f / h), e = 1 - (1 - k) * (1 - k), b = u01((f - h) / (1 - h)), a = b < 0.4 ? 1 : (1 - b) / 0.6, S = p.sz, d = p.dr;
-  g.save(); g.translate(x + d * (-30 + 44 * e) * S, y + 10 - 40 * e * S); g.rotate(d * (0.9 - 0.6 * e)); g.scale(S, S);
-  if (k < 1) { al(g, 0.45); g.strokeStyle = TH.l; g.lineWidth = 2; g.beginPath(); for (var i = 0; i < 3; i++) { g.moveTo(-10 + i * 10, 34); g.lineTo(-10 + i * 10, 34 + 30 * (1 - k)); } g.stroke(); }
-  rockFist(g, a); g.restore(); al(g, 1);
-} });
-X.kind('thing_smash', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 두 주먹 내려찍기와 일어서는 바위판
-  var h = p.hit, k = u01(f / h), e = k * k, b = u01((f - h) / (1 - h)), a = b < 0.5 ? 1 : (1 - b) * 2, S = p.sz, i, T = [], R = p.r;
-  for (i = -1; i < 2; i += 2) { g.save(); g.translate(x + i * 14 * S, y - 6 - 50 * (1 - e) * S); g.rotate(PI + i * 0.25); g.scale(S * i, S); rockFist(g, a); g.restore(); }
-  if (b > 0) {
-    var q = out(b / 0.4);
-    for (i = 0; i < (p.lean ? 6 : 10); i++) { var an = (i + 0.5) / 10 * PI * 2, r = R * (0.55 + 0.35 * hs(i, p.sd)) * q, hh = (12 + 10 * hs(i + 4, p.sd)) * sin(PI * u01(b * 1.6 - i * 0.02)), cx = x + cos(an) * r, cy = y + 4 + sin(an) * r * 0.42; if (hh > 0.5) T.push(cx - 7, cy, cx - 2 + cos(an) * 4, cy - hh, cx + 7, cy); }
-    al(g, a); tri(g, T, TH.o); g.strokeStyle = TH.d; g.lineWidth = 2; g.beginPath(); g.ellipse(x, y + 4, R * q, R * 0.42 * q, 0, 0, PI * 2); g.stroke();
-  }
-  al(g, 1);
-} });
+// 타격과 방어구 그림은 basalt.js에 함께 둔다.
 function thing(sid, big) {
   var S = DS.SKILLS[sid]; if (!S) return;
   if (!S.beats) U.combo(sid, big ? { beats: [0.32, 0.56, 0.96], w: [0.25, 0.25, 0.5], k: U.km.thingx, desc: '바위 주먹으로 두 번 올려 치고 두 주먹으로 땅을 내려찍어 둘레 2칸 적에게 모두 310%, 두 칸 밀어낸다. 6초 동안 나를 노리게 하고 내 방어가 10초 동안 30% 오른다. 약점: 길이 좁으면 세고 사방이 트이면 약하다.' }
     : { beats: [0.34, 0.7], w: [0.45, 0.55], k: U.km.thing, desc: '바위 주먹으로 올려 치고 두 주먹으로 땅을 내려찍어 둘레 2칸 적에게 모두 240%, 한 칸 밀어낸다. 5초 동안 나를 노리게 한다. 약점: 길이 좁으면 세고 사방이 트이면 약하다.' });
-  var B = S.beats || [0.3];
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'thing', own: 1,
-    cast: function (c) { con(c); c.o = [c.ux, c.uy, dirOf(c)]; c.dim(last(B) + 0.6).castPose(TH.o).sfx('swell').light(c.ux, c.uy, 26, TH.o, 0.5, B[0]); if (!c.calm) c.pose('back', B[0] - 0.04, 5); c.fx('thing_upper', { x: c.ux, y: c.uy, dr: c.o[2], sz: 0.75, hit: B[0] / (B[0] + 0.3), dur: B[0] + 0.3 }); },
-    beat: function (c, i, L) {
-      var o = c.o, nx = B[i + 1];
-      if (nx != null) c.at(0.04, function () { var gap = nx - B[i] - 0.04, fin = i + 2 === B.length; c.fx(fin ? 'thing_smash' : 'thing_upper', { x: o[0], y: o[1], dr: -o[2], sz: fin ? (big ? 0.95 : 0.85) : 0.75, r: big ? 48 : 40, lean: c.lite, hit: gap / (gap + (fin ? 0.7 : 0.3)), dur: gap + (fin ? 0.7 : 0.3) }); });
-      c.boom(L ? 'quakeHit' : 'punch').shake(L ? (big ? 0.48 : 0.32) : 0.18).stop(L ? 0.06 : 0.03).light(o[0], o[1], 40, TH.l, 0.6, 0.25); if (!c.calm && !L) c.lunge(c.dx, c.dy);
-      if (L) c.fx('crack', { x: o[0], y: o[1] + 0.3, r: big ? 32 : 24, n: 8, c: TH.d, dur: 1.8 });
-      c.hits(function (tx, ty) { c.burst(tx, ty - 0.2, [TH.o, TH.l, TH.d], c.lite ? 3 : 5, { spd: 50, up: 60, life: 0.5, grav: 160 }); }, 8);
-    } });
 }
 U.km = U.km || {}; U.km.thing = 1.08; U.km.thingx = 1.12;
 thing('w_thing', false); thing('w_thing_x', true);

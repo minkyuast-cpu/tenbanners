@@ -954,6 +954,7 @@ V.handle1 = function (e, sim, volley) {
         self.rings.push({ x: mv2.x, y: mv2.y, t: 0, dur: 0.4, c: mc[1], r: 8, rise: true }); break;
       case 'shd':      // 2.2.6 보호막이 받아 낸 피해: 옅은 푸른 숫자 (작게) · 다 깨지면 조각
         if (!v || !on) break;
+        if (v.shelter && v.shelter.shd && v.shelter.shd===u.buffs.shd && !e.end) v.shelter.block=self.gclk;
         if (self.takeBlow && (!e.repeated || e.end)) self.takeBlow(v, e.end ? 'break' : 'block');
         if (u.role === 'cmd' && self.time - (v.shdT || -9) > 0.9) { v.shdT = self.time; self.float(ux, uy, '막음 ' + e.v, '#bfe8ff', { dy: -12, life: 0.7, s: 1 }); }      // 가주만 · 0.9초에 한 번 (난전에서 글자가 쌓이지 않게)
         if (e.end && self.fbShdBreak) self.fbShdBreak(v, u, ux, uy);      // 2.14.0: 조각 · 고리 · (가주) 글자와 소리
@@ -2284,10 +2285,14 @@ V.drawUnit = function (g, v) {
   }
   // 같은 발밑에서 뒤와 앞을 나눠 그린다. 피격, 걸음, 몸집을 따라가고 체력 글씨는 마지막에 둔다.
   var borrowed = v.borrowed && DS.ultMotion.worn(this, v, 'borrowed');
-  var dressed = (wear || borrowed) && !cpOn && !white && dq < 0, clad = dressed && wear;
+  var seam = v.seam && DS.ultMotion.worn(this, v, 'seam'), splinter = v.splinter && DS.ultMotion.worn(this, v, 'splinter');
+  var snare = v.snare && DS.ultMotion.worn(this, v, 'snare');
+  var shelter = v.shelter && DS.ultMotion.worn(this, v, 'shelter');
+  var dressed = (wear || borrowed || seam || splinter || snare || shelter) && !cpOn && !white && dq < 0, clad = dressed && wear;
   var clothScale = dressed ? (big ? (merc ? 1.32 : 1.5) : merc ? 13/16 : 1) : 1;
   if (dressed && borrowed) DS.ultMotion.dress(g, borrowed, v, this, sX+8, sY+16, false, spn, pose, step, clothScale);
   if (clad) DS.ultMotion.dress(g, wear, v, this, sX+8, sY+16, false, spn, pose, step, clothScale);
+  if (dressed && shelter) DS.ultMotion.dress(g, shelter, v, this, sX+8, sY+16, false, spn, pose, step, clothScale);
   var sq = dq >= 0.3 && !boss ? 1 - (dq - 0.3) / 0.7 * 0.8 : 1;
   if (big) {
     var bs = merc ? 0.88 : 1, bx0 = Math.round(px - 4 + lx + 12 * (1 - bs)), by0 = Math.round(py - 9 + ly + bob + 24 * (1 - bs));
@@ -2313,6 +2318,10 @@ V.drawUnit = function (g, v) {
     } else if (EF && cmd && dq < 0 && !white) enhFront(g, v, u, EF, Math.min(10, en), sX, sY + (breath ? 1 : 0), null, u.face < 0, t);
   }
   if (clad) DS.ultMotion.dress(g, wear, v, this, sX+8, sY+16, true, spn, pose, step, clothScale);
+  if (dressed && shelter) DS.ultMotion.dress(g, shelter, v, this, sX+8, sY+16, true, spn, pose, step, clothScale);
+  if (dressed && splinter) DS.ultMotion.dress(g, splinter, v, this, sX+8, sY+16, true, spn, pose, step, clothScale);
+  if (dressed && snare) DS.ultMotion.dress(g, snare, v, this, sX+8, sY+16, true, spn, pose, step, clothScale);
+  if (dressed && seam) DS.ultMotion.dress(g, seam, v, this, sX+8, sY+16, true, spn, pose, step, clothScale);
   if (this.lightOnBody && dq < 0 && !white && !cpOn) {
     if (big) this.lightOnBody(g,v,cv,bx0,by0,24*bs,24*bs,breath,lean);
     else if (merc) this.lightOnBody(g,v,cv,sX+1.5,sY+3,13,13,breath,lean);

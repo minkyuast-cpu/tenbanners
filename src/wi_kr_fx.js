@@ -16,9 +16,6 @@ function spark(g, x, y, r, col) { R(g, x-r, y, r*2+1, 1, col); R(g, x, y-r, 1, r
 function ring(g, x, y, rx, ry, n, w, col, ph) {
   for (var i = 0; i < n; i++) { var a = i*T/n + (ph || 0); R(g, x+cos(a)*rx-w/2, y+sin(a)*ry-w/2, w, w, col); }
 }
-function dots(g, x0, y0, x1, y1, n, w, col) {
-  for (var i = 0; i < n; i++) { var t = n > 1 ? i/(n-1) : 0; R(g, x0+(x1-x0)*t-w/2, y0+(y1-y0)*t-w/2, w, w, col); }
-}
 // 글자 그림. 숫자는 빛깔 차례(c[0] 테, c[1] 으뜸, c[2] 어두운, c[3] 곁, c[4] 흰, c[5]부터 그 사람만의 빛깔). 같은 빛깔이 이어진 가로줄은 한 번에 그린다.
 function stamp(g, rows, c, x, y, z, flip) {
   var dx = flip ? -z : z, left = x - rows[0].length*dx/2, top = y - rows.length*z/2;
@@ -294,13 +291,6 @@ guest('rai', ['#e0342c','#5a1018','#ff9a8a','#ff5a6a'], 'dark', 'rise', 'self', 
   ring(g,x,y+4,r,r*.5,p.lean ? 10 : 16,2,c[1],0); ring(g,x,y+4,r*.66,r*.33,10,2,c[2],.3);
   for (i = 0; i < n; i++) { var a = i*T/n+.3, k = r*(.35+.6*hs(i,4)), h = rnd((10+8*hs(i+2,4))*s*q*(1-.3*sin(f*12+i))); R(g,x+cos(a)*k-1,y+4+sin(a)*k*.5-h,2,h,c[1]); R(g,x+cos(a)*k-1,y+4+sin(a)*k*.5-h,2,2,c[3]); }
   for (i = -1; i <= 1; i += 2) { R(g,x+i*10,y-40+rnd(12*q),2,12,c[1]); R(g,x+i*10-2,y-34+rnd(12*q),6,2,c[1]); }
-});
-// 강림. 붉은 밧줄이 날아가 둘레를 감아 묶는다.
-guest('gangrim', ['#e0443c','#5a1c1c','#ffe45c','#6ac4ff'], 'hook', 'back', 'tile', function (g,p,f,x,y,s,c) {
-  var q = u01(f*4), e = ease(u01((f-.2)*2.4)), r = 28*s*(1-.45*e), n = p.lean ? 10 : 16, i;
-  if (f < .35) dots(g,x+p.bx,y+p.by-8,x+p.bx*(1-q),y+p.by*(1-q)-8,6,2,c[1]);
-  if (q >= 1) for (i = 0; i < n; i++) { var a = i*T/n+f*5; B(g,x+cos(a)*r-1,y-6+sin(a)*r*.5+rnd(sin(a*3)*2)-1,3,2,i%2 ? c[1] : c[2]); }
-  if (e >= 1 && f < .8) { spark(g,x,y-8,rnd(4*s),c[3]); R(g,x-1,y-22,2,6,c[3]); }
 });
 // ── 사교 ──
 // 한수영. 또 하나의 내가 검은 불을 두르고 덮친다.

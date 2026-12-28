@@ -1,6 +1,6 @@
 // 명품 필살기 (v): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
 //   이노스케 = 멧돼지 탈의 사람이 뛰어들고 남는 X 자 칼자국 여섯, 시노부 = 큰 나비 모양으로 모인 나비 떼와 바늘 찌르기,
-//   키사메 = 물기둥에서 솟구쳐 덮치는 큰 상어, 네지 = 도는 차크라 공과 땅의 팔괘 손바닥, 츠나데 = 이마의 무늬 · 뒤집히는 땅 · 초록 치유의 물결,
+//   키사메 = 물기둥에서 솟구쳐 덮치는 큰 상어, 츠나데 = 이마의 무늬 · 뒤집히는 땅 · 초록 치유의 물결,
 //   지라이야 = 하늘에서 떨어지는 큰 두꺼비, 클로로 = 화면 높이의 책에서 튀어나오는 네 가지 능력, 죠스케 = 분홍 주먹의 연타와 원래대로 맞춰지는 땅과 방패, 폴나레프 = 은빛 장갑 팔의 부채살 찌르기와 화면을 가로지르는 한 번
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
@@ -33,7 +33,6 @@ function band(g, P, w0, w1, dark, core, hi, a) { g.globalAlpha = a; g.fillStyle 
 // 공용 늦은 터짐 표(wi_fx3 의 latecore · lateburst)는 이 사람들에게 얹지 않는다: 제 그림으로 그 순간을 그린다
 function ownLate(c) { var fx0 = c.fx; c.fx = function (k) { return /^wi3_late/.test(k) ? null : fx0.apply(c, arguments); }; }
 function poly(g, P) { g.beginPath(); g.moveTo(P[0][0], P[0][1]); for (var i = 1; i < P.length; i++) g.lineTo(P[i][0], P[i][1]); g.closePath(); g.fill(); }
-function ring(cx, cy, r, ry, n) { var P = [], k; for (k = 0; k <= n; k++) P.push([cx + cos(k * PI * 2 / n) * r, cy + sin(k * PI * 2 / n) * ry]); return P; }
 
 // ───────── 이노스케 · 웃통을 벗고 멧돼지 탈을 쓴 사람이 톱날 쌍검을 엇갈려 들고 웅크렸다가 (준비) 줄을 따라 뛰어들고 (몰아치기), 끝에서 멈춰 선 뒤 (숨) 줄 전체에 들쭉날쭉한 큰 칼자국 여섯이 X 자로 남는다 (마지막) ─────────
 var IN = { fur: '#8a7a6a', fdk: '#2a2420', fhi: '#c4b6a2', snout: '#e8b0a0', tusk: '#f4f0e8', blade: '#c8d0e0', bdk: '#262c40', skin: '#f0c69a', sdk: '#7a4a2a', pants: '#4a5a7a' };
@@ -163,41 +162,6 @@ function kisame(sid, big) {
 }
 kisame('w_kisame', false); kisame('w_kisame_x', true);
 
-// ───────── 휴가 네지 · 몸을 돌려 차크라 공을 세우고, 땅에 팔괘 동그라미가 펼쳐진 뒤 손바닥이 잇달아 꽂힌다 (각성은 손바닥이 두 배) ─────────
-var NJ = { chak: '#8ad8ff', cdk: '#1a4a8a', chi: '#f0fcff', robe: '#f4f0e8', skin: '#f2d6b0', line: '#3a6ab8' };
-X.kind('neji_dome', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var e = out(f / 0.25), a = f < 0.6 ? 1 : (1 - f) / 0.4, R = (p.big ? 34 : 28) * e, i, sp = V.calmN ? 0 : f * 16;
-  g.globalAlpha = a * 0.3; g.fillStyle = NJ.chak; blob(g, x, y - 8, R, R * 0.8); g.fill();
-  for (i = 0; i < 4; i++) { var P = [], k; for (k = 0; k <= 10; k++) { var an = sp + i * PI / 2 + k * 0.28; P.push([x + cos(an) * R * (0.4 + k * 0.06), y - 8 + sin(an) * R * 0.8 * (0.4 + k * 0.06)]); } band(g, P, 0.6, 2.8, NJ.cdk, NJ.chak, NJ.chi, a); }      // 도는 차크라
-  g.globalAlpha = 1;
-} });
-X.kind('neji_trigram', { L: 0, draw: function (g, p, f, time, V, x, y) {
-  var e = out(f / 0.25), a = X.env(f, 0.05, 0.2), R = (p.big ? 46 : 38) * e, i, k;
-  band(g, ring(x, y + 2, R, R * 0.45, 16), 1.4, 1.4, NJ.cdk, NJ.chak, 0, a); band(g, ring(x, y + 2, R * 0.55, R * 0.25, 16), 1, 1, NJ.cdk, NJ.chak, 0, a);
-  for (i = 0; i < 8; i++) { var an = i * PI / 4; g.globalAlpha = a; g.fillStyle = NJ.line; for (k = 0; k < 3; k++) { var rr = R * (0.62 + k * 0.1); frame(g, x + cos(an) * rr, y + 2 + sin(an) * rr * 0.45, an + PI / 2, function () { g.fillRect(-4, -0.6, (i + k) % 3 ? 8 : 3.4, 1.2); if (!((i + k) % 3)) g.fillRect(0.6, -0.6, 3.4, 1.2); }); } }      // 팔괘의 막대
-  g.globalAlpha = 1;
-} });
-X.kind('neji_palms', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var t = follow(V, p), a = f < 0.7 ? 1 : (1 - f) / 0.3, i, n = p.lean ? 4 : p.n;
-  for (i = 0; i < n; i++) { var q = u01((f - i * 0.5 / n) / 0.2); if (q <= 0 || q >= 1) continue; var px = t[0] + (hs(i, p.sd) - 0.5) * 18, py = t[1] - 10 + (hs(i + 3, p.sd) - 0.5) * 16;
-    g.globalAlpha = a * (1 - q) * 0.5; g.fillStyle = NJ.chak; blob(g, px, py, 7, 6); g.fill(); g.globalAlpha = a * (1 - q); g.fillStyle = NJ.cdk; blob(g, px, py, 4.4, 4.8); g.fill(); g.fillStyle = NJ.skin; blob(g, px, py, 3.4, 3.8); g.fill(); g.fillStyle = NJ.skin; [-2.4, -0.8, 0.8, 2.4].forEach(function (fx) { g.fillRect(px + fx - 0.5, py - 7.4, 1, 3.4); }); }      // 손바닥 자국
-  g.globalAlpha = 1;
-} });
-function neji(sid, big) {
-  var S = DS.SKILLS[sid]; if (!S || !S.beats) return; var B = S.beats;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'neji', own: 1,
-    cast: function (c) { cast0(c, NJ.chak, 'spin', B[0] + 0.1, 3); c.sfx('whirl'); },
-    beat: function (c, i, last) {
-      var T = tgt(c);
-      if (i === 0) { c.fx('neji_dome', { x: c.o[0], y: c.o[1], big: big, dur: B[1] - B[0] + 0.1 }); c.fx('neji_trigram', { x: c.o[0], y: c.o[1], big: big, dur: B[3] - B[0] + 0.5 }); c.light(c.o[0], c.o[1], 32, NJ.chak, 0.6, 0.4); return; }
-      if (i === 1) c.fx('neji_palms', { x: T.x, y: T.y, tid: T.id, lx: T.x, ly: T.y, n: big ? 16 : 9, lean: c.lite, dur: B[3] - B[1] + 0.4 });
-      if (!c.calm) c.lunge(c.dx, c.dy);
-      c.sfx(last ? 'shieldSlam' : 'punch').light(T.x, T.y, last ? 36 : 22, NJ.chak, last ? 0.75 : 0.45, 0.15);
-      c.burst(T.x, T.y - 0.3, [NJ.chak, NJ.chi, NJ.cdk], last ? 8 : 3, { spd: last ? 110 : 60, up: 14, life: 0.35, size: 2 });
-      if (last) c.shake(big ? 0.36 : 0.26).stop(big ? 0.07 : 0.05);
-    } });
-}
-neji('w_neji', false); neji('w_neji_x', true);
 // ───────── 츠나데 · 이마의 마름모 무늬가 빛나며 번지고 (준비) 발뒤꿈치로 내리찍어 둘레의 땅이 뒤집히고 (몰아치기) 먼지가 가라앉은 뒤 (숨) 초록빛 치유의 물결이 아군 위로 크게 번진다 (마지막). 큰 민달팽이는 옅게 뒤에 선다 ─────────
 var TS = { slug: '#f4f8ff', sdk: '#4a6aa8', stripe: '#5aa8e8', heal: '#7aeea0', hdk: '#1a6a3a', hhi: '#e4ffe8', mark: '#a24ad8', mdk: '#3a1050', rock: '#8a7a64', rdk: '#3a3024', rhi: '#c4b49a' };
 function slug(g, s) {      // 옆모습의 민달팽이 (옅게 뒤에): 낮고 긴 몸 · 등의 안장 · 긴 눈자루 둘

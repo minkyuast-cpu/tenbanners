@@ -1,5 +1,5 @@
 // 명품 필살기 (t): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
-//   거인 셋을 멀게: 라이너 = 갑옷 판을 두르고 옆으로 내달린다, 아르민 = 살이 벗겨진 큰 몸과 뜨거운 김. 킹은 심장 소리뿐이다
+//   신호탄은 signalflight.js에서 실제로 합류한 병사의 칼과 함께 그린다.
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
@@ -89,29 +89,6 @@ function rein(sid, big) {
     beat: function (c, i, last) {
       var o = c.o, s = c.s0, d = (i - (big ? 1 : 0.6)) * 1.9, Q = marks(c); if (!last) { c.boom('slam').shake(0.24).stop(0.03).fx('crack', { x: o[0] + s * d, y: o[1] + 0.6, r: 20, n: 6, c: RN.ink, dur: 1.5 }); bits(c, o[0] + s * d, o[1] + 0.6, ['#8a7458', RN.dark, RN.steam], 7); return; }
       c.boom('quakeHit').shake(big ? 0.45 : 0.32).stop(big ? 0.09 : 0.07).flash(RN.lit, big ? 0.09 : 0.07).light(o[0], o[1], 44, RN.eye, 0.65,0.4).streak(big ? 12 : 6, big === (s < 0) ? 0 : PI, W, 0.35,0.22); if (big) { c.wash(RN.cryD, 0.1,0.8); c.fx('rein_cry', { x: o[0], y: o[1], r: 46, n: c.lite ? 8 : 12, h: 40, dur: 1 }); } Q.slice(0,6).forEach(function (q) { bits(c, q[0], q[1],[RN.plate, big ? RN.cry : RN.lit, '#8a7458'], big ? 4 : 3, { spd: 140, up: 80, grav: 200, life: 0.6, size: 2.7 }); }); c.fx('crack', { x: o[0], y: o[1] + 0.4, r: big ? 48 : 38, n: 12, c: RN.ink, dur: 2.6 });
-    } });
-}
-
-// ───────── 아르민 · 신호탄, 그리고 살이 벗겨진 큰 몸이 손바닥으로 덮는다 / 하얀 김의 폭발 ─────────
-var AR = { ink: '#2c0e0c', red: '#c8483c', lit: '#f08a70', dark: '#7c2420', sinew: '#f0c4a8', bone: '#f4e8d4', steam: '#f6f2ec', hot: '#ffb070', green: '#8ad870' };
-X.kind('arm_shot', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 포물선을 그리는 푸른 연기 신호탄
-  var tx = p.x1 * 16 + 8, ty = p.y1 * 16, h = min(1, f * 4), a = 1 - sg(f, 0.35,1), i, u, P = []; for (i = 0; i <= 10; i++) { u = i / 10 * h; P.push([x + (tx - x) * u, y - 10 + (ty - y + 10) * u - sin(PI * u) * 40]); } g.globalAlpha = a * 0.4; bf(g, AR.green, P, function (v) { return 6 + (1 - v) * 3; }); g.globalAlpha = a; band(g, P, 2.6); if (h >= 1) { g.globalAlpha = a * 0.6; puffs(g, [0,1,2,3,4,5].map(function (i) { return [tx + cos(i) * f * 30, ty - 10 + sin(i * 1.7) * f * 18,6 * (1 - f * 0.4)]; })); } else star4(g, W, P[10][0], P[10][1], 8); g.globalAlpha = 1;
-} });
-X.kind('arm_colossus', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 힘줄이 드러난 어깨와 작은 머리. 한 손을 들었다가 덮친다
-  var el = f * p.dur, up = X.ease(sg(el, 0,0.42)), q = sg(el, p.go - 0.14, p.go), a = min(1, f * 5) * (1 - sg(f, 0.8,1)), br = V.calmN ? 0 : sin(el * 5) * 1, i, s, u; q *= q; put(g, x, y, p.s * p.sz, p.sz, 0, function () { g.save(); g.beginPath(); g.rect(-150,-200,300,200); g.clip(); g.translate(0, (1 - up) * 120 + br); g.globalAlpha = a; poly(g, AR.ink, [[-84,10],[-80,-46],[-58,-74],[-20,-86],[20,-86],[58,-74],[80,-46],[84,10]]); poly(g, AR.red, [[-80,10],[-76,-44],[-55,-70],[-18,-82],[18,-82],[55,-70],[76,-44],[80,10]]); g.fillStyle = AR.lit; for (s = -1; s <= 1; s += 2) for (i = 0; i < 6; i++) { g.save(); g.scale(s, 1); band(g, [[5 + i * 2,-72 + i * 3],[30 + i * 6,-58 + i * 9],[62 + i * 2,-44 + i * 11]], function (v) { return 2.6 * sin(PI * min(1,0.1 + v * 0.9)); }); g.restore(); } g.fillStyle = AR.dark; for (i = 0; i < 5; i++) { band(g, [[-34 + i * 2,-34 + i * 9],[0,-28 + i * 9],[34 - i * 2,-34 + i * 9]], 1.8); } g.fillStyle = AR.sinew; g.fillRect(-1.6,-78,3.2,90);
-    poly(g, AR.ink, [[-17,-80],[-19,-104],[-13,-120],[0,-125],[13,-120],[19,-104],[17,-80],[9,-73],[-9,-73]]); poly(g, AR.red, [[-14,-82],[-16,-103],[-11,-117],[0,-122],[11,-117],[16,-103],[14,-82],[8,-76],[-8,-76]]); poly(g, AR.lit, [[-12,-112],[0,-119],[12,-112],[8,-107],[-8,-107]]); poly(g, AR.ink, [[-12,-104],[-3,-102],[-4,-97],[-11,-98]]); poly(g, AR.ink, [[12,-104],[3,-102],[4,-97],[11,-98]]); disc(g, AR.bone, -7.4,-100.6,1.8); disc(g, AR.bone, 7.4,-100.6,1.8); poly(g, AR.ink, [[-2.6,-96],[2.6,-96],[2,-91],[-2,-91]]); poly(g, AR.ink, [[-13,-90],[13,-90],[10,-77],[-10,-77]]); g.fillStyle = AR.bone; for (i = 0; i < 8; i++) { g.fillRect(-11.4 + i * 2.9,-89,2.2,4.6); g.fillRect(-9.6 + i * 2.45,-83.4,1.9,4.4); } [-1,1].forEach(function (s) { poly(g, AR.lit, [[s * 14,-92],[s * 17,-104],[s * 12,-82],[s * 9,-76]]); }); g.restore();
-    g.globalAlpha = a * up; var ox = p.hx, hx = 62 + (ox - 62) * q, hy = -112 + (1 - up) * 60 + (p.hy + 112) * q, ex = 92 + (ox - 60) * 0.3 * q, ey = -66 + 10 * q; bf(g, AR.ink, [[64,-54 + (1 - up) * 80],[ex, ey],[hx, hy]], 15); bf(g, AR.red, [[64,-54 + (1 - up) * 80],[ex, ey],[hx, hy]], 13); bf(g, AR.lit, [[66,-57 + (1 - up) * 80],[ex - 2, ey - 3],[hx - 3, hy]], 3); g.translate(hx, hy); g.scale(1,1 - q * 0.42); [[AR.ink, 2.2],[AR.red, 0]].forEach(function (m) { var e = m[1]; poly(g, m[0],[[-20 - e, 12 + e],[-23 - e, -8],[-12,-17 - e],[12,-17 - e],[23 + e, -8],[20 + e, 12 + e]]); for (i = 0; i < 4; i++) { u = -15 + i * 10; bf(g, m[0],[[u, 6],[u * 1.35,26],[u * 1.5,38]], 4.8 + e); disc(g, m[0], u * 1.5,38,4.8 + e); } bf(g, m[0],[[-20,-2],[-33,8],[-36,18]], 5 + e); disc(g, m[0], -36,18,5 + e); }); g.fillStyle = AR.lit; for (i = 0; i < 4; i++) { u = -15 + i * 10; band(g, [[u * 0.7,-10],[u, 6],[u * 1.4,32]], 1.7); } });
-  g.fillStyle = AR.steam; g.globalAlpha = a * 0.5; puffs(g, [0,1,2,3,4,5,6,7].map(function (i) { var t = V.calmN ? 0.4 : (el * 0.8 + hs(i, 3)) % 1; return [x + (hs(i, p.sd) - 0.5) * 170 * p.sz, y - 10 - t * 110 * p.sz, (7 + hs(i, 7) * 8) * sin(PI * t) * p.sz]; }).concat([-3,-2,-1,0,1,2,3].map(function (i) { return [x + i * 26 * p.sz, y + 1 + (i % 2) * 3, (13 + (i & 1) * 4) * p.sz * up]; }))); g.globalAlpha = 1;
-} });
-X.kind('arm_steam', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 손바닥 밑에서 터져 나가는 뜨거운 김
-  var o = out(f * 2.6), a = f > 0.3 ? (1 - f) / 0.7 : 1, i, n = 12, b, L = [], M = [], r = p.r * o; for (i = 0; i < n; i++) { b = i / n * PI * 2 + p.sd; L.push([x + cos(b) * r, y + 4 + sin(b) * r * 0.5 - f * 16, p.r * (0.2 + (i % 3) * 0.04) * (1 - f * 0.3)]); M.push([x + cos(b + 0.3) * r * 0.6, y + sin(b + 0.3) * r * 0.32 - f * 26, p.r * 0.17 * (1 - f * 0.3)]); } g.globalAlpha = a * 0.5; g.fillStyle = AR.hot; puffs(g, M); g.globalAlpha = a * 0.62; g.fillStyle = AR.steam; puffs(g, L); g.globalAlpha = a * 0.8; for (i = 0; i < 9; i++) { b = i * 0.7 + 0.3; U.frame(g, x, y, Math.atan2(sin(b) * 0.55, cos(b)), function () { g.fillStyle = W; U.lens(g, r * 0.7, r * (1.25 + hs(i, 3) * 0.5), 2.4 * (1 - f)); g.fill(); }); } g.globalAlpha = 1;
-} });
-function armi(sid, big) {
-  reg(sid, 'odysseus', big, {
-    cast: function (c) { con(c); c.dim(big ? 1.8 : 1.4).castPose(AR.green).sfx('arrow').fx('arm_shot', { x: c.o[0], y: c.o[1], x1: c.cx, y1: c.cy, dur: 0.75 }); var x = c.cx, y = c.cy; c.at(0.26, function () { c.boom('zap').light(x, y - 2,44, AR.hot, 0.7,0.5).shake(0.16); c.fx('arm_colossus', { x: x, y: y - 0.7, s: c.s0, sz: big ? 0.8 : 0.62, hx: 0, hy: 4, go: 0.64, dur: big ? 1.5 : 1.25 }); }); },
-    beat: function (c, i, last) {
-      var x = c.cx, y = c.cy; if (!last) { c.sfx('boom').shake(0.14).burst(x, y, [AR.green, W, '#4c7a40'], 9, { spd: 90, up: 50, life: 0.45, size: 2.2 }); return; }
-      c.boom('quakeHit').shake(big ? 0.45 : 0.32).stop(big ? 0.09 : 0.07).flash(W, big ? 0.1 : 0.07).light(x, y, 44, AR.hot, 0.85,0.6); if (big) c.wash(AR.hot, 0.1,0.9); c.fx('arm_steam', { x: x, y: y, r: big ? 74 : 48, dur: big ? 1.05 : 0.8 }); if (big) c.at(0.14, function () { c.sfx('wind').fx('arm_steam', { x: x, y: y, r: 44, dur: 0.8 }); }); c.fx('crack', { x: x, y: y + 0.3, r: big ? 48 : 34, n: big ? 12 : 9, c: AR.dark, dur: 2.6 }); bits(c, x, y, [AR.steam, AR.lit, '#6a5040'], big ? 22 : 14, { spd: 150, up: 90, grav: 180, life: 0.7, size: 2.7 });
     } });
 }
 
@@ -245,6 +222,6 @@ function king(sid, big) {
     } });
 }
 
-edw('w_edward', false); edw('w_edward_x', true); erw('w_erwin', false); erw('w_erwin_x', true); rein('w_reiner', false); rein('w_reiner_x', true); armi('w_odysseus', false); armi('w_odysseus_x', true); hang('w_hange', false); hang('w_hange_x', true);
+edw('w_edward', false); edw('w_edward_x', true); erw('w_erwin', false); erw('w_erwin_x', true); rein('w_reiner', false); rein('w_reiner_x', true); hang('w_hange', false); hang('w_hange_x', true);
 sabo('w_sabo', false); sabo('w_sabo_x', true); jinb('w_jinbe', false); jinb('w_jinbe_x', true); kata('w_katakuri', false); kata('w_katakuri_x', true); king('w_king', false); king('w_king_x', true);
 })();

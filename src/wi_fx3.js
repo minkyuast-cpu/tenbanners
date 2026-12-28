@@ -387,28 +387,6 @@ piece('arrows', 1, function (g, p, f, x, y, s) {
     if (q >= 1 && f < 0.85) spark(g, x + tx, y - 8 + ty, 3, grn);
   }
 }, [0.02, 0.25, 0.3]);
-// 아르민: 신호탄이 솟아 겨눈 자리 위에 걸리고 초록 연기가 길게 남는다
-piece('flare', 1, function (g, p, f, x, y, s) {
-  var t = f * p.dur, up = u01(t / 0.2), top = -46 * s, fx = x + p.tx * up, fy = y - 8 + p.ty * up + top * sin(up * PI / 2) + u01((t - 0.2) / 1.1) * 10, grn = p.up ? '#b8ff9a' : '#5ad06a', n = p.lean ? 6 : 12, i;
-  for (i = 0; i < n; i++) {
-    var u = (i + 1) / n; if (u > up) break;
-    var age = t - u * 0.2, z = rnd(3 + min(4, age * 5)), px = x + p.tx * u + age * 5 + sin(u * 12 + age * 3) * 2, py = y - 8 + p.ty * u + top * sin(u * PI / 2) - age * 3;
-    rect(g, px - z / 2 - 1, py - z / 2 - 1, z + 2, z + 2, '#2a5a3a'); rect(g, px - z / 2, py - z / 2, z, z, i % 2 ? grn : '#a8f0b0');
-  }
-  if (up >= 1) { spark(g, fx, fy, rnd((6 + 2 * sin(t * 20)) * s), grn); B(g, fx - 2, fy - 2, 4, 4, W); for (i = 0; i < 4; i++) rect(g, fx + (hs(i, rnd(t * 8)) - 0.5) * 14, fy + 4 + hs(i, 3) * 10, 1, 2, grn); }
-  else B(g, fx - 1, fy - 1, 3, 3, '#ffe45c');
-}, [0.02, 0.25, 0.4]);
-// 아르민: 망토를 쓴 병사 셋이 세 쪽에서 가로질러 벤다
-piece('ambush', 1, function (g, p, f, x, y, s) {
-  var q = u01(f / 0.5), R = 30 * s, i;
-  for (i = 0; i < 3; i++) {
-    var a = -PI / 2 + i * T2 / 3 + 0.5, ca = cos(a), sa = sin(a) * 0.7, k = u01(q * 1.3 - i * 0.12), px = x + ca * R * (1 - 2 * k), py = y - 6 + sa * R * (1 - 2 * k);
-    if (k <= 0) continue;
-    dots(g, x + ca * R, y - 6 + sa * R, px, py, rnd(k * 10) + 2, 4, K); dots(g, x + ca * R, y - 6 + sa * R, px, py, rnd(k * 10) + 2, 2, W);
-    if (k < 1) { dots(g, px - sa * 8, py + ca * 6, px + sa * 8, py - ca * 6, 5, 1, '#dfe6f4'); B(g, px - 3, py - 5, 6, 8, p.up ? '#6a9a72' : '#4a6b52'); B(g, px - 2, py - 7, 4, 2, p.up ? '#6a9a72' : '#4a6b52'); rect(g, px - 1, py - 4, 2, 2, '#e8c090'); }
-  }
-  if (q > 0.45 && f < 0.75) spark(g, x, y - 6, rnd(6 * s), W);
-}, [0.02, 0.3, 0.3]);
 // 이소룡: 발밑에서 물결이 번지고 물방울이 튄다
 piece('ripple', 0, function (g, p, f, x, y, s) {
   var n = p.lean ? 8 : 14, blue = p.up ? '#bfe8ff' : '#6ab8e8', i;
@@ -692,7 +670,6 @@ var V = {
   spartacus: { cast: function (c, gr) { rise(c, '#ffe45c', gr); c.pose('sink', 0.25, 3); put(c, 'titanbolt', c.ux, c.uy, gr, 0.6); }, beat: function (c, i, l, gr) { put(c, 'twinblade', c.ux, c.uy, gr, 0.7); impact(c, c.ux, c.uy, '#c8ccd6', '#8a5a3a', 38, 'whirl', gr); bless(c, 3, '#f0d070', '#c8a050', 'shout', gr); } },
   yangmanchun: { cast: function (c, gr) { rise(c, '#e2c058', gr); c.pose('back', 0.24, 2); put(c, 'rampart', c.ux, c.uy, gr, 1.1); }, beat: function (c, i, l, gr) { put(c, 'longarrow', c.ux, c.uy, gr, 0.9, to(c)); c.at(0.2, function () { impact(c, c.cx, c.cy, '#e2c058', '#9a2a2a', 26, 'arrow', gr); c.fx('sigil', { x: c.cx, y: c.cy, r: 12, sides: 0, c: '#c8302e', dur: 1.0 }); }); } },
   legolas: { cast: function (c, gr) { rise(c, '#8ad07a', gr); c.pose('back', 0.2, 2); put(c, 'elfbow', c.ux, c.uy, gr, 0.8); }, beat: function (c, i, l, gr) { var P = []; c.hits(function (x, y) { P.push([(x - c.ux) * 16, (y - c.uy) * 16]); }, 5); if (P.length) put(c, 'arrows', c.ux, c.uy, gr, 0.45, { pts: P, beat: i, x1: c.cx, y1: c.cy }); c.hits(function (x, y, k) { c.at(0.16 + k * 0.02, function () { c.burst(x, y - 0.2, ['#8ad07a', WHITE], 3, { spd: 30, life: 0.3 }); c.ring(x, y, 7, '#8ad07a', { w: 1, dur: 0.25 }); }); }, 5); c.light(c.ux, c.uy, 22, '#8ad07a', 0.5, 0.2).boom('arrow'); } },
-  odysseus: { cast: function (c, gr) { rise(c, '#5ad06a', gr); }, beat: function (c, i, l, gr) { if (!i) { put(c, 'flare', c.ux, c.uy, gr, 1.5, to(c)); c.fx('cloud', { x: c.cx, y: c.cy, hgt: 0, w: 22, c: '#8ae09a', dur: 1.6 }); c.burst(c.cx, c.cy - 0.2, ['#5ad06a', '#8ae09a', WHITE], 8, { spd: 36, life: 0.4 }); c.light(c.cx, c.cy - 2, 30, '#5ad06a', 0.6, 0.8).shake(0.2).boom('quakeHit'); } else { put(c, 'ambush', c.cx, c.cy, gr, 0.6); c.hits(function (x, y, k) { c.at(k * 0.05, function () { c.shape({ k: 'slash', x: x, y: y, dur: 0.18, c: WHITE }); }); }, 6); impact(c, c.cx, c.cy, '#c8a050', '#2f4f8a', 30, 'slash', gr); } } },
   brucelee: { cast: function (c, gr) { rise(c, '#f0c830', gr); put(c, 'ripple', c.ux, c.uy, gr, 1.2); c.float(c.ux, c.uy - 1, '아뵤!', '#f0c830', { life: 0.8 }); }, beat: function (c, i, l, gr) { c.lunge(c.dx, c.dy); if (!l) { put(c, 'kick', c.cx, c.cy, gr, 0.3, { beat: i }); c.burst(c.cx, c.cy - 0.2, ['#f0c830', WHITE], 3, { spd: 40, life: 0.2 }); c.shake(0.1).boom('punch'); } else { put(c, 'inch', c.cx, c.cy, gr, 0.7); c.fx('shock', { x: c.cx, y: c.cy, r: 18, c: '#f0c830', c2: WHITE, w: 2, dur: 0.3, inward: 1 }); impact(c, c.cx, c.cy, '#f0c830', '#141216', 32, 'punch', gr); } } },
   choibaedal: { cast: function (c, gr) { rise(c, '#5aff9a', gr); c.pose('sink', 0.4, 3); put(c, 'cowl', c.ux, c.uy, gr, 0.9); }, beat: function (c, i, l, gr) { put(c, 'smash', c.ux, c.uy, gr, 0.8, to(c)); c.lunge(c.dx, c.dy); c.fx('crack', { x: c.cx, y: c.cy, r: 18, n: 7, c: '#f0ece2', dur: 1.4 }); impact(c, c.cx, c.cy, '#f0ece2', '#5aff9a', 38, 'quakeHit', gr); c.streak(gr ? 8 : 6, c.ang, '#e8fff0', 0.5, 0.3); } },
   ali: { cast: function (c, gr) { rise(c, '#f0d070', gr); }, beat: function (c, i, l, gr) { if (!i) { put(c, 'pray', c.ux, c.uy, gr, 0.7); c.fx('dome', { x: c.ux, y: c.uy, r: 16, c: '#f0ece2', a: 0.35, dur: 1.0 }); c.boom('shieldUp'); return; } c.lunge(c.dx, c.dy); if (!l) { put(c, 'palm', c.cx, c.cy, gr, 0.5, { beat: i }); c.burst(c.cx, c.cy - 0.2, ['#f0d070', WHITE], 4, { spd: 40, life: 0.25 }); c.shake(0.14).boom('punch'); } else { put(c, 'bigfist', c.cx, c.cy, gr, 0.6); impact(c, c.cx, c.cy, '#f0d070', '#c8302e', 30, 'punch', gr); } } },
@@ -711,6 +688,7 @@ var V = {
 };
 for (var k in V) V0[k] = V[k];
 DS.WI3_IDS.forEach(function (id) {
+  if (id === 'odysseus') return;      // 신호탄과 병사는 signalflight.js에서 함께 맡는다.
   var w = DS.WI[id]; if (!w) return;
   ['', '_x'].forEach(function (sfx) {
     var sid = 'w_' + id + sfx, S = DS.SKILLS[sid]; if (!S) return;

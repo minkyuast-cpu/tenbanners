@@ -1,10 +1,10 @@
 // 2.19 「위인」 셋째 묶음 시험 (390×844 · 가로 844×390)
 //   H=844 OUT=<폴더> PAGE=<…/dist/test.html> node tools/shot.js tools/t_wi219.js
-//   ① 표: 290명 · 병과마다 29명 · 새 서른다섯의 글 · 모습 한눈에 (세로 · 가로)
+//   ① 표: 390명 · 병과마다 39명 · 새 서른다섯의 글 · 모습 한눈에 (세로 · 가로)
 //   ② 새 필살기 일흔 (기본 · 각성): 진짜 엔진에서 걸리고, 연출이 남지 않는다 · 그림 몇 장
 //   ③ 새 효과 넷 (소원 · 부하 부르기 · 늦게 터지는 피해 · 체질) · 약점 열 넘게 (몸 · 덧효과 · 형세)
 //   ④ 숨은 인연 넷: 셋이 모이면 맺어진다 · 싸움에서 덤 · 장면 한 장 · 도감 「숨은 인연 n/12」
-//   ⑤ 도감 290장 (병과마다 29명 · 못 만난 이는 그림자) · 글에 NaN/undefined 없음 · 390 폭에서 가로 밀림 없음 · 옛 저장(2.16.1)
+//   ⑤ 도감 390장 (병과마다 39명 · 못 만난 이는 그림자) · 글에 NaN/undefined 없음 · 390 폭에서 가로 밀림 없음 · 옛 저장(2.16.1)
 'use strict';
 const fs = require('fs'), path = require('path');
 module.exports = async function (page, shot, L) {
@@ -15,7 +15,16 @@ module.exports = async function (page, shot, L) {
   const closeAll = async () => { await L.closeAll(page); for (let i = 0; i < 12; i++) { if (!(await ev(() => !!(DS.cineBusy && DS.cineBusy())))) break; await ev(() => DS.cineSkip()); await sleep(250); } };
   const land = async () => { await page.setViewportSize({ width: 844, height: 390 }); await sleep(600); };
   const port = async () => { await page.setViewportSize({ width: 390, height: 844 }); await sleep(600); };
-  const noScroll = () => ev(() => document.documentElement.scrollWidth <= window.innerWidth && document.body.scrollWidth <= window.innerWidth);
+  // 휴대폰을 눕혀도 게임은 세로다. 문서의 스크롤은 기기 폭으로, 실제로 보이는 창은 게임 폭으로 잰다.
+  const noScroll = () => ev(() => {
+    const [w, h] = DS.upright.size();
+    if (document.documentElement.scrollWidth > w || document.body.scrollWidth > w) return false;
+    if (DS.upright.on() && (innerHeight !== w || innerWidth !== h || document.body.offsetWidth !== h)) return false;
+    return [...document.querySelectorAll('.wbcutov .wicin, .widex')].every(o => {
+      const b = o.getBoundingClientRect();
+      return b.left >= 0 && b.right <= innerWidth && o.scrollWidth <= o.clientWidth;
+    });
+  });
   const BADS = '—|–|위력|undefined|NaN|\\[object|\\{맹주\\}';
   await L.newGame(page, { cls: 'inf', name: '한울' });
   await closeAll();
@@ -37,7 +46,7 @@ module.exports = async function (page, shot, L) {
     });
     return out;
   });
-  A(c.all === 390 && c.n === 35 && !c.dup.length && Object.keys(c.all10).length === 10 && Object.keys(c.all10).every(k => c.all10[k] === 39), '390 위인, twenty-three in every class ' + JSON.stringify(c.all10) + '; 35 new ' + JSON.stringify(c.cls) + (c.dup.length ? ' dup ' + c.dup : ''));
+  A(c.all === 390 && c.n === 35 && !c.dup.length && Object.keys(c.all10).length === 10 && Object.keys(c.all10).every(k => c.all10[k] === 39), '390 위인, thirty-nine in every class ' + JSON.stringify(c.all10) + '; 35 new ' + JSON.stringify(c.cls) + (c.dup.length ? ' dup ' + c.dup : ''));
   A(!c.bad.length && !c.long.length && !c.nocon.length && !c.dj.length, 'new text: no em-dash, no 「위력」, no 「대장」, last words ≤ 24, epitaph ≤ 40, three stories, every skill names its 약점' + (c.bad.length + c.long.length + c.nocon.length + c.dj.length ? ' (' + c.bad.concat(c.long, c.nocon, c.dj).join(',') + ')' : ''));
   c = await ev(() => DS.WI3_IDS.filter(function (id) { return DS.WI[id].cls === 'mar'; }).filter(function (id) { var w = DS.WI[id]; return !/것이다|악!/.test(w.q) || !/것이다|악!/.test(w.sk.fl) || !w.an.every(function (a) { return /것이다/.test(a); }); }));
   A(!c.length, '해병 위인 speak in 해병 말투 (quote, skill line, stories)' + (c.length ? ' — ' + c.join(',') : ''));
@@ -128,8 +137,22 @@ module.exports = async function (page, shot, L) {
   A(c.def === -30 && Math.abs(c.me / c.base - 0.5) < 0.05, '스쿠나 약점 (힘이 돌아온 동안): defence −30% and healing halved (' + JSON.stringify(c) + ')'); DB.push('jekyll');
   c = await ev(() => window.__w3('w_jeonwoochi', function (c) { c.sim.units.forEach(function (v) { if (v.side === c.u.side) v.gauge = 80; }); }, function (c, L) { var e = L.filter(function (x) { return x.t === 'gauge' && x.by === c.u.id && x.id !== c.u.id; })[0]; return { v: e ? e.v : 0 }; }, true, 1));
   A(c.v === -15, '전우치 약점 (장난이 심하다): the nearest ally loses 15 게이지 (' + c.v + ')'); DB.push('jeonwoochi');
-  c = await ev(() => window.__w3('w_aladdin', null, function (c) { var b = c.u.buffs.def; return { p: b && b.p }; }, true, 1));
-  A(c.p === -30, '알라딘 약점: after the carpet his defence is −30% (' + c.p + ')'); DB.push('aladdin');
+  // 양탄자는 0.12초에 내린다. 0.05초씩 두 번까지는 약점이 없고 세 번째에 마지막 타격 뒤 적용된다.
+  c = await ev(() => {
+    function check(ticks) {
+      return window.__w3('w_aladdin', null, function (c, log) {
+        const b = c.u.buffs.def;
+        const hit = log.findIndex(e => e.t === 'beat' && e.sk === 'w_aladdin' && e.last);
+        const down = log.findIndex(e => e.t === 'buff' && e.id === c.u.id && e.s === 'def' && e.p === -30);
+        const end = log.findIndex(e => e.t === 'seqEnd' && e.sk === 'w_aladdin' && !e.cancel);
+        return { hit, down, end, p: b && b.p, t: b && b.t };
+      }, true, ticks);
+    }
+    return { before: check(2), after: check(3) };
+  });
+  A(c.before.hit < 0 && c.before.down < 0 && c.before.p == null && c.after.hit >= 0 &&
+    c.after.down > c.after.hit && c.after.end > c.after.down && c.after.p === -30 && c.after.t > 5.9 && c.after.t <= 6,
+    '알라딘 약점: 양탄자에서 내린 뒤 6초 동안 방어 −30% ' + JSON.stringify(c)); DB.push('aladdin');
   c = await ev(() => window.__w3('w_schweitzer', function (c) { c.foes.forEach(function (f) { f.hp = Math.max(1, Math.round(f.mhp / 2)); }); window.__h0 = c.foes.map(function (f) { return f.hp; }); }, function (c) { return { up: c.foes.filter(function (f, i) { return !f.dead && f.hp > window.__h0[i]; }).length }; }, true, 2));
   A(c.up >= 1, '윈리 약점 (적도 고친다): enemies are healed a little too (' + c.up + ' healed)'); DB.push('schweitzer');
   c = await ev(() => { SKS.stage('w_ondal', { side: 'ally' }); var cc = SKS.cur, sim = cc.sim, u = cc.u, r = []; u.ult = 'w_ondal'; [1, 2, 3].forEach(function (n) { u._wiN = n; r.push(DS.wiConOf(sim, u, 'w_ondal').k); }); return r; });
@@ -181,7 +204,7 @@ module.exports = async function (page, shot, L) {
     var box = o.querySelector('.wbbox') ? o.querySelector('.wbbox').innerText.replace(/\s+/g, ' ') : '';
     return { cards: cards.length, per: per, shadow: shadow, met: met, q3: q3, box: box, txt: o.innerText, live: DS.WI_LIST.filter(function (w) { return DS.wiLive(DS.G.save, w.id); }).length };
   });
-  A(c.cards === 390 && Object.keys(c.per).length === 10 && Object.keys(c.per).every(k => c.per[k] === 39), '도감: 390 cards, twenty-three per class ' + JSON.stringify(c.per));
+  A(c.cards === 390 && Object.keys(c.per).length === 10 && Object.keys(c.per).every(k => c.per[k] === 39), '도감: 390 cards, thirty-nine per class ' + JSON.stringify(c.per));
   A(c.met === c.live && c.shadow === 390 - c.live && c.q3 === 0, '도감: ' + c.met + ' met, ' + c.shadow + ' not met yet, none shown as 「???」 (5.39.0)');
   A(/숨은 인연 4\/12/.test(c.box) && /왕과 두 주술사/.test(c.box) && /세 주먹/.test(c.box), '도감 reads 「숨은 인연 4/12」: 「' + c.box.slice(0, 90) + '」');
   A(!new RegExp(BADS).test(c.txt), '도감 text: no NaN / undefined / em-dash');

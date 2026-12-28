@@ -101,5 +101,12 @@
   {"id":"alphonse","cls":"mar","version":"8.7.28"},
   {"id":"ran","cls":"cle","version":"8.7.28"},
   {"id":"gandalf","cls":"mag","version":"8.7.28"},
-  {"id":"marco","cls":"fly","version":"8.7.28"}
+  {"id":"marco","cls":"fly","version":"8.7.28"},
+  {"id":"drogo","cls":"cav","version":"8.7.30"},
+  {"id":"neji","cls":"cle","version":"8.7.30"},
+  {"id":"thing","cls":"mar","version":"8.7.30"},
+  {"id":"odysseus","cls":"arc","version":"8.7.30"},
+  {"id":"heiter","cls":"mon","version":"8.7.30"},
+  {"id":"puss","cls":"inf","version":"8.7.30"},
+  {"id":"gangrim","cls":"mag","version":"8.7.30"}
 ]

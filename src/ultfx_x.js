@@ -1,6 +1,6 @@
 // 명품 필살기 (x): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
-//   열 명의 한 장면: 큰 거미줄(피토) · 뿔 투구와 환영(로키) · 엇갈린 두 칼(데드풀) · 꽃의 가스와 상자 주먹(조커) · 번개 고리(플래시)
-//   · 채찍과 발톱(캣우먼) · 광선총과 둥근 배(한 솔로) · 쇠 창 한 바퀴(만달로리안) · 제트팩 비행(보바 펫) · 깃털 모자와 큰 눈(장화 신은 고양이).
+//   아홉 명의 한 장면: 큰 거미줄(피토) · 뿔 투구와 환영(로키) · 엇갈린 두 칼(데드풀) · 꽃의 가스와 상자 주먹(조커) · 번개 고리(플래시)
+//   · 채찍과 발톱(캣우먼) · 광선총과 둥근 배(한 솔로) · 쇠 창 한 바퀴(만달로리안) · 제트팩 비행(보바 펫).
 //   가슴 문양, 로고, 글자는 그리지 않는다.
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
@@ -445,51 +445,4 @@ function boba(sid, big) {
   });
 }
 boba('w_boba', false); boba('w_boba_x', true);
-
-// ───────── 장화 신은 고양이 · 번개 찌르기 / 아홉 번째 목숨: 올려다보는 얼굴과 별빛 칼끝 ─────────
-var PU = { fur: '#e8962a', fdk: '#a85a14', cream: '#fbe6c0', pink: '#f0909a', hat: '#3a2414', hdk: '#1e120a', plume: '#f4f0e0', blade: '#e8eef4', eye: '#1a1208', iris: '#9ad84a', shine: '#ffffff', star: '#fff6c8' };
-// 깃털 모자를 두 앞발로 쥐고 올려다보는 고양이 얼굴. 눈동자가 세로 실눈에서 동그랗게 커지고, sw 가 되면 홱 가늘어진다
-function pussFace(g, big, sw, k) {
-  var s, i, E = [-11, 11], ry = 9.6 * (1 - sw * 0.62), pw = sw > 0 ? 1.6 : 1.6 + big * 4.6;
-  g.fillStyle = PU.fdk; g.beginPath(); pk(g, [-26, -38, -22, -62, -8, -48]); pk(g, [26, -38, 22, -62, 8, -48]); disc(g, 0, -30, 30, 24, 1); g.fill();      // 귀와 머리의 그늘
-  g.fillStyle = PU.fur; g.beginPath(); disc(g, 0, -31, 28, 22.4, 1); g.fill();
-  g.fillStyle = PU.pink; g.beginPath(); pk(g, [-22, -42, -20, -56, -12, -47]); pk(g, [22, -42, 20, -56, 12, -47]); pk(g, [-3, -25, 3, -25, 0, -21.6]); g.fill();      // 귀 안과 코
-  g.fillStyle = PU.fdk; g.beginPath(); pk(g, [-6, -52, 0, -44, 6, -52, 3, -53, 0, -48, -3, -53]); E.forEach(function (ex) { disc(g, ex, -34, 9.4, ry + 1, 1); }); g.fill();      // 이마 무늬와 눈테
-  g.fillStyle = PU.cream; g.beginPath(); disc(g, -7, -20, 10, 7.4, 1); disc(g, 7, -20, 10, 7.4, 1); g.fill();      // 주둥이
-  g.strokeStyle = PU.hdk; g.lineWidth = 1; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, -21.6); g.lineTo(0, -19); g.moveTo(-4, -17.4); g.quadraticCurveTo(-2, -16, 0, -19); g.quadraticCurveTo(2, -16, 4, -17.4);
-  for (s = -1; s <= 1; s += 2) for (i = 0; i < 3; i++) { g.moveTo(s * 12, -21 + i * 2.4); g.lineTo(s * (34 + k), -24 + i * 4.6); } g.stroke(); g.lineCap = 'butt';      // 입과 수염
-  g.fillStyle = PU.iris; g.beginPath(); E.forEach(function (ex) { disc(g, ex, -34, 8.4, ry, 1); }); g.fill();
-  g.fillStyle = PU.eye; g.beginPath(); E.forEach(function (ex) { disc(g, ex, -34, min(7.9, pw), max(0.6, ry - 0.6), 1); }); g.fill();      // 세로 눈동자가 커진다 (sw 면 다시 실눈)
-  if (big > 0.4 && !sw) { g.fillStyle = PU.shine; g.beginPath(); E.forEach(function (ex) { disc(g, ex - 2.6, -37.6, 2.6 * big, 2.6 * big, 1); disc(g, ex + 2.4, -31, 1.2 * big, 1.2 * big, 1); }); g.fill(); }
-  col(g, PU.hdk, [-30, -4, 30, -4, 26, 4, -26, 4]); g.fillStyle = PU.hat; g.beginPath(); pk(g, [-28, -3, 28, -3, 24, 2.4, -24, 2.4]); pk(g, [-14, -3, -12, -14, 0, -17, 12, -14, 14, -3]); g.fill();      // 앞에 쥔 모자
-  g.fillStyle = PU.plume; g.beginPath(); g.moveTo(8, -12); g.quadraticCurveTo(30, -30, 42, -10); g.quadraticCurveTo(28, -20, 10, -7); g.closePath(); g.fill();      // 깃털
-  g.fillStyle = PU.fdk; g.beginPath(); disc(g, -13, -2, 7, 6, 1); disc(g, 13, -2, 7, 6, 1); g.fill(); g.fillStyle = PU.fur; g.beginPath(); disc(g, -13, -2.6, 6, 5, 1); disc(g, 13, -2.6, 6, 5, 1); g.fill();
-  g.fillStyle = PU.cream; g.beginPath(); for (i = -1; i <= 1; i++) { disc(g, -13 + i * 3, 1.4, 1.4, 1.2, 1); disc(g, 13 + i * 3, 1.4, 1.4, 1.2, 1); } g.fill();      // 모자 챙을 쥔 두 앞발
-}
-X.kind('puss_face', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var e = out(u01(f / 0.18)), big = out(u01((f - 0.12) / 0.3)), sw = f > p.sf ? 1 : 0, a = fade(f, 0.82), k = V.calmN ? 0 : sin(time * 6) * 1.5;
-  g.globalAlpha = a; at(g, x + p.s * 18, y + 6, (V.calmN ? 0 : sin(time * 3) * 0.04) - sw * 0.1 * p.s, [p.sz * e, p.sz * e], function () { pussFace(g, big, sw, k); });
-  g.globalAlpha = 1;
-} });
-// 가는 칼의 찌르기가 줄을 따라 번쩍이고, 칼끝마다 별 모양 빛이 튄다 (마지막 별이 가장 크다)
-X.kind('puss_star', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var n = p.lean ? 4 : 7, i, a = fade(f, 0.55);
-  for (i = 0; i < n; i++) { var z = u01((f - i * 0.04) / 0.12) * (1 - u01((f - i * 0.04 - 0.16) / 0.14)), last = i === n - 1, dd = (i + 1) / n * p.len, cx = x + cos(p.a) * dd, cy = y - 10 + sin(p.a) * dd + (last ? 0 : (hs(i, 3) - 0.5) * 16), an = p.a + (hs(i, 5) - 0.5) * 0.4; if (z <= 0) continue;
-    g.globalAlpha = a * z; g.fillStyle = PU.blade; at(g, cx - cos(an) * 10, cy - sin(an) * 10, an, 1, function () { U.lens(g, -18, 10, 1.8); g.fill(); });
-    var R = (last ? 20 : 9) * z; g.fillStyle = PU.fur; g.beginPath(); star(g, cx, cy, R * 1.2, last ? 5 : 4); g.fill(); g.fillStyle = PU.star; g.beginPath(); star(g, cx, cy, R, last ? 5 : 4); g.fill(); }
-  g.globalAlpha = 1;
-} });
-function puss(sid, big) {
-  if (!DS.SKILLS[sid]) return;
-  reg(sid, big, 'puss', function (c) {
-    var s = c.dx < -0.01 ? -1 : 1; c.o = [c.ux, c.uy]; c.dim(1.4).castPose(PU.fur).sfx('swoosh');
-    c.fx('puss_face', { x: c.ux, y: c.uy, s: s, sz: big ? 1.2 : 1.0, sf: 0.55, dur: 0.85 });
-  }, function (c) {
-    var L = c.tiles.length * 16, x = c.o[0], y = c.o[1];
-    c.at(0.42, function () { c.boom('sword').shake(big ? 0.38 : 0.28).stop(big ? 0.07 : 0.05); c.fx('puss_star', { x: x, y: y, a: c.ang, len: L, lean: c.lite, dur: 0.8 }); });      // 홱 바뀌어 찌른다 (피해는 엔진대로 먼저 들어가 있다)
-    c.fx('uf_scar', { x: x + cos(c.ang) * 0.6, y: y + 0.3 + sin(c.ang) * 0.6, a: c.ang, len: L, w: 2, c: PU.fur, c2: PU.blade, grow: 0.15, dur: 1.4 });
-    c.hits(function (hx, hy, k, u) { c.at(0.45 + k * 0.04, function () { c.fx('uf_slit', { x: hx, y: hy, tid: u && u.id, lx: hx, ly: hy, jx: 0, jy: -4, a: c.ang + 0.3, len: 26, w: 2, core: PU.fdk, c: PU.blade, dur: 0.25 }); c.sfx('pike_thrust'); }); }, 6);
-  });
-}
-puss('w_puss', false); puss('w_puss_x', true);
 })();

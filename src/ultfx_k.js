@@ -1,5 +1,5 @@
 // 명품 필살기 (k): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
-//   쇼토 · 엔데버 · 루키아 · 엘사 · 매그니토 · 완다 · 닥터 스트레인지 · 덤블도어 · 강림. 사람마다 한 장면을 따로 그린다 (붓은 (e) 와 같은 것을 이 파일에도 둔다).
+//   쇼토 · 엔데버 · 루키아 · 엘사 · 매그니토 · 완다 · 닥터 스트레인지 · 덤블도어. 사람마다 한 장면을 따로 그린다 (붓은 (e) 와 같은 것을 이 파일에도 둔다).
 //   예고 낙하(fall) · 특별 효과(wx) · 회복만 하는 기술은 엔진 값을 그대로 두고 그림만, 한 방짜리는 U.combo 로 박자를 나눈다 (skdmg 로 전과 같게 잰다).
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
@@ -334,46 +334,5 @@ function dumbledore(sid, big) {
 }
 dumbledore('w_dumbledore', false); dumbledore('w_dumbledore_x', true);
 
-// ───────── 강림 · 저승 포박 / 차사의 명 ─────────
-//   보통: 붉은 밧줄 셋이 활처럼 날아가 겨눈 자리 위에서 엇갈리고, 땅에 네 고리의 매듭이 지어져 조여든다. 각성: 그 뒤로 검은 저승 대문이 솟아 문짝이 열리고, 매듭이 조이면 문이 닫히며 가라앉는다
-var GR = { red: '#c8141c', lite: '#ff5a4a', dark: '#14080a', roof: '#22181c', glow: '#ff3a2a' };
-X.kind('gang_rope', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 활처럼 날아가는 밧줄 셋 (끝이 겨눈 자리)
-  var q = out(f * 1.6), a = f < 0.7 ? 1 : (1 - f) / 0.3, i;
-  g.strokeStyle = GR.red; g.lineWidth = 1.6; g.globalAlpha = a; g.beginPath();
-  for (i = 0; i < 3; i++) { var ex = p.ex + (i - 1) * 10, ey = p.ey + (i - 1) * 3, mx = (x + ex) / 2, my = (y + ey) / 2 - 30 - i * 8; g.moveTo(x, y - 8);
-    for (var j = 1; j <= 8; j++) { var u = j / 8 * q, v = 1 - u; g.lineTo(v * v * x + 2 * u * v * mx + u * u * ex, v * v * (y - 8) + 2 * u * v * my + u * u * ey); } }
-  g.stroke(); g.globalAlpha = 1;
-} });
-X.kind('gang_knot', { L: 0, draw: function (g, p, f, time, V, x, y) {      // 네 고리 매듭: 맺히고 → 조이고 → 풀려 사라진다
-  var el = f * p.dur, q = out(u01((el - p.tb * 0.5) / (p.tb * 0.5))), ti = u01((el - p.tb) / 0.15), a = f < 0.7 ? 1 : (1 - f) / 0.3, R = p.r * q * (1 - ti * 0.3), i;
-  if (R < 1) return;
-  for (var w = 0; w < 2; w++) { g.globalAlpha = a; g.strokeStyle = w ? GR.lite : GR.dark; g.lineWidth = w ? 1.4 : 3.4; g.beginPath();
-    for (i = 0; i < 4; i++) { var t = i * PI / 2 + PI / 4; g.moveTo(x, y); g.ellipse(x + cos(t) * R * 0.55, y + sin(t) * R * 0.25, R * 0.5, R * 0.2, t, PI, PI * 3); }
-    g.rect(x - R * 0.18, y - R * 0.08, R * 0.36, R * 0.16); g.stroke(); }
-  g.globalAlpha = 1;
-} });
-X.kind('gang_gate', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 저승 대문: 솟고 → 문짝이 열려 붉은 안 → 닫히며 가라앉는다
-  var el = f * p.dur, up = out(el / 0.3) * (1 - u01((el - p.tb - 0.05) / 0.25)), op = u01((el - 0.2) / 0.2) * (1 - u01((el - p.tb) / 0.08)), H = 38 * up, W2 = 22, gy = y - 12;
-  if (H < 2) return;
-  g.fillStyle = GR.glow; g.globalAlpha = 0.45 * op; g.fillRect(x - W2 + 3, gy - H + 6, W2 * 2 - 6, H - 6);
-  g.globalAlpha = 0.85; g.fillStyle = GR.dark; g.fillRect(x - W2, gy - H + 4, 4, H - 4); g.fillRect(x + W2 - 4, gy - H + 4, 4, H - 4);
-  var dw = (W2 - 4) * (1 - op * 0.8); g.fillRect(x - W2 + 4, gy - H + 6, dw, H - 6); g.fillRect(x + W2 - 4 - dw, gy - H + 6, dw, H - 6);
-  g.fillStyle = GR.roof; g.beginPath(); g.moveTo(x - W2 - 9, gy - H + 2); g.quadraticCurveTo(x - W2, gy - H + 4, x - W2 + 4, gy - H - 6); g.lineTo(x + W2 - 4, gy - H - 6); g.quadraticCurveTo(x + W2, gy - H + 4, x + W2 + 9, gy - H + 2); g.lineTo(x + W2 + 9, gy - H + 5); g.lineTo(x - W2 - 9, gy - H + 5); g.fill();
-  g.fillStyle = GR.red; g.fillRect(x - W2 - 6, gy - H + 4, W2 * 2 + 12, 1.5); g.globalAlpha = 1;
-} });
-function gangrim(sid, big) {
-  ult(sid, big, 'gangrim', { col: GR.red, pose: 'back', snd: 'hook',
-    mark: function (c, e) {
-      c.fx('gang_rope', { x: c.ux, y: c.uy, ex: c.cx * 16 + 8, ey: c.cy * 16 + 4, dur: e.dur + 0.3 });
-      c.fx('gang_knot', { x: c.cx, y: c.cy + 0.2, r: big ? 34 : 28, tb: e.dur, dur: e.dur + 0.8 });
-      if (big) c.fx('gang_gate', { x: c.cx, y: c.cy - 0.8, tb: e.dur, dur: e.dur + 0.35 });
-    },
-    beat: function (c) {
-      var x = c.cx, y = c.cy; c.boom(big ? 'dark' : 'ward').shake(big ? 0.38 : 0.24).stop(big ? 0.08 : 0.05).light(x, y - 1, 50, GR.glow, 0.7, 0.45);
-      c.hits(function (hx, hy) { c.burst(hx, hy - 0.3, [GR.lite, GR.red, '#2a0a0a'], 4, { spd: 30, up: 16, life: 0.45 }); }, 6);
-      c.fx('shock', { x: x, y: y, r: big ? 48 : 36, c: GR.red, c2: GR.dark, w: 3, dur: 0.45 });
-      if (big) c.flash(GR.dark, 0.1);
-    } });
-}
-gangrim('w_gangrim', false); gangrim('w_gangrim_x', true);
+// 저승 포박의 밧줄과 대문은 nethercord.js에서 두 타격 시각에 맞춘다.
 })();

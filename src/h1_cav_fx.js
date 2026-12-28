@@ -96,17 +96,6 @@ rider('eomer', ['#7ad86a','#3f6a3a','#c8a050','#c8f0a0','#a8805a'], 'charge', 'r
   for (i = 0; i < 3; i++) { var t = u01(f*1.6-i*.12); if (t > 0 && t < 1) R(g,x-4-i*3,y-26+t*20,2,8,W); }
   if (p.up && !p.lean && f > .3) for (i = 0; i < 3; i++) { var hx = x-40+(f-.3)*130-i*12, hy = y-4+i*5; R(g,hx-4,hy-3,9,4,'#1b162688'); R(g,hx+3,hy-7,3,4,'#1b162688'); R(g,hx-1,hy-9,3,6,'#1b162688'); }
 });
-// 칼 드로고. 금방울이 짤랑 튀고, 내려앉으며 초승달 칼빛이 아래에서 위로 한 번 휜다. 맞은 자리에 금 간 자국.
-rider('drogo', ['#e8ecf4','#6a4a30','#f2cc5c','#fff6c0','#5a3020'], 'slash', 'back', 'tile', function (g,p,f,x,y,s,c) {
-  var q = u01(f*6), i, n = p.lean ? 7 : 12;
-  if (f < .3 && f > .12) for (i = 0; i < 5; i++) { var a = i*1.3+f*14; R(g,x+cos(a)*10-1,y-14+sin(a)*5-abs(sin(f*30+i))*4,3,3,c[3]); }
-  if (q > 0) for (i = 0; i < n; i++) {
-    var t = i/(n-1); if (t > q) break;
-    var a = PI*.85-t*PI*.95, r = 16*s, px = x+cos(a)*r, py = y-6-sin(a)*r*.9, w = t > .3 && t < .8 ? 3 : 2;
-    B(g,px-w/2,py-w/2,w,w,c[1]); if (i%2 === 0) R(g,px+1,py-2,1,1,W);
-  }
-  if (f > .1) { var k = u01((f-.1)*4); R(g,x-1,y-10,2,rnd(10*k),c[5]); R(g,x-4,y-6,rnd(4*k),1,c[5]); R(g,x+1,y-4,rnd(5*k),1,c[5]); if (f < .3) spark(g,x,y-8,rnd(5*s),W); }
-});
 // 발키리. 하늘로 올라가 땅에 그림자만 남고, 비스듬히 내리꽂힌 길에 흰 깃털 줄이 남는다. 각성하면 하늘에 여전사 그림자가 줄을 선다.
 rider('valkyrie', ['#f4f4ee','#8a9ab8','#c8d4e4','#bfe8ff','#5aa8e8'], 'swoosh', 'rise', 'line', function (g,p,f,x,y,s,c) {
   var L = min(94,p.reach), up = u01(f*3.2), dive = ease(u01(f*5)), l = L*dive, i, n = p.lean ? 5 : 9;

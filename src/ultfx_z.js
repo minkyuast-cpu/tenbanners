@@ -1,5 +1,5 @@
 // 명품 필살기 (z): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
-//   웬즈데이 · 하이터 · 리커버리 걸 · 이에이리 쇼코 · 맨티스 · 덴데 · 이설화 · 민병구 · 팅커벨. 회복은 사람마다 다른 장면으로, 아군과 회복 숫자를 덮지 않게 옅게 · 0.8초 안에 비킨다
+//   웬즈데이 · 리커버리 걸 · 이에이리 쇼코 · 맨티스 · 덴데 · 이설화 · 민병구 · 팅커벨. 회복은 사람마다 다른 장면으로, 아군과 회복 숫자를 덮지 않게 옅게 · 0.8초 안에 비킨다
 //   예고 낙하(fall) · 특별 효과(wx) · 회복만 하는 기술은 엔진 값을 그대로 두고 그림만, 한 방짜리는 U.combo 로 박자를 나눈다 (skdmg 로 전과 같게 잰다).
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
@@ -86,37 +86,6 @@ function wednesday(sid, big) {
     } });
 }
 wednesday('w_wednesday', false); wednesday('w_wednesday_x', true);
-
-// ───────── 하이터 · 여신의 축복 / 착한 척의 끝 ─────────
-//   보통: 술잔을 내려놓고 손을 모으면, 아군 뒤쪽 위로 두 팔을 활짝 벌린 여신의 큰 빛 실루엣이 서서 햇살을 뿌리고, 금빛 깃털이 아군 위로 몇 장 내려앉는다. 각성: 여신의 등 뒤로 날개가 펼쳐지고 빛이 더 밝다
-var HT = { cup: ['#5a3a1a', '#c89a4a', '#ffe8a0'], wine: '#8a1a3a', god: ['#e8c060', '#fff0b8', '#ffffff'], feather: ['#c8a040', '#ffe8a0', '#ffffff'] };
-X.kind('ht_cup', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 내려놓은 술잔
-  var a = f < 0.85 ? 1 : (1 - f) / 0.15, bx = x + p.s * 10;
-  tone3(g, a, HT.cup, function (s) { g.beginPath(); g.moveTo(bx - 4 * s, y - 10); g.quadraticCurveTo(bx, y - 2 - 2 * s, bx + 4 * s, y - 10); g.closePath(); }); g.fillStyle = HT.cup[1]; g.fillRect(bx - 0.6, y - 5, 1.2, 4); g.fillRect(bx - 3, y - 1, 6, 1.4);
-  g.fillStyle = HT.wine; g.beginPath(); g.ellipse(bx, y - 9.6, 3.4, 0.9, 0, 0, TAU); g.fill(); g.globalAlpha = 1;
-} });
-X.kind('ht_goddess', { L: 0, draw: function (g, p, f, time, V, x, y) {      // 두 팔을 벌린 여신의 큰 빛 실루엣과 뒤로 퍼지는 햇살 (각성은 날개)
-  var up = out(u01(f / 0.3)), a = (f < 0.75 ? 1 : (1 - f) / 0.25) * 0.7, rot = V.calmN ? 0 : f * 0.4, i;
-  frame(g, x + p.s * 4, y + 32, 0, function () { g.scale(up * 1.1, up * 1.05);
-    g.globalAlpha = a * 0.35; g.fillStyle = HT.god[1]; g.beginPath(); for (i = 0; i < 12; i++) { var t = rot + i * TAU / 12; g.moveTo(0, -46); g.lineTo(cos(t - 0.08) * 70, -46 + sin(t - 0.08) * 70); g.lineTo(cos(t + 0.08) * 70, -46 + sin(t + 0.08) * 70); } g.fill();
-    if (p.m) for (var s = -1; s <= 1; s += 2) tone3(g, a * 0.8, HT.god, function (k) { cv(g, [[s * 4, -40], [s * 22 * k, -62 * k], [s * 46 * k, -66 * k], [s * 42 * k, -50], [s * 30 * k, -42], [s * 12, -36]]); });
-    tone3(g, a, HT.god, function (k) { cv(g, [[0, -58 * k], [5 * k, -54 * k], [4 * k, -46 * k], [18 * k, -44], [34 * k, -54 * k], [36 * k, -50 * k], [20 * k, -38], [8 * k, -36], [12 * k, 0], [-12 * k, 0], [-8 * k, -36], [-20 * k, -38], [-36 * k, -50 * k], [-34 * k, -54 * k], [-18 * k, -44], [-4 * k, -46 * k], [-5 * k, -54 * k]]); });
-    g.globalAlpha = a; g.strokeStyle = HT.god[2]; g.lineWidth = 1.4; g.beginPath(); g.ellipse(0, -62, 8, 2.4, 0, 0, TAU); g.stroke(); });
-  g.globalAlpha = 1;
-} });
-X.kind('ht_feather', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 아군 위로 흔들리며 내려앉는 깃털 (작고 옅게)
-  var t = follow(V, p), q = out(f), a = (f < 0.7 ? 1 : (1 - f) / 0.3) * 0.8, sw = V.calmN ? 0 : sin(f * 10 + p.c4) * 6;
-  frame(g, t[0] + sw, t[1] - 44 + q * 20, sw * 0.08 - 0.5, function () { tone3(g, a, HT.feather, function (s) { petal(g, 12 * s, 3 * s); }); }); g.globalAlpha = 1;
-} });
-function heiter(sid, big) {
-  ult(sid, big, 'heiter', { col: HT.god[1], pose: 'sink', snd: 'holy',
-    cast: function (c) { c.dim(1.9); },
-    beat: function (c) {
-      var s = fw(c); c.fx('ht_cup', { x: c.ux, y: c.uy, s: s, dur: 1.9 }); c.fx('ht_goddess', { x: c.ux, y: c.uy, s: s, m: big ? 1 : 0, dur: 1.9 }); c.sfx('holy').light(c.ux, c.uy - 2, 70, HT.god[1], 0.6, 1.5); if (big) c.flash(HT.god[2], 0.06);
-      c.at(0.6, function () { c.sfx('heal'); (c.ids || []).slice(0, c.lite ? 4 : 8).forEach(function (id, j) { var q = c.pos(id); if (q) c.fx('ht_feather', { x: q[0], y: q[1], tid: id, lx: q[0], ly: q[1], c4: j, dur: 1 }); }); });
-    } });
-}
-heiter('w_heiter', false); heiter('w_heiter_x', true);
 
 // ───────── 리커버리 걸 · 할머니 뽀뽀 / 보건실은 열려 있다 ─────────
 //   보통: 주사기 모양의 커다란 지팡이를 아군 뒤쪽 위로 높이 들어 꾹 누르면, 하늘에서 알록달록한 사탕이 아군 위로 쏟아진다. 가장 다친 아군에게는 분홍 하트가 하나 크게 뜬다. 각성: 사탕이 더 많이, 두 번 쏟아진다
