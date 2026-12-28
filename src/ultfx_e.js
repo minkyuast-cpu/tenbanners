@@ -1,5 +1,5 @@
 // 명품 필살기 (e): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
-//   고죠 · 세종 · 메구미 · 프리렌 · 야마모토 · 죠고 · 해리 · 로 · 우노하나 · 김독자. 사람마다 한 장면을 따로 그린다.
+//   고죠 · 세종 · 메구미 · 프리렌 · 야마모토 · 죠고 · 해리 · 로 · 우노하나. 사람마다 한 장면을 따로 그린다.
 //   예고 낙하(fall) · 특별 효과(wx) · 회복만 하는 기술은 엔진 값을 그대로 두고 그림만, 한 방짜리는 U.combo 로 박자를 나눈다 (skdmg 로 전과 같게 잰다).
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
@@ -401,48 +401,4 @@ function unohana(sid, big) {
     } });
 }
 unohana('w_unohana', false); unohana('w_unohana_x', true);
-
-// ───────── 김독자 · 책갈피 / 전지적 독자 시점 ─────────
-//   보통: 책장이 회오리로 돌아 올라 아군 위에서 펼쳐진다 (세종의 활자와 달리 줄글의 책장). 각성: 하늘을 가로지르는 별자리와 더 큰 책
-var DJ = { page: '#fbf3dc', ink: '#54548a', gold: '#ffd76a', star: '#dfe6ff', ribbon: '#d8424a' };
-function pg(g, w, h, a, lines) { g.globalAlpha = a; g.fillStyle = DJ.ink; g.fillRect(-1, -1, w + 2, h + 2); g.fillStyle = DJ.page; g.fillRect(0, 0, w, h); g.fillStyle = DJ.ink; for (var i = 0; i < lines; i++) g.fillRect(2, 2 + i * 2.6, w - 4 - (i % 3) * 2, 0.9); }
-X.kind('dokja_book', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var o = out(f * 4), a = env(f, 0.06, 0.2), z = p.z, fl = u01((f - 0.25) / 0.3);
-  frame(g, x, y - 28 * z - 6, 0, function () {
-    g.scale(z * o, z); pg(g, 11, 15, a, 5); g.save(); g.scale(-1, 1); pg(g, 11, 15, a, 5); g.restore();
-    g.fillStyle = DJ.ribbon; g.fillRect(-0.8, 13, 1.6, 7);
-    if (fl > 0 && fl < 1) { g.save(); g.scale(cos(fl * PI), 1); pg(g, 11, 15, a, 5); g.restore(); }
-  });
-  if (fl > 0) dot(g, x, y - 28 * z, 18 * z, DJ.gold, a * 0.18);
-  g.globalAlpha = 1;
-} });
-X.kind('dokja_page', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 책장이 회오리로 돌아 오르다가 아군 위로 날아가 펼쳐진다
-  var el = f * p.dur, a = env(f, 0.05, 0.25), sx = x + p.ox2 * 16, sy = y + p.oy2 * 16, an = el * 13 + p.sd * 1.7, r = 8 + el * 22, hx = sx + cos(an) * r, hy = sy - 10 - el * 70 + sin(an) * r * 0.4, q = out(u01((el - 0.45) / 0.3)), op = u01((el - 0.78) / 0.15), cx = hx + (x - hx) * q, cy = hy + (y - 26 - hy) * q;
-  if (el < 0.45 || op <= 0) frame(g, cx, cy, V.calmN ? 0 : sin(an) * 0.8 * (1 - q), function () { g.translate(-3.5, -4.5); pg(g, 7, 9, a, 3); });
-  else { frame(g, cx, cy, 0, function () { g.scale(op, 1); pg(g, 8, 10, a, 3); g.scale(-1, 1); pg(g, 8, 10, a, 3); }); dot(g, cx, cy + 5, 9 * op, DJ.gold, a * 0.3 * (1 - f)); if (f > 0.85) dot(g, x, y - 4, 4, DJ.gold, a); }
-  g.globalAlpha = 1;
-} });
-X.kind('dokja_sky', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 하늘의 별자리: 별이 켜지고 선이 이어진다
-  var a = env(f, 0.1, 0.25), n = p.lean ? 6 : 10, i, P = [], q;
-  for (i = 0; i < n; i++) P.push([x - 150 + 300 * i / (n - 1) + (hs(i, 3) - 0.5) * 20, y - 24 - hs(i, 7) * 26]);
-  g.strokeStyle = DJ.star; g.lineWidth = 1.1;
-  for (i = 1; i < n; i++) { q = u01(f * 2.4 - i * 0.1); if (q <= 0) continue; g.globalAlpha = a * 0.85; g.beginPath(); g.moveTo(P[i - 1][0], P[i - 1][1]); g.lineTo(P[i - 1][0] + (P[i][0] - P[i - 1][0]) * q, P[i - 1][1] + (P[i][1] - P[i - 1][1]) * q); g.stroke(); }
-  for (i = 0; i < n; i++) dot(g, P[i][0], P[i][1], 1.4 + abs(sin(time * 4 + i)) * (V.calmN ? 0 : 1), i % 3 ? DJ.star : DJ.gold, a);
-  g.globalAlpha = 1;
-} });
-function dokja(sid, big) {
-  ult(sid, big, 'dokja', { col: DJ.gold, pose: 'rise', snd: 'holy',
-    cast: function (c) {
-      c.fx('dokja_book', { x: c.ux, y: c.uy, z: big ? 1.5 : 1.15, dur: big ? 1.6 : 1.3 });
-      if (big) { c.fx('dokja_sky', { x: c.ux + c.s * 2.5, y: c.uy, lean: c.lite, dur: 1.9 }); c.wash('#1a1a3a', 0.1, 1.6); }
-    },
-    beat: function (c) {
-      c.hits(function (x, y, k) {
-        c.fx('dokja_page', { x: x, y: y, ox2: c.ux - x, oy2: c.uy - y, sd: k, d: 0.1, dur: 1.3 });
-        c.at(1.05, function () { c.ring(x, y, 12, DJ.gold, { dur: 0.4 }); c.burst(x, y - 1.2, [DJ.gold, DJ.page], 5, { spd: 14, up: -10, grav: 40, life: 0.6 }); });
-      }, 10);
-      c.light(c.ux, c.uy - 1, 46, DJ.gold, 0.6, 0.8).boom('runeTick'); c.at(0.5, function () { c.sfx('holy'); });
-    } });
-}
-dokja('w_dokja', false); dokja('w_dokja_x', true);
 })();

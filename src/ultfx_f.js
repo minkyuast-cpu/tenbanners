@@ -1,5 +1,5 @@
 // 명품 필살기 (f): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
-//   사교 여섯은 어둠의 결이 서로 다르다: 검은 불(이타치) · 운석(마다라) · 베는 선(스쿠나) · 멈춘 시간(디오) · 붉은 칼(베이더) · 깨지는 허상(아이젠).
+//   사교 다섯은 어둠의 결이 서로 다르다: 검은 불(이타치) · 운석(마다라) · 베는 선(스쿠나) · 멈춘 시간(디오) · 깨지는 허상(아이젠).
 //   궁병 넷은 화살의 수와 길이 다르다: 우솝은 높이 던지는 씨앗 다섯, 레골라스는 낮고 곧은 화살 두 벌, 우류는 빛 화살 비, 주몽은 열 칸을 꿰는 한 대.
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
@@ -207,19 +207,8 @@ function dio(sid, big) {
 }
 dio('w_dio', false); dio('w_dio_x', true);
 
-// ───────── 다스 베이더 · 어둠의 손 / 제국의 손: 붉은 칼 ─────────
-var VA = { red: '#ff2a3a', core: '#fff0f0', glow: '#7a0a14', ink: '#0a0810', grip: '#3a2a4a' };
-// 보이지 않는 손: 맞은 이의 목 둘레를 검은 기운이 죄어 든다
-X.kind('vader_grip', { L: 1, draw: function (g, p, f, time, V) {
-  var t = U.follow(V, p), a = X.env(f, 0.1, 0.2), e = out(f * 1.6), i, j, k = V.calmN ? 0 : time, cx = t[0], cy = t[1] - 9 - 4 * e;
-  g.globalAlpha = a * 0.35 * e; g.fillStyle = VA.ink; disc(g, cx, cy, 30, 20); g.fill();      // 짓누르는 어둠
-  for (j = 0; j < 3; j++) {      // 공기가 우그러지며 좁혀 드는 고리 셋
-    var q = (f * 1.8 + j / 3) % 1, R = 34 * (1 - q) + 4; g.globalAlpha = a * (0.4 + q * 0.6); g.fillStyle = j % 2 ? '#c84a8a' : '#8a3a9a';
-    g.beginPath(); for (i = 0; i <= 16; i++) { var an = i / 16 * PI * 2, w = 1 + 0.16 * sin(an * 5 + k * 9 + j); g[i ? 'lineTo' : 'moveTo'](cx + cos(an) * R * w, cy + sin(an) * R * 0.55 * w); }
-    for (i = 16; i >= 0; i--) { var an2 = i / 16 * PI * 2, w2 = 1 + 0.16 * sin(an2 * 5 + k * 9 + j); g.lineTo(cx + cos(an2) * (R * w2 - 3.4), cy + sin(an2) * (R * 0.55 * w2 - 2.2)); } g.fill();
-  }
-  g.globalAlpha = a; g.fillStyle = VA.red; hoop(g, cx, cy, 6, 2.6, 1.2); g.globalAlpha = 1;
-} });
+// 큰 원은 갈고리가 돌아오는 순간에도 쓴다. 손과 날의 움직임은 vise.js에서 그린다.
+var VA = { red: '#ff2a3a', core: '#fff0f0', glow: '#7a0a14' };
 // 어둠 속에서 붉은 칼이 크게 원을 그린다: 두꺼운 초승달 띠가 돌아간다
 X.kind('vader_arc', { L: 1, draw: function (g, p, f, time, V) {
   var t = U.follow(V, p), sw = out(f / 0.5) * p.sw, a = f > 0.6 ? (1 - f) / 0.4 : 1, i, n = 18, R = p.r, cx = t[0], cy = t[1] - 8;
@@ -227,35 +216,7 @@ X.kind('vader_arc', { L: 1, draw: function (g, p, f, time, V) {
   band(R - 2, R + 4, VA.glow, 0.5); band(R - 1, R + 1.6, VA.red, 1); band(R - 0.2, R + 0.6, VA.core, 1);
   g.globalAlpha = 1;
 } });
-// 붉은 광선검: 돌며 날아가 맞은 이를 지나 돌아온다
-X.kind('vader_saber', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var t = U.follow(V, p), q = f < 0.5 ? out(f * 2) : out((1 - f) * 2), px = x + (t[0] - x) * q, py = y - 8 + (t[1] - 8 - (y - 8)) * q - sin(PI * f) * 10, rot = V.calmN ? 0.6 : f * (p.big ? 30 : 22);
-  frame(g, px, py, rot, function () { var L = p.big ? 22 : 18; g.globalAlpha = 0.35; g.fillStyle = VA.red; U.lens(g, -L - 4, L + 4, 5.5); g.fill(); g.globalAlpha = 1; g.fillStyle = VA.red; U.lens(g, -L, L, 2.6); g.fill(); g.fillStyle = VA.core; U.lens(g, -L + 2, L - 2, 1.1); g.fill(); g.fillStyle = '#c8ccd8'; g.fillRect(-2.5, -1.2, 5, 2.4); });
-  g.globalAlpha = 1;
-} });
 X.sound && X.sound('vad_hum', function (tone, noise) { tone(92, 88, 0.4, 'sawtooth', 0.07); tone(184, 176, 0.4, 'square', 0.025); }, 1.4);
-function vader(sid, big) {
-  if (!DS.SKILLS[sid]) return; var B = DS.SKILLS[sid].beats;
-  reg(sid, big, 'darthvader', function (c) { c.dim(B[2] + 0.6).castPose(VA.red).sfx('dark'); }, function (c, i, lastB) {
-    var t = tgt(c), a = c.ang;
-    if (i === 0) { c.fx('vader_grip', { x: t.x, y: t.y, tid: t.id, lx: t.x, ly: t.y, dur: B[1] - B[0] + 0.25 }); c.pose('rise', 0.5, 3).sfx('curse').light(t.x, t.y - 0.6, 24, VA.grip, 0.5, 0.6); return; }
-    if (i === 1) {      // 들어 올린 채로 붉은 칼이 크게 한 바퀴
-      if (!c.calm) c.lunge(c.dx, c.dy); c.sfx('vad_hum').shake(0.2).stop(0.04).wash('#120810', 0.08, 0.6);
-      c.fx('vader_arc', { x: t.x, y: t.y, tid: t.id, lx: t.x, ly: t.y, r: big ? 26 : 21, w: big ? 7 : 5.5, a0: a + PI * 0.9, sw: PI * 1.6, dur: 0.55 });
-      c.spray(t.x, t.y - 0.4, [VA.red, VA.core, VA.glow], 7, a, 0.8, { spd: 90, up: 14, life: 0.35, size: 2 });
-      return;
-    }
-    c.fx('vader_saber', { x: c.ux, y: c.uy, tid: t.id, lx: t.x, ly: t.y, big: big, dur: 0.7 });
-    c.at(0.33, function () {
-      c.boom('yoruCut').shake(big ? 0.4 : 0.26).stop(big ? 0.08 : 0.05).light(t.x, t.y, 40, VA.red, 0.7, 0.4);
-      c.fx('vader_arc', { x: t.x, y: t.y, tid: t.id, lx: t.x, ly: t.y, r: big ? 30 : 24, w: big ? 8 : 6, a0: a - PI * 0.4, sw: PI * 1.9, dur: 0.5 });
-      [a + 0.8, a - 0.8].forEach(function (b) { c.fx('uf_slit', { x: t.x, y: t.y, tid: t.id, lx: t.x, ly: t.y, jx: 0, jy: -5, a: b, len: big ? 64 : 48, w: big ? 3.8 : 3, core: VA.core, c: VA.red, dur: 0.42 }); });
-      c.fx('crack', { x: t.x, y: t.y + 0.2, r: big ? 26 : 18, n: 6, c: VA.red, dur: 2 });
-      if (big) { c.fx('shock', { x: t.x, y: t.y, r0: 4, r: 40, w: 4, c: VA.red, dur: 0.5 }); c.flash(VA.red, 0.07); }
-    });
-  });
-}
-vader('w_darthvader', false); vader('w_darthvader_x', true);
 
 // ───────── 아이젠 소스케 · 흑관 / 경화수월: 깨지는 허상 ─────────
 var AI = { slab: '#14101e', rim: '#8a6ad8', pale: '#e8e0ff', glass: '#bfe0ff', deep: '#3a2a6a' };

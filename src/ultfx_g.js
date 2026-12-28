@@ -183,23 +183,9 @@ X.kind('wolvie_tear', { L: 1, draw: function (g, p, f, time, V, x, y) {
 } });
 X.sound && X.sound('wolvieSnikt', function (tone, noise) { noise(0.05, 0.2, 5200, 0.9, 0, 'highpass'); tone(2100, 3400, 0.12, 'triangle', 0.06, 0.02); noise(0.12, 0.12, 3300, 0.8, 0.05, 'bandpass'); }, 1.4);
 function wolvie(sid, big) {
-  var B = big ? [0.42, 0.52, 0.62, 0.72, 0.82, 0.92, 1.42] : [0.36, 0.52, 0.68, 1.04], last0 = B.length - 1, AN = [0.5, 2.5, -0.35, 1.7, 3.5, 0.95];
-  if (!U.combo(sid, big ? { beats: B, w: [1, 1, 1, 1, 1, 1, 5], k: 1.32, desc: '이성을 놓고 둘레 적을 여섯 번 할퀸 뒤 크게 찢는다. 모두 더해 330%. 준 피해의 40%를 회복하고 표식을 건다. 내 공격이 10초 동안 20% 오른다. 약점: 체력이 절반 아래면 세고 90% 이상이면 약하다.' }
-    : { beats: B, w: [1, 1, 1, 2], k: 1.2, desc: '발톱을 세워 둘레 적을 세 번 할퀴고 두 손으로 엇갈려 찢는다. 모두 더해 260%. 준 피해의 30%를 회복하고, 표식으로 8초 동안 피해를 20% 더 받게 한다. 약점: 체력이 절반 아래면 세고 90% 이상이면 약하다.' })) return;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'wolvie', own: 1,
-    cast: function (c) {
-      open(c).dim(B[last0] + 0.45).castPose(WO.red).pose('sink', B[0], big ? 5 : 4).sfx('wolvieSnikt').light(c.ux, c.uy, 34, WO.red, 0.5, B[0]);
-      [-1, 1].forEach(function (s) { c.fx('wolvie_claw', { x: c.ux + s * 0.75, y: c.uy - 0.5, a: -PI / 2 + s * 0.35, s: s, len: big ? 32 : 26, gap: 3.6, w: 1.1, dur: B[0] + 0.05 }); });
-      if (big) { c.ring(c.ux, c.uy, 48, WO.red, { dur: 0.35, w: 2 }).sfx('ichigoRoar'); c.at(1.06, function () { c.pose('sink', 0.36, 7).sfx('charge').ring(c.ux, c.uy, 44, WO.red, { inv: 1, dur: 0.32 }); }); }
-    },
-    beat: function (c, i, last) {
-      var x = c.ux, y = c.uy, cols = [WO.red, WO.dark, WO.steel], z;
-      if (!last) { z = AN[i % 6]; c.fx('wolvie_claw', { x: x + cos(z * 2.1 + i) * 0.7, y: y + sin(z * 2.1 + i) * 0.5, a: z, s: i % 2 ? 1 : -1, len: big ? 70 : 62, gap: big ? 8.5 : 8, w: big ? 2.7 : 2.4, dur: big ? 0.26 : 0.34 }); c.sfx(i % 2 ? 'slash' : 'wolvieSnikt').shake(big ? 0.18 : 0.14); if (!c.calm) c.lunge(cos(z), sin(z)); chips(c, cols, big ? 2 : 4); return; }
-      if (big) { c.fx('wolvie_tear', { x: x, y: y, a: -0.5 * c.s, s: c.s, len: 158, gap: 21, w: 7, dur: 0.95 }); c.wash(WO.dark, 0.1, 1); [-1, 0, 1].forEach(function (k) { c.fx('uf_scar', { x: x - 2.6, y: y + 0.4 + c.s * 1.2 + k * 0.9, a: -0.4 * c.s, len: 84, w: 2, c: WO.red, c2: WO.steel, grow: 0.1, dur: 2 }); }); }
-      else [-1, 1].forEach(function (s) { c.fx('wolvie_claw', { x: x, y: y, a: s > 0 ? 0.62 : PI - 0.62, s: s, len: 92, gap: 10, w: 3.6, dur: 0.6 }); });
-      bang(c, big, big ? 'yoruCut' : 'wolvieSnikt', x, y, WO.steel, cols, -PI / 2, 3);
-      c.at(0.25, function () { c.ring(c.ux, c.uy, 22, WO.gold, { dur: 0.5, rise: 6 }); });
-    } });
+  var B = big ? [0.42, 0.52, 0.62, 0.72, 0.82, 0.92, 1.42] : [0.36, 0.52, 0.68, 1.04];
+  U.combo(sid, big ? { beats: B, w: [1, 1, 1, 1, 1, 1, 5], k: 1.32, desc: '이성을 놓고 둘레 적을 여섯 번 할퀸 뒤 크게 찢는다. 모두 더해 330%. 준 피해의 40%를 회복하고 표식을 건다. 내 공격이 10초 동안 20% 오른다. 약점: 체력이 절반 아래면 세고 90% 이상이면 약하다.' }
+    : { beats: B, w: [1, 1, 1, 2], k: 1.2, desc: '발톱을 세워 둘레 적을 세 번 할퀴고 두 손으로 엇갈려 찢는다. 모두 더해 260%. 준 피해의 30%를 회복하고, 표식으로 8초 동안 피해를 20% 더 받게 한다. 약점: 체력이 절반 아래면 세고 90% 이상이면 약하다.' });
 }
 wolvie('w_wolvie', false); wolvie('w_wolvie_x', true);
 

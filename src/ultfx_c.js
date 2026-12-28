@@ -250,17 +250,26 @@ function knight(g, a, sa, ph, e) {
   if (e > 0) { al(g, a * e); g.fillStyle = JW.e; g.fillRect(1, -64, 3, 1.8); g.fillRect(6, -64, 2.6, 1.8); al(g, a * e * 0.4); g.fillStyle = JW.v; g.fillRect(-1, -66, 11, 6); }
 }
 X.kind('jinwoo_rise', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var o = U.follow(V, p), R = p.r, n = p.lean ? 3 : 5, h = (n - 1) / 2, S = p.big ? 0.6 : 0.52, a = f < 0.82 ? 1 : (1 - f) / 0.18, go = out(u01((f - 0.5) / 0.14)), cut = u01((f - 0.64) / 0.14), d = x < o[0] ? -1 : 1, ph = V.calmN ? 0 : time * 3, i, j, k, sa;
+  var o = U.follow(V, p), R = p.r, n = p.n, h = (n - 1) / 2, S = p.big ? 0.72 : 0.62, a = f < 0.82 ? 1 : (1 - f) / 0.18, go = out(u01((f - 0.5) / 0.14)), cut = u01((f - 0.64) / 0.14), d = x < o[0] ? -1 : 1, ph = V.calmN ? 0 : time * 3, i, j, k, sa;
   al(g, a * 0.28 * min(1, f * 6)); g.fillStyle = JW.k; g.strokeStyle = JW.v; g.lineWidth = 1.2; g.beginPath(); g.ellipse(o[0], o[1] + 4, R, R * 0.38, 0, 0, PI * 2); g.fill(); al(g, a * 0.5); g.stroke();
-  [0, 4, 1, 3, 2].forEach(function (j) {
+  [0, 2, 1].forEach(function (j) {
     if (j >= n) return;
     k = out(u01((f - 0.04 - 0.07 * j) / 0.2)); if (k <= 0) return;
     sa = f < 0.42 ? 0.9 : f < 0.64 ? 0.9 - 3.1 * out(u01((f - 0.42) / 0.1)) : -2.2 + 3.5 * out(cut * 2);
-    var px = o[0] + (j - h) * 30 * S, py = o[1] + 6 - Math.abs(j - h) * 8;
-    px += (x + (j - h) * 16 - d * 10 - px) * go; py += (y + 8 - Math.abs(j - h) * 4 - py) * go + (1 - k) * 24;
+    var px = o[0] + (j - h) * 43 * S, py = o[1] + 6 - Math.abs(j - h) * 8;
+    px += (x + (j - h) * 22 - d * 10 - px) * go; py += (y + 8 - Math.abs(j - h) * 4 - py) * go + (1 - k) * 24;
     g.save(); g.translate(px, py); g.scale(d * S, S);
-    if (go > 0 && go < 1 && j % 2 < 1) { g.save(); g.translate(-30 * (1 - go), 0); knight(g, a * 0.25, sa, ph + j, -1); g.restore(); }
+    if (!V.calmN && go > 0 && go < 1 && j % 2 < 1) { g.save(); g.translate(-30 * (1 - go), 0); knight(g, a * 0.25, sa, ph + j, -1); g.restore(); }
     knight(g, a * k, sa, ph + j, u01((f - 0.24 - 0.05 * j) / 0.1));
+    // 어깨의 두 철판과 칼등의 빛이 작은 병사에게도 남는다.
+    al(g, a * k);
+    g.fillStyle = JW.d; g.fillRect(-16, -49, 12, 6); g.fillRect(-13, -42, 11, 4); g.fillRect(6, -49, 9, 4);
+    g.fillStyle = JW.v; g.fillRect(-16, -49, 12, 2); g.fillRect(-13, -42, 10, 1); g.fillRect(-9, -35, 7, 1);
+    g.fillStyle = p.big ? '#96fff1' : JW.e;
+    g.fillRect(-16, -49, 6, 2); g.fillRect(10, -49, 4, 2);
+    g.translate(17, -45); g.rotate(sa);
+    g.fillRect(10, -2, 43, 1.4); g.fillRect(8, -5, 2, 10);
+    if (p.big) { g.fillStyle = JW.v; g.fillRect(9, 4, 26, 1.7); }
     g.restore();
   });
   if (cut > 0 && cut < 1) for (i = 0; i < 2; i++) frame(g, x, y - 18, (i ? 0.7 : -0.7) * d, function () { three(g, 1 - cut, JW.k, JW.v, function (m) { U.lens(g, -52 * m, 52 * m * out(cut * 1.6), 6 * m); }); });
@@ -271,19 +280,6 @@ function jinwoo(sid, big) {
   var S = DS.SKILLS[sid]; if (!S) return;
   if (!S.beats) U.combo(sid, big ? { beats: [0.32, 0.52, 0.92], w: [0.27, 0.27, 0.46], k: U.km.jinwoox, desc: '단검을 두 번 엇갈려 긋고 그림자를 터뜨려 둘레 적에게 모두 250%, 게이지를 30 깎는다. 22초 동안 싸울 그림자 병사 셋을 일으키고 나는 다른 자리로 옮긴다.' }
     : { beats: [0.34, 0.72], w: [0.45, 0.55], k: U.km.jinwoo, desc: '단검을 엇갈려 긋고 그림자를 터뜨려 둘레 적에게 모두 190%. 18초 동안 싸울 그림자 병사 둘을 일으키고 나는 다른 자리로 옮긴다.' });
-  var B = S.beats || [0.3];
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'jinwoo', own: 1,
-    cast: function (c) { con(c); c.o = [c.ux, c.uy, c.ang]; c.dim(last(B) + 1.4).castPose(JW.v).sfx('dark').light(c.ux, c.uy, 26, JW.v, 0.5, B[0]); if (!c.calm) c.pose('back', B[0] - 0.04, 3); },
-    beat: function (c, i, L) {
-      var o = c.o, D = big ? 1.5 : 1.3, q = [0, 0, 0];
-      if (!L) { c.fx('jinwoo_cut', { x: o[0], y: o[1], a: o[2] + i * 0.8, big: big, dur: 0.42 }); c.sfx('slash').shake(0.12); if (!c.calm) c.ghost(0, 0, JW.v, 0.25, 0.5); }
-      c.hits(function (tx, ty) { q[0] += tx; q[1] += ty; q[2]++; c.burst(tx, ty - 0.3, [JW.v, JW.d, JW.e], c.lite ? 3 : 5, { spd: 50, up: 30, life: 0.45 }); }, 8);
-      if (L) {
-        q = q[2] ? [q[0] / q[2], q[1] / q[2]] : [c.cx, c.cy];
-        c.fx('jinwoo_rise', { x: q[0], y: q[1], tid: c.u && c.u.id, lx: c.ux, ly: c.uy, r: big ? 40 : 32, big: big, lean: c.lite, dur: D }); c.boom('curse').shake(0.16).light(q[0], q[1], 40, JW.v, 0.6, 0.5);
-        c.at(D * 0.66, function (c) { c.sfx('slash').shake(big ? 0.34 : 0.22).stop(0.04).light(q[0], q[1], 44, JW.v, 0.7, 0.3); if (big) c.wash(JW.d, 0.1, 0.6); c.burst(q[0], q[1] - 0.3, [JW.v, JW.e, JW.d], c.lite ? 4 : 10, { spd: 90, up: 30, life: 0.45 }); });
-      }
-    } });
 }
 U.km.jinwoo = 1.11; U.km.jinwoox = 1.16;
 jinwoo('w_jinwoo', false); jinwoo('w_jinwoo_x', true);

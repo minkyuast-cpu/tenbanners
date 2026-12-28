@@ -710,6 +710,11 @@ V.handle = function (evs) {
           next.id === e.id && next.sk === e.sk && caster && callsSkill(self, caster.u, e)) return;
     }
     self.handle1(e, sim, hits && hits[i]);
+    // 소환 판정 뒤 병사가 화면에 생긴 순간에만 그 시전의 장비를 건넨다.
+    if (e.t === 'spawn' && self.skLast) {
+      var recruit = self.vu[e.id], origin = recruit && recruit.u.owner && self.skLast[recruit.u.owner];
+      if (origin && origin.onSpawn) origin.onSpawn(origin, recruit, e);
+    }
     // 즉시 기술은 따로 박자가 없으므로 같은 시전 직후의 판정만 읽는다.
     if (e.t === 'skill' && !e.qid && self.skLast) {
       var instant = self.skLast[e.id];

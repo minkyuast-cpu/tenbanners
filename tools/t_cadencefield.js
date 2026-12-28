@@ -108,7 +108,20 @@ module.exports=async (page,shot,L)=>{
           if(id==='hitsugaya')traces.push([victim,'smudge']);
           if(['sam','walker','ochako','sue','buzz'].includes(id))traces.push([actor,'vow']);
           if(['sengoku','shifu','yoda','koby','maul'].includes(id)||['sasuke','donquixote'].includes(id)&&big)traces.push([actor,'attire']);
-          if(id==='shanks')traces.push([actor,'rally']);
+          if(id==='shanks'||id==='dokja'||id==='kisame'&&big)traces.push([actor,'rally']);
+          if(id==='kisame')traces.push([victim,'spray']);
+          if(id==='wolvie'){
+            traces.push([victim,'seam']);
+            if(big)traces.push([actor,'attire']);
+          }
+          if(id==='jinwoo'){
+            const gang=m.units.filter(o=>o.owner===u.id&&o.role==='summon');
+            check(gang.length===(big?3:2),'그림자 병사 수');
+            for(const o of gang)traces.push([v.vu[o.id],'attire']);
+          }
+          if(id==='darthvader')traces.push([victim,'smudge']);
+          if(id==='yor')traces.push([victim,'splinter']);
+          if(id==='shoto')traces.push([victim,'snare']);
           if(id==='katakuri')traces.push([actor,'plate'],[victim,'snare']);
           for(const [who,slot] of traces)check(!!M.worn(v,who,slot),'남은 효과 '+slot);
           for(const who of [actor,victim]){
@@ -137,5 +150,5 @@ module.exports=async (page,shot,L)=>{
     return {fields,duels,inherited,errors:D.skfx.stat.err,counts};
   },roster);
   console.log('hits',result.counts.join(','));
-  L.assert(result.fields===160&&result.duels===320&&result.inherited===256&&!result.errors,'들판 160회, 전당 양쪽 320회와 계승 256회');
+  L.assert(result.fields===174&&result.duels===348&&result.inherited===284&&!result.errors,'들판 174회, 전당 양쪽 348회와 계승 284회');
 };
