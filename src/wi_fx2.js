@@ -687,8 +687,9 @@ function wiEv(V, e) {
   switch (e.t) {
     case 'wiHold':      // 묶인 적 위의 표시는 묶은 사람에 따라 다르다 (시계와 사슬 · 찌릿한 번개 · 느낌표 · 붙잡은 손)
       c = ctxOf(V, e.by); p = pos(V, e.id); if (!c || !p) break;
-      // 밀려난 적을 따라가는 뿌리가 있으면 처음 맞은 빈칸에 올가미를 그리지 않는다.
-      if (c.rootArt && c.staff && V.vu[e.id] && c.staff.knots.some(function (k) {
+      // 적을 따라가는 뿌리나 발목 고정쇠가 있으면 처음 맞은 칸에 올가미를 그리지 않는다.
+      var knots = c.rootArt && c.staff && c.staff.knots || c.rotorArt && c.rotor && c.rotor.pins;
+      if (knots && V.vu[e.id] && knots.some(function (k) {
         return k.id === e.id && k.until === V.vu[e.id].u._wHoldT;
       })) break;
       // 번개 덫이 실제로 그려질 때만 발밑의 공용 고리를 뺀다.

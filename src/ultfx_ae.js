@@ -258,30 +258,6 @@ function kurt(sid, big) {
 U.km.kurt = 1.12; U.km.kurtx = 1.18;
 kurt('w_kurt', false); kurt('w_kurt_x', true);
 
-// ───────── 수 스톰 · 보이지 않는 막 ─────────
-//   아군마다 투명한 힘의 방울이 반짝이는 테와 굴절선을 그리며 덮인다. 각성은 모두를 감싸는 큰 둥근 지붕이 먼저 선다. 피해가 없는 기술이라 그 순간에 맞춘다. 힘의 막
-var SU = { b: '#7ac8ff', w: '#f0faff', p: '#c8e8ff', d: '#2a6aa8' };
-X.kind('sue_bubble', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var t = U.follow(V, p), q = out(u01(f / 0.3)), a = f < 0.7 ? 1 : (1 - f) / 0.3, R = p.r * q, cx = t[0], cy = t[1] - 4, i;
-  al(g, a * 0.18); g.fillStyle = SU.b; g.beginPath(); g.arc(cx, cy, R, 0, PI * 2); g.fill();
-  al(g, a * 0.85); g.strokeStyle = SU.w; g.lineWidth = 1.6; g.beginPath(); g.arc(cx, cy, R, 0, PI * 2); g.stroke();
-  g.lineWidth = 1; g.strokeStyle = SU.p; g.beginPath(); for (i = 0; i < 3; i++) { var an = time * 1.5 + i * 2.1; g.moveTo(cx + cos(an) * R * 0.9, cy + sin(an) * R * 0.3); g.quadraticCurveTo(cx, cy - R * 0.2 * (i - 1), cx - cos(an) * R * 0.9, cy - sin(an) * R * 0.3); } g.stroke();
-  al(g, a); g.fillStyle = W; g.beginPath(); g.ellipse(cx - R * 0.45, cy - R * 0.5, R * 0.18, R * 0.08, -0.6, 0, PI * 2); g.fill();
-  var sw = u01((f - 0.05) / 0.35); if (sw > 0 && sw < 1) { al(g, a * (1 - sw)); g.strokeStyle = W; g.lineWidth = 2.4; g.beginPath(); g.arc(cx, cy, R, -PI / 2 - 0.4 + sw * PI * 2, -PI / 2 + 0.4 + sw * PI * 2); g.stroke(); }
-  al(g, 1);
-} });
-function sue(sid, big) {
-  var S = DS.SKILLS[sid]; if (!S) return;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'sue', own: 1,
-    cast: function (c) { con(c); c.dim(big ? 1.3 : 1.1).castPose(SU.b).sfx('buff'); if (!c.calm) c.pose('rise', 0.3, 3); if (big) c.fx('sue_bubble', { x: c.ux, y: c.uy, tid: c.u && c.u.id, lx: c.ux, ly: c.uy, r: 40, dur: 1 }); },
-    beat: function (c) {
-      var V = c.V, me = c.u ? c.u.side : 'ally', id, w, n = 0;
-      for (id in V.vu) { w = V.vu[id]; if (!w.u || w.u.dead || w.dying >= 0 || w.u.side !== me || n >= (c.lite ? 4 : 8) || !V.onScreen(w.x, w.y)) continue; n++; c.fx('sue_bubble', { x: w.x, y: w.y, tid: w.u.id, lx: w.x, ly: w.y, r: 13, dur: 1.1, d: n * 0.05 }); }
-      c.boom('holy').light(c.ux, c.uy, 50, SU.p, 0.5, 0.5); if (big) c.wash(SU.d, 0.06, 0.6);
-    } });
-}
-sue('w_sue', false); sue('w_sue_x', true);
-
 // ───────── 리드 리처즈 · 늘어나는 팔 ─────────
 //   푸른 소매의 팔이 고무처럼 굽이치며 늘어나 과녁 둘레를 둘둘 감고, 엔진이 떨어뜨리는 순간(0.4초) 꽉 조인다. 각성은 두 팔이 감는다. 팔
 var RD = { b: '#2a5ac8', d: '#0e1e4a', l: '#8ab0ff', k: '#1a1a24', w: '#f0f4ff', s: '#e8b890' };

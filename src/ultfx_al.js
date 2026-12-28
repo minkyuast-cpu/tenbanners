@@ -1,6 +1,6 @@
 // 명품 필살기 (al): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
 //   얼굴 · 몸 · 손은 그리지 않고 물건과 장면 하나로 그 사람이 되게 한다:
-//   말풍선과 발굽 자국(동키) · 펼친 날개(버즈) · 들어 올려 내리찍는 자동차(인크레더블) · 당근 펜과 소리 물결(주디) · 발바닥 얼음과자(닉)
+//   말풍선과 발굽 자국(동키) · 들어 올려 내리찍는 자동차(인크레더블) · 당근 펜과 소리 물결(주디) · 발바닥 얼음과자(닉)
 //   · 쭉 늘어나는 고무 띠(엘라스티걸) · 멈춘 물방울(퀵실버) · 물 위의 물살(대시) · 올가미 밧줄(제시).
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
@@ -55,31 +55,6 @@ function donkey(sid, big) {
   });
 }
 donkey('w_donkey', false); donkey('w_donkey_x', true);
-
-// ───────── 버즈 · 멋지게 떨어지기 / 무한한 공간 저 너머로: 펼친 날개 ─────────
-var BZ = { wing: '#f4f4f8', wdk: '#8a8aa8', stripe: '#7a3ab8', green: '#5ad84a', red: '#e8303a', star: '#fff6c8', trail: '#c8b8ff' };
-// 흰 날개 한 쌍(보라 줄과 초록 끝)이 펼쳐져 별 자취를 끌며 떨어질 자리로 내리꽂힌다 (몸은 그리지 않는다)
-X.kind('buzz_wings', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var q = u01(f / 0.7), op = out(u01(f / 0.15)), tx = p.tx * 16 + 8, ty = p.ty * 16, px = x + (tx - x) * q, py = y - 50 + (ty - y + 40) * q * q - sin(q * PI) * 30, an = Math.atan2(ty - py, tx - px), a = fade(f, 0.72), i, S = p.sz * op;
-  if (q > 0.05) { g.globalAlpha = a * 0.6; g.fillStyle = BZ.trail; g.beginPath(); for (i = 0; i < 8; i++) { var z = max(0, q - i * 0.05), sx = x + (tx - x) * z, sy = y - 50 + (ty - y + 40) * z * z - sin(z * PI) * 30; star(g, sx, sy, 6 - i * 0.5, 4); } g.fill(); }      // 별 자취
-  if (q >= 1) { g.globalAlpha = 1; return; }
-  g.globalAlpha = a; at(g, px, py, an - PI / 2, [S, S], function () {
-    for (var s = -1; s <= 1; s += 2) { col(g, BZ.wdk, [0, -6, s * 46, -18, s * 50, -12, s * 44, -4, 0, 4]); col(g, BZ.wing, [0, -5, s * 44, -16, s * 47, -12, s * 42, -6, 0, 2]); col(g, BZ.stripe, [s * 8, -7, s * 34, -14, s * 34, -11, s * 8, -4]); col(g, BZ.green, [s * 42, -16, s * 48, -13, s * 44, -6, s * 40, -9]); col(g, BZ.red, [s * 46, -14, s * 49, -12, s * 47, -10, s * 45, -11]); }      // 날개 · 줄 · 초록 끝 · 빨간 불
-    col(g, BZ.wdk, [-6, -8, 6, -8, 5, 8, -5, 8]); col(g, BZ.wing, [-5, -7, 5, -7, 4, 7, -4, 7]); col(g, BZ.green, [-3, -4, 3, -4, 3, -1, -3, -1]);      // 날개 뿌리의 등판
-  });
-  g.globalAlpha = 1;
-} });
-function buzz(sid, big) {
-  if (!DS.SKILLS[sid]) return;
-  reg(sid, big, 'buzz', function (c) { c.dim(1.6).castPose(BZ.stripe).pose('rise', 0.2, 4).sfx('fly_swoop'); c.fx('buzz_wings', { x: c.ux, y: c.uy, tx: c.cx, ty: c.cy, sz: big ? 1.4 : 1.2, dur: 0.58 }); }, function (c) {
-    var x = c.cx, y = c.cy;
-    c.boom('meteorHit').shake(big ? 0.46 : 0.34).stop(big ? 0.08 : 0.06).light(x, y, 50, BZ.green, 0.7, 0.4);
-    c.fx('shock', { x: x, y: y, r0: 6, r: big ? 56 : 46, w: 5, c: BZ.wing, dust: BZ.stripe, dur: 0.5 }); c.fx('crack', { x: x, y: y + 0.2, r: big ? 34 : 28, n: 9, c: BZ.stripe, dur: 2 });
-    c.burst(x, y - 0.4, [BZ.star, BZ.green, BZ.stripe, BZ.wing], big ? 18 : 12, { spd: 90, up: 60, life: 0.6, size: 3 });
-    c.at(0.2, function () { c.sfx('shield'); });
-  });
-}
-buzz('w_buzz', false); buzz('w_buzz_x', true);
 
 // ───────── 인크레더블 · 아빠의 한 방 / 가족이 먼저다: 들어 올려 내리찍는 자동차 ─────────
 var IN = { car: '#3a6ac8', cdk: '#1a2a5a', glass: '#bfe0ff', tire: '#1a1a1e', hub: '#c8ccd4', red: '#e8402a', dust: '#c8b898', road: '#5a5650' };

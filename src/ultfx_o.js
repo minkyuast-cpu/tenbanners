@@ -1,6 +1,6 @@
 // 명품 필살기 (o): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
 //   저마다 그 사람의 이야기 한 장면: 나폴레옹 = 곡사포와 안개 속의 해, 알렉산드로스 = 매듭과 긴 창의 숲, 곽재우 = 칼집에서 풀리는 붉은 비단, 강감찬 = 터지는 둑,
-//   뮬란 = 무너지는 눈산, 키르아 = 무거운 요요와 튀는 발자국, 켄파치 = 해골 기운과 큰 도끼칼, 마이트 가이 = 날아 차기와 붉은 용, 그리버스 = 네 자루
+//   뮬란 = 무너지는 눈산, 키르아 = 무거운 요요와 튀는 발자국, 마이트 가이 = 날아 차기와 붉은 용, 그리버스 = 네 자루
 //   기병의 전법(riding.js)은 치는 칸이 달라진다: 길은 c.tiles 를 따라 그리고, 돌진하는 기술의 엔진 값은 건드리지 않는다.
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
@@ -92,32 +92,6 @@ X.kind('killua_claw', { L: 1, draw: function (g, p, f, time, V, x, y) { var u = 
 both(function (big) {
   reg('hannibal', big, {
     cast: function (c) { open(c).dim(big ? 1.6 : 1.2).castPose(KL.volt).sfx('sasukeBirds').light(c.ux, c.uy, 38, KL.volt, 0.6, 0.35); } });
-});
-
-// ───────── 자라키 켄파치 · 해골 기운과 큰 도끼칼 ─────────
-var KE = { gold: '#ffd93b', hot: '#fff7c0', deep: '#a8700e', ink: '#17130f', steel: '#d9dde4', gray: '#7e8590', wrap: '#d8c9a8', red: '#c0202c' };
-// 해골 모양의 노란 기운이 입을 벌리고 길을 달린다
-X.kind('kenpachi_skull', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, q = X.ease(u01(el / p.go)), a = min(1, el * 12) * (1 - u01((el - p.go - 0.14) * 4)), k = V.calmN ? 0 : Math.floor(el * 14), i, H = along(p.P, q), s = cos(H[2]) < -0.1 ? -1 : 1, z = 1.05, jw = 2 + 6 * sin(PI * min(1, q * 1.3)), X0 = x + H[0], Y0 = y - 12 + H[1]; g.fillStyle = KE.gold;
-  frame(g, X0, Y0, H[2], function () { U.sweep(g, -min(70, 20 + 90 * q), -4, 2, 23, KE.gold, KE.deep, a * 0.75, k, p.sd); }); at(g, X0, Y0, 0, [s * z, z], function () { [[KE.deep, 1.1], [KE.gold, 1]].forEach(function (C) { g.globalAlpha = a * (C[1] > 1 ? 0.7 : 0.9); g.fillStyle = C[0]; g.save(); g.scale(C[1], C[1]); g.beginPath(); for (i = 0; i <= 22; i++) { var w = i / 22 * PI * 2, R = i % 2 ? 25 : 31 + 12 * hs(i % 22 + k, 3) * (sin(w) < 0.2 ? 1 : 0.4); g.lineTo(2 + cos(w) * R - (i % 2 ? 0 : 5), sin(w) * R); } g.closePath(); g.fill(); g.restore(); });
-    g.globalAlpha = a; g.fillStyle = KE.ink; at(g, 1, 6 + jw, 0, 1, function () { g.beginPath(); g.moveTo(-11, 4); g.lineTo(17, 4); g.quadraticCurveTo(16, 18, 5, 18); g.quadraticCurveTo(-9, 17, -11, 4); g.fill(); g.fillStyle = KE.hot; g.beginPath(); g.moveTo(-8.6, 7); g.lineTo(15, 7); g.quadraticCurveTo(13, 15.6, 4, 15.6); g.quadraticCurveTo(-7, 15, -8.6, 7); g.fill(); }); [[KE.ink, 1.6], [KE.hot, 0]].forEach(function (C) { var o = C[1]; g.fillStyle = C[0]; g.beginPath(); g.ellipse(1, -8, 19 + o, 16.5 + o, 0, 0, 7); g.fill(); g.beginPath(); g.moveTo(-13 - o, 0); g.lineTo(-9 - o, 11 + o); g.lineTo(16 + o, 11 + o); g.lineTo(18 + o, 0); g.closePath(); g.fill(); });
-    ball(g, KE.ink, -4, -3, 6, 6.6); ball(g, KE.ink, 11.6, -3, 5, 6); poly(g, [4.6, 2, 7.4, 2, 9, 7, 3.4, 7]); ball(g, KE.red, -3, -2.4, 2); ball(g, KE.red, 12.4, -2.4, 1.8); g.fillStyle = KE.ink; for (i = 0; i < 6; i++) { g.fillRect(-7 + i * 4.2, 8, 1.2, 3.4); g.fillRect(-6 + i * 4, 13 + jw, 1.2, 3); } g.fillStyle = KE.deep; g.globalAlpha = a * 0.6; poly(g, [-15, -4, -11, -1, -8, 10, -12, 6]); }); g.globalAlpha = 1;
-} });
-function chop(g, L, w, C, notch) { var i, P = [4, -w * 0.3]; for (i = 0; i <= 8; i++) P.push(12 + (L - 20) * i / 8, -w * (i % 2 ? notch : 1)); P.push(L, -w * 0.5, L + 2, w * 0.5, L * 0.9, w * 0.74, 14, w * 0.55, 4, w * 0.3); g.fillStyle = C; poly(g, P); }
-// 이 빠진 칼로 긋는 굵은 한 줄 · 노자라시: 사람보다 큰 도끼칼이 넘어온다
-X.kind('kenpachi_cut', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, q = p.up ? Math.pow(u01((el - p.up) / 0.13), 1.6) : 1, a = min(1, el * 9) * (1 - u01((el - p.up - 0.32) * 3.4)), S = -PI / 2 - p.s * 0.5, D = Math.atan2(sin(p.a - S), cos(p.a - S)), A = S + D * q, L = p.len, fl = D > 0 ? -1 : 1; g.save(); g.translate(x, y - 6); if (q > 0) { g.globalAlpha = a * 0.5; g.fillStyle = KE.gold; g.beginPath(); g.arc(0, 0, L, S, A, D < 0); g.arc(0, 0, L * 0.45, A, S, D > 0); g.closePath(); g.fill(); g.globalAlpha = a * 0.9; g.fillStyle = KE.hot; g.beginPath(); g.arc(0, 0, L + 1, S, A, D < 0); g.arc(0, 0, L * 0.92, A, S, D > 0); g.closePath(); g.fill(); }
-  g.rotate(A); g.scale(1, -fl); g.globalAlpha = a * 0.35; at(g, 0, 0, 0, [1.05, 1.25], function () { chop(g, L, p.w, KE.gold, 0.9); }); g.globalAlpha = a; at(g, 0, 0, 0, [1.02, 1.1], function () { chop(g, L, p.w, KE.ink, 0.86); }); chop(g, L, p.w, KE.gray, 0.86); g.save(); g.beginPath(); g.rect(0, -p.w * 1.3, L + 8, p.w * 1.1); g.clip(); chop(g, L, p.w, KE.steel, 0.86); g.restore(); g.fillStyle = KE.wrap; g.fillRect(-20, -3.2, 26, 6.4); g.fillStyle = KE.ink; for (var i = 0; i < 4; i++) g.fillRect(-17 + i * 6, -3.2, 1.6, 6.4); g.restore(); g.globalAlpha = 1;
-} });
-X.kind('kenpachi_gush', { L: 1, draw: function (g, p, f, time, V, x, y) { var i, n = 10, k = V.calmN ? 0 : Math.floor(f * p.dur * 12); for (i = 0; i < n; i++) { var u = out(f * 6 - i * 0.14) * (1 - u01((f - 0.45) * 1.9)), d = 14 + p.len * i / n, h = (20 + 22 * hs(i + k, p.sd)) * u; if (h <= 0) continue; at(g, x + cos(p.a) * d, y + 6 + sin(p.a) * d, 0, 1, function () { g.globalAlpha = 0.95 * (1 - u01((f - 0.6) * 2.5)); col(g, KE.deep, [-8, 1, -5, -h * 0.5, 0, -h, 4, -h * 0.55, 8, 1]); col(g, KE.gold, [-6, 1, -3.4, -h * 0.4, 0, -h * 0.86, 3, -h * 0.45, 6, 1]); col(g, KE.hot, [-2.6, 1, 0, -h * 0.5, 2.6, 1]); }); } g.globalAlpha = 1; } });
-both(function (big) {
-  reg('donquixote', big, {
-    cast: function (c) { open(c).dim(big ? 1.6 : 1.1).castPose(KE.gold).sfx('charge').light(c.ux, c.uy, 42, KE.gold, 0.6, 0.4); },
-    beat: function (c) {
-      var P = way(c), n = P.length - 1, L = Math.sqrt(P[n][0] * P[n][0] + P[n][1] * P[n][1]), a = c.a0, o = c.o, e = [o[0] + P[n][0], o[1] + P[n][1]], m = [o[0] + P[n][0] / 2, o[1] + P[n][1] / 2], cols = [KE.gold, KE.hot, KE.deep]; chips(c, cols); c.sfx('fireRoar').shake(0.2).stop(0.05); c.fx('kenpachi_skull', { x: o[0], y: o[1], P: P, go: 0.42, dur: 0.8 }); if (!c.calm) c.lunge(cos(a), sin(a)).ghost(cos(a), sin(a), KE.gold, 0.4, 0.5);
-      if (!big) { c.at(0.3, function () { bang(c, false, 'yoruCut', m[0], m[1], KE.hot, cols, a, 1); c.fx('uf_slit', { x: m[0], y: m[1], lx: m[0], ly: m[1], jx: 0, jy: -3, a: a, len: L * 16 + 40, w: 6.4, core: KE.ink, c: KE.gold, dur: 0.55 }); c.fx('uf_scar', { x: o[0], y: o[1] + 0.35, a: a, len: L * 16, w: 3, c: KE.gold, c2: KE.hot, grow: 0.15, dur: 2 }); }); return; }
-      c.at(0.56, function () { c.fx('kenpachi_cut', { x: o[0], y: o[1], a: a, s: c.s, len: min(124, L * 16 + 6), w: 15, up: 0.44, dur: 1.1 }); c.sfx('charge'); }); c.at(1.12, function () { bang(c, true, 'yoruCut', m[0], m[1], KE.hot, cols, -PI / 2, 2.6); c.sfx('quakeHit').wash(KE.deep, 0.1, 0.8); c.fx('kenpachi_gush', { x: o[0], y: o[1], a: a, len: L * 16, dur: 0.75 }); c.fx('uf_scar', { x: o[0], y: o[1] + 0.35, a: a, len: L * 16, w: 3.6, c: KE.gold, c2: KE.hot, grow: 0.1, dur: 2.2 }); });
-    } });
 });
 
 // ───────── 마이트 가이 · 날아 차기와 붉은 용 ─────────

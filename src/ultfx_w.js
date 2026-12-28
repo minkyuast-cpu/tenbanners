@@ -96,34 +96,6 @@ function nightking(sid, big) {
 }
 nightking('w_nightking', false); nightking('w_nightking_x', true);
 
-// ───────── 다스 몰 · 양날 광선검 / 꺼지지 않는 분노 ─────────
-//   보통: 붉은 칼날이 양끝에 달린 광선검을 바람개비처럼 돌리며 줄을 따라 달려 나가고, 지나간 자리에 붉은 원 자국이 남는다. 각성: 더 크고 빠르게 돌며 줄 위에 붉은 회오리가 여럿 선다
-var ML = { red: '#ff2a2a', core: '#fff0f0', hilt: '#1a1a1e', glow: '#ff6a5a' };
-function saber(g, s) { g.fillStyle = ML.hilt; g.fillRect(-6 * s, -1.4 * s, 12 * s, 2.8 * s); for (var d = -1; d <= 1; d += 2) { g.globalAlpha = 0.45; g.fillStyle = ML.red; g.fillRect(d > 0 ? 6 * s : -24 * s, -2.6 * s, 18 * s, 5.2 * s); g.globalAlpha = 1; g.fillStyle = ML.core; g.fillRect(d > 0 ? 6 * s : -23 * s, -0.8 * s, 17 * s, 1.6 * s); } }
-X.kind('ml_spin', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 돌며 달려 나가는 양날 광선검과 지나간 붉은 원
-  var q = out(u01(f * 1.8)), d = q * p.len, a = f < 0.8 ? 1 : (1 - f) / 0.2, rot = f * p.dur * (V.calmN ? 6 : 24), i;
-  frame(g, x, y - 8, p.a, function () { g.strokeStyle = ML.red; g.lineWidth = 2;
-    for (i = 0; i < 5; i++) { var t = i / 4 * q; g.globalAlpha = a * 0.5 * (1 - (q - t)); g.beginPath(); g.ellipse(t * p.len, 0, 16 * p.sz, 7 * p.sz, 0, 0, TAU); g.stroke(); }
-    frame(g, d, 0, 0, function () { g.scale(1, 0.55); g.rotate(rot); g.globalAlpha = a; saber(g, p.sz); }); });
-  g.globalAlpha = 1;
-} });
-X.kind('ml_twist', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 줄 위에 서는 붉은 회오리
-  var h = sin(u01(f * 1.2) * PI) * 34, k = V.calmN ? 0 : time * 14, i;
-  g.strokeStyle = ML.red; g.lineWidth = 1.8;
-  for (i = 0; i < 5; i++) { var r = 6 + i * 3, yy = y - 4 - i * h / 5; g.globalAlpha = 0.85 * (1 - i * 0.12); g.beginPath(); g.ellipse(x, yy, r, r * 0.35, 0, k + i, k + i + 4.4); g.stroke(); }
-  g.globalAlpha = 1;
-} });
-function maul(sid, big) {
-  ult(sid, big, 'maul', { col: ML.red, pose: 'back', snd: 'swoosh',
-    beat: function (c) {
-      var len = c.tiles.length * 16; c.fx('ml_spin', { x: c.ux, y: c.uy, a: c.ang, len: len, sz: big ? 1.9 : 1.5, dur: 0.75 }); c.sfx('slash').lunge().streak(5, c.ang, ML.red, 0.4, 0.3);
-      c.hits(function (x, y) { c.burst(x, y - 0.3, [ML.core, ML.red, ML.glow], 4, { spd: 60, up: 20, life: 0.35 }); }, 8);
-      if (big) c.tiles.forEach(function (t, j) { if (j % 2) c.at(0.1 + j * 0.05, function () { c.fx('ml_twist', { x: t[0], y: t[1], dur: 0.7 }); }); });
-      c.shake(big ? 0.34 : 0.24).stop(0.05).light(c.cx, c.cy, 60, ML.red, 0.7, 0.4);
-    } });
-}
-maul('w_maul', false); maul('w_maul_x', true);
-
 // 새턴의 한 번 내려치는 박자는 유지한다. 낫과 보호막은 nightfold.js 에서 그린다.
 ['w_saturn','w_saturn_x'].forEach(function(sid){U.combo(sid,{beats:[.92],w:[1],k:1});});
 

@@ -76,8 +76,8 @@ module.exports=async (page,shot,L)=>{
           if(id==='heiter')traces.push([actor,'shelter']);
           if(id==='puss')traces.push([actor,'splinter']);
           if(id==='drogo')traces.push([victim,'splinter']);
-          if(id==='odysseus'||id==='gangrim'&&big)traces.push([victim,'seam']);
-          if(id==='gangrim')traces.push([victim,'snare']);
+          if(id==='odysseus'||id==='sasuke'||['gangrim','youngi'].includes(id)&&big)traces.push([victim,'seam']);
+          if(['gangrim','youngi'].includes(id))traces.push([victim,'snare']);
           if(id==='okoye'||id==='mumen')traces.push([actor,'attire']);
           if(id==='grut')traces.push([actor,'bark']);
           if(id==='sooyoung')traces.push([victim,'smudge']);
@@ -106,8 +106,8 @@ module.exports=async (page,shot,L)=>{
           if(id==='spartacus'||id==='peggy')traces.push([actor,'rally']);
           if(id==='spartacus'&&big)traces.push([actor,'plate']);
           if(id==='hitsugaya')traces.push([victim,'smudge']);
-          if(['sam','walker','ochako'].includes(id))traces.push([actor,'vow']);
-          if(['sengoku','shifu','yoda'].includes(id))traces.push([actor,'attire']);
+          if(['sam','walker','ochako','sue','buzz'].includes(id))traces.push([actor,'vow']);
+          if(['sengoku','shifu','yoda','koby','maul'].includes(id)||['sasuke','donquixote'].includes(id)&&big)traces.push([actor,'attire']);
           if(id==='shanks')traces.push([actor,'rally']);
           if(id==='katakuri')traces.push([actor,'plate'],[victim,'snare']);
           for(const [who,slot] of traces)check(!!M.worn(v,who,slot),'남은 효과 '+slot);
@@ -137,5 +137,5 @@ module.exports=async (page,shot,L)=>{
     return {fields,duels,inherited,errors:D.skfx.stat.err,counts};
   },roster);
   console.log('hits',result.counts.join(','));
-  L.assert(result.fields===146&&result.duels===292&&result.inherited===228&&!result.errors,'들판 146회, 전당 양쪽 292회와 계승 228회');
+  L.assert(result.fields===160&&result.duels===320&&result.inherited===256&&!result.errors,'들판 160회, 전당 양쪽 320회와 계승 256회');
 };
