@@ -2433,13 +2433,9 @@ X.kind('jekyll_rain', { L: 1, draw: function (g, p, f, time, V, x, y) {
 } });
 X.sound && X.sound('suk_cut', function (tone, noise) { noise(0.06, 0.24, 6200, 0.9, 0, 'highpass'); noise(0.06, 0.2, 4200, 0.9, 0.05, 'highpass'); noise(0.06, 0.2, 5200, 0.9, 0.1, 'highpass'); }, 1.4);
 function sukuna(sid, big) {
-  if (!DS.SKILLS[sid]) return; var B = DS.SKILLS[sid].beats, gap = B[1] - B[0];
-  reg(sid, big, 'jekyll', function (c) { c.dim(B[1] + 0.9).castPose(SU.red).sfx('dark'); }, function (c, i) {
-    if (i === 0) {      // 손가락을 삼키자 뒤로 사당이 솟고, 그 앞에 베는 줄이 비처럼 쏟아진다
-      c.fx('jekyll_shrine', { x: c.ux, y: c.uy, sz: big ? 1.1 : 0.85, dur: gap + 1.3 }); c.pose('sink', gap - 0.05, big ? 4 : 3).light(c.ux, c.uy - 1, 30, SU.red, 0.55, gap).sfx('wallUp');
-      c.at(gap * 0.4, function () { c.fx('jekyll_rain', { x: c.ux + c.dx * 1.2, y: c.uy + c.dy * 1.2, n: big ? 26 : 16, R: big ? 34 : 24, lean: c.lite, dur: gap * 0.6 + 0.5 }); c.sfx('suk_cut'); });
-      return;
-    }
+
+  if (!DS.SKILLS[sid]) return; var B = DS.SKILLS[sid].beats;
+  reg(sid, big, 'jekyll', function (c) { c.dim(B[1] + 0.9).castPose(SU.red).sfx('dark'); }, function (c) {
     var L = big ? 96 : 70, w = big ? 4.4 : 3.2;      // 마지막 X: 맞는 박자에 크게 엇갈린 두 줄
     c.hits(function (x, y, k, u) { if (k > 1) return; [PI / 4, -PI / 4].forEach(function (a) { c.fx('uf_slit', { x: x, y: y, tid: u && u.id, lx: x, ly: y, jx: 0, jy: -4, a: a, len: L * (k ? 0.6 : 1), w: w, core: SU.core, c: SU.red, dur: 0.45 }); }); }, 2);
     c.boom('yoruCut').shake(big ? 0.42 : 0.28).stop(big ? 0.08 : 0.05).light(c.ux, c.uy, 40, SU.red, 0.7, 0.4);

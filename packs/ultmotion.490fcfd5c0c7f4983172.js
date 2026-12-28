@@ -49,6 +49,25 @@ M.cancelCast=function(c){
 };
 
 
+
+
+M.lastBuff=function(events,i){
+  var e=events[i];
+  while(++i<events.length){
+    var h=events[i];
+    if(h.id===e.id&&h.s===e.s&&(h.t==='buff'||h.t==='buffEnd'))return false;
+  }
+  return true;
+};
+M.selfBuff=function(c,events,i,key){
+  var e=events[i];
+  if(e.t!=='buff'||e.id!==c.u.id||e.s!==key||!(e.p>0))return;
+  var b=c.u.buffs[key];
+  if(b&&b.p===e.p&&b.t>0&&M.lastBuff(events,i))return b;
+};
+M.wearEvent=function(c,events,i,key,draw){
+  if(M.selfBuff(c,events,i,key))M.wear(c,key,draw);
+};
 M.wear=function(c,key,draw,size){
   var b=c.u.buffs[key];
   if(!b||!(b.p>0))return;
