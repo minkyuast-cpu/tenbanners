@@ -59,6 +59,15 @@ M.wearWhile=function(c,keep,draw,size,buff){
   if(w&&!w.gone&&c.motionState)w.attire={a:c.motionState,epoch:c.V.wearEpoch,keep:keep,draw:draw,size:size,buff:buff};
 };
 
+M.clasp=function(c,w,table,key,draw){
+  if(!w||w.gone||w.u.dead||!c.motionState)return;
+  var sign=w.u[table][key];
+  if(!sign||sign.t<=0)return;
+  var slot=key==='def'?'splinter':key==='slow'?'snare':'seam',power=sign.p,owner=sign.by;
+  w[slot]={a:c.motionState,epoch:c.V.wearEpoch,draw:draw,
+    keep:function(a,v){return v.u[table][key]===sign&&sign.t>0&&sign.p===power&&sign.by===owner;}};
+};
+
 M.worn=function(v,w,slot){
   slot=slot||'attire';
   var r=w[slot];

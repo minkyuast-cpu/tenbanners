@@ -220,6 +220,7 @@ A.draw=function(V,g,layer) {
     m=V.blessings[i];v=V.vu[m.id];
 
     if(v&&v.attire&&m.caster===m.id&&v.attire.buff===m.b&&D.ultMotion.worn(V,v))continue;
+    if(v&&v.shelter&&v.shelter[m.k]===m.b&&D.ultMotion.worn(V,v,'shelter'))continue;
     if(v&&V.onScreen(v.x,v.y))emblem(g,v,m);
   }
 };
