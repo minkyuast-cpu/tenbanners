@@ -43,6 +43,12 @@ M.bindCast=function(c,key,read,a){
   }
   return a;
 };
+
+
+M.visibleCaster=function(v,a){
+  var w=v.vu[a.id];
+  if(!a.cut&&!v.sim.result&&w&&!w.gone&&!w.u.dead&&!w.u.veil)return w;
+};
 M.cancelCast=function(c){
   var a=c.motionState;
   if(a){a.cut=true;M.cancelPose(c,a);}

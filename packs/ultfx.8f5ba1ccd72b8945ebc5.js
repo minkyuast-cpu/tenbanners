@@ -377,36 +377,11 @@ X.kind('shanks_gather', { L: 1, draw: function (g, p, f, time, V, x, y) {
   g.globalAlpha = 1;
 } });
 X.sound && X.sound('shanksHaki', function (tone, noise) { tone(58, 34, 0.5, 'sine', 0.24); noise(0.35, 0.16, 160, 0.8, 0, 'lowpass'); tone(1400, 300, 0.05, 'sawtooth', 0.03, 0.04); }, 1.5);
+
 function shanks(sid, big) {
-  var B = big ? [0.62, 0.78, 0.94, 1.1, 1.72] : [0.5, 0.68, 1.06], last0 = B.length - 1;
-  if (!U.combo(sid, big ? { beats: B, w: [1, 1, 1, 1, 4.6], k: 1.23, desc: '눈빛만으로 바다가 조용해진다. 직선 5칸을 기세로 네 번 짓누르고, 달려들어 한 칼로 벤다. 모두 더해 310%, 게이지를 50 깎는다. 둘레 3칸 아군의 공격 +30% (14초). 약점: 보스나 강한 적 앞에서 세고, 시시한 상대에게는 약하다.' }
-    : { beats: B, w: [1, 1, 2.6], k: 1.14, desc: '한 팔로 칼을 들고 그리폰처럼 직선 4칸을 두 번 덮친 뒤 내려친다. 모두 더해 250%, 게이지를 40 깎는다. 다 달린 뒤 둘레 2칸 아군의 공격 +20% (12초). 약점: 보스나 강한 적 앞에서 세고, 시시한 상대에게는 약하다.' })) return;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'shanks', own: 1,
-    cast: function (c) {
-      open(c).dim(B[last0] + 0.45).castPose(SH.red).pose('rise', B[0], big ? 5 : 4).sfx(big ? 'dark' : 'leap');
-      if (!big) c.fx('shanks_wings', { x: c.ux, y: c.uy, r: 38, dur: B[0] + 0.12 });
-      else { c.light(c.ux, c.uy - 0.5, 40, SH.red, 0.5, B[0]).ring(c.ux, c.uy, 40, SH.red, { inv: 1, dur: B[0] }); c.at(0.38, function () { c.fx('star', { x: c.ux + c.s * 0.2, y: c.uy - 0.55, s: 9, c: SH.pale, dur: 0.24 }); c.sfx('guard'); }); c.at(1.24, function () { c.fx('shanks_gather', { x: c.o[0], y: c.o[1], a: -PI / 2 - c.s * 0.3, r: 66, dur: 0.52 }); c.pose('back', 0.44, 8).sfx('swoosh'); }); }
-    },
-    beat: function (c, i, last) {
-      var a = c.a0, m = on(c, big ? 2.6 : 2.2), e = on(c, big ? 4.6 : 3.6);
-      if (!i) {
-        if (big) { c.fx('shanks_haki', { x: c.o[0], y: c.o[1], r: 92, lean: c.lite, dur: 0.86 }); c.wash(SH.deep, 0.1, 0.9); }
-        else { c.fx('shanks_dive', { x: c.o[0], y: c.o[1], a: a, len: 62, r: 34, dur: 0.44 }); c.sfx('swoosh'); if (!c.calm) c.lunge(cos(a), sin(a)); }
-      }
-      if (!last) {
-        if (big) c.sfx('shanksHaki').shake(0.24); else c.sfx('slash').shake(0.14);
-        c.hits(function (x, y) { c.burst(x, y - 0.2, [SH.red, SH.core, SH.gold], big ? 3 : 4, { spd: 55, up: 34, life: 0.4, size: 2 }); if (big) c.fx('stain', { x: x, y: y + 0.3, r: 9, c: SH.deep, c2: SH.red, dur: 0.5 }); }, big && i ? 1 : 3);
-        return;
-      }
-      if (!c.calm) c.pose('back', 0.2, 7).lunge(cos(a), sin(a)).ghost(cos(a), sin(a), SH.red, 0.4, 0.5);
-      if (big) { c.fx('shanks_line', { x: m[0], y: m[1], a: a - c.s * 0.16, len: 190, w: 9, dur: 0.95 }); c.flash(SH.pale, 0.1).streak(8, a, SH.red, 0.4, 0.25); }
-      else c.fx('shanks_fall', { x: e[0], y: e[1], s: c.s, r: 44, dur: 0.5 });
-      c.boom(big ? 'yoruCut' : 'quakeHit').shake(big ? 0.45 : 0.3).stop(big ? 0.09 : 0.06).light(big ? m[0] : e[0], big ? m[1] : e[1], 44, SH.gold, 0.7, 0.3);
-      c.fx('crack', { x: e[0], y: e[1] + 0.3, r: big ? 26 : 22, n: 7, c: SH.red, dur: 2 });
-      c.fx('uf_scar', { x: c.o[0] + cos(a) * 0.6, y: c.o[1] + 0.35 + sin(a) * 0.6, a: a - (big ? c.s * 0.16 : 0), len: (big ? 7 : 4) * 16, w: 2.2, c: SH.red, c2: SH.gold, grow: 0.15, dur: 2.4 });
-      c.spray(e[0], e[1], [SH.red, SH.gold, SH.core], big ? 16 : 12, a, 0.9, { spd: 130, up: 46, life: 0.55, size: 2 });
-      c.at(0.3, function () { c.ring(c.v ? c.v.x : c.ux, c.v ? c.v.y : c.uy, big ? 52 : 36, SH.gold, { dur: 0.5, rise: 6 }).sfx('buff'); });
-    } });
+  var B = big ? [0.62, 0.78, 0.94, 1.1, 1.72] : [0.5, 0.68, 1.06];
+  U.combo(sid, big ? { beats: B, w: [1, 1, 1, 1, 4.6], k: 1.23, desc: '눈빛만으로 바다가 조용해진다. 직선 5칸을 기세로 네 번 짓누르고, 달려들어 한 칼로 벤다. 모두 더해 310%, 게이지를 50 깎는다. 둘레 3칸 아군의 공격 +30% (14초). 약점: 보스나 강한 적 앞에서 세고, 시시한 상대에게는 약하다.' }
+    : { beats: B, w: [1, 1, 2.6], k: 1.14, desc: '한 팔로 칼을 들고 그리폰처럼 직선 4칸을 두 번 덮친 뒤 내려친다. 모두 더해 250%, 게이지를 40 깎는다. 달리기 전 둘레 2칸 아군의 공격 +20% (12초). 약점: 보스나 강한 적 앞에서 세고, 시시한 상대에게는 약하다.' });
 }
 shanks('w_shanks', false); shanks('w_shanks_x', true);
 
@@ -1244,44 +1219,7 @@ X.kind('sengoku_giant', { L: 1, draw: function (g, p, f, time, V, x, y) {      /
   });
   g.globalAlpha = 1;
 } });
-X.kind('sengoku_palm', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var t = U.follow(V, p), dx = t[0] - x, dy = t[1] - y, D = Math.sqrt(dx * dx + dy * dy) || 1, go = out(f / 0.22), L = (D + 10) * go, a = f < 0.4 ? 1 : (1 - f) / 0.6, s = p.big ? 2 : 1.6, i, k;
-  frame(g, x, y - 8, Math.atan2(dy, dx), function () {
-    g.globalAlpha = a * 0.3; g.fillStyle = SG.rim; g.beginPath(); g.moveTo(0, -4 * s); g.lineTo(L, -16 * s); g.lineTo(L, 16 * s); g.lineTo(0, 4 * s); g.closePath(); g.fill();
-    g.save(); g.translate(L, 0); g.scale(s, s);
-    g.globalAlpha = a * 0.3; g.fillStyle = SG.rim; g.beginPath(); g.ellipse(0, 0, 18, 22, 0, 0, PI * 2); g.fill();
-    function hand(m) {
-      g.beginPath(); g.moveTo(-7 * m, 12 * m); g.lineTo(-7 * m, -6 * m);
-      for (var q = 0; q < 4; q++) { var fx0 = -7 * m + q * 3.6 * m, h = (q === 1 || q === 2 ? 19 : 16) * m; g.lineTo(fx0, -h + 2 * m); g.quadraticCurveTo(fx0 + 1.8 * m, -h - 1.4 * m, fx0 + 3.4 * m, -h + 2 * m); g.lineTo(fx0 + 3.4 * m, -6 * m); }
-      g.lineTo(7.4 * m, -2 * m); g.lineTo(12 * m, -6 * m); g.quadraticCurveTo(15 * m, -4 * m, 12 * m, 0); g.lineTo(7.4 * m, 6 * m); g.lineTo(6 * m, 12 * m); g.closePath();
-    }
-    g.globalAlpha = a; g.fillStyle = SG.deep; hand(1.18); g.fill(); g.fillStyle = SG.gold; hand(1); g.fill();
-    g.fillStyle = SG.core; g.beginPath(); g.ellipse(0, 3, 4, 5, 0, 0, PI * 2); g.fill();
-    g.restore();
-    for (i = 0; i < 3; i++) { k = u01((f - 0.18 - i * 0.08) / 0.45); if (k <= 0 || k >= 1) continue; g.globalAlpha = (1 - k) * a; g.strokeStyle = i ? SG.gold : SG.core; g.lineWidth = 3 - i * 0.6; g.beginPath(); g.ellipse(L + 10 + k * 26, 0, 6 + k * 8, (14 + k * 22) * s, 0, 0, PI * 2); g.stroke(); }
-  });
-  g.globalAlpha = 1;
-} });
-function sengoku(sid, big) {
-  var S = DS.SKILLS[sid]; if (!S || !S.beats) return;
-  var B = S.beats;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'sengoku', own: 1,
-    cast: function (c) {
-      con(c); c.s0 = c.dx < -0.01 ? -1 : 1; c.a0 = c.ang; c.o = [c.ux, c.uy];
-      c.dim(last(B) + 0.6).castPose(SG.gold).sfx('holy'); if (!c.calm) c.pose('rise', 0.3, big ? 5 : 3);
-      c.fx('sengoku_giant', { x: c.ux, y: c.uy, s: c.s0, big: big, dur: last(B) + 0.9 }); c.light(c.ux, c.uy, 40, SG.gold, 0.6, 0.6);
-    },
-    beat: function (c, i, isLast) {
-      if (!isLast) { c.boom('holy'); c.ring(c.ux, c.uy, 24, SG.gold, { dur: 0.4 }); c.burst(c.ux, c.uy - 0.4, [SG.gold, SG.rim, SG.core], c.lite ? 4 : 8, { spd: 30, up: 40, life: 0.6, grav: -20 }); return; }
-      var id = c.ids && c.ids[0], p = id != null ? c.pos(id) : null, x = p ? p[0] : c.cx, y = p ? p[1] : c.cy;
-      if (!c.calm) c.lunge(c.dx, c.dy);
-      c.fx('sengoku_palm', { x: c.o[0], y: c.o[1], tid: id, lx: x, ly: y, big: big, dur: big ? 1 : 0.8 });
-      c.boom('shieldSlam').shake(big ? 0.45 : 0.28).stop(big ? 0.07 : 0.04).light(x, y, 46, SG.rim, 0.8, 0.4);
-      if (big) { c.flash(SG.rim, 0.08); c.wash(SG.deep, 0.08, 0.8); }
-      c.spray(x, y - 0.2, [SG.gold, SG.rim, SG.core], c.lite ? 6 : 12, c.a0, 0.6, { spd: 130, up: 20, life: 0.5, size: 2 });
-    } });
-}
-sengoku('w_sengoku', false); sengoku('w_sengoku_x', true);
+
 
 
 

@@ -1684,6 +1684,8 @@ function wiEv(V, e) {
     case 'wiMark':
       c = ctxOf(V, e.id); if (!c) break;
 
+      if (e.k === 'deflect' && c.shale && c.shale.guard && c.shale.guard === c.u._wDf) break;
+
       if (e.k === 'aloft' && c.flight && c.flight.aloft === e.ids) break;
       (e.ids || []).slice(0, 6).forEach(function (id) {
         var q = pos(V, id); if (!q) return;
@@ -1700,7 +1702,9 @@ function wiEv(V, e) {
     case 'wiRaise': c = ctxOf(V, e.id); if (c) { c.fx('zap', { x0: e.x, y0: e.y - 4, x1: e.x, y1: e.y, c: '#e8ffd0', w: 2, dur: 0.3 }); c.fx('column', { x: e.x, y: e.y, w: 8, h: 34, c: '#c8ff9a', a: 0.5, dur: 0.6 }); c.float(e.x, e.y - 0.9, '살아 있다!', '#c8ff9a', { life: 1.0 }); } break;
     case 'wiPop': c = ctxOf(V, e.by); if (c) c.burst(e.x, e.y - 0.2, ['#9ac870', '#5a8a4a'], 6, { spd: 30, life: 0.4 }); break;
     case 'wiCover': c = ctxOf(V, e.id); p = pos(V, e.tid); if (c && p) c.line(c.ux, c.uy, p[0], p[1], '#e8d8a0', { dur: 0.2, w: 1 }); break;
-    case 'wiDeflect': c = ctxOf(V, e.id); p = pos(V, e.tid); if (c && p) c.line(c.ux, c.uy, p[0], p[1], '#7aff7a', { dur: 0.2, w: 1 }); break;
+    case 'wiDeflect':
+      if (DS.shale && DS.shale.rebound(V, e)) break;
+      c = ctxOf(V, e.id); p = pos(V, e.tid); if (c && p) c.line(c.ux, c.uy, p[0], p[1], '#7aff7a', { dur: 0.2, w: 1 }); break;
     case 'wiGold': c = ctxOf(V, e.id); if (c) c.float(c.ux, c.uy - 1, '+' + e.v + ' 골드', GOLD, { life: 1.2 }); break;
     case 'wiStab': break;
   }

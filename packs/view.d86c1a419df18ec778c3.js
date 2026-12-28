@@ -719,6 +719,11 @@ V.handle = function (evs) {
     if (e.t === 'miss' && self.vu[e.id] && self.vu[e.id].redTide && DS.redTide)
       DS.redTide.dodge(self, evs, i);
 
+    if (e.t === 'miss') {
+      var gear = self.vu[e.id] && self.vu[e.id].attire;
+      if (gear && gear.onMiss && gear.epoch === self.wearEpoch) gear.onMiss(self, evs, i);
+    }
+
     if (e.t === 'beat' && e.last && self.skSeq && self.skSeq[e.qid] && self.skSeq[e.qid].silk)
       DS.silkGifts(self.skSeq[e.qid], evs, i);
 
