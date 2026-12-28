@@ -85,13 +85,13 @@ M.wearWhile=function(c,keep,draw,size,buff){
   if(w&&!w.gone&&c.motionState)w.attire={a:c.motionState,epoch:c.V.wearEpoch,keep:keep,draw:draw,size:size,buff:buff};
 };
 
-function taunting(a,w,v){
+M.taunting=function(a,w,v){
   for(var i=0;i<a.calls.length;i++){
     var h=a.calls[i],u=v.sim.byId[h.id];
     if(u&&!u.dead&&u.hate===a.id&&u.hateT===h.until&&u.hateT>v.sim.t)return true;
   }
   return false;
-}
+};
 M.readTaunt=function(c,h,ids,draw){
   var a=c.motionState,v=c.V;
   if(!h.sk||h.g||h.id!==a.id||!h.ids)return;
@@ -100,7 +100,7 @@ M.readTaunt=function(c,h,ids,draw){
     if(u&&(!ids||ids.indexOf(u.id)>=0)&&!u.dead&&u.hate===a.id&&u.hateT>v.sim.t)
       a.calls.push({id:u.id,until:u.hateT});
   }
-  if(draw&&a.calls.length)M.wearWhile(c,taunting,draw);
+  if(draw&&a.calls.length)M.wearWhile(c,M.taunting,draw);
 };
 
 function swordAlive(a,w){return w.u.owner===a.id&&w.u.life>0&&w.u.type==='m_sword';}

@@ -2271,68 +2271,7 @@ function dpool(sid, big) {
 dpool('w_dpool', false); dpool('w_dpool_x', true);
 
 
-var JK = { pur: '#7a2ab8', dpur: '#2a0a3a', gas: '#b8ff3a', gdk: '#4a8a1a', red: '#e8243a', rdk: '#7a0a1a', box: '#9a4ad8', card: '#f8f4ec', ink: '#1a1418', tooth: '#fff8e8', mouth: '#1a0a12' };
-
-X.kind('joker_flower', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var e = out(u01(f / 0.2)), a = fade(f, 0.75), R = 10 * e, cx = x + p.s * 8, cy = y - 16, k = V.calmN ? 0 : time * 2, i;
-  g.globalAlpha = a; [[JK.dpur, 0.62], [JK.pur, 0.5]].forEach(function (C) { g.fillStyle = C[0]; g.beginPath(); for (i = 0; i < 8; i++) { var an = i / 8 * PI * 2 + k; disc(g, cx + cos(an) * R, cy + sin(an) * R, R * C[1], R * C[1], 1); } g.fill(); });
-  ball(g, JK.gas, cx, cy, R * 0.5);
-  g.globalAlpha = 1;
-} });
-
-X.kind('joker_gas', { L: 1, draw: function (g, p, f, time, V) {
-  var t = U.follow(V, p), x0 = p.sx * 16 + 8 + p.s * 8, y0 = p.sy * 16 - 14, q = out(u01(f / 0.16)), e = out(u01((f - 0.1) / 0.25)), sp = u01((f - 0.35) / 0.5), a = fade(f, 0.45), R = p.sz * e * (1 + sp * 0.6), k = V.calmN ? 0 : time * 1.5, i;
-  g.globalAlpha = a * 0.8; g.strokeStyle = JK.gas; g.lineCap = 'round'; g.lineWidth = 7 * (1 - e * 0.6); g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo((x0 + t[0]) / 2, min(y0, t[1]) - 20, x0 + (t[0] - x0) * q, y0 + (t[1] - 10 - y0) * q); g.stroke(); g.lineCap = 'butt';
-  if (e > 0) [[JK.gdk, 0.4, 9, 0.8], [JK.gas, 0.6, 7, 0.55]].forEach(function (C, j) { g.globalAlpha = a * C[1] * (1 - sp * 0.5); g.fillStyle = C[0]; g.beginPath(); for (i = 0; i < C[2]; i++) { var an = i / C[2] * PI * 2 + (j ? -k : k) * 0.3; disc(g, t[0] + cos(an) * R * C[3] * (1 + sp), t[1] - 14 + sin(an) * R * C[3] * 0.6 * (1 + sp), R * 0.45, R * 0.38, 1); } g.fill(); });      // 부풀었다 흩어지는 구름
-  g.globalAlpha = 1;
-} });
-
-X.kind('joker_grin', { L: 1, draw: function (g, p, f, time, V) {
-  var t = U.follow(V, p), e = out(u01(f / 0.25)), a = min(1, f * 5) * fade(f, 0.6), x = t[0], y = t[1] - 26 - 18 * e, Wd = p.sz * (0.6 + 0.4 * e), H = Wd * 0.42, i;
-  g.globalAlpha = a; at(g, x, y, 0, 1, function () {
-    col(g, JK.rdk, [-Wd * 1.1, -H * 0.5, -Wd * 0.7, -H * 0.1, 0, H * 0.05, Wd * 0.7, -H * 0.1, Wd * 1.1, -H * 0.5, Wd * 0.95, H * 0.2, Wd * 0.5, H * 0.9, 0, H * 1.1, -Wd * 0.5, H * 0.9, -Wd * 0.95, H * 0.2]);      // 입술의 그늘
-    col(g, JK.red, [-Wd * 1.04, -H * 0.42, -Wd * 0.68, -H * 0.02, 0, H * 0.12, Wd * 0.68, -H * 0.02, Wd * 1.04, -H * 0.42, Wd * 0.88, H * 0.18, Wd * 0.46, H * 0.82, 0, H, -Wd * 0.46, H * 0.82, -Wd * 0.88, H * 0.18]);
-    col(g, JK.mouth, [-Wd * 0.78, H * 0.08, 0, H * 0.22, Wd * 0.78, H * 0.08, Wd * 0.42, H * 0.66, 0, H * 0.8, -Wd * 0.42, H * 0.66]);      // 입 안
-    g.fillStyle = JK.tooth; g.beginPath(); for (i = -3; i <= 3; i++) { var tx = i * Wd * 0.2, ty = H * 0.2 - abs(i) * H * 0.02; g.rect(tx - Wd * 0.085, ty, Wd * 0.17, H * 0.22); g.rect(tx - Wd * 0.07, H * 0.6 - abs(i) * H * 0.05 - H * 0.16, Wd * 0.14, H * 0.16); } g.fill();      // 위아래 이
-  });
-  g.globalAlpha = 1;
-} });
-
-X.kind('joker_cards', { L: 1, draw: function (g, p, f, time, V) {
-  var t = U.follow(V, p), n = p.lean ? 6 : 12, i, C = [];
-  for (i = 0; i < n; i++) { var q = u01((f - hs(i, 2) * 0.3) / 0.7); if (q <= 0 || q >= 1) continue; C.push([t[0] + (hs(i, 4) - 0.5) * 120 + sin(q * 6 + i) * 8, t[1] - 80 + q * 90, V.calmN ? 0.3 : q * 8 + i, cos(q * 9 + i), i]); }
-  function card(c, a, m) { var co = cos(c[2]), si = sin(c[2]), j; for (j = 0; j < a.length; j += 2) { var lx = a[j] * c[3] * m, ly = a[j + 1] * m; g[j ? 'lineTo' : 'moveTo'](c[0] + lx * co - ly * si, c[1] + lx * si + ly * co); } g.closePath(); }      // 돌고 뒤집히는 카드의 네 귀
-  g.globalAlpha = 0.9; [[JK.ink, [-5, -7, 5, -7, 5, 7, -5, 7], -1], [JK.card, [-4.2, -6.2, 4.2, -6.2, 4.2, 6.2, -4.2, 6.2], -1], [JK.red, [0, -3, 2.2, 0, 0, 3, -2.2, 0], 1], [JK.ink, [0, -3, 2.2, 0, 0, 3, -2.2, 0], 0]].forEach(function (L) { g.fillStyle = L[0]; g.beginPath(); C.forEach(function (c) { if (L[2] < 0 || c[4] % 2 === L[2]) card(c, L[1], 1); }); g.fill(); });      // 글자 없이 붉은 마름모나 검은 마름모 하나
-  g.globalAlpha = 1;
-} });
-
-X.kind('joker_box', { L: 1, draw: function (g, p, f, time, V) {
-  var t = U.follow(V, p), bx = t[0] - p.s * 34, by = t[1], sp = out(u01((f - 0.15) / 0.12)), a = fade(f, 0.7), e = out(u01(f / 0.15)), i, hx = bx + p.s * 30 * sp, hy = by - 18 - 6 * sp;
-  g.globalAlpha = a;
-  col(g, JK.dpur, [bx - 13 * e, by, bx + 13 * e, by, bx + 13 * e, by - 24 * e, bx - 13 * e, by - 24 * e]); col(g, JK.box, [bx - 11 * e, by - 2, bx + 11 * e, by - 2, bx + 11 * e, by - 22 * e, bx - 11 * e, by - 22 * e]);
-  col(g, JK.gas, [bx - 11 * e, by - 12 * e, bx, by - 22 * e, bx + 11 * e, by - 12 * e, bx, by - 2]);
-  if (sp > 0) { g.strokeStyle = '#c8c8d0'; g.lineWidth = 1.6; g.beginPath(); for (i = 0; i <= 8; i++) { var q = i / 8, px = bx + (hx - bx) * q, py = by - 22 + (hy - by + 22) * q + (i % 2 ? -4 : 4); g[i ? 'lineTo' : 'moveTo'](px, py); } g.stroke();
-    ball(g, JK.dpur, hx, hy, 11, 10); ball(g, JK.red, hx, hy, 9.4, 8.6); ball(g, W, hx - p.s * 3, hy - 3, 2.6, 1.8); }
-  g.globalAlpha = 1;
-} });
-function joker(sid, big) {
-  if (!DS.SKILLS[sid]) return; var T = 0.34; wait(sid, T);
-  reg(sid, big, 'joker', function (c) {
-    var t = tgt(c), s = c.dx < -0.01 ? -1 : 1; c.o = [c.ux, c.uy, s];
-    c.dim(T + 1.4).castPose(JK.pur).pose('back', 0.15, 2).sfx('magic');
-    c.fx('joker_flower', { x: c.ux, y: c.uy, s: s, dur: T + 0.6 });
-    if (big) c.fx('joker_box', { tid: t.id, lx: t.x, ly: t.y, s: s, dur: T + 0.7 });
-  }, function (c) {
-    var t = tgt(c);
-    c.boom('poison').shake(big ? 0.36 : 0.26).stop(big ? 0.07 : 0.05).light(t.x, t.y, 40, JK.gas, 0.6, 0.5);
-    c.fx('joker_gas', { sx: c.o[0], sy: c.o[1], s: c.o[2], tid: t.id, lx: t.x, ly: t.y, sz: big ? 38 : 32, dur: 1.0 });
-    c.at(0.3, function () { c.fx('joker_grin', { tid: t.id, lx: t.x, ly: t.y, sz: big ? 34 : 28, dur: 1.0 }); c.sfx('taunt'); });
-    c.at(0.2, function () { c.fx('joker_cards', { tid: t.id, lx: t.x, ly: t.y, lean: c.lite, dur: 1.2 }); });
-    c.burst(t.x, t.y - 0.6, [JK.gas, JK.pur, JK.red], big ? 14 : 10, { spd: 60, up: 60, life: 0.7, size: 3 });
-    if (big) c.sfx('punch').shake(0.3);
-  });
-}
-joker('w_joker', false); joker('w_joker_x', true);
+wait('w_joker', 0.34); wait('w_joker_x', 0.34);
 
 
 var FL = { red: '#e8202a', rdk: '#7a0a10', gold: '#ffd23a', core: '#fff8d8', dark: '#5a0a0a', wind: '#fff0b0' };

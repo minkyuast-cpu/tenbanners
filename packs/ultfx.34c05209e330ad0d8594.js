@@ -1069,61 +1069,10 @@ U.km = U.km || {}; U.km.hunk = 1.085; U.km.hunkx = 1.125;
 hunk('w_hunk', false); hunk('w_hunk_x', true);
 
 
-
-var AK = { c: '#2a0e08', h: '#ff5a14', g: '#ffd25a', m: '#c8300e', s: '#4a3a3a' };
-X.kind('akainu_arm', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var sw = out(f * 2), a = X.env(f, 0.05, 0.15);
-  frame(g, x + p.s * 6, y - 8, 0, function () {
-    al(g, a); mfist(g, 8 * sw + 0.1, p.sd, 0, V.calmN ? 0 : time);
-  });
-  al(g, 1);
-} });
-function mfist(g, r, sd, k, t) {
-  var i, an, dy;
-  g.fillStyle = AK.c; blob(g, r, 1.15, sd, k); g.fill();
-  g.strokeStyle = AK.h; g.lineWidth = r * 0.16; g.beginPath(); for (i = 0; i < 4; i++) { an = hs(i, sd) * PI * 2; g.moveTo(cos(an) * r * 0.1, sin(an) * r * 0.1); g.lineTo(cos(an + 0.3) * r * 0.55, sin(an + 0.3) * r * 0.55); g.lineTo(cos(an) * r * 0.95, sin(an) * r * 0.95); } g.stroke();
-  g.fillStyle = AK.g; blob(g, r * 0.3, 1.1, sd + 3, k); g.fill();
-  g.fillStyle = AK.h; for (i = 0; i < 3; i++) { dy = (t * 2 + i / 3) % 1; g.beginPath(); g.arc((i - 1) * r * 0.5, r * 0.8 + dy * r * 1.4, r * 0.14 * (1 - dy * 0.5), 0, PI * 2); g.fill(); }
-}
-X.kind('akainu_meteor', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var q = u01(f / 0.4), sx = x - 50, sy = y - 110, bx = sx + 50 * q, by = sy + 106 * q * q;
-  if (q >= 1) return;
-  al(g, 0.8); g.strokeStyle = AK.h; g.lineWidth = 8; g.beginPath(); g.moveTo(sx + 35 * q, sy + 53 * q * q); g.lineTo(bx, by); g.stroke();
-  al(g, 1); frame(g, bx, by, 0, function () { mfist(g, p.big ? 15 : 12, p.sd, 0, V.calmN ? 0 : time); });
-} });
-X.kind('akainu_pool', { L: 0, draw: function (g, p, f, time, V, x, y) {
-  var a = f < 0.75 ? 1 : (1 - f) / 0.25, R = p.r * out(f / 0.3), t = V.calmN ? 0 : time, i, an, rr;
-  g.save(); g.translate(x, y + 4);
-  al(g, a); g.fillStyle = AK.h; blob(g, R, 2.2, p.sd + 1, Math.floor(t * 3)); g.fill(); g.fillStyle = AK.g; blob(g, R * 0.45, 2.3, p.sd + 2, Math.floor(t * 4)); g.fill();
-  g.fillStyle = AK.c; for (i = 0; i < (p.lean ? 3 : 7); i++) { an = hs(i, p.sd) * PI * 2 + t * 0.4; rr = R * (0.4 + 0.5 * hs(i + 9, p.sd)); g.fillRect(cos(an) * rr * 2 - 4, sin(an) * rr * 0.8 - 2, 8, 4); }
-  g.restore(); al(g, 1);
-} });
-X.kind('akainu_erupt', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var fall = u01((f - 0.35) / 0.45), H = p.h * out(f / 0.2) * (1 - fall * fall), w = p.w, a = f < 0.8 ? 1 : (1 - f) / 0.2, wb = V.calmN ? 0 : sin(time * 12) * w * 0.3;
-  if (H < 2) return;
-  frame(g, x, y + 2, 0, function () {
-    three(g, a, AK.m, AK.h, function (m) { var v = w * m; g.beginPath(); g.moveTo(-v * 1.3, 4); g.bezierCurveTo(-v * 0.3 + wb, -H * 0.35, -v - wb, -H * 0.7, -v * 0.7, -H); g.lineTo(v * 0.7, -H); g.bezierCurveTo(v + wb, -H * 0.7, v * 0.3 - wb, -H * 0.35, v * 1.3, 4); g.closePath(); });
-    al(g, a);
-    g.translate(0, -H - w * 0.4); mfist(g, w * 1.1, p.sd, 0, V.calmN ? 0 : time);
-  });
-  al(g, 1);
-} });
 function akainu(sid, big) {
   var S = DS.SKILLS[sid]; if (!S) return;
   if (!S.beats) U.combo(sid, big ? { beats: [0.42, 0.6, 0.78, 1.12], w: [0.18, 0.18, 0.18, 0.46], k: U.km.akainux, desc: '용암 주먹 셋을 쏟고 땅을 녹여 둘레 2칸 적에게 모두 310%, 두 칸 밀어낸다. 6초 동안 나를 노리게 하고 내 방어가 10초 동안 30% 오른다.' }
     : { beats: [0.42, 0.78], w: [0.42, 0.58], k: U.km.akainu, desc: '끓는 주먹으로 땅을 두 번 쳐 녹이며 둘레 2칸 적에게 모두 240%, 한 칸 밀어낸다. 5초 동안 나를 노리게 한다.' });
-  var B = S.beats || [0.3];
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'akainu', own: 1,
-    cast: function (c) { con(c); c.dim(last(B) + 0.6).castPose(AK.h).sfx('fireRoar').light(c.ux, c.uy, 30, AK.h, 0.6, B[0]); if (!c.calm) c.pose('back', B[0] - 0.05, big ? 5 : 3); c.fx('akainu_arm', { x: c.ux, y: c.uy, s: c.dx < -0.01 ? -1 : 1, dur: B[0] + 0.1 }); },
-    beat: function (c, i, L) {
-      var R = [];
-      c.hits(function (tx, ty) { R.push([tx, ty]); }, 8);
-      if (big && !L) { R.forEach(function (t, k) { if (k % 3 === i % 3 || R.length < 3) c.fx('akainu_meteor', { x: t[0], y: t[1], big: 1, dur: 0.75 }); }); c.boom('meteorHit').shake(0.18); return; }
-      c.boom(L ? 'meteorHit' : 'fireRoar').shake(L ? (big ? 0.5 : 0.3) : 0.18).stop(L ? 0.06 : 0.02).light(c.ux, c.uy, L ? 48 : 34, AK.h, 0.7, 0.4);
-      c.fx('akainu_pool', { x: c.ux, y: c.uy, r: L ? (big ? 30 : 24) : 16, lean: c.lite, dur: L ? 1.6 : 0.9 });
-      if (L) { c.fx('akainu_erupt', { x: c.ux + (c.dx < -0.01 ? -1 : 1) * 0.6, y: c.uy, h: big ? 70 : 54, w: big ? 11 : 9, dur: 1.2 }); if (big) c.wash(AK.m, 0.09, 0.8); c.fx('crack', { x: c.ux, y: c.uy + 0.3, r: big ? 40 : 30, n: 7, c: AK.h, dur: 2 }); }
-      c.hits(function (tx, ty) { c.burst(tx, ty - 0.3, [AK.h, AK.g, AK.s], c.lite ? 3 : 6, { spd: 40, up: 60, life: 0.6, grav: 150, size: 2 }); }, 8);
-    } });
 }
 U.km.akainu = 1.06; U.km.akainux = 1.15;
 akainu('w_akainu', false); akainu('w_akainu_x', true);
@@ -3804,7 +3753,6 @@ var DS = globalThis.DS = globalThis.DS || {};
 var X = DS.skfx, U = DS.ultfx; if (!X || !U) return;
 var sin = Math.sin, cos = Math.cos, PI = Math.PI, TAU = PI * 2, max = Math.max, hs = X.hs, W = '#ffffff', u01 = U.u01, out = U.out, frame = U.frame, follow = U.follow, env = X.env;
 function pg(g, P) { g.beginPath(); for (var i = 0; i < P.length; i++) g.lineTo(P[i][0], P[i][1]); g.closePath(); }
-function abs(v) { return v < 0 ? -v : v; }
 function dot(g, x, y, r, c, a) { g.globalAlpha = a; g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }
 function oval(g, x, y, rx, ry, c, a) { g.globalAlpha = a; g.fillStyle = c; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, TAU); g.fill(); }
 
@@ -3886,38 +3834,6 @@ function endeavor(sid, big) {
     } });
 }
 endeavor('w_endeavor', false); endeavor('w_endeavor_x', true);
-
-
-
-var RU = { w: '#ffffff', pale: '#e4f0ff', ice: '#b4d4f4', deep: '#5a7ab0' };
-X.kind('rukia_veil', { L: 0, draw: function (g, p, f, time, V, x, y) {      // 색이 빠지는 땅 + 발밑에서 적에게 번지는 서리 길
-  var el = f * p.dur, a = u01(el / 0.35) * (1 - u01((el - p.tb - 0.6) / 0.5)), q = out(u01(el / p.tb)), ex = x + (p.ex - x) * q, ey = y + (p.ey - y) * q;
-  g.globalAlpha = a * (p.m ? 0.55 : 0.42); g.fillStyle = RU.pale; g.fillRect(x - 300, y - 220, 600, 440);
-  g.globalAlpha = a; g.strokeStyle = RU.w; g.lineCap = 'round'; g.lineWidth = 9; g.beginPath(); g.moveTo(x, y); g.lineTo(ex, ey); g.stroke(); g.lineWidth = 1; g.strokeStyle = RU.ice; g.beginPath();
-  for (var i = 1; i < 9; i++) { var bx = x + (ex - x) * i / 9, by = y + (ey - y) * i / 9, s = i % 2 ? 1 : -1; g.moveTo(bx, by); g.lineTo(bx + 5, by + s * 6); } g.stroke(); g.lineCap = 'butt'; g.globalAlpha = 1;
-} });
-function petal(g, L, w) { g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(w, -L * 0.5, 0, -L); g.quadraticCurveTo(-w, -L * 0.5, 0, 0); }
-X.kind('rukia_flower', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 한 송이 큰 얼음꽃: 피고 → 금이 가고 → 조각이 떨어진다
-  var el = f * p.dur, op = out(el / 0.16), cr = u01((el - 0.45) / 0.2), br = u01((el - 0.7) / 0.5), R = p.r * op, n = p.lean ? 6 : 9, i, j;
-  for (j = 0; j < (p.m ? 2 : 1); j++) for (i = 0; i < n; i++) { var t = (i + j * 0.5) * TAU / n, d = br * R * (0.6 + hs(i, 3) * 0.5), fall = br * br * 26;
-    g.save(); g.translate(x + cos(t) * d, y + sin(t) * d * 0.5 + fall); g.scale(1, 0.5); g.rotate(t + PI / 2 + br * hs(i, 7) * 2); g.globalAlpha = (1 - br) * 0.9; g.fillStyle = j ? RU.pale : RU.ice; petal(g, R * (1 - j * 0.3), R * 0.26); g.fill(); g.strokeStyle = RU.w; g.lineWidth = 1.5; g.stroke();
-    if (cr && !j) { g.strokeStyle = RU.deep; g.lineWidth = 1; g.beginPath(); g.moveTo(0, -R * 0.15); g.lineTo(R * 0.08 * cr, -R * 0.45 * cr); g.lineTo(-R * 0.05, -R * 0.75 * cr); g.stroke(); } g.restore(); }
-  for (i = 0; i < 5; i++) { var b = -PI / 2 + (i - 2) * 0.42; frame(g, x + (i - 2) * 3 * br * 4, y + br * br * 30, b + PI / 2 + br * (i - 2), function () { g.globalAlpha = 1 - br; g.fillStyle = i % 2 ? RU.pale : RU.w; petal(g, R * 0.7 * (1 - abs(i - 2) * 0.15), R * 0.2); g.fill(); g.strokeStyle = RU.ice; g.lineWidth = 1; g.stroke(); }); }
-  dot(g, x, y - R * 0.12, R * 0.12, RU.w, 1 - br); g.globalAlpha = 1;
-} });
-function rukia(sid, big) {
-  ult(sid, big, 'rukia', { col: RU.w, pose: 'lunge', snd: 'frost',
-    mark: function (c, e) {
-      c.fx('rukia_veil', { x: c.ux, y: c.uy + 0.2, ex: c.cx * 16 + 8, ey: c.cy * 16 + 7, m: big ? 1 : 0, tb: e.dur, dur: e.dur + 1.2 }); c.wash(RU.w, 0.1, e.dur + 1);
-      if (big) c.fx('emit', { x: c.cx, y: c.cy - 3, rate: 14, n: 1, dur: e.dur + 1, cols: [RU.w, RU.pale], o: { spd: 6, up: -8, grav: 10, life: 1.4, size: 1.6 } });
-    },
-    beat: function (c) {
-      var x = c.cx, y = c.cy; c.sfx('freeze').light(x, y, 60, RU.pale, 0.7, 0.8);
-      c.fx('rukia_flower', { x: x, y: y + 0.3, r: big ? 46 : 36, m: big ? 1 : 0, lean: c.lite, dur: 1.25 });
-      c.at(0.7, function () { c.sfx('iceBreak'); c.hits(function (hx, hy) { c.burst(hx, hy - 0.3, [RU.w, RU.pale, RU.ice], 4, { spd: 24, up: 10, grav: 60, life: 0.7 }); }, 6); });
-    } });
-}
-rukia('w_rukia', false); rukia('w_rukia_x', true);
 
 
 
