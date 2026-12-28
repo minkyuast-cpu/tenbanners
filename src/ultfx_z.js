@@ -158,33 +158,6 @@ function mantis(sid, big) {
 }
 mantis('w_mantis', false); mantis('w_mantis_x', true);
 
-// ───────── 이설화 · 해독제 한 병 / 독을 아는 의사 ─────────
-//   보통: 아군 뒤쪽 위로 커다란 약병이 떠올라 마개가 퐁 빠지고, 아군 몸에서 보랏빛 독 나비들이 날아올라 약병의 초록 김 속으로 들어가 사라진다. 초록 방울 몇이 아군 위로 떨어진다. 각성: 나비가 더 많고 약병이 더 크다
-var SH2 = { glass: ['#5a7a8a', '#c8e8f0', '#ffffff'], cork: '#a87a4a', med: ['#1a8a4a', '#5ae88a', '#d8ffe0'], fly: ['#4a1a6a', '#a85ae8', '#e8c8ff'] };
-X.kind('sh_bottle', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 떠오른 큰 약병 · 퐁 빠지는 마개 · 병 입의 초록 김
-  var up = out(u01(f / 0.3)), pop = u01((f - 0.2) / 0.15), a = f < 0.82 ? 1 : (1 - f) / 0.18, k = V.calmN ? 0 : f * 6;
-  frame(g, x + p.s * 4, y - 30 - up * 6, p.s * 0.15, function () { g.scale(up * p.sz, up * p.sz);
-    tone3(g, a, SH2.glass, function (s) { cv(g, [[-12 * s, 14], [12 * s, 14], [14 * s, 2], [6 * s, -6], [5 * s, -16], [-5 * s, -16], [-6 * s, -6], [-14 * s, 2]]); });
-    g.globalAlpha = a; g.fillStyle = SH2.med[1]; cv(g, [[-11, 12], [11, 12], [13, 4], [-13, 4]]); g.fill(); g.fillStyle = SH2.med[2]; g.fillRect(-8, 5, 4, 5);
-    frame(g, 0, -18 - pop * 24, pop * 6, function () { g.fillStyle = SH2.cork; cv(g, [[-4, -4], [4, -4], [3.4, 4], [-3.4, 4]]); g.fill(); });
-    if (pop) for (var i = 0; i < 3; i++) { g.globalAlpha = a * 0.5; g.fillStyle = SH2.med[1]; g.beginPath(); g.arc(sin(k + i * 2) * 5, -20 - i * 8 - pop * 4, 5 + i * 2, 0, TAU); g.fill(); } });
-  g.globalAlpha = 1;
-} });
-function fly(g, fl, a) { for (var s = -1; s <= 1; s += 2) { tone3(g, a, SH2.fly, function (k) { cv(g, [[0, -1], [s * 9 * k * fl, -9 * k], [s * 12 * k * fl, -2], [s * 7 * k * fl, 2], [s * 9 * k * fl, 8 * k], [0, 2]]); }); } g.globalAlpha = a; g.fillStyle = SH2.fly[0]; g.fillRect(-0.8, -4, 1.6, 8); }
-X.kind('sh_fly', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 아군 몸에서 날아올라 약병의 김 속으로 들어가는 독 나비
-  var t = follow(V, p), q = out(u01(f / 0.8)), a = f < 0.75 ? 1 : (1 - f) / 0.25, ex = p.ox, ey = p.oy, mx = (t[0] + ex) / 2 + 20, my = Math.min(t[1], ey) - 30, bx = (1 - q) * (1 - q) * t[0] + 2 * q * (1 - q) * mx + q * q * ex, by = (1 - q) * (1 - q) * (t[1] - 10) + 2 * q * (1 - q) * my + q * q * ey, fl = V.calmN ? 0.7 : 0.4 + abs(sin(f * 30 + p.c4)) * 0.6;
-  frame(g, bx, by, 0, function () { g.scale(1.3 * (1 - q * 0.6), 1.3 * (1 - q * 0.6)); fly(g, fl, a * (1 - q * 0.5)); }); g.globalAlpha = 1;
-} });
-function seolhwa(sid, big) {
-  ult(sid, big, 'seolhwa', { col: SH2.med[1], pose: 'rise', snd: 'heal',
-    cast: function (c) { c.dim(1.9); },
-    beat: function (c) {
-      var s = fw(c), ox = c.ux * 16 + 8 + s * 4, oy = c.uy * 16 + 4 - 60; c.fx('sh_bottle', { x: c.ux, y: c.uy, s: s, sz: big ? 1.6 : 1.3, dur: 1.9 }); c.sfx('flip');
-      c.at(0.35, function () { c.sfx('heal'); (c.ids || []).slice(0, c.lite ? 4 : 8).forEach(function (id, j) { var q = c.pos(id); if (!q) return; for (var m = 0; m < (big ? 2 : 1); m++) (function (m) { c.at(m * 0.25 + j * 0.05, function () { c.fx('sh_fly', { x: q[0], y: q[1], tid: id, lx: q[0], ly: q[1], ox: ox, oy: oy, c4: j + m * 3, dur: 1.2 }); }); })(m); }); });
-    } });
-}
-seolhwa('w_seolhwa', false); seolhwa('w_seolhwa_x', true);
-
 // ───────── 민병구 · 치유의 빛 / 공격대는 내가 지킨다 ─────────
 //   보통: 아군 앞, 적 쪽에 커다란 십자 모양의 초록 빛 방벽이 땅에서 솟아 서고, 그 안에서 빛이 물결치며 아군 쪽으로 옅게 번진다. 각성: 방벽 안에 육각 무늬가 떠오르고 더 크다
 var BG = { wall: ['#1a8a3a', '#5ae87a', '#e8ffe8'], hex: '#c8ffd8' };

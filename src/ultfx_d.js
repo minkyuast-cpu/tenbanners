@@ -3,7 +3,7 @@
 //   루피 = 늘어나는 팔의 주먹 비, 나루토 = 분신의 손목과 회오리(windspool.js), 손오공 = 여의봉과 구름,
 //   사이타마 = 오래 조용하다가 단 한 방, 올마이트 = 앞으로 터지는 큰 바람,
 //   죠타로 = 푸른 투사의 쉴 새 없는 작은 주먹, 네테로 = 하늘에서 내려오는 큰 손, 아카자 = 눈꽃 나침반에서 뻗는 곧은 주먹,
-//   이타도리 = 한 박자 늦게 한 번 더 닿는 주먹과 검은 번개, 가로우 = 물살 같은 리본으로 감아 돌리다 한 점이 우주처럼 터진다
+//   이타도리 = 한 박자 늦게 한 번 더 닿는 주먹과 검은 번개, 가로우 = 물살과 바위의 주먹(riftflow.js)
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
@@ -287,45 +287,5 @@ function yuji(sid, big) {
 }
 yuji('w_kenshiro', false); yuji('w_kenshiro_x', true);
 
-// ───────── 가로우 · 흐르는 물살 같은 손의 궤적이 굵은 리본으로 감아 돌다 한 점으로 모이고, 그 점이 우주처럼 터진다 (각성은 괴인의 보랏빛) ─────────
-var GR = { w: '#f4faff', aq: '#7ae0ff', dk: '#16324a', pu: '#a86aff', pk: '#ff8ae0', vo: '#0e0820', star: '#ffe8ff', rock: '#8a8070' };
-function spiral(cx, cy, r0, r1, a0, sw, n) { var P = [], i, t, r; for (i = 0; i <= n; i++) { t = i / n; r = r0 + (r1 - r0) * t; P.push([cx + cos(a0 + sw * t) * r, cy + sin(a0 + sw * t) * r * 0.72]); } return P; }
-X.kind('garou_flow', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var t = follow(V, p), a = X.env(f, 0.05, 0.15), sp = V.calmN ? 0.6 : f * p.rate * PI * 2, gather = f < 0.75 ? 1 : 1 - u01((f - 0.75) / 0.25), i, R = (p.big ? 40 : 32) * out(f / 0.18) * (0.25 + 0.75 * gather);
-  for (i = 0; i < 3; i++) band(g, spiral(t[0], t[1] - 9, R * 0.3, R, sp + i * PI * 2 / 3, PI * 0.85, 9), 1, p.big ? 6.5 : 5.2, p.big ? GR.vo : GR.dk, p.big ? GR.pu : GR.aq, p.big ? GR.pk : GR.w, a);
-  if (p.big) for (i = 0; i < 6; i++) { g.globalAlpha = a * hs(i + Math.floor(f * 12), p.sd); g.fillStyle = GR.star; g.fillRect(t[0] + (hs(i, p.sd) - 0.5) * R * 2.2, t[1] - 9 + (hs(i + 5, p.sd) - 0.5) * R * 1.6, 1.6, 1.6); }
-  g.globalAlpha = 1;
-} });
-X.kind('garou_cosmos', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var t = follow(V, p), e = out(f / 0.3), a = f < 0.4 ? 1 : 1 - (f - 0.4) / 0.6, r = (p.big ? 40 : 30) * e, i, an, d;
-  g.globalAlpha = a * 0.35; g.fillStyle = p.big ? GR.pu : GR.aq; blob(g, t[0], t[1] - 9, r * 1.35, r); g.fill();
-  g.globalAlpha = a * 0.78; g.fillStyle = p.big ? GR.vo : GR.dk; blob(g, t[0], t[1] - 9, r, r * 0.74); g.fill(); g.globalAlpha = a;
-  g.fillStyle = p.big ? GR.pu : GR.aq; blob(g, t[0], t[1] - 9, r * 0.55, r * 0.12); g.fill();      // 빛의 띠 (은하)
-  for (i = 0; i < (p.lean ? 6 : 12); i++) { an = hs(i, p.sd) * PI * 2; d = hs(i + 6, p.sd) * r * 0.9; g.fillStyle = i % 3 ? GR.star : W; g.fillRect(t[0] + cos(an) * d, t[1] - 9 + sin(an) * d * 0.7, i % 4 ? 1.4 : 2.4, i % 4 ? 1.4 : 2.4); }
-  g.fillStyle = W; blob(g, t[0], t[1] - 9, 3 * (1 - e) + 1, 3 * (1 - e) + 1); g.fill();
-  g.globalAlpha = 1;
-} });
-function garou(sid, big) {
-  var S = DS.SKILLS[sid]; if (!S || !S.beats) return; var B = S.beats, n = B.length - 1, dm = (S.eff.filter(function (e) { return e.t === 'wDoom'; })[0] || {}).dur || 3;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'garou', own: 1,
-    cast: function (c) { ownLate(c); cast0(c, big ? GR.pu : GR.aq, 'sink', B[0], 2); c.sfx('wind'); },
-    beat: function (c, i, last) {
-      var T = tgt(c);
-      if (i === 0) c.fx('garou_flow', { x: T.x, y: T.y, tid: T.id, lx: T.x, ly: T.y, big: big, rate: 2.2, dur: B[n] - B[0] + 0.3 });
-      c.sfx('punch').light(T.x, T.y, last ? 34 : 20, big ? GR.pu : GR.aq, last ? 0.7 : 0.4, 0.14);
-      c.burst(T.x, T.y - 0.4, [big ? GR.pu : GR.aq, GR.w], last ? 6 : 2, { spd: 50, up: 10, life: 0.3, size: 2, flat: 1 });
-      if (!last) return;
-      if (!c.calm) c.pose('back', 0.14, 5).lunge(c.dx, c.dy);
-      c.shake(big ? 0.34 : 0.22).stop(big ? 0.07 : 0.05);
-      c.fx('garou_cosmos', { x: T.x, y: T.y, tid: T.id, lx: T.x, ly: T.y, big: big, lean: c.lite, dur: big ? 0.8 : 0.6 }); c.light(T.x, T.y, big ? 42 : 32, big ? GR.pu : GR.aq, 0.75, 0.3);
-      c.fx('shock', { x: T.x, y: T.y + 0.2, r0: 4, r: big ? 26 : 20, w: 3, c: big ? GR.pu : GR.w, dur: 0.45 });
-      c.at(dm, function () {      // 쌓인 힘이 몸 안에서 바위를 부수듯 터진다
-        var p = T.id != null ? c.pos(T.id) : null, x = p ? p[0] : T.x, y = p ? p[1] : T.y;
-        c.boom('quakeHit').shake(0.24).light(x, y, 32, big ? GR.pu : GR.w, 0.7, 0.25);
-        c.fx('crack', { x: x, y: y + 0.3, r: big ? 24 : 18, n: 6, c: big ? GR.pu : GR.aq, dur: 1.6 });
-        c.burst(x, y - 0.2, [GR.rock, '#5a5448', big ? GR.star : GR.w], big ? 12 : 9, { spd: 70, up: 50, life: 0.6, grav: 160, size: 2 });
-      });
-    } });
-}
-garou('w_garou', false); garou('w_garou_x', true);
+// 가로우의 물살과 바위가 깨지는 순간은 riftflow.js에서 실제 타격에 맞춰 그린다.
 })();

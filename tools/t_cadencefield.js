@@ -8,6 +8,11 @@ module.exports=async (page,shot,L)=>{
     G.quiet=true;G.save.opt.cine='full';G.save.opt.speed=1;
     let fields=0,duels=0,inherited=0;
     const counts=[];
+    const correction={
+      magneto:['0.586,0.586,0.939','0.599,0.599,0.599,1.079'],
+      tinker:['0.617,0.617,0.802','0.772,0.772,1.004'],
+      snape:['1.03,1.03,1.441','1.265,1.265,1.77']
+    };
     for(const {id,cls,version,after} of roster)for(const big of [false,true]){
       const base=D.wiUlt(id,big),w=D.WI[id];
       const spec=D.arenaSpec(G.save,'h');
@@ -17,11 +22,9 @@ module.exports=async (page,shot,L)=>{
       for(const inherit of extra?[false,true]:[false])for(const lane of inherit?['A','B']:['field','A','B']){
         const key=inherit?D.ascUltSk(base):base,S=D.SKILLS[key];
         // 마법 보정은 연출을 등록한 뒤에 적용된다. 그림을 옮겨도 기존 세기를 그대로 지킨다.
-        if(id==='magneto'||id==='tinker'){
-          const mask=id==='magneto'?(big?'0.599,0.599,0.599,1.079':'0.586,0.586,0.939'):
-            (big?'0.772,0.772,1.004':'0.617,0.617,0.802');
-          if(S.eff.filter(e=>e.t==='dmg').map(e=>e.m).join()!==mask)throw Error(key+' 마법 피해 보정');
-        }
+        const expected=correction[id];
+        if(expected&&S.eff.filter(e=>e.t==='dmg').map(e=>e.m).join()!==expected[+big])
+          throw Error(key+' 마법 피해 보정');
         const field=lane==='field',right=lane==='B';
         let m,u,v,target;
         if(field){
@@ -141,6 +144,11 @@ module.exports=async (page,shot,L)=>{
           if(id==='orm')traces.push([victim,'spray']);
           if(big&&(id==='orm'||id==='hani'))traces.push([victim,'snare']);
           if(big&&id==='goni')traces.push([victim,'splinter']);
+          if(id==='himmel'||id==='ppopa')traces.push([actor,'attire']);
+          if(id==='himmel'||id==='pororo'||big&&id==='seolhwa')traces.push([actor,'vow']);
+          if(id==='snape')traces.push([victim,big?'smudge':'snare']);
+          if(big&&id==='kamo')traces.push([victim,'seam']);
+          if(id==='garou')check(v.skfx.some(p=>p.k==='riftLock'&&p.a.target===victim.u.id&&p.mark),'터지기 전의 물살');
           if(id==='mystique')traces.push([victim,'smudge']);
           if(id==='jinwoo'||id==='byakuya'||id==='tien'||id==='nightking'||id==='naruto'){
             const gang=m.units.filter(o=>o.owner===u.id&&o.role==='summon');
@@ -182,5 +190,5 @@ module.exports=async (page,shot,L)=>{
     return {fields,duels,inherited,errors:D.skfx.stat.err,counts};
   },roster);
   console.log('hits',result.counts.join(','));
-  L.assert(result.fields===244&&result.duels===488&&result.inherited===424&&!result.errors,'들판 244회, 전당 양쪽 488회와 계승 424회');
+  L.assert(result.fields===258&&result.duels===516&&result.inherited===452&&!result.errors,'들판 258회, 전당 양쪽 516회와 계승 452회');
 };

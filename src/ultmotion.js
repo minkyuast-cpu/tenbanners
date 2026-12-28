@@ -5,6 +5,8 @@ var B=D.stellar.brush, sat=B.sat, sin=Math.sin,cos=Math.cos,pi=Math.PI,tau=pi*2;
 var M=D.ultMotion={solo:Object.create(null)};
 // 동작 줄이기와 절약 모드에서 같은 장식만 덜어 낸다. 움직임을 멈출지는 각 그림에서 calmN으로 정한다.
 M.compact=function(v){return v.calmN||v.lite||v.lowFx||v.fxK<1;};
+// 구경은 둘을 함께 그려 자동 절약이 걸려도 원래 모습으로 비교한다. 직접 줄인 그림과 동작 줄이기는 그대로 둔다.
+M.compactCast=function(v){return M.compact(v)&&!D.direction.finishPreview(v);};
 // 한 묶음 안에 이어진 평타나 다음 기술의 효과가 앞 박자에 섞이지 않게 한다.
 M.beatBoundary=function(t){
   return t==='beat'||t==='ultPulse'||t==='skill'||t==='atk'||t==='zoneTick'||t==='seqEnd';
@@ -178,6 +180,16 @@ M.ward=function(c,w,e,draw){
   if(!b||b.p<=0||b.t<=0||Math.round(b.mx)!==e.p)return;
   w.traces=true;
   return w.vow={shd:b,full:Math.max(b.p,b.mx),epoch:c.V.wearEpoch,a:c.motionState,draw:draw,keep:hasWard};
+};
+// 이 박자에 건 보호막이 다른 보호막으로 교체되면 새 보호막에 이전 옷을 입히지 않는다.
+M.wardEvent=function(c,w,events,i,draw){
+  var e=events[i];
+  if(e.t!=='buff'||e.s!=='shd'||!(e.p>0)||!M.lastBuff(events,i))return;
+  for(var j=i-1;j>=0;j--){
+    var h=events[j];if(M.beatBoundary(h.t))break;
+    if(h.t==='buff'&&h.s==='shd'&&h.id===e.id&&h.p>0)return;
+  }
+  return M.ward(c,w,e,draw);
 };
 // 같은 묶음에서 뒤에 걸린 상태와 이미 더 센 효과가 차지한 자리는 덮지 않는다.
 M.activeStatus=function(c,w,events,i,power){

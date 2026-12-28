@@ -21,7 +21,6 @@ function dk(g, K, C, x, y, a, b, w) { ell(g, x, y, a, b == null ? a : b); g.line
 function lim(g, K, C, P, w) { bf(g, K, P, w + 1.4); disc(g, K, P[P.length - 1][0], P[P.length - 1][1], w + 1.4); bf(g, C, P, w); disc(g, C, P[P.length - 1][0], P[P.length - 1][1], w); }      // 팔다리
 // 역광 그림자: 모양들을 먼저 빛나는 테로, 다음에 어둡게 채운다. S = [['p', 점들] · ['d', x, y, a, b] · ['l', 점들, 굵기]]
 function sil(g, S, C, R, w) { [0,1].forEach(function (z) { S.forEach(function (s) { if (s[0] === 'l') { lim(g, z ? C : R, z ? C : R, s[1], s[2] + (z ? -1.4 : w)); return; } if (s[0] === 'p') pts(g, s[1]); else ell(g, s[1], s[2], s[3], s[4] == null ? s[3] : s[4]); g.lineJoin = 'round'; if (!z) { g.lineWidth = w * 2; g.strokeStyle = R; g.stroke(); } g.fillStyle = z ? C : R; g.fill(); }); }); }
-function kn(V, el, r) { return V.calmN ? 0 : Math.floor(el * r); }
 function put(g, x, y, sx, sy, r, fn) { g.save(); g.translate(x, y); g.scale(sx, sy); if (r) g.rotate(r); try { fn(); } finally { g.restore(); } g.globalAlpha = 1; }
 function star4(g, c, x, y, r) { poly(g, c, [[x - r, y],[x - r * 0.2, y - r * 0.2],[x, y - r * 1.4],[x + r * 0.2, y - r * 0.2],[x + r, y],[x + r * 0.2, y + r * 0.2],[x, y + r * 1.4],[x - r * 0.2, y + r * 0.2]]); }
 function con(c) { if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c); c.a0 = c.ang; c.o = [c.ux, c.uy]; c.s0 = Math.abs(c.cx - c.ux) > 0.01 ? (c.cx < c.ux ? -1 : 1) : c.u && c.u.face < 0 ? -1 : 1; }
@@ -67,27 +66,6 @@ function sashaf(sid, big) {
 function akaif(sid, big) {
   var T = big ? 1.24 : 0.9;
   U.combo(sid, { beats: [T], w: [1], k: 1, desc: big ? '달 너머 먼 곳에서 숨을 멎고 쏜다. 2~9칸의 적에게 320%. 12초 동안 표식(+30%)과 공격 −40%, 게이지를 50 깎는다. 둘레 2칸 아군의 방어 +20% (12초). 약점: 둘레 3칸에 적이 하나뿐이면 세고, 셋 이상이면 약하다.' : '숨을 멎고 겨눈 뒤, 2~9칸 밖의 적을 저격한다. 260%, 12초 동안 표식(받는 피해 +25%), 10초 동안 공격 −30%, 게이지를 40 깎는다. 약점: 둘레 3칸에 적이 하나뿐이면 세고, 셋 이상이면 약하다.' });
-}
-
-// ───────── 카모 노리토시 · 두 손 사이에서 터져 나가는 붉은 창 / 핏방울이 활이 되고, 모은 피가 화살이 된다 ─────────
-var KM = { ink: '#28040c', red: '#d81c34', deep: '#7c0818', lit: '#ff6470', pale: '#ffd0d0', skin: '#f0d0b0', robe: '#2c3454', robeL: '#4c5884' };
-X.kind('km_jet', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 한 점에서 가늘게 뻗어 줄 끝까지 꿰뚫는 피. 가장자리에 방울이 맺혀 튄다
-  var el = f * p.dur, o = out(f * 7), z = 1 - sg(f, 0.5,1), D = p.D * o, k = kn(V, el, 24), i, w = p.w; U.frame(g, x, y - 12, p.a, function () { function body(m) { var A = [], B = [], j, n = 18; for (j = 0; j <= n; j++) { var v = j / n, h = w * z * m * (0.55 + 0.45 * hs(j + k, 3)) * (j === n ? 0 : 1) * (0.6 + 0.4 * sin(PI * min(1, v * 3) / 2)); A.push([10 + (D - 10) * v, -h]); B.unshift([10 + (D - 10) * v, h]); } return A.concat(B); } g.globalAlpha = 1; pk(g, KM.ink, KM.deep, body(1.25), 3); pts(g, body(0.9)); g.fillStyle = KM.red; g.fill(); pts(g, body(0.36)); g.fillStyle = KM.pale; g.fill(); pk(g, KM.ink, KM.red, [[D - 6, -w * 1.9 * z],[D + 22,0],[D - 6, w * 1.9 * z],[D + 2,0]], 2.4); for (i = 0; i < p.n; i++) { var u = sg(f, 0.06 + hs(i, 2) * 0.1,0.7 + hs(i, 4) * 0.3), s = i % 2 ? 1 : -1; if (!u || u >= 1) continue; var X1 = p.D * (0.08 + 0.9 * hs(i, 6)); g.globalAlpha = 1 - u; g.save(); g.translate(X1 + u * 26, s * (w + u * (12 + hs(i, 7) * 22))); g.rotate(s * (0.5 + u)); g.fillStyle = KM.ink; U.lens(g, -7,9,4.2); g.fill(); g.fillStyle = i % 3 ? KM.red : KM.lit; U.lens(g, -6,7,2.9); g.fill(); g.restore(); } }); g.globalAlpha = 1;
-} });
-X.kind('km_hand', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 넓은 소매, 맞댄 두 손과 그 사이에 뭉친 피 구슬
-  var el = f * p.dur, a = min(1, f * 16) * min(1, (1 - f) * 6), kick = 1 - sg(el, 0,0.2), i; U.frame(g, x, y - 12, p.a, function () { if (cos(p.a) < 0) g.scale(1,-1); g.scale(p.sz, p.sz); g.translate(-kick * 8,0); g.globalAlpha = a; for (i = -1; i <= 1; i += 2) { pk(g, KM.ink, KM.robe, [[-14, i * 5],[-34, i * 6],[-46, i * 14],[-42, i * 30],[-22, i * 24],[-12, i * 13]], 2.8); poly(g, KM.robeL, [[-16, i * 7],[-34, i * 8],[-42, i * 14],[-20, i * 12]]); pk(g, KM.ink, KM.skin, [[-15, i * 4],[-15, i * 12],[-4, i * 14],[10, i * 9],[16, i * 5],[10, i * 3],[-3, i * 5]], 2.6); lim(g, KM.ink, KM.skin, [[-6, i * 11],[2, i * 15],[8, i * 15]], 2.4); } dk(g, KM.ink, KM.red, 8,0,6 + kick * 7,5 + kick * 6,2.6); disc(g, KM.pale, 6,-2,2 + kick * 2,1.6 + kick * 2); }); g.globalAlpha = 1;
-} });
-X.kind('km_bow', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 흩어진 핏방울이 다시 모여 큰 활과 화살이 된다. 팽팽히 당겼다 놓는다
-  var el = f * p.dur, u = X.ease(sg(el, 0,0.24)), dr = X.ease(sg(el, 0.16, p.go - 0.05)), rl = sg(el, p.go - 0.03, p.go), a = min(1, (1 - f) * 6), i, z = 30 * dr * (1 - rl), tr = V.calmN || rl ? 0 : sin(el * 80) * dr * 0.8; U.frame(g, x, y - 14, p.a, function () { g.scale(p.sz, p.sz); g.translate(tr, 0); for (i = 0; i < p.n; i++) { var v = X.ease(sg(el, i % 4 * 0.03,0.24 + i % 4 * 0.03)), yy = (i / (p.n - 1) - 0.5) * 96, d = (1 - v) * (50 + hs(i, 3) * 40), b = hs(i, 5) * PI * 2; if (v < 1) disc(g, i % 2 ? KM.red : KM.deep, -14 + cos(b) * d, yy + sin(b) * d, 4.4); } g.globalAlpha = a * u; var C = [[-20 - dr * 8,-50 + dr * 6],[-6,-40],[6,-22],[3,0],[6,22],[-6,40],[-20 - dr * 8,50 - dr * 6]]; bf(g, KM.lit, [C[0],[-20 - dr * 8 - z, 0]], 1); bf(g, KM.lit, [C[6],[-20 - dr * 8 - z, 0]], 1); bf(g, KM.ink, C, function (v) { return 7.4 - Math.abs(v - 0.5) * 8; }); bf(g, KM.red, C, function (v) { return 5.2 - Math.abs(v - 0.5) * 7; }); bf(g, KM.pale, [[-4,-37],[6,-22],[4,-6]], 1.2); [-34,-12,12,34].forEach(function (q, i) { var w = V.calmN ? 0.5 : (el * 1.8 + i * 0.3) % 1; g.globalAlpha = a * u * (1 - w); disc(g, KM.red, 2 - Math.abs(q) * 0.2, q + w * 22,2.6 * (1 - w) + 0.6); }); if (!rl) { g.globalAlpha = a * u; g.translate(-24 - z, 0); bf(g, KM.ink, [[0,0],[70,0]], 4.4); bf(g, KM.red, [[0,0],[70,0]], 2.8); bf(g, KM.pale, [[4,-0.6],[68,-0.6]], 0.8); pk(g, KM.ink, KM.lit, [[62,-9],[88,0],[62,9],[68,0]], 2.6); pk(g, KM.ink, KM.deep, [[-6,-8],[12,-2],[12,2],[-6,8],[0,0]], 2.2); } }); g.globalAlpha = 1;
-} });
-function kamof(sid, big) {
-  reg(sid, 'kamo', big, {
-    cast: function (c) { con(c); c.dim(big ? 1.7 : 1.2).castPose(KM.lit); },
-    beat: function (c) {
-      var o = c.o, a = c.a0, L = 10 * 16 + 6; function pierce(w, r) { marks(c).slice(0,6).forEach(function (q) { c.fx('uf_slit', { x: q[0], y: q[1], tid: q[2], lx: q[0], ly: q[1], jx: 0, jy: -5, a: a + PI / 2, len: r, w: 3, core: KM.pale, c: KM.red, dur: 0.3 }); c.burst(q[0], q[1],[KM.red, KM.deep], 4, { spd: 100, up: 50, grav: 190, life: 0.5, size: 2.3 }); }); }
-      c.boom('water').sfx('slash').shake(0.26).stop(0.06).flash(KM.lit, 0.06).light(o[0] + cos(a) * 3, o[1] + sin(a) * 3,44, KM.red, 0.7,0.4).fx('km_jet', { x: o[0], y: o[1], a: a, D: L, w: big ? 3.6 : 5.4, n: c.lite ? 6 : big ? 10 : 18, dur: big ? 0.5 : 0.8 }); c.fx('km_hand', { x: o[0], y: o[1], a: a, sz: 0.94, dur: big ? 0.46 : 0.95 }); pierce(3,30); c.fx('uf_scar', { x: o[0], y: o[1] + 0.3, a: a, len: L, w: 2, c: KM.deep, c2: KM.red, grow: 0.12, dur: 2 }); if (!big) return;
-      c.at(0.36, function () { c.sfx('water').fx('km_bow', { x: o[0] + cos(a) * 0.6, y: o[1] + sin(a) * 0.6, a: a, sz: 1.02, n: c.lite ? 8 : 18, go: 0.64, dur: 0.92 }); }); c.at(0.62, function () { c.sfx('charge'); }); c.at(1, function () { c.boom('boom').sfx('arrow').shake(0.46).stop(0.09).flash(KM.pale, 0.1).wash(KM.red, 0.1,0.8).light(o[0] + cos(a) * 4, o[1] + sin(a) * 4,48, KM.lit, 0.85,0.5).fx('km_jet', { x: o[0], y: o[1], a: a, D: L, w: 9.6, n: c.lite ? 8 : 26, dur: 0.95 }); pierce(5,54); c.fx('uf_scar', { x: o[0], y: o[1] + 0.3, a: a, len: L, w: 4.6, c: KM.deep, c2: KM.lit, grow: 0.1, dur: 2.3 }); });
-    } });
 }
 
 // 텐텐의 타격 배율과 설명. 두루마리와 표식은 spindle.js가 실제 타격을 읽어 그린다.
@@ -152,6 +130,6 @@ function anyaf(sid, big) {
     } });
 }
 
-sashaf('w_sasha', false); sashaf('w_sasha_x', true); akaif('w_akai', false); akaif('w_akai_x', true); kamof('w_kamo', false); kamof('w_kamo_x', true);
+sashaf('w_sasha', false); sashaf('w_sasha_x', true); akaif('w_akai', false); akaif('w_akai_x', true);
 tent('w_tenten', false); tent('w_tenten_x', true); tigr('w_tigress', false); tigr('w_tigress_x', true); anyaf('w_anya', false); anyaf('w_anya_x', true);
 })();
