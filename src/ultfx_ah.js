@@ -39,39 +39,10 @@ U.km.klintu = 1.17; U.km.klintux = 1.26;
 klintu('w_klintu', false); klintu('w_klintu_x', true);
 
 // ───────── 레드 가디언 · 몸통 돌진 ─────────
-//   몸은 그리지 않는다: 붉은 큰 방패(겹 테만)가 앞장서서 줄을 밀고 나가며 부딪칠 때마다 흙먼지와 큰 고리, 마지막에 땅에 박혀 우뚝 선다. 방패
-var RG = { r: '#c8322c', d: '#5a0a0a', k: '#1a0a0a', s: '#d8d8e0', l: '#ffd0c0', u: '#b8a088' };
-function rshield(g, a, sq) {      // 정면의 붉은 큰 방패 (별 없이 겹 테만 · sq: 납작한 정도)
-  g.save(); g.scale(sq, 1);
-  solid(g, a, RG.d, RG.k, 2.4, function () { g.beginPath(); g.arc(-5, 0, 24, 0, PI * 2); });
-  solid(g, a, RG.r, RG.k, 2.6, function () { g.beginPath(); g.arc(0, 0, 24, 0, PI * 2); });
-  solid(g, a, '#8a909c', RG.k, 1.8, function () { g.beginPath(); g.arc(0, 0, 17, 0, PI * 2); });
-  solid(g, a, RG.r, RG.k, 1.6, function () { g.beginPath(); g.arc(0, 0, 11, 0, PI * 2); });
-  solid(g, a, RG.d, RG.k, 1.4, function () { g.beginPath(); g.arc(0, 0, 5, 0, PI * 2); });
-  al(g, a); g.strokeStyle = RG.l; g.lineWidth = 2.4; g.beginPath(); g.arc(0, 0, 21, -2.6, -1.7); g.stroke(); g.beginPath(); g.arc(0, 0, 14, -2.5, -1.9); g.stroke(); g.restore();
-}
-X.kind('redg_charge', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 방패가 앞장서 줄을 밀고 나간다: 흙먼지 · 부딪는 큰 고리. plant 면 끝에서 땅에 박혀 우뚝 선다
-  var L = p.len, k = out(u01(f / 0.4)), a = f < 0.75 ? 1 : (1 - f) / 0.25, ca = Math.cos(p.a), sa = Math.sin(p.a), d = ca < 0 ? -1 : 1, s0 = p.s0, s1 = p.s1, s = s0 + (s1 - s0) * k, px = x + ca * L * s, py = y + sa * L * s, i, S = p.sz, bob = V.calmN ? 0 : sin(time * 30) * 1.2;
-  if (p.plant) a = f < 0.85 ? 1 : (1 - f) / 0.15;
-  for (i = 0; i < 6; i++) { var s2 = s - i * 0.06; if (s2 <= s0) continue; al(g, a * (0.5 - i * 0.07)); g.fillStyle = RG.u; g.beginPath(); g.arc(x + ca * L * s2 - d * 8, y + sa * L * s2 + 6 - i, 5 + i * 2, 0, PI * 2); g.fill(); }
-  var pl = p.plant ? out(u01((f - 0.45) / 0.15)) : 0;
-  g.save(); g.translate(px, py - 14 * S + bob * (1 - pl) + 8 * S * pl); g.scale(S, S); rshield(g, a, 0.55 + 0.45 * pl); g.restore();
-  if (pl > 0) { al(g, a); g.strokeStyle = RG.k; g.lineWidth = 2; g.beginPath(); for (i = 0; i < 5; i++) { var an = PI * 0.1 + i * PI * 0.2; g.moveTo(px, py + 8); g.lineTo(px + cos(an) * 26 * S * pl, py + 8 + sin(an) * 9 * S * pl); } g.stroke(); }
-  var q = u01((f - 0.35) / 0.45); if (q > 0 && q < 1) { al(g, a * (1 - q)); g.strokeStyle = RG.l; g.lineWidth = 4 - 2 * q; g.beginPath(); g.ellipse(px + d * 10, py - 14 * S, 14 + 30 * q * S, 22 + 26 * q * S, 0, 0, PI * 2); g.stroke(); }
-  al(g, 1);
-} });
 function redg(sid, big) {
   var S = DS.SKILLS[sid]; if (!S) return;
   if (!S.beats) U.combo(sid, big ? { beats: [0.3, 0.5, 0.86], w: [0.26, 0.26, 0.48], k: U.km.redgx, desc: '몸통으로 세 번 밀어붙여 직선 4칸에 모두 320%. 7초 동안 나를 노리게 하고 두 칸 밀어낸다. 내 방어가 10초 동안 30% 오른다. 약점: 쉰 살부터 세고 서른 살 아래면 약하다.' }
     : { beats: [0.3, 0.6], w: [0.45, 0.55], k: U.km.redg, desc: '직선 4칸을 배로 두 번 밀고 달려 모두 250%. 6초 동안 나를 노리게 하고 한 칸 밀어낸다. 약점: 쉰 살부터 세고 서른 살 아래면 약하다.' });
-  var B = S.beats || [0.3], len = (S.len || 4) * 16;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'redg', own: 1,
-    cast: function (c) { con(c); c.o = [c.ux, c.uy, c.ang]; c.dim(last(B) + 0.6).castPose(RG.r).sfx('shout').light(c.ux, c.uy, 24, RG.l, 0.5, B[0]); if (!c.calm) c.pose('back', B[0] - 0.04, 5); },
-    beat: function (c, i, L) {
-      var o = c.o, n = B.length, s0 = i / n * 0.75, s1 = (i + 1) / n * 0.75 + 0.1; c.fx('redg_charge', { x: o[0], y: o[1], a: o[2], len: len, s0: s0, s1: s1, plant: L, sz: big ? 1.25 : 1.1, dur: L ? 1.1 : 0.5 }); if (!c.calm) c.lunge(c.dx, c.dy);
-      c.boom(L ? 'slam' : 'punch').shake(L ? (big ? 0.42 : 0.3) : 0.16).stop(L ? 0.05 : 0.02).light(c.cx, c.cy, 40, RG.l, 0.6, 0.25); if (L && big) c.wash(RG.d, 0.08, 0.4);
-      c.hits(function (tx, ty) { c.burst(tx, ty - 0.2, [RG.u, RG.l, RG.r], c.lite ? 3 : 5, { spd: 60, up: 40, life: 0.45, grav: 140 }); }, 8);
-    } });
 }
 U.km.redg = 1.06; U.km.redgx = 1.1;
 redg('w_redg', false); redg('w_redg_x', true);

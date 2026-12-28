@@ -1,5 +1,5 @@
 // 명품 필살기 (z): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
-//   웬즈데이 · 리커버리 걸 · 이에이리 쇼코 · 맨티스 · 덴데 · 이설화 · 민병구 · 팅커벨. 회복은 사람마다 다른 장면으로, 아군과 회복 숫자를 덮지 않게 옅게 · 0.8초 안에 비킨다
+//   웬즈데이 · 리커버리 걸 · 맨티스 · 덴데 · 이설화 · 민병구 · 팅커벨. 회복은 사람마다 다른 장면으로, 아군과 회복 숫자를 덮지 않게 옅게 · 0.8초 안에 비킨다
 //   예고 낙하(fall) · 특별 효과(wx) · 회복만 하는 기술은 엔진 값을 그대로 두고 그림만, 한 방짜리는 U.combo 로 박자를 나눈다 (skdmg 로 전과 같게 잰다).
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
@@ -122,36 +122,6 @@ function recoverygirl(sid, big) {
     } });
 }
 recoverygirl('w_recoverygirl', false); recoverygirl('w_recoverygirl_x', true);
-
-// ───────── 이에이리 쇼코 · 반전술식 / 밤샘 진료 ─────────
-//   보통: 아군 뒤쪽 위에 커다란 검붉은 상처 자국 하나가 벌어져 떠오르고, 바늘이 실을 끌며 한 땀씩 꿰매 닫은 뒤 푸른 빛으로 바래 사라진다. 아군에게는 옅은 푸른 빛만 스친다. 각성: 머리 위에 초승달이 뜨고 땀이 더 촘촘하다
-var SK2 = { wound: ['#2a0a14', '#7a1a2a', '#c84a5a'], thread: '#ffffff', needle: '#d8e0ea', glow: '#8ad8ff', moon: ['#8a8a6a', '#e8e4b8', '#fffbe0'] };
-X.kind('sk_wound', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 크게 벌어진 상처 → 바늘과 실이 한 땀씩 꿰맨다 → 빛으로 바랜다
-  var el = f * p.dur, op = out(u01(el / 0.25)), sew = u01((el - 0.35) / 0.9), fade = u01((el - 1.35) / 0.5), n = p.m ? 9 : 6, L = 34, gap = 13 * op * (1 - sew * 0.85), i;
-  frame(g, x + p.s * 8, y - 22, -0.3, function () { g.scale(1.3, 1.3);
-    if (p.m) frame(g, 0, -34, 0.35, function () { tone3(g, (1 - fade) * 0.9, SK2.moon, function (k) { g.beginPath(); g.arc(0, 0, 9 * k, -1.2, 1.9); g.arc(3 * k, -1 * k, 8 * k, 1.7, -1.0, true); g.closePath(); }); });
-    tone3(g, (1 - fade) * 0.95, SK2.wound, function (k) { g.beginPath(); g.moveTo(-L * op, 0); g.quadraticCurveTo(0, -gap * 1.4 * k, L * op, 0); g.quadraticCurveTo(0, gap * 1.4 * k, -L * op, 0); });
-    var m = Math.floor(sew * n + 0.001); g.globalAlpha = 1 - fade; g.strokeStyle = SK2.thread; g.lineWidth = 2.2; g.beginPath();
-    for (i = 0; i < m; i++) { var sx = -L * 0.8 + i * L * 1.6 / (n - 1); g.moveTo(sx - 3, -6); g.lineTo(sx + 3, 6); } g.stroke();
-    if (sew > 0 && sew < 1) { var nx = -L * 0.8 + sew * L * 1.6, ny = sin(sew * n * PI) * 6; g.strokeStyle = SK2.thread; g.lineWidth = 0.8; g.beginPath(); g.moveTo(nx, ny); g.quadraticCurveTo(nx + 10, ny - 16, nx + 20, ny - 8); g.stroke();
-      frame(g, nx, ny, -0.8, function () { g.fillStyle = SK2.needle; pg(g, [[0, -1.4], [16, 0], [0, 1.4]]); g.fill(); }); }
-    if (fade) { g.globalAlpha = (1 - fade) * 0.6 + 0.2 * (1 - fade); g.fillStyle = SK2.glow; cv(g, [[-L, 0], [0, -6], [L, 0], [0, 6]]); g.fill(); } });
-  g.globalAlpha = 1;
-} });
-X.kind('sk_touch', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 아군에게 스치는 옅은 푸른 빛
-  var t = follow(V, p), a = sin(u01(f) * PI) * 0.45; g.globalAlpha = a; g.strokeStyle = SK2.glow; g.lineWidth = 1.6; g.beginPath(); g.ellipse(t[0], t[1] - 8, 10, 14, 0, 0, TAU); g.stroke(); g.globalAlpha = 1;
-} });
-function shoko(sid, big) {
-  ult(sid, big, 'shoko', { col: SK2.glow, pose: 'sink', snd: 'heal',
-    cast: function (c) { c.dim(2); },
-    beat: function (c) {
-      var s = fw(c); c.fx('sk_wound', { x: c.ux, y: c.uy, s: s, m: big ? 1 : 0, dur: 1.9 }); c.sfx('heal');
-      for (var i = 0; i < 4; i++) c.at(0.4 + i * 0.22, function () { c.sfx('tap'); });
-      c.at(1.3, function () { c.sfx('heal').light(c.ux, c.uy - 2, 60, SK2.glow, 0.5, 0.6); (c.ids || []).slice(0, c.lite ? 4 : 8).forEach(function (id) { var q = c.pos(id); if (q) c.fx('sk_touch', { x: q[0], y: q[1], tid: id, lx: q[0], ly: q[1], dur: 0.6 }); }); });
-    } });
-}
-shoko('w_shoko', false); shoko('w_shoko_x', true);
-
 // ───────── 맨티스 · 잠들어 / 다 같이 꾹 ─────────
 //   보통: 쓰는 이의 머리 위로 커다란 두 더듬이가 솟아 끝이 빛나고, 연둣빛 물결이 화면 전체로 번져 나간다. 적 위에는 큰 잠의 나선이 돌고, 아군 위에는 잎이 살며시 내려앉는다. 각성: 물결이 두 번, 나선이 더 크다
 var MT = { ant: ['#1a2a1a', '#3a5a3a', '#6a8a6a'], tip: ['#5aa84a', '#b8ff8a', '#f4ffe0'], wave: '#c8ff9a', sleep: ['#6a5ab0', '#b8a8ff', '#f0ecff'], leaf: ['#3a8a3a', '#8ad86a', '#e0ffc8'] };

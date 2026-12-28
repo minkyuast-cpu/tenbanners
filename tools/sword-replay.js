@@ -1,17 +1,24 @@
 // 시전이 끝난 뒤에도 그때 불러낸 병사에게만 칼과 갑옷이 남는다.
 'use strict';
 module.exports=async(page,L,id)=>{
-  await L.newGame(page,{cls:'pike',hero:id});await L.closeAll(page);
+  await L.newGame(page,{cls:id==='tien'?'cle':'pike',hero:id});await L.closeAll(page);
   const result=await page.evaluate(id=>{
     const D=DS,M=D.ultMotion,save=JSON.stringify(D.G.save);
     const cv=document.createElement('canvas'),g=cv.getContext('2d',{willReadFrequently:true});
     const v=new D.View(cv);let count=0;
     const spec=D.arenaSpec(D.G.save,'h');
+    const stats={
+      jinwoo:{beats:[4,9],units:[2,3],life:[18,22]},
+      byakuya:{beats:[12,48],units:[2,3],life:[18,22]},
+      tien:{beats:[4,8],units:[4,5],life:[10,12]}
+    }[id];
+    const modes=['full','inherit','auto','lite','calm','batch','cancel','cut','dead','expiry','gone','veil','other','issuer','reset','win','walk','strike','hit','absorb'];
+    if(id==='tien')modes.push('interrupted');
     for(const big of [false,true])for(const enemy of [false,true])
-      for(const mode of ['full','inherit','auto','lite','calm','batch','cancel','cut','dead','expiry','gone','veil','other','issuer','reset','win','walk','strike','hit','absorb']){
+      for(const mode of modes){
         const base=D.wiUlt(id,big),key=mode==='inherit'?D.ascUltSk(base):base;
         const check=(ok,msg)=>{if(!ok)throw Error([key,enemy,mode,msg].join(' '));};
-        const s=D.skillSample('pike',D.WI[id],key,true),m=s.sim,u=m.byId[m.heroId];
+        const s=D.skillSample(D.WI[id].cls,D.WI[id],key,true),m=s.sim,u=m.byId[m.heroId];
         if(enemy){
           m.units.forEach(o=>o.side=o.side==='ally'?'enemy':'ally');
           m.mk=D.arenaDuel(spec,spec,{seed:483,hall:true}).sim.mk;
@@ -27,13 +34,13 @@ module.exports=async(page,L,id)=>{
         m.drain();v.skClock();check(s.cast(),'시전');
         const start=m.drain(),q=start.find(e=>e.t==='skill'&&e.sk===key).qid;
         v.handle(start);
-        const a=v.skSeq[q].motionState,bloom=id==='byakuya';
-        const contacts=()=>bloom?a.n:a.taps.length;
-        const landed=()=>bloom?a.hits:a.taps.reduce((sum,b)=>sum+b.points.length,0);
+        const a=v.skSeq[q].motionState,ledger=id==='jinwoo';
+        const contacts=()=>ledger?a.taps.length:a.n;
+        const landed=()=>ledger?a.taps.reduce((sum,b)=>sum+b.points.length,0):a.hits;
         check(a&&a.big===big&&!contacts()&&D.SKFX[base].motion,'첫 동작');
         let hits=0,beats=0;
         for(let i=1;i<=76;i++){
-          if(mode==='cancel'&&i===1||mode==='cut'&&i===10)u.dead=true;
+          if(mode==='cancel'&&i===1||mode==='cut'&&i===10||mode==='interrupted'&&i===21)u.dead=true;
           const dt=i===1&&mode==='batch'?2:.05;
           m.t+=dt;m.seqTick(dt);const ev=m.drain();
           v.time=m.t;v.skClock();v.handle(ev);v.skFrame(dt);
@@ -47,10 +54,13 @@ module.exports=async(page,L,id)=>{
           check(a.cut&&!a.issued.length&&!m.units.some(o=>o.owner===u.id),'중단');continue;
         }
         const gang=m.units.filter(o=>o.owner===u.id);
-        check(beats===(bloom?(big?48:12):(big?9:4))&&gang.length===(big?3:2)&&gang.length===a.issued.length,'병사 수 '+gang.length);
+        // 먼저 부른 병사는 두 번째 박자 도중 시전자가 쓰러져도 남는다.
+        if(mode==='interrupted')check(a.cut&&a.end==null&&beats===stats.beats[+big]/2,'소환 뒤 중단');
+        else check(beats===stats.beats[+big],'마지막 타격');
+        check(gang.length===stats.units[+big]&&gang.length===a.issued.length,'병사 수 '+gang.length);
         const soldier=gang[0],w=v.vu[soldier.id],r=M.worn(v,w);
         check(!gang.some(o=>o===u)&&!M.worn(v,v.vu[u.id]),'시전자와 소환된 검병 구분');
-        check(soldier.life===(enemy?20:big?22:18)&&r.a===a,'목숨');
+        check(soldier.life===(enemy?20:stats.life[+big])&&r.a===a,'목숨');
         function picture(pose,step){
           g.clearRect(0,0,v.W,v.H);
           for(const front of [false,true])M.dress(g,r,w,v,80,64,front,D.unitSprite(soldier),pose,step,3);
@@ -81,5 +91,5 @@ module.exports=async(page,L,id)=>{
       }
     return [count,D.skfx.stat.err,save===JSON.stringify(D.G.save)];
   },id);
-  L.assert(result.join()==='80,0,true','병사의 칼과 걸음, 양쪽과 저장 '+result);
+  L.assert(result.join()===(id==='tien'?'84,0,true':'80,0,true'),'병사의 칼과 걸음, 양쪽과 저장 '+result);
 };

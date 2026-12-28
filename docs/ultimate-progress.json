@@ -171,5 +171,12 @@
   {"id":"chewie","cls":"mar","version":"8.7.39"},
   {"id":"tenten","cls":"arc","version":"8.7.39"},
   {"id":"joaquin","cls":"fly","version":"8.7.39"},
-  {"id":"jessie","cls":"cav","version":"8.7.39"}
+  {"id":"jessie","cls":"cav","version":"8.7.39"},
+  {"id":"tien","cls":"cle","version":"8.7.40"},
+  {"id":"redg","cls":"inf","version":"8.7.40"},
+  {"id":"shoko","cls":"mon","version":"8.7.40"},
+  {"id":"akainu","cls":"mar","version":"8.7.40"},
+  {"id":"joker","cls":"sha","version":"8.7.40"},
+  {"id":"rukia","cls":"mag","version":"8.7.40"},
+  {"id":"taku","cls":"cav","version":"8.7.40"}
 ]

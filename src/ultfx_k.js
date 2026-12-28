@@ -1,5 +1,5 @@
 // 명품 필살기 (k): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
-//   쇼토 · 엔데버 · 루키아 · 엘사 · 매그니토 · 완다 · 닥터 스트레인지 · 덤블도어. 사람마다 한 장면을 따로 그린다 (붓은 (e) 와 같은 것을 이 파일에도 둔다).
+//   쇼토 · 엔데버 · 엘사 · 매그니토 · 완다 · 닥터 스트레인지 · 덤블도어. 사람마다 한 장면을 따로 그린다 (붓은 (e) 와 같은 것을 이 파일에도 둔다).
 //   예고 낙하(fall) · 특별 효과(wx) · 회복만 하는 기술은 엔진 값을 그대로 두고 그림만, 한 방짜리는 U.combo 로 박자를 나눈다 (skdmg 로 전과 같게 잰다).
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
@@ -7,7 +7,6 @@ var DS = globalThis.DS = globalThis.DS || {};
 var X = DS.skfx, U = DS.ultfx; if (!X || !U) return;
 var sin = Math.sin, cos = Math.cos, PI = Math.PI, TAU = PI * 2, max = Math.max, hs = X.hs, W = '#ffffff', u01 = U.u01, out = U.out, frame = U.frame, follow = U.follow, env = X.env;
 function pg(g, P) { g.beginPath(); for (var i = 0; i < P.length; i++) g.lineTo(P[i][0], P[i][1]); g.closePath(); }
-function abs(v) { return v < 0 ? -v : v; }
 function dot(g, x, y, r, c, a) { g.globalAlpha = a; g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }
 function oval(g, x, y, rx, ry, c, a) { g.globalAlpha = a; g.fillStyle = c; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, TAU); g.fill(); }
 // 마법진: 두 겹 고리와 돌아가는 눈금 (sq 는 납작한 정도)
@@ -89,38 +88,6 @@ function endeavor(sid, big) {
     } });
 }
 endeavor('w_endeavor', false); endeavor('w_endeavor_x', true);
-
-// ───────── 쿠치키 루키아 · 첫 번째 춤 월백 / 백하벌 ─────────
-//   보통: 소리 없이 둘레의 색이 빠지며 하얘지고, 발밑에서 번진 서리가 적에게 닿아 한 송이 큰 얼음꽃으로 굳었다가, 가는 금이 가며 조용히 부서진다. 각성: 더 하얗고, 눈이 내리고, 꽃잎이 두 겹인 더 큰 꽃
-var RU = { w: '#ffffff', pale: '#e4f0ff', ice: '#b4d4f4', deep: '#5a7ab0' };
-X.kind('rukia_veil', { L: 0, draw: function (g, p, f, time, V, x, y) {      // 색이 빠지는 땅 + 발밑에서 적에게 번지는 서리 길
-  var el = f * p.dur, a = u01(el / 0.35) * (1 - u01((el - p.tb - 0.6) / 0.5)), q = out(u01(el / p.tb)), ex = x + (p.ex - x) * q, ey = y + (p.ey - y) * q;
-  g.globalAlpha = a * (p.m ? 0.55 : 0.42); g.fillStyle = RU.pale; g.fillRect(x - 300, y - 220, 600, 440);
-  g.globalAlpha = a; g.strokeStyle = RU.w; g.lineCap = 'round'; g.lineWidth = 9; g.beginPath(); g.moveTo(x, y); g.lineTo(ex, ey); g.stroke(); g.lineWidth = 1; g.strokeStyle = RU.ice; g.beginPath();
-  for (var i = 1; i < 9; i++) { var bx = x + (ex - x) * i / 9, by = y + (ey - y) * i / 9, s = i % 2 ? 1 : -1; g.moveTo(bx, by); g.lineTo(bx + 5, by + s * 6); } g.stroke(); g.lineCap = 'butt'; g.globalAlpha = 1;
-} });
-function petal(g, L, w) { g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(w, -L * 0.5, 0, -L); g.quadraticCurveTo(-w, -L * 0.5, 0, 0); }
-X.kind('rukia_flower', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 한 송이 큰 얼음꽃: 피고 → 금이 가고 → 조각이 떨어진다
-  var el = f * p.dur, op = out(el / 0.16), cr = u01((el - 0.45) / 0.2), br = u01((el - 0.7) / 0.5), R = p.r * op, n = p.lean ? 6 : 9, i, j;
-  for (j = 0; j < (p.m ? 2 : 1); j++) for (i = 0; i < n; i++) { var t = (i + j * 0.5) * TAU / n, d = br * R * (0.6 + hs(i, 3) * 0.5), fall = br * br * 26;
-    g.save(); g.translate(x + cos(t) * d, y + sin(t) * d * 0.5 + fall); g.scale(1, 0.5); g.rotate(t + PI / 2 + br * hs(i, 7) * 2); g.globalAlpha = (1 - br) * 0.9; g.fillStyle = j ? RU.pale : RU.ice; petal(g, R * (1 - j * 0.3), R * 0.26); g.fill(); g.strokeStyle = RU.w; g.lineWidth = 1.5; g.stroke();
-    if (cr && !j) { g.strokeStyle = RU.deep; g.lineWidth = 1; g.beginPath(); g.moveTo(0, -R * 0.15); g.lineTo(R * 0.08 * cr, -R * 0.45 * cr); g.lineTo(-R * 0.05, -R * 0.75 * cr); g.stroke(); } g.restore(); }
-  for (i = 0; i < 5; i++) { var b = -PI / 2 + (i - 2) * 0.42; frame(g, x + (i - 2) * 3 * br * 4, y + br * br * 30, b + PI / 2 + br * (i - 2), function () { g.globalAlpha = 1 - br; g.fillStyle = i % 2 ? RU.pale : RU.w; petal(g, R * 0.7 * (1 - abs(i - 2) * 0.15), R * 0.2); g.fill(); g.strokeStyle = RU.ice; g.lineWidth = 1; g.stroke(); }); }
-  dot(g, x, y - R * 0.12, R * 0.12, RU.w, 1 - br); g.globalAlpha = 1;
-} });
-function rukia(sid, big) {
-  ult(sid, big, 'rukia', { col: RU.w, pose: 'lunge', snd: 'frost',
-    mark: function (c, e) {
-      c.fx('rukia_veil', { x: c.ux, y: c.uy + 0.2, ex: c.cx * 16 + 8, ey: c.cy * 16 + 7, m: big ? 1 : 0, tb: e.dur, dur: e.dur + 1.2 }); c.wash(RU.w, 0.1, e.dur + 1);
-      if (big) c.fx('emit', { x: c.cx, y: c.cy - 3, rate: 14, n: 1, dur: e.dur + 1, cols: [RU.w, RU.pale], o: { spd: 6, up: -8, grav: 10, life: 1.4, size: 1.6 } });
-    },
-    beat: function (c) {
-      var x = c.cx, y = c.cy; c.sfx('freeze').light(x, y, 60, RU.pale, 0.7, 0.8);
-      c.fx('rukia_flower', { x: x, y: y + 0.3, r: big ? 46 : 36, m: big ? 1 : 0, lean: c.lite, dur: 1.25 });
-      c.at(0.7, function () { c.sfx('iceBreak'); c.hits(function (hx, hy) { c.burst(hx, hy - 0.3, [RU.w, RU.pale, RU.ice], 4, { spd: 24, up: 10, grav: 60, life: 0.7 }); }, 6); });
-    } });
-}
-rukia('w_rukia', false); rukia('w_rukia_x', true);
 
 // ───────── 엘사 · 렛 잇 고 / 얼음 궁전 ─────────
 //   보통: 땅에 눈꽃이 피고 눈보라가 돌다가, 그 자리에서 끝이 뾰족한 얼음 탑 다섯이 성처럼 솟는다. 각성: 벽과 일곱 탑, 가운데 높은 첨탑 끝의 눈꽃까지 갖춘 궁전이 솟았다가 무너진다

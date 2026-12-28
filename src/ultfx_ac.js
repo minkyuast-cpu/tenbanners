@@ -1,6 +1,6 @@
 // 명품 필살기 (ac): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
 //   이름난 이들의 얼굴과 몸은 그리지 않는다. 물건과 그림자와 장면으로 알아보게 한다: 도깨비 = 첫눈을 부르는 북과 불꽃 부채, 해원맥 = 명부와 붉은 패, 덕춘 = 모은 두 손과 연등,
-//   신비 = 방망이와 아파트, 고니 = 화투 한 장, 하니 = 운동화와 결승선, 기영이 = 검정 고무신과 바나나, 타쿠미 = 미끄러지는 불빛과 두부, 링크 = 멈춘 시계와 모래
+//   신비 = 방망이와 아파트, 고니 = 화투 한 장, 하니 = 운동화와 결승선, 기영이 = 검정 고무신과 바나나, 링크 = 멈춘 시계와 모래
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
@@ -156,23 +156,6 @@ both(function (big) {
   reg('kiyoung', big, {
     cast: function (c) { open(c).dim(big ? 1.4 : 1.1).castPose(KY.yellow).sfx('leap').light(c.ux, c.uy, 34, KY.yellow, 0.45, 0.4); },
     beat: function (c) { var P0 = way(c), n = P0.length - 1, e = [c.o[0] + P0[n][0], c.o[1] + P0[n][1]], go = big ? 0.62 : 0.46, hit = big ? 0.72 : 0.78, cols = big ? [KY.yellow, KY.cream, KY.brown] : [KY.dust, KY.white, KY.gray]; chips(c, cols); c.sfx('step').shake(0.16).stop(0.04); c.fx('kiyo_run', { x: c.o[0], y: c.o[1], P: P0, s: c.s, big: big, go: go, fly: 0.2, dur: big ? 1.35 : 1.06 }); [0.08, 0.18, 0.28, 0.38].forEach(function (t) { c.at(t, function () { c.sfx('step').shake(0.08); }); }); if (!big) c.at(0.2, function () { c.sfx('whirl'); }); c.at(hit, function () { bang(c, big, big ? 'slam' : 'punch', e[0], e[1], KY.yellow, cols, -PI / 2, 2.6); c.fx('kiyo_bonk', { x: e[0], y: e[1], r: big ? 46 : 30, dur: big ? 0.6 : 0.45 }); c.sfx('taunt'); if (big) c.fx('shock', { x: e[0], y: e[1] + 0.2, r0: 6, r: 52, w: 4, c: KY.yellow, dust: KY.dust, dur: 0.5 }); }); }
-  });
-});
-
-// ───────── 타쿠미 · 미끄러지는 불빛과 두부 ─────────
-var TK = { white: '#fbfcff', black: '#15171f', road: '#3a4050', red: '#ff3434', deep: '#8e1220', lamp: '#fff2b0', tofu: '#fffdf4', shade: '#d9dccf', box: '#5fa9c8', box2: '#2c5f7c', blue: '#8fd4ff', smoke: '#c4cad8', rail: '#e4e9f2' };
-function crate(g) { box(g, TK.box2, -17, -9, 34, 19); box(g, TK.box, -15.6, -7.6, 31.2, 16); box(g, '#bfe6f4', -13.4, -5.8, 26.8, 6); [-1, 1].forEach(function (s) { box(g, TK.shade, s * 6.4 - 5.6, -13, 11.2, 12); box(g, TK.tofu, s * 6.4 - 5.6, -13.4, 11.2, 9.6); box(g, W, s * 6.4 - 5.6, -13.4, 11.2, 2.4); }); box(g, TK.box, -15.6, 1, 31.2, 7.4); }
-// 밤길을 옆으로 미끄러지는 불빛: 앞에는 두 줄기 전조등, 뒤로는 빨간 꼬리 불빛 두 줄이 굽이친다. 바퀴 자국과 연기, 흔들리지 않는 물컵
-X.kind('taku_drift', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, q = X.ease(u01(el / p.go)), a = min(1, el * 12) * (1 - u01((el - p.dur + 0.28) * 3.8)), i, n = 26, amp = p.big ? 5 : 12, b = max(0, el - p.go), PT = []; function pt(t) { var A = along(p.P, t), d = amp * sin(t * PI * 2) * p.s; return [x + A[0] - sin(A[2]) * d, y + 6 + A[1] + cos(A[2]) * d]; } for (i = 0; i <= n; i++) PT.push(pt(q * i / n)); var A0 = pt(max(0, q - 0.03)), A1 = pt(min(1, q + 0.001) || 0.03), H = along(p.P, q), sl = p.s * (0.95 * cos(q * PI * 2) * (p.big ? 0.45 : 1)) * (1 - u01(b * 4)), dir = H[2] - sl, C0 = PT[n];
-  if (p.big) { g.globalAlpha = a * 0.8; [-1, 1].forEach(function (d) { var R = []; for (i = 0; i <= n; i++) { var A = along(p.P, u01(el * 5) * i / n); R.push([x + A[0] - sin(A[2]) * 25 * d, y + 6 + A[1] + cos(A[2]) * 25 * d - 10]); } g.fillStyle = TK.black; band(g, R, function () { return 3.4; }); g.fillStyle = TK.rail; band(g, R, function () { return 2.2; }); for (i = 1; i < n; i += 5) box(g, TK.black, R[i][0] - 1, R[i][1] + 2, 2, 9); }); g.fillStyle = TK.black; band(g, PT.map(function (Q, i) { var A = along(p.P, q * i / n); return [Q[0] - sin(A[2]) * 15 * p.s, Q[1] + cos(A[2]) * 15 * p.s]; }), function () { return 4; }); g.fillStyle = TK.blue; g.globalAlpha = a * 0.5; band(g, PT.map(function (Q, i) { var A = along(p.P, q * i / n); return [Q[0] - sin(A[2]) * 15 * p.s, Q[1] + cos(A[2]) * 15 * p.s]; }), function () { return 1.2; }); }
-  [-1, 1].forEach(function (d) { var T = PT.map(function (Q, i) { var A = along(p.P, q * i / n); return [Q[0] - sin(A[2]) * 6 * d, Q[1] + cos(A[2]) * 6 * d]; }); g.globalAlpha = a * 0.7; g.fillStyle = TK.black; band(g, T, function () { return 1.7; }); T = T.map(function (Q) { return [Q[0], Q[1] - 11]; }); [[TK.red, 4.6, 0.3], [TK.red, 2.3, 0.95], [TK.lamp, 0.7, 0.9]].forEach(function (C) { g.globalAlpha = a * C[2] * (1 - u01(b * 2.2)); g.fillStyle = C[0]; band(g, T, function (v) { return C[1] * v; }); }); }); for (i = 0; i < 8; i++) { var t = q * (0.15 + 0.1 * i), k = u01((q - t) * 1.4 + b), Q = pt(t); g.globalAlpha = a * 0.5 * (1 - k); ball(g, TK.smoke, Q[0], Q[1] - 4 - 9 * k, 6 + 13 * k, 4 + 9 * k); }
-  at(g, C0[0], C0[1] - 7, dir, 1, function () { g.globalAlpha = a * 0.4; g.fillStyle = TK.lamp; [-1, 1].forEach(function (d) { poly(g, [16, d * 6 - 2, 92, d * 13 - 13, 92, d * 13 + 13, 16, d * 6 + 2]); }); g.globalAlpha = a; g.fillStyle = TK.black; g.beginPath(); g.ellipse(0, 3, 23, 12, 0, 0, 7); g.fill(); box(g, TK.black, -20, -10.6, 39, 21); box(g, TK.white, -18.6, -9.4, 36.4, 18.8); box(g, TK.black, -18.6, 5.6, 36.4, 3.8); col(g, TK.road, [-9, -7.4, 6, -8, 6, 5, -9, 4.6]); [-1, 1].forEach(function (d) { box(g, TK.lamp, 15.6, d * 6 - 2.4, 3.4, 4.8); box(g, TK.red, -20.4, d * 6 - 2.4, 3, 4.8); }); }); at(g, C0[0], C0[1] - 36 - 2 * Math.abs(sin(el * 9)), 0, 1, function () { g.globalAlpha = a; crate(g); }); if (!p.big) at(g, C0[0] + 27, C0[1] - 38, 0, 1, function () { g.globalAlpha = a * 0.8; col(g, TK.black, [-8, -10, 8, -10, 6, 10, -6, 10]); col(g, TK.white, [-7, -9, 7, -9, 5, 9, -5, 9]); col(g, TK.blue, [-6.2, -3 + sl * 2, 6.2, -3 - sl * 2, 5, 9, -5, 9]); }); g.globalAlpha = 1;
-} });
-both(function (big) {
-  reg('taku', big, {
-    cast: function (c) { open(c).dim(big ? 1.4 : 1.1).castPose(TK.lamp).sfx('charge').light(c.ux, c.uy, 40, TK.lamp, 0.6, 0.4); },
-    beat: function (c) { var P0 = way(c), n = P0.length - 1, e = [c.o[0] + P0[n][0], c.o[1] + P0[n][1]], go = big ? 0.56 : 0.54, cols = [TK.lamp, TK.red, TK.smoke]; chips(c, cols); c.sfx('whirl').shake(0.18).stop(0.04); c.fx('taku_drift', { x: c.o[0], y: c.o[1], P: P0, s: c.s, big: big, go: go, dur: go + 0.6 }); if (big) { c.wash(TK.road, 0.1, 0.9).streak(8, c.a0, TK.lamp, 0.4, 0.25); } [0.16, 0.32].forEach(function (t) { c.at(t, function () { c.sfx('swoosh').shake(0.1); }); }); c.at(go, function () { bang(c, big, big ? 'boom' : 'slash', e[0], e[1], TK.lamp, big ? [TK.tofu, TK.lamp, TK.red] : cols, c.a0, 1.6); c.fx('shock', { x: e[0], y: e[1] + 0.2, r0: 6, r: big ? 54 : 40, w: 4, c: TK.lamp, dust: TK.smoke, dur: 0.5 }); }); }
   });
 });
 

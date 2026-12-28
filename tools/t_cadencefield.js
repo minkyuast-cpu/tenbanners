@@ -114,9 +114,13 @@ module.exports=async (page,shot,L)=>{
             traces.push([victim,'seam']);
             if(big)traces.push([actor,'attire']);
           }
-          if(id==='jinwoo'||id==='byakuya'){
+          if(id==='redg'||id==='akainu')traces.push([actor,'attire']);
+          if((id==='shoko'||id==='akainu')&&big)traces.push([actor,'plate']);
+          if(id==='joker')traces.push([victim,'smudge']);
+          if(id==='rukia'||id==='taku')traces.push([victim,'snare']);
+          if(id==='jinwoo'||id==='byakuya'||id==='tien'){
             const gang=m.units.filter(o=>o.owner===u.id&&o.role==='summon');
-            check(gang.length===(big?3:2),'소환된 검병 수');
+            check(gang.length===(id==='tien'?(big?5:4):(big?3:2)),'소환된 검병 수');
             for(const o of gang)traces.push([v.vu[o.id],'attire']);
           }
           if(id==='brook')traces.push([actor,'rally']);
@@ -154,5 +158,5 @@ module.exports=async (page,shot,L)=>{
     return {fields,duels,inherited,errors:D.skfx.stat.err,counts};
   },roster);
   console.log('hits',result.counts.join(','));
-  L.assert(result.fields===188&&result.duels===376&&result.inherited===312&&!result.errors,'들판 188회, 전당 양쪽 376회와 계승 312회');
+  L.assert(result.fields===202&&result.duels===404&&result.inherited===340&&!result.errors,'들판 202회, 전당 양쪽 404회와 계승 340회');
 };
