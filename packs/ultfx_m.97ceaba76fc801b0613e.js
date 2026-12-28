@@ -1779,30 +1779,6 @@ zatanna('w_zatanna', false); zatanna('w_zatanna_x', true);
 });
 
 
-var MG = { st: '#6a6c74', stL: '#9a9ca6', stD: '#33353c', slit: '#1a1a20', glow: '#ffe8a0' };
-function knight(g, sw, a) {      // 돌 기사: 투구 · 몸 · 연 모양 방패 · 든 칼 (앞이 +x)
-  g.globalAlpha = a; g.fillStyle = MG.stD; g.fillRect(-4, -4, 3, 4); g.fillRect(1, -4, 3, 4); g.fillStyle = MG.st; pg(g, [[-6, -18], [6, -18], [5, -4], [-5, -4]]); g.fill();
-  g.fillStyle = MG.stL; g.beginPath(); g.arc(0, -22, 5, PI, 0); g.lineTo(5, -18); g.lineTo(-5, -18); g.fill(); g.fillStyle = MG.slit; g.fillRect(-1, -22, 5, 1.4);
-  frame(g, -3, -16, -1.2 + sw * 2.4, function () { g.fillStyle = MG.stD; g.fillRect(-1, -2, 2, 4); g.fillStyle = MG.stL; pg(g, [[-1, -2], [-1, -18], [0, -20], [1, -18], [1, -2]]); g.fill(); g.fillStyle = MG.stD; g.fillRect(-3, -3, 6, 1.4); });
-  g.fillStyle = MG.stD; pg(g, [[4, -16], [10, -16], [10, -9], [7, -3], [4, -9]]); g.fill(); g.fillStyle = MG.st; pg(g, [[5, -15], [9, -15], [9, -9], [7, -5], [5, -9]]); g.fill();
-}
-X.kind('mg_march', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 줄지어 걸어 들어와 → 칼을 내리친다
-  var el = f * p.dur, n = p.lean ? Math.min(3, p.n) : p.n, q = u01(el / p.tb), sw = out(u01((el - p.tb) / 0.12)), a = 1 - u01((el - p.tb - 0.45) / 0.3), i;
-  for (i = 0; i < n; i++) { var off = (i - (n - 1) / 2), back = (1 - q) * 46 + (i % 2) * 12 - 4, bx = x - p.dx * back - p.dy * off * 16, by = y - p.dy * back * 0.5 + p.dx * off * 9, bob = V.calmN ? 0 : abs(sin(el * 14 + i)) * 2 * (q < 1 ? 1 : 0);
-    oval(g, bx, by + 1, 8, 2.6, '#000000', 0.25 * a); frame(g, bx, by - bob, 0, function () { g.scale(p.s * 1.2, 1.2); knight(g, sw, a); }); }
-  g.globalAlpha = 1;
-} });
-function mcgonagall(sid, big) {
-  ult(sid, big, 'mcgonagall', { col: MG.glow, pose: 'rise', snd: 'step',
-    mark: function (c, e) { c.fx('mg_march', { x: c.cx, y: c.cy + 0.2, dx: c.dx, dy: c.dy, s: c.dx < -0.01 ? -1 : 1, n: big ? 5 : 3, tb: e.dur, dur: e.dur + 0.8 }); },
-    beat: function (c) {
-      var x = c.cx, y = c.cy; c.boom('slam').shake(big ? 0.36 : 0.26).stop(0.06).light(x, y, 54, MG.glow, 0.6, 0.4);
-      c.fx('crack', { x: x, y: y + 0.3, r: 30, c: MG.stD, dur: 1.2 }); c.burst(x, y - 0.2, [MG.stL, MG.st, MG.glow], big ? 16 : 10, { spd: 60, up: 40, grav: 140, life: 0.5 });
-    } });
-}
-mcgonagall('w_mcgonagall', false); mcgonagall('w_mcgonagall_x', true);
-
-
 
 var BL = { core: '#f0c8ff', mid: '#9a3ad8', deep: '#2a0838', glow: '#c86aff', hair: '#120814', hairL: '#3a1a44' };
 X.kind('bl_bolt', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 적마다 굵은 한 줄기가 세 번 꺾여 꽂히고, 꽂힌 자리에서 가시가 돋는다

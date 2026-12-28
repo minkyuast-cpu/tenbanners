@@ -192,6 +192,20 @@ M.wardEvent=function(c,w,events,i,draw){
   return M.ward(c,w,e,draw);
 };
 
+M.careBeat=function(c,ev,i,guard){
+  var a=c.motionState,v=c.V,e=ev[i],b={at:v.gclk,heal:[],clean:[],gauge:[]};
+  a.beats.push(b);if(e.last)a.end=b;
+  while(++i<ev.length){
+    var h=ev[i];if(M.beatBoundary(h.t))break;
+    var w=v.vu[h.id];if(!w||w.gone||w.u.dead||w.u.side!==c.u.side)continue;
+    if(h.t==='heal'&&h.v>0&&!h.drain)b.heal.push({id:h.id,n:h.v});
+    if(h.t==='cleanse')b.clean.push(h.id);
+    if(h.t==='gauge'&&h.by===a.id&&h.v>0)b.gauge.push(h.id);
+
+    if(guard&&a.beats.length===1&&M.wardEvent(c,w,ev,i,guard))a.party.push(h.id);
+  }
+};
+
 M.activeStatus=function(c,w,events,i,power){
   var e=events[i],b=w.u.st[e.s];
   if(!b||b.p!==power||b.t<=0||c.ally&&b.by!==c.u.id||w.u.dead)return;
