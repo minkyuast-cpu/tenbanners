@@ -1,7 +1,7 @@
 // 명품 필살기 (af): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
-//   이야기와 화면에서 온 열 사람. 얼굴 대신 물건 · 그림자 · 움직임으로:
+//   이야기와 화면에서 온 아홉 사람. 얼굴 대신 물건 · 그림자 · 움직임으로:
 //   보로미르 = 산을 넘는 뿔나팔, 브리엔느 = 땅에 박은 방패와 도는 칼, 칼 드로고 = 뛰어드는 말 그림자와 초승달 칼, 오베린 = 도는 창과 큰 독사,
-//   프로도 = 잿빛 속에 내려앉는 금빛 반지, 가모라 = 펼쳐지는 칼과 별빛 칼자국, 발키리 = 날개 달린 하얀 말, 해그리드 = 하늘을 나는 오토바이,
+//   프로도 = 잿빛 속에 내려앉는 금빛 반지, 가모라 = 펼쳐지는 칼과 별빛 칼자국, 해그리드 = 하늘을 나는 오토바이,
 //   오코예 = 비브라늄 창의 돌진, 메라 = 굳은 물의 창과 방패
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
@@ -233,41 +233,6 @@ function gamora(sid, big) {
     } });
 }
 gamora('w_gamora', false); gamora('w_gamora_x', true);
-
-// ───────── 발키리 · 화면 너비의 날개를 펴고 (준비) 목과 앞다리를 뻗고 달리는 하얀 말이 줄을 따라 내리꽂히고 (몰아치기) 날개를 접었다가 (숨) 크게 펼치며 깃털이 흩날린다 (마지막). 각성은 언니들의 대열이 곁을 난다 ─────────
-var VK = { white: '#f8f8ff', wdk: '#3a4058', wmid: '#c8d0e4', mane: '#f0e0a8', gold: '#ffd24a', glow: '#bfe4ff', sh: '#1e2030' }, VC = { d: VK.wdk, b: VK.white, h: '#e4e8f4', m: VK.mane };
-function wing(g, s, open) {      // 깃털 세 줄의 큰 날개 (어깨에서 뒤 위로)
-  var rows = [[30, 8, 8], [22, 6, 7], [13, 4, 6]], i;
-  rows.forEach(function (R, k) { for (i = 0; i < R[2]; i++) { var an = PI + 0.08 + (1 - open) * 0.5 + i * (0.06 + 0.1 * open) - k * 0.1, L = (R[0] + i * 2) * s * (0.55 + 0.45 * open);      // 뒤 수평에서 위로 부채처럼
-      frame(g, 0, 0, an, function () { g.fillStyle = VK.wdk; lens(g, 2 * s, L + 1.4 * s, R[1] * 0.4 * s + 0.7 * s); g.fill(); g.fillStyle = k ? VK.white : VK.wmid; lens(g, 2.4 * s, L, R[1] * 0.4 * s); g.fill(); }); } });
-}
-function steed(g, s, open, run) {      // 날개 · 달리는 하얀 말 · 창을 든 이의 윤곽 (얼굴 없음)
-  g.save(); g.translate(-2 * s, -5 * s); g.scale(-1, 1); g.globalAlpha *= 0.85; wing(g, s * 1.25, open * 0.8); g.restore();
-  horse(g, s, VC, 0, run, 1);
-  g.fillStyle = VK.sh; poly(g, [[-3 * s, -5 * s], [3 * s, -5 * s], [2 * s, -15 * s], [-2 * s, -15 * s]]); blob(g, 0, -18 * s, 2.8 * s, 3 * s); g.fill();
-  g.save(); g.translate(1 * s, -12 * s); g.rotate(-0.25); g.fillRect(-6 * s, -0.6 * s, 30 * s, 1.2 * s); g.fillStyle = VK.gold; poly(g, [[24 * s, -1.8 * s], [30 * s, 0], [24 * s, 1.8 * s]]); g.restore();
-  g.save(); g.translate(-2 * s, -5 * s); wing(g, s * 1.25, open); g.restore();
-}
-X.kind('val_dive', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a = X.env(f, 0.04, 0.12), c = cos(p.a), sn = sin(p.a), q = out(u01((f - 0.18) / 0.22)), Lr = p.len * 0.8, px = x + c * Lr * q, py = y - 6 + sn * Lr * q - sin(PI * q) * 10, s = c < -0.1 ? -1 : 1, open = f < 0.18 ? out(f / 0.18) : f < 0.4 ? 0.3 : f < 0.52 ? 0.15 : out(u01((f - 0.52) / 0.12)), S = p.big ? 1.3 : 1.2, fin = u01((f - 0.52) / 0.4), i, k;
-  if (q > 0 && q < 1) for (i = 0; i < (p.lean ? 3 : 8); i++) { var qq = u01(q - i * 0.06), fx2 = x + c * Lr * qq, fy = y - 6 + sn * Lr * qq; g.globalAlpha = a * 0.6 * (1 - i / 8); g.fillStyle = VK.white; frame(g, fx2, fy - 10 + (i % 2 ? 6 : -6), i, function () { lens(g, -4, 4, 1.6); g.fill(); }); }      // 깃털 자취
-  if (p.big && f > 0.16 && f < 0.5) for (k = -1; k <= 1; k += 2) { g.globalAlpha = a * 0.3; g.save(); g.translate(px - c * 18, py + k * 18); if (s < 0) g.scale(-1, 1); steed(g, S * 0.7, open, f * 40); g.restore(); }      // 언니들의 대열
-  if (fin > 0 && !p.lean) for (i = 0; i < 16; i++) { var an = hs(i, p.sd) * PI * 2, d = out(fin) * (30 + hs(i + 3, p.sd) * 60); g.globalAlpha = a * (1 - fin); g.fillStyle = i % 3 ? VK.white : VK.gold; frame(g, px + cos(an) * d, py - 14 + sin(an) * d * 0.6 + fin * fin * 20, an + fin * 6, function () { lens(g, -5, 5, 1.8); g.fill(); }); }
-  if (fin > 0) { g.globalAlpha = a * (1 - fin) * 0.45; g.fillStyle = VK.glow; blob(g, px, py - 16, 40 + 40 * fin, 24 + 18 * fin); g.fill(); }
-  g.globalAlpha = a * (1 - u01((f - 0.86) / 0.14)); g.save(); g.translate(px, py); if (s < 0) g.scale(-1, 1); steed(g, S * (1 + 0.15 * fin), open, V.calmN ? 0 : f * 40); g.restore();
-  g.globalAlpha = 1;
-} });
-function valkyrie(sid, big) {
-  var S = DS.SKILLS[sid]; if (!S) return; var Lt = (S.len || 6) * 16;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'valkyrie', own: 1,
-    cast: function (c) { cast0(c, VK.glow, 'rise', 0.2, 3); c.sfx('wind'); c.fx('val_dive', { x: c.ux, y: c.uy, a: c.a0, len: Lt, big: big, lean: c.lite, dur: 1.8 }); },
-    beat: function (c) {
-      c.boom('charge').shake(big ? 0.3 : 0.22).stop(0.05); if (!c.calm) c.streak(big ? 8 : 5, c.a0, VK.white, 0.4, 0.2);
-      c.hits(function (x, y) { c.burst(x, y - 0.3, [VK.white, VK.gold, VK.glow], 4, { spd: 80, up: 20, life: 0.4, size: 2 }); }, 6);
-      c.at(0.95, function () { c.boom('holy').shake(0.2).flash(VK.glow, 0.15).light(c.ux, c.uy, 44, VK.glow, 0.7, 0.4); });
-    } });
-}
-valkyrie('w_valkyrie', false); valkyrie('w_valkyrie_x', true);
 
 // ───────── 해그리드 · 옆에 수레를 단 오토바이의 앞불이 켜지고 (준비) 줄을 따라 떠서 달리며 골드를 떨어뜨리고 (몰아치기) 끝에서 앞바퀴를 들었다가 (숨) 큰 연기 구름이 터진다 (마지막). 각성은 분홍 불꽃이 튄다 ─────────
 var HG = { body: '#2a2e3a', bhi: '#8a94a8', chrome: '#dce4f0', side: '#4a5a3a', shi: '#7a8a5a', tire: '#14141a', lamp: '#fff2a0', smoke: '#c8c4bc', sdk: '#6a6660', gold: '#ffd24a', pink: '#ff7ad0', sh: '#2a1e18' };

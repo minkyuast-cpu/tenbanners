@@ -1,5 +1,5 @@
 // 명품 필살기 (aj): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
-//   프로페서 X · 페기 카터 · 미스틱 · 우라라카 오차코 · 이이다 텐야 · 아스이 츠유 · 무면 라이더 · 페른 · 덴켄 · 아우라. 유명한 얼굴은 그리지 않고 물건 · 그림자 · 동작으로
+//   프로페서 X · 페기 카터 · 미스틱 · 우라라카 오차코 · 이이다 텐야 · 아스이 츠유 · 무면 라이더 · 페른 · 덴켄. 유명한 얼굴은 그리지 않고 물건 · 그림자 · 동작으로
 //   예고 낙하(fall) · 특별 효과(wx) · 회복만 하는 기술은 엔진 값을 그대로 두고 그림만, 한 방짜리는 U.combo 로 박자를 나눈다 (skdmg 로 전과 같게 잰다).
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
@@ -294,31 +294,8 @@ function denken(sid, big) {
 }
 denken('w_denken', false); denken('w_denken_x', true);
 
-// ───────── 아우라 · 복종의 천칭 / 천칭의 군대 ─────────
-//   보통: 겨눈 자리 위로 커다란 금빛 천칭이 떠올라 접시가 흔들리다 한쪽으로 기울고, 기운 쪽의 땅을 친다. 각성: 천칭이 기울 때 땅에서 빈 갑옷 병사들의 그림자가 줄지어 일어선다
-var AU = { gold: ['#7a5a1a', '#d8a83a', '#fff0b0'], chain: '#c8a050', armor: ['#1a1820', '#3a3848', '#7a7890'], glow: '#c88aff' };
-X.kind('au_scale', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 금빛 천칭: 기둥 · 가로대 · 사슬 · 두 접시 → 흔들리다 기운다
-  var up = out(u01(f / 0.25)), tl = u01((f * p.dur - p.tb + 0.2) / 0.2), a = f < 0.82 ? 1 : (1 - f) / 0.18, sw = V.calmN ? 0 : sin(f * 14) * 0.12 * (1 - tl), an = sw + tl * 0.45 * p.s, cy = y - 34;
-  frame(g, x, cy - (1 - up) * 20, 0, function () { g.scale(1.3, 1.3); tone3(g, a, AU.gold, function (k) { g.beginPath(); g.rect(-1.6 * k, -2, 3.2 * k, 32); g.moveTo(-8 * k, 32); g.lineTo(8 * k, 32); g.lineTo(0, 28); g.closePath(); g.moveTo(3 * k, -4); g.arc(0, -4, 3 * k, 0, TAU); });
-    frame(g, 0, 0, an, function () { tone3(g, a, AU.gold, function (k) { g.beginPath(); g.rect(-22, -1.4 * k, 44, 2.8 * k); });
-      for (var s = -1; s <= 1; s += 2) frame(g, s * 21, 0, -an, function () { g.globalAlpha = a; g.strokeStyle = AU.chain; g.lineWidth = 0.8; g.beginPath(); g.moveTo(0, 0); g.lineTo(-6, 14); g.moveTo(0, 0); g.lineTo(6, 14); g.stroke(); tone3(g, a, AU.gold, function (k) { g.beginPath(); g.ellipse(0, 14, 8 * k, 2.6 * k, 0, 0, PI); g.closePath(); }); }); }); });
-  g.globalAlpha = 1;
-} });
-X.kind('au_army', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 땅에서 줄지어 일어서는 빈 갑옷 병사들의 그림자
-  var a = (f < 0.7 ? 1 : (1 - f) / 0.3) * 0.6, n = p.lean ? 3 : 5, i;
-  for (i = 0; i < n; i++) { var up = out(u01((f - i * 0.06) / 0.35)), bx = x + (i - (n - 1) / 2) * 20, by = y + 10 + abs(i - (n - 1) / 2) * -3; if (up <= 0) continue;
-    g.save(); g.beginPath(); g.rect(bx - 14, by - 46, 28, 46); g.clip(); frame(g, bx, by + (1 - up) * 36, 0, function () { g.scale(1.05, 1.05); tone3(g, a, AU.armor, function (k) { cv(g, [[-6 * k, 0], [-7 * k, -14], [-5 * k, -18], [-4 * k, -26], [4 * k, -26], [5 * k, -18], [7 * k, -14], [6 * k, 0]]); });
-      g.globalAlpha = a; g.fillStyle = AU.glow; g.fillRect(-3, -23, 6, 1.4); g.strokeStyle = AU.armor[2]; g.lineWidth = 1.2; g.beginPath(); g.moveTo(7, -14); g.lineTo(8, -32); g.stroke(); }); g.restore(); }
-  g.globalAlpha = 1;
-} });
-function aura(sid, big) {
-  ult(sid, big, 'aura', { col: AU.gold[1], pose: 'rise', snd: 'chant',
-    combo: { beats: [0.6], w: [1], k: 1 },
-    cast: function (c, B) { c.fx('au_scale', { x: c.cx, y: c.cy, s: c.dx < -0.01 ? -1 : 1, tb: B[0], dur: B[0] + (big ? 1.3 : 0.9) }); c.at(B[0] - 0.25, function () { c.sfx('runeTick'); }); },
-    beat: function (c) {
-      var x = c.cx, y = c.cy; c.boom('slam').shake(big ? 0.36 : 0.26).stop(0.05).light(x, y, 54, AU.gold[1], 0.6, 0.4); c.fx('shock', { x: x, y: y, r: 34, c: AU.gold[1], c2: AU.gold[2], w: 3, dur: 0.45 }); c.burst(x, y - 0.3, AU.gold, 10, { spd: 50, up: 30, life: 0.5 });
-      if (big) c.at(0.1, function () { c.fx('au_army', { x: x, y: y, lean: c.lite, dur: 1.2 }); c.sfx('curse'); });
-    } });
-}
-aura('w_aura', false); aura('w_aura_x', true);
+// 아우라의 한 박자와 소환은 그대로 둔다. 저울 그림은 soulbalance.js.
+['w_aura', 'w_aura_x'].forEach(function (sid) {
+  U.combo(sid, { beats: [0.6], w: [1], k: 1 });
+});
 })();

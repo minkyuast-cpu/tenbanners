@@ -1,5 +1,5 @@
 // 명품 필살기 (p): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
-//   제갈량 · 을지문덕 · 마리 퀴리 · 아이작 뉴턴 · 요다 · 우영우 · 헤르미온느 · 진 그레이 · 사루만. 사람마다 한 장면을 따로 그린다
+//   제갈량 · 을지문덕 · 마리 퀴리 · 아이작 뉴턴 · 요다 · 헤르미온느 · 진 그레이 · 사루만. 사람마다 한 장면을 따로 그린다
 //   예고 낙하(fall) · 특별 효과(wx) · 회복만 하는 기술은 엔진 값을 그대로 두고 그림만, 한 방짜리는 U.combo 로 박자를 나눈다 (skdmg 로 전과 같게 잰다).
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
@@ -28,7 +28,6 @@ function ring(g, r, col, a, rot, n, sq) {
 function tongue(g, h, w, col, a, sw) { g.globalAlpha = a; g.fillStyle = col; g.beginPath(); g.moveTo(-w, 0); g.quadraticCurveTo(-w * 0.9, -h * 0.55, sw, -h); g.quadraticCurveTo(w * 0.9, -h * 0.55, w, 0); g.closePath(); g.fill(); }
 function ringOf(x, y, r, n, fn) { for (var i = 0; i < n; i++) { var t = i * TAU / n; fn(x + cos(t) * r, y + sin(t) * r * 0.45, i); } }
 function tgt(c) { var id = c.ids && c.ids[0], p = id != null ? c.pos(id) : null; return { id: id, x: p ? p[0] : c.cx, y: p ? p[1] : c.cy }; }
-function sp(c, x, y, cols, n, s) { c.spray(x, y - 0.3, cols, n, c.a0, 0.6, { spd: s || 90, up: 12, life: 0.32, size: 2 }); }
 // 한 필살기를 단다: o = { col, pose, snd, combo, cast(c, B, L), mark, chain, beat(c, i, last, T, B, L) }. 준비 · 어둠 · 빛은 여기서 같이
 function ult(sid, big, who, o) {
   var S = DS.SKILLS[sid]; if (!S) return;
@@ -100,40 +99,6 @@ function yoda(sid, big) {
     } });
 }
 yoda('w_yoda', false); yoda('w_yoda_x', true);
-
-// ───────── 우영우 · 고래가 지나간다 / 대왕고래의 판결 ─────────
-//   보통: 겨눈 자리의 땅이 물결치고 그 밑으로 그림자가 지나가다, 큰 고래가 물을 가르며 솟아올라 몸을 휘어 넘어간 뒤 첨벙 떨어진다. 각성: 더 큰 대왕고래, 물을 뿜는 숨구멍
-var YW = { top: '#2a4a8a', side: '#3a68b0', belly: '#c8dcf0', line: '#8aa8d0', foam: '#eef8ff', sea: '#4a8ad8' };
-function whale(g, L) {      // 옆모습 고래 (앞이 +x): 큰 머리 · 가늘어지는 몸 · 꼬리 지느러미 · 배의 주름
-  var h = L * 0.2; g.fillStyle = YW.top; pg(g, [[L * 0.5, -h * 0.2], [L * 0.35, -h], [0, -h * 1.05], [-L * 0.3, -h * 0.6], [-L * 0.45, -h * 0.15], [-L * 0.45, h * 0.15], [-L * 0.3, h * 0.5], [0, h * 0.9], [L * 0.4, h * 0.7]]); g.fill();
-  g.fillStyle = YW.belly; pg(g, [[L * 0.48, h * 0.05], [L * 0.38, h * 0.62], [0, h * 0.85], [-L * 0.28, h * 0.45], [0, h * 0.35]]); g.fill();
-  g.strokeStyle = YW.line; g.lineWidth = 0.8; g.beginPath(); for (var i = 0; i < 4; i++) { g.moveTo(L * 0.4, h * (0.2 + i * 0.12)); g.lineTo(L * 0.05, h * (0.4 + i * 0.1)); } g.stroke();
-  g.fillStyle = YW.top; pg(g, [[-L * 0.42, 0], [-L * 0.62, -h * 0.9], [-L * 0.55, 0], [-L * 0.62, h * 0.9]]); g.fill(); pg(g, [[L * 0.12, h * 0.6], [-L * 0.02, h * 1.4], [L * 0.04, h * 0.6]]); g.fill();
-  dot(g, L * 0.3, -h * 0.05, 1.6, '#0a1430', 1);
-}
-X.kind('yw_sea', { L: 0, draw: function (g, p, f, time, V, x, y) {      // 물결치는 땅과 그 밑을 지나는 그림자
-  var a = env(f, 0.2, 0.3), k = V.calmN ? 0 : time * 3, i;
-  oval(g, x - p.s * 20 * (1 - f) , y, 26, 7, '#0a1a3a', a * 0.35);
-  g.strokeStyle = YW.foam; g.lineWidth = 1.2; for (i = 0; i < 3; i++) { var r = p.r * (0.4 + ((k * 0.3 + i / 3) % 1) * 0.8); g.globalAlpha = a * 0.7; g.beginPath(); g.ellipse(x, y, r, r * 0.4, 0, 0, TAU); g.stroke(); }
-  g.globalAlpha = 1;
-} });
-X.kind('yw_whale', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 솟아 휘어 넘어가는 고래 · 첨벙
-  var q = u01(f / 0.75), h = sin(q * PI) * p.h, a = f < 0.8 ? 1 : (1 - f) / 0.2, L = p.ln, i, sp = u01((f - 0.7) / 0.3);
-  if (q < 1) frame(g, x + p.s * (q - 0.5) * L * 0.8, y - h - 4, p.s * (-1.1 + q * 2.2) * 0.8, function () { g.scale(p.s, 1); g.globalAlpha = a; whale(g, L); });
-  if (p.m && q > 0.15 && q < 0.6) for (i = 0; i < 6; i++) dot(g, x + p.s * (q - 0.5) * L * 0.8 + (i - 2.5) * 2, y - h - L * 0.25 - i * 4, 2.2, YW.foam, a);
-  for (i = 0; i < 9; i++) { var t = PI + i * PI / 8, s = (i % 2 ? 0.7 : 1) * (q < 0.25 ? out(q * 4) : sp); if (s > 0) frame(g, x + cos(t) * 20, y + 2, (i - 4) * 0.25, function () { tongue(g, 16 * s, 3.5, YW.foam, (1 - sp * 0.9) * (q < 0.25 ? 1 : 1), 0); }); }
-  g.globalAlpha = 1;
-} });
-function youngu(sid, big) {
-  ult(sid, big, 'youngu', { col: YW.sea, pose: 'rise', snd: 'water',
-    mark: function (c, e) { c.fx('yw_sea', { x: c.cx, y: c.cy + 0.2, r: 34, s: c.dx < -0.01 ? -1 : 1, dur: e.dur + 1 }); },
-    beat: function (c) {
-      var x = c.cx, y = c.cy; c.fx('yw_whale', { x: x, y: y + 0.2, s: c.dx < -0.01 ? -1 : 1, ln: big ? 84 : 62, h: big ? 44 : 34, m: big ? 1 : 0, dur: big ? 1.4 : 1.2 });
-      c.boom('water').shake(big ? 0.36 : 0.24).stop(0.05).light(x, y, 60, YW.sea, 0.7, 0.5); c.burst(x, y - 0.4, [YW.foam, YW.sea], big ? 18 : 12, { spd: 60, up: 70, grav: 160, life: 0.7 });
-      c.at(big ? 1.0 : 0.85, function () { c.sfx('water').shake(0.2); c.burst(x, y - 0.2, [YW.foam, YW.sea], 10, { spd: 60, up: 50, grav: 160, life: 0.5 }); c.fx('stain', { x: x, y: y + 0.3, r: 30, c: YW.top, dur: 0.8 }); });
-    } });
-}
-youngu('w_youngu', false); youngu('w_youngu_x', true);
 
 // ───────── 헤르미온느 · 윙가르디움 레비오사 / 페트리피쿠스 토탈루스 ─────────
 //   보통: 겨눈 자리 위로 흰 깃털 하나가 살랑 떠오르고 돌들이 금빛 반짝임을 끌며 떠올랐다가, 박자에 한꺼번에 떨어져 부서진다. 각성: 지팡이 끝에 은빛 나선이 크게 감긴 뒤 줄기가 닿고, 그 자리부터 땅이 회색 돌로 물들며 적들 발밑까지 번진다. 돌결이 또렷해진 뒤 한순간 멈추고, 금 사이로 은빛이 새며 돌바닥째 크게 들려 깨진다

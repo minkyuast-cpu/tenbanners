@@ -225,52 +225,11 @@ function cyclops(sid, big) {
 U.km.cyclops = 1.05; U.km.cyclopsx = 1.06;
 cyclops('w_cyclops', false); cyclops('w_cyclops_x', true);
 
-// ───────── 갬빗 · 터지는 카드 / 판을 뒤집는 한 장 ─────────
-//   카드 수십 장이 쓴 이를 감고 회오리로 돌다가 부채로 한 번에 쏟아진다. 마지막 한 장이 천천히 돌며 떨어져 크게 터진다. 카드
-var GB = { k: '#3a0a2a', m: '#ff3aa8', p: '#ffd0f0', w: '#fff8fc', y: '#ffe08a' };
-function card(g, a, s, w) {      // 카드 한 장 (가운데가 원점): 흰 판 · 분홍 테 · 가운데 마름모. 글자는 없다
-  g.save(); g.scale(w, 1);
-  three(g, a, GB.w, GB.m, function (m) { pl(g, [[-6 * s, -9 * s], [6 * s, -9 * s], [6 * s, 9 * s], [-6 * s, 9 * s]], m); });
-  fp(g, [0, -4 * s, 3 * s, 0, 0, 4 * s, -3 * s, 0], GB.m); g.restore();
-}
-X.kind('gambit_swirl', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 쓴 이를 감고 오르내리는 카드 회오리 (가벼운 카드: 흰 판과 분홍 테만)
-  var n = p.lean ? 12 : 28, a = f < 0.85 ? min(1, f / 0.15) : (1 - f) / 0.15, k = out(u01(f / 0.4)), i;
-  for (i = 0; i < n; i++) { var an = i * 0.9 + time * 9, h = (i / n), r = (10 + 20 * h) * k, cx = x + cos(an) * r, cy = y + 2 - h * 46 * k + sin(an) * r * 0.35, fr = sin(an) < 0;
-    frame(g, cx, cy, an * 0.5, function () { g.scale(cos(an * 2) * 0.9 + 0.1, 1); al(g, a * (fr ? 0.55 : 1)); g.fillStyle = GB.m; g.fillRect(-4.6, -6.6, 9.2, 13.2); g.fillStyle = fr ? GB.p : GB.w; g.fillRect(-3.4, -5.4, 6.8, 10.8); }); }
-  al(g, a * 0.35 * k); g.strokeStyle = GB.m; g.lineWidth = 2; g.beginPath(); g.ellipse(x, y + 2, 30 * k, 10 * k, 0, 0, PI * 2); g.stroke(); al(g, 1);
-} });
-X.kind('gambit_pour', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 부채로 쏟아지는 카드 줄기 (맞은 이마다 여러 장)
-  var t = U.follow(V, p), n = 6, i;
-  for (i = 0; i < n; i++) { var s = out(u01((f - i * 0.06) / 0.4)); if (s <= 0 || s >= 1) continue; var sp = (i - (n - 1) / 2) * 0.12, dx = t[0] - x, dy = t[1] - 8 - (y - 22), cx = x + dx * s - dy * sp * (1 - s), cy = y - 22 + dy * s + dx * sp * (1 - s);
-    frame(g, cx, cy, time * 16 + i, function () { card(g, 1 - s * 0.3, 0.9, cos(time * 30 + i)); }); }
-  var b = u01((f - 0.4) / 0.6); if (b > 0) { al(g, 1 - b); tri(g, burstT(t[0], t[1] - 8, 10, 3, 18 * out(b * 2), 1, 0.2), GB.p); g.strokeStyle = GB.m; g.lineWidth = 2; g.beginPath(); g.arc(t[0], t[1] - 8, 16 * out(b * 2), 0, PI * 2); g.stroke(); }
-  al(g, 1);
-} });
-X.kind('gambit_last', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 마지막 한 장: 천천히 돌며 떨어져 (p.hit 에) 크게 터진다
-  var h = p.hit, k = u01(f / h), b = u01((f - h) / (1 - h)), i, T = [];
-  if (k < 1) { var gl = 0.5 + 0.5 * sin(time * 24 * (0.4 + k)); frame(g, x + sin(k * 5) * 8, y - 90 + 82 * k * k, sin(k * 4) * 0.5, function () { al(g, 0.3 + 0.4 * gl * k); g.fillStyle = GB.m; g.fillRect(-16, -22, 32, 44); card(g, 1, 2.1, cos(k * PI * 3)); }); }
-  if (b > 0) { var q = out(b / 0.35), a = b < 0.4 ? 1 : (1 - b) / 0.6;
-    al(g, a * 0.3); g.fillStyle = GB.m; g.beginPath(); g.arc(x, y - 8, 30 * q, 0, PI * 2); g.fill();
-    al(g, a); tri(g, burstT(x, y - 8, 16, 6, 48 * q, 0.8, 0.1), GB.p); tri(g, burstT(x, y - 8, 8, 3, 26 * q, 0.8, 0.4), GB.w);
-    g.strokeStyle = GB.m; g.lineWidth = 3; g.beginPath(); g.ellipse(x, y - 4, 56 * q, 24 * q, 0, 0, PI * 2); g.stroke();
-    for (i = 0; i < 10; i++) { var an = i / 10 * PI * 2 + 0.3, r = 54 * q; frame(g, x + cos(an) * r, y - 8 + sin(an) * r * 0.6, an + b * 6, function () { card(g, a, 0.6, 1); }); } }
-  al(g, 1);
-} });
+// 갬빗의 타격 비율은 여기서 정하고 카드 그림은 deepdeal에서 그린다.
 function gambit(sid, big) {
   var S = DS.SKILLS[sid]; if (!S) return;
   if (!S.beats) U.combo(sid, big ? { beats: [0.14, 0.3, 0.52], w: [0.25, 0.25, 0.5], k: U.km.gambitx, desc: '카드 회오리를 부채로 쏟아붓고 마지막 한 장을 떨어뜨려 터뜨려 적 셋에게 모두 260%와 화상 8초. 표식으로 10초 동안 피해를 25% 더 받게 하고 한 칸 밀어낸다. 약점: 세 번에 한 번은 절반만 나가고, 나머지는 조금 더 세다.' }
     : { beats: [0.14, 0.34], w: [0.45, 0.55], k: U.km.gambit, desc: '카드 회오리를 부채로 쏟아붓고 터뜨려 적 셋에게 모두 200%와 화상 6초. 표식으로 8초 동안 피해를 20% 더 받게 한다. 약점: 세 번에 한 번은 절반만 나가고, 나머지는 조금 더 세다.' });
-  var B = S.beats || [0.3];
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'gambit', own: 1,
-    cast: function (c) { con(c); c.o = [c.ux, c.uy]; c.dim(last(B) + 0.8).castPose(GB.m).sfx('whirl').light(c.ux, c.uy, 26, GB.m, 0.5, B[0]); c.fx('gambit_swirl', { x: c.ux, y: c.uy, lean: c.lite, dur: B[0] + 0.3 }); },
-    beat: function (c, i, L) {
-      var o = c.o, fin = big && L;
-      if (!i) { c.hits(function (tx, ty, n, w) { c.fx('gambit_pour', { x: o[0], y: o[1], tid: w && w.id, lx: tx, ly: ty, dur: 0.55 }); }, 3); c.sfx('swoosh').shake(0.12); }
-      else if (fin) { c.boom('boom').shake(0.45).stop(0.07).light(c.cx, c.cy, 50, GB.m, 0.8, 0.3).wash(GB.k, 0.1, 0.5); c.fx('crack', { x: c.cx, y: c.cy + 0.3, r: 26, n: 7, c: GB.m, dur: 1.4 }); }
-      else c.boom('emberPop').shake(0.22).light(c.cx, c.cy, 40, GB.m, 0.6, 0.25);
-      if (big && i === B.length - 2) { var gap = B[i + 1] - B[i]; c.fx('gambit_last', { x: c.cx, y: c.cy, hit: gap / (gap + 0.8), dur: gap + 0.8 }); }
-      c.hits(function (tx, ty) { c.burst(tx, ty - 0.4, [GB.m, GB.p, GB.y], c.lite ? 2 : 4, { spd: 70, up: 30, life: 0.4 }); }, 3);
-    } });
 }
 U.km.gambit = 1.1; U.km.gambitx = 1.14;
 gambit('w_gambit', false); gambit('w_gambit_x', true);

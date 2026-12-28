@@ -1,7 +1,7 @@
 // 명품 필살기 (ag): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
 //   열 명은 얼굴과 몸을 크게 그대로 그리지 않고 물건 · 그림자 · 동작으로 알아보게 한다 (원작 그림을 옮기지 않는다):
 //   큰 카세트와 테이프(스타로드) · 손수 만든 폭탄과 줄무늬 꼬리(로켓) · 털 난 두 팔과 울음(츄바카) · 떠오르는 큰 바위와 은빛 구슬(그로구) · 쏟아지는 화살 서른(그린 애로우)
-//   · 도는 봉과 노란 깃털(로빈) · 옅은 붉은 창문과 거미줄 같은 전기(블랙 위도우) · 쇠갈고리와 뱃전의 포문(후크 선장) · 세 번 감기는 연기와 별 구름(지니) · 해 아래 큰 눈송이(올라프).
+//   · 도는 봉과 노란 깃털(로빈) · 쇠갈고리와 뱃전의 포문(후크 선장) · 해 아래 큰 눈송이(올라프).
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
@@ -24,7 +24,6 @@ function at(g, x, y, r, s, fn) { g.save(); g.translate(x, y); g.rotate(r); if (s
 function band(g, P, w) { var n = P.length - 1, i, A, B, d, q, L = []; if (n < 1) return; g.beginPath(); for (i = 0; i <= n; i++) { A = P[max(0, i - 1)]; B = P[min(n, i + 1)]; d = Math.sqrt((B[0] - A[0]) * (B[0] - A[0]) + (B[1] - A[1]) * (B[1] - A[1])) || 1; q = w(i / n); L.push([(B[1] - A[1]) / d * q, -(B[0] - A[0]) / d * q]); g.lineTo(P[i][0] + L[i][0], P[i][1] + L[i][1]); } for (i = n; i >= 0; i--) g.lineTo(P[i][0] - L[i][0], P[i][1] - L[i][1]); g.closePath(); g.fill(); }      // 점을 잇는 띠, w = 그 자리의 반 굵기
 function curve(a, n) { var P = [], i; for (i = 0; i <= n; i++) { var q = i / n, u = 1 - q; P.push([u * u * u * a[0] + 3 * u * u * q * a[2] + 3 * u * q * q * a[4] + q * q * q * a[6], u * u * u * a[1] + 3 * u * u * q * a[3] + 3 * u * q * q * a[5] + q * q * q * a[7]]); } return P; }      // 세 번 굽은 곡선의 점들
 function star(g, x, y, r, n) { g.moveTo(x + r, y); for (var i = 1; i < n * 2; i++) { var an = i * PI / n, rr = i % 2 ? r * 0.28 : r; g.lineTo(x + cos(an) * rr, y + sin(an) * rr); } g.closePath(); }
-function bolt1(g, x0, y0, x1, y1, n, amp, sd, w) { var dx = x1 - x0, dy = y1 - y0, L = Math.sqrt(dx * dx + dy * dy) || 1, nx = -dy / L, ny = dx / L, px = x0, py = y0, i; for (i = 1; i <= n; i++) { var q = i / n, o = i < n ? (hs(i, sd) - 0.5) * 2 * amp : 0, qx = x0 + dx * q + nx * o, qy = y0 + dy * q + ny * o; seg(g, px, py, qx, qy, w, 1); px = qx; py = qy; } }      // 들쭉날쭉한 번개 줄 (지금 path 에 더한다)
 function upx(w) { return [w.x * 16 + 8, w.y * 16 + 2]; }      // 맞은 이의 발밑 (그림 좌표)
 
 
@@ -221,61 +220,12 @@ function robin(sid, big) {
 }
 robin('w_robin', false); robin('w_robin_x', true);
 
-// ───────── 블랙 위도우 · 위도우 바이트 / 붉은 방의 그림자: 옅은 붉은 창문과 굵은 거미줄 전기 ─────────
-var WD = { red: '#c81e2a', rdk: '#3a060c', glow: '#5ad8ff', gdk: '#1a6aa8', core: '#f0fcff' };
-X.kind('widow_window', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var e = out(u01(f / 0.25)), a = fade(f, 0.75) * 0.25, Wd = 33 * p.sz * e, H = 17 * p.sz * e, sk = 9 * p.sz, i, j;
-  function Q(u, v) { return [x - Wd + u * 2 * Wd + v * sk, y - H + v * 2 * H]; }
-  g.globalAlpha = a; g.fillStyle = WD.red; g.beginPath(); for (i = 0; i < 3; i++) for (j = 0; j < 2; j++) { var a1 = Q(i / 3 + 0.03, j / 2 + 0.05), b1 = Q((i + 1) / 3 - 0.03, j / 2 + 0.05), c1 = Q((i + 1) / 3 - 0.03, (j + 1) / 2 - 0.05), d1 = Q(i / 3 + 0.03, (j + 1) / 2 - 0.05); pk(g, [a1[0], a1[1], b1[0], b1[1], c1[0], c1[1], d1[0], d1[1]]); } g.fill();      // 옅은 붉은 창 칸 여섯 (반 크기)
-  g.globalAlpha = 1;
-} });
-// 쓴 이에게서 적마다 뻗은 굵은 전기 줄이 둘레끼리 이어지고, 끝에 한꺼번에 당겨지며 번쩍인다
-X.kind('widow_web', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var i, j, sd = V.calmN ? 3 : Math.floor(time * 24), P = [], q = out(u01(f / 0.28)), a = fade(f, 0.75), tg = out(u01((f - 0.62) / 0.08)), fl = tg > 0 ? 1 - u01((f - 0.7) / 0.2) : 0, amp = 7 * (1 - tg) + 1, cy = y - 16, L = [];
-  for (i = 0; i < p.to.length; i++) { var w = V.vu && V.vu[p.to[i]]; if (w) P.push([w.x * 16 + 8, w.y * 16 - 8]); }
-  P.sort(function (A, B) { return Math.atan2(A[1] - cy, A[0] - x) - Math.atan2(B[1] - cy, B[0] - x); });
-  P.forEach(function (pt) { L.push([x, cy, x + (pt[0] - x) * q, cy + (pt[1] - cy) * q, 6]); });      // 바큇살
-  if (q >= 1 && P.length > 1) for (i = 0; i < P.length; i++) { var A = P[i], B = P[(i + 1) % P.length], z = out(u01((f - 0.28 - i * 0.03) / 0.16)); if (z <= 0) continue; for (j = 1; j <= 2; j++) { var m = j / 2.6, ax = x + (A[0] - x) * m, ay = cy + (A[1] - cy) * m, bx = x + (B[0] - x) * m, by = cy + (B[1] - cy) * m; L.push([ax, ay, ax + (bx - ax) * z, ay + (by - ay) * z, 3]); } L.push([A[0], A[1], A[0] + (B[0] - A[0]) * z, A[1] + (B[1] - A[1]) * z, 4]); }      // 둘레를 잇는 실
-  [[WD.gdk, 4.6, 1], [WD.glow, 2.6, 1], [WD.core, 1, 0.5 + fl * 0.5]].forEach(function (C, k) { g.globalAlpha = a * C[2]; g.fillStyle = C[0]; g.beginPath(); L.forEach(function (l, n) { bolt1(g, l[0], l[1], l[2], l[3], l[4], amp, sd + n * 3, C[1] + (k === 2 ? fl * 0.8 : 0)); }); g.fill(); });      // 굵은 세 겹 (당겨지면 곧게 펴지며 흰빛)
-  g.globalAlpha = a; g.fillStyle = WD.core; g.beginPath(); P.forEach(function (pt) { disc(g, pt[0], pt[1], 3.4 * q + fl * 1.6, 3.4 * q + fl * 1.6, 1); }); disc(g, x, cy, 4, 4, 1); g.fill();
-  g.globalAlpha = 1;
-} });
-function widow(sid, big) {
-  if (!DS.SKILLS[sid]) return; var T = 0.3; wait(sid, T);
-  reg(sid, big, 'widow', function (c) {
-    c.dim(T + 1.3).castPose(WD.red).pose('sink', T, 2).sfx('zap');
-    c.fx('widow_window', { x: c.ux, y: c.uy, sz: big ? 1.3 : 1.1, dur: T + 1.3 }); if (big) c.wash(WD.rdk, 0.06, 0.8);
-  }, function (c) {
-    var to = []; c.hits(function (x, y, k, u) { if (u) to.push(u.id); }, 10);
-    c.boom('zap').shake(big ? 0.36 : 0.26).stop(big ? 0.07 : 0.05).light(c.ux, c.uy, 46, WD.glow, 0.6, 0.4);
-    c.fx('widow_web', { x: c.ux, y: c.uy, to: to, dur: 1.1 });
-    c.at(0.7, function () { c.boom('thunderBig').shake(big ? 0.4 : 0.3).stop(0.06); c.hits(function (x, y) { c.burst(x, y - 0.5, [WD.glow, WD.core], 6, { spd: 60, up: 30, life: 0.4, size: 2 }); }, 10); });      // 한꺼번에 당긴다
-  });
-}
-widow('w_widow', false); widow('w_widow_x', true);
+// 전기 침의 그림은 coilstrike.js, 한 박자 설정은 그대로 둔다.
+wait('w_widow', .3); wait('w_widow_x', .3);
 
 // 후크 선장의 위협과 포격은 chainshot.js에서 그린다.
 
-// ───────── 지니 · 소원 셋 / 나 같은 친구: 등잔에서 세 번 감기며 솟는 연기와 별 구름 ─────────
-var GN = { gold: '#f0c84a', gdk: '#8a6418', smoke: '#5ab8ff', sdk: '#2a6ad8', slt: '#bfe6ff', star: '#fff6c8' };
-// 등잔 주둥이에서 나온 푸른 연기가 세 번 감기며 솟아 큰 별 모양 구름이 되고, 그 구름이 금빛 비로 쏟아진다
-X.kind('genie_smoke', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var e = out(u01(f / 0.15)), rise = out(u01((f - 0.08) / 0.4)), cl = out(u01((f - 0.4) / 0.18)), rain = u01((f - 0.6) / 0.38), a = fade(f, 0.85), sx = x + 18, sy = y - 8, top = y - 40 * p.sz, i, k = V.calmN ? 0 : time * 2, P = [], n = 36;
-  for (i = 0; i <= n; i++) { var z = i / n; if (z > rise) break; var r = 6 + z * 18 * p.sz; P.push([sx + sin(z * PI * 6 + k) * r - z * 18, sy + (top - sy) * z]); }      // 세 번 감기는 길
-  if (P.length > 1 && cl < 1) { g.globalAlpha = a * (1 - cl * 0.8); g.lineCap = 'round'; [[GN.sdk, 9], [GN.smoke, 5.4], [GN.slt, 1.6]].forEach(function (C) { g.strokeStyle = C[0]; g.lineWidth = C[1]; g.beginPath(); P.forEach(function (v, j) { g[j ? 'lineTo' : 'moveTo'](v[0], v[1]); }); g.stroke(); }); g.lineCap = 'butt'; }      // 감기는 연기
-  if (cl > 0 && rain < 1) { var R = 34 * p.sz * cl, cx = x, cyy = top + 4; g.globalAlpha = a * (1 - rain * 0.9); [[GN.sdk, 1.12], [GN.smoke, 1], [GN.slt, 0.55]].forEach(function (C) { g.fillStyle = C[0]; g.beginPath(); for (var j = 0; j < 5; j++) { var an = -PI / 2 + j * PI * 2 / 5 + (V.calmN ? 0 : f * 0.6); disc(g, cx + cos(an) * R * 0.78 * C[1], cyy + sin(an) * R * 0.62 * C[1], R * 0.4 * C[1], R * 0.34 * C[1], 1); } disc(g, cx, cyy, R * 0.6 * C[1], R * 0.5 * C[1], 1); g.fill(); }); }      // 별 모양 구름 (뾰족한 다섯 덩이)
-  if (rain > 0) { g.globalAlpha = a; g.fillStyle = GN.gold; g.beginPath(); for (i = 0; i < 22; i++) { var z2 = u01(rain * 1.4 - hs(i, 4) * 0.4), gx = x + (hs(i, 2) - 0.5) * 120 * p.sz, gy = top + 10 + out(z2) * (90 + 30 * hs(i, 6)); if (z2 <= 0 || z2 >= 1) continue; star(g, gx, gy, 2.4 + hs(i, 8) * 2.4, 4); } g.fill(); }      // 금빛 비
-  g.globalAlpha = a; at(g, x, y, 0, [1.1 * e, 1.1 * e], function () { col(g, GN.gdk, [-12, 0, -9, -6, 2, -8, 9, -6, 18, -12, 20, -11, 12, -2, 8, 2, -8, 2]); col(g, GN.gold, [-11, -0.6, -8.4, -5.4, 2, -7.2, 8.4, -5.4, 17.6, -11, 18.6, -10.4, 11.4, -2.4, 7.6, 1, -7.6, 1]); col(g, GN.gdk, [-3, -8, 3, -8, 2, -11, -2, -11]); });      // 땅의 작은 등잔
-  g.globalAlpha = 1;
-} });
-function genie(sid, big) {
-  if (!DS.SKILLS[sid]) return;      // 피해가 없는 기술이라 엔진 박자 그대로
-  reg(sid, big, 'genie', function (c) { c.dim(1.9).castPose(GN.smoke).sfx('magic'); c.fx('genie_smoke', { x: c.ux + (c.dx < -0.01 ? -1 : 1) * 1.2, y: c.uy, sz: big ? 1.3 : 1.1, dur: 1.8 }); }, function (c) {
-    c.at(0.75, function () { c.sfx('star').shake(0.16); });
-    c.at(1.15, function () { c.sfx('heal'); c.hits(function (x, y) { c.fx('shock', { x: x, y: y, r0: 2, r: 16, w: 2, c: GN.gold, dust: GN.smoke, dur: 0.5 }); c.burst(x, y - 0.6, [GN.gold, GN.star], 4, { spd: 20, up: 30, life: 0.7, size: 2 }); }, 10); if (big) c.wash(GN.sdk, 0.06, 0.5); });
-  });
-}
-genie('w_genie', false); genie('w_genie_x', true);
+// 등불과 회복의 물결은 wishlamp.js에서 그린다.
 
 // ───────── 올라프 · 따뜻한 포옹 / 내 작은 눈구름: 따뜻한 해 아래 내려오는 큰 눈송이 ─────────
 var OL = { sun: '#ffd27a', sdk: '#ff9a4a', flake: '#ffffff', ice: '#9ad4ff', idk: '#4a8ad8', warm: '#ffe8c8' };

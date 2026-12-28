@@ -704,6 +704,11 @@ V.handle = function (evs) {
   if (bg) for (bk in bg) { if (bg[bk].length < 3) continue; try { this.buffAll(bk.split('|')[0], bk.split('|')[1], bg[bk]); } catch (x) {} }
   evs.forEach(function (e, i) { try {
     self.handle1(e, sim, hits && hits[i]);
+    // 즉시 기술은 따로 박자가 없으므로 같은 시전 직후의 판정만 읽는다.
+    if (e.t === 'skill' && !e.qid && self.skLast) {
+      var instant = self.skLast[e.id];
+      if (instant && instant.e === e && instant.readInstant) instant.readInstant(instant, evs, i);
+    }
     // 회피가 실제로 일어난 뒤에만 붉은 옷의 매듭을 풀고 되친 방향을 잇는다.
     if (e.t === 'miss' && self.vu[e.id] && self.vu[e.id].redTide && DS.redTide)
       DS.redTide.dodge(self, evs, i);

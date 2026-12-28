@@ -1,6 +1,6 @@
 // 명품 필살기 (ah): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
-//   맡은 열 명: 호크아이 · 레드 가디언 · 캐시 랭 · 존 워커 · 호아킨 토레스 · 네이모라 · 음바쿠 · 케이트 비숍 · 옐레나 · 아투마.
-//   얼굴 대신 물건 · 그림자 · 동작으로, 짙은 윤곽의 큰 덩어리와 끝이 말리는 물결: 큰 활과 화살 비, 몸통 돌진, 커지는 운동화, 도는 방패, 작은 정찰기, 물의 창, 고릴라 그림자와 봉, 갖가지 화살촉, 전기 침, 큰 무기와 고래. 문양과 로고는 없다.
+//   맡은 아홉 명: 호크아이 · 레드 가디언 · 캐시 랭 · 존 워커 · 호아킨 토레스 · 음바쿠 · 케이트 비숍 · 옐레나 · 아투마.
+//   얼굴 대신 물건 · 그림자 · 동작으로, 짙은 윤곽의 큰 덩어리와 끝이 말리는 물결: 큰 활과 화살 비, 몸통 돌진, 커지는 운동화, 도는 방패, 작은 정찰기, 고릴라 그림자와 봉, 갖가지 화살촉, 전기 침, 큰 무기와 고래. 문양과 로고는 없다.
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
@@ -190,40 +190,6 @@ function joaquin(sid, big) {
 }
 U.km.joaquin = 1.12; U.km.joaquinx = 1.18;
 joaquin('w_joaquin', false); joaquin('w_joaquin_x', true);
-
-// ───────── 네이모라 · 물의 창 ─────────
-//   물의 창이 포물선으로 날아가 엔진의 낙하 순간(0.5초)에 꽂히고, 그 자리에서 좌우로 갈라져 말리는 파도 둘이 솟았다가 안쪽으로 덮친다 (거품). 물
-var NA = { b: '#2a8ad8', d: '#0a3a6a', l: '#a8e8ff', w: '#f0fbff', k: '#08284a', g: '#3ac8a0' };
-// 끝이 말리는 파도 (앞이 +x · 밑 가운데가 원점): H 높이, cr 만큼 물마루가 앞으로 말린다
-function curl(g, a, H, cr, ph) {
-  var lipX = 22 + 14 * cr, lipY = -H * (0.86 - 0.42 * cr), i;
-  g.beginPath(); g.moveTo(-50, 0); g.quadraticCurveTo(-22, -H * 0.15, -6, -H * 0.8); g.quadraticCurveTo(0, -H * 1.02, 10, -H * 0.95); g.quadraticCurveTo(lipX + 10, -H * 0.9, lipX, lipY); g.quadraticCurveTo(lipX - 7, lipY + 9, lipX - 14, lipY + 4); g.quadraticCurveTo(lipX - 9, lipY - 5, lipX - 19, lipY - 2); g.quadraticCurveTo(0, -H * 0.5, 10, 0); g.closePath();
-  al(g, a); g.fillStyle = NA.b; g.fill(); g.strokeStyle = NA.k; g.lineWidth = 2.4; g.stroke();
-  g.strokeStyle = NA.l; g.lineWidth = 1.8; g.beginPath(); g.moveTo(-36, -4); g.quadraticCurveTo(-16, -H * 0.2, -8, -H * 0.6); g.stroke();
-  var P = []; for (i = 0; i < 6; i++) { var u = i / 5; P.push([-6 + (lipX + 6) * u + sin(i + ph) * 1.4, -H * (0.82 + 0.16 * sin(PI * u)) + (lipY + H * 0.9) * u * u]); } for (i = 0; i < 5; i++) P.push([-44 + i * 12, -1]);
-  g.fillStyle = NA.w; foam(g, P, 3.6);
-}
-X.kind('namora_spear', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 물의 창이 날아가 꽂히고 (p.hit), 그 자리에서 좌우로 갈라진 파도 둘이 솟았다가 안쪽으로 덮친다
-  var h = p.hit, k = u01(f / h), b = u01((f - h) / (1 - h)), S = p.big ? 1.15 : 1, i;
-  if (k < 1) { var sx = x, sy = y - 18, px = sx + (p.tx - sx) * k, py = sy + (p.ty - 8 - sy) * k - sin(PI * k) * 46, an = Math.atan2((p.ty - 8 - sy) - cos(PI * k) * PI * 46, p.tx - sx);
-    frame(g, px, py, an, function () { g.scale(S, S); solid(g, 1, NA.b, NA.k, 2, function () { g.beginPath(); g.moveTo(-30, -2); g.quadraticCurveTo(-10, -4, 8, -3); g.lineTo(20, 0); g.lineTo(8, 3); g.quadraticCurveTo(-10, 4, -30, 2); g.closePath(); }); al(g, 1); g.fillStyle = NA.w; g.fillRect(-20, -1, 24, 1.2); }); al(g, 1); return; }
-  var up = sin(PI * min(1, b * 1.25)), H = 46 * S * max(0, up), cr = u01((b - 0.25) / 0.45), sp = 30 + 18 * (1 - cr), a = b < 0.8 ? 1 : (1 - b) / 0.2, cx = p.tx, cy = p.ty + 6;
-  for (i = -1; i < 2; i += 2) { if (H < 1) continue; g.save(); g.translate(cx + i * sp * S, cy); g.scale(-i * S, 1); curl(g, a, H, cr, time * 8); g.restore(); }
-  var q = out(b / 0.4); al(g, a * 0.7); g.strokeStyle = NA.l; g.lineWidth = 3; g.beginPath(); g.ellipse(cx, cy, 30 * q * S, 11 * q * S, 0, 0, PI * 2); g.stroke();
-  if (cr > 0.6) { g.fillStyle = NA.w; al(g, a); var F = []; for (i = 0; i < 8; i++) F.push([cx + (hs(i, 3) - 0.5) * 40 * S, cy - 6 - hs(i + 4, 3) * 20 * (cr - 0.6) * 2.5]); foam(g, F, 4); }
-  al(g, 1);
-} });
-function namora(sid, big) {      // 엔진이 0.5초 뒤에 떨어뜨린다 (fall)
-  var S = DS.SKILLS[sid]; if (!S) return;
-  var T0 = S.fall ? S.fall.delay : 0.3;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'namora', own: 1,
-    cast: function (c) { var D = T0 + 0.8; con(c); c.dim(D).castPose(NA.l).sfx('water').light(c.cx, c.cy, 30, NA.l, 0.4, T0); if (!c.calm) c.pose('back', 0.2, 4); c.fx('namora_spear', { x: c.ux, y: c.uy, tx: c.cx * 16 + 8, ty: c.cy * 16 + 4, big: big, hit: T0 / D, dur: D }); },
-    beat: function (c) {
-      c.boom('water').shake(big ? 0.4 : 0.28).stop(big ? 0.05 : 0.03).light(c.cx, c.cy, 44, NA.l, 0.6, 0.3); if (big) c.wash(NA.d, 0.08, 0.6);
-      c.hits(function (tx, ty) { c.burst(tx, ty - 0.3, [NA.l, NA.w, NA.b], c.lite ? 3 : 6, { spd: 50, up: 70, life: 0.55, grav: 170 }); }, 8);
-    } });
-}
-namora('w_namora', false); namora('w_namora_x', true);
 
 // ───────── 음바쿠 · 호통과 봉 ─────────
 //   몸은 그리지 않는다: 쓴 이 뒤로 흰 눈 덮인 산봉우리 셋이 솟고, 봉이 땅을 내리찍을 때마다 산에서 눈사태가 쏟아져 적을 덮는다. 포효는 겹겹의 큰 고리로만. 산

@@ -21,7 +21,6 @@ function star4(g, c, x, y, r) { poly(g, c, [[x - r, y],[x - r * 0.2, y - r * 0.2
 function con(c) { if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c); c.a0 = c.ang; c.o = [c.ux, c.uy]; c.s0 = Math.abs(c.cx - c.ux) > 0.01 ? (c.cx < c.ux ? -1 : 1) : c.u && c.u.face < 0 ? -1 : 1; }
 function marks(c) { var Q = []; (c.ids || []).forEach(function (id) { var p = c.pos(id); if (p) Q.push([p[0], p[1], id]); }); return Q.length ? Q : (c.tiles || []).map(function (t) { return [t[0], t[1], null]; }); }      // 맞는 이들의 지금 자리
 function mid(Q, c) { var x = 0, y = 0; if (!Q.length) return [c.cx, c.cy]; Q.forEach(function (q) { x += q[0] / Q.length; y += q[1] / Q.length; }); return [x, y]; }
-function pals(c, n) { var V = c.V, Q = [], id, w; for (id in V.vu) { w = V.vu[id]; if (Q.length < n && w.u && !w.u.dead && !(w.dying >= 0) && c.u && w.u.side === c.u.side && c.vis(w.x, w.y)) Q.push([w.x, w.y, id]); } return Q; }      // 화면의 우리 편
 function bits(c, x, y, C, n, o) { c.burst(x, y, C, n, o || { spd: 120, up: 60, grav: 160, life: 0.55, size: 2.1 }); }
 function trail(Q, n) { var P = [], i, j, t, a, b, d, e; for (i = 0; i < Q.length - 1; i++) { a = Q[max(0, i - 1)]; b = Q[i]; d = Q[i + 1]; e = Q[min(Q.length - 1, i + 2)]; for (j = 0; j < n; j++) { t = j / n; P.push([0,1].map(function (k) { return 0.5 * (2 * b[k] + (d[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * d[k] - e[k]) * t * t + (3 * b[k] - a[k] - 3 * d[k] + e[k]) * t * t * t); })); } } P.push(Q[Q.length - 1].slice(0,2)); return P; }      // 점들을 매끈한 길로
 function at(P, u) { var i = min(P.length - 2, max(0, Math.floor(u))), z = u - i; return [P[i][0] + (P[i + 1][0] - P[i][0]) * z, P[i][1] + (P[i + 1][1] - P[i][1]) * z]; }
@@ -81,29 +80,7 @@ function dany(sid, big) {
     } });
 }
 
-// ───────── 피터 팬 · 요정의 금빛 가루가 모두를 감고, 아이가 하늘을 가로지른다 / 가루를 뒤집어쓴 배 ─────────
-var PP = { green: '#3f9a4a', dark: '#1f5a30', skin: '#f4cfa4', red: '#e0483c', gold: '#ffd860', pale: '#fff6c8', hull: '#c88a2c', deep: '#7a4c18' };
-function boy(g, a) { g.globalAlpha = a; poly(g, PP.dark, [[-6,-4],[-24,-8],[-33,-5],[-24,-2],[-35,5],[-28,8],[-8,5]]); poly(g, PP.green, [[-12,-7],[10,-8],[15,-1],[8,6],[2,4],[-3,9],[-7,4],[-14,8],[-12,1]]); poly(g, PP.dark, [[-6,-6],[-3,-7],[-1,5],[-4,6]]); poly(g, PP.skin, [[9,-5],[30,-5],[34,-2],[29,0],[10,0]]); disc(g, PP.skin, 16,-11,5.4); poly(g, '#b0602c', [[10,-9],[12,-17],[21,-16],[16,-12]]); poly(g, PP.green, [[8,-13],[13,-21],[31,-15],[20,-13.4]]); poly(g, PP.red, [[13,-20],[-2,-29],[8,-18]]); }
-X.kind('pan_fly', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 하늘을 가로지르는 아이와 뒤에 남는 가루
-  var P = p.P, N = P.length - 1, h = min(1, f / 0.82), b = at(P, h * N), q = at(P, max(0, h - 0.04) * N), s = b[0] < q[0] ? -1 : 1, a = min(1, f * 8) * min(1, (1 - f) * 6), T = [], i, u; for (i = 0; i <= 12; i++) T.push(at(P, max(0, h - 0.5 * (1 - i / 12)) * N)); g.globalAlpha = a * 0.45; g.fillStyle = PP.gold; band(g, T, function (v) { return 7 * v; }); g.globalAlpha = a * 0.9; g.fillStyle = PP.pale; band(g, T, function (v) { return 1.8 * v; }); if (p.boy) put(g, b[0], b[1], s * p.sz, p.sz, max(-0.6, min(0.6, Math.atan2(b[1] - q[1], Math.abs(b[0] - q[0]) + 0.1))), function () { boy(g, a); }); else { g.globalAlpha = a; disc(g, PP.gold, b[0], b[1], 6); star4(g, W, b[0], b[1], 9 + (V.calmN ? 0 : sin(f * p.dur * 30) * 2)); }
-  for (i = 0; i < 9; i++) { u = max(0, h - hs(i, p.sd) * 0.6); q = at(P, u * N); g.globalAlpha = a * (1 - (h - u) * 1.4); star4(g, i % 2 ? PP.pale : PP.gold, q[0] + (hs(i, 4) - 0.5) * 16, q[1] + (h - u) * 34,2 + hs(i, 6) * 2.4); } g.globalAlpha = 1;
-} });
-X.kind('pan_lift', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 발밑에서 감아 오르는 가루와 등 뒤의 작은 빛 날개
-  var q = U.follow(V, p), o = out(f * 3), a = f > 0.7 ? (1 - f) / 0.3 : 1, i, P = [], u, k = V.calmN ? 0 : f * p.dur * 6; x = q[0]; y = q[1]; for (i = 0; i <= 12; i++) { u = i / 12 * o; P.push([x + cos(u * 9 + k) * (13 - u * 4), y + 9 - u * 34 + sin(u * 9 + k) * 3.6]); } g.globalAlpha = a; g.fillStyle = PP.gold; band(g, P, function (v) { return 2.4 * sin(PI * v) + 0.3; }); for (i = -1; i <= 1; i += 2) put(g, x, y - 5, i * o, o, V.calmN ? 0 : sin(f * p.dur * 16) * 0.14, function () { g.globalAlpha = a * 0.75; poly(g, PP.pale, [[3,0],[11,-12],[15,-10],[12,-4],[14,-1],[9,2]]); }); for (i = 0; i < 4; i++) { g.globalAlpha = a; star4(g, PP.pale, x + (hs(i, p.sd) - 0.5) * 30, y + 6 - ((f * 1.2 + hs(i, 3)) % 1) * 36,2.6); } g.globalAlpha = 1;
-} });
-X.kind('pan_ship', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 금빛 가루로 떠오른 큰 돛배
-  var a = min(1, f * 5) * min(1, (1 - f) * 4), s = p.s, i, bob = V.calmN ? 0 : sin(f * p.dur * 4) * 3; put(g, x + s * (-90 + 180 * f), y - 46 - 26 * f + bob, s * p.sz, p.sz, -0.07, function () { g.globalAlpha = a * 0.16; disc(g, PP.gold, 0,-24,92,58); g.globalAlpha = a; [[-34,40,19],[2,54,25],[34,38,18]].forEach(function (m) { g.fillStyle = PP.deep; g.fillRect(m[0] - 1.4, -m[1] - 18,2.8, m[1] + 10); [0,1].forEach(function (r) { var w = m[2] * (r ? 0.74 : 1), t = -m[1] * (r ? 0.98 : 0.52) - 12, b = t + m[1] * 0.42; poly(g, PP.pale, [[m[0] - w, t],[m[0] + w, t],[m[0] + w * 1.34, (t + b) / 2],[m[0] + w * 1.04, b],[m[0] - w * 1.04, b],[m[0] - w * 0.74, (t + b) / 2]]); poly(g, PP.gold, [[m[0] - w, t],[m[0] - w * 0.4, t],[m[0] - w * 0.1, (t + b) / 2],[m[0] - w * 0.44, b],[m[0] - w * 1.04, b],[m[0] - w * 0.74, (t + b) / 2]]); }); poly(g, PP.green, [[m[0], -m[1] - 18],[m[0] - 16, -m[1] - 15],[m[0], -m[1] - 11]]); }); poly(g, PP.deep, [[-62,-1],[-67,-25],[-44,-23],[-40,-12],[32,-12],[48,-18],[78,-31],[58,-4],[42,11],[-46,11]]); poly(g, PP.hull, [[-59,-3],[-63,-22],[-47,-20],[-43,-9],[33,-9],[49,-15],[66,-22],[54,-4],[40,8],[-44,8]]); g.fillStyle = PP.gold; g.fillRect(-56,-4,104,2.4); for (i = 0; i < 6; i++) disc(g, PP.pale, -36 + i * 13,3,2.4); }); for (i = 0; i < 14; i++) { var u = hs(i, 3), t = (f * 1.6 + hs(i, 5)) % 1; g.globalAlpha = a * (1 - t); star4(g, i % 3 ? PP.gold : PP.pale, x + s * (-90 + 180 * f) + (u - 0.6) * 150 * s, y - 60 - 22 * f + t * 60,3); } g.globalAlpha = 1;
-} });
-function pan(sid, big) {
-  reg(sid, 'peterpan', big, {
-    cast: function (c) { con(c); c.dim(big ? 1.5 : 1).castPose(PP.gold).sfx('swoosh'); },
-    beat: function (c) {
-      var o = c.o, s = c.s0, Q = pals(c, big ? 7 : 6), R = [[o[0] - s * 2, o[1] + 0.6]], S = [[o[0] - s * 0.4, o[1]],[o[0] + s * 2.2, o[1] - 2.6],[o[0] + s * 0.4, o[1] - 5],[o[0] - s * 2.6, o[1] - 3],[o[0] + s * 1, o[1] - 2.6],[o[0] + s * 8, o[1] - 6.6]], m = big ? 0.62 : 0.5; Q.forEach(function (q, i) { R.push([q[0] + (i % 2 ? 0.9 : -0.9), q[1] - 0.9],[q[0], q[1] + 0.6]); }); R.push([o[0] + s * 1.6, o[1] - 5]); function px(P, n) { return trail(P.map(function (q) { return [q[0] * 16 + 8, q[1] * 16]; }), n); }
-      c.sfx('runeTick').light(o[0], o[1], 34, PP.gold, 0.6,0.6).fx('pan_fly', { x: o[0], y: o[1], P: px(R, 5), sz: 1, dur: 0.95 }); c.at(0.1, function () { c.sfx('swoosh').fx('pan_fly', { x: o[0], y: o[1], P: px(S, 7), boy: 1, sz: big ? 1.15 : 1.05, dur: big ? 1.7 : 1.45 }); });
-      Q.forEach(function (q, i) { c.at(m * (i + 1) / (Q.length + 1) + 0.12, function () { c.sfx('runeTick').fx('pan_lift', { x: q[0], y: q[1], tid: q[2], lx: q[0], ly: q[1], dur: big ? 1.15 : 0.9 }); c.burst(q[0], q[1] - 0.3, [PP.gold, PP.pale], 4, { spd: 40, up: 50, life: 0.6, size: 1.9 }); }); });
-      if (big) c.at(0.55, function () { c.sfx('holy').fx('pan_ship', { x: o[0], y: o[1], s: s, sz: 0.84, dur: 1.75 }); }); c.at(big ? 1.15 : 0.8, function () { c.boom('heal').flash(PP.pale, big ? 0.08 : 0.05).light(o[0], o[1], 44, PP.gold, 0.7,0.7); if (big) c.wash(PP.gold, 0.08,0.8); Q.forEach(function (q) { bits(c, q[0], q[1] - 0.6, [PP.gold, PP.pale, W], big ? 6 : 5, { spd: 60, up: 90, grav: 60, life: 0.9, size: 2 }); }); });
-    } });
-}
+// 피터 팬의 별자리와 가루는 skycourse.js에서 그린다.
 
 // 선녀의 하늘 춤과 날개옷은 silkdance.js에서 그린다.
 
@@ -214,6 +191,6 @@ function eom(sid, big) {
     } });
 }
 
-davi('w_davinci', false); davi('w_davinci_x', true); hong8('w_honggildong', false); hong8('w_honggildong_x', true); dany('w_daenerys', false); dany('w_daenerys_x', true); pan('w_peterpan', false); pan('w_peterpan_x', true);
+davi('w_davinci', false); davi('w_davinci_x', true); hong8('w_honggildong', false); hong8('w_honggildong_x', true); dany('w_daenerys', false); dany('w_daenerys_x', true);
 sera('w_sera', false); sera('w_sera_x', true); kara('w_kara', false); kara('w_kara_x', true); john('w_johnny', false); john('w_johnny_x', true); eom('w_eomer', false); eom('w_eomer_x', true);
 })();
