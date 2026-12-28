@@ -2456,49 +2456,10 @@ function chahaein(sid, big) {
 chahaein('w_chahaein', false); chahaein('w_chahaein_x', true);
 
 
-var TR = { ink: '#17223f', steel: '#dfeaff', blue: '#6f9bff', fire: '#ff9a2e', gold: '#ffe27a', pale: '#fffbe0', red: '#e2481c' };
-
-X.kind('trunks_zig', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, a = f < 0.68 ? 1 : (1 - f) / 0.32, i, n = p.n, q = u01(el / p.go) * n;
-  frame(g, x, y - 5, p.a, function () { for (i = 0; i < n; i++) { var k = u01(q - i), s = (i % 2 ? 1 : -1) * p.s, x0 = 8 + p.len * i / n, x1 = 8 + p.len * (i + 1.15) / n, y0 = s * 21, y1 = -s * 21, xx, yy; if (k <= 0) break; xx = x0 + (x1 - x0) * k; yy = y0 + (y1 - y0) * k; var d = Math.atan2(y1 - y0, x1 - x0), nx = -sin(d), ny = cos(d);
-      lay(g, a * (0.55 + 0.45 * u01(1 - (el - i * p.go / n) * 1.6)), TR.blue, TR.blue, TR.steel, function (m) { var w = 7.5 * m; poly(g, [x0, y0, x0 + (xx - x0) * 0.3 + nx * w * s, y0 + (yy - y0) * 0.3 + ny * w * s, xx, yy, x0 + (xx - x0) * 0.6 - nx * w * 0.35 * s, y0 + (yy - y0) * 0.6 - ny * w * 0.35 * s]); }); g.fillStyle = TR.ink; poly(g, [x0, y0, xx, yy, x0 + (xx - x0) * 0.4 + nx * 2.4 * s, y0 + (yy - y0) * 0.4 + ny * 2.4 * s]); } }); g.globalAlpha = 1;
-} });
-
-X.kind('trunks_hands', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var n = 7, i, a = X.env(f, 0.05, 0.15), q = u01(f * 1.25) * n, z0, z1, k; for (i = 0; i < n; i++) { k = u01(q - i); if (k <= 0) break; z0 = -PI / 2 + i * 3 / n * PI * 2; z1 = z0 + 3 / n * PI * 2; var ax = x + cos(z0) * p.r, ay = y - 6 + sin(z0) * p.r, bx = x + cos(z1) * p.r, by = y - 6 + sin(z1) * p.r, L = Math.sqrt((bx - ax) * (bx - ax) + (by - ay) * (by - ay)); frame(g, ax, ay, Math.atan2(by - ay, bx - ax), function () { g.globalAlpha = a * 0.35; g.fillStyle = TR.fire; lens(g, 0, L * k, 4.5); g.fill(); g.globalAlpha = a; g.fillStyle = i === n - 1 || q - i < 1.6 ? W : TR.gold; lens(g, 0, L * k, 1.8); g.fill(); }); } g.globalAlpha = 1;
-} });
-
-X.kind('trunks_orb', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var d = p.len * (p.in ? X.ease(f) : f), r = p.r * (p.hold ? 1 : 0.55 + 0.45 * out(f * 4)), k = V.calmN ? 0 : Math.floor(f * p.dur * 14), i, z, rot = V.calmN ? 0 : f * p.dur * 9;
-  frame(g, x, y - 5, p.a, function () { g.translate(8 + d, 0);
-    lay(g, 1, TR.red, TR.red, TR.fire, function (m) { g.beginPath(); g.moveTo(r * 0.5, -r * 1.08 * m); for (i = 0; i < 5; i++) { var yy = -r * m * (1.05 - i * 0.525); g.lineTo(-r * (1.5 + 1.1 * hs(i + k, p.sd)) * (i % 2 ? 0.8 : 1.1), yy * 0.8); g.lineTo(-r * 0.55, yy * 0.75 - r * 0.22 * m * (i < 4 ? -1 : 0)); } g.lineTo(r * 0.5, r * 1.08 * m); g.closePath(); g.fill(); });
-    [[TR.red, 1.12], [TR.fire, 1], [TR.gold, 0.8]].forEach(function (C) { g.fillStyle = C[0]; g.beginPath(); g.arc(0, 0, r * C[1], 0, 7); g.fill(); }); g.rotate(rot); g.fillStyle = TR.pale; for (i = 0; i < 3; i++) { g.rotate(PI * 2 / 3); g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(r * 0.55, -r * 0.55, r * 0.85, r * 0.1); g.quadraticCurveTo(r * 0.4, -r * 0.1, 0, 0); g.fill(); } g.beginPath(); g.arc(0, 0, r * 0.3, 0, 7); g.fill(); }); g.globalAlpha = 1;
-} });
-
-X.kind('trunks_burst', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var e = out(f * 3), a = 1 - u01((f - 0.35) / 0.65), n = 13, i; g.save(); g.translate(x, y - 3); g.scale(1, 0.86);
-  [[TR.red, 1.12], [TR.fire, 0.95], [TR.gold, 0.72], [TR.pale, 0.44]].forEach(function (C, j) { g.globalAlpha = a * (j ? 1 : 0.6); g.fillStyle = C[0]; g.beginPath(); for (i = 0; i < n * 2; i++) { var z = i / n * PI + 0.2, R = p.r * C[1] * e * (i % 2 ? 0.52 : 0.8 + 0.4 * hs(i, p.sd)); g.lineTo(cos(z) * R, sin(z) * R); } if (f > 0.3) { var h = p.r * u01((f - 0.3) * 1.8) * 0.75; g.closePath(); g.arc(0, 0, h, 0, 7, true); } g.fill(); });
-  g.restore(); g.globalAlpha = 1;
-} });
 function trunks(sid, big) {
-  var B = big ? [0.7, 0.86, 1.02, 1.6] : [0.34, 0.46, 0.58, 1.02], last0 = B.length - 1;
-  if (!U.combo(sid, big ? { beats: B, w: [1, 1, 1, 3.6], k: 1.09, desc: '두 손을 빠르게 휘저어 불덩이를 만들고 직선 4칸에 굴려 세 번 태운 뒤, 터지는 불 속을 달려 벤다. 모두 더해 320%. 7초 동안 나를 노리게 하고 두 칸 밀어낸다. 내 방어가 10초 동안 30% 오른다. 약점: 서른 살 아래면 세고 쉰 살부터는 약하다.' }
-    : { beats: B, w: [1, 1, 1, 1.8], k: 1.13, desc: '직선 4칸을 칼로 세 번 꺾어 베며 달린다. 썰고 나서 꼭 한 방 더 쏜다. 모두 더해 250%. 6초 동안 나를 노리게 하고 한 칸 밀어낸다. 약점: 서른 살 아래면 세고 쉰 살부터는 약하다.' })) return;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'trunks', own: 1,
-    cast: function (c) {
-      open(c).dim(B[last0] + 0.45).castPose(big ? TR.fire : TR.blue).light(c.ux, c.uy, 36, big ? TR.fire : TR.blue, 0.5, B[0]);
-      if (big) { c.sfx('swoosh'); c.fx('trunks_hands', { x: c.ux + c.dx * 0.4, y: c.uy, r: 27, dur: 0.66 }); [0.12, 0.24, 0.36, 0.48].forEach(function (t) { c.at(t, function () { c.sfx('yoruTick'); }); }); c.at(1.16, function () { c.pose('back', 0.42, 8).sfx('charge'); var h = on(c, 3.2); c.fx('trunks_orb', { x: h[0], y: h[1], a: c.a0, len: 2, r: 21, hold: 1, dur: 0.44 }); }); }
-      else { c.pose('back', 0.3, 6).sfx('leap'); c.at(0.7, function () { c.pose('back', 0.24, 4).sfx('charge').light(c.o[0], c.o[1], 30, TR.gold, 0.6, 0.2); }); c.at(0.8, function () { c.fx('trunks_orb', { x: c.o[0], y: c.o[1], a: c.a0, len: 46, r: 9, dur: 0.22 }); }); }
-    },
-    beat: function (c, i, last) {
-      var a = c.a0, e = on(c, 3.4), cols = big ? [TR.fire, TR.gold, TR.pale] : [TR.steel, TR.blue, W];
-      if (!i) { if (!c.calm) c.lunge(cos(a), sin(a)); if (big) { c.fx('trunks_orb', { x: c.o[0], y: c.o[1], a: a, len: 52, r: 21, in: 1, dur: 0.48 }); c.sfx('fireRoar'); } else c.fx('trunks_zig', { x: c.o[0], y: c.o[1], a: a, s: c.s, n: 4, len: 62, go: 0.32, dur: 0.72 }); }
-      if (!last) { c.sfx(big ? 'fire' : 'slash').shake(big ? 0.2 : 0.12); chips(c, cols, 3); return; }
-      if (!c.calm) c.ghost(cos(a), sin(a), TR.blue, 0.4, 0.5).lunge(cos(a), sin(a));
-      c.fx('trunks_burst', { x: e[0], y: e[1], r: big ? 60 : 36, dur: big ? 0.8 : 0.55 }); bang(c, big, big ? 'fireRoar' : 'quakeHit', e[0], e[1], TR.gold, [TR.fire, TR.gold, TR.pale, TR.red], -PI / 2, 3);
-      c.fx('stain', { x: e[0], y: e[1] + 0.3, r: big ? 32 : 20, c: '#241008', c2: TR.fire, dur: 2.2 });
-      if (big) c.at(0.14, function () { var m = on(c, 2.4); c.sfx('soroCut'); c.fx('uf_slit', { x: m[0], y: m[1], lx: m[0], ly: m[1], jx: 0, jy: -4, a: a, len: 128, w: 5.4, core: TR.ink, c: TR.steel, dur: 0.55 }); });
-    } });
+  var B = big ? [0.7, 0.86, 1.02, 1.6] : [0.34, 0.46, 0.58, 1.02];
+  U.combo(sid, big ? { beats: B, w: [1, 1, 1, 3.6], k: 1.09, desc: '두 손을 빠르게 휘저어 불덩이를 만들고 직선 4칸에 굴려 세 번 태운 뒤, 터지는 불 속을 달려 벤다. 모두 더해 320%. 7초 동안 나를 노리게 하고 두 칸 밀어낸다. 내 방어가 10초 동안 30% 오른다. 약점: 서른 살 아래면 세고 쉰 살부터는 약하다.' }
+    : { beats: B, w: [1, 1, 1, 1.8], k: 1.13, desc: '직선 4칸을 칼로 세 번 꺾어 베며 달린다. 썰고 나서 꼭 한 방 더 쏜다. 모두 더해 250%. 6초 동안 나를 노리게 하고 한 칸 밀어낸다. 약점: 서른 살 아래면 세고 쉰 살부터는 약하다.' });
 }
 trunks('w_trunks', false); trunks('w_trunks_x', true);
 

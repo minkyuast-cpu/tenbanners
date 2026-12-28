@@ -424,8 +424,6 @@ var sin = Math.sin, cos = Math.cos, PI = Math.PI, TAU = PI * 2, max = Math.max, 
 function pg(g, P) { g.beginPath(); for (var i = 0; i < P.length; i++) g.lineTo(P[i][0], P[i][1]); g.closePath(); }
 function petal(g, L, w) { g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(w, -L * 0.5, 0, -L); g.quadraticCurveTo(-w, -L * 0.5, 0, 0); }
 function abs(v) { return v < 0 ? -v : v; }
-function dot(g, x, y, r, c, a) { g.globalAlpha = a; g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }
-function dist(ax, ay, bx, by) { return Math.sqrt((bx - ax) * (bx - ax) + (by - ay) * (by - ay)); }
 
 function beam(g, x0, L, w, rim, glow, a) {
   g.globalAlpha = a * 0.32; g.fillStyle = glow; g.beginPath(); g.moveTo(x0, -w * 1.9); g.lineTo(x0 + L, -w * 2.4); g.lineTo(x0 + L, w * 2.4); g.lineTo(x0, w * 1.9); g.fill();
@@ -587,53 +585,6 @@ function jeangrey(sid, big) {
 }
 jeangrey('w_jeangrey', false); jeangrey('w_jeangrey_x', true);
 
-
-
-var SR = { vio: '#b48ae8', pale: '#ece0ff', deep: '#3a2a5a', tower: '#14141c', towerL: '#3a3a48', fire: '#ff5a1a', yel: '#ffd06a' };
-X.kind('sr_voice', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 입가에서 흘러가는 굽은 목소리 물결
-  var a = env(f, 0.1, 0.3), n = 5, i, D = p.len;
-  frame(g, x, y - 12, p.a, function () { if (p.s < 0) g.scale(1, -1); g.lineWidth = 2.4;
-    for (i = 0; i < n; i++) { var q = (f * 2 + i / n) % 1, d = q * D, r = 6 + q * 16; g.strokeStyle = i % 2 ? SR.vio : SR.pale; g.globalAlpha = a * (1 - q * 0.6); g.beginPath(); g.arc(d, 0, r, -0.7, 0.7); g.stroke(); } });
-  g.globalAlpha = 1;
-} });
-X.kind('sr_swirl', { L: 0, draw: function (g, p, f, time, V, x, y) {      // 땅의 보랏빛 소용돌이 → 조여든다
-  var el = f * p.dur, a = env(f, 0.15, 0.3), tg = u01((el - p.tb) / 0.2), R = p.r * (1 - tg * 0.6), k = V.calmN ? 0 : time * (3 + tg * 8), i, j;
-  g.strokeStyle = SR.vio; g.lineWidth = 3;
-  for (i = 0; i < 4; i++) { g.globalAlpha = a; g.beginPath(); for (j = 0; j <= 14; j++) { var q = j / 14, t = i * TAU / 3 + q * 4.5 + k, r = R * q; g.lineTo(x + cos(t) * r, y + sin(t) * r * 0.45); } g.stroke(); }
-  g.globalAlpha = 1;
-} });
-X.kind('sr_fire', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 갈라진 틈으로 솟는 불기둥
-  var h = sin(u01(f * 1.3) * PI), sw = V.calmN ? 0 : sin(time * 26), i;
-  for (i = 0; i < (p.lean ? 4 : 7); i++) { var t = i * TAU / 7 + 0.2, d = 8 + hs(i, 3) * 24; frame(g, x + cos(t) * d, y + sin(t) * d * 0.45, 0, function () { var H = (34 + hs(i, 5) * 22) * h; tongue(g, H, 7, '#8a1a08', 0.9, sw * 4); tongue(g, H * 0.85, 5.5, SR.fire, 1, sw * 3); tongue(g, H * 0.5, 3, SR.yel, 1, 0); }); }
-  g.globalAlpha = 1;
-} });
-X.kind('sr_tower', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 오르상크: 화면 높이만큼 솟는 검은 탑과 꼭대기의 네 뿔 → 가라앉는다
-  var el = f * p.dur, up = out(u01(el / 0.3)) * (1 - u01((el - p.tb - 0.55) / 0.35)), H = 84 * up, ty = y - 10, bx = x;
-  if (H < 2) return; g.globalAlpha = 0.95; g.fillStyle = SR.tower; pg(g, [[bx - 16, ty], [bx - 11, ty - H], [bx + 11, ty - H], [bx + 16, ty]]); g.fill();
-  g.fillStyle = SR.towerL; pg(g, [[bx - 12, ty], [bx - 8, ty - H], [bx - 4, ty - H], [bx - 6, ty]]); g.fill();
-  [[-10, -18], [-4, -24], [4, -24], [10, -18]].forEach(function (h) { g.fillStyle = SR.tower; pg(g, [[bx + h[0] - 3.5, ty - H + 2], [bx + h[0] * 1.3, ty - H + h[1]], [bx + h[0] + 3.5, ty - H + 2]]); g.fill(); });
-  for (var i = 0; i < 4; i++) g.fillRect(bx - 1, ty - H * (0.25 + i * 0.18), 2, 4), dot(g, bx, ty - H * (0.25 + i * 0.18) + 2, 1.4, SR.fire, 0.9);
-  g.globalAlpha = 1;
-} });
-X.kind('sr_bolt', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 탑 꼭대기에서 땅으로 내리꽂히는 번개
-  var a = f < 0.4 ? 1 : (1 - f) / 0.6, k = V.calmN ? 0 : Math.floor(f * 16), x0 = p.tx, y0 = p.ty, w, j;
-  for (w = 0; w < 2; w++) { g.globalAlpha = a; g.strokeStyle = w ? '#ffffff' : SR.vio; g.lineWidth = w ? 1.6 : 5; g.beginPath(); g.moveTo(x0, y0);
-    for (j = 1; j <= 7; j++) { var q = j / 7; g.lineTo(x0 + (x - x0) * q + (j < 7 ? (hs(j + k * 5, 3) - 0.5) * 16 : 0), y0 + (y - y0) * q); } g.stroke(); }
-  g.globalAlpha = 1;
-} });
-function saruman(sid, big) {
-  ult(sid, big, 'saruman', { col: SR.vio, pose: 'shake', snd: 'dark',
-    mark: function (c, e) {
-      c.fx('sr_voice', { x: c.ux, y: c.uy, a: Math.atan2(c.cy - c.uy, c.cx - c.ux), s: c.cx < c.ux - 0.01 ? -1 : 1, len: dist(c.ux, c.uy, c.cx, c.cy) * 16, dur: e.dur + 0.2 });
-      c.fx('sr_swirl', { x: c.cx, y: c.cy + 0.2, r: 30, tb: e.dur, dur: e.dur + 0.6 }); if (big) c.fx('sr_tower', { x: c.cx, y: c.cy - 1.2, tb: e.dur, dur: e.dur + 0.95 });
-    },
-    beat: function (c) {
-      var x = c.cx, y = c.cy; c.boom(big ? 'boom' : 'curse').shake(big ? 0.4 : 0.22).stop(big ? 0.07 : 0.04).light(x, y, 56, big ? SR.fire : SR.vio, 0.75, 0.5);
-      if (big) { c.fx('sr_bolt', { x: x, y: y, tx: x * 16 + 8, ty: (y - 1.2) * 16 + 4 - 10 - 84, dur: 0.35 }); c.fx('crack', { x: x, y: y + 0.3, r: 40, c: '#2a1a10', dur: 1.3 }); c.at(0.08, function () { c.fx('sr_fire', { x: x, y: y + 0.3, lean: c.lite, dur: 0.9 }); }); c.flash(SR.yel, 0.08); for (var i = 0; i < (c.lite ? 3 : 6); i++) { var t = i * TAU / 6; c.burst(x + cos(t) * 1.2, y + sin(t) * 0.6, [SR.yel, SR.fire, '#3a1a0a'], 4, { spd: 30, up: 90, grav: 120, life: 0.6 }); } }
-      else c.burst(x, y - 0.3, [SR.pale, SR.vio], 12, { spd: 50, up: 20, life: 0.5 }).fx('shock', { x: x, y: y, r: 36, c: SR.vio, c2: SR.pale, w: 2, dur: 0.45 });
-    } });
-}
-saruman('w_saruman', false); saruman('w_saruman_x', true);
 })();
 
 
