@@ -1,6 +1,6 @@
 // 명품 필살기 (ac): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
 //   이름난 이들의 얼굴과 몸은 그리지 않는다. 물건과 그림자와 장면으로 알아보게 한다: 도깨비 = 첫눈을 부르는 북과 불꽃 부채, 해원맥 = 명부와 붉은 패, 덕춘 = 모은 두 손과 연등,
-//   신비 = 방망이와 아파트, 고니 = 화투 한 장, 아귀 = 어둠 속의 눈과 덮치는 손, 하니 = 운동화와 결승선, 기영이 = 검정 고무신과 바나나, 타쿠미 = 미끄러지는 불빛과 두부, 링크 = 멈춘 시계와 모래
+//   신비 = 방망이와 아파트, 고니 = 화투 한 장, 하니 = 운동화와 결승선, 기영이 = 검정 고무신과 바나나, 타쿠미 = 미끄러지는 불빛과 두부, 링크 = 멈춘 시계와 모래
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
@@ -109,26 +109,10 @@ both(function (big) {
   });
 });
 
-// ───────── 아귀 · 어둠 속의 눈과 덮치는 손 ─────────
-var AG = { ink: '#0d0b14', dark: '#221d30', gray: '#5a5470', cold: '#a9d8ff', pale: '#f2f8ff', green: '#2c5a44', felt: '#3f7a5c', red: '#c8242e', lamp: '#ffdf94', paper: '#f3ead4' };
-// 싸늘한 눈길: 검은 어둠이 가로로 찢어지고, 가늘게 뜬 두 눈이 천천히 적을 따라온다. 눈길이 닿은 데에 서리 바람이 분다
-X.kind('agwi_eyes', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, F = U.follow(V, p), a = min(1, el * 6) * (1 - u01((el - p.dur + 0.3) * 3.6)), o = X.ease(u01((el - 0.12) / 0.3)), i, tm = V.calmN ? 0.3 : el, Y = F[1] - 52, nar = 1 - 0.55 * u01((el - p.at[1] + 0.1) * 8) * (1 - u01((el - p.at[2] + 0.08) * 12)) + 0.35 * u01((el - p.at[2] + 0.04) * 14); g.globalAlpha = a * 0.86; g.fillStyle = AG.ink; g.beginPath(); g.moveTo(F[0] - 92, Y + 3); for (i = 0; i <= 10; i++) g.lineTo(F[0] - 92 + i * 18.4, Y - 24 * sin(PI * i / 10) - (i % 2 ? 6 : 0)); for (i = 10; i >= 0; i--) g.lineTo(F[0] - 92 + i * 18.4, Y + 21 * sin(PI * i / 10) + (i % 2 ? 6 : 0)); g.closePath(); g.fill(); if (o > 0) [-1, 1].forEach(function (s) { at(g, F[0] + s * 31, Y, s * 0.16, [s, 1], function () { var h = 9.5 * o * nar; g.globalAlpha = a; g.fillStyle = AG.pale; g.beginPath(); g.moveTo(-23, 4); g.quadraticCurveTo(-4, -h * 1.15, 24, -5); g.quadraticCurveTo(3, h * 1.15, -23, 4); g.fill(); g.save(); g.clip(); var dx = s * 4 * sin(tm * 2.4) - 1; ball(g, AG.gray, dx, -0.5, 7.6); ball(g, AG.ink, dx, -0.5, 4); ball(g, W, dx - 2, -3, 1.4); g.restore(); g.fillStyle = AG.gray; g.beginPath(); g.moveTo(-26, 3 - h * 0.3); g.quadraticCurveTo(-4, -h * 1.15 - 7, 27, -8); g.quadraticCurveTo(-3, -h * 1.15 - 2.6, -26, 3 - h * 0.3); g.fill(); }); });
-  p.at.forEach(function (T, j) { var b = el - T; if (b < 0 || b > 0.42) return; g.globalAlpha = 1 - b * 2.4; g.fillStyle = AG.cold; for (i = 0; i < 8; i++) at(g, F[0] + (i - 3.5) * 5.4, Y + 16 + 58 * out(b * 4) * (0.7 + 0.3 * hs(i, j)), PI / 2 + (i - 3.5) * 0.05, 1, function () { lens(g, -22, 12, 2); g.fill(); }); }); g.globalAlpha = 1;
-} });
-// 밑장 잡기: 등불 아래 초록 판. 밑에서 패 한 장이 슬쩍 빠져나오는 순간, 큰 손이 위에서 덮쳐 눌러 버린다
-X.kind('agwi_table', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, F = U.follow(V, p), a = min(1, el * 7) * (1 - u01((el - p.dur + 0.3) * 3.6)), up = out(el * 5), i, X0 = F[0], Y0 = F[1] + 11, sl = X.ease(u01((el - 0.36) / 0.5)), q = Math.pow(u01((el - p.hit + 0.15) / 0.15), 1.8), b = max(0, el - p.hit), sh = V.calmN ? 0 : sin(b * 70) * 2.2 * (1 - u01(b * 4)); g.globalAlpha = a * 0.26; col(g, AG.lamp, [X0 - 7, Y0 - 108, X0 + 7, Y0 - 108, X0 + 72, Y0 + 5, X0 - 72, Y0 + 5]); g.globalAlpha = a; box(g, AG.ink, X0 - 0.7, Y0 - 130, 1.4, 18); col(g, AG.ink, [X0 - 6, Y0 - 114, X0 + 6, Y0 - 114, X0 + 17, Y0 - 103, X0 - 17, Y0 - 103]); ball(g, AG.lamp, X0, Y0 - 102, 6, 3.4); at(g, X0, Y0 + sh, 0, [up, up], function () { g.globalAlpha = a * 0.7; g.fillStyle = AG.ink; ring(g, 0, 2, 66, 25, 4); g.globalAlpha = a * 0.5; ball(g, AG.green, 0, 0, 63, 23); g.globalAlpha = a * 0.3; ball(g, AG.felt, 0, -1.4, 57, 19); }); g.globalAlpha = a; for (i = 0; i < 5; i++) at(g, X0 - 27, Y0 + 5 - i * 2.4 + sh, 0.1, [1, 0.62], function () { card(g, 1.15, 0); }); at(g, X0 - 27 + 38 * sl, Y0 + 8 + sh, 0.1 + 0.3 * sl, [1, 0.62], function () { card(g, 1.15, 1); });
-  if (el > p.hit - 0.42) { var hv = V.calmN ? 0 : 1.5 * sin(el * 9), hy = Y0 - 92 + hv + 80 * q; at(g, X0 + 11, hy + sh, 0.18, [1.06, 1.06 * (1 - 0.3 * q)], function () { g.globalAlpha = a * u01((el - p.hit + 0.42) * 6); [[AG.red, 1.8], [AG.dark, 0]].forEach(function (C) { var o = C[1]; g.fillStyle = C[0]; g.strokeStyle = C[0]; g.beginPath(); g.moveTo(-13 - o, -78); g.lineTo(13 + o, -78); g.lineTo(19 + o, -16); g.quadraticCurveTo(22 + o, 4, 14, 9 + o); g.lineTo(-14, 9 + o); g.quadraticCurveTo(-22 - o, 4, -19 - o, -16); g.closePath(); g.fill(); g.lineCap = 'round'; g.lineWidth = 9.6 + o * 2; [[-15, 5, -22, 27], [-5, 7, -7, 35], [5, 7, 8, 34], [15, 5, 22, 25], [-17, -9, -33, 7]].forEach(function (L) { g.beginPath(); g.moveTo(L[0], L[1]); g.lineTo(L[2], L[3]); g.stroke(); }); g.lineCap = 'butt'; }); box(g, AG.gray, -17.5, -44, 35, 4); }); }
-  if (b > 0 && b < 0.4) { g.globalAlpha = 1 - b * 2.5; g.fillStyle = AG.lamp; for (i = 0; i < 9; i++) at(g, X0 + 9, Y0, i * PI * 2 / 9, 1, function () { lens(g, 30, 44 + 90 * b, 3); g.fill(); }); } g.globalAlpha = 1;
-} });
+// 아귀는 밑장을 잡는 그림을 bottomdeal.js에서 따로 그린다.
 both(function (big) {
-  var B = big ? [0.5, 0.74, 1.3] : [0.46, 0.7, 1.12], l0 = B.length - 1;
+  var B = big ? [0.5, 0.74, 1.3] : [0.46, 0.7, 1.12];
   if (!U.combo('w_agwi' + (big ? '_x' : ''), big ? { beats: B, w: [1, 1, 3], k: 1.04, desc: '밑에서 빠지는 패를 노려보다 큰 손으로 덮친다. 5칸 안의 적 하나에게 모두 더해 마법 420%. 준 피해의 30%를 회복하고, 게이지를 80 깎고 공격을 10초 동안 30% 낮춘다.' } : { beats: B, w: [1, 1, 2], k: 1.04, desc: '판 너머로 지켜본다. 5칸 안의 적 하나에게 싸늘한 눈길을 세 번 보내 모두 더해 마법 340%, 게이지를 60 깎고 8초 동안 느리게 한다. 가슴에 찬 바람이 분다.' })) return;
-  reg('agwi', big, {
-    cast: function (c) { open(c).dim(B[l0] + 0.5).castPose(AG.cold).pose('sink', B[0], 3).sfx('dark').light(c.ux, c.uy, 32, AG.cold, 0.4, 0.4); var q = tgt(c); c.fx(big ? 'agwi_table' : 'agwi_eyes', { x: c.cx, y: c.cy, tid: q.id, lx: c.cx, ly: c.cy, at: B, hit: B[l0], dur: B[l0] + 0.6 }); c.wash(AG.ink, 0.1, B[l0]); if (big) c.at(0.38, function () { c.sfx('flip'); }); },
-    beat: function (c, i, last) { var q = tgt(c), cols = [AG.cold, AG.pale, AG.gray]; chips(c, cols, 4); if (!last) { c.boom(big ? 'heart' : 'frost').shake(0.12); return; } bang(c, big, big ? 'slam' : 'freeze', q.x, q.y, big ? AG.lamp : AG.cold, big ? [AG.lamp, AG.red, AG.paper] : cols, -PI / 2, 3); if (big) { c.fx('shock', { x: q.x, y: q.y + 0.4, r0: 20, r: 58, w: 4, c: AG.lamp, dust: AG.green, dur: 0.45 }); c.at(0.2, function () { c.ring(c.ux, c.uy, 24, AG.red, { dur: 0.5, rise: 8 }).sfx('heal'); }); } else c.ring(q.x, q.y, 34, AG.cold, { dur: 0.45, w: 2 }); }
-  });
 });
 
 // ───────── 하니 · 운동화와 결승선 ─────────

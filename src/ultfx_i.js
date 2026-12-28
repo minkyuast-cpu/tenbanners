@@ -1,7 +1,6 @@
 // 명품 필살기 (i): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
-//   주먹이 아닌 것이 많은 여덟 사람. 서로 멀게:
-//   상디 = 불붙은 다리가 둘레를 휘감는 돌려차기, 네즈코 = 분홍 불꽃이 피었다 터지고 걷어차기, 록 리 = 붕대가 풀리며 하늘로 차올렸다 내리꽂기,
-//   진모리 = 앞으로 크게 도는 초승달 뒤돌려차기, 샹치 = 열 개의 고리가 돌다가 사방으로 날아갔다 돌아온다,
+//   주먹이 아닌 것이 많은 사람들. 서로 멀게:
+//   상디 = 불붙은 다리가 둘레를 휘감는 돌려차기, 네즈코 = 분홍 불꽃이 피었다 터지고 걷어차기, 샹치 = 열 개의 고리가 돌다가 사방으로 날아갔다 돌아온다,
 //   포 = 새끼손가락 하나에 땅을 타고 번지는 금빛 물결과 복숭아 꽃잎, 타이렁 = 적마다 세 줄 발톱 자국과 굳는 몸,
 //   이소룡 = 번개 같은 발차기 넷, 멈춤, 1인치 주먹에 물결이 퍼진다 (얼굴은 그리지 않는다)
 var DS = globalThis.DS = globalThis.DS || {};
@@ -102,30 +101,6 @@ function nezuko(sid, big) {
     } });
 }
 nezuko('w_nezuko', false); nezuko('w_nezuko_x', true);
-
-// ───────── 록 리 · 공중에서 붕대에 감은 적을 안고 팽이처럼 돌며 내리꽂는 소용돌이 기둥, 땅에는 꽃잎 같은 금 (각성은 붉은 문의 김) ─────────
-var RL = { grn: '#3ac85a', deep: '#0e3a18', band: '#f8f0dc', bdk: '#8a7a5a', red: '#ff5a3a', rdk: '#6a140a', crack: '#2a1e14' };
-X.kind('lee_drill', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var t = follow(V, p), fall = out(u01(f / 0.5)), top = t[1] - 4 - 40 * (1 - fall), H = 62, a = f < 0.7 ? 1 : (1 - f) / 0.3, i, k, P, sp = V.calmN ? 0 : f * 26, c1 = p.big ? RL.red : RL.grn, c0 = p.big ? RL.rdk : RL.deep, R = p.big ? 36 : 30, hit = u01((f - 0.5) / 0.5);
-  if (p.col && f < 0.62) { g.globalAlpha = a * 0.38; g.fillStyle = c1; g.beginPath(); g.moveTo(t[0] - R * 1.1, top - H); g.quadraticCurveTo(t[0], top - H - 8, t[0] + R * 1.1, top - H); g.lineTo(t[0] + 3, top); g.lineTo(t[0] - 3, top); g.closePath(); g.fill(); }      // 옅은 소용돌이의 몸
-  if (p.col && f < 0.62) for (k = 0; k < 2; k++) { P = []; for (i = 0; i <= 18; i++) { var q = i / 18, an = sp + q * PI * 6 + k * PI; P.push([t[0] + cos(an) * R * (1 - q * 0.8), top - H + H * q + sin(an) * R * 0.28]); } band(g, P, k ? 3.6 : 7.5, k ? 1 : 1.8, k ? RL.bdk : c0, k ? RL.band : c1, k ? 0 : W, a); }      // 아래로 가늘어지는 두 가닥 소용돌이 (하나는 붕대): 팽이처럼 돌며 내리꽂는다
-  if (hit > 0) { g.globalAlpha = (1 - hit) * 0.9; g.fillStyle = RL.crack; for (i = 0; i < 8; i++) { frame(g, t[0], t[1] + 2, i * PI / 4 + 0.3, function () { g.scale(1, 0.5); lens(g, 4, 10 + 26 * out(hit / 0.3), 5); g.fill(); g.fillStyle = c1; lens(g, 8, 8 + 20 * out(hit / 0.3), 1.6); g.fill(); g.fillStyle = RL.crack; }); } }      // 꽃잎 같은 금
-  g.globalAlpha = 1;
-} });
-function lee(sid, big) {
-  if (!DS.SKILLS[sid]) return;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'rocklee', own: 1,
-    cast: function (c) { cast0(c, big ? RL.red : RL.grn, 'sink', 0.3, 3); c.sfx('swoosh'); if (big) c.burst(c.ux, c.uy - 0.5, [RL.red, '#ffd0c0', W], 8, { spd: 24, up: 46, life: 0.6, size: 2 }); },
-    beat: function (c) {
-      var k = 0;
-      c.hits(function (x, y, j, u) { var d = k * 0.14; c.fx('lee_drill', { x: x, y: y, tid: u && u.id, lx: x, ly: y, big: big, col: !k, d: d, dur: 0.95 });
-        c.at(d, function () { c.sfx('whirl'); });
-        c.at(d + 0.48, function () { c.sfx('slam').shake(big ? 0.34 : 0.24).light(x, y, 32, big ? RL.red : RL.grn, 0.7, 0.2); c.burst(x, y, ['#8a7a5a', RL.band, W], 6, { spd: 50, up: 40, life: 0.5, grav: 150, size: 2 }); });
-        k++; }, 3);
-      if (big) c.at(0.62, function () { c.boom('quakeHit').stop(0.08); });
-    } });
-}
-lee('w_rocklee', false); lee('w_rocklee_x', true);
 
 // ───────── 진모리 · 몸을 돌려 앞으로 크게 긋는 뒤돌려차기의 궤적 (각성은 그 궤적 앞에서 푸른 용의 머리가 물고 지나간다) ─────────
 var MO = { w: '#f4f8ff', bl: '#3a7af0', deep: '#0e1e5a', sky: '#9ad0ff', red: '#ff4a3a', cloud: '#e8eef8' };

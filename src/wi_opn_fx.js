@@ -177,17 +177,6 @@ guest('ochako', ['#ff9db8','#6a6a74','#c8ccd8','#ffc8dc'], 'quakeHit', 'rise', '
   if (f < .5) for (i = 0; i < 5; i++) B(g,x+(i-2)*5*s-1,y-52-abs(i-2)*-2,3,3,c[1]);
 });
 // ── 해병 ──
-// 징베. 주먹으로 친 물방울이 사방으로 총알처럼 날아간다.
-guest('jinbe', ['#6ac4ff','#2f6fa8','#d6fbff','#a8e4ff','#5a9ad8'], 'water', 'back', 'self', function (g,p,f,x,y,s,c) {
-  var q = ease(u01(f*1.6)), r = 46*s*q, n = p.lean ? 7 : 12, i;
-  ring(g,x,y+4,r*.55,r*.3,10,2,c[3],f*2);
-  for (i = 0; i < n; i++) {
-    var a = i*T/n+.2, cx = cos(a), sy = sin(a)*.55;
-    R(g,x+cx*r*.7-1,y-4+sy*r*.7,2,2,c[2]); R(g,x+cx*r*.85-1,y-4+sy*r*.85,2,2,c[1]); B(g,x+cx*r-1,y-5+sy*r,3,3,c[3]);
-  }
-  var k = u01(f*5), fx = x+p.dx*(4+8*k), fy = y-8;
-  B(g,fx-4,fy-4,8,8,c[5]); R(g,fx-4,fy-1,8,1,K); R(g,fx+p.dx*4-1,fy-3,2,6,c[3]);
-});
 // 아카이누. 끓는 돌주먹이 땅에서 솟고 용암이 튄다.
 guest('akainu', ['#ff7a2a','#3a1a14','#ffe45c','#ffb03a'], 'fireRoar', 'sink', 'self', function (g,p,f,x,y,s,c) {
   var q = ease(u01(f*2.6)), r = 30*s*ease(f), n = p.lean ? 5 : 8, i;
@@ -290,16 +279,6 @@ guest('jotaro', ['#8a7aff','#3a2a8a','#ffe45c','#c8b8ff'], 'punch', 'back', 'mul
     else { R(g,fx-3,fy,7,1,W); R(g,fx,fy-3,1,7,W); }
   }
   if (!p.lean) { R(g,x-9*s,y-18*s,2,2,c[3]); R(g,x+8*s,y-15*s,2,2,c[3]); }
-});
-// 록 리. 풀린 붕대가 감아 올리고 위에서 내리찍는다.
-guest('rocklee', ['#58d67c','#1f4a2a','#f4f0e8','#b6ff9a'], 'kick', 'spin', 'multi', function (g,p,f,x,y,s,c) {
-  var d = (p.beat%3)*.07, q = ease(u01((f-d)*2.2)), n = p.lean ? 6 : 10, i, top = y-8-26*s*q;
-  for (i = 0; i < n; i++) {
-    var t = i/(n-1), a = t*T*1.6+f*10, yy = y+3-t*(30*s*q+6);
-    R(g,x+cos(a)*7*s-2,yy,4,2,sin(a) > 0 ? c[3] : '#b8b4a8');
-  }
-  if (!p.lean) for (i = 0; i < 4; i++) { var b = i*T/4+f*7; B(g,x+cos(b)*13*s-1,y-10+sin(b)*6*s-1,3,2,c[1]); }
-  if (f > d+.45) { spark(g,x,top,rnd(5*s),W); R(g,x-1,top,2,rnd((y-top)*u01((f-d-.45)*5)),c[1]); }
 });
 // ── 신관 ──
 // 츠나데. 이마의 마름모가 풀려 퍼지고 큰 민달팽이가 감싼다.

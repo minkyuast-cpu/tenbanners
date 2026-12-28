@@ -1,6 +1,6 @@
 // 명품 필살기 (a): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
-//   칼잡이 열 명. 저마다 실루엣이 하나씩: 조로 = 세 칼 풍차, 샹크스 = 붉은 날개, 이치고 = 우뚝 선 송곳니, 사스케 = 번개, 탄지로 = 물띠와 불띠,
-//   요리이치 = 해, 렌고쿠 = 불의 왕관과 호랑이, 힘멜 = 꽃밭과 빛의 검, 무사시 = 먹, 김유신 = 갈라지는 산
+//   칼잡이 아홉 명. 저마다 실루엣이 하나씩: 조로 = 세 칼 풍차, 샹크스 = 붉은 날개, 이치고 = 우뚝 선 송곳니, 사스케 = 번개, 탄지로 = 물띠와 불띠,
+//   렌고쿠 = 불의 왕관과 호랑이, 힘멜 = 꽃밭과 빛의 검, 무사시 = 먹, 김유신 = 갈라지는 산
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
@@ -343,43 +343,6 @@ function bang(c, big, snd, x, y, col, cols, an, sp) { c.boom(snd).shake(big ? 0.
 function fire(g, z, y, w, h, k, sd) {      // 불꽃 한 송이: 큰 혀 하나에 작은 혀 둘
   var j = (hs(k, sd) - 0.5) * w * 0.5; g.beginPath(); g.moveTo(z - w * 0.7, y); g.quadraticCurveTo(z - w * 1.25, y - h * 0.4, z - w * 0.75 + j, y - h * 0.66); g.quadraticCurveTo(z - w * 0.55, y - h * 0.45, z - w * 0.3, y - h * 0.5); g.quadraticCurveTo(z - w * 0.35, y - h * 0.8, z + j, y - h); g.quadraticCurveTo(z + w * 0.2, y - h * 0.7, z + w * 0.45, y - h * 0.48); g.quadraticCurveTo(z + w * 0.6, y - h * 0.6, z + w * 0.7 - j, y - h * 0.76); g.quadraticCurveTo(z + w * 1.2, y - h * 0.3, z + w * 0.7, y); g.quadraticCurveTo(z, y + w * 0.4, z - w * 0.7, y); g.closePath(); g.fill();
 }
-
-// ───────── 요리이치 · 해 ─────────
-var YR = { deep: '#3a0710', red: '#d61f26', fire: '#ff7a1e', gold: '#ffd35a', pale: '#fff6da' };
-// 검붉은 칼이 한 바퀴를 돌며 불꽃 잎을 하나씩 남긴다. 잎이 다 차면 해가 된다
-X.kind('yoriichi_wheel', { L: 1, draw: function (g, p, f, time, V) {
-  var t = U.follow(V, p), el = f * p.dur, n = p.n, q = min(1, el / p.full), i, a = f < 0.78 ? 1 : (1 - f) / 0.22, R = p.r * (1 + max(0, f - 0.78) * 0.8), kk = V.calmN ? 0 : sin(el * 9) * 0.04;
-  g.save(); g.translate(t[0], t[1] - 2); g.scale(1, p.sq);
-  for (i = 0; i < n; i++) { var b = u01(q * n - i), an = -PI / 2 + p.s * i / n * PI * 2; if (b <= 0) continue; g.save(); g.rotate(an); g.scale(1, p.s);
-    lay(g, a, YR.red, b < 1 ? YR.pale : YR.fire, b < 1 ? YR.gold : YR.red, function (m) { var L = R * (1.35 + kk * (i % 2 ? 1 : -1)) * (0.8 + 0.2 * m), w = R * PI / n * 1.15 * m; g.beginPath(); g.moveTo(R * 0.62, -w); g.quadraticCurveTo(R, -w * 0.9, L, w * 1.1); g.quadraticCurveTo(R * 0.95, w * 0.75, R * 0.6, w); g.closePath(); g.fill(); }); g.restore(); }
-  if (q < 1) { g.rotate(-PI / 2 + p.s * q * PI * 2); g.globalAlpha = 1; g.fillStyle = YR.pale; lens(g, 4, R * 1.5, 3); g.fill(); g.fillStyle = YR.deep; lens(g, 6, R * 1.42, 1.7); g.fill(); }
-  g.restore(); g.globalAlpha = 1;
-} });
-// 떠오른 해가 한 칼에 둘로 갈린다
-X.kind('yoriichi_sun', { L: 1, draw: function (g, p, f, time, V) {
-  var t = U.follow(V, p), el = f * p.dur, up = out(el * 3.2), cut = u01((el - p.cut) * 9), sl = max(0, el - p.cut - 0.1) * 40, a = f < 0.72 ? 1 : (1 - f) / 0.28, R = p.r * (0.5 + 0.5 * up), k = V.calmN ? 0 : Math.floor(el * 10), i;
-  g.save(); g.translate(t[0], t[1] - 6 - 18 * up);
-  g.rotate(0.35 * p.s);
-  [-1, 1].forEach(function (h) { g.save(); g.beginPath(); g.rect(h < 0 ? -140 : 0, -140, 140, 280); g.clip(); g.translate(h * sl * 0.5, h * sl);
-    g.globalAlpha = a * 0.9; g.fillStyle = YR.red; g.beginPath(); for (i = 0; i <= 40; i++) { var z = i * PI / 20, r = R * (i % 2 ? 1.36 + 0.16 * hs(i % 40 + k, p.sd) : 1.05); g.lineTo(cos(z) * r, sin(z) * r); } g.fill();
-    [[YR.fire, 1.06], [YR.gold, 0.84], [YR.pale, 0.5]].forEach(function (C) { g.fillStyle = C[0]; g.beginPath(); g.arc(0, 0, R * C[1], 0, 7); g.fill(); }); g.restore(); });
-  if (cut > 0) { g.rotate(PI / 2); g.globalAlpha = a; g.fillStyle = W; lens(g, -R * 2.1, -R * 2.1 + R * 4.2 * cut, 4.5); g.fill(); g.fillStyle = YR.deep; lens(g, -R * 2, -R * 2 + R * 4 * cut, 2.6); g.fill(); }
-  g.restore(); g.globalAlpha = 1;
-} });
-function yoriichi(sid, big) {
-  var full = big ? 0.72 : 0.5;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'yoriichi', own: 1,
-    cast: function (c) { open(c).dim(big ? 2 : 1.5).castPose(YR.red).sfx('leap'); if (!c.calm) c.ghost(-cos(c.a0) * 0.8, -sin(c.a0) * 0.8, YR.red, 0.4, 0.5); },
-    beat: function (c) {
-      var t = tgt(c), cols = [YR.red, YR.fire, YR.gold, YR.pale], i;
-      c.sfx('slash').shake(0.16).stop(0.04); c.fx('uf_slit', { x: t.x, y: t.y, tid: t.id, lx: t.x, ly: t.y, jx: 0, jy: -2, a: c.a0, len: 60, w: 2.6, core: YR.deep, c: YR.fire, dur: 0.3 });
-      c.fx('yoriichi_wheel', { x: t.x, y: t.y, tid: t.id, lx: t.x, ly: t.y, n: big ? 12 : 8, r: big ? 36 : 27, sq: 0.72, s: c.s, full: full, dur: big ? 1.2 : 1.05 });
-      for (i = 0; i < 4; i++) (function (i) { c.at(0.08 + i * full / 4, function () { var b = -PI / 2 + c.s * i * PI / 2; c.sfx(i % 2 ? 'fire' : 'slash').burst(t.x + cos(b) * 1.8, t.y + sin(b) * 1.2, cols, 5, { spd: 34, up: 40, life: 0.5, size: 2 }); }); })(i);
-      c.at(full, function () { bang(c, false, 'fireRoar', t.x, t.y, YR.gold, cols, -PI / 2, 3); c.ring(t.x, t.y + 0.2, big ? 50 : 40, YR.gold, { dur: 0.5, w: 3 }); c.fx('stain', { x: t.x, y: t.y + 0.3, r: big ? 30 : 22, c: '#2a0a08', c2: YR.fire, dur: 2.2 }); if (big) { c.wash(YR.deep, 0.1, 1); c.fx('yoriichi_sun', { x: t.x, y: t.y, tid: t.id, lx: t.x, ly: t.y, r: 25, s: c.s, cut: 0.42, dur: 1.15 }); } });
-      if (big) c.at(full + 0.45, function () { c.boom('yoruCut').shake(0.45).stop(0.09).flash(YR.pale, 0.1).spray(t.x, t.y - 1, cols, 16, -PI / 2, 2.4, { spd: 110, up: 20, life: 0.7, size: 2 }); if (!c.calm) c.pose('back', 0.2, 5); c.fx('crack', { x: t.x, y: t.y + 0.3, r: 30, n: 8, c: YR.fire, dur: 2 }); });
-    } });
-}
-yoriichi('w_yoriichi', false); yoriichi('w_yoriichi_x', true);
 
 // ───────── 렌고쿠 · 불의 왕관과 호랑이 ─────────
 var RE = { deep: '#8a1208', rim: '#ff4a14', mid: '#ffae26', pale: '#fff2b0' };

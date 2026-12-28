@@ -268,30 +268,14 @@ function byunggu(sid, big) {
 }
 byunggu('w_byunggu', false); byunggu('w_byunggu_x', true);
 
-// ───────── 팅커벨 · 요정 가루 / 믿으면 난다 ─────────
-//   보통: 빛나는 요정이 화면을 크게 가로지르며 별 모양의 금빛 길을 남기고, 그 길 아래의 적들이 반짝이며 맞는다. 마지막에 그 너머로 큰 시계탑의 그림자가 떠오른다. 각성: 별 길이 두 줄이고 시계탑의 문자판이 빛난다
-var TK = { glow: '#fff0a0', star: ['#c8901a', '#ffd04a', '#fff6c0'], wing: '#c8f0ff', body: '#7ad86a', tower: '#141a2a', face: '#ffe8a0' };
-function star(g, r) { g.beginPath(); for (var i = 0; i < 10; i++) { var t = -PI / 2 + i * PI / 5, rr = i % 2 ? r * 0.45 : r; g.lineTo(cos(t) * rr, sin(t) * rr); } g.closePath(); }
-X.kind('tk_fly', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 화면을 가로지르는 요정과 뒤에 남는 별 모양 길
-  var q = u01(f / 0.6), a = f < 0.85 ? 1 : (1 - f) / 0.15, W = 190, fl = V.calmN ? 0.6 : sin(f * 90), i, L;
-  function at(u, o) { return [x - p.s * 40 + p.s * W * u, y - 14 - sin(u * PI) * 20 + o * 12]; }
-  for (L = 0; L < (p.m ? 2 : 1); L++) for (i = 0; i < 14; i++) { var u = i / 13; if (u > q) break; var b = at(u, L), ag = u01((q - u) * 4); frame(g, b[0], b[1], i + f * 2, function () { tone3(g, a * (1 - ag * 0.4), TK.star, function (k) { star(g, (4 + (i % 3)) * k); }); }); }
-  if (q < 1) { var h = at(q, 0); dot(g, h[0], h[1], 16, TK.glow, a * 0.35); frame(g, h[0], h[1], 0, function () { g.scale(p.s * 2, 2); g.globalAlpha = a; g.fillStyle = TK.wing; cv(g, [[0, -1], [-5, -8 - fl * 2], [-9, -3], [-1, 1]]); g.fill(); cv(g, [[0, -1], [5, -8 - fl * 2], [9, -3], [1, 1]]); g.fill();
-    g.fillStyle = TK.body; cv(g, [[-1.5, -2], [1.5, -2], [1.2, 4.5], [-1.2, 4.5]]); g.fill(); dot(g, 0, -3.6, 1.7, '#ffe0c0', a); dot(g, 0, -4.8, 1.4, TK.glow, a); }); }
-  g.globalAlpha = 1;
-} });
-X.kind('tk_tower', { L: 0, draw: function (g, p, f, time, V, x, y) {      // 그 너머로 떠오르는 큰 시계탑의 그림자
-  var up = out(u01(f / 0.4)), a = (f < 0.75 ? 1 : (1 - f) / 0.25) * 0.6, bx = x + p.s * 44, by = y + 6, H = 66 * up;
-  g.globalAlpha = a; g.fillStyle = TK.tower; pg(g, [[bx - 10, by], [bx - 10, by - H * 0.7], [bx - 12, by - H * 0.72], [bx - 12, by - H * 0.84], [bx - 6, by - H * 0.9], [bx, by - H], [bx + 6, by - H * 0.9], [bx + 12, by - H * 0.84], [bx + 12, by - H * 0.72], [bx + 10, by - H * 0.7], [bx + 10, by]]); g.fill();
-  var cy = by - H * 0.78; dot(g, bx, cy, 7 * up, p.m ? TK.face : '#3a4260', a * (p.m ? 1.4 : 1)); g.strokeStyle = TK.tower; g.lineWidth = 1.2; g.beginPath(); g.moveTo(bx, cy); g.lineTo(bx, cy - 5 * up); g.moveTo(bx, cy); g.lineTo(bx + 3.6 * up, cy + 1.6); g.stroke(); g.globalAlpha = 1;
-} });
+// 마법 피해를 맞추기 전에 박자와 등록을 마친다. 꽃시계는 pollenclock.js에서 그린다.
 function tinker(sid, big) {
-  ult(sid, big, 'tinker', { col: TK.glow, pose: 'rise', snd: 'star',
-    combo: { beats: [0.35, 0.6, 0.85], w: [1, 1, 1.3], k: big ? 1.22 : 1.26 },
-    cast: function (c, B, L) { var s = c.dx < -0.01 ? -1 : 1; c.fx('tk_fly', { x: c.ux, y: c.uy, s: s, m: big ? 1 : 0, dur: 1.4 }); c.at(0.7, function () { c.fx('tk_tower', { x: c.ux, y: c.uy, s: s, m: big ? 1 : 0, dur: 1.2 }); }); c.dim(1.9); },
-    beat: function (c, i, last) {
-      c.hits(function (x, y) { c.burst(x, y - 0.4, TK.star, last ? 7 : 4, { spd: 40, up: 30, grav: 40, life: 0.6, size: 1.8 }); }, 8); c.sfx(last ? 'starFall' : 'star').shake(last ? 0.2 : 0.08);
-    } });
+  U.combo(sid, { beats: [0.35, 0.6, 0.85], w: [1, 1, 1.3], k: big ? 1.22 : 1.26 });
+  X.reg(sid, { tier: big ? 5 : 4, guest: 'tinker', own: 1,
+    motion: big ? '꽃시계로 아홉 번 꽃가루를 쏘고 자리를 옮기기' : '종꽃을 세 번 흔들어 금빛 꽃가루 뿌리기',
+    cast: function (c) { DS.pollenCast(c, big); },
+    cancel: function (c) { DS.ultMotion.cancelCast(c); }
+  });
 }
 tinker('w_tinker', false); tinker('w_tinker_x', true);
 })();

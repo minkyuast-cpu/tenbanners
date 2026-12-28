@@ -2,20 +2,26 @@
 'use strict';
 module.exports=async (page,shot,L)=>{
   await L.newGame(page,{cls:'pike',hero:'gambit'});await L.closeAll(page);
-  const roster=require('../docs/ultimate-progress.json').filter(x=>x.version==='8.7.25'||x.version==='8.7.27'||x.version==='8.7.28'||x.version==='8.7.30'||x.version==='8.7.31'||x.version==='8.7.32');
+  const roster=require('./afterstroke-roster');
   const result=await page.evaluate(roster=>{
     const D=DS,G=D.G,cv=document.createElement('canvas'),duelView=new D.View(cv);
     G.quiet=true;G.save.opt.cine='full';G.save.opt.speed=1;
     let fields=0,duels=0,inherited=0;
     const counts=[];
-    for(const {id,cls,version} of roster)for(const big of [false,true]){
+    for(const {id,cls,version,after} of roster)for(const big of [false,true]){
       const base=D.wiUlt(id,big),w=D.WI[id];
       const spec=D.arenaSpec(G.save,'h');
       Object.assign(spec,{cls,ult:base,wiShow:id,wiShowA:big,name:w.n});
       // 전당 양쪽에서 같은 기술을 11단 기술 칸으로도 시전한다. 사용 비용과 재사용 시간은 전당 규칙대로 검사한다.
-      const after=version==='8.7.30'||version==='8.7.31'||version==='8.7.32',extra=version==='8.7.28'||after;
+      const extra=version==='8.7.28'||after;
       for(const inherit of extra?[false,true]:[false])for(const lane of inherit?['A','B']:['field','A','B']){
         const key=inherit?D.ascUltSk(base):base,S=D.SKILLS[key];
+        // 마법 보정은 연출을 등록한 뒤에 적용된다. 그림을 옮겨도 기존 세기를 그대로 지킨다.
+        if(id==='magneto'||id==='tinker'){
+          const mask=id==='magneto'?(big?'0.599,0.599,0.599,1.079':'0.586,0.586,0.939'):
+            (big?'0.772,0.772,1.004':'0.617,0.617,0.802');
+          if(S.eff.filter(e=>e.t==='dmg').map(e=>e.m).join()!==mask)throw Error(key+' 마법 피해 보정');
+        }
         const field=lane==='field',right=lane==='B';
         let m,u,v,target;
         if(field){
@@ -76,7 +82,7 @@ module.exports=async (page,shot,L)=>{
           if(id==='grut')traces.push([actor,'bark']);
           if(id==='sooyoung')traces.push([victim,'smudge']);
           if(id==='klintu'||id==='earhart'&&big)traces.push([victim,'seam']);
-          if(id==='mera'){
+          if(id==='mera'||id==='jinbe'){
             traces.push([victim,'spray']);
             if(big)traces.push([victim,'snare']);
           }
@@ -88,7 +94,11 @@ module.exports=async (page,shot,L)=>{
           }
           if(id==='doflamingo')traces.push([victim,'snare'],[victim,'splinter']);
           if(id==='hook')traces.push([victim,'seam']);
-          if(id==='sakura')traces.push([victim,'splinter']);
+          if(id==='sakura'||id==='magneto'||id==='rocklee')traces.push([victim,'splinter']);
+          if(id==='nobara')traces.push([victim,'snare']);
+          if(id==='agwi')traces.push([victim,big?'smudge':'snare']);
+          if(id==='yoriichi')traces.push([actor,'attire']);
+          if(id==='tinker')traces.push([victim,'seam']);
           for(const [who,slot] of traces)check(!!M.worn(v,who,slot),'남은 효과 '+slot);
           for(const who of [actor,victim]){
             const pen=cv.getContext('2d');
@@ -116,5 +126,5 @@ module.exports=async (page,shot,L)=>{
     return {fields,duels,inherited,errors:D.skfx.stat.err,counts};
   },roster);
   console.log('hits',result.counts.join(','));
-  L.assert(result.fields===90&&result.duels===180&&result.inherited===116&&!result.errors,'들판 90회, 전당 양쪽 180회와 계승 116회');
+  L.assert(result.fields===104&&result.duels===208&&result.inherited===144&&!result.errors,'들판 104회, 전당 양쪽 208회와 계승 144회');
 };

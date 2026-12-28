@@ -190,35 +190,14 @@ function elssa(sid, big) {
 }
 elssa('w_elssa', false); elssa('w_elssa_x', true);
 // ───────── 매그니토 · 쇠붙이 걷어 가기 / 쇠는 내 말을 듣는다 ─────────
-//   보통: 자석의 결이 둘레 땅에 굽은 줄로 번지고, 나사와 쇳조각이 떠올라 몸 둘레를 돌다가 마지막에 바깥으로 내던져진다. 각성: 긴 쇠기둥들까지 떠올라 돌다가 사방으로 날아간다
-var MG = { iron: '#8a92a0', lite: '#d8e0ea', dark: '#3a404c', field: '#c86ae8', spark: '#bfe6ff' };
-X.kind('mag_field', { L: 0, draw: function (g, p, f, time, V, x, y) {      // 자석의 결: 몸에서 나가 다시 돌아오는 굽은 줄들
-  var a = env(f, 0.15, 0.3) * 0.75, q = out(f * 3), ph = V.calmN ? 0 : time * 2, i;
-  g.strokeStyle = MG.field; g.lineWidth = 1.4;
-  for (i = 0; i < 6; i++) { var r = p.r * (0.45 + (i >> 1) * 0.28) * q, s = i % 2 ? 1 : -1; g.globalAlpha = a * (0.6 + 0.4 * sin(ph + i)); g.beginPath(); g.ellipse(x + s * r, y, r, r * 0.42, 0, 0, TAU); g.stroke(); }
-  g.globalAlpha = 1;
-} });
-X.kind('mag_orbit', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 떠서 도는 쇠붙이 → p.tf 초에 바깥으로
-  var el = f * p.dur, rise = out(el / 0.3), fl = u01((el - p.tf) / 0.35), n = p.lean ? 6 : 10, i;
-  for (i = 0; i < n; i++) { var t = i * TAU / n + el * (V.calmN ? 1 : 3.2) * (p.m && i % 2 ? -1 : 1), R = p.r * (0.7 + hs(i, 2) * 0.4) * (1 + fl * 2.2), ox = x + cos(t) * R, oy = y + sin(t) * R * 0.45 - 12 * rise + fl * fl * 8, big = p.m && i % 3 === 0;
-    frame(g, ox, oy, t * 2 + i, function () { g.globalAlpha = (1 - fl) * rise; g.fillStyle = MG.dark;
-      if (big) { g.fillRect(-11, -2.5, 22, 5); g.fillStyle = MG.iron; g.fillRect(-11, -1, 22, 2); g.fillStyle = MG.lite; g.fillRect(-11, -2.5, 22, 1); }
-      else if (i % 2) { g.fillRect(-5.5, -3, 11, 6); g.fillStyle = MG.iron; g.fillRect(-4.5, -1.5, 9, 3); g.fillStyle = MG.lite; g.fillRect(-5.5, -3, 11, 1.2); }
-      else { g.beginPath(); for (var k = 0; k < 6; k++) g.lineTo(cos(k * 1.047) * 4.5, sin(k * 1.047) * 4.5); g.fill(); dot(g, 0, 0, 1.8, MG.lite, (1 - fl) * rise); } }); }
-  g.globalAlpha = 1;
-} });
+// 마법 피해 보정 전에 등록한다. 쇠다리와 볼트는 drawbridge.js에서 그린다.
 function magneto(sid, big) {
-  ult(sid, big, 'magneto', { col: MG.field, pose: 'shake', snd: 'zap',
-    combo: { beats: big ? [0.35, 0.55, 0.75, 1.1] : [0.35, 0.6, 1], w: big ? [1, 1, 1, 1.8] : [1, 1, 1.6], k: big ? 1.35 : 1.3, push: big ? [2, 3] : [1, 2] },
-    cast: function (c, B, L) {
-      c.fx('mag_field', { x: c.ux, y: c.uy + 0.2, r: big ? 46 : 38, dur: B[L] + 0.5 });
-      c.fx('mag_orbit', { x: c.ux, y: c.uy, r: big ? 34 : 28, m: big ? 1 : 0, tf: B[L] - 0.08, lean: c.lite, dur: B[L] + 0.4 });
-    },
-    beat: function (c, i, last) {
-      c.hits(function (x, y) { c.burst(x, y - 0.3, [MG.lite, MG.spark, MG.iron], last ? 6 : 3, { spd: last ? 70 : 40, up: 20, life: 0.35 }); }, 8);
-      c.sfx(last ? 'shieldSlam' : 'zap').shake(last ? (big ? 0.42 : 0.3) : 0.12);
-      if (last) { c.stop(big ? 0.08 : 0.05).light(c.ux, c.uy, 60, MG.field, 0.7, 0.4).fx('shock', { x: c.ux, y: c.uy, r: big ? 60 : 48, c: MG.field, c2: MG.lite, w: 2, dur: 0.5 }); if (big) c.flash(MG.spark, 0.06); }
-    } });
+  U.combo(sid, { beats: big ? [0.35, 0.55, 0.75, 1.1] : [0.35, 0.6, 1], w: big ? [1, 1, 1, 1.8] : [1, 1, 1.6], k: big ? 1.35 : 1.3, push: big ? [2, 3] : [1, 2] });
+  X.reg(sid, { tier: big ? 5 : 4, guest: 'magneto', own: 1,
+    motion: big ? '철교를 들어 올려 두 쪽으로 밀어내기' : '돌아가는 볼트를 차례로 뽑아 쏘기',
+    cast: function (c) { DS.ironCast(c, big); },
+    cancel: function (c) { DS.ultMotion.cancelCast(c); }
+  });
 }
 magneto('w_magneto', false); magneto('w_magneto_x', true);
 

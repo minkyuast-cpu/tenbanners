@@ -145,13 +145,6 @@ guest('buzz', ['#8aff9a','#7a4fa8','#ffffff','#c8ffd0'], 'quakeHit', 'hop', 'til
   if (q < 1 || f < .5) { B(g,x-3*z,by-2*z,6*z,4*z,c[3]); R(g,x-7*z,by-z,4*z,z,c[3]); R(g,x+3*z,by-z,4*z,z,c[3]); R(g,x-7*z,by-z,z,z,'#e0342c'); R(g,x+6*z,by-z,z,z,c[1]); R(g,x-2*z,by-3*z,4*z,z,c[2]); R(g,x-2*z,by-z,4*z,z,c[1]); if (q < 1) { R(g,x-1,by-4*z-6,2,6,'#ffe45c'); R(g,x-2,by-4*z-2,4,2,'#ff8a3a'); } }
   if (f > .33) { ring(g,x,y+4,30*s*e,15*s*e,12,2,c[1],0); for (i = 0; i < (p.lean ? 3 : 6); i++) { var a = i*T/6+.4; B(g,x+cos(a)*(8+20*e)*s-1,y+sin(a)*7*s-rnd(sin(e*PI)*14*s)-1,3,3,'#c8ccd8'); } }
 });
-// 팅커벨. 반짝이는 가루가 머리 위에서 쏟아진다.
-guest('tinker', ['#ffe45c','#7ac45a','#ffffff','#fff6a0'], 'holy', 'rise', 'multi', function (g,p,f,x,y,s,c) {
-  var d = (p.beat%4)*.05, n = p.lean ? 4 : 8, i;
-  if (f <= d) return;
-  for (i = 0; i < n; i++) { var u = ((f-d)*1.6+hs(i,p.beat+2))%1, xx = x+(hs(i+3,p.beat+2)-.5)*18*s+sin(f*8+i)*2, yy = y-34*s+u*30*s; R(g,xx,yy,2,2,i%3 ? c[1] : W); if (i%4 === 0) { R(g,xx-2,yy,6,1,c[1]); R(g,xx,yy-2,1,6,c[1]); } }
-  spark(g,x+rnd(sin(f*14+p.beat)*8*s),y-36*s,2,W); ring(g,x,y+4,8*s,4*s,6,1,c[1],f*3);
-});
 // ── 해병 ──
 // 슈렉. 으르렁 소리가 둘레로 퍼지고 진흙이 튄다.
 guest('shrek', ['#9ad85a','#5a7a3c','#7a5a3c','#c8ff7a'], 'shout', 'sink', 'self', function (g,p,f,x,y,s,c) {

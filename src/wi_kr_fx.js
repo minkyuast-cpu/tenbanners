@@ -300,12 +300,4 @@ guest('frank', ['#b08ae8','#3a2060','#e0c8ff','#ff7ab8'], 'meteorHit', 'rise', '
   R(g,x-4,ty-8,9,4,c[2]); R(g,x-2,ty-4,5,4,c[1]); R(g,x-1,ty,3,3,W);
   if (f > .33) { ring(g,x,y+4,30*s*e,15*s*e,12,2,c[1],0); for (i = 0; i < n; i++) { var a = i*T/n+.2; R(g,x+cos(a)*(6+20*e)*s-1,y+2+sin(a)*10*s*e-rnd(sin(e*PI)*14*s),2,4,i%2 ? c[1] : c[3]); } }
 });
-// 아귀. 싸늘한 눈이 뜨이고 화투장이 뒤집힌다.
-guest('agwi', ['#c8a04a','#22222c','#e0443c','#ffe98a'], 'curse', 'sink', 'tile', function (g,p,f,x,y,s,c) {
-  var q = ease(u01(f*3)), ey = y-32*s, w = rnd(11*s), h = max(1,rnd(6*s*q)), i, flip = f > .45;
-  R(g,x-w-1,ey-h-1,w*2+2,h*2+2,K); R(g,x-w,ey-h,w*2,h*2,c[1]); R(g,x-rnd(w*.4),ey-h,rnd(w*.8),h*2,K); R(g,x-1,ey-1,2,2,W);
-  for (i = 0; i < 2; i++) { var k = ((f*2)+i*.5)%1; ring(g,x,y-7,(18-14*k)*s,(18-14*k)*s*.8,p.lean ? 6 : 8,2,i ? c[3] : c[1],k); }
-  B(g,x-3,y-12,6,9,flip ? W : c[3]); if (flip) R(g,x-1,y-9,2,3,c[3]);
-  if (f > .45 && f < .7) spark(g,x,y-8,rnd(5*s),W);
-});
 })();
