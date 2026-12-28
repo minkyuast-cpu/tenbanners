@@ -5,16 +5,10 @@ var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
 var X = DS.skfx, U = DS.ultfx; if (!X || !U) return;
-var sin = Math.sin, cos = Math.cos, PI = Math.PI, TAU = PI * 2, max = Math.max, hs = X.hs, W = '#ffffff', u01 = U.u01, out = U.out, frame = U.frame, follow = U.follow, env = X.env;
-function pg(g, P) { g.beginPath(); for (var i = 0; i < P.length; i++) g.lineTo(P[i][0], P[i][1]); g.closePath(); }
+var sin = Math.sin, cos = Math.cos, PI = Math.PI, TAU = PI * 2, max = Math.max, W = '#ffffff', u01 = U.u01, out = U.out, frame = U.frame, follow = U.follow, env = X.env;
 function petal(g, L, w) { g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(w, -L * 0.5, 0, -L); g.quadraticCurveTo(-w, -L * 0.5, 0, 0); }
-// 매끈한 닫힌 곡선: 점들 사이를 굽은 선으로 잇는다 (네모난 꺾임을 피한다)
-function cv(g, P) { var n = P.length, i, a, b; g.beginPath(); a = P[n - 1]; b = P[0]; g.moveTo((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); for (i = 0; i < n; i++) { a = P[i]; b = P[(i + 1) % n]; g.quadraticCurveTo(a[0], a[1], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); } g.closePath(); }
 // 세 단계 명암: 어두운 바탕 · 가운데 · 밝은 속을 크기를 줄여 겹친다
 function tone3(g, a, C, fn) { g.globalAlpha = a; g.fillStyle = C[0]; fn(1.12); g.fill(); g.fillStyle = C[1]; fn(1); g.fill(); g.fillStyle = C[2]; fn(0.6); g.fill(); }
-// 앞쪽(적 쪽) 방향: 제 둘레 기술은 c.dx 가 얼굴 방향일 뿐이라, 아군이 모인 쪽을 뒤로 본다
-function fw(c) { var n = 0, sx = 0, me = c.u && c.u.side; (c.ids || []).forEach(function (id) { var q = c.pos(id), u = c.V && c.V.sim && c.V.sim.byId ? c.V.sim.byId[id] : null; if (q && (!u || u.side === me) && id !== (c.u && c.u.id)) { sx += q[0] - c.ux; n++; } }); return n && abs(sx) > 0.2 ? (sx < 0 ? 1 : -1) : (c.dx < -0.01 ? -1 : 1); }
-function abs(v) { return v < 0 ? -v : v; }
 function dot(g, x, y, r, c, a) { g.globalAlpha = a; g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }
 function oval(g, x, y, rx, ry, c, a) { g.globalAlpha = a; g.fillStyle = c; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, TAU); g.fill(); }
 function dist(ax, ay, bx, by) { return Math.sqrt((bx - ax) * (bx - ax) + (by - ay) * (by - ay)); }
@@ -50,78 +44,6 @@ function ult(sid, big, who, o) {
     beat: function (c, i, last) { o.beat(c, i, last, tgt(c), B, L); } });
 }
 
-// ───────── 웬즈데이 아담스 · 손의 장난 / 네버모어 ─────────
-//   보통: 손목에서 잘린 커다란 하얀 손 하나가 옆모습으로 손가락을 다리 삼아 적들 앞을 달려 지나가며 하나씩 잡아채고, 둘째 박자에 초록 독 방울이 흩뿌려진다. 각성: 옆으로 나는 큰 까마귀 하나가 날개를 두 번 치며 적들 위로 화면을 가로지른다
-var WD = { hand: ['#8a8478', '#e8e2d6', '#fffaf0'], cut: '#7a1a2a', poison: '#6ad84a', poisonD: '#1a4a1a', crow: ['#06050a', '#1c1824', '#4a4058'], eye: '#c8a8ff' };
-function hand(g, run, a) {      // 옆모습의 잘린 손: 손등 · 손가락 넷의 다리 · 엄지 · 손목의 잘린 면 (앞이 +x)
-  g.globalAlpha = a; g.lineCap = 'round';
-  for (var i = 0; i < 4; i++) { var bx = 4 + i * 4, ph = run + i * 1.6, kx = bx + 6 + sin(ph) * 4, ky = 12 - abs(cos(ph)) * 4; g.strokeStyle = WD.hand[0]; g.lineWidth = 4.6; g.beginPath(); g.moveTo(bx, 0); g.quadraticCurveTo(bx + 4, 6 - abs(sin(ph)) * 4, kx, ky); g.stroke(); g.strokeStyle = WD.hand[1]; g.lineWidth = 3; g.stroke(); }
-  g.lineCap = 'butt'; tone3(g, a, WD.hand, function (k) { cv(g, [[-14, -2], [-10, -10 * k], [6, -12 * k], [20, -8 * k], [24, -1], [18, 3], [-12, 3]]); });
-  g.fillStyle = WD.hand[1]; cv(g, [[-4, -6], [2, -12], [6, -10], [2, -4]]); g.fill(); g.fillStyle = WD.cut; cv(g, [[-16, -8], [-13, -10], [-12, 3], [-15, 2]]); g.fill();
-  g.strokeStyle = WD.hand[0]; g.lineWidth = 0.8; g.beginPath(); for (i = 0; i < 3; i++) { g.moveTo(6 + i * 4, -9); g.lineTo(8 + i * 4, -4); } g.stroke();
-}
-X.kind('wd_hand', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 쓰는 이에게서 적들 앞을 가로질러 달리는 손 하나
-  var q = u01(f / 0.85), a = f < 0.85 ? 1 : (1 - f) / 0.15, bx = x + p.s * (-10 + q * p.len), by = y + 6 - abs(sin(q * PI * 5)) * 4, run = V.calmN ? 0 : f * 50;
-  frame(g, bx, by, 0, function () { g.scale(p.s * 1.7, 1.7); hand(g, run, a); }); g.globalAlpha = 1;
-} });
-function crow(g, fl, a) {      // 옆으로 나는 까마귀 (앞이 +x): 둥근 머리 · 굵은 부리 · 몸 · 부채꼴 꼬리 · 깃 다섯의 펼친 날개 (fl: 1 위 · -1 아래)
-  g.globalAlpha = a; g.fillStyle = WD.crow[0]; pg(g, [[-14, 0], [-26, -5], [-28, 0], [-26, 5]]); g.fill();
-  for (var i = 0; i < 5; i++) { var t = -0.35 + i * 0.17; g.beginPath(); g.moveTo(-13, 0); g.lineTo(-13 - cos(t) * 15, sin(t) * 15); g.lineTo(-13 - cos(t + 0.15) * 15, sin(t + 0.15) * 15); g.fill(); }
-  tone3(g, a, WD.crow, function (k) { cv(g, [[14, -3], [8, -6 * k], [-4, -5 * k], [-15, -1], [-4, 4 * k], [8, 3 * k]]); }); g.globalAlpha = a; g.fillStyle = WD.crow[0]; g.beginPath(); g.arc(13, -4, 5, 0, TAU); g.fill();
-  pg(g, [[17, -6], [27, -3], [17, -1.4]]); g.fill(); dot(g, 14.6, -5, 1.1, WD.eye, a);
-  g.fillStyle = WD.crow[1]; g.strokeStyle = WD.crow[2]; g.lineWidth = 0.8;
-  for (i = 0; i < 5; i++) { var wx = 6 - i * 5, wy = -30 * fl - abs(fl) * (2 - abs(i - 1)) * 1.5 + i * 2 * fl; pg(g, [[8 - i * 3, -2], [wx + 3, wy], [wx - 3, wy + fl * 3], [3 - i * 3, -1]]); g.fill(); g.stroke(); }
-  g.fillStyle = WD.crow[1]; cv(g, [[10, -3], [6, -10 * fl - 3], [-8, -12 * fl - 3], [-6, -2]]); g.fill();
-}
-X.kind('wd_raven', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 날개를 두 번 치며 화면을 가로지르는 까마귀 하나
-  var q = u01(f / 0.92), a = f < 0.9 ? 1 : (1 - f) / 0.1, fl = V.calmN ? 0.7 : cos(q * 4 * PI), bx = x - p.s * 80 + p.s * 190 * q, by = y - 4 - sin(q * PI) * 8 + fl * 3;
-  frame(g, bx, by, -p.s * 0.08 * fl, function () { g.scale(p.s * 1.5, 1.5); crow(g, fl, a); }); g.globalAlpha = 1;
-} });
-function wednesday(sid, big) {
-  ult(sid, big, 'wednesday', { col: WD.poison, pose: 'back', snd: 'dark',
-    beat: function (c, i, last) {
-      var s = c.dx < -0.01 ? -1 : 1;
-      if (!last) { c.fx('wd_hand', { x: c.ux, y: c.uy, s: s, len: (abs(c.cx - c.ux) + 3) * 16, dur: 0.75 }); c.sfx('step'); if (big) { c.at(0.75, function () { c.fx('wd_raven', { x: c.cx, y: c.cy, s: s, dur: 1.3 }); c.sfx('wind'); }); c.wash(WD.crow[1], 0.08, 1.4); } return; }
-      c.hits(function (x, y) { c.burst(x, y - 0.6, [WD.poison, WD.poisonD, '#d8ffc8'], 7, { spd: 34, up: 34, grav: 120, life: 0.7, size: 2.4 }); }, 8); c.sfx(big ? 'curse' : 'poison').shake(0.18).light(c.cx, c.cy, 56, WD.poison, 0.55, 0.5);
-    } });
-}
-wednesday('w_wednesday', false); wednesday('w_wednesday_x', true);
-
-// ───────── 리커버리 걸 · 할머니 뽀뽀 / 보건실은 열려 있다 ─────────
-//   보통: 주사기 모양의 커다란 지팡이를 아군 뒤쪽 위로 높이 들어 꾹 누르면, 하늘에서 알록달록한 사탕이 아군 위로 쏟아진다. 가장 다친 아군에게는 분홍 하트가 하나 크게 뜬다. 각성: 사탕이 더 많이, 두 번 쏟아진다
-var RG = { tube: ['#8aa8c8', '#e0f0ff', '#ffffff'], liq: '#ff6aa8', cap: '#c8c8d8', heart: ['#a8144a', '#ff4a8a', '#ffb8d4'], candy: ['#ff8ac8', '#7ad8ff', '#ffd06a', '#9aff9a', '#c8a8ff'] };
-X.kind('rg_syringe', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 높이 든 주사기 지팡이: 통 · 눈금 · 분홍 약 · 누르는 손잡이 · 바늘
-  var up = out(u01(f / 0.25)), push = out(u01((f - 0.2) / 0.2)), a = f < 0.82 ? 1 : (1 - f) / 0.18;
-  frame(g, x - p.s * 2, y - 20 - up * 16, p.s * -0.5, function () { g.scale(1.3, 1.3);
-    g.globalAlpha = a; g.fillStyle = RG.cap; g.fillRect(-1, 18, 2, 14); g.strokeStyle = RG.cap; g.lineWidth = 1.2; g.beginPath(); g.moveTo(0, 32); g.lineTo(0, 40); g.stroke();
-    tone3(g, a, RG.tube, function (k) { cv(g, [[-7 * k, -20], [7 * k, -20], [7 * k, 18], [-7 * k, 18]]); }); g.globalAlpha = a; g.fillStyle = RG.liq; g.fillRect(-5, -10 + push * 12, 10, 26 - push * 12);
-    g.strokeStyle = '#5a6a8a'; g.lineWidth = 0.8; g.beginPath(); for (var i = 0; i < 5; i++) { g.moveTo(-7, -14 + i * 7); g.lineTo(-3, -14 + i * 7); } g.stroke();
-    g.fillStyle = RG.cap; g.fillRect(-1.6, -32 + push * 12, 3.2, 22); g.fillRect(-9, -34 + push * 12, 18, 3.4); g.fillRect(-11, -22, 22, 3); });
-  g.globalAlpha = 1;
-} });
-function candy(g, c, a) { g.globalAlpha = a; g.fillStyle = c; cv(g, [[-10, -3.4], [-5, 0], [-10, 3.4]]); g.fill(); cv(g, [[10, -3.4], [5, 0], [10, 3.4]]); g.fill(); g.beginPath(); g.arc(0, 0, 4.6, 0, TAU); g.fill(); dot(g, -1.5, -1.5, 1.4, '#ffffff', a); }
-X.kind('rg_rain', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 아군 위로 쏟아지는 사탕 비
-  var n = p.lean ? 10 : (p.m ? 22 : 16), i, el = f * p.dur;
-  for (i = 0; i < n; i++) { var t0 = hs(i, 3) * 0.6 + (p.m && i % 2 ? 0.5 : 0), q = u01((el - t0) / 0.6); if (q <= 0 || q >= 1) continue;
-    var bx = x + p.s * 14 + (hs(i, 5) - 0.5) * 100, by = y - 80 + q * 82 + (q > 0.85 ? -sin((q - 0.85) / 0.15 * PI) * 6 : 0);
-    frame(g, bx, by, q * 8 + i, function () { candy(g, RG.candy[i % 5], q < 0.85 ? 0.9 : (1 - q) / 0.15 * 0.9); }); }
-  g.globalAlpha = 1;
-} });
-X.kind('rg_heart', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 가장 다친 아군 위에 크게 뜨는 하트
-  var t = follow(V, p), pop = f < 0.15 ? out(f / 0.15) * 1.25 : 1.25 - u01((f - 0.15) / 0.15) * 0.25, a = (f < 0.7 ? 1 : (1 - f) / 0.3) * 0.85;
-  frame(g, t[0], t[1] - 34 - f * 8, 0, function () { g.scale(pop * 2, pop * 2); tone3(g, a, RG.heart, function (k) { g.beginPath(); g.moveTo(0, 4 * k); g.bezierCurveTo(-7 * k, -1 * k, -5 * k, -8 * k, 0, -4 * k); g.bezierCurveTo(5 * k, -8 * k, 7 * k, -1 * k, 0, 4 * k); }); }); g.globalAlpha = 1;
-} });
-function recoverygirl(sid, big) {
-  ult(sid, big, 'recoverygirl', { col: RG.liq, pose: 'hop', snd: 'heal',
-    cast: function (c) { c.dim(1.8); },
-    beat: function (c) {
-      var s = fw(c), ids = (c.ids || []).slice(0, 8), lo = null, lv = 2; c.fx('rg_syringe', { x: c.ux, y: c.uy, s: s, dur: 1.8 }); c.sfx('heal');
-      c.at(0.35, function () { c.fx('rg_rain', { x: c.ux, y: c.uy, s: s, m: big ? 1 : 0, lean: c.lite, dur: 1.45 }); c.sfx('coin'); });
-      ids.forEach(function (id) { var u = c.V && c.V.sim && c.V.sim.byId ? c.V.sim.byId[id] : null, r = u ? u.hp / u.mhp : 1; if (lo == null || r < lv) { lo = id; lv = r; } });
-      if (lo != null) { var q = c.pos(lo); if (q) c.at(0.4, function () { c.fx('rg_heart', { x: q[0], y: q[1], tid: lo, lx: q[0], ly: q[1], dur: 1.2 }); }); }
-    } });
-}
-recoverygirl('w_recoverygirl', false); recoverygirl('w_recoverygirl_x', true);
 // ───────── 맨티스 · 잠들어 / 다 같이 꾹 ─────────
 //   보통: 쓰는 이의 머리 위로 커다란 두 더듬이가 솟아 끝이 빛나고, 연둣빛 물결이 화면 전체로 번져 나간다. 적 위에는 큰 잠의 나선이 돌고, 아군 위에는 잎이 살며시 내려앉는다. 각성: 물결이 두 번, 나선이 더 크다
 var MT = { ant: ['#1a2a1a', '#3a5a3a', '#6a8a6a'], tip: ['#5aa84a', '#b8ff8a', '#f4ffe0'], wave: '#c8ff9a', sleep: ['#6a5ab0', '#b8a8ff', '#f0ecff'], leaf: ['#3a8a3a', '#8ad86a', '#e0ffc8'] };

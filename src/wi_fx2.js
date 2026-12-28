@@ -688,7 +688,8 @@ function wiEv(V, e) {
     case 'wiHold':      // 묶인 적 위의 표시는 묶은 사람에 따라 다르다 (시계와 사슬 · 찌릿한 번개 · 느낌표 · 붙잡은 손)
       c = ctxOf(V, e.by); p = pos(V, e.id); if (!c || !p) break;
       // 적을 따라가는 뿌리나 발목 고정쇠, 쇠손이 있으면 처음 맞은 칸에 올가미를 그리지 않는다.
-      var knots = c.rootArt && c.staff && c.staff.knots || c.rotorArt && c.rotor && c.rotor.pins || c.viseArt && c.vise && c.vise.pins;
+      var knots = c.rootArt && c.staff && c.staff.knots || c.rotorArt && c.rotor && c.rotor.pins || c.viseArt && c.vise && c.vise.pins ||
+        c.hemloomArt && c.hemloom && c.hemloom.pins;
       if (knots && V.vu[e.id] && knots.some(function (k) {
         return k.id === e.id && k.until === V.vu[e.id].u._wHoldT;
       })) break;

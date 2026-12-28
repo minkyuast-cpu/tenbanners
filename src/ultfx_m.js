@@ -5,14 +5,12 @@ var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
 var X = DS.skfx, U = DS.ultfx; if (!X || !U) return;
-var sin = Math.sin, cos = Math.cos, PI = Math.PI, max = Math.max, min = Math.min, hs = X.hs, u01 = U.u01, out = U.out, frame = U.frame, lens = U.lens, W = '#ffffff';
+var sin = Math.sin, cos = Math.cos, PI = Math.PI, max = Math.max, min = Math.min, hs = X.hs, u01 = U.u01, out = U.out, W = '#ffffff';
 // ── 함께 쓰는 붓 ──
 function poly(g, a) { g.beginPath(); g.moveTo(a[0], a[1]); for (var i = 2; i < a.length; i += 2) g.lineTo(a[i], a[i + 1]); g.closePath(); g.fill(); }
 function col(g, c, a) { g.fillStyle = c; poly(g, a); }
-function lay(g, a, glow, rim, core, fn) { g.globalAlpha = a * 0.28; g.fillStyle = glow; fn(1.35); g.globalAlpha = a; g.fillStyle = rim; fn(1); g.fillStyle = core; fn(0.62); }      // 번짐 · 테 · 심지. fn(굵기)
 function at(g, x, y, r, s, fn) { g.save(); g.translate(x, y); g.rotate(r); if (s.length) g.scale(s[0], s[1]); else g.scale(s, s); fn(); g.restore(); }
 function open(c) { if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c); c.a0 = c.ang; c.o = [c.ux, c.uy]; c.s = c.dx < -0.01 ? -1 : 1; return c; }
-function on(c, d, s) { return [c.o[0] + cos(c.a0) * d - sin(c.a0) * (s || 0), c.o[1] + sin(c.a0) * d + cos(c.a0) * (s || 0)]; }      // 앞으로 d칸, 옆으로 s칸
 function bang(c, big, snd, x, y, cl, cols, an, sp) { c.boom(snd).shake(big ? 0.45 : 0.28).stop(big ? 0.09 : 0.06).light(x, y, 44, cl, 0.75, 0.3).spray(x, y - 0.2, cols, big ? 18 : 12, an, sp, { spd: 125, up: 44, life: 0.55, size: 2 }); if (big) c.flash(cl, 0.09); }
 function chips(c, cols, n) { c.hits(function (x, y) { c.burst(x, y - 0.2, cols, n || 4, { spd: 50, up: 38, life: 0.45, size: 2 }); }, 4); }
 function reg(id, big, o) { o.tier = big ? 5 : 4; o.guest = id; o.own = 1; X.reg('w_' + id + (big ? '_x' : ''), o); }
@@ -75,39 +73,10 @@ both(function (big) {
     : { beats: B, w: [2.4, 1], k: 1.08, desc: '바쳐 든 큰 칼을 내리그어 직선 5칸을 베고, 갈라진 땅이 한 번 더 터진다. 모두 더해 220%. 5초 동안 나를 노리게 하고, 둘레 2칸 아군에게 공격의 80%만큼 보호막. 약점: 체력이 60%보다 낮은 아군이 셋 이상이면 세고 아무도 없으면 약하다.' })) return;
 });
 
-// ───────── 원더우먼 · 올가미와 두 팔찌 ─────────
-var WD = { gold: '#ffcf3f', pale: '#fffbd6', deep: '#a8651a', skin: '#e2a57c', skin2: '#b87450', steel: '#e6edf8', gray: '#8a97b2', red: '#d6303c' };
-// 올가미: 꼬인 밧줄이 물결치며 뻗고, 적마다 고리가 조인다 (p.pull 에 당긴다)
-X.kind('wonder_lasso', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, q = X.ease(u01(el / p.go)), pl = u01((el - p.pull) * 7), a = 1 - u01((el - p.pull - 0.22) * 4), n = 40, i, L = p.len * q, w = (V.calmN ? 0 : el * 13), amp = 9 * (1 - pl); frame(g, x, y - 4, p.a, function () {
-    function Y(t) { return sin(t * 9 - w) * amp * sin(PI * min(1, t * 1.2)) * (1 - 0.4 * q); } [[WD.gold, 5.5, 0.3], [WD.deep, 2.9, 1], [WD.gold, 1.9, 1]].forEach(function (C) { g.globalAlpha = a * C[2]; g.strokeStyle = C[0]; g.lineWidth = C[1]; g.beginPath(); for (i = 0; i <= n; i++) g.lineTo(8 + L * i / n, Y(i / n)); g.stroke(); }); g.fillStyle = WD.pale; for (i = 1; i < 16; i++) at(g, 8 + L * i / 16, Y(i / 16), 0.8, 1, function () { g.fillRect(-1.6, -0.5, 3.2, 1); });
-    if (q < 1) { g.lineWidth = 2.6; g.strokeStyle = WD.gold; g.globalAlpha = a; g.beginPath(); g.ellipse(8 + L + 13, 0, 14, 10, sin(w) * 0.3, 0, 7); g.stroke(); } });
-  p.at.forEach(function (Q, j) { var u = u01((el - Q[2]) * 7); if (u <= 0) return; var r = 17 - 8 * out(u) - 2 * pl; for (i = 0; i < 3; i++) { [[WD.deep, 2.6], [WD.gold, 1.7]].forEach(function (C) { g.globalAlpha = a; g.strokeStyle = C[0]; g.lineWidth = C[1]; g.beginPath(); g.ellipse(Q[0] * 16 + 8, Q[1] * 16 + 1 + i * 4.2, r, r * 0.42, 0, 0, 7); g.stroke(); }); } }); g.globalAlpha = 1;
-} });
-// 두 팔찌: 커다란 두 팔이 엇갈려 부딪친다
-X.kind('wonder_arms', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, q = Math.pow(u01(el / p.hit), 3), bk = out((el - p.hit) * 6) * 3, a = min(1, el * 9) * (1 - u01((el - p.hit - 0.32) * 4)), z = p.z; [-1, 1].forEach(function (s) { at(g, x + s * (46 * (1 - q) + bk) * z, y - 16 + 12 * (1 - q), s * -0.72, [s * z, z], function () { [[WD.skin2, 1.5], [WD.skin, 0]].forEach(function (C) { var o = C[1]; g.globalAlpha = a; g.fillStyle = C[0]; g.beginPath(); g.moveTo(38, 9 + o); g.quadraticCurveTo(20, 13 + o, 0, 7 + o); g.lineTo(-22, 5 + o); g.lineTo(-22, -5 - o); g.lineTo(0, -7 - o); g.quadraticCurveTo(20, -12 - o, 38, -8 - o); g.closePath(); g.fill(); g.beginPath(); g.ellipse(-28, 0, 9 + o, 8.4 + o, 0, 0, 7); g.fill(); }); g.fillStyle = WD.skin2; for (var i = 0; i < 3; i++) g.fillRect(-35, -4 + i * 3.8, 8, 1.1);
-    col(g, WD.gray, [-19, -8, 8, -11, 8, 11, -19, 8]); col(g, WD.steel, [-17, -7, 6, -9.6, 6, 2, -17, 1]); col(g, WD.gold, [-20, -8.6, -16, -9, -16, 9, -20, 8.6]); col(g, WD.gold, [5, -11.4, 9, -12, 9, 12, 5, 11.4]); }); });
-  var b = el - p.hit; if (b > 0) at(g, x, y - 16, 0, 1, function () { var u = out(b * 5); g.globalAlpha = 1 - u01(b * 3); g.fillStyle = W; for (var i = 0; i < 8; i++) { g.rotate(PI / 4); lens(g, 4, (i % 2 ? 26 : 44) * u * z, 3.4 * (1 - u * 0.5)); g.fill(); } }); g.globalAlpha = 1;
-} });
-// 앞으로 퍼지는 부채꼴 물결: 겹겹의 활
-X.kind('wonder_wave', { L: 1, draw: function (g, p, f, time, V, x, y) { frame(g, x, y - 5, p.a, function () { for (var i = 0; i < p.n; i++) { var q = u01(f * 1.6 - i * 0.13), r = 14 + p.len * X.ease(q), h = p.h * (0.5 + 0.5 * q); if (q <= 0 || q >= 1) continue; lay(g, (1 - q * q) * (i ? 0.7 : 1), WD.gold, i % 2 ? WD.steel : WD.gold, WD.pale, function (m) { g.beginPath(); g.arc(0, 0, r + 3 * m, -h, h); g.arc(-7 * m, 0, r + 2, h * 0.97, -h * 0.97, true); g.closePath(); g.fill(); }); } }); g.globalAlpha = 1; } });
 both(function (big) {
-  var B = big ? [0.5, 0.64, 0.78, 1.42] : [0.34, 0.52, 0.94], l0 = B.length - 1;
-  if (!U.combo('w_wonder' + (big ? '_x' : ''), big ? { beats: B, w: [1, 1, 1, 3.4], k: 1.2, desc: '두 팔찌를 부딪쳐 퍼지는 물결로 직선 5칸을 세 번 치고, 더 크게 부딪쳐 한 번 더 친다. 모두 더해 280%. 6초 동안 나를 노리게 하고 둘레 3칸 아군에게 공격의 120%만큼 보호막. 약점: 체력이 60%보다 낮은 아군이 셋 이상이면 세고 아무도 없으면 약하다.' }
-    : { beats: B, w: [1, 1, 1.8], k: 1.17, desc: '빛나는 올가미를 던져 직선 5칸을 후려치고, 묶어서 조인 뒤 힘껏 당긴다. 모두 더해 220%. 5초 동안 나를 노리게 하고, 팔찌로 막아 둘레 2칸 아군에게 공격의 80%만큼 보호막. 약점: 체력이 60%보다 낮은 아군이 셋 이상이면 세고 아무도 없으면 약하다.' })) return;
-  reg('wonder', big, {
-    cast: function (c) {
-      open(c).dim(B[l0] + 0.45).castPose(WD.gold).light(c.ux, c.uy, 38, WD.gold, 0.5, 0.5); if (big) { c.pose('rise', 0.4, 3).sfx('charge'); c.fx('wonder_arms', { x: c.ux, y: c.uy, z: 0.62, hit: 0.46, dur: 0.95 }); c.at(1.0, function () { c.pose('sink', 0.38, 5).sfx('charge').ring(c.o[0], c.o[1], 44, WD.gold, { inv: 1, dur: 0.36 }); c.fx('wonder_arms', { x: c.o[0], y: c.o[1], z: 1.05, hit: 0.4, dur: 0.95 }); }); }
-      else { var T = []; c.pose('spin', 0.2, 2).sfx('swoosh'); c.who(false, function (x, y) { T.push([x, y, 0.46 + T.length * 0.04]); }, 5); c.at(0.14, function () { T.forEach(function (t) { t[2] -= 0.14; }); c.fx('wonder_lasso', { x: c.o[0], y: c.o[1], a: c.a0, len: 80, go: 0.26, pull: 0.76, at: T, dur: 1.2 }); }); }
-    },
-    beat: function (c, i, last) {
-      var a = c.a0, m = on(c, 2.8), cols = [WD.gold, WD.pale, big ? WD.steel : WD.deep];
-      if (big && (!i || last)) { c.fx('wonder_wave', { x: c.o[0], y: c.o[1], a: a, len: last ? 100 : 78, h: last ? 0.8 : 0.6, n: last ? 5 : 4, dur: last ? 0.75 : 0.55 }); c.sfx('stibuClang'); }
-      if (!last) { c.sfx(big ? 'quakeHit' : 'slash').shake(0.18); chips(c, cols, 3); return; }
-      if (!big && !c.calm) c.pose('back', 0.26, 8); bang(c, big, big ? 'stibuClang' : 'soroCut', big ? c.o[0] : m[0], big ? c.o[1] : m[1], WD.pale, cols, big ? a : a + PI, big ? 0.9 : 1.2); if (big) { c.sfx('quakeHit').streak(8, a, WD.gold, 0.4, 0.25); c.fx('uf_scar', { x: c.o[0] + cos(a) * 0.7, y: c.o[1] + 0.35 + sin(a) * 0.7, a: a, len: 86, w: 2, c: WD.gold, c2: WD.pale, grow: 0.15, dur: 2 }); }
-      c.at(0.26, function () { c.ring(c.o[0], c.o[1], big ? 52 : 36, WD.steel, { dur: 0.55, rise: 6 }).sfx('shield'); });
-    } });
+  var B = big ? [0.5, 0.64, 0.78, 1.42] : [0.34, 0.52, 0.94];
+  U.combo('w_wonder' + (big ? '_x' : ''), big ? { beats: B, w: [1, 1, 1, 3.4], k: 1.2, desc: '두 팔찌를 부딪쳐 퍼지는 물결로 직선 5칸을 세 번 치고, 더 크게 부딪쳐 한 번 더 친다. 모두 더해 280%. 6초 동안 나를 노리게 하고 둘레 3칸 아군에게 공격의 120%만큼 보호막. 약점: 체력이 60%보다 낮은 아군이 셋 이상이면 세고 아무도 없으면 약하다.' }
+    : { beats: B, w: [1, 1, 1.8], k: 1.17, desc: '빛나는 올가미를 던져 직선 5칸을 후려치고, 묶어서 조인 뒤 힘껏 당긴다. 모두 더해 220%. 5초 동안 나를 노리게 하고, 팔찌로 막아 둘레 2칸 아군에게 공격의 80%만큼 보호막. 약점: 체력이 60%보다 낮은 아군이 셋 이상이면 세고 아무도 없으면 약하다.' });
 });
 
 // 김리의 굴러가는 양날과 갈라진 땅은 slagaxe.js에서 실제 타격을 보고 그린다.

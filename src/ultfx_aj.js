@@ -93,26 +93,9 @@ X.kind('pg_hat', { L: 0, draw: function (g, p, f, time, V, x, y) {      // 크�
   U.combo('w_mystique'+(big?'_x':''), { beats: big ? [0.6, 0.8] : [0.5, 0.7], w: [1, 1.2], k: 1 });
 });
 
-// ───────── 이이다 텐야 · 레시프로 버스트 / 레시프로 엑스텐드 ─────────
-//   보통: 종아리 엔진 두 개에서 푸른 불꽃이 뿜어지고, 자로 잰 듯 반듯한 한 줄의 빛 길(눈금이 새겨진)이 앞으로 뻗으며 지나간 자리를 찬다. 각성: 엔진 불꽃이 하얗게 길어지고 빛 길이 두 겹이다
-var II = { jet: ['#1a4ac8', '#5aa8ff', '#e8f6ff'], rule: '#e8f0ff', tick: '#5a7ab0', pipe: '#9aa0b0' };
-X.kind('ii_road', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 자로 잰 듯 반듯한 빛 길과 눈금 · 앞 끝의 푸른 불꽃
-  var q = out(u01(f / 0.35)), a = f < 0.7 ? 1 : (1 - f) / 0.3, L = p.len * q, i, k = V.calmN ? 0 : f * 40;
-  frame(g, x, y - 4, p.a, function () { if (p.s < 0) g.scale(1, -1);
-    for (var w = 0; w < (p.m ? 2 : 1); w++) { var oy = w ? 6 : 0; g.globalAlpha = a * 0.4; g.fillStyle = II.jet[1]; g.fillRect(0, -3 + oy, L, 6); g.globalAlpha = a; g.fillStyle = II.rule; g.fillRect(0, -1 + oy, L, 2);
-      g.strokeStyle = II.tick; g.lineWidth = 1; g.beginPath(); for (i = 0; i * 8 < L; i++) { g.moveTo(i * 8, -1 + oy); g.lineTo(i * 8, (i % 2 ? -4 : -6) + oy); } g.stroke(); }
-    for (i = 0; i < 2; i++) frame(g, L - 6, (i - 0.5) * 6, PI, function () { tone3(g, a, II.jet, function (kk) { g.beginPath(); g.moveTo(0, -3 * kk); g.quadraticCurveTo((p.m ? 22 : 14) * kk + sin(k + i) * 2, 0, 0, 3 * kk); g.closePath(); }); }); });
-  g.globalAlpha = 1;
-} });
-function iida(sid, big) {
-  ult(sid, big, 'iida', { col: II.jet[1], pose: 'back', snd: 'charge',
-    combo: { beats: big ? [0.3, 0.42, 0.7] : [0.28, 0.4, 0.62], w: [1, 1, 1.4], k: 1.16, push: [1, 2] },
-    cast: function (c, B, L) { c.at(0.15, function () { c.fx('ii_road', { x: c.ux, y: c.uy, a: c.ang, s: c.dx < -0.01 ? -1 : 1, len: c.tiles.length * 16, m: big ? 1 : 0, dur: B[L] + 0.5 }); c.sfx('charge').streak(5, c.ang, II.rule, 0.4, 0.3).lunge(); }); },
-    beat: function (c, i, last) {
-      c.hits(function (x, y) { c.burst(x, y - 0.3, [II.rule, II.jet[1], II.jet[2]], last ? 6 : 3, { spd: 60, up: 20, life: 0.35 }); }, 8); c.sfx(last ? 'kick' : 'hit').shake(last ? (big ? 0.36 : 0.26) : 0.1); if (last) c.stop(0.06).light(c.cx, c.cy, 56, II.jet[1], 0.6, 0.4);
-    } });
-}
-iida('w_iida', false); iida('w_iida_x', true);
+[false,true].forEach(function(big){
+  U.combo('w_iida'+(big?'_x':''), { beats: big ? [0.3, 0.42, 0.7] : [0.28, 0.4, 0.62], w: [1, 1, 1.4], k: 1.16, push: [1, 2] });
+});
 
 // ───────── 아스이 츠유 · 개구리 혀 채찍 / 장마 물결 ─────────
 //   보통: 긴 분홍 혀가 줄을 따라 쭉 뻗어 휘어지며 적들을 휩쓸고, 끝이 말리며 되돌아온다. 혀가 지난 자리에 물방울이 튄다. 각성: 그 위로 빗줄기가 쏟아지고 혀가 물결을 끌고 간다

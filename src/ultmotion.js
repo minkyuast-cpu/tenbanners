@@ -156,10 +156,10 @@ M.issueSword=function(c,event,draw){
 };
 // 적에게 남긴 자국은 장비와 별개다. 같은 종류가 다른 기술로 바뀌거나 풀리면 함께 걷는다.
 // 같은 부위의 새 상태만 덮는다. 표시가 없는 병사는 추가 순회를 하지 않는다.
-var fasten={wet:'spray',def:'splinter',slow:'snare',atk:'smudge',mark:'seam',burn:'cinder'};
+var fasten={wet:'spray',def:'splinter',slow:'snare',atk:'smudge',mark:'seam',burn:'cinder',poison:'toxin'};
 var layers=Object.keys(fasten).map(function(k){return fasten[k];});
 // 동료에게 나눠 준 보호막은 맞을 때마다 얇아진다. 처음 받은 양과 같은 보호막인지 따로 기억한다.
-layers.push('vow','rally','plate');
+layers.push('vow','rally','plate','pace');
 // 아군에게 나눈 장비는 자신의 기술로 입은 옷과 별개다. 공격과 방어도 따로 거둔다.
 function hasGift(a,w,v,r){return w.u.buffs[r.key]===r.buff&&r.buff.p>0&&r.buff.t>0;}
 M.bestow=function(c,events,i,key,draw){
@@ -168,7 +168,7 @@ M.bestow=function(c,events,i,key,draw){
   var b=liveBuff(w.u,events,i,key);
   if(!b)return;
   w.traces=true;
-  return w[key==='atk'?'rally':'plate']={a:c.motionState,key:key,buff:b,draw:draw,keep:hasGift,epoch:c.V.wearEpoch};
+  return w[key==='atk'?'rally':key==='quick'?'pace':'plate']={a:c.motionState,key:key,buff:b,draw:draw,keep:hasGift,epoch:c.V.wearEpoch};
 };
 function hasWard(a,w){
   var b=w.vow.shd;
@@ -182,17 +182,21 @@ M.ward=function(c,w,e,draw){
   return w.vow={shd:b,full:Math.max(b.p,b.mx),epoch:c.V.wearEpoch,a:c.motionState,draw:draw,keep:hasWard};
 };
 // 이 박자에 건 보호막이 다른 보호막으로 교체되면 새 보호막에 이전 옷을 입히지 않는다.
-M.wardEvent=function(c,w,events,i,draw){
+function firstGift(events,i){
   var e=events[i];
-  if(e.t!=='buff'||e.s!=='shd'||!(e.p>0)||!M.lastBuff(events,i))return;
   for(var j=i-1;j>=0;j--){
     var h=events[j];if(M.beatBoundary(h.t))break;
-    if(h.t==='buff'&&h.s==='shd'&&h.id===e.id&&h.p>0)return;
+    if(h.t==='buff'&&h.s===e.s&&h.id===e.id&&h.p>0)return false;
   }
+  return true;
+}
+M.wardEvent=function(c,w,events,i,draw){
+  var e=events[i];
+  if(e.t!=='buff'||e.s!=='shd'||!(e.p>0)||!M.lastBuff(events,i)||!firstGift(events,i))return;
   return M.ward(c,w,e,draw);
 };
 // 이미 끝난 회복량을 다시 계산하지 않고, 한 박자 안에서 실제로 받은 사람과 양을 읽는다.
-M.careBeat=function(c,ev,i,guard){
+M.careBeat=function(c,ev,i,guard,pace){
   var a=c.motionState,v=c.V,e=ev[i],b={at:v.gclk,heal:[],clean:[],gauge:[]};
   a.beats.push(b);if(e.last)a.end=b;
   while(++i<ev.length){
@@ -200,6 +204,8 @@ M.careBeat=function(c,ev,i,guard){
     var w=v.vu[h.id];if(!w||w.gone||w.u.dead||w.u.side!==c.u.side)continue;
     if(h.t==='heal'&&h.v>0&&!h.drain)b.heal.push({id:h.id,n:h.v});
     if(h.t==='cleanse')b.clean.push(h.id);
+    if(pace&&h.t==='mend'&&h.id===a.id)b.patient=h.tid;
+    if(pace&&h.t==='buff'&&h.s==='quick'&&firstGift(ev,i)&&M.bestow(c,ev,i,'quick',pace))a.party.push(h.id);
     if(h.t==='gauge'&&h.by===a.id&&h.v>0)b.gauge.push(h.id);
     // 첫 회복에 이미 보호막이 생긴다. 같은 순간에 다른 가호로 바뀌었으면 장식을 달지 않는다.
     if(guard&&a.beats.length===1&&M.wardEvent(c,w,ev,i,guard))a.party.push(h.id);

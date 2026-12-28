@@ -18,8 +18,6 @@ function band(g, P, w) { var n = P.length - 1, L = [], R = [], i, a, b, d, q; fo
 function blob(g, r, sd, k) { var i, n = 9, an, rr; g.beginPath(); for (i = 0; i <= n; i++) { an = i / n * PI * 2; rr = r * (0.8 + 0.32 * hs(i % n + k, sd)); g[i ? 'lineTo' : 'moveTo'](cos(an) * rr, sin(an) * rr); } g.closePath(); }
 // 맞은 적들의 가운데 (없으면 기술의 가운데)
 function mid(c) { var q = [0, 0, 0]; c.hits(function (x, y) { q[0] += x; q[1] += y; q[2]++; }, 8); return q[2] ? [q[0] / q[2], q[1] / q[2]] : [c.cx, c.cy]; }
-// 별 모양의 터짐 (세모 n 개)
-function burstT(x, y, n, r0, r1, sq, ph) { var T = [], i, an; for (i = 0; i < n; i++) { an = i / n * PI * 2 + (ph || 0); var r = r1 * (i % 2 ? 0.7 : 1); T.push(x + cos(an - 0.14) * r0, y + sin(an - 0.14) * r0 * sq, x + cos(an) * r, y + sin(an) * r * sq, x + cos(an + 0.14) * r0, y + sin(an + 0.14) * r0 * sq); } return T; }
 
 function limb(g, P, w, c0, c1) { g.lineCap = 'round'; g.lineJoin = 'round'; [[c0, w + 2.8], [c1, w]].forEach(function (C) { g.strokeStyle = C[0]; g.lineWidth = C[1]; g.beginPath(); P.forEach(function (q) { g.moveTo(q[0], q[1]); for (var i = 2; i < q.length; i += 2) g.lineTo(q[i], q[i + 1]); }); g.stroke(); }); g.lineCap = 'butt'; g.lineJoin = 'miter'; }
 // 한 방은 그대로, 준비 동작의 틈만 둔다 (설명도 그대로)
@@ -192,41 +190,10 @@ function namor(sid, big) {
 U.km.namor = 1.1; U.km.namorx = 1.14;
 namor('w_namor', false); namor('w_namor_x', true);
 
-// ───────── 슈리 · 손등의 대포 ─────────
-//   매끈한 보랏빛 장갑의 손등 대포에 빛이 모였다가, 육각 무늬의 고리가 겹겹이 밀려 나가는 보랏빛 빛줄기를 쏜다. 각성의 마지막은 두 손의 빛줄기가 하나로 겹친다. 대포
-var SH = { k: '#1a1028', v: '#9a5aff', p: '#d8c0ff', w: '#f8f0ff', s: '#3a3048', m: '#6a5a88' };
-function hexPath(g, x, y, r, sq) { g.moveTo(x + r, y); for (var i = 1; i <= 6; i++) g.lineTo(x + cos(i * PI / 3) * r, y + sin(i * PI / 3) * r * sq); }
-X.kind('shuri_gaunt', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 쓴 이 앞의 장갑 (앞이 +x): 손목 띠 · 손등 판 · 앞의 빛나는 구멍
-  var a = f < 0.8 ? min(1, f / 0.12) : (1 - f) / 0.2, ch = u01(f / p.hit), S = p.sz;
-  frame(g, x, y - 12, p.a, function () { g.translate(10, p.off || 0); g.scale(S, S * (cos(p.a) < 0 ? -1 : 1));
-    three(g, a, SH.s, SH.k, function (m) { pl(g, [[-12, -6], [4, -8], [14, -6], [18, 0], [14, 6], [4, 8], [-12, 6]], m, 2, 0); });
-    al(g, a); g.strokeStyle = SH.v; g.lineWidth = 1.4; g.beginPath(); g.moveTo(-6, -6.6); g.lineTo(-6, 6.6); g.moveTo(-2, -7); g.lineTo(10, -5); g.moveTo(-2, 7); g.lineTo(10, 5); g.stroke();
-    g.fillStyle = SH.v; g.beginPath(); g.arc(16, 0, 3 + 3 * ch, 0, PI * 2); g.fill(); g.fillStyle = SH.w; g.beginPath(); g.arc(16, 0, 1.4 + 2 * ch, 0, PI * 2); g.fill(); });
-  al(g, 1);
-} });
-X.kind('shuri_beam', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var Lb = p.len + 10, k = out(u01(f / 0.12)), a = f < 0.55 ? 1 : (1 - f) / 0.45, w = (p.big ? 10 : 7) * (1 - f * 0.4), i, fl = V.calmN ? 0 : time * 12;
-  frame(g, x, y - 12, p.a, function () {
-    g.translate(26, p.off || 0);
-    three(g, a, SH.w, SH.v, function (m) { g.beginPath(); g.moveTo(0, -3 * m); g.lineTo(Lb * k, -w * m); g.lineTo(Lb * k + w * m, 0); g.lineTo(Lb * k, w * m); g.lineTo(0, 3 * m); g.closePath(); });
-    g.strokeStyle = SH.p; g.lineWidth = 1.6; g.beginPath(); for (i = 0; i < 5; i++) { var s = ((fl * 0.06 + i / 5) % 1) * Lb * k; hexPath(g, s, 0, w * 1.7, 1); } al(g, a * 0.8); g.stroke();
-    al(g, a); tri(g, burstT(Lb * k, 0, 6, 3, w * 2.2, 1, fl), SH.p);
-  });
-  al(g, 1);
-} });
 function shuri(sid, big) {
   var S = DS.SKILLS[sid]; if (!S) return;
   if (!S.beats) U.combo(sid, big ? { beats: [0.3, 0.5, 0.86], w: [0.26, 0.26, 0.48], k: U.km.shurix, desc: '손등의 대포로 세 번 쏘고 마지막엔 두 손의 빛을 겹쳐 직선 5칸에 모두 320%. 방어를 10초 동안 25% 낮춘다. 둘레 3칸 아군은 게이지 +30. 약점: 싸움이 막 시작됐을 때는 약하고 40초에 걸쳐 점점 세진다.' }
     : { beats: [0.3, 0.6], w: [0.45, 0.55], k: U.km.shuri, desc: '손등의 대포로 두 번 쏘아 직선 5칸에 모두 250%. 방어를 8초 동안 20% 낮춘다. 둘레 2칸 아군은 게이지 +20. 약점: 싸움이 막 시작됐을 때는 약하고 40초에 걸쳐 점점 세진다.' });
-  var B = S.beats || [0.3], len = (S.len || 5) * 16;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'shuri', own: 1,
-    cast: function (c) { con(c); c.o = [c.ux, c.uy, c.ang]; c.dim(last(B) + 0.6).castPose(SH.v).sfx('charge'); c.fx('shuri_gaunt', { x: c.ux, y: c.uy, a: c.ang, sz: 1.2, hit: B[0] / (last(B) + 0.4), dur: last(B) + 0.4 }); if (big) c.fx('shuri_gaunt', { x: c.ux, y: c.uy, a: c.ang, sz: 1.1, off: 9, hit: B[0] / (last(B) + 0.4), dur: last(B) + 0.4 }); },
-    beat: function (c, i, L) {
-      var o = c.o, fin = big && L;
-      c.fx('shuri_beam', { x: o[0], y: o[1], a: o[2], len: len, big: fin, dur: L ? 0.7 : 0.4 }); if (fin) c.fx('shuri_beam', { x: o[0], y: o[1], a: o[2], len: len, big: true, off: 9, dur: 0.7 });
-      c.sfx(L ? 'thunder' : 'zap').shake(L ? (big ? 0.38 : 0.26) : 0.14).light(c.cx, c.cy, 40, SH.v, 0.7, 0.25); if (fin) c.stop(0.06).wash(SH.k, 0.1, 0.5);
-      c.hits(function (tx, ty) { c.spray(tx, ty - 0.4, [SH.v, SH.p, SH.w], c.lite ? 3 : 6, o[2], 0.7, { spd: 100, up: 15, life: 0.4, size: 2 }); }, 8);
-    } });
 }
 U.km.shuri = 1.09; U.km.shurix = 1.13;
 shuri('w_shuri', false); shuri('w_shuri_x', true);

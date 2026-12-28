@@ -15,7 +15,6 @@ function tri(g, T, c) { g.fillStyle = c; g.beginPath(); for (var i = 0; i < T.le
 function three(g, a, core, rim, path) { al(g, a * 0.26); g.fillStyle = rim; path(1.18); g.fill(); al(g, a); path(1); g.fill(); g.fillStyle = core; path(0.84); g.fill(); }
 function pl(g, P, m, ox, oy) { m = m || 1; ox = ox || 0; oy = oy || 0; g.beginPath(); for (var i = 0; i < P.length; i++) g[i ? 'lineTo' : 'moveTo'](ox + (P[i][0] - ox) * m, oy + (P[i][1] - oy) * m); g.closePath(); }
 function band(g, P, w) { var n = P.length - 1, L = [], R = [], i, a, b, d, q; for (i = 0; i <= n; i++) { a = P[max(0, i - 1)]; b = P[min(n, i + 1)]; d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; q = w(i / n); L.push([P[i][0] - (b[1] - a[1]) / d * q, P[i][1] + (b[0] - a[0]) / d * q]); R.unshift([P[i][0] + (b[1] - a[1]) / d * q, P[i][1] - (b[0] - a[0]) / d * q]); } pl(g, L.concat(R)); }
-function blob(g, r, sd, k) { var i, n = 9, an, rr; g.beginPath(); for (i = 0; i <= n; i++) { an = i / n * PI * 2; rr = r * (0.8 + 0.32 * hs(i % n + k, sd)); g[i ? 'lineTo' : 'moveTo'](cos(an) * rr, sin(an) * rr); } g.closePath(); }
 function dirOf(c) { return c.dx < -0.01 ? -1 : 1; }
 // 맞은 적들의 가운데 (없으면 기술의 가운데)
 function mid(c) { var q = [0, 0, 0]; c.hits(function (x, y) { q[0] += x; q[1] += y; q[2]++; }, 8); return q[2] ? [q[0] / q[2], q[1] / q[2]] : [c.cx, c.cy]; }
@@ -26,8 +25,6 @@ function wait(sid, T) { var S = DS.SKILLS[sid]; if (S && !S.beats && !S.fall) U.
 // 짙은 윤곽의 덩어리 하나: path() 로 길을 만들고 칠한 뒤 테를 두른다
 function solid(g, a, fill, edge, lw, path) { path(); al(g, a); g.fillStyle = fill; g.fill(); g.strokeStyle = edge; g.lineWidth = lw; g.lineJoin = 'round'; g.stroke(); g.lineJoin = 'miter'; }
 function foam(g, P, r) { g.beginPath(); P.forEach(function (v, i) { var rr = r * (0.7 + 0.5 * hs(i, 5)); g.moveTo(v[0] + rr, v[1]); g.arc(v[0], v[1], rr, 0, PI * 2); }); g.fill(); }
-// 날아가는 화살 하나 (앞이 +x): 깃 · 대 · 촉
-function arrow(g, a, head, col) { al(g, a); g.fillStyle = '#2a1a10'; g.fillRect(-16, -1.2, 22, 2.4); g.fillStyle = '#c8a878'; g.fillRect(-15, -0.6, 20, 1.2); tri(g, [-16, 0, -21, -4, -13, 0, -16, 0, -21, 4, -13, 0], col || '#7a3ab8'); fp(g, head ? [6, -4, 14, 0, 6, 4, 8, 0] : [6, -3, 12, 0, 6, 3], '#d8dce8'); }
 
 // 화살 비의 판정은 같은 순서로 등록하고, 활과 화살촉은 fletching.js에서 함께 그린다.
 function klintu(sid, big) {
@@ -121,32 +118,10 @@ function mbaku(sid, big) {
 U.km.mbaku = 1.1; U.km.mbakux = 1.16;
 mbaku('w_mbaku', false); mbaku('w_mbaku_x', true);
 
-// ───────── 케이트 비숍 · 갖가지 화살촉 ─────────
-//   보랏빛 화살 넷이 적마다 꽂히면 촉마다 다른 것이 터진다: 그물 · 연기 · 불꽃별 · 흰 거품. 각성의 마지막은 다 함께 크게 터진다. 화살촉
-var KB = { k: '#1a1028', p: '#8a4ad8', l: '#d8c0ff', w: '#f4f0ff', o: '#ff9a3a', g: '#8a8a9a', y: '#ffe08a' };
-X.kind('kate_trick', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var t = U.follow(V, p), k = out(u01(f / 0.25)), b = u01((f - 0.25) / 0.75), sx = x, sy = y - 12, dx = t[0] - sx, dy = t[1] - 10 - sy, ax = sx + dx * k, ay = sy + dy * k - sin(PI * k) * 14, i, ty = p.ty2 % 4, S = p.sz, q = out(b / 0.4), a = b < 0.5 ? 1 : (1 - b) * 2;
-  frame(g, ax, ay, Math.atan2(dy, dx), function () { g.scale(1.25, 1.25); arrow(g, 1 - b * 0.8, 1, KB.p); });
-  if (b <= 0) return;
-  var cx = t[0], cy = t[1] - 10; al(g, a);
-  if (ty === 0) { g.strokeStyle = KB.w; g.lineWidth = 1.4; g.beginPath(); for (i = -2; i <= 2; i++) { g.moveTo(cx + i * 6 * q * S, cy - 16 * q * S); g.lineTo(cx + i * 6 * q * S, cy + 16 * q * S); g.moveTo(cx - 16 * q * S, cy + i * 6 * q * S); g.lineTo(cx + 16 * q * S, cy + i * 6 * q * S); } g.stroke(); g.strokeStyle = KB.p; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, 17 * q * S, 0, PI * 2); g.stroke(); }
-  else if (ty === 1) { for (i = 0; i < 5; i++) { var an = i / 5 * PI * 2; g.save(); g.translate(cx + cos(an) * 8 * q * S, cy + sin(an) * 5 * q * S - b * 6); solid(g, a * 0.8, KB.g, KB.k, 1.2, function () { blob(g, 7 * q * S, 3 + i, i); }); g.restore(); } }
-  else if (ty === 2) { tri(g, burstT(cx, cy, 10, 3, 20 * q * S, 1, 0.2), KB.o); tri(g, burstT(cx, cy, 10, 2, 11 * q * S, 1, 0.5), KB.y); }
-  else { g.fillStyle = KB.w; var P = []; for (i = 0; i < 7; i++) { var a2 = i / 7 * PI * 2; P.push([cx + cos(a2) * 12 * q * S, cy + sin(a2) * 9 * q * S]); } foam(g, P, 5 * S); g.strokeStyle = KB.l; g.lineWidth = 1.4; g.beginPath(); g.arc(cx, cy, 15 * q * S, 0, PI * 2); g.stroke(); }
-  al(g, 1);
-} });
 function kate(sid, big) {
   var S = DS.SKILLS[sid]; if (!S) return;
   if (!S.beats) U.combo(sid, big ? { beats: [0.14, 0.3, 0.52], w: [0.25, 0.25, 0.5], k: U.km.katex, desc: '갖가지 촉의 화살을 쏘고 마지막에 다 함께 터뜨려 적 넷에게 모두 220%. 8초 동안 느리게 하고 한 칸 밀어내며 표식을 건다. 약점: 멀리서 쏘면 세고 적이 붙으면 약하다.' }
     : { beats: [0.14, 0.34], w: [0.45, 0.55], k: U.km.kate, desc: '이름표 붙은 화살 넷을 두 번 쏘아 적 넷에게 모두 170%. 6초 동안 느리게 하고 한 칸 밀어낸다. 뭐가 터질지는 쏴 봐야 안다. 약점: 멀리서 쏘면 세고 적이 붙으면 약하다.' });
-  var B = S.beats || [0.3];
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'kate', own: 1,
-    cast: function (c) { con(c); c.o = [c.ux, c.uy]; c.dim(last(B) + 0.6).castPose(KB.p).sfx('arrow').light(c.ux, c.uy, 22, KB.l, 0.4, B[0]); },
-    beat: function (c, i, L) {
-      var o = c.o, fin = big && L;
-      c.hits(function (tx, ty, n, w) { c.fx('kate_trick', { x: o[0], y: o[1], tid: w && w.id, lx: tx, ly: ty, ty2: n + i, sz: fin ? 1.5 : 1, dur: 0.7, d: n * 0.03 }); c.burst(tx, ty - 0.4, [KB.p, KB.l, KB.w], c.lite ? 2 : 3, { spd: 50, up: 20, life: 0.35 }); }, 4);
-      c.sfx(fin ? 'boom' : 'arrow').shake(L ? 0.24 : 0.1).light(c.cx, c.cy, 30, KB.l, 0.4, 0.2); if (fin) c.stop(0.04);
-    } });
 }
 U.km.kate = 1.16; U.km.katex = 1.24;
 kate('w_kate', false); kate('w_kate_x', true);

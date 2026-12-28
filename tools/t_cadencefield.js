@@ -156,6 +156,14 @@ module.exports=async (page,shot,L)=>{
           if(id==='kaitokid')traces.push([victim,'smudge']);
           if(id==='mcgonagall')traces.push([victim,'snare']);
           if(id==='rak')traces.push([victim,big?'snare':'seam']);
+          if(id==='wonder')traces.push([actor,'attire'],[actor,'vow']);
+          if(id==='kate')traces.push([victim,'snare']);
+          if(big&&id==='kate')traces.push([victim,'seam']);
+          if(id==='colossus')traces.push([actor,'plate']);
+          if(id==='recoverygirl')traces.push([actor,'pace']);
+          if(id==='wednesday')traces.push([victim,'toxin']);
+          if(id==='shuri')traces.push([victim,'splinter']);
+          if(big&&id==='iida')traces.push([victim,'snare']);
           if(id==='mystique')traces.push([victim,'smudge']);
           if(id==='jinwoo'||id==='byakuya'||id==='tien'||id==='nightking'||id==='naruto'){
             const gang=m.units.filter(o=>o.owner===u.id&&o.role==='summon');
@@ -197,5 +205,5 @@ module.exports=async (page,shot,L)=>{
     return {fields,duels,inherited,errors:D.skfx.stat.err,counts};
   },roster);
   console.log('hits',result.counts.join(','));
-  L.assert(result.fields===272&&result.duels===544&&result.inherited===480&&!result.errors,'들판 272회, 전당 양쪽 544회와 계승 480회');
+  L.assert(result.fields===286&&result.duels===572&&result.inherited===508&&!result.errors,'들판 286회, 전당 양쪽 572회와 계승 508회');
 };
