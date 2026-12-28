@@ -98,28 +98,6 @@ function deku(sid, big) {
     } });
 }
 
-// ───────── 젠인 마키 · 긴 창끝 하나로 길을 꿰고 적을 박아 둔다 / 빛깔이 사라진 뒤 늦게 갈라지는 선 ─────────
-var MA = { ink: '#14161e', coat: '#3c4872', hair: '#1f4a3c', steel: '#e4ecf4', shade: '#8a98ac', red: '#c8283c', skin: '#f0cca8', wood: '#6a3428', core: '#ffffff', gray: '#c8ccd4' };
-function pole(g, a, L) { g.globalAlpha = a; g.fillStyle = MA.ink; g.fillRect(-L, -3, L, 6); g.fillStyle = MA.wood; g.fillRect(-L, -1.8, L, 3.6); g.fillStyle = MA.red; g.fillRect(-13,-3.4,6,6.8); poly(g, MA.red, [[-10,3],[-20,9],[-15,4],[-24,5],[-13,1]]); poly(g, MA.ink, [[-8,-6],[8,-7],[40,-4],[52,3],[34,6],[-8,6]]); poly(g, MA.steel, [[-6,-4],[8,-5],[39,-2.4],[48,2.6],[32,1.4],[-6,1]]); poly(g, MA.shade, [[-6,1],[32,1.4],[48,2.6],[33,4.4],[-6,4.4]]); }      // 휜 날이 달린 긴 창 (날밑이 0)
-X.kind('maki_run', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 창을 앞세워 낮게 달려 지나간다
-  var el = f * p.dur, q = out(el / 0.24), a = min(1, f * 14) * min(1, (1 - f) * 4), d = p.len * (q - 0.12), k = kn(V, el, 16), s = cos(p.a) < -0.01 ? -1 : 1, i; U.frame(g, x, y - 7, p.a, function () { g.globalAlpha = a * 0.5; g.fillStyle = p.c; U.lens(g, -10, d + 40,8); g.fill(); g.globalAlpha = a; g.fillStyle = MA.core; U.lens(g, 0, d + 48,2.6); g.fill(); g.translate(d, 0); g.scale(p.sz, p.sz * s); pole(g, a, 60); poly(g, MA.ink, [[-52,-13],[-30,-15],[-20,-10],[-22,2],[-34,8],[-50,5]]); poly(g, MA.coat, [[-49,-11],[-30,-13],[-23,-9],[-25,0],[-36,5],[-48,3]]); g.fillStyle = MA.ink; band(g, [[-46,1],[-58,5],[-70,1 + hs(k, 1) * 5],[-80,6]], function (v) { return 4.8 - v * 2; }); band(g, [[-42,3],[-38,12],[-50,17]], function (v) { return 4.8 - v * 1.8; }); band(g, [[-28,-9],[-16,-3],[-10,0]], function () { return 3.4; }); disc(g, MA.skin, -21,-18,6,6.4); poly(g, MA.hair, [[-16,-20],[-17,-26],[-26,-26],[-29,-18],[-26,-14],[-23,-20]]); if (!p.dark) poly(g, MA.hair, [[-26,-24],[-38,-27 - hs(k, 3) * 4],[-52,-20],[-40,-20],[-27,-18]]); g.fillStyle = MA.ink; g.fillRect(-20,-20,5,3); if (p.dark) poly(g, MA.red, [[-24,-15],[-18,-13],[-19,-11],[-25,-12]]); }); g.globalAlpha = 1;
-} });
-X.kind('maki_pin', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 비스듬히 박혀 적을 붙들어 두는 창
-  var q = U.follow(V, p), u = min(1, f * p.dur / 0.09), a = min(1, (1 - f) * 5), b = 1.05 + (p.i % 3) * 0.24, d = (1 - u) * 90; put(g, q[0] - cos(b) * (d + 22) * 1, q[1] + 6 - sin(b) * (d + 22), 0.62,0.62, b, function () { if (u >= 1 && !V.calmN) g.rotate(sin(f * p.dur * 70) * 0.05 * max(0,1 - f * 3)); pole(g, a, 74); });
-} });
-X.kind('maki_still', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 소리 없는 잿빛. 가는 선들이 먼저 그어지고, 뒤늦게 벌어진다
-  var el = f * p.dur, op = X.ease(sg(el, p.go, p.go + 0.12)), a = el < p.go ? min(1, el * 9) : 1 - sg(el, p.go + 0.2, p.dur), i, L = p.len, w, b; g.globalAlpha = a * 0.26 * (1 - op); disc(g, MA.gray, x, y, L * 0.8, L * 0.42); for (i = 0; i < p.n; i++) { b = p.a + [0.06,-0.5,0.62,-0.16,0.34,-0.85,1.05][i]; w = sg(el, 0.05 + i * 0.05,0.13 + i * 0.05); if (!w) continue; U.frame(g, x + (hs(i, 3) - 0.5) * L * 0.36, y - 4 + (hs(i, 5) - 0.5) * 20, b, function () { var l = L * (0.6 + hs(i, 7) * 0.24); g.globalAlpha = a; g.fillStyle = MA.ink; U.lens(g, -l, -l + 2 * l * w, 1.6 + op * 9); g.fill(); g.fillStyle = MA.core; U.lens(g, -l, -l + 2 * l * w, 0.8 + op * 5.4); g.fill(); if (op) { g.fillStyle = MA.red; g.globalAlpha = a * 0.9; U.lens(g, -l * 0.8, l * 0.8, op * 1.8); g.fill(); } }); } g.globalAlpha = 1;
-} });
-function maki(sid, big) {
-  reg(sid, 'lancelot', big, {
-    cast: function (c) { con(c); c.dim(big ? 1.7 : 1.1).castPose(MA.steel).sfx('charge'); },
-    beat: function (c) {
-      var a = c.a0, o = c.o, L = big ? 7 : 6, Q = marks(c), m = [o[0] + cos(a) * L * 0.52, o[1] + sin(a) * L * 0.52], go = big ? 0.98 : 0.6; c.boom('arrow').shake(0.24).stop(0.05).streak(big ? 10 : 6, a, MA.steel, 0.35,0.2).light(m[0], m[1], 38, MA.steel, 0.6,0.3).fx('maki_run', { x: o[0], y: o[1], a: a, len: L * 16, sz: 1, c: big ? MA.gray : MA.red, dark: big, dur: 0.62 }); c.fx('uf_scar', { x: o[0], y: o[1] + 0.35, a: a, len: L * 16 + 14, w: 2.4, c: MA.ink, c2: MA.steel, grow: 0.12, dur: 2.4 }); c.hits(function (x, y) { c.spray(x, y - 0.2, [MA.steel, MA.red, MA.core], 4, a, 0.4, { spd: 140, up: 20, life: 0.35, size: 1.9 }); }, 6);
-      Q.slice(0,5).forEach(function (q, i) { c.at(0.2 + i * 0.05, function () { c.sfx('arrow').shake(0.12).fx('maki_pin', { x: q[0], y: q[1], tid: q[2], lx: q[0], ly: q[1], i: i, dur: big ? 0.75 : go + 0.2 }); }); }); if (big) c.at(0.5, function () { c.sfx('swoosh').fx('maki_still', { x: m[0], y: m[1], a: a, len: 74, n: c.lite ? 5 : 7, go: go - 0.5, dur: 0.86 }); });
-      c.at(go, function () { c.boom('slash').shake(big ? 0.45 : 0.28).stop(big ? 0.09 : 0.06).flash(MA.core, big ? 0.1 : 0.06).light(m[0], m[1], 44, MA.steel, 0.7,0.35); if (big) c.wash(MA.gray, 0.1,0.6); Q.slice(0,6).forEach(function (q, i) { if (!big) c.fx('uf_slit', { x: q[0], y: q[1], tid: q[2], lx: q[0], ly: q[1], jx: 0, jy: -4, a: a + (i % 2 ? 0.7 : -0.7), len: 48, w: 3.4, core: MA.core, c: MA.red, dur: 0.32 }); bits(c, q[0], q[1],[MA.red, MA.steel, MA.ink], big ? 4 : 3); }); c.fx('crack', { x: m[0], y: m[1] + 0.3, r: big ? 40 : 28, n: 8, c: MA.ink, dur: 2 }); });
-    } });
-}
-
 // ───────── 게토 스구루 · 부리던 저주의 영들이 소용돌이로 한 점에 모인다 / 우즈마키 ─────────
 var GT = { ink: '#0e0a18', body: '#4a3470', lit: '#8a68c0', pale: '#e8dcf8', eye: '#ffe05a', gum: '#c23a5c', teal: '#2e6a6c', moss: '#6a7038', robe: '#1c1830', sash: '#d8b048', skin: '#f0d0b0' };
 function ghost(g, t, a, C, jw) {      // 저주의 영 셋: 0 = 이빨 물고기, 1 = 눈이 셋인 구더기, 2 = 뿔 난 얼굴 (앞이 +x)
@@ -172,6 +150,6 @@ function kura(sid, big) {
     } });
 }
 
-muz('w_phantom', false); muz('w_phantom_x', true); eren('w_spartacus', false); eren('w_spartacus_x', true); deku('w_choibaedal', false); deku('w_choibaedal_x', true); maki('w_lancelot', false); maki('w_lancelot_x', true);
+muz('w_phantom', false); muz('w_phantom_x', true); eren('w_spartacus', false); eren('w_spartacus_x', true); deku('w_choibaedal', false); deku('w_choibaedal_x', true);
 geto('w_frankenstein', false); geto('w_frankenstein_x', true); kura('w_faust', false); kura('w_faust_x', true);
 })();

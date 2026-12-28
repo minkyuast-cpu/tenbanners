@@ -21,7 +21,6 @@ function band(g, P, w) {      // 점을 잇는 띠. w(0~1) = 그 자리의 반 �
 function open(c) { if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c); var t = c.tiles && c.tiles[0], x = t ? t[0] - c.ux : 0, y = t ? t[1] - c.uy : 0; c.a0 = c.ang; c.o = [c.ux, c.uy]; if (c.S.tg === 'dir' && x * x + y * y > 0.2) c.a0 = Math.abs(x) >= Math.abs(y) ? (x < 0 ? PI : 0) : (y < 0 ? -PI / 2 : PI / 2); c.s = cos(c.a0) < -0.01 ? -1 : 1; return c; }
 function way(c) { var P = [[0, 0]], T = c.tiles || [], i, L; for (i = 0; i < T.length; i++) { L = P[P.length - 1]; var x = T[i][0] - c.o[0], y = T[i][1] - c.o[1]; if (Math.abs(x - L[0]) + Math.abs(y - L[1]) > 1.6) break; P.push([x, y]); } if (P.length < 3) P = [[0, 0], [cos(c.a0) * 2, sin(c.a0) * 2], [cos(c.a0) * 3, sin(c.a0) * 3]]; return P; }      // 달리는 길 (칸, 쓴 이가 원점)
 function along(P, q) { var d = q * (P.length - 1), i = min(P.length - 2, Math.floor(d)), u = d - i, A = P[i], B = P[i + 1]; return [(A[0] + (B[0] - A[0]) * u) * 16, (A[1] + (B[1] - A[1]) * u) * 16, Math.atan2(B[1] - A[1], B[0] - A[0])]; }
-function tgt(c) { var id = c.ids && c.ids[0], p = id != null ? c.pos(id) : null; return { id: id, x: p ? p[0] : c.cx, y: p ? p[1] : c.cy }; }
 function bang(c, big, snd, x, y, cl, cols, an, sp) { c.boom(snd).shake(big ? 0.45 : 0.28).stop(big ? 0.09 : 0.06).light(x, y, 44, cl, 0.75, 0.3).spray(x, y - 0.2, cols, big ? 18 : 12, an, sp, { spd: 125, up: 44, life: 0.55, size: 2 }); if (big) c.flash(cl, 0.09); }
 function chips(c, cols, n) { c.hits(function (x, y) { c.burst(x, y - 0.2, cols, n || 4, { spd: 50, up: 38, life: 0.45, size: 2 }); }, 4); }
 function reg(id, big, o) { o.tier = big ? 5 : 4; o.guest = id; o.own = 1; X.reg('w_' + id + (big ? '_x' : ''), o); }
@@ -79,16 +78,10 @@ both(function (big) {
   });
 });
 
-// ───────── 키르아 · 무거운 요요와 튀는 발자국 ─────────
-var KL = { ink: '#141c30', steel: '#c9d6ea', gray: '#6d7c99', volt: '#8fe6ff', blue: '#3f9bff', pale: '#f2fdff', violet: '#8c7bff' };
+// ───────── 키르아 · stormstep에서 쓰는 준비 동작과 번개 ─────────
+var KL = { volt: '#8fe6ff', blue: '#3f9bff', pale: '#f2fdff' };
 function jag(x0, y0, x1, y1, n, j, sd) { var P = [], i, dx = x1 - x0, dy = y1 - y0, L = Math.sqrt(dx * dx + dy * dy) || 1; for (i = 0; i <= n; i++) { var o = i && i < n ? (hs(i, sd) - 0.5) * j * (i % 2 ? 2 : -2) : 0; P.push([x0 + dx * i / n - dy / L * o, y0 + dy * i / n + dx / L * o]); } return P; }
 function volt(g, a, P, w) { [[KL.blue, 2.3, 0.35], [KL.volt, 1, 1], [KL.pale, 0.42, 1]].forEach(function (C) { g.globalAlpha = a * C[2]; g.fillStyle = C[0]; band(g, P, function (v) { return w * C[1] * (1 - 0.55 * v); }); }); }
-// 쇳덩이 요요 둘: 전기 줄에 매달려 양옆에서 휘돌아 와 맞부딪친다
-X.kind('killua_yoyo', { L: 1, draw: function (g, p, f, time, V) {
-  var t = U.follow(V, p), el = f * p.dur, q = X.ease(u01(el / p.hit)), b = max(0, el - p.hit), a = min(1, el * 14) * (1 - u01((b - 0.32) * 4)), k = V.calmN ? 0 : Math.floor(el * 18), hx = p.hx * 16 + 8, hy = p.hy * 16 + 2; [-1, 1].forEach(function (s) { var z = p.a + s * (2.5 * (1 - q) + 0.18 + 1.3 * out(b * 2)), R = 46 * (1 - q) + 13 + 32 * out(b * 2.4), X0 = t[0] - cos(z + PI) * R * 0.2 + sin(p.a) * -s * R, Y0 = t[1] - 3 + cos(p.a) * s * R * 0.9 - 26 * sin(PI * q) * 0.6; volt(g, a, jag(X0, Y0, hx, hy, 8, 5, k + s + 3), 1.7); at(g, X0, Y0, V.calmN ? 0 : el * 22 * s, 1, function () { g.globalAlpha = a; ball(g, KL.volt, 0, 0, 12.6); ball(g, KL.ink, 0, 0, 11); ball(g, KL.gray, 0, 0, 9); ball(g, KL.steel, -1, -1, 6.4); ball(g, KL.ink, 0, 0, 2.6); g.fillStyle = KL.pale; g.fillRect(-7.6, -1, 4, 2); g.fillRect(4, -1, 4, 2); }); }); g.globalAlpha = 1;
-} });
-// 찌릿한 우리: 적을 세로로 가두는 번개 줄
-X.kind('killua_cage', { L: 1, draw: function (g, p, f, time, V) { var t = U.follow(V, p), a = X.env(f, 0.08, 0.3) * 0.85, k = V.calmN ? 0 : Math.floor(f * p.dur * 9), i; for (i = 0; i < 5; i++) { var z = i / 5 * PI * 2 + 0.3, X0 = t[0] + cos(z) * 12, Y0 = t[1] + 7 + sin(z) * 5; volt(g, a * (sin(z) > 0 ? 1 : 0.55), jag(X0, Y0, t[0] + cos(z) * 7, Y0 - 26, 5, 4, k + i * 3), 1.2); } g.globalAlpha = 1; } });
 // 질풍신뢰: 적 둘레의 점에서 점으로 튀는 발자국. 지나간 줄이 번개 그물로 남는다
 X.kind('killua_hops', { L: 1, draw: function (g, p, f, time, V) {
   var t = U.follow(V, p), el = f * p.dur, n = p.n, i, q = el / p.gap, fin = max(0, el - n * p.gap), a = 1 - u01((fin - 0.1) * 5), k = V.calmN ? 0 : Math.floor(el * 14); function pt(i) { var z = i * 2.4 + 0.5, R = (36 + 14 * hs(i, 4)) * (1 - 0.75 * X.ease(u01(fin * 9))); return [t[0] + cos(z) * R, t[1] - 4 + sin(z) * R * 0.72]; }
@@ -98,12 +91,7 @@ X.kind('killua_hops', { L: 1, draw: function (g, p, f, time, V) {
 X.kind('killua_claw', { L: 1, draw: function (g, p, f, time, V, x, y) { var u = out(f * 7), a = f < 0.4 ? 1 : (1 - f) / 0.6, i, k = V.calmN ? 0 : Math.floor(f * p.dur * 14); for (i = 0; i < 5; i++) { var s = i - 2, X0 = x + s * 21, Y0 = y - 78 + Math.abs(s) * 9; volt(g, a, jag(X0, Y0, X0 + (x + s * 5 - X0) * u, Y0 + (y + 4 - Y0) * u, 7, 8, i * 7 + k), 5.4 - Math.abs(s) * 0.7); } for (i = 0; i < 7; i++) { var z = i / 7 * PI * 2 + 0.2; volt(g, a, jag(x, y + 3, x + cos(z) * 44 * u, y + 3 + sin(z) * 27 * u, 6, 7, i * 3 + k + 9), 2.4); } g.globalAlpha = 1; } });
 both(function (big) {
   reg('hannibal', big, {
-    cast: function (c) { open(c).dim(big ? 1.6 : 1.2).castPose(KL.volt).sfx('sasukeBirds').light(c.ux, c.uy, 38, KL.volt, 0.6, 0.35); },
-    beat: function (c) {
-      var t = tgt(c), o = c.o, cols = [KL.volt, KL.pale, KL.blue], q = { x: t.x, y: t.y, tid: t.id, lx: t.x, ly: t.y }; function F(k, w) { for (var i in q) if (w[i] == null) w[i] = q[i]; return c.fx(k, w); } chips(c, cols, 6); c.sfx('slash').shake(0.2).stop(0.05);
-      if (!big) { F('killua_yoyo', { hx: o[0], hy: o[1], a: c.a0, hit: 0.24, dur: 0.85 }); c.at(0.24, function () { bang(c, false, 'stibuClang', t.x, t.y, KL.pale, cols, -PI / 2, 3); c.sfx('sasukeBirds'); F('killua_cage', { dur: 1.1 }); c.ring(t.x, t.y, 30, KL.volt, { dur: 0.35, w: 2 }); }); return; }
-      F('killua_hops', { n: 10, gap: 0.062, dur: 1 }); for (var i = 0; i < 5; i++) c.at(i * 0.12, function () { c.sfx('soroCut').shake(0.12); }); c.at(0.86, function () { F('killua_claw', { dur: 0.75 }); bang(c, true, 'sasukeBirds', t.x, t.y, KL.pale, cols, -PI / 2, 3); c.sfx('quakeHit').wash(KL.ink, 0.1, 0.8); c.fx('crack', { x: t.x, y: t.y + 0.3, r: 32, n: 9, c: KL.volt, dur: 2 }); }); c.at(1.15, function () { F('killua_cage', { dur: 1 }); });
-    } });
+    cast: function (c) { open(c).dim(big ? 1.6 : 1.2).castPose(KL.volt).sfx('sasukeBirds').light(c.ux, c.uy, 38, KL.volt, 0.6, 0.35); } });
 });
 
 // ───────── 자라키 켄파치 · 해골 기운과 큰 도끼칼 ─────────

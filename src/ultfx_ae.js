@@ -1,6 +1,6 @@
 // 명품 필살기 (ae): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
-//   맡은 열 명: 앤트맨 · 아쿠아맨 · 버키 · 샘 윌슨 · 네이머 · 슈리 · 나이트크롤러 · 수 스톰 · 리드 리처즈 · 고스트.
-//   얼굴을 크게 그리지 않고 물건 · 그림자 · 동작으로: 개미 떼와 큰 장화, 삼지창과 물고기 떼, 쇠팔, 날개, 물기둥, 보랏빛 대포, 연기 구름, 힘의 방울, 늘어나는 팔, 흔들리는 잔상. 문양과 로고는 없다.
+//   맡은 아홉 명: 앤트맨 · 아쿠아맨 · 버키 · 네이머 · 슈리 · 나이트크롤러 · 수 스톰 · 리드 리처즈 · 고스트.
+//   얼굴을 크게 그리지 않고 물건 · 그림자 · 동작으로: 개미 떼와 큰 장화, 삼지창과 물고기 떼, 쇠팔, 물기둥, 보랏빛 대포, 연기 구름, 힘의 방울, 늘어나는 팔, 흔들리는 잔상. 문양과 로고는 없다.
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
@@ -16,7 +16,6 @@ function three(g, a, core, rim, path) { al(g, a * 0.26); g.fillStyle = rim; path
 function pl(g, P, m, ox, oy) { m = m || 1; ox = ox || 0; oy = oy || 0; g.beginPath(); for (var i = 0; i < P.length; i++) g[i ? 'lineTo' : 'moveTo'](ox + (P[i][0] - ox) * m, oy + (P[i][1] - oy) * m); g.closePath(); }
 function band(g, P, w) { var n = P.length - 1, L = [], R = [], i, a, b, d, q; for (i = 0; i <= n; i++) { a = P[max(0, i - 1)]; b = P[min(n, i + 1)]; d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; q = w(i / n); L.push([P[i][0] - (b[1] - a[1]) / d * q, P[i][1] + (b[0] - a[0]) / d * q]); R.unshift([P[i][0] + (b[1] - a[1]) / d * q, P[i][1] - (b[0] - a[0]) / d * q]); } pl(g, L.concat(R)); }
 function blob(g, r, sd, k) { var i, n = 9, an, rr; g.beginPath(); for (i = 0; i <= n; i++) { an = i / n * PI * 2; rr = r * (0.8 + 0.32 * hs(i % n + k, sd)); g[i ? 'lineTo' : 'moveTo'](cos(an) * rr, sin(an) * rr); } g.closePath(); }
-function dirOf(c) { return c.dx < -0.01 ? -1 : 1; }
 // 맞은 적들의 가운데 (없으면 기술의 가운데)
 function mid(c) { var q = [0, 0, 0]; c.hits(function (x, y) { q[0] += x; q[1] += y; q[2]++; }, 8); return q[2] ? [q[0] / q[2], q[1] / q[2]] : [c.cx, c.cy]; }
 // 별 모양의 터짐 (세모 n 개)
@@ -154,49 +153,6 @@ function bucky(sid, big) {
 }
 U.km.buckyx = 1.06;
 bucky('w_bucky', false); bucky('w_bucky_x', true);
-
-// ───────── 샘 윌슨 · 날개 내리꽂기 ─────────
-//   쇠 날개를 활짝 편 그림자가 하늘에서 비스듬히 내리꽂히고, 닿는 순간 날개가 땅을 쓸며 아군 둘레에 푸른 막이 선다. 엔진이 떨어뜨리는 순간(0.4초)에 닿는다. 날개
-var SW = { k: '#1a1e2a', s: '#8a96aa', l: '#e8eef8', r: '#c8322c', b: '#5ab0ff', w: '#f4f8ff' };
-// 쇠 날개 (위에서 본 모양 · 앞이 +x): 깃 일곱씩. fo: 0 = 활짝 (폭이 화면 너비), 1 = 앞으로 접힘
-function wings(g, a, fo) {
-  var s, i;
-  for (s = -1; s < 2; s += 2) for (i = 6; i >= 0; i--) { var ox = -14 - i * 7, oy = s * (72 - i * 7), fx = 18 - i * 2, fy = s * (10 + i * 3), tx = ox + (fx - ox) * fo, ty = oy + (fy - oy) * fo, rx = -i * 1.5, ry = s * 4, nx = -(ty - ry), ny = tx - rx, L = Math.hypot(nx, ny) || 1, w = 3.6;
-    g.beginPath(); g.moveTo(rx + nx / L * w, ry + ny / L * w); g.lineTo(tx, ty); g.lineTo(rx - nx / L * w, ry - ny / L * w); g.closePath(); al(g, a); g.fillStyle = i % 2 ? SW.s : '#a8b4c8'; g.fill(); g.strokeStyle = SW.k; g.lineWidth = 1.4; g.stroke(); }
-  al(g, a); g.fillStyle = SW.k; g.beginPath(); g.ellipse(-4, 0, 11, 5.4, 0, 0, PI * 2); g.fill(); g.fillStyle = SW.r; g.beginPath(); g.ellipse(-2, 0, 7, 3, 0, 0, PI * 2); g.fill(); g.fillStyle = SW.k; g.beginPath(); g.arc(8, 0, 3.6, 0, PI * 2); g.fill();
-}
-X.kind('sam_dive', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 비스듬히 내리꽂히고 (p.hit) → 날개를 접으며 아군 앞으로 → 접은 날개가 방패가 되어 선다 (모두 1.6초)
-  var h = p.hit, d = p.dr, sx = x - d * 40, sy = y - 100, i, S = p.big ? 1 : 0.85;
-  if (f < h) { var k = u01(f / h), e = k * k, px = sx + (p.tx - sx) * e, py = sy + (p.ty - 6 - sy) * e, an = Math.atan2(p.ty - sy, p.tx - sx);
-    al(g, 0.45 * k); g.strokeStyle = SW.l; g.lineWidth = 2; g.beginPath(); for (i = -2; i < 3; i++) { g.moveTo(px - cos(an) * 16 + i * 14 * sin(an), py - sin(an) * 16 - i * 14 * cos(an)); g.lineTo(px - cos(an) * (70 + 40 * k) + i * 14 * sin(an), py - sin(an) * (70 + 40 * k) - i * 14 * cos(an)); } g.stroke();
-    frame(g, px, py, an, function () { g.scale(S, S); wings(g, 1, 0); }); al(g, 1); return; }
-  var b = (f - h) / (1 - h), q = out(u01(b / 0.12)), m = out(u01((b - 0.06) / 0.3)), hx = p.ox + d * 20, hy = p.oy - 4, a = b < 0.85 ? 1 : (1 - b) / 0.15;
-  if (b < 0.3) { al(g, 1 - b / 0.3); tri(g, burstT(p.tx, p.ty, 12, 5, 36 * q, 0.5, 0), SW.w); g.strokeStyle = SW.b; g.lineWidth = 2.4; g.beginPath(); g.ellipse(p.tx, p.ty + 2, 46 * q, 18 * q, 0, 0, PI * 2); g.stroke(); }
-  if (m < 1) { var px2 = p.tx + (hx - p.tx) * m, py2 = p.ty - 6 + (hy - p.ty + 6) * m - sin(PI * m) * 20; frame(g, px2, py2, d > 0 ? PI : 0, function () { g.scale(S, S); wings(g, a, m); }); }
-  else {      // 접은 날개 방패: 아군 앞에 선 깃의 부채 (적 쪽으로 볼록)
-    var sh = 0.5 + 0.5 * sin(time * 6);
-    for (i = 0; i < 9; i++) { var an2 = -PI / 2 + (i - 4) * 0.2, L2 = 34 - Math.abs(i - 4) * 2.4, cx = hx, cy = hy - 6, tx = cx + d * cos(an2 + PI / 2) * 8 + d * 6, ty2 = cy + sin(an2) * L2 * (i < 4 ? 1 : 1);
-      var ex = cx + d * (10 + 6 * cos((i - 4) * 0.35)), ey = cy + (i - 4) * 7.6; g.beginPath(); g.moveTo(cx - d * 2, cy + (i - 4) * 4); g.lineTo(ex + d * 4, ey - 3); g.lineTo(ex + d * 4, ey + 3); g.closePath(); al(g, a); g.fillStyle = i % 2 ? SW.s : '#a8b4c8'; g.fill(); g.strokeStyle = SW.k; g.lineWidth = 1.4; g.stroke(); }
-    al(g, a * (0.25 + 0.2 * sh)); g.strokeStyle = SW.b; g.lineWidth = 3; g.beginPath(); g.arc(hx - d * 14, hy - 6, 40, d > 0 ? -0.9 : PI - 0.9, d > 0 ? 0.9 : PI + 0.9); g.stroke();
-  }
-  al(g, 1);
-} });
-X.kind('sam_shield', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 아군 둘레의 푸른 막 (옅게, 금방 걷힌다)
-  var t = U.follow(V, p), q = out(u01(f / 0.3)), a = (f < 0.6 ? 1 : (1 - f) / 0.4) * 0.6;
-  al(g, a * 0.35); g.fillStyle = SW.b; g.beginPath(); g.arc(t[0], t[1] - 6, 12 * q, PI, PI * 2); g.fill(); al(g, a); g.strokeStyle = SW.w; g.lineWidth = 1.6; g.stroke(); al(g, 1);
-} });
-function sam(sid, big) {
-  var S = DS.SKILLS[sid]; if (!S) return;
-  var T0 = S.fall ? S.fall.delay : 0.3;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'sam', own: 1,
-    cast: function (c) { var D = T0 + 0.6; con(c); c.dim(1.4).castPose(SW.l).sfx('leap').light(c.cx, c.cy, 30, SW.b, 0.4, T0); if (!c.calm) c.pose('rise', 0.2, 6); c.fx('sam_dive', { x: c.ux, y: c.uy, ox: c.ux * 16 + 8, oy: c.uy * 16 + 4, tx: c.cx * 16 + 8, ty: c.cy * 16 + 4, dr: dirOf(c), big: big, hit: T0 / 1.6, dur: 1.6 }); c.at(T0 * 0.4, function () { c.sfx('fallWhistle'); }); },
-    beat: function (c) {
-      var n = 0; c.boom('meteorHit').shake(big ? 0.42 : 0.28).stop(big ? 0.06 : 0.04).light(c.cx, c.cy, 44, SW.w, 0.7, 0.3); if (big) c.wash('#1a2a4a', 0.08, 0.5);
-      c.hits(function (tx, ty) { c.burst(tx, ty - 0.3, [SW.s, SW.w, SW.r], c.lite ? 3 : 6, { spd: 70, up: 40, life: 0.45 }); }, 8);
-      var V = c.V, me = c.u ? c.u.side : 'ally', id, w; for (id in V.vu) { w = V.vu[id]; if (!w.u || w.u.dead || w.dying >= 0 || w.u.side !== me || n >= 6 || Math.abs(w.u.x - c.cx) + Math.abs(w.u.y - c.cy) > (big ? 3 : 2) + 2) continue; n++; c.fx('sam_shield', { x: w.x, y: w.y, tid: w.u.id, lx: w.x, ly: w.y, dur: 0.9 }); }
-    } });
-}
-sam('w_sam', false); sam('w_sam_x', true);
 
 // ───────── 네이머 · 물기둥 ─────────
 //   발밑에서 도는 큰 소용돌이가 솟아 물기둥이 되었다가 무너져 둘레를 덮친다 (끝이 말리는 물결과 거품). 물

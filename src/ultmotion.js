@@ -49,6 +49,25 @@ M.cancelCast=function(c){
 };
 // 남아 있는 강화에만 옷과 무기를 붙인다. 그림은 전투 자료나 저장에 넣지 않는다.
 // 같은 종류의 다른 강화로 바뀌어도 예전 칼빛이 이어지지 않게 실제로 받은 가호를 기억한다.
+// 같은 묶음에서 같은 힘으로 다시 걸린 가호는 뒤의 시전자가 입힌 것이다.
+// 지금 보는 사건이 실제로 남은 가호일 때만 무기나 옷을 바꾼다.
+M.lastBuff=function(events,i){
+  var e=events[i];
+  while(++i<events.length){
+    var h=events[i];
+    if(h.id===e.id&&h.s===e.s&&(h.t==='buff'||h.t==='buffEnd'))return false;
+  }
+  return true;
+};
+M.selfBuff=function(c,events,i,key){
+  var e=events[i];
+  if(e.t!=='buff'||e.id!==c.u.id||e.s!==key||!(e.p>0))return;
+  var b=c.u.buffs[key];
+  if(b&&b.p===e.p&&b.t>0&&M.lastBuff(events,i))return b;
+};
+M.wearEvent=function(c,events,i,key,draw){
+  if(M.selfBuff(c,events,i,key))M.wear(c,key,draw);
+};
 M.wear=function(c,key,draw,size){
   var b=c.u.buffs[key];
   if(!b||!(b.p>0))return;

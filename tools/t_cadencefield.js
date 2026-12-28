@@ -99,6 +99,9 @@ module.exports=async (page,shot,L)=>{
           if(id==='agwi')traces.push([victim,big?'smudge':'snare']);
           if(id==='yoriichi')traces.push([actor,'attire']);
           if(id==='tinker')traces.push([victim,'seam']);
+          if(['quill','lancelot','popeye','jekyll','josuke'].includes(id)||id==='hannibal'&&big)traces.push([actor,'attire']);
+          if(id==='hannibal'&&!big)check(!M.worn(v,actor,'attire'),'기본은 전격을 남기지 않는다');
+          if(id==='sam')traces.push([actor,'vow']);
           for(const [who,slot] of traces)check(!!M.worn(v,who,slot),'남은 효과 '+slot);
           for(const who of [actor,victim]){
             const pen=cv.getContext('2d');
@@ -126,5 +129,5 @@ module.exports=async (page,shot,L)=>{
     return {fields,duels,inherited,errors:D.skfx.stat.err,counts};
   },roster);
   console.log('hits',result.counts.join(','));
-  L.assert(result.fields===104&&result.duels===208&&result.inherited===144&&!result.errors,'들판 104회, 전당 양쪽 208회와 계승 144회');
+  L.assert(result.fields===118&&result.duels===236&&result.inherited===172&&!result.errors,'들판 118회, 전당 양쪽 236회와 계승 172회');
 };

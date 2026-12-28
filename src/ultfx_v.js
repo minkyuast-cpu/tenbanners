@@ -1,21 +1,13 @@
 // 명품 필살기 (v): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
 //   이노스케 = 멧돼지 탈의 사람이 뛰어들고 남는 X 자 칼자국 여섯, 시노부 = 큰 나비 모양으로 모인 나비 떼와 바늘 찌르기,
 //   키사메 = 물기둥에서 솟구쳐 덮치는 큰 상어, 츠나데 = 이마의 무늬 · 뒤집히는 땅 · 초록 치유의 물결,
-//   지라이야 = 하늘에서 떨어지는 큰 두꺼비, 클로로 = 화면 높이의 책에서 튀어나오는 네 가지 능력, 죠스케 = 분홍 주먹의 연타와 원래대로 맞춰지는 땅과 방패, 폴나레프 = 은빛 장갑 팔의 부채살 찌르기와 화면을 가로지르는 한 번
+//   지라이야 = 하늘에서 떨어지는 큰 두꺼비, 클로로 = 화면 높이의 책에서 튀어나오는 네 가지 능력, 폴나레프 = 은빛 장갑 팔의 부채살 찌르기와 화면을 가로지르는 한 번
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
 var X = DS.skfx, U = DS.ultfx; if (!X || !U) return;
 var sin = Math.sin, cos = Math.cos, PI = Math.PI, max = Math.max, hs = X.hs, W = '#ffffff', K = '#14121a';
 var u01 = U.u01, out = U.out, frame = U.frame, follow = U.follow, lens = U.lens;
-// 앞(+x)을 향한 주먹 하나: 번짐 · 테 · 살, 손가락 마디 셋
-function fistPath(g, s) { g.beginPath(); g.moveTo(-5 * s, -5 * s); g.lineTo(3 * s, -6 * s); g.quadraticCurveTo(7.5 * s, -6 * s, 7.5 * s, -1.5 * s); g.lineTo(7.5 * s, 2.5 * s); g.quadraticCurveTo(7.5 * s, 6 * s, 3 * s, 6 * s); g.lineTo(-5 * s, 5 * s); g.closePath(); }
-function fist(g, s, core, rim, a, glow) {
-  if (glow) { g.globalAlpha = a * 0.3; g.fillStyle = glow; g.save(); g.scale(1.45, 1.45); fistPath(g, s); g.fill(); g.restore(); }
-  g.globalAlpha = a; g.fillStyle = rim; g.save(); g.scale(1.16, 1.16); fistPath(g, s); g.fill(); g.restore();
-  g.fillStyle = core; fistPath(g, s); g.fill();
-  g.fillStyle = rim; g.fillRect(4.5 * s, -3 * s, 3 * s, 0.7 * s); g.fillRect(4.5 * s, 0, 3 * s, 0.7 * s); g.fillRect(4.5 * s, 3 * s, 3 * s, 0.7 * s);
-}
 // 둥근 덩이 (네 굽이 곡선)
 function blob(g, x, y, rx, ry) { g.beginPath(); g.moveTo(x + rx, y); g.quadraticCurveTo(x + rx, y + ry, x, y + ry); g.quadraticCurveTo(x - rx, y + ry, x - rx, y); g.quadraticCurveTo(x - rx, y - ry, x, y - ry); g.quadraticCurveTo(x + rx, y - ry, x + rx, y); g.closePath(); }
 function puff(g, x, y, r, col, a) { g.globalAlpha = a; g.fillStyle = col; blob(g, x, y, r, r * 0.8); g.fill(); blob(g, x - r * 0.7, y + r * 0.2, r * 0.6, r * 0.5); g.fill(); blob(g, x + r * 0.7, y + r * 0.25, r * 0.55, r * 0.45); g.fill(); }
@@ -270,47 +262,6 @@ function chrollo(sid, big) {
     } });
 }
 chrollo('w_chrollo', false); chrollo('w_chrollo_x', true);
-
-// ───────── 히가시카타 죠스케 · 분홍빛이 모이고 (준비) 큰 분홍 주먹 여럿의 잔상이 가장 다친 아군에게 연타로 쏟아진다 (몰아치기) 깨진 땅과 방패 조각이 공중에 멈췄다가 (숨) 거꾸로 날아와 원래대로 맞춰진다 (마지막) ─────────
-var JS = { pink: '#ff8ac8', pdk: '#5a1440', phi: '#ffe0f0', arm: '#f4eef8', steel: '#b8c4d8', sdk: '#2e3648', shi: '#f4f8ff', rock: '#9a8a72', rdk: '#3a3024', rhi: '#c8b89c' };
-function piece(g, kind, j, R) {      // 맞춰질 조각 하나: 0 = 둥근 방패의 쐐기 (테 · 쇠 · 가운데 돋을새김) · 1 = 둘레 땅의 부채꼴
-  var a0 = j * PI / 3, a1 = a0 + PI / 3;
-  function sec(r, r0) { g.beginPath(); g.arc(0, 0, r, a0, a1); if (r0) g.arc(0, 0, r0, a1, a0, true); else g.lineTo(0, 0); g.closePath(); g.fill(); }
-  if (kind) { g.save(); g.scale(1, 0.45); g.fillStyle = JS.rdk; sec(R + 1.6); g.fillStyle = j % 2 ? JS.rock : '#ab9a80'; sec(R - 0.4); g.fillStyle = JS.rhi; sec(R - 0.4, R - 3); g.restore(); return; }
-  g.fillStyle = JS.sdk; sec(R + 1.8); g.fillStyle = JS.steel; sec(R); g.fillStyle = JS.shi; sec(R - 1, R - 3.2); g.fillStyle = JS.sdk; sec(R * 0.36 + 1); g.fillStyle = JS.steel; sec(R * 0.36);
-}
-X.kind('jos_dora', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var t = follow(V, p), a = X.env(f, 0.04, 0.12), ox = x, oy = y - 12, i, k, A = Math.atan2(t[1] - 14 - oy, t[0] - ox), D = Math.sqrt((t[0] - ox) * (t[0] - ox) + (t[1] - 14 - oy) * (t[1] - 14 - oy)), FS = p.big ? 1.7 : 1.5;
-  if (f < 0.5) { g.globalAlpha = a * 0.4 * out(u01(f / 0.12)); g.fillStyle = JS.pink; blob(g, ox, oy, 16, 14); g.fill(); }
-  if (f > 0.1 && f < 0.52) for (i = 0; i < (p.lean ? 4 : 9); i++) { var q = ((f - 0.1) * 8 + i / 9) % 1, z = ((i * 5) % 9 - 4) * 4;      // 큰 분홍 주먹의 잔상 연타
-    frame(g, ox, oy, A, function () { g.globalAlpha = a * sin(PI * q) * 0.5; g.fillStyle = JS.pink; g.save(); g.translate(0, z * q); lens(g, 4, 4 + D * q, 6); g.fill(); g.restore();
-      g.globalAlpha = a * sin(PI * q); g.save(); g.translate(D * q * 0.92, z * q); fist(g, FS, JS.arm, JS.pdk, g.globalAlpha, JS.pink); g.restore(); }); }
-  var r = out(u01((f - 0.62) / 0.24)), fl = u01((f - 0.44) / 0.12) * (1 - r), done = u01((f - 0.86) / 0.14), R = p.big ? 34 : 30, SR = p.big ? 17 : 15;
-  if (f > 0.44) {      // 깨진 땅과 방패가 거꾸로 날아와 맞춰진다
-    for (k = 1; k >= 0; k--) for (i = 0; i < 6; i++) { var mid = (i + 0.5) * PI / 3, d = (1 - r) * (k ? 26 : 30) * (0.7 + hs(i + k * 6, p.sd) * 0.6) * u01((f - 0.44) / 0.1), rot = (1 - r) * (i % 2 ? 2.4 : -2.4),
-        cx = k ? t[0] : t[0], cy = k ? t[1] + 2 : t[1] - 16;
-      g.globalAlpha = a * (1 - done); g.save(); g.translate(cx + cos(mid) * d, cy + sin(mid) * d * (k ? 0.45 : 0.8) - fl * 6 * (k ? 1 : 0.5)); g.rotate(rot); piece(g, k, i, k ? R : SR); g.restore(); }
-    if (r < 1) { g.globalAlpha = a * (1 - r); g.strokeStyle = JS.rdk; g.lineWidth = 1.4; for (i = 0; i < 6; i++) { var an = i * PI / 3; g.beginPath(); g.moveTo(t[0], t[1] + 2); g.lineTo(t[0] + cos(an) * R, t[1] + 2 + sin(an) * R * 0.45); g.stroke(); } }
-    if (r >= 1) { g.globalAlpha = a * (1 - done); g.strokeStyle = JS.pink; g.lineWidth = 2; g.beginPath(); g.arc(t[0], t[1] - 16, SR + 3, 0, PI * 2); g.stroke(); g.beginPath(); g.ellipse(t[0], t[1] + 2, R + 3, (R + 3) * 0.45, 0, 0, PI * 2); g.stroke();
-      g.fillStyle = W; for (i = 0; i < 4; i++) frame(g, t[0], t[1] - 16, i * PI / 2 + f * 3, function () { lens(g, SR + 2, SR + 10 + done * 16, 1.6); g.fill(); }); }
-  }
-  g.globalAlpha = 1;
-} });
-function josuke(sid, big) {
-  if (!DS.SKILLS[sid]) return;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'josuke', own: 1,
-    cast: function (c) { cast0(c, JS.pink, 'back', 0.3, 3); c.sfx('magic'); },
-    beat: function (c) {
-      var low = null, lv = 2, lx = c.ux, ly = c.uy;
-      c.who(true, function (x, y, j, u) { if (u && u.mhp && u.hp / u.mhp < lv) { lv = u.hp / u.mhp; low = u; lx = x; ly = y; } }, 12);
-      c.fx('jos_dora', { x: c.ux, y: c.uy, tid: low && low.id, lx: lx, ly: ly, big: big, lean: c.lite, dur: 1.8 });
-      for (var i = 0; i < 6; i++) c.at(0.22 + i * 0.1, function () { c.sfx('punch'); if (!c.calm) c.lunge(); });
-      c.at(0.8, function () { c.sfx('iceBreak').shake(0.2); });
-      c.at(1.12, function () { c.sfx('shieldUp'); });
-      c.at(1.5, function () { c.sfx('star').boom('heal').flash(JS.phi, 0.15).light(lx, ly, 40, JS.pink, 0.75, 0.4); c.who(true, function (x, y) { c.burst(x, y - 0.4, [JS.pink, JS.phi, JS.shi], 3, { spd: 16, up: 26, life: 0.5, size: 2 }); }, 8); });
-    } });
-}
-josuke('w_josuke', false); josuke('w_josuke_x', true);
 
 // ───────── 폴나레프 · 어깨에서 은빛 장갑 낀 팔이 가는 칼을 쥐고 뻗어 나와 (준비) 부채살처럼 수십 번 찌른 잔상을 남기고 (몰아치기) 팔을 당겼다가 (숨) 마지막 한 번이 화면을 가로지른다 (마지막). 각성은 팔이 셋으로 보일 만큼 빠르다 ─────────
 var PN = { silver: '#c9d2e4', sdk: '#262e40', shi: '#f4f8ff', mid: '#7e8aa6', blade: '#f0f4ff', gold: '#ffd24a', gdk: '#7a5410' };

@@ -1,7 +1,7 @@
 // 명품 필살기 (ag): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
-//   열 명은 얼굴과 몸을 크게 그대로 그리지 않고 물건 · 그림자 · 동작으로 알아보게 한다 (원작 그림을 옮기지 않는다):
-//   큰 카세트와 테이프(스타로드) · 손수 만든 폭탄과 줄무늬 꼬리(로켓) · 털 난 두 팔과 울음(츄바카) · 떠오르는 큰 바위와 은빛 구슬(그로구) · 쏟아지는 화살 서른(그린 애로우)
-//   · 도는 봉과 노란 깃털(로빈) · 쇠갈고리와 뱃전의 포문(후크 선장) · 해 아래 큰 눈송이(올라프).
+//   얼굴과 몸을 크게 그대로 그리지 않고 물건 · 그림자 · 동작으로 알아보게 한다 (원작 그림을 옮기지 않는다):
+//   손수 만든 폭탄과 줄무늬 꼬리(로켓) · 털 난 두 팔과 울음(츄바카) · 떠오르는 큰 바위와 은빛 구슬(그로구) · 쏟아지는 화살 서른(그린 애로우)
+//   · 도는 봉과 노란 깃털(로빈) · 해 아래 큰 눈송이(올라프).
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
@@ -26,35 +26,6 @@ function curve(a, n) { var P = [], i; for (i = 0; i <= n; i++) { var q = i / n, 
 function star(g, x, y, r, n) { g.moveTo(x + r, y); for (var i = 1; i < n * 2; i++) { var an = i * PI / n, rr = i % 2 ? r * 0.28 : r; g.lineTo(x + cos(an) * rr, y + sin(an) * rr); } g.closePath(); }
 function upx(w) { return [w.x * 16 + 8, w.y * 16 + 2]; }      // 맞은 이의 발밑 (그림 좌표)
 
-
-// ───────── 스타로드 · 쌍권총 난사 / 어썸 믹스: 뒤쪽 위의 카세트와 적들을 감는 테이프 리본 ─────────
-var QL = { body: '#2a2a32', bdk: '#121216', label: '#ff9a3a', lab2: '#ffd23a', reel: '#f4f0e8', rdk: '#8a8478', win: '#5a4a3a', ribbon: '#5a2e12', rib2: '#b8783a', rib3: '#e8b070', note: '#ffd23a', ndk: '#8a5a0a' };
-function cassette(g, rot) {
-  col(g, QL.bdk, [-62, -38, 62, -38, 62, 38, 46, 38, 38, 24, -38, 24, -46, 38, -62, 38]); col(g, QL.body, [-58, -34, 58, -34, 58, 34, 44, 34, 36, 20, -36, 20, -44, 34, -58, 34]);
-  col(g, QL.label, [-52, -28, 52, -28, 52, -2, -52, -2]); col(g, QL.lab2, [-52, -22, 52, -22, 52, -16, -52, -16]); col(g, QL.win, [-26, -12, 26, -12, 26, 10, -26, 10]);
-  [-22, 22].forEach(function (rx) { ball(g, QL.rdk, rx, -1, 15); ball(g, QL.reel, rx, -1, 13); ball(g, QL.bdk, rx, -1, 5); g.fillStyle = QL.reel; g.beginPath(); for (var j = 0; j < 6; j++) { var an = rot + j * PI / 3; pk(g, [rx + cos(an) * 3, -1 + sin(an) * 3, rx + cos(an + 0.3) * 6, -1 + sin(an + 0.3) * 6, rx + cos(an - 0.3) * 6, -1 + sin(an - 0.3) * 6]); } g.fill(); });      // 몸 · 띠 · 창 · 도는 두 바퀴 (글자 없음)
-}
-X.kind('quill_tape', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var e = out(u01(f / 0.2)), a = fade(f, 0.82), rot = V.calmN ? 0 : time * (8 + f * 12), S = 0.6 * p.sz * e, cx = x - p.s * 26, cy = y - 46, i, P = [], pull = out(u01((f - 0.55) / 0.12)), q = out(u01((f - 0.12) / 0.4));
-  g.globalAlpha = a; at(g, cx, cy, V.calmN ? 0 : sin(time * 2) * 0.04, [S, S], function () { cassette(g, rot); });      // 뒤쪽 위에 선 카세트 (60%)
-  for (i = 0; i < p.to.length; i++) { var w = V.vu && V.vu[p.to[i]]; if (w) P.push([w.x * 16 + 8, w.y * 16 - 8]); }
-  P.sort(function (A, B) { return A[0] - B[0]; });
-  if (P.length && q > 0) { var sx = cx + 20 * S * (p.s < 0 ? 1 : -1), sy = cy + 14 * S, Q = [[sx, sy]].concat(P), m = q * (Q.length - 1), lp = 11 * (1 - pull * 0.45);
-    g.lineCap = 'round'; g.lineJoin = 'round'; [[QL.ribbon, 9], [QL.rib2, 5.4], [QL.rib3, 1.6]].forEach(function (C) { g.strokeStyle = C[0]; g.lineWidth = C[1]; g.beginPath(); g.moveTo(sx, sy); for (var j = 1; j < Q.length; j++) { var z = min(1, m - j + 1); if (z <= 0) break; var A = Q[j - 1], B = Q[j], mx = (A[0] + B[0]) / 2, my = min(A[1], B[1]) - 26, ex = A[0] + (B[0] - A[0]) * z, ey = A[1] + (B[1] - A[1]) * z; g.quadraticCurveTo(A[0] + (mx - A[0]) * z, A[1] + (my - A[1]) * z, ex, ey); } g.stroke();
-      g.beginPath(); for (j = 1; j < Q.length; j++) { var z2 = min(1, m - j + 1); if (z2 < 1) break; g.moveTo(Q[j][0] + lp, Q[j][1]); g.ellipse(Q[j][0], Q[j][1], lp, lp * 0.5, 0, 0, PI * 2); } g.stroke(); }); g.lineCap = 'butt'; g.lineJoin = 'miter'; }      // 풀려 나와 적마다 한 바퀴씩 감는 테이프 리본, 끝에 당겨 조인다
-  var nb = u01((f - 0.66) / 0.3); if (nb > 0 && nb < 1) { g.globalAlpha = 1 - nb; [[QL.ndk, 1.15], [QL.note, 1]].forEach(function (C) { g.fillStyle = C[0]; g.beginPath(); P.forEach(function (pt, j) { for (var k = 0; k < 2; k++) { var an = j * 1.7 + k * 2.4, r = 6 + out(nb) * 26, nx = pt[0] + cos(an) * r, ny = pt[1] - 6 + sin(an) * r * 0.6 - nb * 12, m = 1.3 * C[1]; disc(g, nx, ny, 3.4 * m, 2.6 * m, 1); pk(g, [nx + 2.6 * m, ny, nx + 3.8 * m, ny, nx + 3.8 * m, ny - 11 * m, nx + 8 * m, ny - 8 * m, nx + 8 * m, ny - 6 * m, nx + 2.6 * m, ny - 9 * m]); } }); g.fill(); }); }      // 감긴 자리마다 터지는 음표
-  g.globalAlpha = 1;
-} });
-function quill(sid, big) {
-  if (!DS.SKILLS[sid]) return;      // 여럿을 치는 기술이라 엔진 박자 그대로
-  reg(sid, big, 'quill', function (c) { c.dim(1.8).castPose(QL.label).pose('rise', 0.2, 3).sfx('chant'); }, function (c) {
-    var to = []; c.hits(function (x, y, k, u) { if (u) to.push(u.id); }, 6);
-    c.fx('quill_tape', { x: c.ux, y: c.uy, s: c.dx < -0.01 ? -1 : 1, to: to, sz: big ? 1.2 : 1, dur: 1.5 });
-    c.at(0.8, function () { c.boom('hf_note').shake(big ? 0.4 : 0.3).stop(0.06); c.hits(function (x, y) { c.burst(x, y - 0.4, [QL.note, QL.label, QL.rib2], 6, { spd: 70, up: 50, life: 0.5, size: 3 }); }, 6); });
-    [0.15, 0.3, 0.45].forEach(function (z) { c.at(z, function () { c.sfx('tap'); }); });
-  });
-}
-quill('w_quill', false); quill('w_quill_x', true);
 
 // ───────── 로켓 · 쾅 장치 / 은하 최고 폭탄: 손수 만든 폭탄과 줄무늬 꼬리 ─────────
 var RK = { metal: '#6a6e78', mdk: '#2a2c32', bolt: '#c8ccd4', red: '#ff3a2a', fur: '#8a6a4a', fdk: '#3a2a1c', fire: '#ff8a2a', hot: '#fff0b0', smoke: '#c8c4bc', sdk: '#5a5650' };
