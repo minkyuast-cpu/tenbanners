@@ -711,6 +711,11 @@ V.handle = function (evs) {
     }
     self.handle1(e, sim, hits && hits[i]);
 
+    if (e.t === 'spawn' && self.skLast) {
+      var recruit = self.vu[e.id], origin = recruit && recruit.u.owner && self.skLast[recruit.u.owner];
+      if (origin && origin.onSpawn) origin.onSpawn(origin, recruit, e);
+    }
+
     if (e.t === 'skill' && !e.qid && self.skLast) {
       var instant = self.skLast[e.id];
       if (instant && instant.e === e && instant.readInstant) instant.readInstant(instant, evs, i);

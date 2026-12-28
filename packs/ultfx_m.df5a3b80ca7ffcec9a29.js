@@ -1572,7 +1572,6 @@ var sin = Math.sin, cos = Math.cos, PI = Math.PI, max = Math.max, hs = X.hs, W =
 var u01 = U.u01, out = U.out, frame = U.frame, follow = U.follow, lens = U.lens;
 
 function blob(g, x, y, rx, ry) { g.beginPath(); g.moveTo(x + rx, y); g.quadraticCurveTo(x + rx, y + ry, x, y + ry); g.quadraticCurveTo(x - rx, y + ry, x - rx, y); g.quadraticCurveTo(x - rx, y - ry, x, y - ry); g.quadraticCurveTo(x + rx, y - ry, x + rx, y); g.closePath(); }
-function puff(g, x, y, r, col, a) { g.globalAlpha = a; g.fillStyle = col; blob(g, x, y, r, r * 0.8); g.fill(); blob(g, x - r * 0.7, y + r * 0.2, r * 0.6, r * 0.5); g.fill(); blob(g, x + r * 0.7, y + r * 0.25, r * 0.55, r * 0.45); g.fill(); }
 
 function aim(V, p, x, y) { var t = follow(V, p), dx = t[0] - x, dy = t[1] - y - 2; return { a: Math.atan2(dy, dx), D: max(10, Math.sqrt(dx * dx + dy * dy)), t: t }; }
 function cast0(c, col, pose, t, amp) { if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c); c.a0 = c.ang; c.o = [c.ux, c.uy]; c.s0 = c.dx < -0.01 ? -1 : 1; c.dim(t + 0.6).castPose(col); if (!c.calm) c.pose(pose, t, amp); }
@@ -1584,8 +1583,6 @@ function ribbon(g, P, w0, w1) {
   g.beginPath(); g.moveTo(L[0][0], L[0][1]); for (i = 1; i < n; i++) g.lineTo(L[i][0], L[i][1]); for (i = n - 1; i >= 0; i--) g.lineTo(R[i][0], R[i][1]); g.closePath(); g.fill();
 }
 function band(g, P, w0, w1, dark, core, hi, a) { g.globalAlpha = a; g.fillStyle = dark; ribbon(g, P, w0 + 1.4, w1 + 1.4); g.fillStyle = core; ribbon(g, P, w0, w1); if (hi) { g.fillStyle = hi; ribbon(g, P, w0 * 0.3, w1 * 0.3); } }
-
-function ownLate(c) { var fx0 = c.fx; c.fx = function (k) { return /^wi3_late/.test(k) ? null : fx0.apply(c, arguments); }; }
 function poly(g, P) { g.beginPath(); g.moveTo(P[0][0], P[0][1]); for (var i = 1; i < P.length; i++) g.lineTo(P[i][0], P[i][1]); g.closePath(); g.fill(); }
 
 
@@ -1680,41 +1677,6 @@ function shinobu(sid, big) {
     } });
 }
 shinobu('w_huatuo', false); shinobu('w_huatuo_x', true);
-
-
-var KS = { sea: '#3a9ae8', deep: '#0f3466', mid: '#2a6ab8', hi: '#d8f6ff', belly: '#d4f0ff', tooth: '#ffffff', foam: '#eef9ff', gum: '#c84a6a' };
-function shark(g, s, jaw) {      // 앞(+x)을 보는 상어: 꼬리 · 등과 가슴지느러미 · 굽은 몸 (테 · 등빛 · 배) · 벌린 입 안과 이빨 · 눈 · 아가미
-  var J = jaw * 7 * s;
-  g.fillStyle = KS.deep; poly(g, [[-22 * s, 0], [-31 * s, -10 * s], [-27 * s, 0], [-31 * s, 9 * s]]); poly(g, [[-6 * s, -6 * s], [0, -16 * s], [5 * s, -5 * s]]); poly(g, [[-2 * s, 5 * s], [4 * s, 12 * s], [6 * s, 4 * s]]);
-  g.fillStyle = KS.deep; g.beginPath(); g.moveTo(-25 * s, 0); g.quadraticCurveTo(-6 * s, -10 * s, 12 * s, -6 * s); g.quadraticCurveTo(20 * s, -4 * s - J, 22 * s, -2 * s - J); g.lineTo(6 * s, 0); g.lineTo(21 * s, 3 * s + J); g.quadraticCurveTo(14 * s, 7 * s + J * 0.6, -6 * s, 8 * s); g.quadraticCurveTo(-18 * s, 5 * s, -25 * s, 0); g.closePath(); g.fill();
-  g.fillStyle = KS.sea; g.beginPath(); g.moveTo(-23 * s, 0); g.quadraticCurveTo(-6 * s, -8.6 * s, 12 * s, -4.8 * s); g.quadraticCurveTo(18 * s, -3 * s - J, 20 * s, -2 * s - J); g.lineTo(7 * s, 0); g.lineTo(19 * s, 2.6 * s + J); g.quadraticCurveTo(13 * s, 6 * s + J * 0.6, -6 * s, 6.6 * s); g.quadraticCurveTo(-18 * s, 4 * s, -23 * s, 0); g.closePath(); g.fill();
-  g.fillStyle = KS.belly; g.beginPath(); g.moveTo(-18 * s, 2 * s); g.quadraticCurveTo(0, 8 * s, 14 * s, 3 * s + J * 0.7); g.quadraticCurveTo(0, 4 * s, -18 * s, 2 * s); g.fill(); g.fillStyle = KS.hi; blob(g, -4 * s, -5 * s, 9 * s, 1.4 * s); g.fill();
-  if (jaw > 0.1) { g.fillStyle = KS.gum; poly(g, [[7 * s, 0], [19 * s, -1.6 * s - J], [18 * s, 2 * s + J]]); }
-  g.fillStyle = KS.tooth; for (var i = 0; i < 5; i++) { var u = i / 4; poly(g, [[(9 + u * 9) * s, (-0.6 - u * 1.4) * s - J * u], [(10 + u * 9) * s, (1.2 - u) * s - J * u], [(11 + u * 9) * s, (-0.6 - u * 1.4) * s - J * u]]); poly(g, [[(9 + u * 9) * s, (1 + u * 1.6) * s + J * u], [(10 + u * 9) * s, (-0.6 + u) * s + J * u], [(11 + u * 9) * s, (1 + u * 1.6) * s + J * u]]); }
-  g.fillStyle = K; blob(g, 10 * s, -4.4 * s, 1.2 * s, 1.2 * s); g.fill(); g.fillStyle = KS.deep; for (i = 0; i < 3; i++) g.fillRect((1 + i * 2) * s, -3 * s, 0.7 * s, 4 * s);
-}
-X.kind('kisa_leap', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 물기둥에서 솟구쳐 줄을 따라 내려앉는 상어 (화면 좌표로 그려 배가 늘 아래)
-  var c = cos(p.a), sn = sin(p.a), Sx = x + c * 12, Sy = y + sn * 12, Ex = x + c * p.len, Ey = y + sn * p.len, pil = out(u01(f / 0.18)) * (1 - u01((f - 0.55) / 0.3)), t = u01((f - 0.12) / 0.62), H = V.cam ? Math.min(34, Math.max(6, y - V.cam.y - 46)) : 30, i;
-  if (pil > 0) { var ph = 50 * pil; g.globalAlpha = 0.9; [[KS.deep, 11], [KS.mid, 9], [KS.sea, 6.4], [KS.hi, 2]].forEach(function (k) { g.fillStyle = k[0]; g.beginPath(); g.moveTo(Sx - k[1], Sy + 4); for (i = 0; i <= 6; i++) g.lineTo(Sx - k[1] + sin(i + f * 20) * 1.6, Sy + 4 - ph * i / 6); for (i = 6; i >= 0; i--) g.lineTo(Sx + k[1] + sin(i * 1.3 + f * 20) * 1.6, Sy + 4 - ph * i / 6); g.closePath(); g.fill(); });      // 물기둥
-    g.fillStyle = KS.foam; for (i = 0; i < 5; i++) { blob(g, Sx + (i - 2) * 6, Sy + 4 - ph + sin(i * 2 + f * 30) * 2, 4, 3); g.fill(); } }
-  if (t > 0 && t < 1) { var n = p.n, k;
-    for (k = n - 1; k >= 0; k--) { var tk = u01(t - k * 0.12), px = Sx + (Ex - Sx + c * 30) * tk, py = Sy - 8 + (Ey - Sy + sn * 30) * tk - sin(PI * tk) * H, vx = (Ex - Sx + c * 30), vy = (Ey - Sy + sn * 30) - PI * cos(PI * tk) * H * 0.6;
-      if (tk <= 0) continue; g.globalAlpha = 1 - u01((tk - 0.85) / 0.15); g.save(); g.translate(px, py); g.rotate(Math.atan2(vy, vx)); if (vx < 0) g.scale(1, -1); shark(g, (p.big ? 1.85 : 1.6) * (1 - k * 0.3), V.calmN ? 0.6 : (tk < 0.62 ? 1 : 0.15)); g.restore();
-      g.globalAlpha = 0.5 * (1 - tk); g.fillStyle = KS.foam; for (i = 1; i < 4; i++) { blob(g, px - vx * 0.08 * i, py - vy * 0.08 * i + 6, 4 - i * 0.6, 3 - i * 0.5); g.fill(); } } }
-  g.globalAlpha = 1;
-} });
-function kisame(sid, big) {
-  var S = DS.SKILLS[sid]; if (!S || !S.beats) return; var Lt = (S.len || 6) * 16;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'kisame', own: 1,
-    cast: function (c) { cast0(c, KS.sea, 'back', S.beats[0], 3); c.sfx('water'); },
-    beat: function (c, i, last) {
-      c.fx('kisa_leap', { x: c.o[0], y: c.o[1], a: c.a0, len: Lt, n: big && last ? 3 : 1, big: big || last, dur: 1.1 });
-      c.at(0.25, function () { c.boom('water').shake(last ? (big ? 0.4 : 0.3) : 0.2).light(c.cx, c.cy, 34, KS.sea, 0.6, 0.2);
-        c.hits(function (x, y) { c.burst(x, y - 0.3, [KS.sea, KS.foam, KS.deep], last ? 6 : 4, { spd: 70, up: 40, life: 0.5, grav: 120, size: 2 }); }, 6); });
-      if (last) c.at(0.75, function () { c.sfx('water'); c.hits(function (x, y) { c.fx('shock', { x: x, y: y + 0.2, r0: 4, r: 20, w: 3, c: KS.foam, dur: 0.4 }); }, 4); });
-    } });
-}
-kisame('w_kisame', false); kisame('w_kisame_x', true);
 
 
 var TS = { slug: '#f4f8ff', sdk: '#4a6aa8', stripe: '#5aa8e8', heal: '#7aeea0', hdk: '#1a6a3a', hhi: '#e4ffe8', mark: '#a24ad8', mdk: '#3a1050', rock: '#8a7a64', rdk: '#3a3024', rhi: '#c4b49a' };
