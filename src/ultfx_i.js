@@ -7,7 +7,7 @@ var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
 var X = DS.skfx, U = DS.ultfx; if (!X || !U) return;
-var sin = Math.sin, cos = Math.cos, PI = Math.PI, hs = X.hs, W = '#ffffff', K = '#14121a';
+var sin = Math.sin, cos = Math.cos, PI = Math.PI, hs = X.hs, W = '#ffffff';
 var u01 = U.u01, out = U.out, frame = U.frame, follow = U.follow, lens = U.lens;
 // 앞(+x)을 향한 주먹 하나: 번짐 · 테 · 살, 손가락 마디 셋
 function fistPath(g, s) { g.beginPath(); g.moveTo(-5 * s, -5 * s); g.lineTo(3 * s, -6 * s); g.quadraticCurveTo(7.5 * s, -6 * s, 7.5 * s, -1.5 * s); g.lineTo(7.5 * s, 2.5 * s); g.quadraticCurveTo(7.5 * s, 6 * s, 3 * s, 6 * s); g.lineTo(-5 * s, 5 * s); g.closePath(); }
@@ -34,33 +34,9 @@ function ownLate(c) { var fx0 = c.fx; c.fx = function (k) { return /^wi3_late/.t
 U.mi = { sj: 1.15, sjx: 1.12, nz: 1.11, nzx: 1.09, mo: 1, mox: 1.03, sc: 1.06, scx: 1.04, po: 1, pox: 1, tl: 1.26, tlx: 1.2 };      // 박자로 나눈 기술의 배수 (tools/skdmg.js 로 잰다)
 
 // ───────── 상디 · 다리에 불을 붙여 둘레를 두 번 휘감고, 마지막에 크게 한 바퀴 (각성은 푸른 불꽃) ─────────
-var SJ = { fire: '#ff7a2a', hot: '#ffe27a', red: '#c8321e', pants: '#22222c', shoe: '#3a2a1c', blue: '#5ab8ff', bhot: '#e8f8ff', bdeep: '#1a4ab8' };
-X.kind('sanji_sweep', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var e = out(f / 0.55), a = f < 0.6 ? 1 : (1 - f) / 0.4, R = p.r, an = p.a0 + p.dir * (e * p.sw), c1 = p.big ? SJ.blue : SJ.fire, c2 = p.big ? SJ.bhot : SJ.hot, c3 = p.big ? SJ.bdeep : SJ.red, i, P = [], q;
-  for (i = 0; i <= 10; i++) { q = an - p.dir * p.sw * 0.55 * (1 - i / 10); P.push([x + cos(q) * R, y - 5 + sin(q) * R * 0.62]); }
-  band(g, P, 1, p.big ? 9 : 7, c3, c1, c2, a * 0.9);      // 휘감는 불길
-  for (i = 0; i < (p.lean ? 3 : 6); i++) { q = an - p.dir * 0.12 * i; g.globalAlpha = a * (1 - i * 0.14); g.fillStyle = i % 2 ? c2 : c1; frame(g, x + cos(q) * R, y - 5 + sin(q) * R * 0.62, q - PI / 2 * p.dir + PI, function () { lens(g, 0, 10 + hs(i + Math.floor(f * 20), p.sd) * 10, 3.4); g.fill(); }); }
-  frame(g, x, y - 6, an, function () {      // 다리: 바지와 구두
-    g.globalAlpha = a * 0.45; g.fillStyle = c1; lens(g, 2, R + 8, 10); g.fill();
-    g.globalAlpha = a; g.fillStyle = K; lens(g, 0, R + 1, 5.6); g.fill(); g.fillStyle = SJ.pants; lens(g, 1, R - 1, 4.2); g.fill(); g.fillStyle = '#4a4a58'; g.fillRect(4, -1, R - 10, 1);
-    g.fillStyle = K; blob(g, R + 1, 0, 6.4, 4.6); g.fill(); g.fillStyle = SJ.shoe; blob(g, R + 1, 0, 5.2, 3.6); g.fill(); g.fillStyle = c2; g.fillRect(R + 2, -2.4, 3, 1.2);
-  });
-  g.globalAlpha = 1;
-} });
 function sanji(sid, big) {
   var S = DS.SKILLS[sid]; if (!S) return;
   U.combo(sid, { beats: [0.35, 0.6, 0.95], w: [0.28, 0.28, 0.44], k: big ? U.mi.sjx : U.mi.sj, desc: S.desc.replace('둘레 2칸 적에게 기공', '불붙은 다리로 둘레 2칸 적을 세 번 휘감아 모두 기공') });
-  var B = DS.SKILLS[sid].beats || [0];
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'sanji', own: 1,
-    cast: function (c) { cast0(c, big ? SJ.blue : SJ.fire, 'sink', B[0], 3); c.sfx('fire'); c.light(c.ux, c.uy, 26, big ? SJ.blue : SJ.fire, 0.5, B[0]); c.burst(c.ux + c.s0 * 0.3, c.uy, [big ? SJ.blue : SJ.fire, big ? SJ.bhot : SJ.hot], 5, { spd: 20, up: 30, life: 0.4, size: 2 }); },
-    beat: function (c, i, last) {
-      c.fx('sanji_sweep', { x: c.o[0], y: c.o[1], a0: c.a0 + (i % 2 ? PI : 0), dir: i % 2 ? -1 : 1, sw: last ? PI * 2.2 : PI * 1.3, r: last ? (big ? 34 : 28) : 24, big: big, lean: c.lite, dur: last ? 0.65 : 0.4 });
-      if (!c.calm) c.pose('spin', 0.3, last ? 5 : 3);
-      c.hits(function (x, y) { c.burst(x, y - 0.3, [big ? SJ.blue : SJ.fire, big ? SJ.bhot : SJ.hot, K], last ? 4 : 2, { spd: 70, up: 20, life: 0.35, size: 2 }); }, 6);
-      if (!last) { c.sfx('kick').shake(0.12).light(c.o[0], c.o[1], 24, big ? SJ.blue : SJ.fire, 0.5, 0.15); return; }
-      c.boom('fireRoar').shake(big ? 0.4 : 0.28).stop(big ? 0.08 : 0.05).light(c.o[0], c.o[1], big ? 42 : 34, big ? SJ.blue : SJ.fire, 0.8, 0.35);
-      c.fx('stain', { x: c.o[0], y: c.o[1] + 0.2, r: big ? 26 : 20, c: '#3a1a10', dur: 1 });
-    } });
 }
 sanji('w_sanji', false); sanji('w_sanji_x', true);
 

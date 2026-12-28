@@ -8,11 +8,6 @@ var X = DS.skfx, U = DS.ultfx; if (!X || !U) return;
 var sin = Math.sin, cos = Math.cos, PI = Math.PI, TAU = PI * 2, max = Math.max, hs = X.hs, W = '#ffffff', u01 = U.u01, out = U.out, frame = U.frame, follow = U.follow, env = X.env;
 function pg(g, P) { g.beginPath(); for (var i = 0; i < P.length; i++) g.lineTo(P[i][0], P[i][1]); g.closePath(); }
 function petal(g, L, w) { g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(w, -L * 0.5, 0, -L); g.quadraticCurveTo(-w, -L * 0.5, 0, 0); }
-// 매끈한 닫힌 곡선: 점들 사이를 굽은 선으로 잇는다 (네모난 꺾임을 피한다)
-function cv(g, P) { var n = P.length, i, a, b; g.beginPath(); a = P[n - 1]; b = P[0]; g.moveTo((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); for (i = 0; i < n; i++) { a = P[i]; b = P[(i + 1) % n]; g.quadraticCurveTo(a[0], a[1], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); } g.closePath(); }
-// 세 단계 명암: 어두운 바탕 · 가운데 · 밝은 속을 크기를 줄여 겹친다
-function tone3(g, a, C, fn) { g.globalAlpha = a; g.fillStyle = C[0]; fn(1.12); g.fill(); g.fillStyle = C[1]; fn(1); g.fill(); g.fillStyle = C[2]; fn(0.6); g.fill(); }
-function abs(v) { return v < 0 ? -v : v; }
 function dot(g, x, y, r, c, a) { g.globalAlpha = a; g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }
 function oval(g, x, y, rx, ry, c, a) { g.globalAlpha = a; g.fillStyle = c; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, TAU); g.fill(); }
 function dist(ax, ay, bx, by) { return Math.sqrt((bx - ax) * (bx - ax) + (by - ay) * (by - ay)); }
@@ -55,38 +50,6 @@ function ult(sid, big, who, o) {
 
 // 새턴의 한 번 내려치는 박자는 유지한다. 낫과 보호막은 nightfold.js 에서 그린다.
 ['w_saturn','w_saturn_x'].forEach(function(sid){U.combo(sid,{beats:[.92],w:[1],k:1});});
-
-// ───────── 자타나 · 라어묶 두모 / 라져라사 두모 ─────────
-//   보통: 겨눈 자리 위에 화면의 삼분의 일만 한 실크해트가 거꾸로 떠서 휙 뒤집히고, 그 안에서 카드와 리본이 소용돌이로 쏟아져 적을 휩쓴다. 각성: 소용돌이에 흰 비둘기 떼가 섞여 날아오른다
-var ZT = { hat: ['#0a0a10', '#22222c', '#4a4a5a'], band: '#c81c2a', bandL: '#ff5a5a', card: '#fbf8f0', cardE: '#b8b0a0', pip: '#d81c2a', rib: ['#3a6ae8', '#e83a8a', '#f4c83a'], dove: ['#9aa0b4', '#dfe3ee', '#ffffff'] };
-X.kind('zt_hat', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 크게 떠서 뒤집히는 실크해트
-  var el = f * p.dur, up = out(u01(el / 0.2)), fl = out(u01((el - 0.15) / 0.25)), a = 1 - u01((el - p.dur + 0.3) / 0.3), cy = y - 40 + (V.calmN ? 0 : sin(el * 4) * 2);
-  frame(g, x, cy, (1 - fl) * PI, function () { g.scale(1.6 * up, 1.6 * up);
-    tone3(g, a, ZT.hat, function (k) { g.beginPath(); g.ellipse(0, 0, 18 * k, 5 * k, 0, 0, TAU); g.moveTo(-10 * k, 0); g.quadraticCurveTo(-11 * k, -12 * k, -10 * k, -22 * k); g.quadraticCurveTo(0, -25 * k, 10 * k, -22 * k); g.quadraticCurveTo(11 * k, -12 * k, 10 * k, 0); });
-    g.fillStyle = ZT.band; g.beginPath(); g.moveTo(-10.4, -3); g.quadraticCurveTo(0, -1, 10.4, -3); g.lineTo(10.6, -8); g.quadraticCurveTo(0, -6, -10.6, -8); g.fill(); g.fillStyle = ZT.bandL; g.fillRect(-8, -7, 5, 1.2); });
-  g.globalAlpha = 1;
-} });
-function card(g, a) { g.globalAlpha = a; g.fillStyle = ZT.cardE; cv(g, [[-4.4, -6.4], [4.4, -6.4], [4.4, 6.4], [-4.4, 6.4]]); g.fill(); g.fillStyle = ZT.card; cv(g, [[-3.8, -5.8], [3.8, -5.8], [3.8, 5.8], [-3.8, 5.8]]); g.fill(); g.fillStyle = ZT.pip; cv(g, [[0, -2.6], [2, 0], [0, 2.6], [-2, 0]]); g.fill(); }
-function dove(g, fl, a) { g.globalAlpha = a; g.fillStyle = ZT.dove[0]; cv(g, [[1, -1], [-4, -12 * fl], [-13, -11 * fl], [-6, -2]]); g.fill(); g.fillStyle = ZT.dove[2]; cv(g, [[7, -3], [3, -5], [-6, -2], [-12, 1], [-6, 3], [4, 2]]); g.fill(); dot(g, 6, -3.4, 0.9, '#20202a', a); g.fillStyle = ZT.dove[1]; cv(g, [[2, -1], [-2, -13 * fl], [-10, -12 * fl], [-4, 0]]); g.fill(); }
-X.kind('zt_swirl', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 뒤집힌 모자에서 쏟아지는 소용돌이: 카드 · 리본 · (각성) 비둘기
-  var el = f * p.dur, n = p.lean ? 10 : 18, i;
-  for (i = 0; i < n; i++) { var q = u01((el - hs(i, 2) * 0.35) / 0.7); if (q <= 0 || q >= 1) continue;
-    var th = q * 7 + i * 2.4, r = 6 + q * (34 + hs(i, 4) * 14), bx = x + cos(th) * r, by = y - 38 + q * 42 + sin(th) * r * 0.4, a = q < 0.85 ? 1 : (1 - q) / 0.15, kind = i % 3, fl = V.calmN ? 0.6 : sin(el * 30 + i);
-    if (kind === 0 && p.m) frame(g, bx, by - q * 30, 0, function () { g.scale(cos(th) < 0 ? -1.4 : 1.4, 1.4); dove(g, fl, a); });
-    else if (kind === 1) frame(g, bx, by, th * 1.3, function () { g.scale(1.3, 1.3 * abs(cos(th * 2))); card(g, a); });
-    else { g.globalAlpha = a; g.strokeStyle = ZT.rib[i % 3]; g.lineWidth = 2.6; g.beginPath(); g.moveTo(bx, by); g.quadraticCurveTo(bx - cos(th) * 10, by - 8, bx - cos(th - 0.6) * 16, by - sin(th) * 6 + 4); g.stroke(); } }
-  g.globalAlpha = 1;
-} });
-function zatanna(sid, big) {
-  ult(sid, big, 'zatanna', { col: ZT.bandL, pose: 'shake', snd: 'magic',
-    mark: function (c, e) { c.fx('zt_hat', { x: c.cx, y: c.cy, dur: e.dur + 1.1 }); c.fx('emit', { x: c.cx, y: c.cy - 2.5, rate: 18, n: 1, dur: e.dur, cols: ['#fff0a0', '#ffffff'], o: { spd: 24, up: 10, life: 0.5, size: 1.4 } }); },
-    beat: function (c) {
-      var x = c.cx, y = c.cy; c.sfx('whirl').shake(big ? 0.3 : 0.2).light(x, y, 60, '#fff0c0', 0.6, 0.6); if (big) c.flash('#ffffff', 0.06);
-      c.fx('zt_swirl', { x: x, y: y, m: big ? 1 : 0, lean: c.lite, dur: 1.1 });
-      c.hits(function (hx, hy) { c.burst(hx, hy - 0.4, [ZT.card, ZT.rib[0], ZT.rib[1]], 5, { spd: 50, up: 30, life: 0.5 }); }, 8);
-    } });
-}
-zatanna('w_zatanna', false); zatanna('w_zatanna_x', true);
 
 // ───────── 스네이프 · 섹튬셈프라 / 언제까지나 ─────────
 // 피해 보정이 이 등록을 읽는다. 칼자국과 사슴은 silverink.js에서 타격에 맞춰 그린다.

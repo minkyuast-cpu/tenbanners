@@ -196,7 +196,7 @@ M.wardEvent=function(c,w,events,i,draw){
   return M.ward(c,w,e,draw);
 };
 // 이미 끝난 회복량을 다시 계산하지 않고, 한 박자 안에서 실제로 받은 사람과 양을 읽는다.
-M.careBeat=function(c,ev,i,guard,pace){
+M.careBeat=function(c,ev,i,guard,gift){
   var a=c.motionState,v=c.V,e=ev[i],b={at:v.gclk,heal:[],clean:[],gauge:[]};
   a.beats.push(b);if(e.last)a.end=b;
   while(++i<ev.length){
@@ -204,8 +204,8 @@ M.careBeat=function(c,ev,i,guard,pace){
     var w=v.vu[h.id];if(!w||w.gone||w.u.dead||w.u.side!==c.u.side)continue;
     if(h.t==='heal'&&h.v>0&&!h.drain)b.heal.push({id:h.id,n:h.v});
     if(h.t==='cleanse')b.clean.push(h.id);
-    if(pace&&h.t==='mend'&&h.id===a.id)b.patient=h.tid;
-    if(pace&&h.t==='buff'&&h.s==='quick'&&firstGift(ev,i)&&M.bestow(c,ev,i,'quick',pace))a.party.push(h.id);
+    if(gift&&gift.key==='quick'&&h.t==='mend'&&h.id===a.id)b.patient=h.tid;
+    if(gift&&h.t==='buff'&&h.s===gift.key&&firstGift(ev,i)&&M.bestow(c,ev,i,gift.key,gift.draw))a.party.push(h.id);
     if(h.t==='gauge'&&h.by===a.id&&h.v>0)b.gauge.push(h.id);
     // 첫 회복에 이미 보호막이 생긴다. 같은 순간에 다른 가호로 바뀌었으면 장식을 달지 않는다.
     if(guard&&a.beats.length===1&&M.wardEvent(c,w,ev,i,guard))a.party.push(h.id);

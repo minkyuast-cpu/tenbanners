@@ -184,43 +184,11 @@ function luke(sid, big) {
 luke('w_luke', false); luke('w_luke_x', true);
 
 // ───────── 스티브 로저스 · 튕기는 방패 ─────────
-var ST = { navy: '#1c2f66', blue: '#3f72d8', steel: '#e6edf8', gray: '#9aa8c2', pale: '#cfe2ff', gold: '#ffe08a' };
-function disc(g, r, sq, rot) {      // 둥근 방패: 테 · 고리 · 가운데 배꼽. 글자와 문양은 없다
-  g.save(); g.rotate(rot); g.scale(1, sq); [[ST.navy, 1.1], [ST.steel, 1], [ST.blue, 0.8], [ST.steel, 0.58], [ST.navy, 0.38], [ST.gray, 0.2]].forEach(function (C) { g.fillStyle = C[0]; g.beginPath(); g.arc(0, 0, r * C[1], 0, 7); g.fill(); }); g.globalAlpha *= 0.55; g.fillStyle = W; g.beginPath(); g.arc(0, 0, r * 0.94, -2.7, -1.7); g.arc(0, 0, r * 0.3, -1.7, -2.7, true); g.fill(); g.restore();
-}
-// 던진 방패: 꺾이는 점(p.pts = [때, x, y])을 이어 날고, 지나온 길에 푸른 띠가 남는다
-X.kind('stibu_throw', { L: 1, draw: function (g, p, f, time, V) {
-  var el = f * p.dur, Q = p.pts, n = Q.length, T = [], i, k;
-  function at(t) { t = max(Q[0][0], min(Q[n - 1][0], t)); for (var j = 1; j < n - 1 && t > Q[j][0]; j++); var A = Q[j - 1], B = Q[j], u = (t - A[0]) / (B[0] - A[0]); return [(A[1] + (B[1] - A[1]) * u) * 16 + 8, (A[2] + (B[2] - A[2]) * u) * 16 + 3]; }
-  for (i = 1; i < n; i++) { k = Q[i][0]; if (el <= Q[i - 1][0]) break; var A = at(max(Q[i - 1][0], el - 0.3)), B = at(min(k, el)); if (el - 0.3 > k) continue; T.push([A, B, i]); }
-  T.forEach(function (t) { var dx = t[1][0] - t[0][0], dy = t[1][1] - t[0][1], L = Math.sqrt(dx * dx + dy * dy); if (L < 1) return; frame(g, t[0][0], t[0][1], Math.atan2(dy, dx), function () { lay(g, 0.85, ST.blue, ST.blue, ST.pale, function (m) { poly(g, [0, -1.2 * m, L, -p.r * 0.72 * m, L, p.r * 0.72 * m, 0, 1.2 * m]); }); }); });
-  if (el < Q[n - 1][0] + 0.06) { k = at(el); g.save(); g.translate(k[0], k[1]); g.globalAlpha = 1; disc(g, p.r, 0.72, V.calmN ? 0 : sin(el * 26) * 0.5); g.restore(); } g.globalAlpha = 1;
-} });
-// 커다란 방패가 벽이 되어 길을 밀고 나간다
-X.kind('stibu_wall', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, q = X.ease(u01(el / p.go)), a = min(1, el * 9) * (1 - u01((el - p.go - 0.12) * 4)), d = 8 + p.len * q, r = p.r * (0.7 + 0.3 * out(el * 6)), i;
-  frame(g, x, y - 6, p.a, function () { for (i = 0; i < 7; i++) { var yy = (i - 3) / 3.4 * r; g.globalAlpha = a * (i % 2 ? 0.75 : 0.45); g.fillStyle = i % 2 ? ST.pale : ST.blue; poly(g, [d - 4, yy - 2.6, d - 4, yy + 2.6, max(0, d - 34 - 30 * hs(i, p.sd)), yy]); }
-    g.globalAlpha = a; g.translate(d, 0); g.scale(0.42, 1); disc(g, r, 1, 0); g.scale(1 / 0.42, 1); g.globalAlpha = a * 0.9; g.fillStyle = W; g.beginPath(); g.moveTo(r * 0.2, -r * 1.08); g.quadraticCurveTo(r * 0.92, 0, r * 0.2, r * 1.08); g.quadraticCurveTo(r * 0.74, 0, r * 0.2, -r * 1.08); g.fill(); }); g.globalAlpha = 1;
-} });
 X.sound && X.sound('stibuClang', function (tone, noise) { tone(1320, 1250, 0.28, 'triangle', 0.12); tone(1990, 1900, 0.18, 'sine', 0.07); noise(0.04, 0.2, 3800, 0.8, 0, 'highpass'); }, 1.4);
 function stibu(sid, big) {
-  var B = big ? [0.36, 0.5, 0.64, 0.8, 1.5] : [0.36, 0.52, 0.86], last0 = B.length - 1;
+  var B = big ? [0.36, 0.5, 0.64, 0.8, 1.5] : [0.36, 0.52, 0.86];
   if (!U.combo(sid, big ? { beats: B, w: [1, 1, 1, 1, 3.8], k: 1.22, desc: '방패가 직선 5칸을 튕겨 다니며 네 번 때리고, 받아 든 방패로 밀고 나가 한 번 더 친다. 모두 더해 280%. 6초 동안 나를 노리게 하고 둘레 3칸 아군에게 공격의 120%만큼 보호막. 약점: 체력이 절반 아래면 세고 90% 이상이면 약하다.' }
     : { beats: B, w: [1, 1, 1.3], k: 1.18, desc: '방패를 던져 직선 5칸을 가는 길에 두 번, 돌아오는 길에 한 번 때린다. 모두 더해 220%. 5초 동안 나를 노리게 하고, 돌아온 방패로 둘레 2칸 아군에게 공격의 80%만큼 보호막. 약점: 체력이 절반 아래면 세고 90% 이상이면 약하다.' })) return;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'stibu', own: 1,
-    cast: function (c) {
-      open(c).dim(B[last0] + 0.45).castPose(ST.blue).pose('back', 0.28, 7).sfx('swoosh'); var o = c.o, s = c.s;
-      function P(t, d, w) { var q = on(c, d, w * s); return [t, q[0], q[1]]; }
-      c.at(0.2, function () { c.sfx('swoosh').fx('stibu_throw', { x: o[0], y: o[1], r: big ? 12 : 11, pts: big ? [P(0, 0, 0), P(0.16, 1.8, -1.1), P(0.3, 2.9, 1.1), P(0.44, 4, -1.1), P(0.6, 5.2, 0.4), P(0.86, 0, 0)] : [P(0, 0, 0), P(0.16, 2, -0.9), P(0.32, 5.1, 0.7), P(0.7, 0, 0)], dur: big ? 1.1 : 0.95 }); });
-      if (big) c.at(1.06, function () { c.pose('sink', 0.4, 5).sfx('stibuClang').light(o[0], o[1], 36, ST.pale, 0.6, 0.3); c.fx('stibu_wall', { x: o[0], y: o[1], a: c.a0, r: 24, len: 5, go: 0.34, dur: 0.38 }); });
-    },
-    beat: function (c, i, last) {
-      var a = c.a0, m = on(c, 3), cols = [ST.pale, ST.steel, ST.blue], d = big ? [1.8, 2.9, 4, 5.2][i] : [2, 5.1][i];
-      if (!last) { var q = on(c, d, big ? [-1.1, 1.1, -1.1, 0.4][i] * c.s : [-0.9, 0.7][i] * c.s); c.sfx('stibuClang').shake(0.16).stop(0.03); c.fx('star', { x: q[0], y: q[1], s: 11, c: ST.pale, dur: 0.22 }); chips(c, cols, 3); return; }
-      if (big) { c.fx('stibu_wall', { x: c.o[0], y: c.o[1], a: a, r: 42, len: 78, go: 0.3, dur: 0.72 }); if (!c.calm) c.lunge(cos(a), sin(a)).ghost(cos(a) * 0.8, sin(a) * 0.8, ST.blue, 0.4, 0.5); c.streak(8, a, ST.pale, 0.4, 0.25); }
-      bang(c, big, big ? 'quakeHit' : 'stibuClang', m[0], m[1], ST.pale, cols, a, big ? 1.2 : 2); if (big) c.sfx('stibuClang');
-      c.at(big ? 0.3 : 0.06, function () { c.ring(c.o[0], c.o[1], big ? 52 : 36, ST.pale, { dur: 0.55, rise: 6, w: 2 }).sfx('shield'); if (!big) c.light(c.o[0], c.o[1], 36, ST.pale, 0.6, 0.3); });
-    } });
 }
 stibu('w_stibu', false); stibu('w_stibu_x', true);
 

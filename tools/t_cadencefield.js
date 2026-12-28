@@ -156,7 +156,7 @@ module.exports=async (page,shot,L)=>{
           if(id==='kaitokid')traces.push([victim,'smudge']);
           if(id==='mcgonagall')traces.push([victim,'snare']);
           if(id==='rak')traces.push([victim,big?'snare':'seam']);
-          if(id==='wonder')traces.push([actor,'attire'],[actor,'vow']);
+          if(id==='wonder'||id==='stibu')traces.push([actor,'attire'],[actor,'vow']);
           if(id==='kate')traces.push([victim,'snare']);
           if(big&&id==='kate')traces.push([victim,'seam']);
           if(id==='colossus')traces.push([actor,'plate']);
@@ -164,13 +164,17 @@ module.exports=async (page,shot,L)=>{
           if(id==='wednesday')traces.push([victim,'toxin']);
           if(id==='shuri')traces.push([victim,'splinter']);
           if(big&&id==='iida')traces.push([victim,'snare']);
+          if(id==='sanji')traces.push([victim,'cinder']);
+          if(id==='zatanna')traces.push([victim,'snare']);
+          if(big&&id==='zatanna'||id==='hange')traces.push([victim,'seam']);
+          if(big&&id==='sindbad')traces.push([victim,'spray']);
           if(id==='mystique')traces.push([victim,'smudge']);
           if(id==='jinwoo'||id==='byakuya'||id==='tien'||id==='nightking'||id==='naruto'){
             const gang=m.units.filter(o=>o.owner===u.id&&o.role==='summon');
             check(gang.length===(id==='tien'||id==='naruto'?(big?5:4):(big?3:2)),'소환된 검병 수');
             for(const o of gang)traces.push([v.vu[o.id],'attire']);
           }
-          if(id==='brook')traces.push([actor,'rally']);
+          if(id==='brook'||id==='profx')traces.push([actor,'rally']);
           if(id==='chewie'||id==='gimli'||id==='joaquin'||id==='jessie')traces.push([actor,'attire']);
           if(id==='joaquin'||id==='tenten')traces.push([victim,'seam']);
           if(id==='jessie')traces.push([victim,'snare']);
@@ -205,5 +209,5 @@ module.exports=async (page,shot,L)=>{
     return {fields,duels,inherited,errors:D.skfx.stat.err,counts};
   },roster);
   console.log('hits',result.counts.join(','));
-  L.assert(result.fields===286&&result.duels===572&&result.inherited===508&&!result.errors,'들판 286회, 전당 양쪽 572회와 계승 508회');
+  L.assert(result.fields===300&&result.duels===600&&result.inherited===536&&!result.errors,'들판 300회, 전당 양쪽 600회와 계승 536회');
 };

@@ -136,33 +136,9 @@ function john(sid, big) {
 }
 
 // ───────── 에오메르 · 뿔피리 소리에 기병들이 스쳐 지나간다 / 동트는 빛을 지고 모두 함께 ─────────
-var EO = { ink: '#241a14', horse: '#8a5a34', white: '#f0e8dc', green: '#2f7a4c', steel: '#d8dee4', gold: '#f0c050', dawn: '#ffd890', dust: '#c8b088' };
-var GAL = [[[21,-29],[22,-36],[25,-30],[29,-28],[38,-19],[38,-16],[34,-14],[28,-18],[24,-17],[21,-9],[21,-5],[29,-7],[38,-10],[43,-4],[40,-2],[36,-7],[29,-3],[20,1],[27,7],[36,9],[37,13],[33,13],[25,11],[14,4],[2,3],[-8,0],[-14,6],[-24,9],[-32,16],[-36,14],[-27,5],[-22,1],[-32,3],[-42,8],[-44,5],[-33,-2],[-24,-6],[-23,-12],[-17,-16],[-6,-14],[6,-15],[12,-20],[16,-28]],[[21,-30],[22,-37],[25,-31],[29,-29],[37,-19],[37,-16],[33,-14],[28,-18],[24,-17],[20,-8],[18,-3],[16,5],[8,10],[0,11],[-1,7],[7,5],[10,0],[8,3],[4,12],[-5,17],[-8,14],[0,9],[2,3],[-8,1],[-10,4],[-3,9],[2,15],[-3,17],[-10,11],[-17,5],[-14,12],[-8,17],[-12,20],[-20,13],[-24,3],[-25,-8],[-20,-14],[-8,-14],[6,-15],[12,-20],[16,-28]]];
-function rider(g, z, a, C, far) {      // 창을 겨누고 달리는 기병. 투구에는 흰 말총
-  var H = GAL[z % 2]; g.globalAlpha = a; g.save(); g.scale(1.07,1.09); poly(g, EO.ink, H); g.restore(); poly(g, C, H); poly(g, EO.white, [[14,-21],[20,-33],[8,-30],[2,-24],[-6,-22],[4,-17]]); poly(g, EO.white, [[-21,-14],[-40,-17 - z % 2 * 4],[-52,-9],[-36,-10],[-24,-8]]); if (!far) { poly(g, EO.green, [[-3,-17],[8,-17],[7,-5],[-1,-3],[-6,-8]]); poly(g, EO.gold, [[-2,-7],[7,-8],[7,-5.6],[-1,-4]]); } poly(g, EO.green, [[-6,-34],[2,-36],[-10,-24],[-28,-20 - z % 2 * 5],[-34,-26],[-18,-30]]); poly(g, EO.ink, [[-6,-14],[7,-14],[8,-36],[-5,-37]]); poly(g, '#5c6a72', [[-4,-16],[5,-16],[6,-34],[-3,-35]]); disc(g, EO.steel, 2,-41,5.2,5.6); poly(g, EO.white, [[1,-47],[-6,-52],[-20,-45],[-24,-37],[-12,-41],[-2,-43]]); g.fillStyle = EO.ink; band(g, [[-24,-21],[58,-27]], function () { return 1.5; }); poly(g, EO.steel, [[54,-30],[74,-28.4],[55,-24]]);
-}
-X.kind('eom_ride', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 나란히 달려 지나가는 기병들과 흙먼지
-  var el = f * p.dur, a = min(1, f * 7) * min(1, (1 - f) * 6), z = V.calmN ? 0 : Math.floor(el * 11), i, d, q, X1, Y1, R = p.R; for (i = 0; i < R.length; i++) { q = R[i]; d = (f * 2 - 1) * p.len + q[0]; X1 = x + p.s * d; Y1 = y + q[1]; g.globalAlpha = a * 0.36; g.fillStyle = EO.dust; g.beginPath(); for (var j = 0; j < 4; j++) { var r = 4 + j * 2.4, u = X1 - p.s * (24 + j * 13), v = Y1 + 12 - j * 2.6; g.moveTo(u + r, v); g.arc(u, v, r, 0, PI * 2); } g.fill(); put(g, X1, Y1 + (V.calmN ? 0 : (z + i) % 2 * -2), p.s * q[2], q[2], 0, function () { rider(g, z + i, a, q[3] ? EO.white : i % 2 ? '#6c4428' : EO.horse, p.lean || R.length > 4); }); }
-} });
-X.kind('eom_dawn', { L: 0, draw: function (g, p, f, time, V, x, y) {      // 언덕 너머로 퍼지는 아침 빛
-  var o = out(f * 3), a = 0.5 * min(1, (1 - f) * 3), i, b; g.fillStyle = EO.dawn; for (i = 0; i < 7; i++) { b = PI + (i + 0.5) * PI / 7; g.globalAlpha = a * (i % 2 ? 0.6 : 0.9); pts(g, [[x + cos(b - 0.1) * 22, y - 20 + sin(b - 0.1) * 22],[x + cos(b - 0.13) * 130 * o, y - 20 + sin(b - 0.13) * 130 * o],[x + cos(b + 0.13) * 130 * o, y - 20 + sin(b + 0.13) * 130 * o],[x + cos(b + 0.1) * 22, y - 20 + sin(b + 0.1) * 22]]); g.fill(); } g.globalAlpha = a * 1.4; g.beginPath(); g.arc(x, y - 20,28 * o, PI, 0); g.closePath(); g.fill(); g.globalAlpha = 1;
-} });
-X.kind('eom_horn', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 뿔피리와 퍼지는 소리 물결
-  var a = min(1, f * 8) * min(1, (1 - f) * 4), i, r; put(g, x, y - 34, p.s, 1,-0.2, function () { g.globalAlpha = a; g.fillStyle = EO.ink; band(g, [[-22,-4],[-15,7],[-3,12],[10,7],[18,-6],[20,-14]], function (v) { return 2.2 + v * v * 7; }); g.fillStyle = EO.white; band(g, [[-21,-3],[-15,7],[-3,12],[10,7],[18,-6],[19.8,-12.6]], function (v) { return 1 + v * v * 5.8; }); g.fillStyle = EO.gold; band(g, [[-5,11.6],[-1,11.6]], function () { return 3.6; }); band(g, [[17.4,-4.6],[19,-8.6]], function () { return 6.4; }); g.strokeStyle = EO.gold; for (i = 0; i < 3; i++) { r = 12 + ((f * 1.6 + i / 3) % 1) * 34; g.globalAlpha = a * (1 - (r - 12) / 34); g.lineWidth = 2.6; g.beginPath(); g.arc(20,-14, r, -2.1,-0.4); g.stroke(); } });
-} });
 function eom(sid, big) {
-  var B = big ? [0.38,0.54,0.7,1.36] : [0.38,0.6,1.12], n = B.length - 1;
+  var B = big ? [0.38,0.54,0.7,1.36] : [0.38,0.6,1.12];
   U.combo(sid, { beats: B, w: big ? [1,1,1,2.6] : [1,1,1.9], k: big ? 1.225 : 1.205, desc: big ? '뿔피리를 불면 기병들이 세 번 스쳐 가고, 동트는 빛을 지고 모두 함께 내달린다. 둘레 2칸 적에게 모두 더해 270%, 마지막에 2칸 밀어낸다. 둘레 4칸 아군의 게이지 +45. 약점: 곁에 기병, 비병이 둘 이상이면 세고, 하나도 없으면 약하다.' : '뿔피리를 불면 기병이 두 번 스쳐 가고, 셋이 나란히 내달린다. 둘레 2칸 적에게 모두 더해 210%, 마지막에 1칸 밀어낸다. 둘레 3칸 아군의 게이지 +30. 약점: 곁에 기병, 비병이 둘 이상이면 세고, 하나도 없으면 약하다.' });
-  reg(sid, 'eomer', big, {
-    cast: function (c) {
-      con(c); var o = c.o, s = c.s0; c.dim(big ? 1.5 : 1.2).castPose(EO.gold).sfx('shout').fx('eom_horn', { x: o[0], y: o[1], s: s, dur: big ? 0.8 : 0.62 }); function go(t, dir, R, len, dur) { c.at(t - dur * 0.5, function () { c.sfx('swoosh').fx('eom_ride', { x: o[0], y: o[1], s: dir, R: R, len: len, lean: c.lite, dur: dur }); }); }
-      go(B[0], s, [[0,-12,0.62]], 92,0.52); go(B[1], big ? -s : -s, [[0,14,0.7]], 92,0.52); if (big) go(B[2], s, [[0,0,0.7]], 92,0.52);
-      if (big) { c.at(B[n] - 0.5, function () { c.sfx('shout').fx('eom_dawn', { x: o[0], y: o[1], dur: 1.1 }); }); go(B[n], s, [[-20,-34,0.62],[-46,-20,0.66],[18,-10,0.72],[-66,4,0.72],[30,10,0.86,1],[-22,26,0.8],[-78,34,0.8]], 118,0.86); } else go(B[n], s, [[-26,-18,0.68],[20,2,0.84,1],[-20,22,0.76]], 104,0.7);
-    },
-    beat: function (c, i, last) {
-      var o = c.o, Q = marks(c), s = c.s0; Q.slice(0,6).forEach(function (q, j) { c.fx('uf_slit', { x: q[0], y: q[1], tid: q[2], lx: q[0], ly: q[1], jx: 0, jy: -3, a: (i % 2 ? PI : 0) + 0.1, len: last ? 48 : 34, w: last ? 3 : 2, core: W, c: EO.steel, dur: 0.24 }); c.burst(q[0], q[1] + 0.2, [EO.dust, '#6a4a30', EO.steel], last ? 4 : 2, { spd: 100, up: 50, grav: 150, life: 0.45, size: 2.2 }); }); if (!last) { c.sfx('quakeHit').shake(0.14); return; }
-      c.boom('quakeHit').shake(big ? 0.45 : 0.32).stop(big ? 0.08 : 0.06).flash(EO.dawn, big ? 0.09 : 0.06).light(o[0], o[1], 44, EO.dawn, 0.75,0.5).streak(big ? 12 : 6, s < 0 ? PI : 0, EO.dawn, 0.4,0.22); if (big) c.wash(EO.dawn, 0.1,0.9); [-0.9,0.3,1.4].forEach(function (d) { c.fx('uf_scar', { x: o[0] - s * 4, y: o[1] + d, a: s < 0 ? PI : 0, len: 128, w: 1.8, c: '#4a3424', c2: EO.dust, grow: 0.2, dur: 2.2 }); });
-    } });
 }
 
 davi('w_davinci', false); davi('w_davinci_x', true); hong8('w_honggildong', false); hong8('w_honggildong_x', true); dany('w_daenerys', false); dany('w_daenerys_x', true);

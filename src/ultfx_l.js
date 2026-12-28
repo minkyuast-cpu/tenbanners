@@ -9,7 +9,6 @@ var sin = Math.sin, cos = Math.cos, PI = Math.PI, max = Math.max, min = Math.min
 function con(c) { if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c); }
 function last(B) { return B && B.length ? B[B.length - 1] : 0.3; }
 function al(g, v) { g.globalAlpha = v; }
-function fp(g, a, c) { g.fillStyle = c; g.beginPath(); g.moveTo(a[0], a[1]); for (var i = 2; i < a.length; i += 2) g.lineTo(a[i], a[i + 1]); g.fill(); }
 // 세모 여럿을 길 하나로 (T = [x0,y0,x1,y1,x2,y2, …])
 function tri(g, T, c) { g.fillStyle = c; g.beginPath(); for (var i = 0; i < T.length; i += 6) { g.moveTo(T[i], T[i + 1]); g.lineTo(T[i + 2], T[i + 3]); g.lineTo(T[i + 4], T[i + 5]); } g.fill(); }
 // 세 겹 (옅은 번짐 → 밝은 테 → 어두운 심지): path(m) 은 m 배 크기의 길을 만든다
@@ -20,57 +19,6 @@ function pl(g, P, m, ox, oy) { m = m || 1; ox = ox || 0; oy = oy || 0; g.beginPa
 function band(g, P, w) { var n = P.length - 1, L = [], R = [], i, a, b, d, q; for (i = 0; i <= n; i++) { a = P[max(0, i - 1)]; b = P[min(n, i + 1)]; d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; q = w(i / n); L.push([P[i][0] - (b[1] - a[1]) / d * q, P[i][1] + (b[0] - a[0]) / d * q]); R.unshift([P[i][0] + (b[1] - a[1]) / d * q, P[i][1] - (b[0] - a[0]) / d * q]); } pl(g, L.concat(R)); }
 function blob(g, r, sd, k) { var i, n = 9, an, rr; g.beginPath(); for (i = 0; i <= n; i++) { an = i / n * PI * 2; rr = r * (0.8 + 0.32 * hs(i % n + k, sd)); g[i ? 'lineTo' : 'moveTo'](cos(an) * rr, sin(an) * rr); } g.closePath(); }
 function dirOf(c) { return c.dx < -0.01 ? -1 : 1; }
-
-// ───────── 아오키지 · 아이스 블록 / 아이스 에이지 ─────────
-//   하늘에서 떨어지는 모난 얼음덩이와 깨져 흩어지는 얼음 조각. 각성은 먼저 땅이 얼어 가시가 솟는다. 얼음
-var AO = { k: '#1a4a7a', m: '#4a9ad8', i: '#9ad8ff', p: '#eefaff' };
-var ICE = [[-30, -18], [-8, -34], [26, -28], [34, -4], [24, 22], [-14, 28], [-34, 8]];
-X.kind('sindbad_block', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var h = p.hit, S = p.big ? 1.35 : 1, k = u01(f / h), fy = -170 * (1 - k * k), b = u01((f - h) / (1 - h)), a = f < h ? min(1, f / 0.08) : 1 - b, i, q, T = [];
-  al(g, min(1, k * 1.4) * 0.35 * (1 - b)); g.fillStyle = AO.k; g.beginPath(); g.ellipse(x, y + 4, 34 * S * (0.4 + 0.6 * k), 12 * S * (0.4 + 0.6 * k), 0, 0, PI * 2); g.fill();
-  if (b > 0) {      // 얼어붙은 바닥과 둘레의 얼음 가시
-    al(g, 0.5 * (1 - b)); g.fillStyle = AO.p; g.beginPath(); g.ellipse(x, y + 4, 44 * S * out(b * 4), 17 * S * out(b * 4), 0, 0, PI * 2); g.fill();
-    for (i = 0; i < 10; i++) { q = i / 10 * PI * 2; var r = 36 * S, hh = 18 * S * sin(PI * u01(b * 2.4 - i * 0.03)), cx = x + cos(q) * r, cy = y + 4 + sin(q) * r * 0.4; T.push(cx - 4, cy, cx + (cos(q) * 3), cy - hh, cx + 4, cy); }
-    al(g, 1 - b); tri(g, T, AO.i);
-  }
-  g.save(); g.translate(x, y - 10 + fy); g.scale(S, S * (f < h ? 1 + (1 - k) * 0.12 : 1 - 0.1 * sin(PI * min(1, b * 5))));
-  if (f < h) { al(g, a * 0.5); g.strokeStyle = AO.p; g.lineWidth = 2; g.beginPath(); for (i = 0; i < 5; i++) { g.moveTo(-24 + i * 12, -30); g.lineTo(-24 + i * 12, -30 - 50 * (1 - k) - 10); } g.stroke(); }
-  if (b < 0.35) {
-    q = b / 0.35; al(g, a);
-    three(g, a * (1 - q), AO.m, AO.i, function (m) { pl(g, ICE, m); });
-    al(g, a * (1 - q) * 0.8); fp(g, [-30, -18, -8, -34, 26, -28, 4, -12], AO.p); fp(g, [4, -12, 26, -28, 34, -4, 24, 22], AO.k);
-    al(g, a * (1 - q)); g.strokeStyle = AO.p; g.lineWidth = 1.4; g.beginPath(); g.moveTo(4, -12); g.lineTo(-14, 28); g.moveTo(-6, 0); g.lineTo(-30, 2); if (b > 0) { g.moveTo(4, -12); g.lineTo(-20, -10); g.moveTo(8, 4); g.lineTo(22, 16); } g.stroke();
-  }
-  g.restore();
-  if (b > 0 && b < 0.7) {      // 깨져 흩어지는 얼음 조각
-    T = []; q = out(b / 0.7);
-    for (i = 0; i < (p.lean ? 6 : 12); i++) { var an = -PI * (0.1 + 0.8 * hs(i, p.sd)), sp = (30 + 40 * hs(i + 5, p.sd)) * S, sx = x + cos(an) * sp * q * (i % 2 ? 1.4 : -1.4), sy = y - 14 + sin(an) * sp * q + 60 * q * q, z = (5 + 5 * hs(i + 9, p.sd)) * S; T.push(sx, sy - z, sx + z * 0.7, sy + z * 0.3, sx - z * 0.6, sy + z * 0.5); }
-    al(g, 1 - b / 0.7); tri(g, T, AO.i);
-  }
-  al(g, 1);
-} });
-X.kind('sindbad_frost', { L: 0, draw: function (g, p, f, time, V, x, y) {      // 쓴 이에서 과녁까지 땅이 얼고 얼음 가시가 차례로 솟는다
-  var dx = p.tx - x, dy = p.ty - y, a = f < 0.7 ? 1 : (1 - f) / 0.3, n = p.lean ? 6 : 11, i, t, h, T = [], Q = [], go = out(f / 0.35);
-  al(g, a * 0.45); g.strokeStyle = AO.p; g.lineWidth = 9; g.lineCap = 'round'; g.beginPath(); g.moveTo(x, y + 4); g.lineTo(x + dx * go, y + 4 + dy * go); g.stroke(); g.lineCap = 'butt';
-  for (i = 0; i < n; i++) { t = (i + 1) / n; if (t > go) break; h = (14 + 10 * hs(i, p.sd)) * sin(PI * u01((f - t * 0.35) / 0.6)); if (h <= 0) continue; var cx = x + dx * t + (hs(i + 3, p.sd) - 0.5) * 12, cy = y + 4 + dy * t; T.push(cx - 5, cy, cx + (hs(i, 7) - 0.5) * 6, cy - h, cx + 5, cy); Q.push(cx - 2, cy, cx + (hs(i, 7) - 0.5) * 6, cy - h, cx + 1, cy); }
-  al(g, a); tri(g, T, AO.m); tri(g, Q, AO.p);
-  al(g, 1);
-} });
-function sindbad(sid, big) {      // 엔진이 0.9초 뒤에 떨어뜨린다 (fall): 그 순간에 얼음덩이가 닿게 그린다
-  var S = DS.SKILLS[sid]; if (!S) return;
-  var T0 = S.fall ? S.fall.delay : 0.3;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'sindbad', own: 1,
-    cast: function (c) {
-      var D = T0 + 0.75; con(c); c.dim(D).castPose(AO.i).sfx('freeze').light(c.ux, c.uy, 26, AO.i, 0.5, 0.5); if (!c.calm) c.pose('rise', 0.4, 3);
-      c.fx('sindbad_block', { x: c.cx, y: c.cy, big: big, lean: c.lite, hit: T0 / D, dur: D });
-      if (big) c.fx('sindbad_frost', { x: c.ux, y: c.uy, tx: c.cx, ty: c.cy, lean: c.lite, dur: T0 + 0.4 });
-    },
-    beat: function (c) {
-      c.boom('iceBreak').shake(big ? 0.45 : 0.3).stop(big ? 0.06 : 0.04).light(c.cx, c.cy, 48, AO.p, 0.8, 0.35); c.fx('crack', { x: c.cx, y: c.cy + 0.3, r: big ? 32 : 24, n: 7, c: AO.i, dur: 1.6 }); if (big) c.wash(AO.k, 0.08, 0.7);
-      c.hits(function (tx, ty) { c.burst(tx, ty - 0.3, [AO.i, AO.p, AO.m], c.lite ? 3 : 7, { spd: 60, up: 40, life: 0.5, grav: 120 }); }, 8);
-    } });
-}
-sindbad('w_sindbad', false); sindbad('w_sindbad_x', true);
 
 // ───────── 가프 · 사랑의 주먹 / 은하 충격 ─────────
 //   위에서 내리꽂히는 커다란 주먹(소매와 손가락 마디). 각성은 두 번째 주먹에 땅이 한 번 접혔다 펴지고 별이 돈다. 주먹

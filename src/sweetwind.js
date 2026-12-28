@@ -4,9 +4,10 @@
 var X=D.skfx,M=D.ultMotion,P=M.pen,place=P.place,stroke=P.stroke,oval=P.oval,poly=P.poly;
 var sin=Math.sin,pi=Math.PI,ramp=P.ramp,sat=D.stellar.brush.sat;
 var ink='#391e44',jam='#972e5a',red='#f0436b',pink='#ff94a5',light='#fff9dc',mint='#7de6c0',green='#199e92',teal='#1d5268';
+var wheels={key:'quick',draw:skate};
 function watch(c,ev,i){
   var a=c.sweetwind;
-  M.careBeat(c,ev,i,null,skate);
+  M.careBeat(c,ev,i,null,wheels);
   // 늦게 온 치료가 한꺼번에 끝나면 마지막 박자 뒤 여운만 남긴다.
   if(a.end&&c.pump)c.pump.dur=c.pump.t+.94;
   if(!M.visibleCaster(c.V,a))return;
