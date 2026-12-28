@@ -1,6 +1,6 @@
 // 명품 필살기 (af): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
-//   이야기와 화면에서 온 아홉 사람. 얼굴 대신 물건 · 그림자 · 움직임으로:
-//   보로미르 = 산을 넘는 뿔나팔, 브리엔느 = 땅에 박은 방패와 도는 칼, 칼 드로고 = 뛰어드는 말 그림자와 초승달 칼, 오베린 = 도는 창과 큰 독사,
+//   이야기와 화면에서 온 여덟 사람. 얼굴 대신 물건 · 그림자 · 움직임으로:
+//   브리엔느 = 땅에 박은 방패와 도는 칼, 칼 드로고 = 뛰어드는 말 그림자와 초승달 칼, 오베린 = 도는 창과 큰 독사,
 //   프로도 = 잿빛 속에 내려앉는 금빛 반지, 가모라 = 펼쳐지는 칼과 별빛 칼자국, 해그리드 = 하늘을 나는 오토바이,
 //   오코예 = 비브라늄 창의 돌진, 메라 = 굳은 물의 창과 방패
 var DS = globalThis.DS = globalThis.DS || {};
@@ -36,40 +36,6 @@ function face(c) { var ex = 0, en = 0; if (c.u) c.near(c.u.x, c.u.y, 40, functio
 function ownLate(c) { var fx0 = c.fx; c.fx = function (k) { return /^wi3_late/.test(k) ? null : fx0.apply(c, arguments); }; }
 function poly(g, P) { g.beginPath(); g.moveTo(P[0][0], P[0][1]); for (var i = 1; i < P.length; i++) g.lineTo(P[i][0], P[i][1]); g.closePath(); g.fill(); }
 function ring(cx, cy, r, ry, n) { var P = [], k; for (k = 0; k <= n; k++) P.push([cx + cos(k * PI * 2 / n) * r, cy + sin(k * PI * 2 / n) * ry]); return P; }
-
-// ───────── 보로미르 · 큰 뿔나팔을 들어 올리고 (준비) 길게 불면 금빛 소리 물결이 겹겹이 번지고 (몰아치기) 숨을 고른 뒤 (숨) 먼 산줄기 위로 큰 물결 하나가 넘어간다 (마지막) ─────────
-var BR = { ivory: '#f0e2c0', idk: '#4a3418', ihi: '#fffaf0', silver: '#c8d0dc', gold: '#ffd24a', gdk: '#a87a10', mt: '#3a4a6a', mt2: '#5a6a8a', snow: '#eef4ff' };
-function horn(g, s) {      // 굽은 뿔나팔: 가는 입 → 넓은 나팔 (테 · 상아빛 · 빛), 은 테 셋
-  var P = [[-14 * s, 4 * s], [-6 * s, -2 * s], [4 * s, -4 * s], [12 * s, -2 * s], [18 * s, 4 * s]];
-  band(g, P, 1.2 * s, 6 * s, BR.idk, BR.ivory, BR.ihi, g.globalAlpha);
-  g.fillStyle = BR.idk; blob(g, 19 * s, 5.6 * s, 4 * s, 6.6 * s); g.fill(); g.fillStyle = BR.gdk; blob(g, 19 * s, 5.6 * s, 2.8 * s, 5.2 * s); g.fill();
-  [[-6, -2], [4, -4], [12, -2]].forEach(function (q, i) { g.save(); g.translate(q[0] * s, q[1] * s); g.rotate(i * 0.3 - 0.2); g.fillStyle = BR.idk; g.fillRect(-1.2 * s, -(2.6 + i) * s, 2.4 * s, (5.2 + i * 2) * s); g.fillStyle = BR.silver; g.fillRect(-0.7 * s, -(2.2 + i) * s, 1.4 * s, (4.4 + i * 2) * s); g.restore(); });
-}
-X.kind('boro_mt', { L: 0, draw: function (g, p, f, time, V, x, y) {      // 먼 산줄기 (땅 쪽에 그려 사람들이 그 앞에 선다)
-  var a = X.env(f, 0.15, 0.25), k; g.globalAlpha = a * 0.8;
-  [[BR.mt, 0, 1], [BR.mt2, 6, 0.7]].forEach(function (M) { g.fillStyle = M[0]; g.beginPath(); g.moveTo(x - 170, y + 2); for (k = 0; k <= 10; k++) g.lineTo(x - 170 + k * 34, y - 6 - M[1] - (k % 2 ? 22 : 4) * M[2] - hs(k, 4) * 6); g.lineTo(x + 170, y + 2); g.closePath(); g.fill();
-    g.fillStyle = BR.snow; for (k = 1; k < 10; k += 2) { var px = x - 170 + k * 34, py = y - 6 - M[1] - 22 * M[2] - hs(k, 4) * 6; poly(g, [[px, py], [px + 6, py + 6], [px + 2, py + 4], [px - 2, py + 7], [px - 6, py + 6]]); } });
-  g.globalAlpha = 1;
-} });
-X.kind('boro_horn', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a = X.env(f, 0.04, 0.12), up = out(u01(f / 0.18)), s = p.s, hx = x + s * 12, hy = y - 10 - 6 * up, bx = hx + s * 30, by = hy + 6, i, fin = u01((f - 0.62) / 0.34);
-  for (i = 0; i < 6; i++) { var q = u01((f - 0.18 - i * 0.06) / 0.42); if (q <= 0 || q >= 1) continue; var r = 6 + q * 100;      // 겹겹이 번지는 소리 물결
-    g.globalAlpha = a * (1 - q); g.strokeStyle = BR.gdk; g.lineWidth = 6 * (1 - q) + 1.4; g.beginPath(); g.arc(bx, by, r, s > 0 ? -0.9 : PI - 0.9, s > 0 ? 0.9 : PI + 0.9); g.stroke(); g.strokeStyle = BR.gold; g.lineWidth = 3 * (1 - q) + 0.8; g.stroke(); }
-  if (fin > 0) { var R = 20 + out(fin) * 150; g.globalAlpha = a * (1 - fin); g.strokeStyle = BR.gdk; g.lineWidth = 10; g.beginPath(); g.ellipse(x, y - 4, R, R * 0.42, 0, PI * 1.02, PI * 1.98); g.stroke(); g.strokeStyle = BR.gold; g.lineWidth = 6; g.stroke(); g.strokeStyle = BR.ihi; g.lineWidth = 2; g.stroke(); }      // 산을 넘는 큰 물결
-  g.globalAlpha = a * (f < 0.7 ? 1 : 1 - u01((f - 0.7) / 0.1)); g.save(); g.translate(hx, hy); if (s < 0) g.scale(-1, 1); g.rotate(-0.15 - 0.1 * up); horn(g, p.big ? 1.75 : 1.6); g.restore();
-  g.globalAlpha = 1;
-} });
-function boromir(sid, big) {
-  if (!DS.SKILLS[sid]) return;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'boromir', own: 1,
-    cast: function (c) { cast0(c, BR.gold, 'rise', 0.3, 3); c.sfx('charge'); },
-    beat: function (c) {
-      c.fx('boro_horn', { x: c.ux, y: c.uy, s: face(c), big: big, dur: 1.8 }); c.at(0.95, function () { c.fx('boro_mt', { x: c.ux, y: c.uy - 1.4, dur: 0.95 }); });
-      c.at(0.3, function () { c.boom('wind').shake(0.18).light(c.ux, c.uy, 40, BR.gold, 0.6, 0.6); });
-      c.at(1.15, function () { c.boom('shout').shake(big ? 0.34 : 0.26).flash(BR.gold, 0.16); c.who(true, function (x, y) { c.fx('shock', { x: x, y: y + 0.2, r0: 3, r: 13, w: 2, c: BR.gold, dur: 0.5 }); c.burst(x, y - 0.4, [BR.gold, BR.ihi], 3, { spd: 14, up: 26, life: 0.5, size: 2 }); }, 8); });
-    } });
-}
-boromir('w_boromir', false); boromir('w_boromir_x', true);
 
 // ───────── 타스의 브리엔느 · 긴 방패를 땅에 박고 (준비) 큰 칼이 둘레를 두 바퀴 가르고 (몰아치기) 칼을 세운 뒤 (숨) 등 뒤로 커다란 푸른 방패의 빛이 아군을 덮는다 (마지막) ─────────
 var BN = { blue: '#2f5fae', bdk: '#101c3a', bhi: '#7aa8f0', gold: '#e8b848', gdk: '#6a4a10', steel: '#d8e0ec', sdk: '#2a3040', glow: '#a8d0ff' };

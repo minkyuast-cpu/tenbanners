@@ -1,14 +1,14 @@
 // 명품 필살기 (i): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
-//   주먹이 아닌 것이 많은 열 사람. 서로 멀게:
+//   주먹이 아닌 것이 많은 아홉 사람. 서로 멀게:
 //   상디 = 불붙은 다리가 둘레를 휘감는 돌려차기, 네즈코 = 분홍 불꽃이 피었다 터지고 걷어차기, 록 리 = 붕대가 풀리며 하늘로 차올렸다 내리꽂기,
 //   진모리 = 앞으로 크게 도는 초승달 뒤돌려차기, 샹치 = 열 개의 고리가 돌다가 사방으로 날아갔다 돌아온다,
-//   포 = 새끼손가락 하나에 땅을 타고 번지는 금빛 물결과 복숭아 꽃잎, 타이렁 = 적마다 세 줄 발톱 자국과 굳는 몸, 교메이 = 쇠사슬의 가시 철구와 손도끼,
+//   포 = 새끼손가락 하나에 땅을 타고 번지는 금빛 물결과 복숭아 꽃잎, 타이렁 = 적마다 세 줄 발톱 자국과 굳는 몸,
 //   사쿠라 = 내리친 주먹에 땅이 들려 바위판이 솟는다, 이소룡 = 번개 같은 발차기 넷, 멈춤, 1인치 주먹에 물결이 퍼진다 (얼굴은 그리지 않는다)
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
 var X = DS.skfx, U = DS.ultfx; if (!X || !U) return;
-var sin = Math.sin, cos = Math.cos, PI = Math.PI, max = Math.max, hs = X.hs, W = '#ffffff', K = '#14121a';
+var sin = Math.sin, cos = Math.cos, PI = Math.PI, hs = X.hs, W = '#ffffff', K = '#14121a';
 var u01 = U.u01, out = U.out, frame = U.frame, follow = U.follow, lens = U.lens;
 // 앞(+x)을 향한 주먹 하나: 번짐 · 테 · 살, 손가락 마디 셋
 function fistPath(g, s) { g.beginPath(); g.moveTo(-5 * s, -5 * s); g.lineTo(3 * s, -6 * s); g.quadraticCurveTo(7.5 * s, -6 * s, 7.5 * s, -1.5 * s); g.lineTo(7.5 * s, 2.5 * s); g.quadraticCurveTo(7.5 * s, 6 * s, 3 * s, 6 * s); g.lineTo(-5 * s, 5 * s); g.closePath(); }
@@ -21,8 +21,6 @@ function fist(g, s, core, rim, a, glow) {
 // 둥근 덩이 (네 굽이 곡선)
 function blob(g, x, y, rx, ry) { g.beginPath(); g.moveTo(x + rx, y); g.quadraticCurveTo(x + rx, y + ry, x, y + ry); g.quadraticCurveTo(x - rx, y + ry, x - rx, y); g.quadraticCurveTo(x - rx, y - ry, x, y - ry); g.quadraticCurveTo(x + rx, y - ry, x + rx, y); g.closePath(); }
 function puff(g, x, y, r, col, a) { g.globalAlpha = a; g.fillStyle = col; blob(g, x, y, r, r * 0.8); g.fill(); blob(g, x - r * 0.7, y + r * 0.2, r * 0.6, r * 0.5); g.fill(); blob(g, x + r * 0.7, y + r * 0.25, r * 0.55, r * 0.45); g.fill(); }
-// 쓴 이에서 맞은 이까지: 틀의 각도와 거리
-function aim(V, p, x, y) { var t = follow(V, p), dx = t[0] - x, dy = t[1] - y - 2; return { a: Math.atan2(dy, dx), D: max(10, Math.sqrt(dx * dx + dy * dy)), t: t }; }
 function cast0(c, col, pose, t, amp) { if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c); c.a0 = c.ang; c.o = [c.ux, c.uy]; c.s0 = c.dx < -0.01 ? -1 : 1; c.dim(t + 0.6).castPose(col); if (!c.calm) c.pose(pose, t, amp); }
 function tgt(c) { var id = c.ids && c.ids[0], p = id != null ? c.pos(id) : null; return { id: id, x: p ? p[0] : c.cx, y: p ? p[1] : c.cy }; }
 // 굵은 띠: 점들을 따라 두께가 w0 → w1 로 바뀌는 매끈한 띠. 어두운 테 · 몸빛 · 밝은 심의 세 겹 (ribbon 은 한 겹)
@@ -271,37 +269,6 @@ function tailung(sid, big) {
     } });
 }
 tailung('w_tailung', false); tailung('w_tailung_x', true);
-
-// ───────── 히메지마 교메이 · 굵은 고리의 쇠사슬 끝에서 검은 가시 철구와 손도끼가 번갈아 날아가고, 마지막에 둘이 부딪힌다 (각성은 쇠에 붉은 금이 달아오른다) ─────────
-var GY = { iron: '#2e2e38', dk: '#0e0e14', hi: '#8a8e9c', glint: '#d8dce8', ring: '#6a6a78', hot: '#ff4a1a', glow: '#ffb03a', wood: '#6a4228' };
-X.kind('gyo_throw', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var A = aim(V, p, x, y), go = f < 0.45 ? out(f / 0.45) : 1 - 0.3 * u01((f - 0.6) / 0.4), D = A.D * go, a = f < 0.8 ? 1 : (1 - f) / 0.2, arc = (p.axe ? -1 : 1) * 14 * sin(PI * go), i, n = max(3, Math.floor(D / 7)), r = p.big ? 12.5 : 10.5;
-  frame(g, x, y - 6, A.a, function () {
-    for (i = 0; i <= n; i++) { var q = i / n, cx = D * q, cy = arc * sin(PI * q); g.globalAlpha = a; g.fillStyle = GY.dk; if (i % 2) { blob(g, cx, cy, 3.6, 2.2); g.fill(); g.fillStyle = GY.ring; blob(g, cx, cy, 2.6, 1.3); g.fill(); g.fillStyle = GY.dk; blob(g, cx, cy, 1.4, 0.5); g.fill(); } else { blob(g, cx, cy, 2.2, 3.4); g.fill(); g.fillStyle = GY.ring; blob(g, cx, cy, 1.2, 2.4); g.fill(); } }      // 굵은 고리가 엇갈려 이어진 사슬
-    g.translate(D, arc * 0); g.rotate(V.calmN ? 0 : f * 14);
-    if (p.axe) { g.fillStyle = GY.dk; g.fillRect(-10, -2, 13, 4); g.fillStyle = GY.wood; g.fillRect(-9, -1.2, 11, 2.4); g.fillStyle = GY.dk; g.beginPath(); g.moveTo(1, -2.6); g.quadraticCurveTo(12, -13, 15, 2); g.quadraticCurveTo(8, 5, 1, 3.6); g.closePath(); g.fill(); g.fillStyle = GY.iron; g.beginPath(); g.moveTo(2.4, -1.4); g.quadraticCurveTo(11, -10, 13.2, 1.6); g.quadraticCurveTo(7, 3, 2.4, 2.4); g.closePath(); g.fill(); g.fillStyle = p.big ? GY.hot : GY.glint; g.beginPath(); g.moveTo(9, -7.6); g.quadraticCurveTo(12.6, -4, 13.2, 1.6); g.lineTo(12, 1.4); g.quadraticCurveTo(11.2, -3.6, 8.2, -6.8); g.closePath(); g.fill(); return; }
-    for (i = 0; i < 8; i++) { g.save(); g.rotate(i * PI / 4); g.fillStyle = GY.dk; g.beginPath(); g.moveTo(r - 1, -3); g.lineTo(r + 6.4, 0); g.lineTo(r - 1, 3); g.closePath(); g.fill(); g.fillStyle = GY.hi; g.beginPath(); g.moveTo(r, -1.4); g.lineTo(r + 4.4, 0); g.lineTo(r, 0.4); g.closePath(); g.fill(); g.restore(); }      // 쇠빛 가시
-    g.fillStyle = GY.dk; blob(g, 0, 0, r + 1.4, r + 1.4); g.fill(); g.fillStyle = GY.iron; blob(g, 0, 0, r, r); g.fill(); g.fillStyle = GY.hi; blob(g, -r * 0.38, -r * 0.4, r * 0.3, r * 0.2); g.fill(); g.fillStyle = GY.glint; blob(g, -r * 0.45, -r * 0.48, r * 0.12, r * 0.08); g.fill();
-    if (p.big) { g.globalAlpha = a * (0.7 + 0.3 * sin(f * 30)); g.fillStyle = GY.hot; [[-0.5, -0.1, 0.3], [0.1, 0.4, -0.6], [0.4, -0.5, 0.9]].forEach(function (q) { g.save(); g.rotate(q[2]); g.fillRect(q[0] * r, q[1] * r, r * 0.8, 1.2); g.restore(); }); }      // 달아오른 붉은 금
-  });
-  g.globalAlpha = 1;
-} });
-function gyomei(sid, big) {
-  var S = DS.SKILLS[sid]; if (!S || !S.beats) return; var B = S.beats;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'gyomei', own: 1,
-    cast: function (c) { cast0(c, big ? GY.hot : GY.ring, 'back', B[0], 4); c.sfx('hook'); },
-    beat: function (c, i, last) {
-      var T = tgt(c);
-      c.fx('gyo_throw', { x: c.o[0], y: c.o[1], tid: T.id, lx: T.x, ly: T.y, axe: i % 2 === 1, big: big, dur: last ? 0.55 : 0.4 });
-      if (last) c.fx('gyo_throw', { x: c.o[0], y: c.o[1], tid: T.id, lx: T.x, ly: T.y, axe: true, big: big, dur: 0.55 });
-      c.at(0.12, function () {
-        c.sfx(last ? 'quakeHit' : 'slam').shake(last ? (big ? 0.42 : 0.3) : 0.14).light(T.x, T.y, last ? 40 : 22, big ? GY.hot : GY.glint, last ? 0.8 : 0.45, 0.2);
-        c.burst(T.x, T.y - 0.3, big ? [GY.hot, GY.glow, GY.dk] : [GY.glint, W, GY.dk], last ? 12 : 4, { spd: last ? 120 : 70, up: 20, life: 0.4, size: 2 });
-        if (last) { c.stop(big ? 0.08 : 0.06); c.fx('crack', { x: T.x, y: T.y + 0.3, r: big ? 28 : 22, n: 7, c: big ? GY.hot : GY.hi, dur: 2 }); c.fx('shock', { x: T.x, y: T.y + 0.2, r0: 4, r: big ? 32 : 24, w: 3, c: big ? GY.glow : W, dur: 0.45 }); }
-      });
-    } });
-}
-gyomei('w_gyomei', false); gyomei('w_gyomei_x', true);
 
 // ───────── 하루노 사쿠라 · 주먹에 차크라를 모아 땅을 내리치면, 땅이 들려 바위판이 사방으로 솟고 꽃잎이 날린다 (각성은 초록 무늬가 땅을 타고 번진다) ─────────
 var SK = { pk: '#ff9ac0', grn: '#6ae88a', rock: '#9a8a74', rdk: '#4a3a2c', rhi: '#d8ccb4', skin: '#f2d6b0', w: '#fff4f8' };

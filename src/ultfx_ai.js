@@ -1,6 +1,6 @@
 // 명품 필살기 (ai): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
-//   만화와 웹툰에서 온 열 사람. 얼굴 대신 물건 · 그림자 · 움직임으로:
-//   오션 마스터 = 삼지창과 땅을 덮는 큰 물결, 블랙 만타 = 줄 달린 작살과 투구의 붉은 두 눈, 엔도르시 = 신수를 두른 돌진과 큰 발차기 호, 밤 = 검은 신수의 바늘과 푸른 꽃잎,
+//   만화와 웹툰에서 온 아홉 사람. 얼굴 대신 물건 · 그림자 · 움직임으로:
+//   오션 마스터 = 삼지창과 땅을 덮는 큰 물결, 엔도르시 = 신수를 두른 돌진과 큰 발차기 호, 밤 = 검은 신수의 바늘과 푸른 꽃잎,
 //   쿤 = 빛나는 네모 등대 넷과 계산의 그물, 라크 = 큰 창의 돌진과 꿰뚫린 바위, 베르 = 어둠 속 두 눈과 투명한 날개, 큰 발톱 자국, 최종인 = 불로 빚은 창과 불기둥,
 //   라이 = 붉게 번지는 핏빛 들판과 내리누르는 힘, 프랑켄슈타인 = 하늘에서 떨어지는 보랏빛 큰 창
 var DS = globalThis.DS = globalThis.DS || {};
@@ -69,39 +69,6 @@ function orm(sid, big) {
     } });
 }
 orm('w_orm', false); orm('w_orm_x', true);
-
-// ───────── 블랙 만타 · 등 뒤에 붉은 두 눈의 큰 투구 그림자가 떠오르고 (준비) 줄 달린 작살이 적을 꿰어 끌어당기고 (몰아치기) 줄이 팽팽히 멈췄다가 (숨) 두 눈에서 붉은 빛줄기가 쏟아진다 (마지막) ─────────
-var BM = { sh: '#141820', rim: '#3a4458', hi: '#6a7890', red: '#ff2a2a', rhi: '#ffb0a0', rope: '#c8b890', steel: '#dce4f0' };
-function helm(g, s, glow) {      // 둥근 투구 그림자 (얼굴 대신 붉은 두 눈알 · 볏 · 귀 장치)
-  g.fillStyle = BM.rim; blob(g, 0, 0, 15 * s, 14 * s); g.fill(); g.fillStyle = BM.sh; blob(g, 0, 0, 13.6 * s, 12.6 * s); g.fill(); g.fillStyle = BM.hi; blob(g, -5 * s, -7 * s, 5 * s, 2.4 * s); g.fill();
-  g.fillStyle = BM.rim; poly(g, [[-2 * s, -13 * s], [2 * s, -13 * s], [1 * s, -19 * s], [-1 * s, -19 * s]]); g.fillRect(-17 * s, -2 * s, 4 * s, 6 * s); g.fillRect(13 * s, -2 * s, 4 * s, 6 * s);
-  [-1, 1].forEach(function (k) { g.globalAlpha *= 1; g.fillStyle = BM.rim; blob(g, k * 5.6 * s, 1 * s, 5.4 * s, 5.4 * s); g.fill(); g.fillStyle = BM.red; blob(g, k * 5.6 * s, 1 * s, 4.4 * s, 4.4 * s); g.fill(); g.fillStyle = BM.rhi; blob(g, k * 5.6 * s - 1.4 * s, -0.4 * s, 1.4 * s * (1 + glow), 1.2 * s * (1 + glow)); g.fill(); });
-}
-X.kind('manta_helm', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var t = follow(V, p), a = X.env(f, 0.06, 0.12), up = out(u01(f / 0.15)), hx = x + p.s * 4, hy = y - 22 - 6 * up, el = f * p.dur, b0 = p.b0, b1 = p.b1, i;
-  g.globalAlpha = a * 0.25 * up; g.fillStyle = BM.red; blob(g, hx, hy, 26, 22); g.fill();
-  g.globalAlpha = a * up; g.save(); g.translate(hx, hy); helm(g, p.big ? 1.45 : 1.3, el > b1 ? 1 : 0); g.restore();
-  var hq = u01((el - b0 + 0.15) / 0.15), pull = u01((el - b0) / 0.3);      // 줄 달린 작살
-  if (hq > 0 && el < b1 + 0.1) { var sx = x + p.s * 6, sy = y - 10, ex = sx + (t[0] - sx) * hq, ey = sy + (t[1] - 10 - sy) * hq, sag = (1 - pull) * 14 * hq;
-    g.globalAlpha = a; g.strokeStyle = BM.sh; g.lineWidth = 2.2; g.beginPath(); g.moveTo(sx, sy); g.quadraticCurveTo((sx + ex) / 2, (sy + ey) / 2 + sag, ex, ey); g.stroke(); g.strokeStyle = BM.rope; g.lineWidth = 1; g.stroke();
-    g.save(); g.translate(ex, ey); g.rotate(Math.atan2(ey - sy, ex - sx)); g.fillStyle = BM.sh; poly(g, [[-6, -2.4], [8, 0], [-6, 2.4]]); g.fillStyle = BM.steel; poly(g, [[-4, -1.4], [6, 0], [-4, 1.4]]); g.fillStyle = BM.sh; poly(g, [[-2, 0], [-6, -5], [-4, 0]]); poly(g, [[-2, 0], [-6, 5], [-4, 0]]); g.restore(); }
-  var bq = u01((el - b1 + 0.05) / 0.12), bf = 1 - u01((el - b1 - 0.4) / 0.3);      // 두 눈의 붉은 빛줄기
-  if (bq > 0 && bf > 0) [-1, 1].forEach(function (k) { var ex2 = hx + k * 7.5, ey2 = hy + 1.4, A = Math.atan2(t[1] - 10 - ey2, t[0] - ex2), D = Math.sqrt((t[0] - ex2) * (t[0] - ex2) + (t[1] - 10 - ey2) * (t[1] - 10 - ey2)) * bq;
-    frame(g, ex2, ey2, A, function () { g.globalAlpha = a * bf * 0.45; g.fillStyle = BM.red; lens(g, -2, D + 8, p.big ? 9 : 7); g.fill(); g.globalAlpha = a * bf; g.fillStyle = BM.red; lens(g, 0, D + 4, p.big ? 4.4 : 3.6); g.fill(); g.fillStyle = W; lens(g, 2, D, 1.4); g.fill(); }); });
-  if (el > b1 && bf > 0) { var e = u01((el - b1) / 0.4); g.globalAlpha = a * (1 - e); g.strokeStyle = BM.red; g.lineWidth = 4; g.beginPath(); g.arc(t[0], t[1] - 10, 6 + e * 30, 0, PI * 2); g.stroke(); }
-  g.globalAlpha = 1;
-} });
-function blackmanta(sid, big) {
-  if (!DS.SKILLS[sid]) return;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'blackmanta', own: 1,
-    cast: function (c) { var B = DS.SKILLS[sid].beats || [0.15, 0.55]; cast0(c, BM.red, 'back', B[0], 3); c.sfx('charge'); var T = tgt(c); c.fx('manta_helm', { x: c.ux, y: c.uy, s: c.s0, tid: T.id, lx: T.x, ly: T.y, b0: B[0], b1: B[1], big: big, dur: B[1] + 1 }); },
-    beat: function (c, i, last) {
-      var T = tgt(c);
-      if (!last) { c.boom('arrow').shake(0.2).stop(0.05); c.burst(T.x, T.y - 0.3, [BM.steel, W], 4, { spd: 60, up: 16, life: 0.3, size: 2 }); c.at(0.1, function () { c.sfx('hook'); }); }
-      else { c.boom('zap').sfx('crit').shake(big ? 0.38 : 0.28).stop(0.07).flash(BM.red, 0.16).light(T.x, T.y - 0.5, 40, BM.red, 0.8, 0.35); c.burst(T.x, T.y - 0.4, [BM.red, BM.rhi, W], 8, { spd: 80, up: 20, life: 0.45, size: 2 }); }
-    } });
-}
-blackmanta('w_blackmanta', false); blackmanta('w_blackmanta_x', true);
 
 // ───────── 엔도르시 자하드 · 신수가 몸 둘레를 휘감고 (준비) 분홍빛 꼬리를 끌며 줄을 꿰뚫고 달려 (몰아치기) 끝에서 몸을 틀었다가 (숨) 화면을 가르는 큰 발차기 호와 별빛이 터진다 (마지막) ─────────
 var EN = { pink: '#ff7ad0', pdk: '#5a1050', phi: '#ffe0f4', vio: '#a07aff', sky: '#bfe8ff', gold: '#ffe08a' };

@@ -1,5 +1,5 @@
 // 명품 필살기 (h): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
-//   리바이 = 바퀴처럼 도는 소용돌이, 미카사 = 곧게 내리꽂히는 쌍칼. 스톰 = 회오리 구름과 그 눈, 타츠마키 = 떠오른 바위
+//   리바이 = 바퀴처럼 도는 소용돌이, 미카사 = 곧게 내리꽂히는 쌍칼. 타츠마키 = 떠오른 바위
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
@@ -212,27 +212,6 @@ function mika(sid, big) {
     } });
 }
 
-// ───────── 스톰 · 땅 위를 도는 큰 태풍과 그 고요한 눈. 번개는 구름 벽을 따라 휜다 ─────────
-var SR = { slate: '#33475c', mid: '#6d8ca4', pale: '#d2e6ee', core: '#fdfff4', bolt: '#dff8a8' };
-X.kind('storm_disc', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 위에서 내려다본 태풍: 다섯 팔과 빈 눈
-  var el = f * p.dur, o = out(f * 4), cl = p.shut ? X.ease(sg(el, p.shut - 0.1, p.shut + 0.05)) : 0, a = 0.7 * (f > 0.72 ? (1 - f) / 0.28 : min(1, f * 6)), r = p.r * o * (1 - cl * 0.24), k = V.calmN ? 0 : -el * (5 + cl * 9), e = 0.34 - cl * 0.27, i, j, b, u, P, n = p.lean ? 4 : 5; g.save(); g.translate(x, y); g.scale(p.s, 0.6); g.rotate(k); for (i = 0; i < n; i++) [[SR.slate, 0.29, 0, 0.9], [SR.mid, 0.17, 0.1, 0.95], [SR.pale, 0.065, 0.2, 1]].forEach(function (m) { P = []; for (j = 0; j <= 8; j++) { u = j / 8; b = i * PI * 2 / n - u * 2.3 + m[2]; P.push([cos(b) * r * (e + (1 - e) * u), sin(b) * r * (e + (1 - e) * u)]); } g.globalAlpha = a * m[3]; g.fillStyle = m[0]; band(g, P, function (q) { return r * m[1] * (1 - q * 0.93) + 0.5; }); g.fill(); }); g.globalAlpha = a; g.strokeStyle = SR.pale; g.lineWidth = 2; ell(g, 0, 0, r * e * 0.94, r * e * 0.94); g.stroke(); g.restore(); g.globalAlpha = 1;
-} });
-X.kind('storm_arc', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 바람에 실려 휘어 가는 번개
-  var tx = p.x1 * 16 + 8, ty = p.y1 * 16 + 2, a = f > 0.45 ? (1 - f) / 0.55 : 1, k = kn(V, f * p.dur, 16), P = [], i, q, d = Math.hypot(tx - x, ty - y) || 1, h = min(1, f * 5), n = 9; for (i = 0; i <= n; i++) { q = i / n * h; P.push([x + (tx - x) * q + (ty - y) / d * sin(PI * q) * p.bow + (i && i < n ? (hs(i + k * 9, p.sd) - 0.5) * 9 : 0), y - 4 + (ty - y + 4) * q - (tx - x) / d * sin(PI * q) * p.bow + (i && i < n ? (hs(i + k * 5, p.sd + 2) - 0.5) * 9 : 0)]); } volt(g, P, p.w, SR.core, SR.bolt, a); if (!p.lean) for (i = 3; i < 8; i += 2) volt(g, zig(P[i][0], P[i][1], P[i][0] + (hs(i, p.sd) - 0.5) * 46, P[i][1] + (hs(i, p.sd + 5) - 0.5) * 34, 3, 4, i, k), p.w * 0.4, SR.core, SR.bolt, a); g.globalAlpha = 1;
-} });
-X.kind('storm_wind', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 바깥으로 풀려 나가는 바람결
-  var o = out(f * 1.6), a = 1 - f, i, j, b, P, r; g.save(); g.translate(x, y); g.scale(p.s, 0.6); for (i = 0; i < 6; i++) { P = []; r = p.r * (0.5 + 0.8 * o) * (0.8 + hs(i, p.sd) * 0.4); b = i * 1.05 - o * 1.6; for (j = 0; j <= 6; j++) P.push([cos(b - j * 0.14) * r, sin(b - j * 0.14) * r]); g.globalAlpha = a * 0.85; g.fillStyle = i % 2 ? SR.pale : SR.mid; band(g, P, function (q) { return 4.5 * sin(PI * q) * a + 0.2; }); g.fill(); } g.restore(); g.globalAlpha = 1;
-} });
-function storm(sid, big) {
-  reg(sid, 'storm', big, {
-    cast: function (c) { con(c); c.dim(big ? 1.7 : 1.2).castPose(SR.pale).sfx('wind'); c.fx('storm_disc', { x: c.cx, y: c.cy, r: big ? 76 : 54, s: c.s0, shut: big ? 0.98 : 0.74, lean: c.lite, dur: big ? 1.5 : 1.12 }); },
-    beat: function (c) {
-      var q = marks(c)[0] || [c.cx, c.cy], x = q[0], y = q[1], s = c.s0, go = big ? 1 : 0.76; c.Q = [[x, y]]; c.boom('zap').shake(0.18).stop(0.05).light(x, y, 36, SR.bolt, 0.8, 0.3); c.fx('storm_arc', { x: c.o[0], y: c.o[1] - 0.6, x1: x, y1: y, bow: s * 26, w: big ? 3 : 2.5, lean: c.lite, dur: 0.4 }); c.burst(x, y, [SR.core, SR.bolt, SR.mid], 9, { spd: 110, up: 30, life: 0.4, size: 2 });
-      c.at(go, function () { var i, b, Q = c.Q, r = big ? 4.2 : 3; c.boom('thunderBig').shake(big ? 0.45 : 0.32).stop(big ? 0.09 : 0.07).flash(SR.core, big ? 0.1 : 0.07).light(x, y, 44, SR.bolt, 0.85, 0.5); if (big) c.wash(SR.mid, 0.1, 0.8); for (i = 0; i < (big ? 6 : 4); i++) { b = i * PI * 2 / (big ? 6 : 4) + 0.5; c.fx('storm_arc', { x: x + cos(b) * r, y: y + sin(b) * r * 0.6, x1: x, y1: y, bow: s * 22, w: big ? 2.7 : 2.1, lean: big ? c.lite || i % 2 : 1, dur: big ? 0.6 : 0.45 }); } c.fx('storm_wind', { x: x, y: y, r: big ? 88 : 60, s: s, dur: big ? 0.9 : 0.7 }); Q.slice(0, 7).forEach(function (p) { bits(c, p[0], p[1], [SR.core, SR.bolt, SR.mid], 3); }); c.fx('crack', { x: x, y: y + 0.3, r: big ? 44 : 28, n: big ? 11 : 8, c: SR.bolt, dur: 2.4 }); });
-    },
-    chain: function (c, a, b, n) { if (!c.Q) c.Q = []; c.Q.push(b); c.at(0.14 + n * (big ? 0.09 : 0.12), function () { c.sfx('zap').fx('storm_arc', { x: a[0], y: a[1], x1: b[0], y1: b[1], bow: (n % 2 ? -1 : 1) * 15, w: big ? 2.4 : 2, lean: 1, dur: 0.34 }); c.burst(b[0], b[1], [SR.core, SR.bolt], 3, { spd: 80, up: 20, life: 0.3, size: 1.8 }); }); } });
-}
-
 // ───────── 타츠마키 · 땅을 뜯어 띄우고, 초록 힘으로 비튼다 / 벼랑 둘을 세워 손뼉 치듯 ─────────
 var TT = { deep: '#0e5a3c', rim: '#3cf09a', pale: '#c8ffe0', rock: '#5c5048', lit: '#a08c78', dark: '#352c2a', grass: '#6a9a4a' };
 function stone(g, r, sd, a, glow) {      // 뜯겨 나온 바위: 위는 풀, 아래는 뾰족한 뿌리흙
@@ -289,6 +268,6 @@ function denji(sid, big) {
 
 frieza('w_frieza', false); frieza('w_frieza_x', true); toshi('w_hitsugaya', false); toshi('w_hitsugaya_x', true); roy('w_mustang', false); roy('w_mustang_x', true);
 ulq('w_ulquiorra', false); ulq('w_ulquiorra_x', true);
-riba('w_ribawi', false); riba('w_ribawi_x', true); mika('w_mikasa', false); mika('w_mikasa_x', true); storm('w_storm', false); storm('w_storm_x', true);
+riba('w_ribawi', false); riba('w_ribawi_x', true); mika('w_mikasa', false); mika('w_mikasa_x', true);
 tats('w_tatsumaki', false); tats('w_tatsumaki_x', true); denji('w_denji', false); denji('w_denji_x', true);
 })();

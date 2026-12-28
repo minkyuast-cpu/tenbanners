@@ -1,5 +1,5 @@
 // 명품 필살기 (v): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
-//   이노스케 = 멧돼지 탈의 사람이 뛰어들고 남는 X 자 칼자국 여섯, 시노부 = 큰 나비 모양으로 모인 나비 떼와 바늘 찌르기, 도우마 = 큰 쥘부채 둘과 화면을 채우는 얼음 연꽃,
+//   이노스케 = 멧돼지 탈의 사람이 뛰어들고 남는 X 자 칼자국 여섯, 시노부 = 큰 나비 모양으로 모인 나비 떼와 바늘 찌르기,
 //   키사메 = 물기둥에서 솟구쳐 덮치는 큰 상어, 네지 = 도는 차크라 공과 땅의 팔괘 손바닥, 츠나데 = 이마의 무늬 · 뒤집히는 땅 · 초록 치유의 물결,
 //   지라이야 = 하늘에서 떨어지는 큰 두꺼비, 클로로 = 화면 높이의 책에서 튀어나오는 네 가지 능력, 죠스케 = 분홍 주먹의 연타와 원래대로 맞춰지는 땅과 방패, 폴나레프 = 은빛 장갑 팔의 부채살 찌르기와 화면을 가로지르는 한 번
 var DS = globalThis.DS = globalThis.DS || {};
@@ -127,41 +127,6 @@ function shinobu(sid, big) {
     } });
 }
 shinobu('w_huatuo', false); shinobu('w_huatuo_x', true);
-
-// ───────── 도우마 · 큰 금빛 쥘부채 둘이 펼쳐져 (준비) 얼음 안개를 휘몰아 부치고 (몰아치기) 접혔다가 (숨) 땅에서 화면을 채우는 얼음 연꽃 한 송이가 피어 깨진다 (마지막) ─────────
-var DM = { gold: '#ffd24a', gdk: '#7a4a08', ghi: '#fff4c8', ice: '#bfeaff', idk: '#1e5a98', ihi: '#f4fcff', mist: '#d8f0ff', rib: '#5a3a10', mid: '#86c8f0' };
-function fan(g, s, open) {      // 펼친 쥘부채: 살과 금빛 종이 (글자 없음)
-  var sw = 1.7 * open, i, an;
-  g.fillStyle = DM.gdk; g.beginPath(); g.moveTo(0, 0); for (i = 0; i <= 10; i++) { an = -PI / 2 - sw / 2 + sw * i / 10; g.lineTo(cos(an) * 18 * s, sin(an) * 18 * s); } g.closePath(); g.fill();
-  g.fillStyle = DM.gold; g.beginPath(); for (i = 0; i <= 10; i++) { an = -PI / 2 - sw / 2 + sw * i / 10; g.lineTo(cos(an) * 16.6 * s, sin(an) * 16.6 * s); } for (i = 10; i >= 0; i--) { an = -PI / 2 - sw / 2 + sw * i / 10; g.lineTo(cos(an) * 6 * s, sin(an) * 6 * s); } g.closePath(); g.fill();
-  g.fillStyle = DM.ghi; g.beginPath(); for (i = 0; i <= 10; i++) { an = -PI / 2 - sw / 2 + sw * i / 10; g.lineTo(cos(an) * 16 * s, sin(an) * 16 * s); } for (i = 10; i >= 0; i--) { an = -PI / 2 - sw / 2 + sw * i / 10; g.lineTo(cos(an) * 13 * s, sin(an) * 13 * s); } g.closePath(); g.fill();
-  g.fillStyle = DM.rib; for (i = 0; i <= 10; i++) { an = -PI / 2 - sw / 2 + sw * i / 10; frame(g, 0, 0, an, function () { g.fillRect(0, -0.35 * s, 17 * s, 0.7 * s); }); }
-}
-function petal(g, w, h, a) { [[DM.idk, 1.18], [DM.mid, 1], [DM.ice, 0.72], [DM.ihi, 0.3]].forEach(function (k) { var m = k[1]; g.globalAlpha = a; g.fillStyle = k[0]; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(w * m, -h * 0.5, 0, -h * (0.55 + 0.45 * m)); g.quadraticCurveTo(-w * m, -h * 0.5, 0, 0); g.fill(); }); }
-X.kind('douma_fans', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a = X.env(f, 0.05, 0.12), open = out(u01(f / 0.15)) * (f < 0.48 ? 1 : 1 - 0.7 * u01((f - 0.48) / 0.1)), sw = V.calmN ? 0 : sin(f * 14) * 0.6 * (f > 0.15 && f < 0.48), fa = f < 0.6 ? 1 : 1 - u01((f - 0.6) / 0.1), i, B = p.big ? 1.15 : 1;
-  for (i = 0; i < (p.lean ? 3 : 7); i++) { var q = u01((f - 0.15 - i * 0.03) / 0.35); if (q <= 0 || q >= 1) continue; var an = (i - 3) * 0.5;      // 부채질로 휘몰아 가는 얼음 안개
-    g.globalAlpha = a * 0.4 * (1 - q); g.fillStyle = DM.mist; blob(g, x + p.s * (20 + 70 * q) + an * 8, y - 14 + an * 12 * q, 10 + 18 * q, 6 + 8 * q); g.fill(); g.fillStyle = DM.ihi; blob(g, x + p.s * (24 + 70 * q) + an * 8, y - 16 + an * 12 * q, 2, 2); g.fill(); }
-  [-1, 1].forEach(function (k) { g.save(); g.translate(x + k * 18, y + 8); g.rotate(k * (1.3 + sw)); g.globalAlpha = a * fa; fan(g, 2.1 * B, open); g.restore(); });
-  var e = out(u01((f - 0.6) / 0.2)), br = u01((f - 0.86) / 0.14), H = 40 * B;      // 화면을 채우는 얼음 연꽃 한 송이
-  if (e > 0) { g.save(); g.translate(x, y + 6); g.scale(1, 0.86);
-    [[9, 1.0, 0.5], [7, 0.78, 0.35], [5, 0.56, 0.2]].forEach(function (R) { for (var j = 0; j < R[0]; j++) { var an = -PI / 2 + (j - (R[0] - 1) / 2) * (R[2] + 2.6 / R[0]); g.save(); g.rotate(an + PI / 2); g.translate(0, -br * 50 * R[1]); g.rotate(br * (j % 2 ? 1 : -1)); petal(g, H * 0.32 * R[1], H * R[1] * e, a * (1 - br)); g.restore(); } });
-    g.globalAlpha = a * (1 - br); g.fillStyle = DM.ihi; blob(g, 0, -6 * e, 6 * B, 4 * B); g.fill(); g.restore(); }
-  g.globalAlpha = 1;
-} });
-function douma(sid, big) {
-  if (!DS.SKILLS[sid]) return;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'douma', own: 1,
-    cast: function (c) { cast0(c, DM.ice, 'sink', 0.3, 2); c.sfx('freeze'); },
-    beat: function (c) {
-      c.fx('douma_fans', { x: c.ux, y: c.uy, s: c.s0, big: big, lean: c.lite, dur: 1.8 });
-      c.boom('wind').shake(0.18).light(c.ux, c.uy, big ? 42 : 34, DM.ice, 0.6, 0.4);
-      c.hits(function (x, y) { c.burst(x, y - 0.3, [DM.ice, DM.ihi, DM.gold], 3, { spd: 40, up: 20, life: 0.5, size: 2 }); }, 6);
-      c.at(1.1, function () { c.sfx('freeze'); c.fx('stain', { x: c.ux, y: c.uy + 0.2, r: big ? 40 : 32, c: DM.mist, dur: 1 }); });
-      c.at(1.55, function () { c.boom('iceBreak').shake(big ? 0.36 : 0.26).stop(0.06).flash(DM.ihi, 0.2); c.burst(c.ux, c.uy - 1, [DM.ice, DM.ihi, DM.mid], big ? 14 : 10, { spd: 80, up: 50, life: 0.6, grav: 120, size: 3 }); });
-    } });
-}
-douma('w_douma', false); douma('w_douma_x', true);
 
 // ───────── 호시가키 키사메 · 쓴 이 앞에 물기둥이 솟고 (준비) 큰 상어가 그 안에서 솟구쳐 줄을 따라 덮치며 삼키고 지나간다 (몰아치기 · 숨) 둘째는 더 큰 상어가 물보라를 뿌리며 (마지막) ─────────
 var KS = { sea: '#3a9ae8', deep: '#0f3466', mid: '#2a6ab8', hi: '#d8f6ff', belly: '#d4f0ff', tooth: '#ffffff', foam: '#eef9ff', gum: '#c84a6a' };

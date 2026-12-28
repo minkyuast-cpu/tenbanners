@@ -15,6 +15,14 @@ M.cancelPose=function(c,a){
   if(c.v&&a.cast&&c.v.cast===a.cast)c.v.cast=null;
   if(c.V.ultDim&&c.V.ultDim.id===c.u.id)c.V.ultDim=null;
 };
+// 첫 박자 전에는 시전 번호로 겨눈 적을 찾는다. 이미 끝난 기술은 명중 사건에서 읽는다.
+M.castTarget=function(c){
+  var sq=c.V.sim&&c.V.sim.sq;
+  if(sq)for(var i=sq.length-1;i>=0;i--){
+    var q=sq[i];
+    if(q.id===c.qid&&q.tgt)return q.tgt.id;
+  }
+};
 // 기술 그림과 각성 뒷동작이 한 시전의 기록을 공유한다. 간소화로 장면이 없어도 판정은 읽는다.
 M.bindCast=function(c,key,read,a){
   a.at=c.V.gclk;a.id=c.u.id;a.cast=c.v&&c.v.cast;a.cut=false;

@@ -2,7 +2,7 @@
 'use strict';
 module.exports=async (page,shot,L)=>{
   await L.newGame(page,{cls:'pike',hero:'gambit'});await L.closeAll(page);
-  const roster=require('../docs/ultimate-progress.json').filter(x=>x.version==='8.7.25');
+  const roster=require('../docs/ultimate-progress.json').filter(x=>x.version==='8.7.25'||x.version==='8.7.27');
   const result=await page.evaluate(roster=>{
     const D=DS,G=D.G,cv=document.createElement('canvas'),duelView=new D.View(cv);
     G.quiet=true;G.save.opt.cine='full';G.save.opt.speed=1;
@@ -59,5 +59,5 @@ module.exports=async (page,shot,L)=>{
     return {fields,duels,errors:D.skfx.stat.err,counts};
   },roster);
   console.log('hits',result.counts.join(','));
-  L.assert(result.fields===16&&result.duels===32&&!result.errors,'들판 16회와 전당 양쪽 32회');
+  L.assert(result.fields===32&&result.duels===64&&!result.errors,'들판 32회와 전당 양쪽 64회');
 };

@@ -1,5 +1,5 @@
 // 명품 필살기 (z): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
-//   웬즈데이 · 타마요 · 하이터 · 리커버리 걸 · 이에이리 쇼코 · 맨티스 · 덴데 · 이설화 · 민병구 · 팅커벨. 회복은 사람마다 다른 장면으로, 아군과 회복 숫자를 덮지 않게 옅게 · 0.8초 안에 비킨다
+//   웬즈데이 · 하이터 · 리커버리 걸 · 이에이리 쇼코 · 맨티스 · 덴데 · 이설화 · 민병구 · 팅커벨. 회복은 사람마다 다른 장면으로, 아군과 회복 숫자를 덮지 않게 옅게 · 0.8초 안에 비킨다
 //   예고 낙하(fall) · 특별 효과(wx) · 회복만 하는 기술은 엔진 값을 그대로 두고 그림만, 한 방짜리는 U.combo 로 박자를 나눈다 (skdmg 로 전과 같게 잰다).
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
@@ -86,37 +86,6 @@ function wednesday(sid, big) {
     } });
 }
 wednesday('w_wednesday', false); wednesday('w_wednesday_x', true);
-
-// ───────── 타마요 · 꽃향기 처방 / 오래 지은 약 ─────────
-//   보통: 아군 뒤쪽 위로 화면을 채우는 큰 붉은 동백이 천천히 피어 돌고, 그 둘레로 분홍 향 연기가 굽이쳐 아군 사이를 휘감는다. 끝에 꽃잎 몇 장이 아군 위로 흩날린다. 각성: 동백이 두 송이가 되고 연기가 더 짙다
-var TM = { cam: ['#5a0a18', '#c81a3a', '#ff8aa8'], core: ['#c88a1a', '#ffd84a', '#fff6c0'], smoke: ['#f4a8c8', '#ffd8e8'] };
-function camellia(g, R, a, rot) {      // 다섯 잎 두 겹의 큰 동백과 노란 꽃술
-  for (var j = 0; j < 2; j++) for (var i = 0; i < 5; i++) frame(g, 0, 0, rot + (i + j * 0.5) * TAU / 5, function () { tone3(g, a, TM.cam, function (k) { g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(R * 0.55 * k, -R * 0.2, R * 0.5 * k, -R * (j ? 0.72 : 1) * k, 0, -R * (j ? 0.75 : 1.02) * k); g.bezierCurveTo(-R * 0.5 * k, -R * (j ? 0.72 : 1) * k, -R * 0.55 * k, -R * 0.2, 0, 0); }); });
-  tone3(g, a, TM.core, function (k) { g.beginPath(); g.arc(0, 0, R * 0.2 * k, 0, TAU); }); g.globalAlpha = a; g.fillStyle = TM.core[2]; for (var n = 0; n < 8; n++) { var t = n * TAU / 8; g.fillRect(cos(t) * R * 0.15 - 1, sin(t) * R * 0.15 - 1, 2, 2); }
-}
-X.kind('tm_bloom', { L: 0, draw: function (g, p, f, time, V, x, y) {      // 아군 뒤쪽 위로 피어 천천히 도는 큰 동백 (옅게)
-  var op = out(u01(f / 0.25)), a = (f < 0.8 ? 1 : (1 - f) / 0.2) * 0.5, rot = V.calmN ? 0 : f * 0.8;
-  frame(g, x - p.s * 2, y - 28, 0, function () { g.scale(op, op); camellia(g, 34, a, rot); if (p.m) { g.translate(p.s * 46, 18); camellia(g, 20, a * 0.9, -rot); } }); g.globalAlpha = 1;
-} });
-X.kind('tm_smoke', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 쓰는 이에게서 아군 사이를 휘감아 도는 향 연기 (옅게)
-  var q = out(u01(f / 0.5)), a = (f < 0.7 ? 1 : (1 - f) / 0.3) * 0.5, k = V.calmN ? 0 : f * 6, i, j; g.lineCap = 'round';
-  for (i = 0; i < (p.m ? 4 : 3); i++) { g.globalAlpha = a; g.strokeStyle = TM.smoke[i % 2]; g.lineWidth = 6 - i; g.beginPath();
-    for (j = 0; j <= 24 * q; j++) { var u = j / 24, th = u * 4.4 + i * 2.1 + k, r = 10 + u * 46; g.lineTo(x - p.s * 8 + cos(th) * r, y - 8 - u * 26 + sin(th) * r * 0.36); } g.stroke(); }
-  g.lineCap = 'butt'; g.globalAlpha = 1;
-} });
-X.kind('tm_petal', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 아군 위로 흩날려 내려앉는 꽃잎 (작고 옅게)
-  var t = follow(V, p), q = out(f), a = (f < 0.7 ? 1 : (1 - f) / 0.3) * 0.75, sw = V.calmN ? 0 : sin(f * 9 + p.c4) * 6;
-  frame(g, t[0] + sw, t[1] - 40 + q * 22, f * 4 + p.c4, function () { g.globalAlpha = a; g.fillStyle = TM.cam[2]; petal(g, 8, 3.4); g.fill(); }); g.globalAlpha = 1;
-} });
-function tamayo(sid, big) {
-  ult(sid, big, 'tamayo', { col: TM.cam[2], pose: 'rise', snd: 'heal',
-    cast: function (c) { c.dim(1.8); },
-    beat: function (c) {
-      var s = fw(c); c.fx('tm_bloom', { x: c.ux, y: c.uy, s: s, m: big ? 1 : 0, dur: 1.9 }); c.fx('tm_smoke', { x: c.ux, y: c.uy, s: s, m: big ? 1 : 0, dur: 1.7 }); c.sfx('heal').light(c.ux, c.uy - 2, 60, TM.cam[2], 0.45, 1.4);
-      c.at(0.9, function () { (c.ids || []).slice(0, c.lite ? 4 : 8).forEach(function (id, j) { var q = c.pos(id); if (q) c.fx('tm_petal', { x: q[0], y: q[1], tid: id, lx: q[0], ly: q[1], c4: j, dur: 0.9 }); }); });
-    } });
-}
-tamayo('w_tamayo', false); tamayo('w_tamayo_x', true);
 
 // ───────── 하이터 · 여신의 축복 / 착한 척의 끝 ─────────
 //   보통: 술잔을 내려놓고 손을 모으면, 아군 뒤쪽 위로 두 팔을 활짝 벌린 여신의 큰 빛 실루엣이 서서 햇살을 뿌리고, 금빛 깃털이 아군 위로 몇 장 내려앉는다. 각성: 여신의 등 뒤로 날개가 펼쳐지고 빛이 더 밝다
