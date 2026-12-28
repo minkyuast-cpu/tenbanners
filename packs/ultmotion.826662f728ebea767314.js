@@ -59,12 +59,13 @@ M.lastBuff=function(events,i){
   }
   return true;
 };
-M.selfBuff=function(c,events,i,key){
+function liveBuff(u,events,i,key){
   var e=events[i];
-  if(e.t!=='buff'||e.id!==c.u.id||e.s!==key||!(e.p>0))return;
-  var b=c.u.buffs[key];
+  if(e.t!=='buff'||e.id!==u.id||e.s!==key||!(e.p>0))return;
+  var b=u.buffs[key];
   if(b&&b.p===e.p&&b.t>0&&M.lastBuff(events,i))return b;
-};
+}
+M.selfBuff=function(c,events,i,key){return liveBuff(c.u,events,i,key);};
 M.wearEvent=function(c,events,i,key,draw){
   if(M.selfBuff(c,events,i,key))M.wear(c,key,draw);
 };
@@ -82,7 +83,17 @@ M.wearWhile=function(c,keep,draw,size,buff){
 var fasten={wet:'spray',def:'splinter',slow:'snare',atk:'smudge',mark:'seam'};
 var layers=Object.keys(fasten).map(function(k){return fasten[k];});
 
-layers.push('vow');
+layers.push('vow','rally','plate');
+
+function hasGift(a,w,v,r){return w.u.buffs[r.key]===r.buff&&r.buff.p>0&&r.buff.t>0;}
+M.bestow=function(c,events,i,key,draw){
+  var w=c.V.vu[events[i].id];
+  if(!w||w.gone||w.u.dead||w.u.side!==c.u.side||!c.motionState)return;
+  var b=liveBuff(w.u,events,i,key);
+  if(!b)return;
+  w.traces=true;
+  return w[key==='atk'?'rally':'plate']={a:c.motionState,key:key,buff:b,draw:draw,keep:hasGift,epoch:c.V.wearEpoch};
+};
 function hasWard(a,w){
   var b=w.vow.shd;
   return b===w.u.buffs.shd&&b.p>0&&b.t>0;
@@ -117,10 +128,21 @@ M.worn=function(v,w,slot){
   slot=slot||'attire';
   var r=w[slot];
   if(!r)return;
-  if(r.epoch!==v.wearEpoch||w.gone||w.u.dead||v.sim.result||!r.keep(r.a,w,v)){
+  if(r.epoch!==v.wearEpoch||w.gone||w.u.dead||v.sim.result||!r.keep(r.a,w,v,r)){
     w[slot]=null;return;
   }
   if(!w.u.veil)return r;
+};
+
+M.wrist=function(a,name,pose){
+  if(a.hand&&a.hand.name===name&&a.hand.pose===pose)return a.hand;
+  var o=D.dressParse(String(name||'').split('#')[1]),act=o.act&&D.heroActSpec({wi:o.wi,age:o.g,wa:o.wa},o.act);
+  var atk=pose==='atk',hit=pose==='hit',cast=pose==='cast',z=o.g==='child'?.74:o.g==='teen'?.9:1;
+  var h=act&&act.hand||(atk?[48.5,42]:hit?[42,45.5]:cast?[43.5,33]:[44.5,47.5]);
+  var lean=(atk?.12:hit?-.17:cast?-.05:0)+(act?act.lean:0)+(o.g==='elder'?.15:0);
+  var x=h[0]-31,y=h[1]-51,dx=atk?1.2:hit?-1.6:0;
+  return a.hand={name:name,pose:pose,z:z,angle:lean+(act?act.turn:0),
+    x:(dx+z*(cos(lean)*x-sin(lean)*y-1))*.25,y:(z*(sin(lean)*x+cos(lean)*y-10.5)-2.5)*.25};
 };
 M.dress=function(g,r,w,v,x,y,front,spn,pose,step,scale){
   g.save();
