@@ -492,27 +492,6 @@ X.kind('sasuke_beast', { L: 1, draw: function (g, p, f, time, V) {
   g.restore(); g.globalAlpha = 1;
 } });
 X.sound && X.sound('sasukeBirds', function (tone, noise) { for (var i = 0; i < 6; i++) { tone(1500 + (i % 3) * 260, 1900 - (i % 2) * 500, 0.03, 'square', 0.03, i * 0.035); noise(0.03, 0.12, 4200, 1.2, i * 0.035, 'bandpass'); } }, 1.4);
-function sasuke(sid, big) {
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'sasuke', own: 1,
-    cast: function (c) {
-      var t = tgt(open(c)), id = c.S.tg === 'enemy' && c.tid != null ? c.tid : null; c.dim(big ? 1.4 : 1.1).castPose(SA.rim).sfx('sasukeBirds').light(c.ux, c.uy - 0.2, 36, SA.rim, 0.7, 0.4);
-      if (big) { c.wash(SA.deep, 0.1, 1.2); c.fx('sasuke_sky', { x: t.x, y: t.y, dur: 1.35 }); c.pose('rise', 0.4, 4); c.fx('star', { x: c.ux + c.s * 0.15, y: c.uy - 0.5, s: 7, c: SA.red, dur: 0.3 }); }
-      else { c.pose('back', 0.17, 6); c.fx('sasuke_spear', { x: c.ux, y: c.uy, tid: id, lx: t.x, ly: t.y, w: 0.15, lean: c.lite, dur: 0.62 }); }
-    },
-    beat: function (c, i, last) {
-      var t = tgt(c), a = c.a0;
-      if (!last) {
-        if (big) { c.fx('zap', { x0: t.x + 0.3, y0: t.y, x1: t.x, y1: t.y, h0: 64, h1: 0, w: 3, jit: 7, fork: 2, c: SA.rim, dur: 0.2, x: t.x, y: t.y }); c.sfx('zap').shake(0.2).light(t.x, t.y, 40, SA.pale, 0.7, 0.2); c.at(0.11, function () { var p = c.pos(t.id) || [t.x, t.y]; c.fx('sasuke_beast', { x: p[0], y: p[1], tid: t.id, lx: p[0], ly: p[1], s: 1.2, dx: c.s * -24, tilt: c.s * -0.85, flip: c.s, lean: c.lite, dur: 0.76 }); }); }
-        else { if (!c.calm) c.lunge(cos(a), sin(a)).ghost(-cos(a) * 0.4, -sin(a) * 0.4, SA.rim, 0.35, 0.5); c.sfx('zap').shake(0.16).stop(0.04).light(t.x, t.y, 36, SA.pale, 0.7, 0.2); c.spray(t.x, t.y - 0.2, [SA.rim, SA.pale, W], 12, a, 0.8, { spd: 130, up: 20, life: 0.35, size: 2 }); }
-        return;
-      }
-      c.boom(big ? 'thunderBig' : 'yoruCut').shake(big ? 0.45 : 0.28).stop(big ? 0.09 : 0.06).light(t.x, t.y, 44, SA.pale, 0.85, 0.35);
-      c.fx('crack', { x: t.x, y: t.y + 0.3, r: big ? 34 : 18, n: big ? 9 : 6, c: SA.rim, dur: 2.2 });
-      if (big) { c.flash(SA.pale, 0.1).ring(t.x, t.y + 0.2, 58, SA.rim, { dur: 0.45, w: 3 }); c.fx('stain', { x: t.x, y: t.y + 0.3, r: 26, c: '#15162a', c2: SA.rim, dur: 2.6 }); c.spray(t.x, t.y, [SA.rim, SA.pale, W, SA.night], 22, -PI / 2, 2.8, { spd: 130, up: 50, life: 0.55, size: 2 }); }
-      else { if (!c.calm) c.lunge(cos(a), sin(a)); c.fx('sasuke_cut', { x: t.x, y: t.y, tid: t.id, lx: t.x, ly: t.y, a: a - c.s * 0.85, len: 78, w: 4.6, dur: 0.6 }); c.spray(t.x, t.y - 0.2, [SA.rim, SA.pale, SA.deep], 12, a - c.s * 0.85, 0.5, { spd: 130, up: 16, life: 0.45, size: 2 }); }
-    } });
-}
-sasuke('w_sasuke', false); sasuke('w_sasuke_x', true);
 
 
 var TA = [{ deep: '#123a78', rim: '#2f86e0', mid: '#8fd4ff', pale: '#f4fcff' }, { deep: '#7a1408', rim: '#ff5a1e', mid: '#ffb63c', pale: '#fff3c4' }];
