@@ -30,17 +30,8 @@ function stamp(g, rows, c, x, y, z, flip) {
     }
   }
 }
-// 둥근 덩이. 줄 수는 크기와 상관없이 여섯이다.
-function disc(g, x, y, r, col) {
-  for (var i = -3; i < 3; i++) { var h = r/3, m = (i+.5)*h, w = rnd(Math.sqrt(max(0, r*r-m*m))); if (w > 0) R(g, x-w, y+rnd(i*h), w*2, Math.ceil(h), col); }
-}
-// 둥근 덩이. 줄 수는 크기와 상관없이 여섯이다.
-function disc(g, x, y, r, col) {
-  for (var i = -3; i < 3; i++) { var h = r/3, m = (i+.5)*h, w = rnd(Math.sqrt(max(0, r*r-m*m))); if (w > 0) R(g, x-w, y+rnd(i*h), w*2, Math.ceil(h), col); }
-}
 var FIST = ['.0000000.','050505050','055555550','055555550','000000550','055550550','.0222220.','.0000000.'];
 var BAT = ['0.......0','00.0.0.00','000000000','.0000000.','..00.00..'];
-var EYE = ['..00000..','.0111110.','011303110','.0111110.','..00000..'];
 var STAG = ['4.4.4.4','.44.44.','..444..','..444..','.44444.','.4.4.4.'];
 var BIRD = ['3.......3','13.....31','.113.311.','..11311..','...131...','...1.1...'];
 var HEART = ['.00.00.','0330330','0333330','.03330.','..030..','...0...'];
@@ -96,14 +87,6 @@ guest('wonder', ['#ffe45c','#a8803c','#ffffff','#fff6a0'], 'hook', 'back', 'line
   for (i = 0; i < n; i++) { var a = i*T/n+f*5; B(g,x+p.dx*l+cos(a)*r-1,y-7+p.dy*l+sin(a)*r*.7-1,2,2,i%3 ? c[1] : W); }
   if (f > .5) spark(g,x+p.dx*l,y-7+p.dy*l,rnd(4*s),W);
 });
-// 김리. 두 날 도끼가 빙글 돌며 앞을 가른다.
-guest('gimli', ['#c9d2e4','#7a4a2c','#ffffff','#fff1b6'], 'charge', 'back', 'line', function (g,p,f,x,y,s,c) {
-  var q = ease(u01(f*1.5)), L = min(64,p.reach), l = L*q, ax = x+p.dx*l, ay = y-8+p.dy*l, a = f*18, i, r = 9*s;
-  for (i = 1; i <= 5; i++) R(g,x+p.dx*l*i/6-2,y+3+p.dy*l*i/6-f*4,4,3,'#c8b090');
-  for (i = -1; i <= 1; i += 2) { var bx = ax+cos(a)*r*i, by = ay+sin(a)*r*i*.8; B(g,bx-3,by-3,6,6,c[1]); R(g,bx-2+cos(a)*2*i,by-2+sin(a)*2*i,3,3,W); }
-  for (i = -2; i <= 2; i++) R(g,ax+cos(a)*r*i*.4-1,ay+sin(a)*r*i*.32-1,2,2,c[2]);
-  if (!p.lean) for (i = 0; i < 6; i++) { var b = a-i*.5; R(g,ax+cos(b)*(r+3)-1,ay+sin(b)*(r+3)*.8-1,2,2,i < 2 ? W : c[1]); }
-});
 // ── 기병 ──
 // 플래시. 붉은 줄기와 노란 번개가 한 사람씩 훑고 지나간다.
 guest('flash', ['#ffe45c','#c8322c','#ffffff','#fff6a0'], 'zap', 'spin', 'multi', function (g,p,f,x,y,s,c) {
@@ -157,13 +140,6 @@ guest('incredible', ['#ff6a4a','#22222c','#f2a03a','#ffb03a','#e0443c'], 'quakeH
   var q = u01(f*4), e = ease(u01((f-.22)/.6)), r = 32*s*e, i;
   if (f > .22) { ring(g,x,y+4,r,r*.5,p.lean ? 10 : 16,3,c[1],0); ring(g,x,y+4,r*.6,r*.3,8,2,c[3],.3); for (i = 0; i < (p.lean ? 3 : 6); i++) { var a = i*T/6+.5, t = u01((f-.22)/.6); B(g,x+cos(a)*(10+20*t)*s-1,y+2+sin(a)*8-rnd(sin(t*PI)*18*s),3,3,'#9a8a7a'); } }
   if (f < .6) { stamp(g,FIST,c,x-11*s,y-6-40*(1-q)*(1-q),2); stamp(g,FIST,c,x+11*s,y-6-40*(1-q)*(1-q),2); }
-});
-// 츄바카. 긴 팔을 풍차처럼 휘두르며 운다.
-guest('chewie', ['#c89060','#5a3a26','#ffffff','#e8b080'], 'shout', 'spin', 'self', function (g,p,f,x,y,s,c) {
-  var a = f*T*2.2, r = 24*s, n = p.lean ? 4 : 6, i, k;
-  for (k = 0; k < 2; k++) { var b = a+k*PI; for (i = 1; i <= n; i++) { var w = 5-i*.4; B(g,x+cos(b)*r*i/n-w/2,y-6+sin(b)*r*.55*i/n-w/2,rnd(w),rnd(w),i === n ? c[4] : c[1]); } for (i = 1; i <= 3; i++) R(g,x+cos(b-i*.3)*r-1,y-6+sin(b-i*.3)*r*.55-1,2,2,W); }
-  for (i = 0; i < 3; i++) R(g,x-8+i*8,y-30-(i%2)*4-rnd(sin(f*20+i)*2),2,6,W);
-  ring(g,x,y+4,30*s*ease(f),15*s*ease(f),p.lean ? 6 : 10,2,c[1],0);
 });
 // ── 창병 ──
 // 로빈. 긴 봉이 곧게 뻗는다. 붉고 노랗고 푸른 빛이 따라간다.

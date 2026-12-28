@@ -30,10 +30,6 @@ function stamp(g, rows, c, x, y, z, flip) {
     }
   }
 }
-// 둥근 덩이. 줄 수는 크기와 상관없이 여섯이다.
-function disc(g, x, y, r, col) {
-  for (var i = -3; i < 3; i++) { var h = r/3, m = (i+.5)*h, w = rnd(Math.sqrt(max(0, r*r-m*m))); if (w > 0) R(g, x-w, y+rnd(i*h), w*2, Math.ceil(h), col); }
-}
 var FIST = ['.0000000.','050505050','055555550','055555550','000000550','055550550','.0222220.','.0000000.'];
 var PAW = ['.0.0.0.','0503050','.0.0.0.','.00000.','0555550','0553550','.00000.'];
 var FOX = ['00.....00','010...010','011000110','011111110','013111310','.0144410.','..04440..','...000...'];
@@ -200,15 +196,6 @@ guest('panda', ['#f4f0e8','#22222c','#ff9db8','#c8c8d0','#22222c'], 'quakeHit', 
   ring(g,x,y+4,34*s*ease(f),17*s*ease(f),n,2,c[1],0);
 });
 // ── 창병 ──
-// 뱌쿠야. 칼이 꽃잎으로 흩어져 소용돌이친다.
-guest('byakuya', ['#ff9db8','#c85a8a','#ffd0e0','#ffb8d0'], 'whirl', 'rise', 'self', function (g,p,f,x,y,s,c) {
-  var n = p.lean ? 12 : 24, q = ease(u01(f*1.8)), i;
-  for (i = 0; i < n; i++) {
-    var t = i/n, a = t*T*3+f*9, r = (6+t*20)*s*q, yy = y+2-t*30*s*q+sin(a)*r*.35;
-    R(g,x+cos(a)*r-1,yy-1,3,2,i%3 ? c[1] : c[3]); if (i%4 === 0) R(g,x+cos(a)*r,yy-2,1,1,W);
-  }
-  if (f > .35) for (i = -1; i <= 1; i += 2) { B(g,x+i*15*s-1,y-18,2,16,'#dfe6f4'); R(g,x+i*15*s-3,y-3,6,2,'#f7c75b'); }
-});
 // 에드워드. 손뼉을 치고 땅을 짚으면 돌창이 둘레로 솟는다.
 guest('edward', ['#8fd0ff','#6a5a4a','#c8b090','#c8f0ff'], 'quakeHit', 'sink', 'self', function (g,p,f,x,y,s,c) {
   var n = p.lean ? 6 : 8, i;

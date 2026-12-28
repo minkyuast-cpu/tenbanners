@@ -110,38 +110,10 @@ both(function (big) {
     } });
 });
 
-// ───────── 김리 · 구르는 도끼 ─────────
-var GM = { ink: '#1a1714', iron: '#7e8798', steel: '#eef2f8', gold: '#e9b04a', wood: '#6f4626', fire: '#ff8a3a', stone: '#8d857a', dark: '#544c44' };
-function axe(g, L) {      // 양날 도끼: 자루 끝이 원점, 머리가 +x 끝
-  g.fillStyle = GM.ink; g.fillRect(-2, -2.6, L + 6, 5.2); g.fillStyle = GM.wood; g.fillRect(-1, -1.6, L + 4, 3.2); [-1, 1].forEach(function (s) { [[GM.ink, 1.5], [GM.iron, 0]].forEach(function (C) { var o = C[1], h = L * 0.68; g.fillStyle = C[0]; g.beginPath(); g.moveTo(L - 4 - o, 0); g.quadraticCurveTo(L - 3 - o, s * h * 0.56, L - h * 0.82 - o * 1.4, s * (h * 0.62)); g.quadraticCurveTo(L - h * 0.42, s * (h * 1.12 + o), L, s * (h * 1.1 + o)); g.quadraticCurveTo(L + h * 0.42, s * (h * 1.12 + o), L + h * 0.82 + o * 1.4, s * (h * 0.62)); g.quadraticCurveTo(L + 3 + o, s * h * 0.56, L + 4 + o, 0); g.closePath(); g.fill(); }); var h = L * 0.68; g.fillStyle = GM.steel; g.beginPath(); g.moveTo(L - h * 0.82, s * h * 0.62); g.quadraticCurveTo(L - h * 0.42, s * h * 1.12, L, s * h * 1.1); g.quadraticCurveTo(L + h * 0.42, s * h * 1.12, L + h * 0.82, s * h * 0.62); g.quadraticCurveTo(L, s * h * 1.05, L - h * 0.82, s * h * 0.62); g.fill(); }); g.fillStyle = GM.gold; g.fillRect(L - 5, -4, 10, 8); g.fillStyle = GM.ink; g.fillRect(L - 1.5, -1.5, 3, 3);
-}
-// 수레바퀴처럼 구르는 도끼: 땅을 찍으며 나아간다. p.arc 이면 높이 던져져 떨어진다
-X.kind('gimli_roll', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, q = u01(el / p.go), a = min(1, el * 9) * (1 - u01((el - p.go - 0.06) * 6)), d = 6 + p.len * (p.arc ? q : X.ease(q)), h = p.arc ? sin(PI * q) * p.arc : 5 + Math.abs(sin(q * PI * 3)) * 5, rot = p.s * (V.calmN ? q * 4 : el * 17), i; at(g, x + cos(p.a) * d, y - h + sin(p.a) * d, 0, 1, function () { for (i = 0; i < 2; i++) { var b = rot + i * PI; g.globalAlpha = a * 0.4; g.fillStyle = i ? GM.fire : GM.steel; g.beginPath(); g.arc(0, 0, p.r * 1.3, b, b - p.s * 1.7, p.s > 0); g.arc(0, 0, p.r * 0.7, b - p.s * 1.5, b, p.s < 0); g.closePath(); g.fill(); } g.globalAlpha = a; g.rotate(rot); g.translate(-p.r * 0.3, 0); axe(g, p.r * 1.25); }); g.globalAlpha = 1;
-} });
-// 내리찍은 큰 도끼: 머리가 땅에 박히고 길이 쩍 갈라지며 돌기둥이 양쪽으로 솟는다
-X.kind('gimli_split', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, q = Math.pow(u01(el / p.hit), 2.4), b = max(0, el - p.hit), a = min(1, el * 9) * (1 - u01((b - 0.42) * 3)), i, s = cos(p.a) < -0.1 ? -1 : 1, X1 = x + cos(p.a) * p.len * 0.55, Y1 = y + sin(p.a) * p.len * 0.55;
-  if (b > 0) { var o = []; for (i = 0; i < 12; i++) { var d = 10 + p.len * (i >> 1) / 5.4, w = (i % 2 ? 1 : -1) * (15 + 5 * hs(i, 3)); o.push([x + cos(p.a) * d - sin(p.a) * w, y + 8 + sin(p.a) * d + cos(p.a) * w, i]); } frame(g, x, y + 5, p.a, function () { g.globalAlpha = a; [[GM.fire, 1.35], [GM.ink, 1]].forEach(function (C) { g.fillStyle = C[0]; g.beginPath(); g.moveTo(8, 0); for (i = 1; i < 9; i++) g.lineTo(8 + p.len * i / 9, -(5 + 4 * hs(i, 6)) * C[1] * out(b * 7)); g.lineTo(14 + p.len, 0); for (i = 8; i > 0; i--) g.lineTo(8 + p.len * i / 9, (5 + 4 * hs(i, 9)) * C[1] * out(b * 7)); g.closePath(); g.fill(); }); });
-    o.sort(function (A, B) { return A[1] - B[1]; }); o.forEach(function (O) { var u = out((b - (O[2] >> 1) * 0.02) * 8), H = (15 + 16 * hs(O[2], 5)) * u; g.globalAlpha = a; g.fillStyle = GM.dark; g.fillRect(O[0] - 5, O[1] - H, 10, H); g.fillStyle = GM.stone; g.fillRect(O[0] - 4, O[1] - H, 5, H); g.fillRect(O[0] - 6.5, O[1] - H - 3, 13, 3.4); g.fillStyle = GM.gold; g.fillRect(O[0] - 2, O[1] - H * 0.7, 3, 3); }); }
-  at(g, X1 - s * 30 * (1 - q), Y1 + 2 - 74 * (1 - q), 0, [s, 1], function () { g.rotate(-1.9 + 2.75 * q); g.translate(-36, 0); g.globalAlpha = a; axe(g, 40); }); g.globalAlpha = 1;
-} });
+// 김리의 굴러가는 양날과 갈라진 땅은 slagaxe.js에서 실제 타격을 보고 그린다.
 both(function (big) {
-  var B = big ? [0.66, 0.84, 1.0, 1.62] : [0.36, 0.52, 0.68, 1.06], l0 = B.length - 1;
-  if (!U.combo('w_gimli' + (big ? '_x' : ''), big ? { beats: B, w: [1.6, 1, 1, 3.6], k: 1.08, desc: '높이 던져져 직선 4칸에 떨어지며 도끼로 세 번 찍고, 땅이 갈라지도록 크게 내리찍는다. 모두 더해 320%. 7초 동안 나를 노리게 하고 두 칸 밀어낸다. 내 방어가 10초 동안 30% 오른다. 약점: 둘레 3칸에 적이 아군보다 둘 이상 많으면 세고 아군이 더 많으면 약하다.' }
-    : { beats: B, w: [1, 1, 1, 2], k: 1.1, desc: '도끼를 굴려 직선 4칸을 세 번 찍고, 달려들어 한 번 더 찍는다. 모두 더해 250%. 6초 동안 나를 노리게 하고 한 칸 밀어낸다. 다리는 짧아도 먼저 닿는다. 약점: 둘레 3칸에 적이 아군보다 둘 이상 많으면 세고 아군이 더 많으면 약하다.' })) return;
-  reg('gimli', big, {
-    cast: function (c) {
-      open(c).dim(B[l0] + 0.45).castPose(GM.gold).light(c.ux, c.uy, 34, GM.gold, 0.5, 0.4); var o = c.o, a = c.a0;
-      if (big) { c.pose('hop', 0.62, 26).sfx('leap'); c.at(0.06, function () { c.fx('gimli_roll', { x: o[0], y: o[1], a: a, s: c.s, r: 19, len: 44, arc: 62, go: 0.6, dur: 0.76 }); }); c.at(0.8, function () { c.fx('gimli_roll', { x: o[0], y: o[1], a: a, s: c.s, r: 19, len: 62, go: 0.24, dur: 0.4 }); }); c.at(1.22, function () { c.pose('hop', 0.42, 18).sfx('charge'); c.fx('gimli_split', { x: o[0], y: o[1], a: a, len: 74, hit: 0.4, dur: 1.2 }); }); }
-      else { c.pose('back', 0.28, 5).sfx('swoosh'); c.at(0.22, function () { c.fx('gimli_roll', { x: o[0], y: o[1], a: a, s: c.s, r: 21, len: 62, go: 0.5, dur: 0.66 }); }); c.at(0.8, function () { c.pose('back', 0.24, 7); }); }
-    },
-    beat: function (c, i, last) {
-      var a = c.a0, q = on(c, big ? [2.6, 1.6, 3.6][i] || 3 : 1.4 + i), m = on(c, 2.6), cols = [GM.steel, GM.gold, GM.stone];
-      if (!last) { c.sfx('quakeHit').shake(big && !i ? 0.3 : 0.18).burst(q[0], q[1] + 0.3, [GM.stone, GM.dark, GM.gold], 8, { spd: 66, up: 74, life: 0.5, grav: 190, size: 3 }); if (!i || !big) c.fx('crack', { x: q[0], y: q[1] + 0.3, r: 15, n: 5, c: GM.fire, dur: 1.5 }); return; }
-      if (!c.calm) c.lunge(cos(a), sin(a)).ghost(cos(a), sin(a), GM.gold, 0.4, 0.5); if (!big) { c.fx('uf_scar', { x: c.o[0] + cos(a) * 0.7, y: c.o[1] + 0.35 + sin(a) * 0.7, a: a, len: 62, w: 3, c: GM.fire, c2: GM.gold, grow: 0.12, dur: 2 }); c.fx('gimli_chop', { x: m[0], y: m[1], s: c.s, dur: 0.6 }); }
-      bang(c, big, 'quakeHit', m[0], m[1], GM.gold, [GM.stone, GM.steel, GM.gold, GM.fire], -PI / 2, 2.6); c.fx('shock', { x: m[0], y: m[1] + 0.2, r0: 6, r: big ? 58 : 40, w: 5, c: GM.gold, dust: GM.stone, dur: 0.5 });
-    } });
+  var B = big ? [0.66, 0.84, 1.0, 1.62] : [0.36, 0.52, 0.68, 1.06];
+  U.combo('w_gimli' + (big ? '_x' : ''), big ? { beats: B, w: [1.6, 1, 1, 3.6], k: 1.08, desc: '높이 던져져 직선 4칸에 떨어지며 도끼로 세 번 찍고, 땅이 갈라지도록 크게 내리찍는다. 모두 더해 320%. 7초 동안 나를 노리게 하고 두 칸 밀어낸다. 내 방어가 10초 동안 30% 오른다. 약점: 둘레 3칸에 적이 아군보다 둘 이상 많으면 세고 아군이 더 많으면 약하다.' }
+    : { beats: B, w: [1, 1, 1, 2], k: 1.1, desc: '도끼를 굴려 직선 4칸을 세 번 찍고, 달려들어 한 번 더 찍는다. 모두 더해 250%. 6초 동안 나를 노리게 하고 한 칸 밀어낸다. 다리는 짧아도 먼저 닿는다. 약점: 둘레 3칸에 적이 아군보다 둘 이상 많으면 세고 아군이 더 많으면 약하다.' });
 });
-X.kind('gimli_chop', { L: 1, draw: function (g, p, f, time, V, x, y) { var q = Math.pow(u01(f * 5), 2), a = 1 - u01((f - 0.55) * 2.3); at(g, x - p.s * 16, y + 4, 0, [p.s, 1], function () { var A = -2.2 + 2.3 * q; g.globalAlpha = a * 0.5; g.fillStyle = GM.steel; g.beginPath(); g.arc(0, 0, 52, -2.2, A); g.arc(0, 0, 28, A, -2.2, true); g.closePath(); g.fill(); g.rotate(A); g.globalAlpha = a; axe(g, 38); }); g.globalAlpha = 1; } });
 })();

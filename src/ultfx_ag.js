@@ -1,6 +1,6 @@
 // 명품 필살기 (ag): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
 //   얼굴과 몸을 크게 그대로 그리지 않고 물건 · 그림자 · 동작으로 알아보게 한다 (원작 그림을 옮기지 않는다):
-//   손수 만든 폭탄과 줄무늬 꼬리(로켓) · 털 난 두 팔과 울음(츄바카) · 떠오르는 큰 바위와 은빛 구슬(그로구) · 쏟아지는 화살 서른(그린 애로우)
+//   손수 만든 폭탄과 줄무늬 꼬리(로켓) · 떠오르는 큰 바위와 은빛 구슬(그로구) · 쏟아지는 화살 서른(그린 애로우)
 //   · 도는 봉과 노란 깃털(로빈) · 해 아래 큰 눈송이(올라프).
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
@@ -68,47 +68,8 @@ function rocket(sid, big) {
 }
 rocket('w_rocket', false); rocket('w_rocket_x', true);
 
-// ───────── 츄바카 · 우렁찬 울음 / 팔을 뽑는 버릇: 털 난 두 팔과 울음 ─────────
-var CH = { fur: '#8a5a32', fdk: '#3e2614', light: '#c8925a', roar: '#f4e8d8', steel: '#c8ccd4', sdk: '#5a5e68', wire: '#e8a83a' };
-// 울음: 쓴 이에게서 굵은 반달 물결이 퍼진다
-X.kind('chewie_roar', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var i, a = fade(f, 0.5);
-  g.lineCap = 'round';
-  for (i = 0; i < 4; i++) { var q = u01((f - i * 0.12) / 0.5); if (q <= 0 || q >= 1) continue; g.globalAlpha = a * (1 - q); g.strokeStyle = i % 2 ? CH.light : CH.roar; g.lineWidth = 5 * (1 - q) + 1; g.beginPath(); g.ellipse(x + p.s * 6, y - 18, 10 + q * 60, 6 + q * 36, 0, p.s > 0 ? -1.1 : PI - 1.1, p.s > 0 ? 1.1 : PI + 1.1); g.stroke(); }
-  g.lineCap = 'butt'; g.globalAlpha = 1;
-} });
-// 털 난 큰 두 팔의 그림자가 양쪽에서 크게 휘둘러진다 (몸은 그리지 않는다)
-function furArm(g, L) { var P = [], i, n = 10; for (i = 0; i <= n; i++) { var q = i / n, w = 9 - q * 3; P.push([q * L, -w - (i % 2 ? 3 : 0)]); } for (i = n; i >= 0; i--) { var q2 = i / n, w2 = 9 - q2 * 3; P.push([q2 * L, w2 + (i % 2 ? 3 : 0)]); } return P; }      // 털이 삐죽한 팔의 윤곽
-X.kind('chewie_arms', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var q = out(u01(f / 0.35)), a = fade(f, 0.6), s, L = p.sz;
-  for (s = -1; s <= 1; s += 2) { var an = (s < 0 ? PI : 0) + s * (-1.6 + q * 2.4); at(g, x, y - 14, an, 1, function () {
-    var A = furArm(g, L); g.globalAlpha = a; g.fillStyle = CH.fdk; g.beginPath(); pk(g, [].concat.apply([], A.map(function (v) { return [v[0], v[1] * 1.15]; }))); g.fill(); g.fillStyle = CH.fur; g.beginPath(); pk(g, [].concat.apply([], A)); g.fill();
-    g.fillStyle = CH.light; g.beginPath(); for (var i = 2; i < 9; i += 2) pk(g, [i * L / 10, -2, i * L / 10 + 6, -5, i * L / 10 + 3, 0]); g.fill();      // 털결
-    ball(g, CH.fdk, L + 4, 0, 9, 8); g.fillStyle = CH.roar; g.beginPath(); for (i = -1; i <= 1; i++) pk(g, [L + 10, i * 4 - 1, L + 16, i * 5, L + 10, i * 4 + 1]); g.fill(); });      // 주먹과 발톱
-    if (q > 0.3 && q < 1) { g.globalAlpha = a * 0.4; g.strokeStyle = CH.light; g.lineWidth = 6; g.beginPath(); g.ellipse(x, y - 14, L + 8, (L + 8) * 0.6, 0, an - s * 1.2, an, s < 0); g.stroke(); } }      // 휘두른 자취
-  g.globalAlpha = 1;
-} });
-// 팔을 뽑는 버릇 (각성): 뽑힌 쇠 팔 하나가 빙글빙글 날아간다
-X.kind('chewie_bolt', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var q = u01(f / 0.8), px = x + p.s * 70 * q, py = y - 30 - sin(q * PI) * 46, a = fade(f, 0.8);
-  g.globalAlpha = a; at(g, px, py, V.calmN ? 0.6 : q * 14, [1.5, 1.5], function () { col(g, CH.sdk, [-14, -3.4, 0, -3.4, 2, -1, 2, 1, 0, 3.4, -14, 3.4]); col(g, CH.steel, [-13, -2.4, -1, -2.4, -1, 2.4, -13, 2.4]); ball(g, CH.sdk, 2, 0, 3.4); col(g, CH.sdk, [3, -2, 14, -3, 15, 3, 3, 2]); col(g, CH.steel, [14, -4, 19, -6, 18, -2, 20, 1, 18, 3, 14, 3]);
-    g.strokeStyle = CH.wire; g.lineWidth = 1; g.beginPath(); g.moveTo(-14, -1); g.quadraticCurveTo(-19, -5, -21, 0); g.moveTo(-14, 1); g.quadraticCurveTo(-18, 6, -22, 3); g.stroke(); });      // 위팔 · 팔꿈치 · 아래팔 · 손, 끊어진 전선
-  g.globalAlpha = 1;
-} });
-function chewie(sid, big) {
-  if (!DS.SKILLS[sid]) return; var T = 0.3; wait(sid, T);
-  reg(sid, big, 'chewie', function (c) {
-    var s = c.dx < -0.01 ? -1 : 1; c.dim(T + 1.2).castPose(CH.light).pose('rise', T, 3).sfx('wolfHowl');
-    c.fx('chewie_roar', { x: c.ux, y: c.uy, s: s, dur: T + 0.6 });
-  }, function (c) {
-    var s = c.dx < -0.01 ? -1 : 1;
-    c.boom('shout').shake(big ? 0.44 : 0.34).stop(big ? 0.08 : 0.06);
-    c.fx('chewie_arms', { x: c.ux, y: c.uy, sz: big ? 46 : 40, dur: 0.9 });
-    c.at(0.2, function () { c.sfx('punch').shake(0.3); c.fx('shock', { x: c.ux, y: c.uy, r0: 10, r: big ? 52 : 44, w: 4, c: CH.light, dust: CH.fdk, dur: 0.5 }); c.hits(function (x, y) { c.burst(x, y - 0.4, [CH.fur, CH.light, CH.fdk], 4, { spd: 70, up: 40, life: 0.5, size: 2 }); }, 8); });
-    if (big) c.at(0.3, function () { c.fx('chewie_bolt', { x: c.ux, y: c.uy, s: s, dur: 1.0 }); c.sfx('stibuClang'); });
-  });
-}
-chewie('w_chewie', false); chewie('w_chewie_x', true);
+// 양쪽 울림포는 windlass.js에서 그린다. 기존 준비 시간은 유지한다.
+wait('w_chewie', .3); wait('w_chewie_x', .3);
 
 // ───────── 그로구 · 작은 손의 힘 / 깊은 잠: 고요히 떠오르는 큰 바위 ─────────
 var GR = { glow: '#a8f088', gdk: '#4a9a3a', rock: '#9a948a', rdk: '#5a554e', rlt: '#c8c2b6', orb: '#e8eef4', odk: '#8a94a4', dust: '#c8b8a0' };

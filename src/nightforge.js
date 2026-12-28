@@ -47,23 +47,13 @@ function mantle(g,a,w,v,front,spn,pose,step){
   }
   place(g,x,y,turn,b?1.04:.84);edge(g,b);g.restore();
 }
-function hired(a,w){return w.u.owner===a.id&&w.u.life>0&&w.u.type==='m_sword';}
-function equip(c,w,event){
-  var a=c.forge;
-  if(a.issued.indexOf(event)<0||a.cut||w.u.dead||!hired(a,w))return;
-  if(event===a.issued[a.issued.length-1])c.onSpawn=null;
-  M.wearWhile({V:c.V,u:w.u,motionState:a},hired,mantle);
-}
 function read(c,events,i){
   var a=c.forge,e=events[i],v=c.V,tap={at:v.gclk,points:[]};
   a.taps.push(tap);
   var x=0,y=0;
   while(++i<events.length){
     var h=events[i];if(M.beatBoundary(h.t))break;
-    if(e.last&&h.t==='spawn'){
-      var u=v.sim.byId[h.id];
-      if(u&&u.owner===a.id&&u.type==='m_sword'&&u.side===c.u.side&&u.role==='summon')a.issued.push(h);
-    }
+    if(e.last&&h.t==='spawn')M.issueSword(c,h,mantle);
     if(h.t!=='hit'||h.by!==a.id||!e.ids||e.ids.indexOf(h.id)<0||!(h.v>0)||h.series&&h.series!==c.qid)continue;
     var w=v.vu[h.id];if(!w||w.gone||w.u.veil||w.u.side===c.u.side)continue;
     x+=w.x;y+=w.y;tap.points.push([w.x*16+8,w.y*16+9]);
@@ -83,7 +73,6 @@ function read(c,events,i){
   a.x=x*16+8;a.y=y*16+8;
   c.boom('curse').shake(.16).light(x,y,40,gem,.6,.5);
   if(!a.issued.length)return;
-  c.onSpawn=equip;
   c.fx('jinwoo_rise',{x:x,y:y,tid:a.id,lx:c.ux,ly:c.uy,r:b?40:32,n:a.issued.length,big:b,lean:c.lite,dur:span});
   c.at(span*.66,function(c){
     c.sfx('slash').shake(b?.34:.22).stop(.04).light(x,y,44,gem,.7,.3);

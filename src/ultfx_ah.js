@@ -105,34 +105,11 @@ cassie('w_cassie', false); cassie('w_cassie_x', true);
 // 존 워커. 방패가 접히는 움직임은 cornerguard.js. 기본 시전 시간은 그대로 둔다.
 wait('w_walker', 0.4); wait('w_walker_x', 0.46);
 
-// ───────── 호아킨 토레스 · 작은 정찰기 ─────────
-//   좌우가 똑같은 쇠 날개 새 모양 정찰기(화면 1/3)가 날개를 기울이며 원을 그리고, 박자마다 붉은 빛 네 줄을 한꺼번에. 각성은 둘. 정찰기
-var JQ = { k: '#1a1e2a', s: '#9aa4b8', r: '#ff3a3a', w: '#f4f8ff', b: '#5ab0ff' };
-function drone(g, a) {      // 위에서 본 쇠 날개 새 (앞이 +x · 좌우가 똑같다): 가운데 몸통 · 뒤로 젖힌 날개 둘 · 붉은 눈 하나
-  solid(g, a, JQ.s, JQ.k, 1.8, function () { g.beginPath(); g.moveTo(14, 0); g.lineTo(4, -4); g.lineTo(-6, -16); g.lineTo(-14, -18); g.lineTo(-8, -6); g.lineTo(-14, -3); g.lineTo(-16, 0); g.lineTo(-14, 3); g.lineTo(-8, 6); g.lineTo(-14, 18); g.lineTo(-6, 16); g.lineTo(4, 4); g.closePath(); });
-  al(g, a); g.strokeStyle = JQ.k; g.lineWidth = 1; g.beginPath(); g.moveTo(0, -4); g.lineTo(-8, -14); g.moveTo(0, 4); g.lineTo(-8, 14); g.moveTo(10, 0); g.lineTo(-12, 0); g.stroke(); g.fillStyle = JQ.w; g.fillRect(-4, -12, 5, 1.2); g.fillRect(-4, 10.8, 5, 1.2);
-  g.fillStyle = JQ.r; g.beginPath(); g.arc(7, 0, 2.4, 0, PI * 2); g.fill(); g.fillStyle = W; g.fillRect(6.6, -0.8, 1.2, 1.2);
-}
-X.kind('joaquin_drone', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 과녁 위로 날아와 날개를 기울이며 원을 그리고, 박자마다 붉은 빛 네 줄을 한꺼번에
-  var P = p.pts || [], el = f * p.dur, a = f < 0.88 ? 1 : (1 - f) / 0.12, R = 34, arr = out(u01(el / 0.14)), i, j, S = p.sz;
-  var an = p.ph + el * 7, cx = p.cx + cos(an) * R, cy = p.cy - 30 + sin(an) * R * 0.45, px = x + (cx - x) * arr, py = y - 20 + (cy - y + 20) * arr, hd = an + PI / 2;
-  frame(g, px, py, hd, function () { g.scale(S, S * (0.8 + 0.2 * cos(an))); drone(g, a); });
-  for (j = 0; j < p.bt.length; j++) { var q = (el - p.bt[j]) / 0.16; if (q < 0 || q > 1) continue;
-    g.beginPath(); P.forEach(function (e) { g.moveTo(px, py); g.lineTo(e[0], e[1] - 8); }); al(g, a * (1 - q)); g.strokeStyle = JQ.r; g.lineWidth = 4; g.stroke(); g.strokeStyle = W; g.lineWidth = 1.4; g.stroke();
-    P.forEach(function (e) { tri(g, burstT(e[0], e[1] - 8, 8, 2, 11 * (1 - q * 0.4), 1, 0), JQ.w); }); }
-  al(g, 1);
-} });
+// 호아킨의 정찰기와 표식은 kitepatrol.js에서 실제 박자를 읽는다.
 function joaquin(sid, big) {
   var S = DS.SKILLS[sid]; if (!S) return;
   if (!S.beats) U.combo(sid, big ? { beats: [0.14, 0.3, 0.52], w: [0.25, 0.25, 0.5], k: U.km.joaquinx, desc: '정찰기 둘이 엇갈려 날며 적 넷을 세 번 쏘아 모두 220%. 표식으로 12초 동안 피해를 30% 더 받게 한다. 둘레 3칸 아군은 게이지 +30. 나는 자리를 옮긴다. 약점: 서른 살 아래면 세고 쉰 살부터는 약하다.' }
     : { beats: [0.14, 0.34], w: [0.45, 0.55], k: U.km.joaquin, desc: '작은 정찰기로 적 넷을 두 번 쏘아 모두 170%. 표식으로 10초 동안 피해를 25% 더 받게 한다. 둘레 3칸 아군은 게이지 +20. 약점: 서른 살 아래면 세고 쉰 살부터는 약하다.' });
-  var B = S.beats || [0.3];
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'joaquin', own: 1,
-    cast: function (c) { con(c); c.dim(last(B) + 0.6).castPose(JQ.b).sfx('leap').light(c.ux, c.uy, 22, JQ.b, 0.4, B[0]); var P = []; c.hits(function (tx, ty) { P.push([tx * 16 + 8, ty * 16 + 4]); }, 4); if (!P.length) P.push([c.cx * 16 + 8, c.cy * 16 + 4]); c.fx('joaquin_drone', { x: c.ux, y: c.uy, cx: c.cx * 16 + 8, cy: c.cy * 16 + 4, pts: P, bt: B, ph: 0, sz: big ? 2.1 : 1.8, dur: last(B) + 0.35 }); if (big) c.fx('joaquin_drone', { x: c.ux, y: c.uy, cx: c.cx * 16 + 8, cy: c.cy * 16 + 4, pts: P, bt: B, ph: PI, sz: 1.5, dur: last(B) + 0.35 }); },
-    beat: function (c, i, L) {
-      c.sfx(L ? 'zap' : 'arrow').shake(L ? 0.22 : 0.1).light(c.cx, c.cy, 30, JQ.r, 0.4, 0.2);
-      c.hits(function (tx, ty) { c.burst(tx, ty - 0.4, [JQ.r, JQ.w, JQ.s], c.lite ? 2 : 4, { spd: 60, up: 20, life: 0.35 }); }, 4);
-    } });
 }
 U.km.joaquin = 1.12; U.km.joaquinx = 1.18;
 joaquin('w_joaquin', false); joaquin('w_joaquin_x', true);

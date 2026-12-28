@@ -1,7 +1,7 @@
 // 명품 필살기 (al): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
 //   얼굴 · 몸 · 손은 그리지 않고 물건과 장면 하나로 그 사람이 되게 한다:
 //   말풍선과 발굽 자국(동키) · 들어 올려 내리찍는 자동차(인크레더블) · 당근 펜과 소리 물결(주디) · 발바닥 얼음과자(닉)
-//   · 쭉 늘어나는 고무 띠(엘라스티걸) · 멈춘 물방울(퀵실버) · 물 위의 물살(대시) · 올가미 밧줄(제시).
+//   · 쭉 늘어나는 고무 띠(엘라스티걸) · 멈춘 물방울(퀵실버) · 물 위의 물살(대시).
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
@@ -199,26 +199,4 @@ function dash(sid, big) {
 }
 dash('w_dash', false); dash('w_dash_x', true);
 
-// ───────── 제시 · 요들 돌진 / 요들 대합창: 올가미 밧줄 ─────────
-var JS = { rope: '#c89a5a', rdk: '#6a4a24', hat: '#d8302a', hdk: '#7a0a10', note: '#ffd23a', dust: '#c8b898' };
-// 머리 위에서 크게 돌던 올가미가 달린 길 끝으로 날아가 맞은 이들을 한꺼번에 감아 조인다. 빨간 모자가 높이 튀어 오른다
-X.kind('jessie_lasso', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var sp = u01(f / 0.35), th = out(u01((f - 0.35) / 0.2)), ti = out(u01((f - 0.6) / 0.12)), a = fade(f, 0.82), P = pts(V, p.to, -6), cx = 0, cy = 0, i, rot = V.calmN ? 0 : f * 30;
-  P.forEach(function (q) { cx += q[0]; cy += q[1]; }); var n = max(1, P.length); cx = P.length ? cx / n : x + cos(p.a) * p.len; cy = P.length ? cy / n : y + sin(p.a) * p.len;
-  var R = (th < 1 ? 26 : 26 + 30 * (P.length > 1 ? 1 : 0.4)) * p.sz * (1 - ti * 0.45), lx = x + (cx - x) * th, ly = y - 30 + (cy - y + 30) * th, ry = th < 1 ? R * 0.35 : R * 0.45;
-  g.globalAlpha = a; g.lineCap = 'round'; [[JS.rdk, 5], [JS.rope, 3]].forEach(function (C) { g.strokeStyle = C[0]; g.lineWidth = C[1]; g.beginPath(); g.moveTo(x, y - 12); g.quadraticCurveTo((x + lx) / 2, min(y, ly) - 30, lx - R, ly); g.moveTo(lx + R, ly); g.ellipse(lx, ly, R, ry, 0, 0, PI * 2); g.stroke(); }); g.lineCap = 'butt';      // 밧줄과 올가미
-  g.strokeStyle = JS.rdk; g.lineWidth = 1; g.beginPath(); for (i = 0; i < 10; i++) { var an = i / 10 * PI * 2 + rot * 0.1; g.moveTo(lx + cos(an) * R - 1.4, ly + sin(an) * ry); g.lineTo(lx + cos(an) * R + 1.4, ly + sin(an) * ry - 1.4); } g.stroke();      // 새끼줄 무늬
-  var hq = u01((f - 0.08) / 0.7); if (hq < 1) { var hx = x - 10 + hq * 20, hy = y - 30 - sin(hq * PI) * 50; at(g, hx, hy, V.calmN ? 0 : hq * 8, [1.6, 1.6], function () { col(g, JS.hdk, [-12, 2, 12, 2, 10, 4.6, -10, 4.6]); col(g, JS.hat, [-11, 1, 11, 1, 9, 3.6, -9, 3.6]); col(g, JS.hat, [-6, 1, -5, -7, 0, -9, 5, -7, 6, 1]); col(g, JS.hdk, [-6, -1.6, 6, -1.6, 6, 0.4, -6, 0.4]); }); }      // 튀어 오르는 빨간 모자
-  g.globalAlpha = 1;
-} });
-function jessie(sid, big) {
-  if (!DS.SKILLS[sid]) return;      // 달려 지나가는 기술이라 엔진 박자 그대로
-  reg(sid, big, 'jessie', function (c) { c.o = [c.ux, c.uy]; c.dim(1.6).castPose(JS.hat).sfx('chant'); }, function (c) {
-    var to = []; c.hits(function (x, y, k, u) { if (u) to.push(u.id); }, 6);
-    c.fx('jessie_lasso', { x: c.o[0], y: c.o[1], a: c.ang, len: c.tiles.length * 16, to: to, sz: big ? 1.3 : 1.1, dur: 1.2 });
-    c.boom('cav_gallop').shake(big ? 0.34 : 0.24).stop(0.05);
-    c.at(0.72, function () { c.sfx('hf_whip').shake(big ? 0.36 : 0.26); c.hits(function (x, y) { c.burst(x, y - 0.4, [JS.rope, JS.note, JS.dust], 5, { spd: 50, up: 40, life: 0.5, size: 2 }); }, 6); });
-  });
-}
-jessie('w_jessie', false); jessie('w_jessie_x', true);
 })();

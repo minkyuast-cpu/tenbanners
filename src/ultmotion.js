@@ -84,6 +84,37 @@ M.wearWhile=function(c,keep,draw,size,buff){
   var w=c.V.vu[c.u.id];
   if(w&&!w.gone&&c.motionState)w.attire={a:c.motionState,epoch:c.V.wearEpoch,keep:keep,draw:draw,size:size,buff:buff};
 };
+// 장비 도발은 거른다. 같은 적이 다시 도발에 걸리거나 마지막 적이 쓰러지면 손에 남은 무기도 거둔다.
+function taunting(a,w,v){
+  for(var i=0;i<a.calls.length;i++){
+    var h=a.calls[i],u=v.sim.byId[h.id];
+    if(u&&!u.dead&&u.hate===a.id&&u.hateT===h.until&&u.hateT>v.sim.t)return true;
+  }
+  return false;
+}
+M.readTaunt=function(c,h,ids,draw){
+  var a=c.motionState,v=c.V;
+  if(!h.sk||h.g||h.id!==a.id||!h.ids)return;
+  for(var j=0;j<h.ids.length;j++){
+    var u=v.sim.byId[h.ids[j]];
+    if(u&&(!ids||ids.indexOf(u.id)>=0)&&!u.dead&&u.hate===a.id&&u.hateT>v.sim.t)
+      a.calls.push({id:u.id,until:u.hateT});
+  }
+  if(draw&&a.calls.length)M.wearWhile(c,taunting,draw);
+};
+// 소환 명령에는 자리가 없어 나오지 못한 병사도 들어 있다. 실제로 생긴 검병에게만 이번 칼을 쥐여 준다.
+function swordAlive(a,w){return w.u.owner===a.id&&w.u.life>0&&w.u.type==='m_sword';}
+function equipSword(c,w,event){
+  var a=c.motionState;
+  if(event===a.issued[a.issued.length-1])c.onSpawn=null;
+  if(a.cut||w.u.dead||!swordAlive(a,w)||a.issued.indexOf(event)<0)return;
+  M.wearWhile({V:c.V,u:w.u,motionState:a},swordAlive,a.sword);
+}
+M.issueSword=function(c,event,draw){
+  var a=c.motionState,u=c.V.sim.byId[event.id];
+  if(!u||u.owner!==a.id||u.type!=='m_sword'||u.side!==c.u.side||u.role!=='summon')return;
+  a.issued.push(event);a.sword=draw;c.onSpawn=equipSword;
+};
 // 적에게 남긴 자국은 장비와 별개다. 같은 종류가 다른 기술로 바뀌거나 풀리면 함께 걷는다.
 // 같은 부위의 새 상태만 덮는다. 표시가 없는 병사는 추가 순회를 하지 않는다.
 var fasten={wet:'spray',def:'splinter',slow:'snare',atk:'smudge',mark:'seam'};

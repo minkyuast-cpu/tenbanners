@@ -1,6 +1,6 @@
 // 명품 필살기 (y): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
 //   저마다 실루엣이 하나씩: 로빈 후드 = 떡갈나무 활과 갈라지는 화살, 오리히메 = 주황 방패와 여섯 꽃잎, 윈리 = 맞춰지는 강철 팔,
-//   구미호 = 아홉 꼬리와 구슬, 버기 = 조각난 몸과 큰 폭탄, 브룩 = 바이올린 켜는 뼈와 오선
+//   구미호 = 아홉 꼬리와 구슬, 버기 = 조각난 몸과 큰 폭탄
 //   회복 기술의 큰 그림은 뒤쪽 위에 서고, 0.8초 뒤에는 옅어진다 (veil): 아군과 회복 숫자를 가리지 않는다.
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
@@ -16,11 +16,6 @@ function ring(g, x, y, r, r2, w) { g.beginPath(); g.ellipse(x, y, r, r2, 0, 0, 6
 function lay(g, a, glow, rim, core, fn) { g.globalAlpha = a * 0.28; g.fillStyle = glow; fn(1.35); g.globalAlpha = a; g.fillStyle = rim; fn(1); g.fillStyle = core; fn(0.62); }      // 번짐 · 테 · 심지. fn(굵기)
 function at(g, x, y, r, s, fn) { g.save(); g.translate(x, y); g.rotate(r); if (s.length) g.scale(s[0], s[1]); else g.scale(s, s); fn(); g.restore(); }
 function star(g, x, y, r) { at(g, x, y, 0, 1, function () { lens(g, -r, r, r * 0.26); g.fill(); g.rotate(PI / 2); lens(g, -r, r, r * 0.26); g.fill(); }); }
-function band(g, P, w) {      // 점을 잇는 띠. w(0~1) = 그 자리의 반 굵기
-  var n = P.length - 1, i, A, B, d, q, L = []; if (n < 1) return; g.beginPath();
-  for (i = 0; i <= n; i++) { A = P[max(0, i - 1)]; B = P[min(n, i + 1)]; d = Math.sqrt((B[0] - A[0]) * (B[0] - A[0]) + (B[1] - A[1]) * (B[1] - A[1])) || 1; q = w(i / n); L.push([(B[1] - A[1]) / d * q, -(B[0] - A[0]) / d * q]); g.lineTo(P[i][0] + L[i][0], P[i][1] + L[i][1]); }
-  for (i = n; i >= 0; i--) g.lineTo(P[i][0] - L[i][0], P[i][1] - L[i][1]); g.closePath(); g.fill();
-}
 function veil(el, dur) { return min(1, el * 8) * (1 - 0.62 * u01((el - 0.8) * 4)) * (1 - u01((el - dur + 0.3) * 3.4)); }      // 회복 그림: 0.8초 뒤에는 비켜난다
 function open(c) { if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c); var q = c.tiles && c.tiles[0], x = q ? q[0] - c.ux : 0, y = q ? q[1] - c.uy : 0; c.a0 = c.ang; c.o = [c.ux, c.uy]; if (c.S.tg === 'dir' && x * x + y * y > 0.2) c.a0 = Math.abs(x) >= Math.abs(y) ? (x < 0 ? PI : 0) : (y < 0 ? -PI / 2 : PI / 2); c.s = cos(c.a0) < -0.01 ? -1 : 1; return c; }
 function on(c, n, s) { return [c.o[0] + cos(c.a0) * n - sin(c.a0) * (s || 0), c.o[1] + sin(c.a0) * n + cos(c.a0) * (s || 0)]; }      // 앞으로 n칸, 옆으로 s칸
@@ -120,27 +115,6 @@ both(function (big) {
   });
 });
 
-// ───────── 브룩 · 바이올린 켜는 뼈 ─────────
-var BR = { bone: '#f6f0de', shade: '#c6bca2', ink: '#17141f', coat: '#33264e', coat2: '#58407f', gold: '#ffcf5a', violin: '#b5622e', violin2: '#6e3216', soul: '#7dffd8', pale: '#eafff8', pink: '#ff8fc8', blue: '#7ab8ff' };
-function bones(g, bw) {      // 더벅머리와 높은 모자의 뼈 악사. bw = 활의 움직임(-1~1)
-  var i; col(g, BR.ink, [-13, -32, 13, -32, 18, 12, 10, 7, 4, 14, -4, 14, -10, 7, -18, 12]); col(g, BR.coat, [-11.6, -31, 11.6, -31, 16, 9, 10, 5, 3, 12, -3, 12, -10, 5, -16, 9]); col(g, BR.coat2, [-11, -31, -4, -31, -8, 4, -15, 7]); for (i = 0; i < 3; i++) { box(g, BR.bone, -5, -27 + i * 5, 10, 2); } box(g, BR.bone, -1, -28, 2, 17); ball(g, BR.gold, 0, -31, 4, 2.6);
-  ball(g, BR.ink, 0, -47, 19, 14); ball(g, BR.ink, -11, -44, 9, 10); ball(g, BR.ink, 11, -44, 9, 10); box(g, BR.ink, -9.4, -73, 18.8, 16); box(g, BR.coat2, -8.4, -72, 16.8, 13); box(g, BR.gold, -8.6, -62, 17.2, 2.6); ball(g, BR.ink, 0, -58, 14.6, 3); ball(g, BR.bone, 0, -43, 8, 8.6); col(g, BR.bone, [-5.4, -38, 5.4, -38, 4.2, -31.6, -4.2, -31.6]); ball(g, BR.ink, -3.2, -43.6, 2.5, 3); ball(g, BR.ink, 3.4, -43.6, 2.5, 3); col(g, BR.ink, [0, -40.4, -1.3, -38, 1.4, -38]); for (i = 0; i < 4; i++) box(g, BR.ink, -3.6 + i * 2.2, -36, 0.8, 3.4);
-  at(g, 8, -29, 0.24, 1, function () { ball(g, BR.violin2, 5, 0, 7.4, 6); ball(g, BR.violin2, 15, 0, 6, 5); ball(g, BR.violin, 5, 0, 6.2, 4.9); ball(g, BR.violin, 15, 0, 4.9, 3.9); box(g, BR.ink, 18, -1.4, 17, 2.8); box(g, BR.gold, 2, -0.5, 30, 1); ball(g, BR.ink, 36, 0, 2.6); g.lineCap = 'round'; g.strokeStyle = BR.bone; g.lineWidth = 2.6; g.beginPath(); g.moveTo(-1, 9); g.lineTo(15, 14); g.lineTo(29, 3); g.stroke(); at(g, 10 + bw * 6, -2, -1.15, 1, function () { box(g, BR.violin2, -22, -1, 46, 2); box(g, BR.bone, -20, 1.4, 42, 0.9); }); g.strokeStyle = BR.bone; g.beginPath(); g.moveTo(-18, 3); g.lineTo(-12, 17); g.lineTo(2 + bw * 5, 19); g.stroke(); g.lineCap = 'butt'; });
-}
-function note(g, i) { ball(g, g.fillStyle, -2.6, 5, 3.4, 2.6); g.fillRect(-0.4, -8, 1.7, 13); if (i % 2) { ball(g, g.fillStyle, 6.4, 3, 3.4, 2.6); g.fillRect(8.6, -10, 1.7, 13); poly(g, [-0.4, -8, 10.3, -10.4, 10.3, -6.4, -0.4, -4]); } else poly(g, [1, -8, 7, -3, 5.6, 2, 5, -2, 1, -4]); }
-// 뼈 악사가 켜면 오선 다섯 줄이 물결로 흘러 사람들을 감싸고, 음표가 그 위를 탄다. 각성은 두 줄기 조명과 푸른 넋불
-X.kind('brook_play', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, a = veil(el, p.dur), a2 = min(1, el * 6) * (1 - u01((el - p.dur + 0.3) * 3.4)), tm = V.calmN ? 0.3 : el, i, j, Y = y - 19, u = out(el * 4), q = X.ease(u01((el - 0.1) / 0.6)), N = 30; if (p.big) [-1, 1].forEach(function (s) { var sw = 0.12 * sin(tm * 2.2 + s); g.globalAlpha = a * 0.2; g.fillStyle = s < 0 ? BR.pink : BR.blue; poly(g, [x + s * 78, Y - 92, x + s * 70, Y - 96, x - s * (30 + 60 * sw), y + 20, x + s * (22 - 60 * sw), y + 26]); g.globalAlpha = a; at(g, x + s * 75, Y - 95, s * 0.6, 1, function () { box(g, BR.ink, -7, -8, 14, 13); box(g, BR.gold, -6, 4, 12, 2.4); }); });
-  function S(t, k) { var z = t * 1.9 * PI + 0.7, R = 0.35 + 0.65 * t; return [x + p.s * (cos(z) * (p.big ? 88 : 72) * R + 6), y - 8 + sin(z) * (p.big ? 46 : 36) * R - 22 * (1 - t) + (k - 2) * 3.2 + 3 * sin(t * 14 - tm * 6)]; } for (j = 0; j < 5; j++) { var P = []; for (i = 0; i <= N * q; i++) P.push(S(i / N, j)); g.globalAlpha = a2 * 0.75; g.fillStyle = p.big ? BR.soul : BR.gold; band(g, P, function (v) { return 0.8 * (0.4 + 0.6 * v); }); } for (i = 0; i < (p.big ? 9 : 7); i++) { var t = (i / 9 + tm * 0.16) % 1; if (t > q || t < 0.06) continue; var Q = S(t, i % 5); g.globalAlpha = a2 * min(1, t * 6) * min(1, (1 - t) * 8); at(g, Q[0], Q[1] - 4, 0.2 * sin(tm * 7 + i), 1.05, function () { g.save(); g.translate(1, 1.2); g.fillStyle = BR.ink; note(g, i); g.restore(); g.fillStyle = [BR.gold, BR.pink, BR.blue][i % 3]; note(g, i); }); }
-  if (p.big) for (i = 0; i < 6; i++) { var z = i / 6 * PI * 2 + tm * 1.3, X0 = x + cos(z) * 46, Y0 = Y - 40 + sin(z) * 20; at(g, X0, Y0, 0.2 * sin(tm * 6 + i), 0.9, function () { [[BR.soul, 1.25, 0.35], [BR.soul, 1, 0.85], [BR.pale, 0.5, 1]].forEach(function (C) { g.globalAlpha = a * C[2]; g.fillStyle = C[0]; g.save(); g.scale(C[1], C[1]); g.beginPath(); g.moveTo(0, 8); g.quadraticCurveTo(-9, 4, -5, -4); g.quadraticCurveTo(-3, -11, 3, -17); g.quadraticCurveTo(3, -9, 6, -5); g.quadraticCurveTo(9, 4, 0, 8); g.fill(); g.restore(); }); }); }
-  at(g, x, Y + 10 * (1 - u) + (V.calmN ? 0 : 1.6 * sin(tm * 8)), V.calmN ? 0 : 0.05 * sin(tm * 4), [p.s * (p.big ? 1.12 : 0.95) * u, (p.big ? 1.12 : 0.95) * u], function () { g.globalAlpha = a; bones(g, V.calmN ? 0 : sin(el * 9)); }); g.globalAlpha = 1;
-} });
-X.kind('brook_note', { L: 1, draw: function (g, p, f, time, V, x, y) { var a = X.env(f, 0.1, 0.35), u = out(f * 3); for (var i = 0; i < 3; i++) { var z = f * 6 + i * 2.1; at(g, x + cos(z) * 12, y - 4 - 15 * u + sin(z) * 4 - i * 2, 0.2 * sin(f * 12 + i), 0.72 * u, function () { g.globalAlpha = a; g.save(); g.translate(1, 1.2); g.fillStyle = BR.ink; note(g, i); g.restore(); g.fillStyle = [BR.gold, BR.pink, BR.blue][i]; note(g, i); }); } g.globalAlpha = 1; } });
+// 바이올린 그림은 bridgebow.js에 있다.
 X.sound && X.sound('brookFiddle', function (tone) { [[392, 0], [494, 0.11], [587, 0.22], [784, 0.33], [659, 0.5], [587, 0.62]].forEach(function (n) { tone(n[0], n[0] * 1.005, 0.17, 'sawtooth', 0.055, n[1]); tone(n[0] * 2, n[0] * 2.01, 0.13, 'triangle', 0.03, n[1]); }); }, 1.4);
-both(function (big) {
-  reg('brook', big, {
-    cast: function (c) { open(c).dim(big ? 1.9 : 1.6).castPose(BR.gold).light(c.ux, c.uy - 1, 42, big ? BR.soul : BR.gold, 0.5, 0.6); },
-    beat: function (c) { var x = c.ux, y = c.uy; c.sfx('brookFiddle'); c.fx('brook_play', { x: x, y: y, s: c.s, big: big, dur: big ? 1.9 : 1.65 }); if (big) { c.wash(BR.coat, 0.1, 1.2); c.at(0.72, function () { c.boom('buff').light(x, y - 2, 44, BR.soul, 0.6, 0.4).ring(x, y, 62, BR.soul, { dur: 0.6, w: 2 }); }); } gift(c, 0.62, big ? [BR.soul, BR.pale, BR.gold] : [BR.gold, BR.pink, BR.pale], function (ax, ay) { c.fx('brook_note', { x: ax, y: ay, dur: 0.95 }); }); }
-  });
-});
 })();
