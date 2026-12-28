@@ -156,10 +156,10 @@ M.issueSword=function(c,event,draw){
 };
 
 
-var fasten={wet:'spray',def:'splinter',slow:'snare',atk:'smudge',mark:'seam',burn:'cinder'};
+var fasten={wet:'spray',def:'splinter',slow:'snare',atk:'smudge',mark:'seam',burn:'cinder',poison:'toxin'};
 var layers=Object.keys(fasten).map(function(k){return fasten[k];});
 
-layers.push('vow','rally','plate');
+layers.push('vow','rally','plate','pace');
 
 function hasGift(a,w,v,r){return w.u.buffs[r.key]===r.buff&&r.buff.p>0&&r.buff.t>0;}
 M.bestow=function(c,events,i,key,draw){
@@ -168,7 +168,7 @@ M.bestow=function(c,events,i,key,draw){
   var b=liveBuff(w.u,events,i,key);
   if(!b)return;
   w.traces=true;
-  return w[key==='atk'?'rally':'plate']={a:c.motionState,key:key,buff:b,draw:draw,keep:hasGift,epoch:c.V.wearEpoch};
+  return w[key==='atk'?'rally':key==='quick'?'pace':'plate']={a:c.motionState,key:key,buff:b,draw:draw,keep:hasGift,epoch:c.V.wearEpoch};
 };
 function hasWard(a,w){
   var b=w.vow.shd;
@@ -182,17 +182,21 @@ M.ward=function(c,w,e,draw){
   return w.vow={shd:b,full:Math.max(b.p,b.mx),epoch:c.V.wearEpoch,a:c.motionState,draw:draw,keep:hasWard};
 };
 
-M.wardEvent=function(c,w,events,i,draw){
+function firstGift(events,i){
   var e=events[i];
-  if(e.t!=='buff'||e.s!=='shd'||!(e.p>0)||!M.lastBuff(events,i))return;
   for(var j=i-1;j>=0;j--){
     var h=events[j];if(M.beatBoundary(h.t))break;
-    if(h.t==='buff'&&h.s==='shd'&&h.id===e.id&&h.p>0)return;
+    if(h.t==='buff'&&h.s===e.s&&h.id===e.id&&h.p>0)return false;
   }
+  return true;
+}
+M.wardEvent=function(c,w,events,i,draw){
+  var e=events[i];
+  if(e.t!=='buff'||e.s!=='shd'||!(e.p>0)||!M.lastBuff(events,i)||!firstGift(events,i))return;
   return M.ward(c,w,e,draw);
 };
 
-M.careBeat=function(c,ev,i,guard){
+M.careBeat=function(c,ev,i,guard,pace){
   var a=c.motionState,v=c.V,e=ev[i],b={at:v.gclk,heal:[],clean:[],gauge:[]};
   a.beats.push(b);if(e.last)a.end=b;
   while(++i<ev.length){
@@ -200,6 +204,8 @@ M.careBeat=function(c,ev,i,guard){
     var w=v.vu[h.id];if(!w||w.gone||w.u.dead||w.u.side!==c.u.side)continue;
     if(h.t==='heal'&&h.v>0&&!h.drain)b.heal.push({id:h.id,n:h.v});
     if(h.t==='cleanse')b.clean.push(h.id);
+    if(pace&&h.t==='mend'&&h.id===a.id)b.patient=h.tid;
+    if(pace&&h.t==='buff'&&h.s==='quick'&&firstGift(ev,i)&&M.bestow(c,ev,i,'quick',pace))a.party.push(h.id);
     if(h.t==='gauge'&&h.by===a.id&&h.v>0)b.gauge.push(h.id);
 
     if(guard&&a.beats.length===1&&M.wardEvent(c,w,ev,i,guard))a.party.push(h.id);

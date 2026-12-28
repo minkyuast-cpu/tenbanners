@@ -5,14 +5,12 @@ var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
 var X = DS.skfx, U = DS.ultfx; if (!X || !U) return;
-var sin = Math.sin, cos = Math.cos, PI = Math.PI, max = Math.max, min = Math.min, hs = X.hs, u01 = U.u01, out = U.out, frame = U.frame, lens = U.lens, W = '#ffffff';
+var sin = Math.sin, cos = Math.cos, PI = Math.PI, max = Math.max, min = Math.min, hs = X.hs, u01 = U.u01, out = U.out, W = '#ffffff';
 
 function poly(g, a) { g.beginPath(); g.moveTo(a[0], a[1]); for (var i = 2; i < a.length; i += 2) g.lineTo(a[i], a[i + 1]); g.closePath(); g.fill(); }
 function col(g, c, a) { g.fillStyle = c; poly(g, a); }
-function lay(g, a, glow, rim, core, fn) { g.globalAlpha = a * 0.28; g.fillStyle = glow; fn(1.35); g.globalAlpha = a; g.fillStyle = rim; fn(1); g.fillStyle = core; fn(0.62); }      // 번짐 · 테 · 심지. fn(굵기)
 function at(g, x, y, r, s, fn) { g.save(); g.translate(x, y); g.rotate(r); if (s.length) g.scale(s[0], s[1]); else g.scale(s, s); fn(); g.restore(); }
 function open(c) { if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c); c.a0 = c.ang; c.o = [c.ux, c.uy]; c.s = c.dx < -0.01 ? -1 : 1; return c; }
-function on(c, d, s) { return [c.o[0] + cos(c.a0) * d - sin(c.a0) * (s || 0), c.o[1] + sin(c.a0) * d + cos(c.a0) * (s || 0)]; }      // 앞으로 d칸, 옆으로 s칸
 function bang(c, big, snd, x, y, cl, cols, an, sp) { c.boom(snd).shake(big ? 0.45 : 0.28).stop(big ? 0.09 : 0.06).light(x, y, 44, cl, 0.75, 0.3).spray(x, y - 0.2, cols, big ? 18 : 12, an, sp, { spd: 125, up: 44, life: 0.55, size: 2 }); if (big) c.flash(cl, 0.09); }
 function chips(c, cols, n) { c.hits(function (x, y) { c.burst(x, y - 0.2, cols, n || 4, { spd: 50, up: 38, life: 0.45, size: 2 }); }, 4); }
 function reg(id, big, o) { o.tier = big ? 5 : 4; o.guest = id; o.own = 1; X.reg('w_' + id + (big ? '_x' : ''), o); }
@@ -75,39 +73,10 @@ both(function (big) {
     : { beats: B, w: [2.4, 1], k: 1.08, desc: '바쳐 든 큰 칼을 내리그어 직선 5칸을 베고, 갈라진 땅이 한 번 더 터진다. 모두 더해 220%. 5초 동안 나를 노리게 하고, 둘레 2칸 아군에게 공격의 80%만큼 보호막. 약점: 체력이 60%보다 낮은 아군이 셋 이상이면 세고 아무도 없으면 약하다.' })) return;
 });
 
-
-var WD = { gold: '#ffcf3f', pale: '#fffbd6', deep: '#a8651a', skin: '#e2a57c', skin2: '#b87450', steel: '#e6edf8', gray: '#8a97b2', red: '#d6303c' };
-
-X.kind('wonder_lasso', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, q = X.ease(u01(el / p.go)), pl = u01((el - p.pull) * 7), a = 1 - u01((el - p.pull - 0.22) * 4), n = 40, i, L = p.len * q, w = (V.calmN ? 0 : el * 13), amp = 9 * (1 - pl); frame(g, x, y - 4, p.a, function () {
-    function Y(t) { return sin(t * 9 - w) * amp * sin(PI * min(1, t * 1.2)) * (1 - 0.4 * q); } [[WD.gold, 5.5, 0.3], [WD.deep, 2.9, 1], [WD.gold, 1.9, 1]].forEach(function (C) { g.globalAlpha = a * C[2]; g.strokeStyle = C[0]; g.lineWidth = C[1]; g.beginPath(); for (i = 0; i <= n; i++) g.lineTo(8 + L * i / n, Y(i / n)); g.stroke(); }); g.fillStyle = WD.pale; for (i = 1; i < 16; i++) at(g, 8 + L * i / 16, Y(i / 16), 0.8, 1, function () { g.fillRect(-1.6, -0.5, 3.2, 1); });
-    if (q < 1) { g.lineWidth = 2.6; g.strokeStyle = WD.gold; g.globalAlpha = a; g.beginPath(); g.ellipse(8 + L + 13, 0, 14, 10, sin(w) * 0.3, 0, 7); g.stroke(); } });
-  p.at.forEach(function (Q, j) { var u = u01((el - Q[2]) * 7); if (u <= 0) return; var r = 17 - 8 * out(u) - 2 * pl; for (i = 0; i < 3; i++) { [[WD.deep, 2.6], [WD.gold, 1.7]].forEach(function (C) { g.globalAlpha = a; g.strokeStyle = C[0]; g.lineWidth = C[1]; g.beginPath(); g.ellipse(Q[0] * 16 + 8, Q[1] * 16 + 1 + i * 4.2, r, r * 0.42, 0, 0, 7); g.stroke(); }); } }); g.globalAlpha = 1;
-} });
-
-X.kind('wonder_arms', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, q = Math.pow(u01(el / p.hit), 3), bk = out((el - p.hit) * 6) * 3, a = min(1, el * 9) * (1 - u01((el - p.hit - 0.32) * 4)), z = p.z; [-1, 1].forEach(function (s) { at(g, x + s * (46 * (1 - q) + bk) * z, y - 16 + 12 * (1 - q), s * -0.72, [s * z, z], function () { [[WD.skin2, 1.5], [WD.skin, 0]].forEach(function (C) { var o = C[1]; g.globalAlpha = a; g.fillStyle = C[0]; g.beginPath(); g.moveTo(38, 9 + o); g.quadraticCurveTo(20, 13 + o, 0, 7 + o); g.lineTo(-22, 5 + o); g.lineTo(-22, -5 - o); g.lineTo(0, -7 - o); g.quadraticCurveTo(20, -12 - o, 38, -8 - o); g.closePath(); g.fill(); g.beginPath(); g.ellipse(-28, 0, 9 + o, 8.4 + o, 0, 0, 7); g.fill(); }); g.fillStyle = WD.skin2; for (var i = 0; i < 3; i++) g.fillRect(-35, -4 + i * 3.8, 8, 1.1);
-    col(g, WD.gray, [-19, -8, 8, -11, 8, 11, -19, 8]); col(g, WD.steel, [-17, -7, 6, -9.6, 6, 2, -17, 1]); col(g, WD.gold, [-20, -8.6, -16, -9, -16, 9, -20, 8.6]); col(g, WD.gold, [5, -11.4, 9, -12, 9, 12, 5, 11.4]); }); });
-  var b = el - p.hit; if (b > 0) at(g, x, y - 16, 0, 1, function () { var u = out(b * 5); g.globalAlpha = 1 - u01(b * 3); g.fillStyle = W; for (var i = 0; i < 8; i++) { g.rotate(PI / 4); lens(g, 4, (i % 2 ? 26 : 44) * u * z, 3.4 * (1 - u * 0.5)); g.fill(); } }); g.globalAlpha = 1;
-} });
-
-X.kind('wonder_wave', { L: 1, draw: function (g, p, f, time, V, x, y) { frame(g, x, y - 5, p.a, function () { for (var i = 0; i < p.n; i++) { var q = u01(f * 1.6 - i * 0.13), r = 14 + p.len * X.ease(q), h = p.h * (0.5 + 0.5 * q); if (q <= 0 || q >= 1) continue; lay(g, (1 - q * q) * (i ? 0.7 : 1), WD.gold, i % 2 ? WD.steel : WD.gold, WD.pale, function (m) { g.beginPath(); g.arc(0, 0, r + 3 * m, -h, h); g.arc(-7 * m, 0, r + 2, h * 0.97, -h * 0.97, true); g.closePath(); g.fill(); }); } }); g.globalAlpha = 1; } });
 both(function (big) {
-  var B = big ? [0.5, 0.64, 0.78, 1.42] : [0.34, 0.52, 0.94], l0 = B.length - 1;
-  if (!U.combo('w_wonder' + (big ? '_x' : ''), big ? { beats: B, w: [1, 1, 1, 3.4], k: 1.2, desc: '두 팔찌를 부딪쳐 퍼지는 물결로 직선 5칸을 세 번 치고, 더 크게 부딪쳐 한 번 더 친다. 모두 더해 280%. 6초 동안 나를 노리게 하고 둘레 3칸 아군에게 공격의 120%만큼 보호막. 약점: 체력이 60%보다 낮은 아군이 셋 이상이면 세고 아무도 없으면 약하다.' }
-    : { beats: B, w: [1, 1, 1.8], k: 1.17, desc: '빛나는 올가미를 던져 직선 5칸을 후려치고, 묶어서 조인 뒤 힘껏 당긴다. 모두 더해 220%. 5초 동안 나를 노리게 하고, 팔찌로 막아 둘레 2칸 아군에게 공격의 80%만큼 보호막. 약점: 체력이 60%보다 낮은 아군이 셋 이상이면 세고 아무도 없으면 약하다.' })) return;
-  reg('wonder', big, {
-    cast: function (c) {
-      open(c).dim(B[l0] + 0.45).castPose(WD.gold).light(c.ux, c.uy, 38, WD.gold, 0.5, 0.5); if (big) { c.pose('rise', 0.4, 3).sfx('charge'); c.fx('wonder_arms', { x: c.ux, y: c.uy, z: 0.62, hit: 0.46, dur: 0.95 }); c.at(1.0, function () { c.pose('sink', 0.38, 5).sfx('charge').ring(c.o[0], c.o[1], 44, WD.gold, { inv: 1, dur: 0.36 }); c.fx('wonder_arms', { x: c.o[0], y: c.o[1], z: 1.05, hit: 0.4, dur: 0.95 }); }); }
-      else { var T = []; c.pose('spin', 0.2, 2).sfx('swoosh'); c.who(false, function (x, y) { T.push([x, y, 0.46 + T.length * 0.04]); }, 5); c.at(0.14, function () { T.forEach(function (t) { t[2] -= 0.14; }); c.fx('wonder_lasso', { x: c.o[0], y: c.o[1], a: c.a0, len: 80, go: 0.26, pull: 0.76, at: T, dur: 1.2 }); }); }
-    },
-    beat: function (c, i, last) {
-      var a = c.a0, m = on(c, 2.8), cols = [WD.gold, WD.pale, big ? WD.steel : WD.deep];
-      if (big && (!i || last)) { c.fx('wonder_wave', { x: c.o[0], y: c.o[1], a: a, len: last ? 100 : 78, h: last ? 0.8 : 0.6, n: last ? 5 : 4, dur: last ? 0.75 : 0.55 }); c.sfx('stibuClang'); }
-      if (!last) { c.sfx(big ? 'quakeHit' : 'slash').shake(0.18); chips(c, cols, 3); return; }
-      if (!big && !c.calm) c.pose('back', 0.26, 8); bang(c, big, big ? 'stibuClang' : 'soroCut', big ? c.o[0] : m[0], big ? c.o[1] : m[1], WD.pale, cols, big ? a : a + PI, big ? 0.9 : 1.2); if (big) { c.sfx('quakeHit').streak(8, a, WD.gold, 0.4, 0.25); c.fx('uf_scar', { x: c.o[0] + cos(a) * 0.7, y: c.o[1] + 0.35 + sin(a) * 0.7, a: a, len: 86, w: 2, c: WD.gold, c2: WD.pale, grow: 0.15, dur: 2 }); }
-      c.at(0.26, function () { c.ring(c.o[0], c.o[1], big ? 52 : 36, WD.steel, { dur: 0.55, rise: 6 }).sfx('shield'); });
-    } });
+  var B = big ? [0.5, 0.64, 0.78, 1.42] : [0.34, 0.52, 0.94];
+  U.combo('w_wonder' + (big ? '_x' : ''), big ? { beats: B, w: [1, 1, 1, 3.4], k: 1.2, desc: '두 팔찌를 부딪쳐 퍼지는 물결로 직선 5칸을 세 번 치고, 더 크게 부딪쳐 한 번 더 친다. 모두 더해 280%. 6초 동안 나를 노리게 하고 둘레 3칸 아군에게 공격의 120%만큼 보호막. 약점: 체력이 60%보다 낮은 아군이 셋 이상이면 세고 아무도 없으면 약하다.' }
+    : { beats: B, w: [1, 1, 1.8], k: 1.17, desc: '빛나는 올가미를 던져 직선 5칸을 후려치고, 묶어서 조인 뒤 힘껏 당긴다. 모두 더해 220%. 5초 동안 나를 노리게 하고, 팔찌로 막아 둘레 2칸 아군에게 공격의 80%만큼 보호막. 약점: 체력이 60%보다 낮은 아군이 셋 이상이면 세고 아무도 없으면 약하다.' });
 });
 
 
@@ -1369,44 +1338,6 @@ function beast(sid, big) {
 U.km.beast = 1.09; U.km.beastx = 1.14;
 beast('w_beast', false); beast('w_beast_x', true);
 
-
-
-var CO = { s: '#a8b0bc', d: '#262c36', l: '#eef2f8', m: '#6a7484', b: '#5ab0ff', r: '#c8322c' };
-X.kind('colossus_fist', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 강철빛으로 물든 큰 주먹 하나가 위에서 땅을 내리찍고 (0.28), 쇳빛 물결이 겹겹이 번진다
-  var h = 0.28, k = u01(f / h), e = k * k, b = u01((f - h) / (1 - h)), a = b < 0.3 ? 1 : max(0, 1 - (b - 0.3) / 0.35), S = p.sz, i;
-  if (b > 0) { var q = out(b / 0.6); for (i = 3; i >= 0; i--) { var r = (18 + i * 16) * q * S; al(g, (1 - b) * (0.75 - i * 0.14)); g.fillStyle = i % 2 ? CO.m : CO.l; g.beginPath(); g.ellipse(x, y + 4, r, r * 0.38, 0, 0, PI * 2); g.fill(); }
-    al(g, 1 - b); g.strokeStyle = CO.d; g.lineWidth = 1.6; g.beginPath(); for (i = 0; i < 8; i++) { var an = i / 8 * PI * 2 + 0.2; g.moveTo(x + cos(an) * 10, y + 4 + sin(an) * 4); g.lineTo(x + cos(an) * 46 * q * S, y + 4 + sin(an) * 18 * q * S); } g.stroke(); }
-  if (a <= 0) return;
-  al(g, 0.4 * k * a); g.fillStyle = CO.d; g.beginPath(); g.ellipse(x, y + 4, 30 * S * k, 11 * S * k, 0, 0, PI * 2); g.fill();
-  g.save(); g.translate(x, y - 8 - 110 * (1 - e) + 3 * sin(PI * min(1, b * 6))); g.scale(S, S); g.lineJoin = 'round';
-  al(g, a); g.fillStyle = CO.d; g.fillRect(-15, -70, 30, 44); g.fillStyle = CO.m; g.fillRect(-13, -70, 26, 42); g.fillStyle = CO.l; g.fillRect(-12, -70, 3, 42);
-  g.beginPath(); g.moveTo(-22, -30); g.quadraticCurveTo(-24, -8, -18, 4); g.lineTo(18, 4); g.quadraticCurveTo(24, -8, 22, -30); g.closePath(); g.fillStyle = CO.s; g.fill(); g.strokeStyle = CO.d; g.lineWidth = 2.4; g.stroke();
-  for (i = 0; i < 4; i++) { var fx = -18 + i * 9; g.beginPath(); g.moveTo(fx, -6); g.quadraticCurveTo(fx, 6, fx + 4.5, 7); g.quadraticCurveTo(fx + 9, 6, fx + 9, -6); g.closePath(); g.fillStyle = i % 2 ? CO.s : '#c8d0dc'; g.fill(); g.strokeStyle = CO.d; g.lineWidth = 1.8; g.stroke(); }
-  g.beginPath(); g.moveTo(-23, -26); g.quadraticCurveTo(-10, -22, -4, -12); g.quadraticCurveTo(-12, -8, -22, -12); g.closePath(); g.fillStyle = CO.m; g.fill(); g.stroke();
-  g.fillStyle = CO.l; for (i = 0; i < 4; i++) g.fillRect(-16 + i * 9, -4, 4, 1.6); g.fillRect(-20, -28, 14, 1.6);
-  g.strokeStyle = CO.d; g.lineWidth = 1.2; g.beginPath(); g.moveTo(-15, -50); g.lineTo(15, -50); g.moveTo(-15, -38); g.lineTo(15, -38); g.stroke();
-  g.restore(); al(g, 1);
-} });
-X.kind('colossus_throw', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 동무들이 혜성처럼 날아가 떨어지고, 강철빛이 땅에 번진다
-  var k = u01(f / 0.4), b = u01((f - 0.4) / 0.6), n = p.n, i, j, P;
-  for (i = 0; i < n; i++) { var s = u01(k * 1.15 - i * 0.05), hgt = 40 + i * 10, ox = (i - (n - 1) / 2) * 10; if (s <= 0 || b > 0.3) continue; P = []; for (j = 0; j <= 8; j++) { var q = s * j / 8; P.push([x + (p.tx + ox - x) * q, y - 46 + (p.ty - y + 46) * q - sin(PI * q) * hgt]); }
-    three(g, 1 - b * 3, CO.l, CO.b, function (m) { band(g, P, function (u) { return (0.5 + 4.5 * u) * m; }); }); var e = P[8]; al(g, 1 - b * 3); g.fillStyle = CO.l; g.beginPath(); g.arc(e[0], e[1], 5, 0, PI * 2); g.fill(); }
-  if (b > 0) { var q2 = out(b / 0.5), a = 1 - b, T = [];
-    for (i = 3; i >= 0; i--) { var r = (16 + i * 14) * q2; al(g, a * (0.7 - i * 0.12)); g.fillStyle = i % 2 ? CO.m : CO.l; g.beginPath(); g.ellipse(p.tx, p.ty + 4, r, r * 0.38, 0, 0, PI * 2); g.fill(); }
-    for (i = 0; i < 10; i++) { var an = -PI * (0.1 + 0.8 * hs(i, p.sd)), r2 = 34 * q2, sg = i % 2 ? 1 : -1; T.push(p.tx + cos(an) * r2 * sg - 3, p.ty + sin(an) * r2 * 0.7, p.tx + cos(an) * r2 * sg + 3, p.ty + sin(an) * r2 * 0.7 - 2, p.tx + cos(an) * r2 * sg, p.ty + sin(an) * r2 * 0.7 + 5); }
-    al(g, a); tri(g, T, CO.s); tri(g, burstT(p.tx, p.ty, 12, 6, 30 * q2, 0.5, 0), CO.l); }
-  al(g, 1);
-} });
-function colossus(sid, big) {
-  var S = DS.SKILLS[sid]; if (!S) return;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'colossus', own: 1,
-    cast: function (c) { con(c); c.o = [c.ux, c.uy, dirOf(c)]; c.dim(1.5).castPose(CO.l).sfx('swell'); c.fx('colossus_fist', { x: c.cx, y: c.cy, sz: big ? 1.25 : 1.05, dur: 1.1 }); c.at(0.28, function () { c.boom('quakeHit').shake(big ? 0.4 : 0.28).stop(0.05).light(c.cx, c.cy, 44, CO.l, 0.7, 0.3); }); },
-    beat: function (c) {
-      var o = c.o; c.fx('colossus_throw', { x: o[0], y: o[1] - 2, tx: c.cx * 16 + 8, ty: c.cy * 16 + 4, n: big ? 4 : 3, dur: 1.1, d: 0.32 });
-      c.at(0.32, function () { c.sfx('swoosh'); }); c.at(0.72, function () { c.boom('slam').shake(big ? 0.42 : 0.3).stop(0.05).light(c.cx, c.cy, 44, CO.l, 0.7, 0.3); c.fx('crack', { x: c.cx, y: c.cy + 0.3, r: big ? 26 : 20, n: 7, c: CO.d, dur: 1.6 }); if (big) c.wash(CO.d, 0.08, 0.5); c.hits(function (tx, ty) { c.burst(tx, ty - 0.3, [CO.s, CO.l, CO.b], c.lite ? 3 : 5, { spd: 60, up: 40, life: 0.45 }); }, 8); });
-    } });
-}
-colossus('w_colossus', false); colossus('w_colossus_x', true);
 
 })();
 
