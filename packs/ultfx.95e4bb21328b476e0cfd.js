@@ -543,67 +543,13 @@ tanjiro('w_tanjiro', false); tanjiro('w_tanjiro_x', true);
 
 
 function bang(c, big, snd, x, y, col, cols, an, sp) { c.boom(snd).shake(big ? 0.45 : 0.28).stop(big ? 0.09 : 0.06).light(x, y, 44, col, 0.75, 0.3).spray(x, y - 0.2, cols, big ? 20 : 12, an, sp, { spd: 125, up: 44, life: 0.55, size: 2 }); if (big) c.flash(col, 0.09); }
-function fire(g, z, y, w, h, k, sd) {      // 불꽃 한 송이: 큰 혀 하나에 작은 혀 둘
-  var j = (hs(k, sd) - 0.5) * w * 0.5; g.beginPath(); g.moveTo(z - w * 0.7, y); g.quadraticCurveTo(z - w * 1.25, y - h * 0.4, z - w * 0.75 + j, y - h * 0.66); g.quadraticCurveTo(z - w * 0.55, y - h * 0.45, z - w * 0.3, y - h * 0.5); g.quadraticCurveTo(z - w * 0.35, y - h * 0.8, z + j, y - h); g.quadraticCurveTo(z + w * 0.2, y - h * 0.7, z + w * 0.45, y - h * 0.48); g.quadraticCurveTo(z + w * 0.6, y - h * 0.6, z + w * 0.7 - j, y - h * 0.76); g.quadraticCurveTo(z + w * 1.2, y - h * 0.3, z + w * 0.7, y); g.quadraticCurveTo(z, y + w * 0.4, z - w * 0.7, y); g.closePath(); g.fill();
-}
 
 
-var RE = { deep: '#8a1208', rim: '#ff4a14', mid: '#ffae26', pale: '#fff2b0' };
-function blaze(g, a, z, y, w, h, k, sd) { g.globalAlpha = a * 0.3; g.fillStyle = RE.rim; fire(g, z, y, w * 1.35, h * 1.1, k, sd); g.globalAlpha = a; g.fillStyle = RE.rim; fire(g, z, y, w, h, k, sd); g.fillStyle = RE.mid; fire(g, z, y, w * 0.7, h * 0.72, k, sd + 1); g.fillStyle = RE.pale; fire(g, z, y, w * 0.36, h * 0.42, k, sd + 2); }
-
-X.kind('rengoku_swing', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var q = out(f * 1.5), a = f < 0.7 ? 1 : (1 - f) / 0.3, n = 22, i, k = V.calmN ? 0 : Math.floor(f * p.dur * 14), hd = p.s * (-0.6 + q * PI * 3), sw = p.s * PI * 1.45 * min(1, f * 5);
-  g.save(); g.translate(x, y - 2); g.scale(1, 0.62);
-  lay(g, a, RE.rim, RE.rim, RE.mid, function (m) { g.beginPath(); for (i = 0; i <= n; i++) { var z = hd - sw * i / n, r = p.r * (1 + (i % 2 ? 0.3 * m * hs(i + k * 5, p.sd) + 0.06 : 0) * (1 - i / n * 0.4)); g.lineTo(cos(z) * r, sin(z) * r); } for (i = n; i >= 0; i--) { z = hd - sw * i / n; r = p.r * (1 - 0.44 * m * sin(PI * Math.pow(1 - i / n, 0.6))); g.lineTo(cos(z) * r, sin(z) * r); } g.closePath(); g.fill(); });
-  g.restore(); g.globalAlpha = 1;
-} });
-
-X.kind('rengoku_crown', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, k = V.calmN ? 0 : Math.floor(el * 12), a = f < 0.62 ? 1 : (1 - f) / 0.38, n = p.lean ? 7 : 11, i, o = [];
-  for (i = 0; i < n; i++) { var z = i / n * PI * 2 + 0.2; o.push([cos(z), sin(z), i]); } o.sort(function (A, B) { return A[1] - B[1]; });
-  o.forEach(function (P) { var u = out((el - hs(P[2], 5) * 0.1) * 5), R = p.r * (0.75 + 0.25 * u); if (u > 0) blaze(g, a, x + P[0] * R, y + 5 + P[1] * R * 0.6, 7.5, p.h * u * (0.75 + 0.4 * hs(P[2] + k, p.sd)), k + P[2], p.sd + P[2]); });
-  g.globalAlpha = 1;
-} });
-
-var TG = { back: [[-36, -10, -48, -14, -57, -28, -52, -44, -63, -36, -69, -24, -60, -8, -44, -1], [-36, -8, -20, -2, -30, 10, -46, 14, -60, 22, -65, 16, -50, 6, -40, 2], [14, -14, 28, -16, 42, -8, 60, -8, 68, -4, 62, 2, 44, 2, 24, 0]],
-  body: [[-36, 0, -39, -12, -31, -20, -36, -29, -21, -23, -22, -33, -9, -24, -8, -35, 4, -25, 8, -34, 18, -24, 26, -6, 14, 4, 0, 0, -14, 1, -26, 6], [6, -8, 22, -10, 34, 1, 50, 6, 58, 4, 61, 10, 54, 16, 40, 14, 24, 8, 10, 4]],
-  head: [[16, -8, 8, -20, 14, -26, 8, -36, 18, -35, 21, -46, 30, -38, 41, -37, 54, -30, 58, -24, 54, -19, 51, -11, 47, -19, 39, -18, 33, -10], [22, -12, 34, -9, 44, -5, 48, -12, 51, -3, 44, 3, 30, 1, 18, -4]],
-  mark: [[-30, -18, -22, -21, -25, -7], [-17, -21, -10, -23, -14, -5], [-4, -23, 3, -24, -1, -5], [9, -16, 14, -17, 13, -2], [28, -37, 32, -37, 29, -30], [20, -32, 25, -33, 23, -24], [19, -20, 30, -18, 20, -15], [30, 0, 34, 2, 28, 7], [40, 4, 44, 5, 38, 12], [-40, 2, -34, 0, -38, 11]] };
-X.kind('rengoku_tiger', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, q = u01(el / p.hit), e = q * q * (3 - 2 * q), a = min(1, q * 5) * (1 - u01((el - p.hit - 0.2) * 3.6)), k = V.calmN ? 0 : Math.floor(el * 12), i, z = 0.55 + 0.35 * e;
-  g.save(); g.translate(x + p.s * (-46 + 58 * e), y - 6 - sin(PI * Math.pow(e, 0.8)) * 30); g.scale(p.s * z, z); g.rotate(-0.42 + 0.62 * e);
-  function all(L, dy) { L.forEach(function (b) { poly(g, b); }); }
-  g.globalAlpha = a; for (i = 0; i < 4; i++) { g.save(); g.translate(-30 + i * 15, -12); g.rotate(-1.15); g.fillStyle = i % 2 ? RE.mid : RE.rim; fire(g, 0, 0, 6, 26 + 12 * hs(i + k, p.sd), k + i, 3); g.restore(); }
-  g.globalAlpha = a * 0.3; g.fillStyle = RE.rim; g.save(); g.scale(1.12, 1.14); all(TG.back); all(TG.body); all(TG.head); g.restore();
-  g.globalAlpha = a; g.fillStyle = RE.deep; all(TG.back); g.save(); g.translate(1.5, -2); g.fillStyle = RE.rim; g.scale(0.94, 0.94); all(TG.back); g.restore();
-  g.fillStyle = RE.rim; all(TG.body); g.fillStyle = RE.mid; g.save(); g.translate(1, -2); g.scale(0.93, 0.86); all(TG.body); g.restore();
-  g.fillStyle = RE.deep; poly(g, [32, -20, 52, -20, 47, -4, 28, -4]); g.fillStyle = RE.rim; all(TG.head); g.fillStyle = RE.mid; g.save(); g.translate(2, -2.5); g.scale(0.93, 0.88); all(TG.head); g.restore();
-  g.fillStyle = RE.deep; all(TG.mark); g.fillStyle = RE.pale; poly(g, [38, -25, 53, -27, 52, -21, 42, -21]); poly(g, [48, -20, 53, -20, 51, -10]); poly(g, [40, -19, 44, -19, 42, -13]); poly(g, [44, -4, 48, -4, 47.5, -12]); poly(g, [52, 14, 60, 12, 63, 18, 57, 15, 55, 19]);
-  g.fillStyle = RE.deep; poly(g, [32, -32, 42, -29, 40, -25, 34, -27]); g.fillStyle = W; poly(g, [34, -30, 41, -28, 37, -26.5]); poly(g, [55, -27, 58, -24, 54, -23]);
-  g.restore(); g.globalAlpha = 1;
-} });
 function rengoku(sid, big) {
-  var B = big ? [0.6, 0.78, 0.96, 1.5] : [0.45, 0.63, 1.0], last0 = B.length - 1;
-  if (!U.combo(sid, big ? { beats: B, w: [1, 1, 1, 3.4], k: 1.2, desc: '불길로 둘레 2칸 적을 세 번 휘감은 뒤, 불의 호랑이가 달려들어 덮친다. 모두 더해 260%, 두 칸 밀어낸다. 7초 동안 나를 노리게 하고 공격의 140%만큼 보호막. 둘레 3칸 아군은 게이지 +25. 약점: 체력이 절반 아래면 세고 90% 이상이면 약하다.' }
-    : { beats: B, w: [1, 1, 2.4], k: 1.18, desc: '불길을 두르고 둘레 2칸 적을 두 번 휘감아 벤 뒤 불기둥을 세운다. 모두 더해 200%, 두 칸 밀어낸다. 6초 동안 나를 노리게 하고 공격의 100%만큼 보호막을 두른다. 약점: 체력이 절반 아래면 세고 90% 이상이면 약하다.' })) return;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'rengoku', own: 1,
-    cast: function (c) {
-      open(c).dim(B[last0] + 0.5).castPose(RE.rim).pose('sink', B[0], big ? 5 : 4).sfx('charge').ring(c.ux, c.uy, big ? 46 : 34, RE.rim, { inv: 1, dur: B[0] }).light(c.ux, c.uy, 40, RE.rim, 0.6, B[0]);
-      c.fx('ichigo_aura', { x: c.ux, y: c.uy, s: c.s, b: 2, no: 1, h: big ? 60 : 44, dur: B[0] + 0.08 });
-      if (big) c.at(1.06, function () { c.pose('sink', 0.42, 6).sfx('charge').ring(c.o[0], c.o[1], 56, RE.mid, { inv: 1, dur: 0.4 }); });
-      if (big) c.at(1.14, function () { c.fx('rengoku_tiger', { x: c.o[0], y: c.o[1], s: c.s, hit: 0.38, dur: 1.05 }); c.sfx('ichigoRoar'); });
-    },
-    beat: function (c, i, last) {
-      var x = c.ux, y = c.uy, cols = [RE.rim, RE.mid, RE.pale, RE.deep];
-      if (!i) { c.fx('rengoku_swing', { x: x, y: y, r: big ? 42 : 36, s: c.s, dur: B[last0 - 1] - B[0] + 0.4 }); if (!c.calm) c.pose('spin', 0.3, 4); }
-      if (!last) { c.sfx('fireRoar').shake(big ? 0.2 : 0.14); c.hits(function (hx, hy) { c.burst(hx, hy, cols, 4, { spd: 40, up: 60, life: 0.5, size: 2 }); }, 4); return; }
-      c.fx('rengoku_crown', { x: x, y: y, r: big ? 40 : 34, h: big ? 30 : 38, lean: c.lite, dur: big ? 1 : 0.85 });
-      bang(c, big, 'fireRoar', x, y, RE.pale, cols, -PI / 2, 3); if (big) c.wash(RE.deep, 0.1, 1);
-      c.fx('shock', { x: x, y: y + 0.2, r0: 8, r: big ? 58 : 44, w: 5, c: RE.mid, dust: RE.rim, dur: 0.5 }); c.fx('stain', { x: x, y: y + 0.3, r: big ? 40 : 32, c: '#2a0c06', c2: RE.rim, dur: 2.4 });
-      c.at(0.3, function () { c.ring(x, y, 24, RE.pale, { dur: 0.5, rise: 8 }).sfx('shield'); });
-    } });
+  var B = big ? [0.6, 0.78, 0.96, 1.5] : [0.45, 0.63, 1.0];
+  U.combo(sid, big ? { beats: B, w: [1, 1, 1, 3.4], k: 1.2, desc: '불길로 둘레 2칸 적을 세 번 휘감은 뒤, 불의 호랑이가 달려들어 덮친다. 모두 더해 260%, 두 칸 밀어낸다. 7초 동안 나를 노리게 하고 공격의 140%만큼 보호막. 둘레 3칸 아군은 게이지 +25. 약점: 체력이 절반 아래면 세고 90% 이상이면 약하다.' }
+    : { beats: B, w: [1, 1, 2.4], k: 1.18, desc: '불길을 두르고 둘레 2칸 적을 두 번 휘감아 벤 뒤 불기둥을 세운다. 모두 더해 200%, 두 칸 밀어낸다. 6초 동안 나를 노리게 하고 공격의 100%만큼 보호막을 두른다. 약점: 체력이 절반 아래면 세고 90% 이상이면 약하다.' });
 }
-IC.push({ core: RE.pale, rim: RE.rim, glow: RE.deep, pale: RE.mid });
 rengoku('w_rengoku', false); rengoku('w_rengoku_x', true);
 
 
@@ -2338,38 +2284,6 @@ function aizen(sid, big) {
   });
 }
 aizen('w_nostradamus', false); aizen('w_nostradamus_x', true);
-
-
-var UO = { leaf: '#5ad85a', deep: '#1f6a2a', bud: '#ff6a8a', wood: '#a8743a', fire: '#ff8a2a', hot: '#ffe070' };
-
-X.kind('usopp_seed', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var tx = p.x1 * 16 + 8, ty = p.y1 * 16 + 4, px = x + (tx - x) * f, py = y - 6 + (ty - y + 6) * f - sin(PI * f) * p.h, i;
-  if (p.bird) { frame(g, px, py, Math.atan2(ty - y, tx - x) * 0.5, function () { g.fillStyle = UO.fire; bird(g, 0, 0, 7, V.calmN ? 0.5 : (sin(time * 30) + 1) / 2); g.fillStyle = UO.hot; bird(g, 0, 0.6, 4, 0.4); }); for (i = 1; i < 5; i++) { var q = max(0, f - i * 0.05); g.globalAlpha = 0.7 - i * 0.15; g.fillStyle = i % 2 ? UO.fire : UO.hot; g.fillRect(x + (tx - x) * q - 1, y - 6 + (ty - y + 6) * q - sin(PI * q) * p.h - 1, 2.4, 2.4); } }
-  else { g.fillStyle = UO.deep; disc(g, px, py, 3.4, 3.4); g.fill(); g.fillStyle = UO.leaf; disc(g, px - 0.6, py - 0.6, 2.3, 2.3); g.fill(); for (i = 1; i < 4; i++) { var q2 = max(0, f - i * 0.04); g.globalAlpha = 0.5 - i * 0.12; g.fillRect(x + (tx - x) * q2 - 0.6, y - 6 + (ty - y + 6) * q2 - sin(PI * q2) * p.h - 0.6, 1.4, 1.4); } }
-  g.globalAlpha = 1;
-} });
-
-X.kind('usopp_vine', { L: 1, draw: function (g, p, f, time, V) {
-  var t = U.follow(V, p), x = t[0], y = t[1] + 5, up = out(f * 4), a = f > 0.75 ? (1 - f) / 0.25 : 1, H = 24 * up, sn = f < 0.35 ? 0.6 : 0.6 - min(0.6, (f - 0.35) * 5);
-  g.globalAlpha = a; g.fillStyle = UO.deep; g.beginPath(); g.moveTo(x - 2.4, y); g.quadraticCurveTo(x - 6, y - H * 0.5, x - 1, y - H); g.lineTo(x + 1, y - H); g.quadraticCurveTo(x - 3, y - H * 0.5, x + 2.4, y); g.fill();
-  [-1, 1].forEach(function (s) { frame(g, x, y - H, s * (0.4 + sn), function () { g.fillStyle = UO.deep; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(s * 2, -12, s * 13, -10); g.quadraticCurveTo(s * 7, -2, 0, 0); g.fill(); g.fillStyle = UO.leaf; g.beginPath(); g.moveTo(0, -0.6); g.quadraticCurveTo(s * 2.4, -10.4, s * 11, -9); g.quadraticCurveTo(s * 6, -2.6, 0, -0.6); g.fill(); g.fillStyle = W; for (var k = 0; k < 3; k++) g.fillRect(s * (4 + k * 2.6) - 0.5, -6 - k * 0.8, 1, 1.6); }); });
-  g.globalAlpha = 1;
-} });
-function usopp(sid, big) {
-  if (!DS.SKILLS[sid]) return; var T = 0.2;      // 엔진은 그대로(한순간에 맞는다): 박자를 두면 그 틈에 적이 비켜 실전에서 덜 맞았다 (live 0.94)
-  reg(sid, big, 'usopp', function (c) {
-    c.dim(T + 0.9).castPose(UO.leaf).pose('back', 0.24, 4).sfx('arrow');
-    c.each(function (x, y, i) { c.fx('usopp_seed', { x: c.ux, y: c.uy, x1: x, y1: y, h: 16 + i * 4, bird: big, dur: T + i * 0.02 }); }, 5);
-  }, function (c) {
-    c.boom(big ? 'fireRoar' : 'emberPop').shake(big ? 0.24 : 0.14).light(c.cx, c.cy, 30, big ? UO.fire : UO.leaf, 0.5, 0.4);
-    c.hits(function (x, y, i, u) {
-      if (big) { c.fx('stain', { x: x, y: y + 0.3, r: 12, a: 0.6, c: '#3a1a10', c2: UO.fire, dur: 1.6 }); c.burst(x, y - 0.3, [UO.fire, UO.hot, '#c8322c'], 6, { spd: 60, up: 40, life: 0.6, size: 2 }); }
-      c.fx('usopp_vine', { x: x, y: y, tid: u && u.id, lx: x, ly: y, d: T + i * 0.03, dur: 1.1 });
-      c.burst(x, y, [UO.leaf, UO.deep, UO.bud], 4, { spd: 40, up: 30, life: 0.5, size: 2 });
-    }, 5);
-  });
-}
-usopp('w_usopp', false); usopp('w_usopp_x', true);
 
 
 var LE = { head: '#e8f0f8', fl: '#6ad890', glow: '#c8ffd8', wood: '#8a6a3a', shield: '#a87a3c', silver: '#e8f0ff' };
