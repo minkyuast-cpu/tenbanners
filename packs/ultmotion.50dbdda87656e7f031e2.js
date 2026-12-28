@@ -49,7 +49,14 @@ M.visibleCaster=function(v,a){
   var w=v.vu[a.id];
   if(!a.cut&&!v.sim.result&&w&&!w.gone&&!w.u.dead&&!w.u.veil)return w;
 };
+
+M.windup=function(c,kind,dur,amp){
+  if(c.calm||!c.v)return;
+  c.pose(kind,dur,amp);
+  c.windup=c.v.skp;
+};
 M.cancelCast=function(c){
+  if(c.windup&&c.v.skp===c.windup)c.v.skp=null;
   var a=c.motionState;
   if(a){a.cut=true;M.cancelPose(c,a);}
 };
@@ -147,7 +154,7 @@ M.issueSword=function(c,event,draw){
 };
 
 
-var fasten={wet:'spray',def:'splinter',slow:'snare',atk:'smudge',mark:'seam'};
+var fasten={wet:'spray',def:'splinter',slow:'snare',atk:'smudge',mark:'seam',burn:'cinder'};
 var layers=Object.keys(fasten).map(function(k){return fasten[k];});
 
 layers.push('vow','rally','plate');
@@ -180,6 +187,11 @@ M.clasp=function(c,w,table,key,draw){
   w.traces=true;
   w[slot]={a:c.motionState,epoch:c.V.wearEpoch,draw:draw,
     keep:function(a,v){return v.u[table][key]===sign&&sign.t>0&&sign.p===power&&sign.by===owner;}};
+};
+
+M.claspLoss=function(c,w,events,i,draw){
+  var e=events[i],b=w.u.buffs[e.s];
+  if(e.p<0&&b&&b.p===e.p&&M.lastBuff(events,i))M.clasp(c,w,'buffs',e.s,draw);
 };
 M.drawTraces=function(g,w,v,x,y,spn,pose,step,scale){
   var active=false;

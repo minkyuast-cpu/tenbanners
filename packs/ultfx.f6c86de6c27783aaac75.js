@@ -1261,7 +1261,6 @@ function fist(g, s, core, rim, a, glow) {
 }
 
 function blob(g, x, y, rx, ry) { g.beginPath(); g.moveTo(x + rx, y); g.quadraticCurveTo(x + rx, y + ry, x, y + ry); g.quadraticCurveTo(x - rx, y + ry, x - rx, y); g.quadraticCurveTo(x - rx, y - ry, x, y - ry); g.quadraticCurveTo(x + rx, y - ry, x + rx, y); g.closePath(); }
-function puff(g, x, y, r, col, a) { g.globalAlpha = a; g.fillStyle = col; blob(g, x, y, r, r * 0.8); g.fill(); blob(g, x - r * 0.7, y + r * 0.2, r * 0.6, r * 0.5); g.fill(); blob(g, x + r * 0.7, y + r * 0.25, r * 0.55, r * 0.45); g.fill(); }
 
 function aim(V, p, x, y) { var t = follow(V, p), dx = t[0] - x, dy = t[1] - y - 2; return { a: Math.atan2(dy, dx), D: max(10, Math.sqrt(dx * dx + dy * dy)), t: t }; }
 function cast0(c, col, pose, t, amp) { if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c); c.a0 = c.ang; c.o = [c.ux, c.uy]; c.s0 = c.dx < -0.01 ? -1 : 1; c.dim(t + 0.6).castPose(col); if (!c.calm) c.pose(pose, t, amp); }
@@ -1319,49 +1318,6 @@ function luffy(sid, big) {
     } });
 }
 luffy('w_luffy', false); luffy('w_luffy_x', true);
-
-
-var NR = { or: '#ff9a2a', bk: '#22222c', hair: '#ffe14a', sky: '#7ad8ff', deep: '#2f6ab8', smoke: '#f2f0ea' };
-X.kind('naruto_clone', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var i, an, q, r, px, py, a = X.env(f, 0.04, 0.2);
-  for (i = 0; i < p.n; i++) {
-    an = p.a + PI + (i - (p.n - 1) / 2) * 0.9; q = u01(f * 2.2 - i * 0.06); r = 34 - 30 * out(q); px = x + cos(an) * r; py = y - 6 + sin(an) * r * 0.6;
-    if (q < 1) { g.globalAlpha = a; g.fillStyle = NR.or; blob(g, px, py + 2, 3.2, 4.4); g.fill(); g.fillStyle = NR.bk; g.fillRect(px - 3, py + 1, 6, 1.5);
-      g.fillStyle = NR.hair; blob(g, px, py - 4, 3, 2.6); g.fill(); g.fillRect(px - 3.6, py - 7, 1.4, 2.6); g.fillRect(px + 2.2, py - 7, 1.4, 2.6); g.fillRect(px - 0.7, py - 8, 1.4, 2.6); }
-    else puff(g, px, py, 4 + (f - 0.45) * 10, NR.smoke, a * (1 - u01((f - 0.45) * 2)));
-  }
-  g.globalAlpha = 1;
-} });
-X.kind('naruto_ball', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var grow = out(f / 0.4), r = (p.big ? 13 : 10) * grow, bang = u01((f - 0.55) / 0.45), sp = V.calmN ? 0 : f * 30, i, a = f < 0.55 ? 1 : 1 - bang;
-  frame(g, x + p.s * 8, y - 8, 0, function () {
-    if (p.big) for (i = 0; i < 4; i++) { g.save(); g.rotate(sp * 0.6 + i * PI / 2); g.globalAlpha = a * 0.85; g.fillStyle = W; g.beginPath(); g.moveTo(r * 0.6, -2); g.quadraticCurveTo(r * 2.2, -r * 0.6, r * 2.8 * grow, r * 0.2); g.quadraticCurveTo(r * 1.6, 0, r * 0.6, 2); g.fill(); g.restore(); }
-    g.globalAlpha = a * 0.3; g.fillStyle = NR.sky; blob(g, 0, 0, r * 1.6 + bang * 26, r * 1.6 + bang * 20); g.fill();
-    g.globalAlpha = a; g.fillStyle = NR.deep; blob(g, 0, 0, r, r); g.fill(); g.fillStyle = NR.sky; blob(g, 0, 0, r * 0.82, r * 0.82); g.fill();
-    for (i = 0; i < 3; i++) { g.save(); g.rotate(sp + i * 2.1); g.fillStyle = i ? W : NR.deep; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(r * 0.9, -r * 0.5, r * 0.75, r * 0.35); g.quadraticCurveTo(r * 0.5, 0, 0, 0); g.fill(); g.restore(); }
-    g.fillStyle = W; blob(g, 0, 0, r * 0.25, r * 0.25); g.fill();
-  });
-  g.globalAlpha = 1;
-} });
-function naruto(sid, big) {
-  var S = DS.SKILLS[sid]; if (!S || !S.beats) return; var B = S.beats;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'naruto', own: 1,
-    cast: function (c) { cast0(c, NR.or, 'rise', B[0] + 0.1, big ? 4 : 3); c.sfx('swoosh'); },
-    beat: function (c, i) {
-      if (i === 0) {
-        c.fx('naruto_clone', { x: c.o[0], y: c.o[1], a: c.a0, n: big ? 5 : 4, dur: 0.85 });
-        c.at(0.4, function () { c.sfx('punch').shake(0.12); c.hits(function (x, y) { c.burst(x, y - 0.3, [NR.or, NR.smoke, NR.hair], 3, { spd: 50, up: 18, life: 0.3, size: 2 }); }, 6); });
-        c.at(0.5, function () { c.fx('naruto_ball', { x: c.o[0], y: c.o[1], s: c.s0, big: big, dur: B[1] - B[0] - 0.4 + 0.45 }); c.light(c.o[0], c.o[1] - 0.5, 26, NR.sky, 0.55, 0.5).sfx('charge'); });
-        return;
-      }
-      c.boom(big ? 'wind' : 'water').shake(big ? 0.4 : 0.26).stop(big ? 0.08 : 0.05).light(c.o[0], c.o[1], big ? 44 : 34, NR.sky, 0.8, 0.35);
-      c.fx('shock', { x: c.o[0], y: c.o[1] + 0.2, r0: 6, r: big ? 40 : 30, w: 3, c: NR.sky, dur: 0.55 });
-      if (big) c.fx('shock', { x: c.o[0], y: c.o[1] + 0.2, r0: 4, r: 30, w: 2, c: W, dur: 0.45, d: 0.08 });
-      c.fx('crack', { x: c.o[0], y: c.o[1] + 0.3, r: big ? 28 : 20, n: 6, c: NR.sky, dur: 1.8 });
-      c.hits(function (x, y) { c.burst(x, y - 0.2, [NR.sky, W, NR.deep], big ? 5 : 3, { spd: 90, up: 20, life: 0.4, size: 2 }); }, 6);
-    } });
-}
-naruto('w_naruto', false); naruto('w_naruto_x', true);
 
 
 [false,true].forEach(function(big){
@@ -2643,55 +2599,11 @@ function stibu(sid, big) {
 stibu('w_stibu', false); stibu('w_stibu_x', true);
 
 
-var GA = { navy: '#1b2740', blue: '#31507f', steel: '#e8eef8', gray: '#8e9bb5', gold: '#ffd87a', dead: '#7dffc0', mist: '#d9ffee', deep: '#0b3b33' };
-
-X.kind('gandal_flags', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, a = f < 0.8 ? 1 : (1 - f) / 0.2, i, j, n = 5; for (i = 0; i < n; i++) { var u = out((el - Math.abs(i - 2) * 0.07) * 4), X0 = x + (i - 2) * 22, H = (62 - Math.abs(i - 2) * 9) * u, Y0 = y - 12 + Math.abs(i - 2) * 5; if (u <= 0) continue; g.globalAlpha = a; g.fillStyle = GA.gray; g.fillRect(X0 - 0.9, Y0 - H, 1.8, H); g.fillStyle = GA.steel; poly(g, [X0 - 2.4, Y0 - H, X0, Y0 - H - 8, X0 + 2.4, Y0 - H]);
-    [[GA.steel, 0], [i % 2 ? GA.blue : GA.navy, 1.4]].forEach(function (C) { var o = C[1], w = 19 * u, h = 26; function wv(t) { return V.calmN ? sin(t * 5 + i) * 1.5 : sin(t * 5 - el * 9 + i) * 2.4 * t; } g.fillStyle = C[0]; g.beginPath(); for (j = 0; j <= 5; j++) g.lineTo(X0 + p.s * (1 + (w - o) * j / 5), Y0 - H + 2 + o + wv(j / 5)); g.lineTo(X0 + p.s * (w * 0.68), Y0 - H + 2 + h * 0.5 + wv(0.7)); for (j = 5; j >= 0; j--) g.lineTo(X0 + p.s * (1 + (w - o) * j / 5), Y0 - H + h - o + wv(j / 5)); g.closePath(); g.fill(); }); }
-  g.globalAlpha = 1;
-} });
-
-X.kind('gandal_spears', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var n = 14, i, q = f < 0.35 ? out(f / 0.35 * 1.2) : 1 - (f - 0.35) / 0.65 * 0.35, a = f < 0.55 ? 1 : (1 - f) / 0.45; g.save(); g.translate(x, y + 1); for (i = 0; i < n; i++) { var z = i / n * PI * 2 + p.o, L = p.r * q; g.save(); g.scale(1, 0.72); g.rotate(z); g.globalAlpha = a; g.fillStyle = GA.gray; g.fillRect(12, -1, max(0, L - 20), 2); g.fillStyle = GA.gold; g.fillRect(L - 10, -2.4, 2, 4.8); g.fillStyle = GA.steel; poly(g, [L - 8, -3.6, L + 7, 0, L - 8, 3.6]); g.restore(); } g.restore(); g.globalAlpha = 1;
-} });
-function ghost(g, s, sp) {      // 투구 쓴 망령 하나 (+x 를 본다). 아랫도리는 안개로 흐려진다
-  g.fillStyle = GA.dead; g.fillRect(-4, -11, sp, 1.4); poly(g, [sp - 5, -13.4, sp + 5, -10.4, sp - 5, -7.4]);
-  poly(g, [-7, -20, 2, -26, 8, -20, 8, -14, 11, -8, 6, -2, -4, 6, -26, 9, -13, 2, -30, -2, -12, -6]); g.fillStyle = GA.mist; poly(g, [-5, -20, 2, -25, 7, -20, 7, -13, 1, -11, -4, -14]); g.fillStyle = GA.deep; poly(g, [0, -19, 7, -19, 7, -16.5, 2, -16.5]); g.fillRect(4, -16, 1.6, 4);
-}
-
-X.kind('gandal_dead', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var i, n = p.lean ? 5 : 6, o = []; for (i = 0; i < n; i++) o.push(i / n * PI * 2 + p.o); o.sort(function (A, B) { return sin(A) - sin(B); });
-  o.forEach(function (z, j) { var q = X.ease(f), d = 10 + p.r * q, s = cos(z) < 0 ? -1 : 1; g.save(); g.translate(x + cos(z) * d, y + 6 + sin(z) * d * 0.66 + (V.calmN ? 0 : sin(f * 14 + j) * 1.5)); g.scale(s * 0.95, 0.95); g.rotate(sin(z) * 0.25); g.globalAlpha = 0.8 * min(1, f * 6) * (1 - u01((f - 0.6) / 0.4)); ghost(g, 1, 24); g.restore(); }); g.globalAlpha = 1;
-} });
-
-X.kind('gandal_king', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, up = out(el * 3), q = X.ease(u01((el - p.hit + 0.12) / 0.26)), a = min(1, el * 5) * (1 - u01((el - p.hit - 0.3) * 3)), k = V.calmN ? 0 : sin(el * 4) * 1.5, i, A = -PI / 2 - 0.5 * p.s + p.s * q * 3.5;
-  g.save(); g.translate(x, y - 10 + 16 * (1 - up)); g.scale(p.s * 0.95, 0.95 * up);
-  [[GA.dead, 1.07, 0.35], [GA.deep, 1, 0.75], [GA.dead, 0.9, 0.55]].forEach(function (C) { g.save(); g.translate(0, -36); g.scale(C[1], C[1]); g.translate(0, 36); g.globalAlpha = a * C[2]; g.fillStyle = C[0]; poly(g, [-12, -66, -13, -52, -26, -46, -32, -28, -40 + k, -4, -28, -12, -24 - k, 8, -14, -6, -6, 12 + k, 2, -4, 12, 10 - k, 17, -8, 30, 4, 28, -18, 34 + k, -30, 26, -46, 13, -52, 12, -66]); g.restore(); });
-  g.globalAlpha = a; g.fillStyle = GA.mist; g.beginPath(); g.ellipse(0, -60, 10, 12, 0, 0, 7); g.fill(); g.fillStyle = GA.gold; poly(g, [-11, -66, -14, -80, -7, -73, -4, -84, 0, -74, 4, -84, 7, -73, 14, -80, 11, -66]); g.fillStyle = GA.deep; g.beginPath(); g.ellipse(-4, -59, 2.8, 3.6, 0.2, 0, 7); g.ellipse(4, -59, 2.8, 3.6, -0.2, 0, 7); g.fill(); poly(g, [0, -56, -1.6, -52, 1.6, -52]); for (i = 0; i < 4; i++) g.fillRect(-4.6 + i * 2.6, -50, 1.4, 3); g.restore();
-  g.save(); g.translate(x, y - 14); g.scale(1, 0.62); var L = 66;
-  if (q > 0) { var S = -PI / 2 - 0.5 * p.s, B0 = S + (A - S) * max(0, q * 1.3 - 0.75); for (i = 0; i < 2; i++) { g.globalAlpha = a * (i ? 0.75 : 0.35); g.fillStyle = i ? GA.mist : GA.dead; g.beginPath(); g.arc(0, 0, L + 4, B0, A, p.s < 0); g.arc(p.s * 3, 4, L - (i ? 9 : 24), A, B0, p.s > 0); g.closePath(); g.fill(); } }
-  g.rotate(A); lay(g, a, GA.dead, GA.dead, GA.mist, function (m) { poly(g, [16, -3.4 * m, L, -2.6 * m, L + 9, 0, L, 2.6 * m, 16, 3.4 * m]); }); g.globalAlpha = a; g.fillStyle = GA.gold; g.fillRect(13, -8, 3, 16); g.restore(); g.globalAlpha = 1;
-} });
 X.sound && X.sound('gandalHorn', function (tone) { tone(174, 176, 0.3, 'sawtooth', 0.1); tone(261, 262, 0.5, 'sawtooth', 0.11, 0.2); tone(130, 131, 0.6, 'triangle', 0.12, 0.1); }, 1.4);
 function gandal(sid, big) {
-  var B = big ? [0.5, 0.68, 0.86, 1.5] : [0.52, 0.72, 1.12], last0 = B.length - 1;
-  if (!U.combo(sid, big ? { beats: B, w: [1, 1, 1, 3.8], k: 1.12, desc: '맹세를 지키러 온 망령들이 둘레 2칸 적을 세 번 덮치고, 그 왕이 큰 칼로 쓸어 낸다. 모두 더해 260%, 두 칸 밀어낸다. 7초 동안 나를 노리게 하고 공격의 140%만큼 보호막. 둘레 3칸 아군은 게이지 +25. 약점: 둘레 3칸에 적이 아군보다 둘 이상 많으면 세고 아군이 더 많으면 약하다.' }
-    : { beats: B, w: [1, 1, 2.2], k: 1.09, desc: '깃발을 세우고 둘레 2칸 적을 창으로 두 번 찌른 뒤 칼로 크게 벤다. 모두 더해 200%, 두 칸 밀어낸다. 6초 동안 나를 노리게 하고 공격의 100%만큼 보호막을 두른다. 약점: 둘레 3칸에 적이 아군보다 둘 이상 많으면 세고 아군이 더 많으면 약하다.' })) return;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'gandal', own: 1,
-    cast: function (c) {
-      open(c).dim(B[last0] + 0.5).castPose(big ? GA.dead : GA.gold).pose('rise', B[0], 4).sfx(big ? 'dark' : 'gandalHorn').light(c.ux, c.uy - 1, 40, big ? GA.dead : GA.gold, 0.55, B[0]);
-      if (big) { c.ring(c.ux, c.uy, 46, GA.dead, { inv: 1, dur: B[0] }); c.at(1.0, function () { c.sfx('gandalHorn'); c.fx('gandal_king', { x: c.o[0], y: c.o[1], s: c.s, hit: 0.5, dur: 1.15 }); }); }
-      else { c.fx('gandal_flags', { x: c.ux, y: c.uy, s: c.s, dur: B[last0] + 0.55 }); c.at(0.86, function () { c.pose('back', 0.24, 6); }); }
-    },
-    beat: function (c, i, last) {
-      var x = c.ux, y = c.uy, cols = big ? [GA.dead, GA.mist, GA.deep] : [GA.steel, GA.gold, GA.blue];
-      if (!last) { if (big) { c.fx('gandal_dead', { x: x, y: y, r: 52, o: i * 0.4 + 0.2, lean: c.lite, dur: 0.5 }); c.sfx('dark'); } else { c.fx('gandal_spears', { x: x, y: y, r: 46, o: i * 0.22, dur: 0.36 }); c.sfx('slash'); } c.shake(0.18); chips(c, cols, 3); return; }
-      if (!big) { c.fx('gandal_spears', { x: x, y: y, r: 54, o: 0.1, dur: 0.6 }); c.fx('uf_slit', { x: x, y: y, lx: x, ly: y, jx: 0, jy: -6, a: -0.12 * c.s, len: 122, w: 5, core: GA.steel, c: GA.gold, dur: 0.5 }); }
-      bang(c, big, big ? 'yoruCut' : 'quakeHit', x, y, big ? GA.mist : GA.gold, cols, -PI / 2, 3); if (big) c.wash(GA.deep, 0.1, 1);
-      c.fx('shock', { x: x, y: y + 0.2, r0: 8, r: big ? 60 : 46, w: 5, c: big ? GA.dead : GA.steel, dust: big ? GA.deep : GA.gray, dur: 0.5 }); c.fx('crack', { x: x, y: y + 0.3, r: big ? 32 : 26, n: 8, c: big ? GA.dead : GA.gold, dur: 2 });
-      c.at(0.3, function () { c.ring(x, y, 24, big ? GA.dead : GA.gold, { dur: 0.5, rise: 8 }).sfx('shield'); });
-    } });
+  var B = big ? [0.5, 0.68, 0.86, 1.5] : [0.52, 0.72, 1.12];
+  U.combo(sid, big ? { beats: B, w: [1, 1, 1, 3.8], k: 1.12, desc: '맹세를 지키러 온 망령들이 둘레 2칸 적을 세 번 덮치고, 그 왕이 큰 칼로 쓸어 낸다. 모두 더해 260%, 두 칸 밀어낸다. 7초 동안 나를 노리게 하고 공격의 140%만큼 보호막. 둘레 3칸 아군은 게이지 +25. 약점: 둘레 3칸에 적이 아군보다 둘 이상 많으면 세고 아군이 더 많으면 약하다.' }
+    : { beats: B, w: [1, 1, 2.2], k: 1.09, desc: '깃발을 세우고 둘레 2칸 적을 창으로 두 번 찌른 뒤 칼로 크게 벤다. 모두 더해 200%, 두 칸 밀어낸다. 6초 동안 나를 노리게 하고 공격의 100%만큼 보호막을 두른다. 약점: 둘레 3칸에 적이 아군보다 둘 이상 많으면 세고 아군이 더 많으면 약하다.' });
 }
 gandal('w_gandal', false); gandal('w_gandal_x', true);
 
