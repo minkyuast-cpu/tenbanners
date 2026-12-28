@@ -703,6 +703,12 @@ V.handle = function (evs) {
   }
   if (bg) for (bk in bg) { if (bg[bk].length < 3) continue; try { this.buffAll(bk.split('|')[0], bk.split('|')[1], bg[bk]); } catch (x) {} }
   evs.forEach(function (e, i) { try {
+
+    if (e.t === 'say' && e.sk && DS.G && self === DS.G.view) {
+      var next = evs[i+1], S = DS.SKILLS[e.sk], caster = self.vu[e.id];
+      if (S && S.wi && S.ult && e.text === S.name && next && next.t === 'skill' &&
+          next.id === e.id && next.sk === e.sk && caster && callsSkill(self, caster.u, e)) return;
+    }
     self.handle1(e, sim, hits && hits[i]);
 
     if (e.t === 'skill' && !e.qid && self.skLast) {
@@ -764,6 +770,9 @@ function skidMark(g,v) {
   g.restore();
 }
 
+function callsSkill(view, u, e) {
+  return u.side === 'ally' && u.role === 'cmd' && (e.id === view.sel || !u.auto) && !/^i_/.test(e.sk || '');
+}
 function fieldCutName(view, u, S) {
   return S && DS.G && view === DS.G.view && !u.shade && DS.ascUltJob(S);
 }
@@ -897,7 +906,7 @@ V.handle1 = function (e, sim, volley) {
         if (sg && showUlt) self.ultHit = { id: u.id, t: self.time, c: (FXC[e.fx] || FXC.slash)[0] };
         if (showUlt && u.arena && v) v.ultHit = self.ultHit;      // 동시에 쏘면 각자 자기 타격에 빛을 남긴다
 
-        if (v && on && u.side === 'ally' && u.role === 'cmd' && (e.id === self.sel || !u.auto) && !/^i_/.test(e.sk || '')) {
+        if (v && on && callsSkill(self, u, e)) {
           var hostile = HOSTILE_FX[e.fx], cm = calmFx();
           if (!cm && !sg) { self.hitStop(hostile ? 0.05 : 0.03); self.shake = Math.max(self.shake, hostile ? 0.14 : 0.06); }      // 제 연출이 있는 기술은 멈칫 · 흔들림 · 번쩍임을 제 단계 예산으로 정한다
           if (!sg) { self.flashA = Math.max(self.flashA, (hostile ? 0.06 : 0.04) * (cm ? 0.5 : 1)); self.flashC = (FXC[e.fx] || FXC.slash)[0]; }
@@ -954,6 +963,7 @@ V.handle1 = function (e, sim, volley) {
         self.rings.push({ x: mv2.x, y: mv2.y, t: 0, dur: 0.4, c: mc[1], r: 8, rise: true }); break;
       case 'shd':      // 2.2.6 보호막이 받아 낸 피해: 옅은 푸른 숫자 (작게) · 다 깨지면 조각
         if (!v || !on) break;
+        if (v.vow && v.vow.shd===u.buffs.shd && !e.end) v.vow.block=self.gclk;
         if (v.shelter && v.shelter.shd && v.shelter.shd===u.buffs.shd && !e.end) v.shelter.block=self.gclk;
         if (self.takeBlow && (!e.repeated || e.end)) self.takeBlow(v, e.end ? 'break' : 'block');
         if (u.role === 'cmd' && self.time - (v.shdT || -9) > 0.9) { v.shdT = self.time; self.float(ux, uy, '막음 ' + e.v, '#bfe8ff', { dy: -12, life: 0.7, s: 1 }); }      // 가주만 · 0.9초에 한 번 (난전에서 글자가 쌓이지 않게)
@@ -973,6 +983,8 @@ V.handle1 = function (e, sim, volley) {
       case 'ctr':      // 2.2.5 되치기 (부동심)
         var tv = self.vu[e.tid]; if (!v || !on) break;
         if (tv) self.shape({ k: 'impact', x: tv.x, y: tv.y, dur: 0.22, c: '#ffd28a', r: 8 });
+        if (!e.g && tv && v.attire && v.attire.buff && v.attire.buff===u.buffs.ctr)
+          v.attire.riposte={at:self.gclk,dx:tv.x-v.x,dy:tv.y-v.y};
         if (!e.g && self.time - (v.ctrT || -9) > 1.5) { v.ctrT = self.time; self.float(ux, uy, '되치기', '#ffd28a', { dy: -10, life: 0.8 }); }
         v.lunge = tv ? { dx: Math.sign(tv.x - v.x) || 0, dy: Math.sign(tv.y - v.y) || 0, t: 0 } : v.lunge; self.sfx('punch'); break;
       case 'cast': self.tele[e.tid] = { tiles: e.tiles, dur: e.dur, t: 0, side: e.side, big: !!(u && fpBig(u)), uid: e.id }; if (on || !self.fbHear || self.fbHear(e.tiles, null)) self.sfx(self.fbHear && ((e.tiles || []).length >= 9 || (u && u.role === 'boss')) && DS.Audio.has && DS.Audio.has('warnBig') ? 'warnBig' : 'warn');      // 2.14.0: 화면 밖 예고는 조용히 · 넓은 예고와 보스는 낮고 굵은 소리
