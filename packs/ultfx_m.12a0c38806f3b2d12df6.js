@@ -1768,36 +1768,15 @@ zatanna('w_zatanna', false); zatanna('w_zatanna_x', true);
 
 
 
-var SN = { ink: '#14141c', edge: '#6a8a7a', silver: '#e0ecff', glow: '#a8c8ff' };
-X.kind('sn_slash', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 엇갈려 긋는 검은 칼자국
-  var t = follow(V, p), q = out(f * 8), a = f < 0.5 ? 1 : (1 - f) / 0.5, L = 30 * p.sz;
-  frame(g, t[0], t[1] - 8, p.an, function () { g.globalAlpha = a; g.fillStyle = SN.edge; pg(g, [[-L * q, 0], [0, -4], [L * q, 0], [0, 4]]); g.fill(); g.fillStyle = SN.ink; pg(g, [[-L * q, 0], [0, -2.2], [L * q, 0], [0, 2.2]]); g.fill(); });
-  g.globalAlpha = 1;
-} });
-function doe(g, a, run) {      // 은빛 암사슴 옆모습 (앞이 +x)
-  g.globalAlpha = a; g.fillStyle = SN.silver; pg(g, [[-12, -12], [8, -14], [12, -18], [14, -26], [18, -27], [22, -24], [17, -20], [14, -12], [12, -8], [-10, -7], [-14, -10]]); g.fill();
-  pg(g, [[14, -26], [13, -32], [16, -27]]); g.fill(); g.strokeStyle = SN.silver; g.lineWidth = 2;
-  g.beginPath(); g.moveTo(8, -9); g.lineTo(10 + run * 4, 0); g.moveTo(5, -9); g.lineTo(3 - run * 3, 0); g.moveTo(-8, -9); g.lineTo(-6 + run * 3, 0); g.moveTo(-11, -9); g.lineTo(-14 - run * 4, 0); g.stroke();
-}
-X.kind('sn_doe', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 쓰는 이에게서 적에게 뛰어가는 은빛 암사슴
-  var q = u01(f / 0.75), a = f < 0.75 ? 0.9 : (1 - f) / 0.25 * 0.9, dx = p.ex - x, dy = p.ey - y, bx = x + dx * q, by = y + dy * q - sin(q * PI) * 14, run = V.calmN ? 0 : sin(f * 40);
-  dot(g, bx, by - 14, 16, SN.glow, a * 0.25); frame(g, bx, by + 2, 0, function () { if (dx < 0) g.scale(-1, 1); g.scale(1.3, 1.3); doe(g, a, run); });
-  g.globalAlpha = 1;
-} });
-function snape(sid, big) {
-  ult(sid, big, 'snape', { col: big ? SN.silver : SN.edge, pose: 'lunge', snd: big ? 'holy' : 'dark',
-    combo: { beats: big ? [0.55, 0.68, 0.85] : [0.32, 0.44, 0.6], w: [1, 1, 1.4], k: big ? 1.15 : 1.2 },
-    cast: function (c, B) {
-      var T = tgt(c); if (big) c.fx('sn_doe', { x: c.ux, y: c.uy, ex: T.x * 16 + 8, ey: T.y * 16 + 4, dur: B[0] + 0.15 });
-      else c.fx('beam', { x0: c.ux, y0: c.uy, x1: T.x, y1: T.y, w: 1.5, c: SN.edge, c2: SN.ink, dur: 0.25 });
-    },
-    beat: function (c, i, last, T) {
-      if (T.id != null) c.fx('sn_slash', { x: T.x, y: T.y, tid: T.id, lx: T.x, ly: T.y, an: [-0.6, 0.6, 0][i % 3], sz: last ? 1.4 : 1, dur: 0.6 });
-      c.sfx(last ? 'slash' : 'swoosh').shake(last ? 0.26 : 0.1); c.burst(T.x, T.y - 0.4, [SN.ink, SN.edge, big ? SN.silver : SN.edge], last ? 8 : 4, { spd: 50, up: 20, life: 0.4 });
-      if (last) c.stop(0.05).light(T.x, T.y, 44, big ? SN.glow : SN.edge, 0.6, 0.4);
-    } });
-}
-snape('w_snape', false); snape('w_snape_x', true);
+[false, true].forEach(function(big) {
+  var sid = 'w_snape' + (big ? '_x' : '');
+  U.combo(sid, { beats: big ? [0.55, 0.68, 0.85] : [0.32, 0.44, 0.6], w: [1, 1, 1.4], k: big ? 1.15 : 1.2 });
+  X.reg(sid, { tier: big ? 5 : 4, guest: 'snape', own: 1,
+    motion: big ? '은빛 사슴이 뛰어넘고 칼날이 손목에 감기기' : '깃펜으로 그은 검은 칼자국이 발목을 붙들기',
+    cast: function (c) { DS.silverInk(c, big); },
+    cancel: function (c) { DS.ultMotion.cancelCast(c); }
+  });
+});
 
 
 var MG = { st: '#6a6c74', stL: '#9a9ca6', stD: '#33353c', slit: '#1a1a20', glow: '#ffe8a0' };

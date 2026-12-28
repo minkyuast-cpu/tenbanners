@@ -542,9 +542,6 @@ function tanjiro(sid, big) {
 tanjiro('w_tanjiro', false); tanjiro('w_tanjiro_x', true);
 
 
-function bang(c, big, snd, x, y, col, cols, an, sp) { c.boom(snd).shake(big ? 0.45 : 0.28).stop(big ? 0.09 : 0.06).light(x, y, 44, col, 0.75, 0.3).spray(x, y - 0.2, cols, big ? 20 : 12, an, sp, { spd: 125, up: 44, life: 0.55, size: 2 }); if (big) c.flash(col, 0.09); }
-
-
 function rengoku(sid, big) {
   var B = big ? [0.6, 0.78, 0.96, 1.5] : [0.45, 0.63, 1.0];
   U.combo(sid, big ? { beats: B, w: [1, 1, 1, 3.4], k: 1.2, desc: '불길로 둘레 2칸 적을 세 번 휘감은 뒤, 불의 호랑이가 달려들어 덮친다. 모두 더해 260%, 두 칸 밀어낸다. 7초 동안 나를 노리게 하고 공격의 140%만큼 보호막. 둘레 3칸 아군은 게이지 +25. 약점: 체력이 절반 아래면 세고 90% 이상이면 약하다.' }
@@ -553,54 +550,10 @@ function rengoku(sid, big) {
 rengoku('w_rengoku', false); rengoku('w_rengoku_x', true);
 
 
-var HI = { deep: '#24508e', blue: '#6fb6ff', pale: '#eaf6ff', gold: '#ffe08a', leaf: '#4f9a6a' };
-
-X.kind('himmel_field', { L: 0, draw: function (g, p, f, time, V, x, y) {
-  var a = X.env(f, 0.02, 0.25), n = p.lean ? 22 : 40, el = f * p.dur, i, j;
-  for (i = 0; i < n; i++) { var r = Math.sqrt((i + 0.5) / n) * p.r, z = i * 2.4, u = out((el - r / p.r * p.grow) * 5); if (u <= 0) continue; var X0 = x + cos(z) * r, Y0 = y + 5 + sin(z) * r * 0.66, s = (2 + hs(i, p.sd) * 1.5) * u;
-    g.globalAlpha = a; g.fillStyle = HI.leaf; g.fillRect(X0 - 0.5, Y0, 1, 4); g.fillStyle = i % 4 ? HI.blue : HI.pale; for (j = 0; j < 4; j++) g.fillRect(X0 + [-s, 0, -s * 0.5, -s * 0.5][j], Y0 + [-s * 0.5, -s * 0.5, -s, 0][j] - 1, s, s); g.fillStyle = HI.gold; g.fillRect(X0 - 0.7, Y0 - 1.7, 1.4, 1.4); }
-  g.globalAlpha = 1;
-} });
-function sword(g, a, h, w) {      // 끝이 아래로 선 빛의 검 (끝이 원점)
-  lay(g, a, HI.blue, HI.blue, HI.pale, function (m) { poly(g, [0, 4, -w * m, -7, -w * 0.8 * m, -h * 0.74, w * 0.8 * m, -h * 0.74, w * m, -7]); });
-  g.fillStyle = HI.deep; g.fillRect(-0.7, -h * 0.72, 1.4, h * 0.62); g.fillStyle = HI.gold; poly(g, [-w * 3, -h * 0.79, 0, -h * 0.73, w * 3, -h * 0.79, w * 2.4, -h * 0.72, 0, -h * 0.68, -w * 2.4, -h * 0.72]); g.fillStyle = HI.deep; g.fillRect(-w * 0.36, -h * 0.95, w * 0.72, h * 0.2); g.fillStyle = HI.gold; g.fillRect(-w * 0.6, -h, w * 1.2, h * 0.055);
-}
-
-X.kind('himmel_sword', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, q = u01(el / p.fall), a = f < 0.7 ? 1 : (1 - f) / 0.3, i, u = out((el - p.fall) * 4);
-  g.save(); g.translate(x, y + 5);
-  if (u > 0) for (i = 0; i < 9; i++) { var z = -PI / 2 + (i - 4) * 0.33, L = p.h * (i % 2 ? 0.95 : 1.3) * u; g.globalAlpha = a * (i % 2 ? 0.3 : 0.42); g.fillStyle = i % 2 ? HI.gold : HI.pale; poly(g, [0, 0, cos(z - 0.075) * L, sin(z - 0.075) * L, cos(z + 0.075) * L, sin(z + 0.075) * L]); }
-  g.translate(0, -(1 - q * q) * 110); sword(g, a * min(1, q * 3), p.h, p.h * 0.085); g.restore(); g.globalAlpha = 1;
-} });
-
-X.kind('himmel_arc', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a = f < 0.5 ? 1 : (1 - f) * 2, q = out(f * 2.2), n = 14, i, z, sw = p.sw * (0.3 + 0.7 * q);
-  g.save(); g.translate(x, y - 3); g.scale(1, 0.7); g.rotate(p.a0 + p.sw * 0.4 * q);
-  lay(g, a, p.c, p.c, HI.pale, function (m) { g.beginPath(); for (i = 0; i <= n; i++) { z = sw * i / n; g.lineTo(cos(z) * (p.r + 3 * m), sin(z) * (p.r + 3 * m)); } for (i = n; i >= 0; i--) { z = sw * i / n; var k = p.r + 3 * m - 14 * m * sin(PI * Math.pow(i / n, 1.7)); g.lineTo(cos(z) * k, sin(z) * k); } g.closePath(); g.fill(); });
-  g.restore(); g.globalAlpha = 1;
-} });
 function himmel(sid, big) {
-  var B = big ? [0.5, 0.68, 0.86, 1.04, 1.66] : [0.45, 0.63, 1.0], last0 = B.length - 1, L4 = ['#9fe8c0', '#ffd98a', '#ff9fb4', '#a8d4ff'];
-  if (!U.combo(sid, big ? { beats: B, w: [1, 1, 1, 1, 4], k: 1.31, desc: '네 사람의 빛이 둘레 2칸 적을 네 번 치고, 하늘에서 큰 검이 내려와 꽂힌다. 모두 더해 260%, 두 칸 밀어낸다. 7초 동안 나를 노리게 하고 공격의 140%만큼 보호막. 둘레 3칸 아군은 게이지 +25. 약점: 체력이 60%보다 낮은 아군이 셋 이상이면 세고 아무도 없으면 약하다.' }
-    : { beats: B, w: [1, 1, 2.4], k: 1.18, desc: '꽃밭을 펼치며 둘레 2칸 적을 두 번 베고, 칼을 땅에 꽂는다. 모두 더해 200%, 두 칸 밀어낸다. 6초 동안 나를 노리게 하고 공격의 100%만큼 보호막을 두른다. 진짜 용사의 검은 못 뽑았다. 약점: 체력이 60%보다 낮은 아군이 셋 이상이면 세고 아무도 없으면 약하다.' })) return;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'himmel', own: 1,
-    cast: function (c) {
-      open(c).dim(B[last0] + 0.5).castPose(HI.blue).pose('rise', B[0], big ? 5 : 3).sfx('chant');
-      c.fx('himmel_field', { x: c.ux, y: c.uy, r: big ? 56 : 42, grow: B[last0] - 0.2, lean: c.lite, dur: B[last0] + 1.5 }); c.light(c.ux, c.uy, 40, HI.blue, 0.5, B[0]);
-      if (big) { L4.forEach(function (col, i) { c.at(0.08 + i * 0.07, function () { var z = PI / 4 + i * PI / 2; c.fx('orb', { x: c.o[0] + cos(z) * 3.4, y: c.o[1] + sin(z) * 2.4, x1: c.o[0] + cos(z) * 1.1, y1: c.o[1] + sin(z) * 0.8, h: 26, head: 'star', s: 7, c: col, tr: 1, dur: B[i] - 0.08 - i * 0.07 }); }); }); c.at(1.42, function () { c.fx('himmel_sword', { x: c.o[0], y: c.o[1], h: 82, fall: 0.24, dur: 1.35 }); c.sfx('fallWhistle'); }); }
-    },
-    beat: function (c, i, last) {
-      var x = c.ux, y = c.uy, cols = [HI.blue, HI.pale, HI.gold];
-      if (!last) {
-        if (big) { var z = PI / 4 + i * PI / 2; c.sfx('starFall').shake(0.14).ring(x, y + 0.1, 40, L4[i], { dur: 0.4, w: 3 }).light(x + cos(z), y + sin(z) * 0.7, 32, L4[i], 0.6, 0.2); c.fx('himmel_arc', { x: x, y: y, r: 38, a0: z - 1.5, sw: 2.2, c: L4[i], dur: 0.36 }); }
-        else { c.sfx('slash').shake(0.12); c.fx('himmel_arc', { x: x, y: y, r: 35, a0: i ? 0 : PI, sw: c.s * 3.2, c: HI.blue, dur: 0.4 }); }
-        c.hits(function (hx, hy) { c.burst(hx, hy - 0.2, cols, 4, { spd: 40, up: 36, grav: 30, life: 0.7, size: 2, flat: 1 }); }, 4); return;
-      }
-      if (!big) c.fx('himmel_sword', { x: x, y: y, h: 58, fall: 0.05, dur: 0.95 });
-      bang(c, big, 'starFall', x, y, HI.pale, cols, -PI / 2, 3); if (big) c.wash(HI.deep, 0.09, 0.9).sfx('quakeHit');
-      c.fx('shock', { x: x, y: y + 0.2, r0: 6, r: big ? 60 : 44, w: 4, c: HI.pale, dust: HI.blue, dur: 0.55 }); c.fx('emit', { x: x, y: y, rate: 9, n: 2, dur: big ? 0.9 : 0.5, cols: cols, o: { spd: 40, up: 46, life: 0.9, grav: 26, size: 2 }, sp: 2 });
-      c.at(0.3, function () { c.ring(x, y, big ? 50 : 26, HI.gold, { dur: 0.6, rise: 8 }).sfx('shield'); });
-    } });
+  var B = big ? [0.5, 0.68, 0.86, 1.04, 1.66] : [0.45, 0.63, 1.0];
+  U.combo(sid, big ? { beats: B, w: [1, 1, 1, 1, 4], k: 1.31, desc: '네 사람의 빛이 둘레 2칸 적을 네 번 치고, 하늘에서 큰 검이 내려와 꽂힌다. 모두 더해 260%, 두 칸 밀어낸다. 7초 동안 나를 노리게 하고 공격의 140%만큼 보호막. 둘레 3칸 아군은 게이지 +25. 약점: 체력이 60%보다 낮은 아군이 셋 이상이면 세고 아무도 없으면 약하다.' }
+    : { beats: B, w: [1, 1, 2.4], k: 1.18, desc: '꽃밭을 펼치며 둘레 2칸 적을 두 번 베고, 칼을 땅에 꽂는다. 모두 더해 200%, 두 칸 밀어낸다. 6초 동안 나를 노리게 하고 공격의 100%만큼 보호막을 두른다. 진짜 용사의 검은 못 뽑았다. 약점: 체력이 60%보다 낮은 아군이 셋 이상이면 세고 아무도 없으면 약하다.' });
 }
 himmel('w_himmel', false); himmel('w_himmel_x', true);
 
@@ -1529,46 +1482,6 @@ function yuji(sid, big) {
 yuji('w_kenshiro', false); yuji('w_kenshiro_x', true);
 
 
-var GR = { w: '#f4faff', aq: '#7ae0ff', dk: '#16324a', pu: '#a86aff', pk: '#ff8ae0', vo: '#0e0820', star: '#ffe8ff', rock: '#8a8070' };
-function spiral(cx, cy, r0, r1, a0, sw, n) { var P = [], i, t, r; for (i = 0; i <= n; i++) { t = i / n; r = r0 + (r1 - r0) * t; P.push([cx + cos(a0 + sw * t) * r, cy + sin(a0 + sw * t) * r * 0.72]); } return P; }
-X.kind('garou_flow', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var t = follow(V, p), a = X.env(f, 0.05, 0.15), sp = V.calmN ? 0.6 : f * p.rate * PI * 2, gather = f < 0.75 ? 1 : 1 - u01((f - 0.75) / 0.25), i, R = (p.big ? 40 : 32) * out(f / 0.18) * (0.25 + 0.75 * gather);
-  for (i = 0; i < 3; i++) band(g, spiral(t[0], t[1] - 9, R * 0.3, R, sp + i * PI * 2 / 3, PI * 0.85, 9), 1, p.big ? 6.5 : 5.2, p.big ? GR.vo : GR.dk, p.big ? GR.pu : GR.aq, p.big ? GR.pk : GR.w, a);
-  if (p.big) for (i = 0; i < 6; i++) { g.globalAlpha = a * hs(i + Math.floor(f * 12), p.sd); g.fillStyle = GR.star; g.fillRect(t[0] + (hs(i, p.sd) - 0.5) * R * 2.2, t[1] - 9 + (hs(i + 5, p.sd) - 0.5) * R * 1.6, 1.6, 1.6); }
-  g.globalAlpha = 1;
-} });
-X.kind('garou_cosmos', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var t = follow(V, p), e = out(f / 0.3), a = f < 0.4 ? 1 : 1 - (f - 0.4) / 0.6, r = (p.big ? 40 : 30) * e, i, an, d;
-  g.globalAlpha = a * 0.35; g.fillStyle = p.big ? GR.pu : GR.aq; blob(g, t[0], t[1] - 9, r * 1.35, r); g.fill();
-  g.globalAlpha = a * 0.78; g.fillStyle = p.big ? GR.vo : GR.dk; blob(g, t[0], t[1] - 9, r, r * 0.74); g.fill(); g.globalAlpha = a;
-  g.fillStyle = p.big ? GR.pu : GR.aq; blob(g, t[0], t[1] - 9, r * 0.55, r * 0.12); g.fill();      // 빛의 띠 (은하)
-  for (i = 0; i < (p.lean ? 6 : 12); i++) { an = hs(i, p.sd) * PI * 2; d = hs(i + 6, p.sd) * r * 0.9; g.fillStyle = i % 3 ? GR.star : W; g.fillRect(t[0] + cos(an) * d, t[1] - 9 + sin(an) * d * 0.7, i % 4 ? 1.4 : 2.4, i % 4 ? 1.4 : 2.4); }
-  g.fillStyle = W; blob(g, t[0], t[1] - 9, 3 * (1 - e) + 1, 3 * (1 - e) + 1); g.fill();
-  g.globalAlpha = 1;
-} });
-function garou(sid, big) {
-  var S = DS.SKILLS[sid]; if (!S || !S.beats) return; var B = S.beats, n = B.length - 1, dm = (S.eff.filter(function (e) { return e.t === 'wDoom'; })[0] || {}).dur || 3;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'garou', own: 1,
-    cast: function (c) { ownLate(c); cast0(c, big ? GR.pu : GR.aq, 'sink', B[0], 2); c.sfx('wind'); },
-    beat: function (c, i, last) {
-      var T = tgt(c);
-      if (i === 0) c.fx('garou_flow', { x: T.x, y: T.y, tid: T.id, lx: T.x, ly: T.y, big: big, rate: 2.2, dur: B[n] - B[0] + 0.3 });
-      c.sfx('punch').light(T.x, T.y, last ? 34 : 20, big ? GR.pu : GR.aq, last ? 0.7 : 0.4, 0.14);
-      c.burst(T.x, T.y - 0.4, [big ? GR.pu : GR.aq, GR.w], last ? 6 : 2, { spd: 50, up: 10, life: 0.3, size: 2, flat: 1 });
-      if (!last) return;
-      if (!c.calm) c.pose('back', 0.14, 5).lunge(c.dx, c.dy);
-      c.shake(big ? 0.34 : 0.22).stop(big ? 0.07 : 0.05);
-      c.fx('garou_cosmos', { x: T.x, y: T.y, tid: T.id, lx: T.x, ly: T.y, big: big, lean: c.lite, dur: big ? 0.8 : 0.6 }); c.light(T.x, T.y, big ? 42 : 32, big ? GR.pu : GR.aq, 0.75, 0.3);
-      c.fx('shock', { x: T.x, y: T.y + 0.2, r0: 4, r: big ? 26 : 20, w: 3, c: big ? GR.pu : GR.w, dur: 0.45 });
-      c.at(dm, function () {      // 쌓인 힘이 몸 안에서 바위를 부수듯 터진다
-        var p = T.id != null ? c.pos(T.id) : null, x = p ? p[0] : T.x, y = p ? p[1] : T.y;
-        c.boom('quakeHit').shake(0.24).light(x, y, 32, big ? GR.pu : GR.w, 0.7, 0.25);
-        c.fx('crack', { x: x, y: y + 0.3, r: big ? 24 : 18, n: 6, c: big ? GR.pu : GR.aq, dur: 1.6 });
-        c.burst(x, y - 0.2, [GR.rock, '#5a5448', big ? GR.star : GR.w], big ? 12 : 9, { spd: 70, up: 50, life: 0.6, grav: 160, size: 2 });
-      });
-    } });
-}
-garou('w_garou', false); garou('w_garou_x', true);
 })();
 
 

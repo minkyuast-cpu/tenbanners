@@ -2394,6 +2394,8 @@ function pos(V, id) { var w = V.vu && V.vu[id]; return w ? [w.x, w.y] : null; }
 var WISHT = { hp: '모두 낫는다', atk: '힘이 솟는다', hit: '한 번 더' };
 function ev3(V, e) {
   var c, p;
+
+  if ((e.t === 'wiDoom' || e.t === 'wiDoomEnd') && DS.riftFlow && DS.riftFlow(V, e)) return;
   switch (e.t) {
     case 'wiWish': c = ctxOf(V, e.id); if (c) (e.ks || []).forEach(function (k, i) { c.at(i * 0.3, function () { c.float(c.ux, c.uy - 1.4 - i * 0.4, WISHT[k] || '', '#8ab8f0', { life: 1.0 }); }); }); break;
     case 'wiDoom': c = ctxOf(V, e.by); p = pos(V, e.id); if (c && p) put(c, 'latecore', p[0], p[1], /_x$/.test(c.id), Math.min(5, e.dur || 3)); break;

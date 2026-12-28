@@ -6,6 +6,8 @@ var M=D.ultMotion={solo:Object.create(null)};
 
 M.compact=function(v){return v.calmN||v.lite||v.lowFx||v.fxK<1;};
 
+M.compactCast=function(v){return M.compact(v)&&!D.direction.finishPreview(v);};
+
 M.beatBoundary=function(t){
   return t==='beat'||t==='ultPulse'||t==='skill'||t==='atk'||t==='zoneTick'||t==='seqEnd';
 };
@@ -178,6 +180,16 @@ M.ward=function(c,w,e,draw){
   if(!b||b.p<=0||b.t<=0||Math.round(b.mx)!==e.p)return;
   w.traces=true;
   return w.vow={shd:b,full:Math.max(b.p,b.mx),epoch:c.V.wearEpoch,a:c.motionState,draw:draw,keep:hasWard};
+};
+
+M.wardEvent=function(c,w,events,i,draw){
+  var e=events[i];
+  if(e.t!=='buff'||e.s!=='shd'||!(e.p>0)||!M.lastBuff(events,i))return;
+  for(var j=i-1;j>=0;j--){
+    var h=events[j];if(M.beatBoundary(h.t))break;
+    if(h.t==='buff'&&h.s==='shd'&&h.id===e.id&&h.p>0)return;
+  }
+  return M.ward(c,w,e,draw);
 };
 
 M.activeStatus=function(c,w,events,i,power){
