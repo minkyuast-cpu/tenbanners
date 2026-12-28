@@ -3,7 +3,9 @@
 const fs = require('fs'), http = require('http');
 module.exports = async function (page, shot, L) {
   const A = L.assert, ev = f => page.evaluate(f);
-  const html = fs.readFileSync(process.env.PAGE || require('url').fileURLToPath(page.url()));
+  // 한 파일로 도착하는 단독판을 중간에 멈춘다. 웹판의 분할 전송은 t_webpacks에서 검사한다.
+  const html = fs.readFileSync(page.url().startsWith('file:') ? require('url').fileURLToPath(page.url()) :
+    require('path').resolve(__dirname, '../../dist/test.html'));
   const first = 16 * 1024, middle = html.indexOf(Buffer.from('data:image/webp;base64,')) + 8192;
   A(middle > first && middle < html.length - first, '글꼴 뒤에 그림이 있다');
   let stream, loads = 0;

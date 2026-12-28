@@ -10832,8 +10832,11 @@ html body #app #s-title .title-top {
   #s-title .logo-sub::before,#s-title .logo-sub::after {width:clamp(0px,50cqw - 86px,40px)}
 }
 /* 이어하기가 있는 짧은 창에서도 주소창 아래로 실행 단추가 밀리지 않게 한다. */
+/* 긴 창에서도 설치·로그인 줄이 늘면 배경 여백을 먼저 줄여 저장 안내를 지킨다. */
+@media (orientation:portrait) {
+  #app #s-title.tsc:has(.phone-tools) .title-art {min-height:clamp(8px,100dvh - 548px,56px)}
+}
 @media (orientation:portrait) and (max-height:735px) {
-  #app #s-title.tsc:has(.phone-tools) .title-art {min-height:clamp(8px,100dvh - 501px,56px)}
   html body #app#app #s-title .title-bottom:has(.phone-tools),
   html body #app#app #s-title .title-bottom:has(.phone-tools):has(#btnCont) {gap:3px;padding-bottom:max(19px,env(safe-area-inset-bottom))}
   html body #app#app #s-title .title-bottom:has(.phone-tools):has(#btnCont) #btnNew {min-height:44px;padding-block:6px}

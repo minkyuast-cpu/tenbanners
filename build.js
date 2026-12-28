@@ -6,10 +6,11 @@ const SRC = path.join(__dirname, 'src');
 const ORDER = ['data', 'lux', 'bl3d', 'kname', 'rise', 'notes', 'meta', 'loot', 'recast', 'lineage', 'age', 'banner', 'temper', 'crest', 'icons', 'tune', 'world', 'neighborhood', 'lore', 'story2', 'storytrail', 'story', 'save', 'engine', 'shade', 'field', 'bigmon', 'sprites', 'sprites2', 'art', 'art2', 'art3', 'rise_art', 'art4', 'art5', 'tiles', 'world3d', 'view', 'play', 'nemesis', 'death', 'audio', 'skfx', 'skfx_inf', 'skfx_cav', 'skfx_fly', 'skfx_mar', 'skfx_pike', 'skfx_arc', 'skfx_cle', 'skfx_mon', 'skfx_mag', 'skfx_sha', 'skfx_pk', 'skfx_fb', 'signature_base', 'signature_high', 'orders_fx', 'xphud', 'game', 'joystick', 'forgefire', 'ui', 'minimap', 'dex', 'cine', 'generationwheel', 'endgame', 'years_txt', 'years', 'stand', 'final', 'social', 'legacy', 'arena', 'mission', 'tactic', 'combo', 'pitdeal', 'pitcave', 'streak', 'stars', 'wins', 'finish', 'guard', 'welcome4', 'banter', 'heirloom', 'choice', 'nightclass', 'handover', 'stage', 'drama', 'blades', 'saga', 'trio', 'triofocus', 'trio_data_a', 'trio_data_b', 'trio_data_c', 'trio_data_d', 'asc', 'asc_data_a', 'asc_data_b', 'asc_data_c', 'asc_data_d', 'film', 'funeral', 'cutin', 'peers', 'weekly', 'museum', 'visit', 'rearguard', 'r2', 'wi_data', 'wi_data2', 'wi_data3', 'wi_dawn', 'wi_parody', 'wi_parody2', 'wi_doom', 'wi_opn', 'wi_jjk', 'wi_kr', 'wi_scr', 'h1_data', 'wi_stats', 'wi', 'wi2', 'wi3', 'riding', 'wi_art', 'wi_art2', 'wi_art3', 'wi_dawn_art', 'wi_parody_art', 'wi_parody2_art', 'wi_doom_art', 'wi_refresh_art', 'wi_opn_art', 'wi_jjk_art', 'wi_kr_art', 'wi_scr_art', 'h1_inf_art', 'h1_cav_art', 'h1_fly_art', 'h1_mar_art', 'h1_pike_art', 'h1_arc_art', 'h1_cle_art', 'h1_mon_art', 'h1_mag_art', 'h1_sha_art', 'wi_plus_a1', 'wi_plus_a2', 'wi_plus_a3', 'wi_fx', 'wi_fx2', 'wi_fx3', 'wi_dawn_fx', 'wi_doom_fx', 'wi_parody_fx', 'wi_opn_fx', 'wi_jjk_fx', 'wi_kr_fx', 'wi_scr_fx', 'h1_inf_fx', 'h1_cav_fx', 'h1_fly_fx', 'h1_mar_fx', 'h1_pike_fx', 'h1_arc_fx', 'h1_cle_fx', 'h1_mon_fx', 'h1_mag_fx', 'h1_sha_fx', 'signature', 'awaken', 'cadence', 'ultfx', 'ultfx_a', 'ultfx_b', 'ultfx_c', 'ultfx_d', 'ultfx_e', 'ultfx_f', 'ultfx_g', 'ultfx_h', 'ultfx_i', 'ultfx_j', 'ultfx_k', 'ultfx_l', 'ultfx_m', 'ultfx_n', 'ultfx_o', 'ultfx_p', 'ultfx_q', 'ultfx_r', 'ultfx_s', 'ultfx_t', 'ultfx_u', 'ultfx_v', 'ultfx_w', 'ultfx_x', 'ultfx_y', 'ultfx_z', 'ultfx_aa', 'ultfx_ab', 'ultfx_ac', 'ultfx_ad', 'ultfx_ae', 'ultfx_af', 'ultfx_ag', 'ultfx_ah', 'ultfx_ai', 'ultfx_aj', 'ultfx_ak', 'ultfx_al', 'ultfx_am', 'ultfx_end', 'stellar_atlas', 'stellar', 'stellar_inf', 'stellar_arc', 'stellar_mag', 'stellar_cav', 'stellar_fly', 'stellar_mar', 'stellar_pike', 'stellar_mon', 'stellar_cle', 'stellar_sha', 'direction', 'direction_inf', 'direction_mag', 'direction_mon', 'direction_cle', 'direction_mar', 'direction_sha', 'ultmotion', 'dawnmotion', 'palmwind', 'solstice', 'tales', 'seastars', 'gustsail', 'moonride', 'gatewatch', 'wingletter', 'sunsetbow', 'nightbloom', 'foldingscreen', 'dawnbell', 'inkshadow', 'bronze', 'roundtable', 'silkdance', 'searoad', 'starclock', 'bridle', 'apothecary', 'crescent', 'oathgarden', 'batwing', 'eastwind', 'cloudstaff', 'lamplight', 'clubfire', 'snowpass', 'sunstring', 'bridgecry', 'sluice', 'tidefleet', 'sillablade', 'starlens', 'printshop', 'firewheel', 'sunborder', 'shieldwall', 'islandwake', 'wingmill', 'templebell', 'applefall', 'dragonpath', 'vowflag', 'redtide', 'royalmeal', 'floodgate', 'shoreparty', 'starspike', 'voidblade', 'fortressbow', 'kitewing', 'bronzepeal', 'watchlight', 'cloudtrail', 'chainshot', 'stoneapron', 'laststand', 'fogbattery', 'spiritseal', 'stormwheel', 'glassrain', 'liftgate', 'smokekeel', 'knotlance', 'riverline', 'mountainfall', 'fourremedies', 'brokenpikes', 'stonegaze', 'tigerjar', 'waxwing', 'steppebow', 'redspur', 'tidepilot', 'soulbalance', 'whalefall', 'coilstrike', 'deepdeal', 'wishlamp', 'skycourse', 'wingranks', 'frostfan', 'hawser', 'petalpress', 'ironorbit', 'raincell', 'hornwall', 'shuttersight', 'stonepress', 'tideedge', 'breakwater', 'inkmantle', 'foldcoat', 'rivetguard', 'guardknot', 'ashstaff', 'bluepinion', 'ulttempo', 'direction_arc', 'direction_fly', 'direction_pike', 'direction_cav', 'hitfx', 'hitfx_inf', 'hitfx_cav', 'hitfx_fly', 'hitfx_mar', 'hitfx_pike', 'hitfx_arc', 'hitfx_cle', 'hitfx_mon', 'hitfx_mag', 'hitfx_sha', 'wi_ui', 'herodraw', 'wi_bond', 'second_data', 'second', 'norare', 'dexhall', 'navigation', 'journey', 'hall', 'live', 'momentum', 'duelpick', 'duelfun', 'jointult', 'nemraid', 'kname2', 'expart', 'expfight', 'expview', 'expedition', 'landmarks', 'polishtitle', 'polishtown', 'polishloot', 'polishbattle', 'polishworld', 'landlight', 'waterlight', 'skillhall', 'skillguide', 'passing', 'ultstage', 'bodysize', 'fieldreport', 'reel', 'reelgif', 'gatebrief', 'daylight', 'townlife', 'fieldlife', 'soundscape', 'atlas', 'wayfinder', 'arenascene', 'impact', 'battleaudio', 'bossmeter', 'laurels', 'sidestep', 'salute', 'nighthunt', 'dexslip', 'bow', 'lamps', 'outfit', 'relaykit', 'startdraw', 'crosswind', 'lastlight', 'triage', 'homeward', 'lanterns', 'airwaves', 'forgecall', 'returnstage', 'treasure', 'keepsake', 'bequest', 'roomprops', 'footing', 'gapcheon', 'daejeon', 'storypic', 'scene6', 'scene6b', 'seven', 'prolart', 'prologue', 'founder', 'firstrun', 'bondrecord', 'mon6', 'mon6dream', 'mon6a', 'mon6b', 'mon6c', 'mon6d', 'bossacting', 'finalstage', 'finalhud', 'stemart', 'stem', 'heroacting', 'stagevista', 'relight', 'asura', 'sunart', 'sunraid', 'suncombat', 'sunnet', 'sunfield', 'sunroom'];
 const list = ORDER.concat(WEB ? ['phone', 'online_fb', 'online'] : ['online']).concat(['squadview', 'watch', 'migrate']).filter(f => fs.existsSync(path.join(SRC, f + '.js')));
 const up = require('./tools/upcss.js');      // 휴대폰을 눕혀도 세로 그대로: vh · vw · safe-area 를 바꿔 끼울 수 있는 꼴로 (src/upright.js)
-// 두 판 모두 글꼴과 원화를 HTML에 담는다. 주석만 있는 행은 줄 번호를 유지하고 본문만 덜어 낸다.
+// 단독판은 글꼴과 원화까지 한 파일, 웹판은 바뀐 묶음만 다시 받는다. 주석만 있는 행은 줄 번호를 유지하고 본문만 덜어 낸다.
 // 여러 줄 문자열이나 저작권 표시가 있는 모듈과 블록 주석을 닫는 행은 그대로 둔다.
 function inlineSource(t) {
   if (/`|\\[\r\n\u2028\u2029]|@license|copyright|SPDX-/i.test(t)) return t;
+  if (WEB) t = t.replace(/[ \t]+$/gm, '');
   return t.replace(/^[ \t]*\/\/(?![!#@]|\s*[*])(?!.*\*\/).*$/gm, '');
 }
 const modules = list.map(f => {
@@ -37,13 +38,14 @@ function sections(parts, from, to, boundary) {
   }).join('\n');
 }
 const styleBreak = n => '</style>'+marker(n)+'<style>';
-const blCss = BLN.length ? ':root{' + sections(BLN.map(f => '--bl-' + f.replace(/_/g, '-') +
+const blNames = BLN.map(f => f.replace(/\.webp$/, ''));
+const blCss = BLN.length ? ':root{' + sections(BLN.map((f,i) => '--bl-' + blNames[i].replace(/_/g, '-') +
   ':url(data:image/webp;base64,' + fs.readFileSync(path.join(BLD, f)).toString('base64') + ');'),
   8,22,n => '}'+styleBreak(n)+':root{') + '}' + styleBreak(22) : '';
 // ic_<아이콘 이름>.webp 가 있으면 고급 차림에서 그 선 아이콘(svg.ic-이름) 대신 3D 렌더를 보여 준다 (JS 는 그대로 — 선 그림은 숨기고 바탕에 렌더를 깐다)
 const blIcons = BLN.filter(f => /^ic_/.test(f) && !/^ic_star_off/.test(f)).map(f => f.replace(/\.webp$/, '').slice(3));
 const blIcCss = blIcons.map(n => 'html.lux svg.ic.ic-' + n + ':not(.icsm){background:var(--bl-ic-' + n.replace(/_/g, '-') + ') center/contain no-repeat}html.lux svg.ic.ic-' + n + ':not(.icsm)>*{visibility:hidden}').join('') + (blIcons.length ? '\n' : '');
-const blJs = '\nvar DS = globalThis.DS = globalThis.DS || {}; DS.BLN = ' + JSON.stringify(BLN.map(f => f.replace(/\.webp$/, ''))) + ';\n';
+const blJs = '\nvar DS = globalThis.DS = globalThis.DS || {}; DS.BLN = ' + JSON.stringify(blNames) + ';\n';
 let html = fs.readFileSync(path.join(__dirname, 'tmpl', WEB ? 'web.html' : 'art.html'), 'utf8');
 if (!WEB) html = html.replace('@FAVICON@', fs.readFileSync(path.join(__dirname, 'web_assets', 'icon-16.png')).toString('base64'));
 html = html.replace('@FIRST@', () => '<style>\n' + fs.readFileSync(path.join(__dirname, 'tmpl', 'upright.css'), 'utf8') + '</style>\n<script>\n' + fs.readFileSync(path.join(__dirname, 'tmpl', 'upright0.js'), 'utf8') + '</script>\n' + up(fs.readFileSync(path.join(__dirname, 'tmpl', 'first.html'), 'utf8')) + '\n<script>\n' + fs.readFileSync(path.join(SRC, 'upright.js'), 'utf8') + '</script>');      // 첫 그림은 처음 16KB 안에 와야 한다 (t_firstlight): 앞에는 돌려 두는 짧은 줄만, 나머지는 첫 그림 뒤에
@@ -56,21 +58,23 @@ if (WEB) {
   let connected=30;
   html = html.replace(/<script src="[^"]+"><\/script>/g, tag => tag+marker(connected+=2));
 }
-// 처음부터 차례로 실행하되 마지막 파일까지 도착한 뒤에만 첫 화면을 연다.
-let groups = 0;
-const js = sections(modules, WEB ? 38 : 30, 97,
-  n => '\n;if (++' + light + '.parts===' + (++groups) + ') ' + light + '.advance(' + n + ');</script><script>') +
-  '\n;if (' + light + '.parts===' + groups + ') {' + light + '.advance(97);' + light + '.loaded=true;}\n';
-html = html.split('@CSS@').join(blCss + css + blIcCss).split('@JS@').join(blJs + js);
+html = html.split('@CSS@').join(blCss + css + blIcCss);
 const OUT = path.join(__dirname, '..', 'dist');
 fs.mkdirSync(OUT, { recursive: true });
 if (WEB) {
   const W = path.join(OUT, 'web'); fs.mkdirSync(W, { recursive: true });
+  html = require('./tools/webpacks.js')(W, html, list, modules, blJs);
   fs.writeFileSync(path.join(W, 'index.html'), html);
   const A = path.join(__dirname, 'web_assets');
   if (fs.existsSync(A)) fs.readdirSync(A).forEach(f => fs.copyFileSync(path.join(A, f), path.join(W, f)));
   console.log('web', html.length, 'chars,', list.length, 'files');
 } else {
+  // 처음부터 차례로 실행하되 마지막 파일까지 도착한 뒤에만 첫 화면을 연다.
+  let groups = 0;
+  const js = sections(modules, 30, 97,
+    n => '\n;if (++' + light + '.parts===' + (++groups) + ') ' + light + '.advance(' + n + ');</script><script>') +
+    '\n;if (' + light + '.parts===' + groups + ') {' + light + '.advance(97);' + light + '.loaded=true;}\n';
+  html = html.split('@JS@').join(blJs + js);
   fs.writeFileSync(path.join(OUT, 'index.html'), html);
   fs.writeFileSync(path.join(OUT, 'test.html'), html);
   console.log('artifact', html.length, 'chars,', list.length, 'files');

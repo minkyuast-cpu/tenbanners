@@ -3,7 +3,8 @@
 const fs=require('fs'),path=require('path');
 module.exports=async(page,shot,L)=>{
   const read=f=>fs.readFileSync(path.resolve(__dirname,'../../dist',f),'utf8');
-  const solo=read('test.html'),web=read('web/index.html');
+  const solo=read('test.html'),web=read('web/index.html').replace(
+    /<link rel="stylesheet" href="(packs\/[\w.]+\.css)"[^>]*>/g,(_,file)=>read('web/'+file));
   const faces=s=>s.match(/@font-face\{[^}]+\}/g)||[];
   const pictures=s=>s.match(/--bl-[\w-]+:url\(data:image\/webp;base64,[^)]+\)/g)||[];
   const names=pictures(solo).map(s=>s.split(':')[0]);

@@ -35,7 +35,7 @@
 
 | 브랜치 | 무엇인가 | 누가 올리나 |
 |---|---|---|
-| `main` | 웹 배포판. 빌드한 `index.html`과 웹 자산을 둔다 | 배포하는 개발자 |
+| `main` | 웹 배포판. 빌드한 `index.html`, `packs/`, `launch-sw.js`와 웹 자산을 둔다 | 배포하는 개발자 |
 | `source` | 게임의 소스 전체. 빌드의 바탕이다 | 배포하는 개발자 (합치기) |
 | `<이름>/<주제>` | 각자의 작업 가지. `source`에서 딴다 | 그 가지의 주인 |
 
@@ -52,7 +52,7 @@
 
 ## 게임이 어떤 것인지
 
-- 한국어 SRPG. HTML 파일 하나로 도는 모바일 웹 게임이다. 세로 390×844가 기준이고 320 폭에서도 깨지면 안 된다.
+- 한국어 SRPG. 모바일 웹 게임이다. 웹판은 바뀐 파일만 받고 단독판은 HTML 하나로 돈다. 세로 390×844가 기준이고 320 폭에서도 깨지면 안 된다.
 - 맹주 한 명과 열 가문(보병, 기병, 비병, 해병, 창병, 궁병, 승려, 신관, 법사, 사교). 1~10단, 합일, 11단 초월.
 - 사람은 늙고 죽고 대를 잇는다. 죽음의 대가가 크다.
 - 시나리오 32판, 들판 12곳, 마을 하나(전민동), 끝없는 「바닥 없는 갱도」, 위인 390명, 전설의 전당(남의 챔프와 겨루기, 점수·순위, 실시간 결투).
@@ -60,7 +60,7 @@
 
 ## 코드가 생긴 모양
 
-- 묶음 도구가 없다. `src/*.js`를 `build.js`의 `ORDER` 차례대로 이어 붙여 HTML 하나를 만든다. 새 파일을 더하면 `ORDER`에 넣는다.
+- 외부 묶음 도구를 쓰지 않는다. `src/*.js`를 `build.js`의 `ORDER` 차례대로 이어 붙인다. 웹판은 `tools/webpacks.js`가 같은 순서로 나눈다. 새 파일을 더하면 `ORDER`에 넣는다.
 - 모든 것은 전역 `DS`에 붙는다. 옛 방식 자바스크립트(`var`, `function`)로 쓴다. 바깥 라이브러리를 더하지 않는다.
 - 한 줄이 아주 긴 파일이 많다. 자동 정리 도구(prettier 등)를 돌리지 않고, 줄을 다시 나누지 않고, 이름 바꾸기나 파일 옮기기도 하지 않는다.
   차이가 수천 줄로 불어나면 검토와 합치기를 할 수 없다. 고칠 곳만 고친다.
@@ -209,7 +209,7 @@
 | 누가 썼는지 보여 | 5.52.1. `src/cadence.js`의 동작과 소품은 같은 짝을 두 번 쓰지 않는다. 원래 끝동작을 혼자 쓰는 기술은 `awaken.js`에 남겼다. `view.js`의 mend는 집중 치료를 받은 사람에게 등불을 옮긴다. 새 위인을 더하면 `t_cadence`로 실제 프레임 중복을 확인한다. `t_lamplight`는 7화, `t_skillguide`는 도감에서 시험한다. |
 | 두 칼을 거둔 뒤 | 5.52.0. `src/awaken.js`의 위인 각성 필살기는 `skfx.js`의 시전과 마지막 박자에 그림 한 조각만 쓴다. 전법이 발동했다면 `view.js`의 ride 사건에 담긴 칸을 따라간다. 피해와 비용은 엔진에 맡긴다. 도감에 표시할 동작은 `DS.awakeMotion`이 정한다. `t_awaken`, `t_awakenplay`로 기본과 각성, 중단과 작은 화면을 확인한다. |
 | 저 녀석부터 | 5.50.0. `src/triofocus.js`의 본편 삼합기 조준은 적을 따라가는 71가지와 지점을 고르는 6가지에만 쓴다. 앞 세 기술과 떨어지는 시각은 그대로다. `tools/h_triofocus.js`, `tools/t_triofocus.js`에서 확인한다. |
-| 줄 끝에서 만나요 | 5.49.0. 웹판 시작과 설정의 홈 화면·전체화면은 `src/phone.js`와 `web_assets/launch-sw.js`에서 처리한다. 게임과 저장을 서비스 워커에 보관하지 않는다. 성심기사단의 봉투는 `src/story2.js`에서 3화 선택을 읽고 `src/daejeon.js`에서 그린다. `tools/t_phone.js`는 웹판에서, `tools/t_bakery.js`는 양쪽에서 확인한다. |
+| 줄 끝에서 만나요 | 5.49.0. 웹판 시작과 설정의 홈 화면·전체화면은 `src/phone.js`와 `web_assets/launch-sw.js`에서 처리한다. 8.7.29부터 서비스 워커는 시작 문서와 게임 파일만 보관한다. 진행 저장과 온라인 통신은 건드리지 않는다. 성심기사단의 봉투는 `src/story2.js`에서 3화 선택을 읽고 `src/daejeon.js`에서 그린다. `tools/t_phone.js`는 웹판에서, `tools/t_bakery.js`는 양쪽에서 확인한다. |
 | 전민동 꽃수레 | 5.48.0. `src/neighborhood.js`의 상가와 근린공원 그림은 두 지도와 칼 뽑기에서 같이 쓴다. 가게를 먼저 들른 순서는 한 번의 나들이 동안에만 기억한다. `tools/t_neighborhood.js`, `tools/t_blades.js`. |
 | `src/notes.js` | 판 번호와 패치 노트 |
 
@@ -235,10 +235,12 @@ W=390 H=844 DSF=2 OUT=<폴더> PAGE=../dist/test.html node tools/shot.js tools/<
 
 | 무엇 | 어디 |
 |---|---|
-| 지금 배포된 웹 판 | `main` 가지의 `index.html` (저장소 맨 위). 주소는 https://minkyuast-cpu.github.io/tenbanners/ |
-| 웹 판을 새로 빌드한 것 | `TARGET=web node build.js` 뒤의 `../dist/web/index.html`. 배포 담당이 이 파일을 `main`의 `index.html`로 올린다 |
+| 지금 배포된 웹 판 | `main` 가지의 `index.html`과 `packs/`, `launch-sw.js` 및 웹 자산. 주소는 https://minkyuast-cpu.github.io/tenbanners/ |
+| 웹 판을 새로 빌드한 것 | `TARGET=web node build.js` 뒤의 `../dist/web/` 전체. `node tools/syncweb.js <깨끗한 main 작업 폴더>`로 옮겨 한 커밋으로 올린다 |
 | HTML 하나짜리 판 | `node build.js` 뒤의 `../dist/index.html`. 온라인은 Firebase가 아닌 다른 통로를 쓴다 |
 | 시험용 | `../dist/test.html`. `tools/shot.js`가 여는 파일이다 |
+
+8.7.29부터 웹판은 **index.html만 올리면 실행이 막힌다.** `packs/`의 추가와 삭제를 함께 반영한다. 시작 문서 끝의 `tb-release`에 판 번호와 파일 수가 있다. 게시 후 실제 주소의 `DS.VERSION`과 새 내용까지 브라우저로 확인한다. 웹판을 시험할 때는 로컬 HTTP 서버에서 `PAGE=http://127.0.0.1:포트/tenbanners/`로 연다. 두 판을 빌드하고 `tools/t_webpacks.js`로 변경분, 오프라인 이어하기, 업데이트 실패를 검사한다. `tools/t_fieldart.js`로 원화와 글꼴도 확인한다.
 
 `dist`는 저장소 바깥(작업 폴더의 옆)에 생기고 커밋하지 않는다. `main`의 `index.html`은 빌드 결과물이라 손으로 고치지 않는다. 고칠 것은 `source`의 `src/`에 있다.
 

@@ -10,8 +10,9 @@ const lib = require('./lib.js');
   const test = process.argv[2]; if (!test) { console.log('usage: node tools/shot.js tools/<test>.js'); process.exit(2); }
   const H = +process.env.H || 844, W = +process.env.W || 390, OUT = path.resolve(process.env.OUT || path.join(__dirname, '..', 'qa_out', path.basename(test, '.js')));
   fs.mkdirSync(OUT, { recursive: true });
-  const url = 'file://' + path.resolve(process.env.PAGE || '/home/user/dist/test.html');
-  const browser = await chromium.launch();
+  // 서비스 워커와 웹판의 파일 검사는 실제 http 주소에서만 동작한다.
+  const url = /^https?:\/\//.test(process.env.PAGE || '') ? process.env.PAGE : 'file://' + path.resolve(process.env.PAGE || '/home/user/dist/test.html');
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined });
   const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: +process.env.DSF || 1, isMobile: process.env.MOBILE === '1', hasTouch: true });
   const page = await ctx.newPage();
   const errs = [];
