@@ -1,8 +1,7 @@
 // 명품 필살기 (af): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
-//   이야기와 화면에서 온 일곱 사람. 얼굴 대신 물건 · 그림자 · 움직임으로:
+//   이야기와 화면에서 온 다섯 사람. 얼굴 대신 물건 · 그림자 · 움직임으로:
 //   브리엔느 = 땅에 박은 방패와 도는 칼, 오베린 = 도는 창과 큰 독사,
-//   프로도 = 잿빛 속에 내려앉는 금빛 반지, 가모라 = 펼쳐지는 칼과 별빛 칼자국, 해그리드 = 하늘을 나는 오토바이,
-//   오코예 = 비브라늄 창의 돌진, 메라 = 굳은 물의 창과 방패
+//   프로도 = 잿빛 속에 내려앉는 금빛 반지, 가모라 = 펼쳐지는 칼과 별빛 칼자국, 해그리드 = 하늘을 나는 오토바이
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
@@ -192,65 +191,4 @@ function hagrid(sid, big) {
     } });
 }
 hagrid('w_hagrid', false); hagrid('w_hagrid_x', true);
-
-// ───────── 오코예 · 비브라늄 창을 한 바퀴 돌려 겨누고 (준비) 보랏빛 자취를 끌며 줄을 뚫고 달린 뒤 (몰아치기) 멈춰 서서 (숨) 창을 땅에 세워 박자 보랏빛 울림이 크게 번진다 (마지막) ─────────
-var OK = { shaft: '#5a6070', shi: '#c8d4e8', sdk: '#14161e', tip: '#e8f0ff', vib: '#9a6aff', vhi: '#e0d0ff', red: '#c8241e', wrap: '#7a1a14', dust: '#c8a878' };
-function vspear(g, L) {      // +x 로 누운 비브라늄 창: 감은 손잡이 · 쇠 자루 · 잎 모양 날 (세 겹)
-  g.fillStyle = OK.sdk; g.fillRect(-L / 2, -1.6, L, 3.2); g.fillStyle = OK.shaft; g.fillRect(-L / 2 + 0.6, -0.9, L - 1.2, 1.8); g.fillStyle = OK.shi; g.fillRect(-L / 2 + 1, -0.9, L - 2, 0.6);
-  g.fillStyle = OK.wrap; g.fillRect(-6, -2, 12, 4); g.fillStyle = OK.red; for (var i = 0; i < 4; i++) g.fillRect(-5 + i * 3, -2, 1.4, 4);
-  g.fillStyle = OK.sdk; poly(g, [[L / 2 - 2, -4.4], [L / 2 + 16, 0], [L / 2 - 2, 4.4], [L / 2 + 1, 0]]); g.fillStyle = OK.tip; poly(g, [[L / 2 - 0.6, -3.2], [L / 2 + 13, 0], [L / 2 - 0.6, 3.2], [L / 2 + 1.6, 0]]); g.fillStyle = OK.vhi; g.fillRect(L / 2 + 1, -0.4, 9, 0.8);
-}
-X.kind('oko_spear', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a = X.env(f, 0.04, 0.12), c = cos(p.a), sn = sin(p.a), q = out(u01((f - 0.16) / 0.24)), px = x + c * p.len * q, py = y - 8 + sn * p.len * q, fin = u01((f - 0.5) / 0.4), L = p.big ? 46 : 40, i, k; q *= 0.72; px = x + c * p.len * q; py = y - 8 + sn * p.len * q;
-  if (q > 0) { g.globalAlpha = a * (1 - u01((f - 0.45) / 0.3)) * 0.6; frame(g, x, y - 8, p.a, function () { g.fillStyle = OK.vib; lens(g, 0, p.len * q / 0.72 + 10, 6); g.fill(); g.fillStyle = OK.vhi; lens(g, p.len * q * 0.3, p.len * q + 8, 2); g.fill(); }); }      // 보랏빛 자취
-  if (fin <= 0) { g.globalAlpha = a; frame(g, px, py, f < 0.16 ? p.a + (1 - out(f / 0.16)) * PI * 2 : p.a, function () { vspear(g, L); }); }
-  else { var up = out(u01(fin / 0.2)), sx = x + c * p.len * 0.72, sy = y + 4 + sn * p.len * 0.72;      // 땅에 세워 박은 창과 보랏빛 울림
-    for (k = 0; k < 3; k++) { var r = u01(fin * 1.2 - k * 0.15); if (r <= 0 || r >= 1) continue; var R = 10 + r * (p.big ? 76 : 64); g.globalAlpha = a * (1 - r) * 0.3; g.fillStyle = OK.vib; g.beginPath(); g.ellipse(sx, sy, R, R * 0.45, 0, 0, PI * 2); g.fill(); g.globalAlpha = a * (1 - r); g.strokeStyle = OK.vib; g.lineWidth = 4; g.stroke(); g.strokeStyle = OK.vhi; g.lineWidth = 1.4; g.stroke(); }
-    g.globalAlpha = a * (1 - u01((fin - 0.8) / 0.2)); g.save(); g.translate(sx, sy - 22 * up); g.rotate(-PI / 2); vspear(g, L); g.restore();
-    g.strokeStyle = OK.sdk; g.lineWidth = 1.4; for (i = 0; i < 6; i++) { var an = i * PI / 3 + 0.3; g.beginPath(); g.moveTo(sx, sy); g.lineTo(sx + cos(an) * 18 * up, sy + sin(an) * 8 * up); g.stroke(); } }
-  g.globalAlpha = 1;
-} });
-function okoye(sid, big) {
-  var S = DS.SKILLS[sid]; if (!S) return; var Lt = (S.len || 6) * 16;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'okoye', own: 1,
-    cast: function (c) { cast0(c, OK.vib, 'back', 0.2, 3); c.sfx('whirl'); c.fx('oko_spear', { x: c.ux, y: c.uy, a: c.a0, len: Lt, big: big, dur: 1.8 }); },
-    beat: function (c) {
-      c.boom('charge').shake(big ? 0.3 : 0.22).stop(0.05); if (!c.calm) c.streak(big ? 8 : 5, c.a0, OK.vib, 0.4, 0.2);
-      c.hits(function (x, y) { c.burst(x, y - 0.3, [OK.vib, OK.vhi, W], 4, { spd: 80, up: 20, life: 0.4, size: 2 }); }, 6);
-      c.at(0.95, function () { c.boom('shieldSlam').sfx('quakeHit').shake(big ? 0.38 : 0.28).stop(0.07).flash(OK.vib, 0.15); });
-    } });
-}
-okoye('w_okoye', false); okoye('w_okoye_x', true);
-
-// ───────── 메라 · 쓴 이의 둘레에서 물방울이 솟아 모이고 (준비) 하늘에서 돌처럼 굳은 물의 창이 내리꽂히고 (몰아치기 · 숨) 그 물이 둥근 방패 벽으로 솟았다가 부서진다 (마지막) ─────────
-var MR = { deep: '#0f3d6e', sea: '#2b87c8', sky: '#8fdcf0', foam: '#f4fdff', cry: '#bff4ff', cdk: '#1a5a8a' };
-function lance(g, L, w) {      // 굳은 물의 창: 길쭉한 마름모 결정 (네 겹)
-  [[MR.cdk, 1.2], [MR.sea, 1], [MR.sky, 0.62], [MR.foam, 0.22]].forEach(function (k) { g.fillStyle = k[0]; poly(g, [[0, -w * k[1]], [L * 0.75, -w * k[1] * 0.6], [L + 4 * k[1], 0], [L * 0.75, w * k[1] * 0.6], [0, w * k[1]], [-6 * k[1], 0]]); });
-}
-X.kind('mera_fall', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a = X.env(f, 0.03, 0.12), H = p.hit, ox = x + (p.x0 - p.x) * 16, oy = y + (p.y0 - p.y) * 16, el = f * p.dur, i, n = p.lean ? 2 : p.big ? 5 : 4, cx = x, cy = y;
-  if (el < H) { var gq = u01(el / (H * 0.7)); for (i = 0; i < (p.lean ? 4 : 8); i++) { var an = i * PI / 4 + el * 3, r = 14 * (1 - gq) + 4, bx = ox + cos(an) * r, by = oy - 10 - gq * 24 + sin(an) * r * 0.5; g.globalAlpha = a; g.fillStyle = MR.cdk; blob(g, bx, by, 3.4, 3.4); g.fill(); g.fillStyle = MR.sky; blob(g, bx - 0.6, by - 0.6, 2.4, 2.4); g.fill(); } }      // 솟아 모이는 물방울
-  for (i = 0; i < n; i++) { var t0 = H - 0.3 + i * 0.04, q = u01((el - t0) / 0.26); if (q <= 0) continue; var tx = cx + (i - (n - 1) / 2) * 14, ty = cy + (i % 2 ? 4 : -4), sx = tx - 50 + i * 8, sy = ty - 90, an = Math.atan2(ty - sy, tx - sx);      // 내리꽂히는 굳은 물의 창
-    if (q < 1) { g.globalAlpha = a; g.save(); g.translate(sx + (tx - sx) * q, sy + (ty - sy) * q); g.rotate(an); lance(g, p.big ? 40 : 34, p.big ? 5 : 4.4); g.restore(); }
-    else { var st = u01((el - t0 - 0.26) / 0.3); if (st < 1) { g.globalAlpha = a * (1 - st); g.save(); g.translate(tx, ty - 6); g.rotate(an); g.translate(-20 * st, 0); lance(g, (p.big ? 40 : 34) * (1 - st * 0.5), 4); g.restore(); } } }
-  var w = u01((el - H - 0.15) / 0.75); if (w > 0) { var up = sin(PI * Math.min(1, w * 1.6)) * (w < 0.62 ? 1 : 1 - u01((w - 0.62) / 0.38)), R = p.big ? 48 : 42, Hh = 46 * up;      // 둥근 방패 벽으로 솟았다가 부서지는 물
-    g.globalAlpha = a * 0.5; g.fillStyle = MR.deep; g.beginPath(); g.ellipse(cx, cy + 4, R, R * 0.38, 0, 0, PI * 2); g.fill();
-    [[MR.deep, 1.06, 0.8], [MR.sea, 1, 0.62], [MR.sky, 0.8, 0.5]].forEach(function (k) { g.globalAlpha = a * k[2]; g.fillStyle = k[0]; g.beginPath(); g.moveTo(cx - R * k[1], cy + 4); g.quadraticCurveTo(cx - R * k[1], cy + 4 - Hh * 1.3 * k[1], cx, cy + 4 - Hh * 1.3 * k[1]); g.quadraticCurveTo(cx + R * k[1], cy + 4 - Hh * 1.3 * k[1], cx + R * k[1], cy + 4); g.ellipse(cx, cy + 4, R * k[1], R * 0.38 * k[1], 0, 0, PI); g.closePath(); g.fill(); });      // 둥글게 솟은 물 방패
-    g.globalAlpha = a * 0.7; g.fillStyle = MR.foam; for (i = 0; i < 4; i++) { var u3 = -0.6 + i * 0.36; g.save(); g.translate(cx + u3 * R, cy + 4 - Hh * 0.5); g.rotate(u3 * 0.5); lens(g, -Hh * 0.5 * (1 - Math.abs(u3) * 0.6), Hh * 0.4, 1.2); g.fill(); g.restore(); }
-    g.globalAlpha = a; for (i = 0; i < 9; i++) { var u2 = (i / 8) * PI; blob(g, cx - cos(u2) * R * 0.9, cy + 4 - sin(u2) * Hh * 1.2, 3, 2); g.fill(); }
-    if (w > 0.62 && !p.lean) for (i = 0; i < 12; i++) { var e = u01((w - 0.62) / 0.38), an2 = -PI * (0.1 + 0.8 * hs(i, p.sd)), d = e * (20 + hs(i + 3, p.sd) * 40); g.globalAlpha = a * (1 - e); g.fillStyle = i % 2 ? MR.foam : MR.sky; blob(g, cx + cos(an2) * d * 1.4, cy - 20 + sin(an2) * d + e * e * 40, 2.6, 2.6); g.fill(); } }
-  g.globalAlpha = 1;
-} });
-function mera(sid, big) {
-  if (!DS.SKILLS[sid]) return;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'mera', own: 1,
-    cast: function (c) { cast0(c, MR.sky, 'rise', 0.3, 3); c.sfx('water'); },
-    mark: function (c, e) { var T = e.dur || 0.5; c.fx('mera_fall', { x: c.cx, y: c.cy, x0: c.ux, y0: c.uy, hit: T, big: big, lean: c.lite, dur: T + 1.3 }); c.at(max(0, T - 0.3), function () { c.sfx('iceShot'); }); },
-    beat: function (c) {
-      c.boom('water').shake(big ? 0.36 : 0.28).stop(0.06).light(c.cx, c.cy, 40, MR.sky, 0.7, 0.3); c.fx('shock', { x: c.cx, y: c.cy + 0.2, r0: 6, r: big ? 40 : 32, w: 4, c: MR.foam, dur: 0.5 });
-      c.burst(c.cx, c.cy - 0.3, [MR.cry, MR.sky, MR.foam], big ? 12 : 9, { spd: 80, up: 60, life: 0.55, grav: 150, size: 2 });
-      c.at(0.3, function () { c.sfx('shieldUp'); }); c.at(0.75, function () { c.boom('iceBreak').shake(0.2); });
-    } });
-}
-mera('w_mera', false); mera('w_mera_x', true);
 })();

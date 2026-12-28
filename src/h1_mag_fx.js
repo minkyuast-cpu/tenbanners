@@ -206,23 +206,6 @@ guest('denken', ['#9ad0e8', '#3a5a6a', '#5a8aa0', '#d8f6ff', '#7ac45a', '#e4ccb4
   for (i = 0; i < (p.lean ? 3 : 5); i++) { var b = f*14+i*1.3, h = (6+i*6)*s*grow; R(g, x+cos(b)*(8+i*2)*s-1, y+2-h, 3, 2, c[5]); }
   if (p.up && f > .55) { var k = ease(u01((f-.55)*4)); stamp(g, FIST, [K, 0, '#a87858', 0, 0, c[6]], x-p.dx*(14-10*k), y-8, 3, p.dx < 0); if (k >= 1) spark(g, x, y-8, rnd(6*s), W); }
 });
-// 메라. 예고: 손 위로 물방울이 모여 모서리 진 물 덩이가 된다. 본: 굳은 물이 내리꽂히며 물이 튄다. 각성하면 물 덩이가 창이 되었다가 방패 꼴로 넓어진다.
-guest('mera', ['#4ac8e8', '#1f6a8a', '#d8f6ff', '#8ae0ff', '#2a8ab8'], 'water', 'rise', 'tile', function (g,p,f,x,y,s,c) {
-  var i, q = ease(u01(f*3)), d = f < .14 ? 30*(1-f/.14) : 0, n = p.lean ? 6 : 10;
-  if (!p.up || f < .38) {
-    var w = rnd((p.up ? 5 : 9)*s*(1-u01((f-.5)*3))), h = rnd((p.up ? 18 : 9)*s*(1-u01((f-.5)*3)));
-    if (w > 1) { B(g, x-w, y-4-h-d, w*2, h*2, c[1]); R(g, x-w, y-4-h-d, w*2, 2, W); R(g, x-w+2, y-4-h-d+2, 2, h*2-4, c[3]); }
-  } else {
-    var k = ease(u01((f-.38)*4)), sw = rnd((6+10*k)*s), sh = rnd((10-2*k)*s), sx = x+p.dx*8*k;
-    B(g, sx-sw, y-6-sh, sw*2, sh*2, c[1]); R(g, sx-sw, y-6-sh, sw*2, 2, W); R(g, sx-1, y-6-sh+2, 2, sh*2-4, c[5]);
-  }
-  for (i = 0; i < n; i++) { var a = i*T/n, r = (6+22*q)*s, hy = rnd(sin(q*PI)*10*hs(i,2)); R(g, x+cos(a)*r-1, y+2+sin(a)*r*.45-hy-1, 2, 3, i%2 ? c[3] : W); }
-  ring(g, x, y+4, (4+20*q)*s, (2+9*q)*s, p.lean ? 8 : 12, 2, c[5], 0);
-}, function (g,p,f,x,y,s,c) {
-  var n = p.lean ? 5 : 8, i, t = ease(u01(f*1.6));
-  for (i = 0; i < n; i++) { var a = i*T/n, r = 14*(1-t)+2; R(g, x+cos(a)*r-1, y-24+sin(a)*r*.6-1, 2, 2, i%2 ? c[1] : W); }
-  if (t > .7) { B(g, x-3, y-27, 6, 6, c[1]); R(g, x-3, y-27, 6, 1, W); }
-}, 'u');
 // 야마모토 겐류사이. 지팡이에서 칼이 나오고 불의 고리가 둘레로 번진다. 각성하면 불이 한순간에 칼 안으로 사라지고 바닥이 말라 갈라진다.
 guest('yamamoto', ['#ff6a1a', '#8a1a1a', '#ffd04a', '#ff9a3a', '#c8a080', '#3a2a2a'], 'fireRoar', 'sink', 'self', function (g,p,f,x,y,s,c) {
   var q = ease(u01(f*2.2)), r = (10+34*q)*s, n = p.lean ? 8 : 14, i, gone = p.up && f > .56;

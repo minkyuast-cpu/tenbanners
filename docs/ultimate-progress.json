@@ -108,5 +108,12 @@
   {"id":"odysseus","cls":"arc","version":"8.7.30"},
   {"id":"heiter","cls":"mon","version":"8.7.30"},
   {"id":"puss","cls":"inf","version":"8.7.30"},
-  {"id":"gangrim","cls":"mag","version":"8.7.30"}
+  {"id":"gangrim","cls":"mag","version":"8.7.30"},
+  {"id":"mera","cls":"mag","version":"8.7.31"},
+  {"id":"klintu","cls":"arc","version":"8.7.31"},
+  {"id":"okoye","cls":"pike","version":"8.7.31"},
+  {"id":"sooyoung","cls":"sha","version":"8.7.31"},
+  {"id":"earhart","cls":"fly","version":"8.7.31"},
+  {"id":"grut","cls":"mon","version":"8.7.31"},
+  {"id":"mumen","cls":"cav","version":"8.7.31"}
 ]

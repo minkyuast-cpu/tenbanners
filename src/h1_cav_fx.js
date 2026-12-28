@@ -30,11 +30,9 @@ function stamp(g, rows, c, x, y, z, flip) {
   }
 }
 var HORN = ['....000','..00330','00333.0','0333..0','.00..00'];
-var BIKE = ['...0.....','..030000.','.0.0..0..','0002.000.','0.0.0.0.0','000.0.000'];
 var NOTE = ['..00','..010','..0.0','000..','0110.','.00..'];
 var DOG = ['00..00','0300300','0333330','0343430','.03330.','..000..'];
 var FRUIT = ['...0..','.0000.','011110','011310','.0110.','..00..'];
-var BANG = ['000','010','010','000','010','000'];
 
 // 각성 필살기의 끝동작. 표에 없으면 awaken.js 가 기술 꼴(fx)로 공용 끝동작을 고르는데, 에오메르(quake → 바위 기둥)와
 //   퀵실버(slash → 엇갈린 큰 칼빛)는 제 연출과 겹쳐 화면이 붐볐다. 또 공용 끝동작은 다른 위인과 겹친다(t_cadence 는 사람마다 다른 짝을 바란다).
@@ -103,15 +101,6 @@ rider('valkyrie', ['#f4f4ee','#8a9ab8','#c8d4e4','#bfe8ff','#5aa8e8'], 'swoosh',
   if (dive > 0 && dive < 1) { var hx = x+p.dx*l, hy = y-6+p.dy*l; dots(g,hx-14,hy-26,hx,hy,6,2,c[3]); B(g,hx-3,hy-3,6,5,c[1]); R(g,hx-8,hy-6,5,2,c[1]); R(g,hx+3,hy-6,5,2,c[1]); }
   for (i = 0; i < n; i++) { var t = (i+.5)/n; if (t > dive) break; var fx = x+p.dx*L*t+sin(f*6+i)*3, fy = y-4+p.dy*L*t+(f-t*.6)*10; R(g,fx-2,fy,4,1,c[1]); R(g,fx-1,fy-1,2,1,c[2]); R(g,fx+1,fy+1,1,1,c[5]); }
   if (p.up && !p.lean && f < .5) for (i = 0; i < 5; i++) { var sx = x-20+i*10, sy = y-42-abs(i-2)*3; R(g,sx-1,sy,3,5,'#1b162666'); R(g,sx-3,sy+1,2,2,'#1b162666'); R(g,sx+2,sy+1,2,2,'#1b162666'); }
-});
-// 무면 라이더. 벨 소리에 느낌표가 뜨고, 자전거가 곧게 달려가 끝에서 쾅 부딪힌다. 붉은 점선이 적에게서 무면에게 이어진다.
-rider('mumen', ['#f4f0e8','#3a4a44','#e8862a','#ffffff','#c8322c'], 'charge', 'hop', 'line', function (g,p,f,x,y,s,c) {
-  var L = min(78,p.reach), q = ease(u01(f*5)), l = L*q, bx = x+p.dx*l, by = y-6+p.dy*l, i;
-  if (f < .45) stamp(g,BANG,[K,c[5]],x,y-30-u01(f*6)*4,2);
-  for (i = 1; i <= 4; i++) R(g,x+p.dx*l*i/5-1,y+3+p.dy*l*i/5,2,1,'#c8b090');
-  if (q < 1) stamp(g,BIKE,[K,c[2],c[1]],bx,by,s > 1 ? 3 : 2,p.dx < 0);
-  else if (f < .8) { spark(g,bx,by,rnd(6*s),c[3]); R(g,bx-6,by+4,4,2,c[2]); R(g,bx+3,by+5,4,2,c[2]); }
-  if (f > .25) { var k = u01((f-.25)*3); dots(g,bx,by,x,y-6,rnd(2+5*k),1,c[5]); ring(g,x,y-4,9*s,9*s,p.lean ? 5 : 8,1,c[1],f*4); }
 });
 // 이이다 텐야. 종아리 배기통에서 파란 불꽃이 켜지고, 자로 그은 듯 곧은 파란 줄 두 개가 앞으로 뻗는다. 줄은 휘지 않는다.
 rider('iida', ['#7ac8f8','#3f6fd0','#e8ecf0','#ffffff','#bfe4ff'], 'zap', 'back', 'line', function (g,p,f,x,y,s,c) {

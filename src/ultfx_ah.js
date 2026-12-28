@@ -29,36 +29,11 @@ function foam(g, P, r) { g.beginPath(); P.forEach(function (v, i) { var rr = r *
 // 날아가는 화살 하나 (앞이 +x): 깃 · 대 · 촉
 function arrow(g, a, head, col) { al(g, a); g.fillStyle = '#2a1a10'; g.fillRect(-16, -1.2, 22, 2.4); g.fillStyle = '#c8a878'; g.fillRect(-15, -0.6, 20, 1.2); tri(g, [-16, 0, -21, -4, -13, 0, -16, 0, -21, 4, -13, 0], col || '#7a3ab8'); fp(g, head ? [6, -4, 14, 0, 6, 4, 8, 0] : [6, -3, 12, 0, 6, 3], '#d8dce8'); }
 
-// ───────── 호크아이 · 화살 비 ─────────
-//   큰 활이 시위를 당겼다 놓으면 화살 다섯이 적마다 휘어 날아가 꽂힌다. 각성은 꽂힌 촉이 불꽃으로 터진다. 활
-var HK = { k: '#1a1014', b: '#4a2a6a', p: '#9a5ad8', s: '#c8ccd8', o: '#ff8a3a', y: '#ffe08a' };
-X.kind('klintu_bow', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 쓴 이 앞의 큰 활 (옆모습): 시위를 당겼다 (p.hit) 놓는다
-  var h = p.hit, dr = f < h ? out(u01(f / h)) : max(0, 1 - (f - h) / 0.06), a = f < 0.75 ? 1 : (1 - f) / 0.25, d = p.dr, S = p.sz;
-  g.save(); g.translate(x + d * 8, y - 14); g.scale(d * S, S);
-  solid(g, a, HK.b, HK.k, 2, function () { g.beginPath(); g.moveTo(0, -34); g.quadraticCurveTo(12, -28, 8, -12); g.quadraticCurveTo(4, 0, 8, 12); g.quadraticCurveTo(12, 28, 0, 34); g.lineTo(-2, 32); g.quadraticCurveTo(8, 26, 5, 12); g.quadraticCurveTo(1, 0, 5, -12); g.quadraticCurveTo(8, -26, -2, -32); g.closePath(); });
-  al(g, a); g.fillStyle = HK.k; g.fillRect(3, -5, 6, 10); g.strokeStyle = HK.s; g.lineWidth = 1; g.beginPath(); g.moveTo(-1, -33); g.lineTo(-18 * dr, 0); g.lineTo(-1, 33); g.stroke();
-  if (f < h) { g.save(); g.translate(-18 * dr + 14, 0); arrow(g, a, 1, HK.p); g.restore(); }
-  g.restore(); al(g, 1);
-} });
-X.kind('klintu_arrow', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 휘어 날아가 꽂히는 화살 · 꽂힌 뒤 (불꽃이면) 터진다
-  var t = U.follow(V, p), k = out(u01(f / 0.3)), b = u01((f - 0.3) / 0.7), sx = x, sy = y - 14, dx = t[0] - sx, dy = t[1] - 10 - sy, ax = sx + dx * k, ay = sy + dy * k - sin(PI * k) * (10 + p.ph * 5), an = Math.atan2(dy - cos(PI * k) * PI * (10 + p.ph * 5), dx);
-  if (k < 1) { al(g, 0.4); g.strokeStyle = HK.s; g.lineWidth = 1.2; g.beginPath(); g.moveTo(sx + dx * k * 0.5, sy + dy * k * 0.5 - sin(PI * k * 0.5) * (10 + p.ph * 5)); g.lineTo(ax, ay); g.stroke(); }
-  frame(g, ax, ay, k < 1 ? an : Math.atan2(dy, dx), function () { g.scale(1.3, 1.3); arrow(g, 1 - b * 0.7, 1, HK.p); });
-  if (p.fire && b > 0) { var q = out(b / 0.4); al(g, 1 - b); g.fillStyle = HK.o; g.beginPath(); g.arc(t[0], t[1] - 10, 14 * q, 0, PI * 2); g.fill(); tri(g, burstT(t[0], t[1] - 10, 10, 4, 20 * q, 1, 0.3), HK.y); }
-  al(g, 1);
-} });
+// 화살 비의 판정은 같은 순서로 등록하고, 활과 화살촉은 fletching.js에서 함께 그린다.
 function klintu(sid, big) {
   var S = DS.SKILLS[sid]; if (!S) return;
   if (!S.beats) U.combo(sid, big ? { beats: [0.14, 0.3, 0.52], w: [0.25, 0.25, 0.5], k: U.km.klintux, desc: '큰 활로 화살 비를 쏘고 꽂힌 촉을 터뜨려 적 다섯에게 모두 200%. 표식으로 10초 동안 피해를 25% 더 받게 하고 화상 6초. 약점: 멀리서 쏘면 세고 적이 붙으면 약하다.' }
     : { beats: [0.14, 0.34], w: [0.45, 0.55], k: U.km.klintu, desc: '큰 활로 두 번 쏘아 적 다섯에게 화살을 한 대씩 모두 160%. 표식으로 8초 동안 피해를 20% 더 받게 한다. 하나도 안 빗나간다. 약점: 멀리서 쏘면 세고 적이 붙으면 약하다.' });
-  var B = S.beats || [0.3];
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'klintu', own: 1,
-    cast: function (c) { con(c); c.o = [c.ux, c.uy, dirOf(c)]; c.dim(last(B) + 0.6).castPose(HK.p).sfx('arrow'); c.fx('klintu_bow', { x: c.ux, y: c.uy, dr: c.o[2], sz: big ? 1.3 : 1.15, hit: 0.1 / (last(B) + 0.4), dur: last(B) + 0.4 }); },
-    beat: function (c, i, L) {
-      var o = c.o, fin = big && L;
-      c.hits(function (tx, ty, n, w) { if (!fin) c.fx('klintu_arrow', { x: o[0], y: o[1], tid: w && w.id, lx: tx, ly: ty, ph: n + i * 2, dur: 0.6, d: n * 0.02 }); else c.fx('klintu_arrow', { x: tx - o[2] * 1.5, y: ty, tid: w && w.id, lx: tx, ly: ty, ph: 0, fire: 1, dur: 0.5, d: -0.15 }); c.burst(tx, ty - 0.4, fin ? [HK.o, HK.y, HK.k] : [HK.p, HK.s, HK.k], c.lite ? 2 : 4, { spd: 60, up: 20, life: 0.35 }); }, 5);
-      c.sfx(fin ? 'boom' : 'arrow').shake(L ? 0.24 : 0.1).light(c.cx, c.cy, 34, fin ? HK.o : HK.p, 0.5, 0.2); if (fin) c.stop(0.04);
-    } });
 }
 U.km.klintu = 1.17; U.km.klintux = 1.26;
 klintu('w_klintu', false); klintu('w_klintu_x', true);

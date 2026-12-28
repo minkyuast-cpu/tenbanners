@@ -59,13 +59,26 @@ M.wearWhile=function(c,keep,draw,size,buff){
   if(w&&!w.gone&&c.motionState)w.attire={a:c.motionState,epoch:c.V.wearEpoch,keep:keep,draw:draw,size:size,buff:buff};
 };
 // 적에게 남긴 자국은 장비와 별개다. 같은 종류가 다른 기술로 바뀌거나 풀리면 함께 걷는다.
+// 같은 부위의 새 상태만 덮는다. 표시가 없는 병사는 추가 순회를 하지 않는다.
+var fasten={wet:'spray',def:'splinter',slow:'snare',atk:'smudge',mark:'seam'};
+var layers=Object.keys(fasten).map(function(k){return fasten[k];});
 M.clasp=function(c,w,table,key,draw){
   if(!w||w.gone||w.u.dead||!c.motionState)return;
   var sign=w.u[table][key];
   if(!sign||sign.t<=0)return;
-  var slot=key==='def'?'splinter':key==='slow'?'snare':'seam',power=sign.p,owner=sign.by;
+  var slot=fasten[key],power=sign.p,owner=sign.by;
+  w.traces=true;
   w[slot]={a:c.motionState,epoch:c.V.wearEpoch,draw:draw,
     keep:function(a,v){return v.u[table][key]===sign&&sign.t>0&&sign.p===power&&sign.by===owner;}};
+};
+M.drawTraces=function(g,w,v,x,y,spn,pose,step,scale){
+  var active=false;
+  for(var i=0;i<layers.length;i++){
+    var slot=layers[i],r=w[slot]&&M.worn(v,w,slot);
+    if(r)M.dress(g,r,w,v,x,y,true,spn,pose,step,scale);
+    if(w[slot])active=true; // 은신 중이라도 풀리지 않은 표식은 다시 보인다.
+  }
+  w.traces=active;
 };
 // 다른 사람이 나눠 준 날개는 내 기술로 입은 옷과 겹쳐 쓸 수 있다.
 M.worn=function(v,w,slot){

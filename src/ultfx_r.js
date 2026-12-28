@@ -146,27 +146,6 @@ function geto(sid, big) {
     } });
 }
 
-// ───────── 호크스 · 붉은 날개로 낮게 날며 깃털을 쏜다 / 흩어진 깃털이 모두 칼이 된다 ─────────
-var HW = { red: '#d82a34', deep: '#8a1420', lit: '#ff7468', coat: '#c8a46a', fur: '#f0e4cc', ink: '#241418', hair: '#e8c070', skin: '#f2caa0' };
-function quill(g, l, w, a) { g.globalAlpha = a; poly(g, HW.deep, [[l * 0.5,0],[l * 0.16, -w],[-l * 0.34, -w * 0.9],[-l * 0.3, -w * 0.3],[-l * 0.5,0],[-l * 0.3, w * 0.5],[-l * 0.38, w],[l * 0.1, w]]); poly(g, HW.red, [[l * 0.46,0],[l * 0.15, -w * 0.72],[-l * 0.3, -w * 0.62],[-l * 0.4,0]]); poly(g, HW.lit, [[l * 0.44,0],[-l * 0.5,-0.7],[-l * 0.5,0.7]]); }
-X.kind('hawk_fly', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 길 위를 스치듯 난다. 여덟 겹 붉은 깃의 날개 한 쌍
-  var el = f * p.dur, q = X.ease(sg(el, 0, p.go)), up = sg(el, p.go, p.dur), a = min(1, f * 10) * min(1, (1 - f) * 6), dx = cos(p.a), dy = sin(p.a), d = p.len * (q * 0.9 + up * 0.25), s = p.s, fl = V.calmN ? 0.2 : sin(el * 13), i, z; put(g, x + dx * d + (Math.abs(dx) < 0.3 ? s * up * 40 : 0), y + dy * d - 24 - up * up * 80, s * p.sz, p.sz, -0.05 - up * 0.5, function () { function wing(sd, dark) { for (i = 0; i < 8; i++) { z = i / 7; var b = -PI / 2 - 0.1 - z * 1.25 + fl * 0.24 * (1 - z * 0.4) + (sd ? 0.42 : 0), l = 62 - Math.abs(z - 0.25) * 34; g.save(); g.translate(-2 + sd * 7,-5); g.rotate(b); g.translate(l * 0.52,0); g.globalAlpha = a; poly(g, HW.ink, [[l * 0.54,0],[l * 0.2,-7],[-l * 0.5,-5],[-l * 0.5,5],[l * 0.16,7]]); poly(g, dark ? HW.deep : i % 2 ? HW.red : '#e8484a', [[l * 0.5,0],[l * 0.19,-5.4],[-l * 0.5,-3.6],[-l * 0.5,3.6],[l * 0.15,5.4]]); if (!dark) { g.fillStyle = HW.lit; g.fillRect(-l * 0.4,-0.7, l * 0.8,1.4); } g.restore(); } } wing(1,1); poly(g, HW.ink, [[-8,-7],[14,-8],[18,0],[10,6],[-10,5],[-34,8],[-40,3],[-22,-1]]); poly(g, HW.coat, [[-6,-5],[13,-6],[15,0],[9,4],[-9,3]]); poly(g, HW.fur, [[10,-9],[18,-8],[19,2],[13,4]]); g.fillStyle = '#38384a'; band(g, [[-8,1],[-22,3],[-36,5]], function () { return 3; }); g.fillStyle = HW.coat; band(g, [[8,-2],[20,4],[32,1]], function () { return 3; }); disc(g, HW.skin, 21,-8,5.6); poly(g, HW.hair, [[16,-7],[12,-15],[18,-13],[20,-18],[24,-14],[28,-12],[20,-11]]); g.fillStyle = HW.lit; g.globalAlpha = a * 0.6; g.fillRect(20,-10,7,3); wing(0,0); });
-} });
-X.kind('hawk_shot', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 줄지어 나는 깃털 칼
-  var i, u, L = p.len, w; U.frame(g, x, y - 5, p.a, function () { for (i = 0; i < p.n; i++) { u = f * 1.5 - (i % 5) * 0.09; if (u <= 0 || u >= 1) continue; w = (i - (p.n - 1) / 2) * 5.4 * (1 - u * 0.4); g.globalAlpha = 0.45; g.fillStyle = HW.lit; g.save(); g.translate(0, w); U.lens(g, max(0, L * u - 46), L * u, 1.8); g.fill(); g.translate(L * u, 0); quill(g, 24 * p.sz, 5 * p.sz, min(1, (1 - u) * 6)); g.restore(); } }); g.globalAlpha = 1;
-} });
-X.kind('hawk_storm', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 길 위에 떠서 떨다가 한꺼번에 내리꽂히는 깃털들
-  var el = f * p.dur, i, n = p.n, L = p.len, u, X1, Y1, b, q, up, a = min(1, f * 8) * min(1, (1 - f) * 5), dx = cos(p.a), dy = sin(p.a); for (i = 0; i < n; i++) { u = (i + 0.5) / n; up = out(el / 0.2 - u * 0.4); q = sg(el, p.go - 0.1 + (i % 3) * 0.02, p.go + (i % 3) * 0.02); q *= q; X1 = x + dx * L * u - dy * ((i % 3) - 1) * 13; Y1 = y + dy * L * u + dx * ((i % 3) - 1) * 9; b = PI / 2 + (hs(i, 3) - 0.5) * 0.7 + (V.calmN || q ? 0 : sin(el * 30 + i) * 0.06); g.save(); g.translate(X1 - cos(b) * 50 * (1 - q), Y1 + 2 - sin(b) * 58 * (1 - q) * up); g.rotate(b); if (q > 0 && q < 1) { g.globalAlpha = 0.5; g.fillStyle = HW.lit; U.lens(g, -70,0,2); g.fill(); } quill(g, 34 * p.sz, 6 * p.sz, a); g.restore(); } g.globalAlpha = 1;
-} });
-function hawk(sid, big) {
-  reg(sid, 'earhart', big, {
-    cast: function (c) { con(c); var a = c.a0, L = (big ? 9 : 8) * 16, o = c.o; c.dim(big ? 1.5 : 1.1).castPose(HW.lit).sfx('swoosh').fx('hawk_fly', { x: o[0], y: o[1], a: a, s: c.s0, len: L, sz: big ? 1.18 : 0.96, go: 0.6, dur: 1.02 }); },
-    beat: function (c, i, last) {
-      var a = c.a0, L = (big ? 9 : 8) * 16, o = c.o, m = [o[0] + cos(a) * L / 32, o[1] + sin(a) * L / 32]; c.sfx('arrow').shake(0.12 + i * 0.03).light(m[0], m[1], 36, HW.lit, 0.5,0.2).fx('hawk_shot', { x: o[0] + cos(a) * i * 0.8, y: o[1] + sin(a) * i * 0.8, a: a, len: L, n: c.lite ? 5 : big ? 9 : 7, sz: big ? 1.1 : 1, dur: 0.34 }); c.hits(function (x, y) { c.spray(x, y - 0.2, [HW.red, HW.lit, HW.deep], 3, a, 0.5, { spd: 120, up: 24, life: 0.4, size: 2 }); }, 6); if (!last) return;
-      c.fx('hawk_storm', { x: o[0] + cos(a) * 0.6, y: o[1] + sin(a) * 0.6, a: a, len: L, n: c.lite ? 7 : big ? 14 : 9, sz: big ? 1.15 : 0.95, go: big ? 0.46 : 0.34, dur: big ? 1.05 : 0.85 }); c.at(big ? 0.46 : 0.34, function () { c.boom('slash').shake(big ? 0.45 : 0.3).stop(big ? 0.08 : 0.06).flash(HW.lit, big ? 0.09 : 0.06).light(m[0], m[1], 44, HW.red, 0.75,0.4); if (big) c.wash(HW.red, 0.09,0.7); c.hits(function (x, y, j) { c.fx('uf_slit', { x: x, y: y, tid: c.ids[j], lx: x, ly: y, jx: 0, jy: -5, a: 1.2 + j * 0.3, len: 42, w: 3, core: W, c: HW.red, dur: 0.28 }); bits(c, x, y, [HW.red, HW.lit, HW.deep], 4, { spd: 80, up: 80, grav: 60, life: 0.9, size: 2.4 }); }, 6); c.fx('uf_scar', { x: o[0], y: o[1] + 0.35, a: a, len: L, w: 2.2, c: HW.deep, c2: HW.lit, grow: 0.1, dur: 2.2 }); });
-    } });
-}
-
 // ───────── 스모커 · 흰 연기 뱀이 물어 오고, 쇠몽둥이가 내려친다 / 연기로 된 거인의 윗몸 ─────────
 var SK = { ink: '#3a4048', shade: '#a8b2bc', smoke: '#e6ebf0', core: '#ffffff', iron: '#4c5460', lit: '#9aa6b4', ember: '#ff7a30', green: '#4c7a6a', skin: '#e8b890' };
 X.kind('smok_snake', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 뭉게뭉게 이어진 뱀. 목표를 물고 되돌아온다
@@ -217,5 +196,5 @@ function kura(sid, big) {
 }
 
 muz('w_phantom', false); muz('w_phantom_x', true); eren('w_spartacus', false); eren('w_spartacus_x', true); deku('w_choibaedal', false); deku('w_choibaedal_x', true); maki('w_lancelot', false); maki('w_lancelot_x', true);
-geto('w_frankenstein', false); geto('w_frankenstein_x', true); hawk('w_earhart', false); hawk('w_earhart_x', true); smok('w_hook', false); smok('w_hook_x', true); kura('w_faust', false); kura('w_faust_x', true);
+geto('w_frankenstein', false); geto('w_frankenstein_x', true); smok('w_hook', false); smok('w_hook_x', true); kura('w_faust', false); kura('w_faust_x', true);
 })();

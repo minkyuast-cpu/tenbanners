@@ -2,7 +2,7 @@
 'use strict';
 module.exports=async (page,shot,L)=>{
   await L.newGame(page,{cls:'pike',hero:'gambit'});await L.closeAll(page);
-  const roster=require('../docs/ultimate-progress.json').filter(x=>x.version==='8.7.25'||x.version==='8.7.27'||x.version==='8.7.28'||x.version==='8.7.30');
+  const roster=require('../docs/ultimate-progress.json').filter(x=>x.version==='8.7.25'||x.version==='8.7.27'||x.version==='8.7.28'||x.version==='8.7.30'||x.version==='8.7.31');
   const result=await page.evaluate(roster=>{
     const D=DS,G=D.G,cv=document.createElement('canvas'),duelView=new D.View(cv);
     G.quiet=true;G.save.opt.cine='full';G.save.opt.speed=1;
@@ -13,7 +13,7 @@ module.exports=async (page,shot,L)=>{
       const spec=D.arenaSpec(G.save,'h');
       Object.assign(spec,{cls,ult:base,wiShow:id,wiShowA:big,name:w.n});
       // 전당 양쪽에서 같은 기술을 11단 기술 칸으로도 시전한다. 사용 비용과 재사용 시간은 전당 규칙대로 검사한다.
-      const after=version==='8.7.30',extra=version==='8.7.28'||after;
+      const after=version==='8.7.30'||version==='8.7.31',extra=version==='8.7.28'||after;
       for(const inherit of extra?[false,true]:[false])for(const lane of inherit?['A','B']:['field','A','B']){
         const key=inherit?D.ascUltSk(base):base,S=D.SKILLS[key];
         const field=lane==='field',right=lane==='B';
@@ -67,6 +67,14 @@ module.exports=async (page,shot,L)=>{
           if(id==='drogo')traces.push([victim,'splinter']);
           if(id==='odysseus'||id==='gangrim'&&big)traces.push([victim,'seam']);
           if(id==='gangrim')traces.push([victim,'snare']);
+          if(id==='okoye'||id==='mumen')traces.push([actor,'attire']);
+          if(id==='grut')traces.push([actor,'bark']);
+          if(id==='sooyoung')traces.push([victim,'smudge']);
+          if(id==='klintu'||id==='earhart'&&big)traces.push([victim,'seam']);
+          if(id==='mera'){
+            traces.push([victim,'spray']);
+            if(big)traces.push([victim,'snare']);
+          }
           for(const [who,slot] of traces)check(!!M.worn(v,who,slot),'남은 효과 '+slot);
           for(const who of [actor,victim]){
             const pen=cv.getContext('2d');
@@ -94,5 +102,5 @@ module.exports=async (page,shot,L)=>{
     return {fields,duels,inherited,errors:D.skfx.stat.err,counts};
   },roster);
   console.log('hits',result.counts.join(','));
-  L.assert(result.fields===62&&result.duels===124&&result.inherited===60&&!result.errors,'들판 62회, 전당 양쪽 124회와 계승 60회');
+  L.assert(result.fields===76&&result.duels===152&&result.inherited===88&&!result.errors,'들판 76회, 전당 양쪽 152회와 계승 88회');
 };

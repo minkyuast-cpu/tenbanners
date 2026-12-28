@@ -207,34 +207,9 @@ function tsuyu(sid, big) {
 }
 tsuyu('w_tsuyu', false); tsuyu('w_tsuyu_x', true);
 
-// ───────── 무면 라이더 · 저스티스 크래시 / 저스티스 태클 ─────────
-//   보통: 바퀴살이 도는 자전거 한 대가 줄을 따라 힘껏 달려가 맨 앞의 적에게 부딪히고, 「쾅」 하는 별 모양 충격과 함께 쓰는 이 둘레에 노란 방패 테가 선다. 각성: 자전거가 앞바퀴를 들고 날아올라 내리꽂힌다
-var MM = { frame: '#2a2a34', tire: '#14141a', spoke: '#c8ccd4', seat: '#3a2a20', star: ['#c8901a', '#ffd84a', '#fff6c8'], shield: '#ffd84a' };
-function bike(g, rot, a) { g.globalAlpha = a; for (var s = -1; s <= 1; s += 2) { g.strokeStyle = MM.tire; g.lineWidth = 2.6; g.beginPath(); g.arc(s * 11, 0, 7, 0, TAU); g.stroke(); g.strokeStyle = MM.spoke; g.lineWidth = 0.6; g.beginPath(); for (var i = 0; i < 4; i++) { var t = rot + i * PI / 4; g.moveTo(s * 11 + cos(t) * 6, sin(t) * 6); g.lineTo(s * 11 - cos(t) * 6, -sin(t) * 6); } g.stroke(); }
-  g.strokeStyle = MM.frame; g.lineWidth = 2; g.beginPath(); g.moveTo(-11, 0); g.lineTo(-2, -9); g.lineTo(8, -9); g.lineTo(11, 0); g.moveTo(-2, -9); g.lineTo(1, 0); g.lineTo(-11, 0); g.moveTo(8, -9); g.lineTo(9, -14); g.lineTo(13, -14); g.moveTo(-2, -9); g.lineTo(-3, -12); g.stroke(); g.fillStyle = MM.seat; cv(g, [[-6, -13], [0, -13], [-1, -11], [-5, -11]]); g.fill(); }
-X.kind('mm_ride', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 줄을 따라 달려가는 (각성은 앞바퀴를 들고 날아오르는) 자전거
-  var q = u01(f / 0.8), e = q * q, a = f < 0.85 ? 1 : (1 - f) / 0.15, d = p.len * e, hop = p.m ? sin(q * PI) * 22 : abs(sin(q * PI * 6)) * 2, tilt = p.m ? -0.4 * sin(q * PI) * (q < 0.7 ? 1 : -1) : 0;
-  frame(g, x, y + 4, p.a, function () { if (p.s < 0) g.scale(1, -1); frame(g, d, -hop, tilt, function () { g.scale(1.6, 1.6); bike(g, V.calmN ? 0 : f * 40, a); }); g.globalAlpha = a * 0.5; g.strokeStyle = MM.spoke; g.lineWidth = 1; g.beginPath(); for (var i = 0; i < 3; i++) { g.moveTo(d - 24 - i * 6, -6 + i * 4 - hop); g.lineTo(d - 44 - i * 8, -6 + i * 4 - hop); } g.stroke(); });
-  g.globalAlpha = 1;
-} });
-X.kind('mm_bang', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 쾅: 큰 별 모양 충격
-  var s = out(f * 4) * (1 - u01((f - 0.6) / 0.4) * 0.3), a = f < 0.6 ? 1 : (1 - f) / 0.4;
-  frame(g, x, y - 12, f * 0.4, function () { tone3(g, a, MM.star, function (k) { g.beginPath(); for (var i = 0; i < 16; i++) { var t = i * PI / 8, r = (i % 2 ? 9 : 22) * s * k; g.lineTo(cos(t) * r, sin(t) * r); } g.closePath(); }); }); g.globalAlpha = 1;
-} });
-X.kind('mm_guard', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 쓰는 이 둘레에 서는 노란 방패 테
-  var up = out(f * 4), a = (f < 0.6 ? 1 : (1 - f) / 0.4) * 0.7; g.globalAlpha = a; g.strokeStyle = MM.shield; g.lineWidth = 2; g.beginPath(); g.ellipse(x, y - 8, 14 * up, 18 * up, 0, 0, TAU); g.stroke(); g.globalAlpha = a * 0.2; g.fillStyle = MM.shield; g.fill(); g.globalAlpha = 1;
-} });
-function mumen(sid, big) {
-  ult(sid, big, 'mumen', { col: MM.shield, pose: 'back', snd: 'charge',
-    combo: { beats: big ? [0.6, 0.78] : [0.5, 0.66], w: [1, 1.3], k: 1.06, push: big ? [1] : undefined },
-    cast: function (c, B, L) { var len = (c.tiles.length - 0.5) * 16; c.fx('mm_ride', { x: c.ux, y: c.uy, a: c.ang, s: c.dx < -0.01 ? -1 : 1, len: len, m: big ? 1 : 0, dur: B[0] / 0.8 }); c.sfx('step'); },
-    beat: function (c, i, last) {
-      c.hits(function (x, y) { c.burst(x, y - 0.3, MM.star, last ? 6 : 4, { spd: 60, up: 30, life: 0.4 }); }, 8);
-      if (!i) { var t = c.tiles[c.tiles.length - 1] || [c.cx, c.cy]; c.fx('mm_bang', { x: t[0], y: t[1], dur: 0.7 }); c.boom('slam').shake(big ? 0.4 : 0.3).stop(0.06); return; }
-      c.fx('mm_guard', { x: c.ux, y: c.uy, dur: 1 }); c.sfx('shieldUp').shake(0.14);
-    } });
-}
-mumen('w_mumen', false); mumen('w_mumen_x', true);
+// 자전거의 두 박자와 밀기 순서. 그림만 freewheel.js에서 실제 전투 시계에 맞춘다.
+U.combo('w_mumen', { beats: [0.5, 0.66], w: [1, 1.3], k: 1.06 });
+U.combo('w_mumen_x', { beats: [0.6, 0.78], w: [1, 1.3], k: 1.06, push: [1] });
 
 // ───────── 페른 · 일반 공격 마법 / 화난 페른 ─────────
 //   보통: 적을 향해 큰 보랏빛 마법진 셋이 겹쳐 서고, 거기서 굵은 빛줄기가 쉴 새 없이 쏟아져 적 넷에게 번갈아 꽂힌다. 각성: 빛줄기가 더 많고 굵으며, 쓰는 이 머리 위에 김이 피어오른다

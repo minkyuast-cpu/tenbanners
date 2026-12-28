@@ -250,18 +250,6 @@ guest('rokki', ['#4fc46a','#1f4a2a','#e8c64a','#8affa8','#e8d0b0'], 'dark', 'bac
     spark(g,xx-d*9,yy+2,2,c[3]);
   }
 });
-// 호크아이. 겨눈 자리마다 화살이 하나씩 박힌다.
-guest('klintu', ['#b07ae8','#2c2238','#e8d2a0','#ff7ab0'], 'arrow', 'back', 'multi', function (g,p,f,x,y,s,c) {
-  var m = Math.sqrt(p.bx*p.bx+p.by*p.by) || 1, ax = p.bx/m, ay = p.by/m-.9, q = u01((f-(p.beat%5)*.05)*5), r = rnd((13-7*q)*s), i;
-  var hx = x+ax*30*(1-q), hy = y-3+ay*30*(1-q);
-  R(g,x-r-3,y+2,4,1,c[1]); R(g,x+r,y+2,4,1,c[1]); R(g,x,y+2-r*.5-2,1,3,c[1]); R(g,x,y+2+r*.5,1,3,c[1]);
-  if (!p.lean) ring(g,x,y+2,r,r*.5,6,1,c[1],f*3);
-  if (q > 0) {
-    for (i = 1; i <= 6; i++) R(g,hx+ax*i*2+(q >= 1 ? sin(f*40)*i*.2 : 0),hy+ay*i*2,2,2,i > 4 ? c[1] : c[3]);
-    B(g,hx-1,hy-1,2,2,W);
-    if (q >= 1 && f < .7) spark(g,x,y-3,3,c[1]);
-  }
-});
 // 스파이더맨. 발밑에서 거미줄이 사방으로 펴진다.
 guest('pito', ['#f4f4f0','#2f4fa8','#e0342c','#fff4b0'], 'hook', 'hop', 'self', function (g,p,f,x,y,s,c) {
   var r = 46*s*ease(u01(f*2.2)), ry = r*.55, i, j, k, a, a2, cy = y+4, n = p.lean ? 2 : 3;
@@ -279,20 +267,6 @@ guest('pito', ['#f4f4f0','#2f4fa8','#e0342c','#fff4b0'], 'hook', 'hop', 'self', 
   }
   B(g,x-2,cy-2,4,4,c[3]); R(g,x-1,cy-1,2,2,c[2]);
 });
-// 그루트. 덩굴이 자라 올라 잎을 틔우고 빛나는 씨가 떠오른다.
-guest('grut', ['#8ad85a','#6a4a2c','#ffe98a','#c8ff7a'], 'heal', 'rise', 'self', function (g,p,f,x,y,s,c) {
-  var q = ease(u01(f*2)), i, j;
-  for (i = -2; i <= 2; i++) {
-    var h = (22+(2-abs(i))*8)*s*q, xx = x+i*14*s, m = max(1,rnd(h/5));
-    for (j = 0; j < 5; j++) R(g,xx+rnd(sin(j*.9+i+f*3)*2)-1,y+6-(j+1)*m,3,m,c[2]);
-    if (q > .5) { B(g,xx-5,y+6-m*3,4,3,c[1]); B(g,xx+3,y+6-m*4.5,4,3,c[1]); }
-  }
-  if (q > .4) { R(g,x-2,y+6-rnd(38*s*q)+4,1,2,K); R(g,x+2,y+6-rnd(38*s*q)+4,1,2,K); }
-  for (i = 0; i < (p.lean ? 4 : 8); i++) {
-    var t = (f+hs(i,7))%1;
-    R(g,x+(hs(i+2,7)-.5)*70*s+sin(f*6+i)*3,y-t*44*s,2,2,i%2 ? c[3] : W);
-  }
-}, true);
 // 닥터 스트레인지. 불티가 튀는 둥근 문이 돌면서 열린다.
 guest('toru', ['#ff9a2a','#a8481c','#ffe07a','#ffd24a'], 'runeTick', 'rise', 'tile', function (g,p,f,x,y,s,c) {
   var r = 18*s*ease(u01(f*2.5)), cy = y-12, i, j, a;

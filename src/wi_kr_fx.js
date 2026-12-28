@@ -293,13 +293,6 @@ guest('rai', ['#e0342c','#5a1018','#ff9a8a','#ff5a6a'], 'dark', 'rise', 'self', 
   for (i = -1; i <= 1; i += 2) { R(g,x+i*10,y-40+rnd(12*q),2,12,c[1]); R(g,x+i*10-2,y-34+rnd(12*q),6,2,c[1]); }
 });
 // ── 사교 ──
-// 한수영. 또 하나의 내가 검은 불을 두르고 덮친다.
-guest('sooyoung', ['#7a5ad8','#1a1428','#c8b8ff','#b08aff'], 'curse', 'back', 'tile', function (g,p,f,x,y,s,c) {
-  var q = ease(u01(f*3.4)), sx = x+p.bx*(1-q), sy = y+p.by*(1-q), i;
-  for (i = 1; i <= 3; i++) { var o = (1-q)*i*.12; if (q < 1) R(g,x+p.bx*(1-q+o)-3,y+p.by*(1-q+o)-14,6,12,c[2]); }
-  R(g,sx-4,sy-15,8,13,K); R(g,sx-3,sy-14,6,11,c[2]); R(g,sx-3,sy-19,6,5,K); R(g,sx-2,sy-18,1,1,c[1]); R(g,sx+1,sy-18,1,1,c[1]);
-  if (q >= 1) for (i = -2; i <= 2; i++) { var h = max(2,rnd((18-abs(i)*5)*s*(1+.25*sin(f*28+i)))); R(g,x+i*4-2,y+3-h,4,h,c[2]); R(g,x+i*4-2,y+3-h,4,2,c[1]); }
-});
 // 프랑켄슈타인. 보랏빛 창이 하늘에서 내리꽂힌다.
 guest('frank', ['#b08ae8','#3a2060','#e0c8ff','#ff7ab8'], 'meteorHit', 'rise', 'tile', function (g,p,f,x,y,s,c) {
   var q = u01(f*3), e = ease(u01((f-.33)/.67)), ty = y-6-70*(1-q*q), L = rnd(34*s), n = p.lean ? 5 : 8, i;

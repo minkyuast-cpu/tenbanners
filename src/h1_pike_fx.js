@@ -83,14 +83,6 @@ function guest(id, cols, sound, pose, target, draw, soft) {
   });
 }
 
-// 오코예. 창을 앞세운 붉은 돌진. 끝 칸에 창을 꽂으면 금빛 고리가 퍼져 적의 눈길을 끈다.
-guest('okoye', ['#e0443c','#6e1a1e','#f7c75b','#ff8a6a','#c9d2e4','#8a7ad8'], 'charge', 'back', 'line', function (g,p,f,x,y,s,c) {
-  var q = ease(u01(f*3.2)), L = min(96,p.reach), l = L*q, n = p.lean ? 5 : 9, i, hx = x+p.dx*l, hy = y-6+p.dy*l;
-  for (i = 0; i < n; i++) { var t = i/n, w = rnd((1-t)*3*s)+1; R(g,x+p.dx*l*t-p.dy*w-1,y-6+p.dy*l*t+p.dx*w-1,2,2,c[1]); R(g,x+p.dx*l*t+p.dy*w-1,y-6+p.dy*l*t-p.dx*w-1,2,2,c[2]); }
-  bar(g,hx-p.dx*16,hy-p.dy*16,hx,hy,3,K); bar(g,hx-p.dx*16,hy-p.dy*16,hx,hy,1,c[5]);
-  B(g,hx+p.dx*2-2,hy+p.dy*2-2,4,4,W); if (!p.lean) R(g,hx-p.dx*9-p.dy*3,hy-p.dy*9-p.dx*3,2,2,c[6]);
-  if (q >= 1) { var e = ease(u01((f-.32)/.5)), r = 10+20*e*s; ring(g,hx,hy+6,r,r*.5,p.lean ? 10 : 16,2,c[3],f*2); if (f < .8) spark(g,hx,hy,rnd(5*s),W); }
-});
 // 오베린 마르텔. 창을 두 바퀴 돌리고 길게 벤다. 베인 자리마다 초록 독방울이 떨어진다.
 guest('oberyn', ['#e8b84a','#7a4a1a','#5ab84a','#fff07a','#c9d2e4','#7ae06a'], 'slash', 'spin', 'line', function (g,p,f,x,y,s,c) {
   var i, L = min(80,p.reach);
