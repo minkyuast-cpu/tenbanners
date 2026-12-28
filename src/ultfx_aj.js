@@ -78,7 +78,7 @@ profx('w_profx', false); profx('w_profx_x', true);
 
 // ───────── 페기 카터 · 내 값은 내가 안다 / 춤 약속 ─────────
 //   보통: 쓰는 이 위로 붉은 챙 모자가 크게 떠서 기울고, 그 아래에서 금빛 작전 지도가 펼쳐지며 아군마다 금빛 화살표가 위로 솟는다. 각성: 작은 회중 나침반이 열려 바늘이 돌다 멈추고, 금빛이 더 밝다
-var PG = { hat: ['#5a0a10', '#c81a24', '#ff6a6a'], band: '#1a1a20', map: ['#8a6a2a', '#e8d090', '#fff6d8'], gold: ['#a87a1a', '#ffd04a', '#fff6c0'], case: ['#5a4a2a', '#c8a050', '#fff0b0'] };
+var PG = { hat: ['#5a0a10', '#c81a24', '#ff6a6a'], band: '#1a1a20', map: ['#8a6a2a', '#e8d090', '#fff6d8'], case: ['#5a4a2a', '#c8a050', '#fff0b0'] };
 X.kind('pg_hat', { L: 0, draw: function (g, p, f, time, V, x, y) {      // 크게 떠서 기우는 붉은 챙 모자와 그 아래 펼쳐지는 작전 지도
   var up = out(u01(f / 0.3)), a = (f < 0.8 ? 1 : (1 - f) / 0.2) * 0.85, mp = out(u01((f - 0.15) / 0.3)), tilt = -0.25 + sin(u01(f / 0.6) * PI) * 0.12;
   frame(g, x, y - 12, 0, function () { g.globalAlpha = a * mp; g.fillStyle = PG.map[0]; pg(g, [[-40 * mp, 0], [40 * mp, 0], [44 * mp, 12], [-44 * mp, 12]]); g.fill(); g.fillStyle = PG.map[1]; pg(g, [[-38 * mp, 1], [38 * mp, 1], [41 * mp, 11], [-41 * mp, 11]]); g.fill();
@@ -87,18 +87,6 @@ X.kind('pg_hat', { L: 0, draw: function (g, p, f, time, V, x, y) {      // 크�
   if (p.m) frame(g, x + 28, y - 18, 0, function () { var o = out(u01((f - 0.2) / 0.25)), nd = V.calmN ? 0.4 : (f < 0.6 ? f * 20 : 12 + sin(f * 8) * 0.1); tone3(g, a, PG.case, function (k) { g.beginPath(); g.arc(0, 0, 8 * k, 0, TAU); }); g.globalAlpha = a; g.fillStyle = PG.case[1]; g.beginPath(); g.ellipse(0, -8 - 6 * o, 8, 8 * (1 - o * 0.7), 0, PI, 0); g.fill(); g.strokeStyle = PG.hat[1]; g.lineWidth = 1.6; g.beginPath(); g.moveTo(0, 0); g.lineTo(cos(nd) * 6, sin(nd) * 6); g.stroke(); });
   g.globalAlpha = 1;
 } });
-X.kind('pg_up', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 아군마다 위로 솟는 금빛 화살표 (옅게)
-  var t = follow(V, p), q = out(f), a = sin(u01(f) * PI) * 0.75; frame(g, t[0], t[1] - 18 - q * 18, 0, function () { tone3(g, a, PG.gold, function (k) { pg(g, [[0, -7 * k], [5 * k, -1], [2 * k, -1], [2 * k, 5 * k], [-2 * k, 5 * k], [-2 * k, -1], [-5 * k, -1]]); }); }); g.globalAlpha = 1;
-} });
-function peggy(sid, big) {
-  ult(sid, big, 'peggy', { col: PG.gold[1], pose: 'back', snd: 'buff',
-    cast: function (c) { c.dim(1.9); },
-    beat: function (c) {
-      c.fx('pg_hat', { x: c.ux, y: c.uy, m: big ? 1 : 0, dur: 1.9 }); c.sfx('shout').light(c.ux, c.uy - 2, 70, PG.gold[1], 0.5, 1.3);
-      c.at(0.4, function () { c.sfx('buff'); (c.ids || []).slice(0, c.lite ? 4 : 9).forEach(function (id, j) { var q = c.pos(id); if (q) c.at(j * 0.05, function () { c.fx('pg_up', { x: q[0], y: q[1], tid: id, lx: q[0], ly: q[1], dur: 1 }); }); }); });
-    } });
-}
-peggy('w_peggy', false); peggy('w_peggy_x', true);
 
 // ───────── 미스틱 · 너인 척하기 / 누가 진짜게 ─────────
 //   보통: 쓰는 이의 몸을 파란 비늘 물결이 위에서 아래로 훑고, 적 둘레에 거울 조각 여섯이 떠올라 비늘이 물결치듯 뒤집히다가, 한 조각에서만 노란 두 눈이 번쩍 뜨이고 큰 발톱 자국 둘이 화면을 가른다

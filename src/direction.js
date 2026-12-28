@@ -220,6 +220,8 @@ A.draw=function(V,g,layer) {
     m=V.blessings[i];v=V.vu[m.id];
     // 같은 강화가 몸과 무기에 보이는 동안만 발밑 문장이 옷을 가리지 않게 한다.
     if(v&&v.attire&&m.caster===m.id&&v.attire.buff===m.b&&D.ultMotion.worn(V,v))continue;
+    if(v&&v.rally&&m.k==='atk'&&v.rally.buff===m.b&&D.ultMotion.worn(V,v,'rally'))continue;
+    if(v&&v.plate&&m.k==='def'&&v.plate.buff===m.b&&D.ultMotion.worn(V,v,'plate'))continue;
     if(v&&v.vow&&m.k==='shd'&&v.vow.shd===m.b&&D.ultMotion.worn(V,v,'vow'))continue;
     if(v&&v.bark&&m.k==='def'&&v.bark.def===m.b&&D.ultMotion.worn(V,v,'bark'))continue;
     if(v&&v.shelter&&v.shelter[m.k]===m.b&&D.ultMotion.worn(V,v,'shelter'))continue;

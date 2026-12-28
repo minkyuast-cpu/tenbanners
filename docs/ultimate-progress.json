@@ -136,5 +136,12 @@
   {"id":"jekyll","cls":"sha","version":"8.7.34"},
   {"id":"hannibal","cls":"cav","version":"8.7.34"},
   {"id":"sam","cls":"fly","version":"8.7.34"},
-  {"id":"josuke","cls":"mon","version":"8.7.34"}
+  {"id":"josuke","cls":"mon","version":"8.7.34"},
+  {"id":"panda","cls":"mar","version":"8.7.35"},
+  {"id":"faust","cls":"sha","version":"8.7.35"},
+  {"id":"denji","cls":"cav","version":"8.7.35"},
+  {"id":"igris","cls":"inf","version":"8.7.35"},
+  {"id":"spartacus","cls":"pike","version":"8.7.35"},
+  {"id":"peggy","cls":"mon","version":"8.7.35"},
+  {"id":"hitsugaya","cls":"fly","version":"8.7.35"}
 ]

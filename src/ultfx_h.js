@@ -57,12 +57,19 @@ function frieza(sid, big) {
     } });
 }
 
-// ───────── 히츠가야 토시로 · 얼음 용이 적 사이를 누빈다 / 등에 돋는 얼음 날개와 큰 얼음꽃 ─────────
-var TS = { deep: '#1c4f8c', mid: '#4fa8e0', rim: '#a8ecff', core: '#f2fdff' };
 function trail(Q, n) {      // 지나갈 점들을 매끈한 길로
   var P = [], i, j, t, a, b, d, e; for (i = 0; i < Q.length - 1; i++) { a = Q[max(0, i - 1)]; b = Q[i]; d = Q[i + 1]; e = Q[min(Q.length - 1, i + 2)]; for (j = 0; j < n; j++) { t = j / n; P.push([0, 1].map(function (k) { return 0.5 * (2 * b[k] + (d[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * d[k] - e[k]) * t * t + (3 * b[k] - a[k] - 3 * d[k] + e[k]) * t * t * t); })); } } P.push(Q[Q.length - 1].slice(0, 2)); return P;
 }
-X.kind('toshi_drag', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 각진 얼음 비늘의 긴 용
+
+// 첫 칼과 함께 솟는 원래의 얼음 용과 날개. 길은 시전할 때 한 번만 계산한다.
+var TS = { deep: '#1c4f8c', mid: '#4fa8e0', rim: '#a8ecff', core: '#f2fdff' };
+U.icePath = function (c, a) {
+  var s = a.sign, x = a.x, y = a.y, size = a.big ? 0.88 : 0.73;
+  var P = [[c.ux * 16 + 8, c.uy * 16 + 6], [x - s * 33, y - 25], [x - s * 16, y - 36],
+    [x + s * 6, y - 13], [x + s * 32, y + 3], [x + s * 43, y - 18], [x + s * 24, y - 34], [x, y - 22]];
+  return { P: trail(P, 8), go: a.span * 0.71, s: s, sz: size, dur: a.span * 0.89 };
+};
+U.iceDragon = function (g, p, f, V) {
   var P = p.P, N = P.length - 1, el = f * p.dur, h = N * X.ease(min(1, el / p.go)), t = max(0, h - N * 0.62) + N * 0.5 * sg(f, 0.8, 1), a = f > 0.85 ? (1 - f) / 0.15 : 1, B = [], i, m = 22, q, z, A, b, an, s = p.s, w = 8.5 * p.sz; if (h < 1) return;
   function at(u) { i = min(N - 1, Math.floor(u)); z = u - i; return [P[i][0] + (P[i + 1][0] - P[i][0]) * z, P[i][1] + (P[i + 1][1] - P[i][1]) * z]; }
   for (var j = 0; j <= m; j++) { q = t + (h - t) * j / m; b = at(q); b[1] += V.calmN ? 0 : sin(q * 0.5 - el * 9) * 2.4; B.push(b); }
@@ -73,30 +80,17 @@ X.kind('toshi_drag', { L: 1, draw: function (g, p, f, time, V, x, y) {      // �
   A = B[m]; b = B[m - 2]; g.save(); g.translate(A[0], A[1]); g.rotate(Math.atan2(A[1] - b[1], A[0] - b[0])); g.scale(p.sz * 1.25, p.sz * 1.25 * s);
   poly(g, TS.rim, [[-4, -9], [-22, -20], [-12, -11], [-26, -10], [-8, -5]]); poly(g, TS.rim, [[-8, -9], [4, -11], [12, -8], [26, -7], [30, -3], [27, 0], [8, 1], [24, 9], [18, 12], [2, 9], [-8, 9], [-16, 14], [-13, 5], [-20, 2], [-12, -3]]); poly(g, TS.deep, [[-7, -7], [4, -9], [12, -6], [25, -5], [28, -3], [8, -1.4], [5, 1.4], [20, 9], [17, 10], [2, 7], [-8, 6], [-11, -1]]);
   g.fillStyle = TS.core; pts(g, [[25, -1.5], [23, 4], [21, -1.5]]); g.fill(); pts(g, [[17, -1.4], [15, 3], [13, -1.2]]); g.fill(); pts(g, [[19, 9], [18, 4], [14, 7.4]]); g.fill(); pts(g, [[5, -6], [12, -4.4], [6, -3.6]]); g.fill(); g.restore(); g.globalAlpha = 1;
-} });
-X.kind('toshi_ice', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 맞은 이를 가두는 얼음 (안이 비친다)
-  var q = U.follow(V, p), up = out(f * p.dur / 0.16), a = f > 0.9 ? (1 - f) * 10 : 1, k = p.sz * up; g.save(); g.translate(q[0], q[1] + 7); g.scale(k, k); g.globalAlpha = a * 0.5; poly(g, TS.mid, [[-13, 0], [-15, -12], [-9, -27], [-2, -34], [6, -26], [13, -15], [12, 0], [0, 4]]); g.globalAlpha = a * 0.9; poly(g, TS.rim, [[-13, 0], [-15, -12], [-9, -27], [-8, -12]]); poly(g, TS.core, [[-2, -34], [6, -26], [3, -14], [0, -22]]); poly(g, TS.rim, [[12, 0], [22, -9], [15, 3]]); poly(g, TS.rim, [[-12, 1], [-22, -6], [-15, 4]]); g.restore(); g.globalAlpha = 1;
-} });
-X.kind('toshi_bloom', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 땅에서 피어나는 얼음꽃. 바깥 잎이 먼저, 가운데가 나중에
+};
+U.iceWings = function (g, p, f, V, x, y) {
+  var o = out(f * 4), a = 0.8 * (f > 0.85 ? (1 - f) / 0.15 : 1), fl = V.calmN ? 0 : sin(f * p.dur * 5) * 0.09, s; g.save(); g.translate(x, y - 8); g.scale(0.68, 0.68); for (s = -1; s <= 1; s += 2) { g.save(); g.scale(s * o, o); g.rotate(-fl - (1 - o) * 0.6); g.globalAlpha = a; poly(g, TS.rim, [[0, 0], [14, -24], [36, -50], [62, -57], [55, -42], [66, -30], [52, -25], [58, -9], [42, -11], [42, 5], [26, -2], [12, 7]]); poly(g, TS.mid, [[4, -1], [17, -23], [37, -46], [54, -52], [46, -36], [28, -14], [12, 3]]); g.strokeStyle = TS.deep; g.lineWidth = 2; g.beginPath(); g.moveTo(8, -5); g.lineTo(60, -31); g.moveTo(8, -5); g.lineTo(53, -11); g.moveTo(8, -5); g.lineTo(37, 1); g.stroke(); g.restore(); } g.restore(); g.globalAlpha = 1;
+};
+U.iceBloom = function (g, p, f, x, y) {
   var a = f > 0.62 ? (1 - f) / 0.38 : 1, j, i, n, b, l, o, w; y += 8; for (j = 0; j < 2; j++) { n = j ? 5 : 8; o = out((f - j * 0.05) * 6); for (i = 0; i < n; i++) { b = -PI / 2 + ((i + 0.5) / n - 0.5) * (j ? 1.5 : 3.3); l = p.r * (j ? 1 : 0.86) * (0.8 + hs(i + j * 9, p.sd) * 0.35) * o; w = p.r * 0.13; g.save(); g.translate(x + cos(b) * 5, y); g.scale(1, sin(b) > -0.35 ? 0.6 : 1); g.rotate(b); g.globalAlpha = a * 0.94; poly(g, j ? TS.mid : TS.deep, [[0, -w * 0.5], [l * 0.62, -w], [l, 0], [l * 0.62, w], [0, w * 0.5]]); poly(g, TS.rim, [[0, -w * 0.5], [l * 0.62, -w], [l, 0], [l * 0.5, -w * 0.1]]); if (j) poly(g, TS.core, [[l * 0.4, -w * 0.2], [l * 0.66, -w * 0.7], [l, 0]]); g.restore(); } } g.globalAlpha = 1;
-} });
-X.kind('toshi_wing', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 등에 돋은 얼음 날개 한 쌍과 꼬리
-  var o = out(f * 4), a = 0.8 * (f > 0.85 ? (1 - f) / 0.15 : 1), fl = V.calmN ? 0 : sin(f * p.dur * 5) * 0.09, s; g.save(); g.translate(x, y - 8); g.scale(0.82, 0.82); for (s = -1; s <= 1; s += 2) { g.save(); g.scale(s * o, o); g.rotate(-fl - (1 - o) * 0.6); g.globalAlpha = a; poly(g, TS.rim, [[0, 0], [14, -24], [36, -50], [62, -57], [55, -42], [66, -30], [52, -25], [58, -9], [42, -11], [42, 5], [26, -2], [12, 7]]); poly(g, TS.mid, [[4, -1], [17, -23], [37, -46], [54, -52], [46, -36], [28, -14], [12, 3]]); g.strokeStyle = TS.deep; g.lineWidth = 2; g.beginPath(); g.moveTo(8, -5); g.lineTo(60, -31); g.moveTo(8, -5); g.lineTo(53, -11); g.moveTo(8, -5); g.lineTo(37, 1); g.stroke(); g.restore(); } g.restore(); g.globalAlpha = 1;
-} });
+};
+// 얼음 칼날과 공격 약화의 그림은 icebrake.js에 있다.
 function toshi(sid, big) {
-  var B = big ? [0.34, 0.5, 0.66, 1.3] : [0.34, 0.48, 0.62, 1.05], n = B.length - 1;
-  U.combo(sid, { beats: B, w: big ? [1, 1, 1, 2.2] : [1, 1, 1, 1.7], k: big ? 1.185 : 1.21, desc: big ? '등에 얼음 날개를 펴고, 얼음 용이 적 넷 사이를 세 번 누빈 뒤 큰 얼음꽃이 핀다. 모두 더해 공격의 240%만큼 마법 피해. 공격을 10초 동안 25% 낮춘다. 시원해져서 둘레 3칸 아군이 조금 회복한다. 약점: 서른 살 아래면 세고 쉰 살부터는 약하다.' : '얼음 용이 적 넷 사이를 세 번 누비고, 얼음이 한꺼번에 깨진다. 모두 더해 공격의 190%만큼 마법 피해. 얼려서 공격을 9초 동안 20% 낮춘다. 약점: 서른 살 아래면 세고 쉰 살부터는 약하다.' });
-  reg(sid, 'hitsugaya', big, {
-    cast: function (c) {
-      con(c); c.dim(big ? 1.8 : 1.3).castPose(TS.rim).sfx('freeze'); var s = c.s0, Q = marks(c).sort(function (a, b) { return (a[0] - b[0]) * s || a[1] - b[1]; }).slice(0, 5), P = [[c.o[0], c.o[1]], [c.o[0] - s * 0.6, c.o[1] - 1.9]], L;
-      Q.forEach(function (q, i) { P.push([q[0], q[1] + (i % 2 ? 0.7 : -0.9)]); }); L = P[P.length - 1]; P.push([L[0] + s * 2, L[1] - 1.2], [L[0] + s * 0.6, L[1] - 3.4], [L[0] - s * 1.8, L[1] - 3.6]); if (big) c.fx('toshi_wing', { x: c.o[0], y: c.o[1], dur: 1.95 });
-      c.at(0.14, function () { c.boom('fireRoar').fx('toshi_drag', { x: c.o[0], y: c.o[1], P: trail(P.map(function (q) { return [q[0] * 16 + 8, q[1] * 16 + 4]; }), 8), go: B[n] - 0.24, s: s, sz: big ? 1.15 : 1, dur: B[n] }); });
-    },
-    beat: function (c, i, last) {
-      var Q = marks(c), M = mid(Q, c); if (!last) { c.sfx('freeze').shake(0.12); Q.forEach(function (q, j) { if (j % n === i || (i === n - 1 && j > i)) c.fx('toshi_ice', { x: q[0], y: q[1], tid: q[2], lx: q[0], ly: q[1], sz: 0.9, dur: B[n] - B[i] + 0.02 }); c.burst(q[0], q[1], [TS.core, TS.rim], 3, { spd: 60, up: 30, life: 0.35, size: 1.8 }); }); return; }
-      c.boom('iceBreak').shake(big ? 0.45 : 0.3).stop(big ? 0.09 : 0.07).flash(TS.core, big ? 0.1 : 0.07).light(M[0], M[1], 44, TS.rim, 0.75, 0.5); if (big) c.wash(TS.mid, 0.1, 0.8);
-      if (big) c.fx('toshi_bloom', { x: M[0], y: M[1], r: 66, dur: 0.85 }); Q.slice(0, 5).forEach(function (q, j) { if (!big) c.fx('toshi_bloom', { x: q[0], y: q[1], r: 25 + (j % 2) * 7, dur: 0.6 }); bits(c, q[0], q[1], [TS.core, TS.rim, TS.mid], big ? 6 : 5, { spd: 120, up: 80, grav: 200, life: 0.7, size: 2.5 }); }); c.fx('crack', { x: M[0], y: M[1] + 0.3, r: big ? 44 : 28, n: 9, c: TS.rim, dur: 2.4 });
-    } });
+  var B = big ? [0.34, 0.5, 0.66, 1.3] : [0.34, 0.48, 0.62, 1.05];
+  U.combo(sid, { beats: B, w: big ? [1, 1, 1, 2.2] : [1, 1, 1, 1.7], k: big ? 1.185 : 1.21, desc: big ? '얼음 날개를 펴면 용과 칼날이 적 넷을 엇갈려 베고, 깨진 얼음이 동료에게 날아간다. 모두 더해 공격의 240%만큼 마법 피해. 공격을 10초 동안 25% 낮춘다. 시원해져서 둘레 3칸 아군이 조금 회복한다. 약점: 서른 살 아래면 세고 쉰 살부터는 약하다.' : '얼음 용을 따라 칼날이 적 넷을 베고 무기에 서리가 맺힌다. 모두 더해 공격의 190%만큼 마법 피해. 얼려서 공격을 9초 동안 20% 낮춘다. 약점: 서른 살 아래면 세고 쉰 살부터는 약하다.' });
 }
 
 // ───────── 로이 머스탱 · 손가락을 튕기면 실 같은 불씨가 달려가 터진다 / 한 번 더 튕기면 불바다 ─────────
@@ -237,37 +231,8 @@ function tats(sid, big) {
     } });
 }
 
-// ───────── 덴지 · 줄을 당기고 전기톱째로 달린다 / 톱머리의 괴물과 엇갈리는 두 톱 ─────────
-var DJ = { ink: '#201418', body: '#e8541c', lit: '#ff9a3c', bar: '#b8c0cc', groove: '#6a7080', tooth: '#f6f4ec', red: '#c81428', spark: '#ffd860' };
-function saw(g, L, w, k, a) {      // 앞이 +x 인 톱날판. 이가 테두리를 따라 돈다
-  var n = Math.floor(L / 9), i, x, o = k % 1 * 9; function plate(m) { g.beginPath(); g.moveTo(0, -w * m); g.lineTo(L - w, -w * m); g.quadraticCurveTo(L + w * 0.7 * m, -w * m, L + w * 0.7 * m, 0); g.quadraticCurveTo(L + w * 0.7 * m, w * m, L - w, w * m); g.lineTo(0, w * m); g.closePath(); g.fill(); } g.globalAlpha = a; g.fillStyle = DJ.ink; g.beginPath(); for (i = 0; i < n; i++) { x = i * 9 + o; g.moveTo(x - 5, -w); g.lineTo(x + 5, -w - 9.5); g.lineTo(x + 6, -w); x = L - x; g.moveTo(x + 5, w); g.lineTo(x - 5, w + 9.5); g.lineTo(x - 6, w); } g.fill(); plate(1.18); g.fillStyle = DJ.tooth; g.beginPath(); for (i = 0; i < n; i++) { x = i * 9 + o; g.moveTo(x - 3, -w); g.lineTo(x + 4, -w - 7); g.lineTo(x + 4.6, -w); x = L - x; g.moveTo(x + 3, w); g.lineTo(x - 4, w + 7); g.lineTo(x - 4.6, w); } g.fill(); g.fillStyle = DJ.bar; plate(0.94); g.fillStyle = DJ.groove; g.fillRect(4, -w * 0.18, L - w * 1.3, w * 0.36); g.globalAlpha = a * 0.7; g.fillStyle = W; g.fillRect(4, -w * 0.78, L - w * 1.4, w * 0.2);
-}
-X.kind('denji_saw', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 밀고 들어가 갈다가 위로 쳐올리는 큰 전기톱
-  var el = f * p.dur, go = out(el / 0.14), sw = X.ease(sg(el, p.go - 0.08, p.go + 0.1)), a = f > 0.82 ? (1 - f) / 0.18 : 1, k = V.calmN ? 0 : el * 26, j = V.calmN ? 0 : sin(el * 95) * 1.2 * (1 - sw), s = cos(p.a) < -0.01 ? -1 : 1, i; U.frame(g, x, y - 6, p.a, function () { g.scale(1, s); if (sw > 0) { g.globalAlpha = a * 0.75; g.fillStyle = DJ.red; g.beginPath(); g.arc(0, 0, p.len * 1.08, -1.25 * sw, 0.12); g.arc(0, 0, p.len * 0.62, 0.12, -1.25 * sw, true); g.fill(); } g.rotate(-1.25 * sw); g.translate(p.len * (go - 1) * 0.7, j); saw(g, p.len, p.w, k, a); [[DJ.ink, 2], [DJ.body, 0]].forEach(function (m) { poly(g, m[0], [[-30 - m[1], -p.w * 1.1 - m[1]], [2, -p.w * 1.5 - m[1]], [13 + m[1], -p.w * 0.9], [13 + m[1], p.w * 1.2 + m[1]], [-26, p.w * 1.6 + m[1]], [-32 - m[1], p.w * 0.6]]); }); poly(g, DJ.lit, [[-27, -p.w * 0.9], [1, -p.w * 1.3], [10, -p.w * 0.8], [-25, -p.w * 0.4]]); g.strokeStyle = DJ.ink; g.lineWidth = 3.4; g.beginPath(); g.moveTo(-24, -p.w * 1.1); g.quadraticCurveTo(-13, -p.w * 2.9, 3, -p.w * 1.5); g.stroke(); g.fillStyle = DJ.ink; for (i = 0; i < 3; i++) g.fillRect(-20 + i * 6, 0, 3, p.w * 0.9); }); g.globalAlpha = 1;
-} });
-X.kind('denji_head', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 이마에서 톱날이 튀어나온 괴물의 머리가 밀고 지나간다
-  var el = f * p.dur, q = X.ease(sg(el, 0, p.go)), a = min(1, f * 12) * (f > 0.78 ? (1 - f) / 0.22 : 1), k = V.calmN ? 0 : el * 26, j = V.calmN ? 0 : sin(el * 90) * 1.3, jaw = 0.1 + 0.3 * Math.abs(sin(el * 9)), s = cos(p.a) < -0.01 ? -1 : 1, i; U.frame(g, x, y - 8, p.a, function () { g.scale(1, s); g.translate(p.len * 0.62 * q, j); g.scale(p.sz, p.sz); g.save(); g.translate(8, -15); g.rotate(-0.06); saw(g, 62, 7, k, a); g.restore();
-  g.save(); g.translate(-12, 4); g.rotate(jaw); poly(g, DJ.ink, [[-12, -4], [38, -1], [42, 6], [30, 16], [2, 20], [-16, 10]]); poly(g, DJ.body, [[-8, 0], [34, 4], [28, 13], [3, 16], [-12, 8]]); g.fillStyle = DJ.tooth; g.beginPath(); for (i = 0; i < 6; i++) { g.moveTo(6 + i * 6, 2); g.lineTo(9 + i * 6, -6); g.lineTo(12 + i * 6, 2); } g.fill(); g.restore();
-  poly(g, DJ.ink, [[-34, 8], [-44, -6], [-34, -9], [-42, -24], [-28, -22], [-26, -36], [-10, -31], [10, -31], [28, -20], [36, -6], [34, 3], [-14, 5]]); poly(g, DJ.body, [[-30, 3], [-34, -6], [-28, -16], [-20, -27], [-8, -27], [9, -27], [25, -17], [32, -6], [30, 0], [-14, 2]]); poly(g, DJ.lit, [[-20, -25], [8, -25], [23, -16], [4, -19], [-22, -17]]); poly(g, DJ.ink, [[6, -14], [24, -10], [20, -5], [8, -7]]); poly(g, DJ.spark, [[10, -12], [21, -9.4], [18, -7], [11, -8.6]]); g.fillStyle = DJ.tooth; g.beginPath(); for (i = 0; i < 7; i++) { g.moveTo(-8 + i * 6, 0); g.lineTo(-5 + i * 6, 8); g.lineTo(-2 + i * 6, 0); } g.fill(); }); g.globalAlpha = 1;
-} });
-X.kind('denji_cross', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 두 팔의 톱이 가위처럼 엇갈린다
-  var el = f * p.dur, q = X.ease(sg(el, 0, p.go)), a = f > 0.7 ? (1 - f) / 0.3 : 1, k = V.calmN ? 0 : el * 26, i; for (i = -1; i <= 1; i += 2) U.frame(g, x, y - 4, i * (1.3 - 0.62 * q) + (p.s < 0 ? PI : 0), function () { var b = 78 * (1 - q); if (q > 0.5) { g.globalAlpha = a * 0.6; g.fillStyle = DJ.red; U.lens(g, -70, 78, 12 * a); g.fill(); } g.translate(-56 - b, 0); saw(g, 104, 8, k + i * 0.3 + 1, a); poly(g, DJ.ink, [[-24, -13], [8, -13], [12, 13], [-24, 13]]); poly(g, DJ.body, [[-21, -10], [6, -10], [9, 10], [-21, 10]]); }); g.globalAlpha = 1;
-} });
-function denji(sid, big) {
-  reg(sid, 'denji', big, {
-    cast: function (c) { con(c); c.dim(big ? 1.5 : 1).castPose(DJ.lit).sfx('charge'); },
-    beat: function (c) {
-      var a = c.a0, L = 1, o = c.o, s = c.s0, go = big ? 0.88 : 0.62, i, ex, ey; (c.tiles || []).forEach(function (t) { L = max(L, (t[0] - o[0]) * cos(a) + (t[1] - o[1]) * sin(a)); }); ex = o[0] + cos(a) * L; ey = o[1] + sin(a) * L; c.boom('fireRoar').shake(0.22).stop(0.05).light(c.cx, c.cy, 38, DJ.spark, 0.7, 0.5).streak(big ? 10 : 6, a, DJ.lit, 0.35, 0.22);
-      if (big) c.fx('denji_head', { x: o[0], y: o[1], a: a, len: L * 16, sz: 0.92, go: 0.5, dur: 0.78 }); else c.fx('denji_saw', { x: o[0] + cos(a) * 0.8, y: o[1] + sin(a) * 0.8, a: a, len: L * 16 - 4, w: 9, go: go, dur: 1.05 });
-      c.fx('uf_scar', { x: o[0], y: o[1] + 0.35, a: a, len: L * 16 + 10, w: big ? 3 : 2.4, c: DJ.red, c2: DJ.spark, grow: big ? 0.45 : 0.14, dur: 2.5 });
-      for (i = 0; i < 5; i++) (function (i) { c.at(0.06 + i * 0.09, function () { var q = (i + 0.7) / 5; if (i % 2 === 0) c.sfx('zap').shake(0.12); c.spray(o[0] + cos(a) * L * q, o[1] + sin(a) * L * q, [DJ.spark, DJ.lit, DJ.red], big ? 6 : 5, a + PI, 0.9, { spd: 150, up: 50, grav: 170, life: 0.45, size: 1.9 }); }); })(i);
-      if (big) c.at(go - 0.22, function () { c.sfx('charge').fx('denji_cross', { x: o[0] + cos(a) * L * 0.62, y: o[1] + sin(a) * L * 0.62, s: s, go: 0.22, dur: 0.78 }); });
-      c.at(go, function () { var x = big ? o[0] + cos(a) * L * 0.62 : ex, y = big ? o[1] + sin(a) * L * 0.62 : ey; c.boom('slash').shake(big ? 0.45 : 0.3).stop(big ? 0.09 : 0.06).flash(DJ.spark, big ? 0.09 : 0.06).light(x, y, 44, DJ.red, 0.75, 0.4); if (big) c.wash(DJ.red, 0.09, 0.6); bits(c, x, y, [DJ.red, DJ.spark, DJ.lit], big ? 24 : 14); c.hits(function (hx, hy, j) { c.fx('uf_slit', { x: hx, y: hy, tid: c.ids[j], lx: hx, ly: hy, jx: 0, jy: -3, a: -0.9 * s, len: big ? 48 : 38, w: 3, core: DJ.tooth, c: DJ.red, dur: 0.3 }); }, 5); if (big) c.fx('crack', { x: x, y: y + 0.3, r: 38, n: 9, c: DJ.red, dur: 2.3 }); });
-    } });
-}
-
 frieza('w_frieza', false); frieza('w_frieza_x', true); toshi('w_hitsugaya', false); toshi('w_hitsugaya_x', true); roy('w_mustang', false); roy('w_mustang_x', true);
 ulq('w_ulquiorra', false); ulq('w_ulquiorra_x', true);
 riba('w_ribawi', false); riba('w_ribawi_x', true); mika('w_mikasa', false); mika('w_mikasa_x', true);
-tats('w_tatsumaki', false); tats('w_tatsumaki_x', true); denji('w_denji', false); denji('w_denji_x', true);
+tats('w_tatsumaki', false); tats('w_tatsumaki_x', true);
 })();

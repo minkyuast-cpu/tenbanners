@@ -62,18 +62,8 @@ function fang(g,big,small){
   oval(g,1,0,1.45,1.45,ink);oval(g,.3,-1,.86,.86,ivory);
 }
 // 맞물린 두 날은 걸을 때 접히고 평타에 적을 향해 벌어진다. 몸집과 발밑의 이동은 M.dress가 맡는다.
-function wrist(a,name,pose){
-  if(a.hand&&a.hand.name===name&&a.hand.pose===pose)return a.hand;
-  var o=D.dressParse(String(name||'').split('#')[1]),act=o.act&&D.heroActSpec({wi:o.wi,age:o.g,wa:o.wa},o.act);
-  var atk=pose==='atk',hit=pose==='hit',cast=pose==='cast',z=o.g==='child'?.74:o.g==='teen'?.9:1;
-  var h=act&&act.hand||(atk?[48.5,42]:hit?[42,45.5]:cast?[43.5,33]:[44.5,47.5]);
-  var lean=(atk?.12:hit?-.17:cast?-.05:0)+(act?act.lean:0)+(o.g==='elder'?.15:0);
-  var x=h[0]-31,y=h[1]-51,dx=atk?1.2:hit?-1.6:0;
-  return a.hand={name:name,pose:pose,z:z,angle:lean+(act?act.turn:0),
-    x:(dx+z*(cos(lean)*x-sin(lean)*y-1))*.25,y:(z*(sin(lean)*x+cos(lean)*y-10.5)-2.5)*.25};
-}
 function dress(g,a,w,v,front,name,pose,step){
-  var q=wrist(a,name,pose),small=M.compact(v),still=v.calmN,l=!still&&w.lunge;
+  var q=M.wrist(a,name,pose),small=M.compact(v),still=v.calmN,l=!still&&w.lunge;
   var t=still?0:v.gclk-a.open,kick=l?sin(pi*l.t):0,walk=!still&&step?1:0;
   var rise=still?1:.38+.62*out(t/.22),breath=still?0:sin(5*t)*.06;
   if(!front){

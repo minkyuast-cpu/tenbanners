@@ -141,32 +141,10 @@ function yorf(sid, big) {
     } });
 }
 
-// ───────── 판다 · 세 핵이 돌다 하나가 켜지고, 털북숭이 두 주먹이 땅을 북처럼 두드린다 / 하늘에서 내려온 큰북 ─────────
-var PN = { ink: '#16181e', fur: '#343844', lit: '#6c7488', pad: '#8c93a4', white: '#f4f2ea', skin: '#f4e4c0', skinD: '#d4b480', red: '#c83a34', redD: '#8c2028', gold: '#ffc850', hot: '#fff2c0', cores: ['#7ab8ff', '#ff8a4c', '#a8e070'] };
-X.kind('pn_core', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 빛나는 핵 셋이 돌다가, 가운데 하나가 커지며 켜진다
-  var el = f * p.dur, a = min(1, f * 8) * min(1, (1 - f) * 7), q = X.ease(sg(el, 0.16,0.32)), i; for (i = 2; i >= 0; i--) { var b = i * PI * 2 / 3 + (V.calmN ? 0 : el * 9 * (1 - q * 0.7)) + 0.5, d = 27 * (1 - (i === 1 ? q : 0)), X1 = x + cos(b) * d, Y1 = y - 30 + sin(b) * d * 0.5, r = i === 1 ? 8 + q * 11 : 8 - q * 3; g.globalAlpha = a * 0.3; disc(g, PN.cores[i], X1, Y1, r * 1.8); g.globalAlpha = a * (i === 1 ? 1 : 1 - q * 0.5); dk(g, PN.ink, PN.cores[i], X1, Y1, r, r, 2.6); g.strokeStyle = W; g.lineWidth = 1.6; ell(g, X1, Y1, r * 0.62, r * 0.62 * Math.abs(cos(el * 6 + i))); g.stroke(); disc(g, W, X1 - r * 0.32, Y1 - r * 0.36, r * 0.24); } g.globalAlpha = 1;
-} });
-function paw(g, big) {      // 아래로 내리친 털북숭이 주먹. 손마디가 원점에 닿는다
-  pk(g, PN.ink, PN.fur, [[-13,-8],[-19,-26],[-16,-34],[-21,-46],[-16,-56],[-20,-72],[20,-72],[16,-56],[21,-46],[16,-34],[19,-26],[13,-8]], 3); poly(g, PN.lit, [[-14,-28],[-10,-40],[-15,-48],[-10,-58],[-13,-70],[-6,-70],[-4,-50],[-8,-30]]); pk(g, PN.ink, PN.fur, [[-19,-22],[-21,-8],[-15,1],[15,1],[21,-8],[19,-22],[0,-27]], 3); for (var i = 0; i < 4; i++) dk(g, PN.ink, PN.pad, -13.5 + i * 9,-2.4,4.6,4,2.2); pk(g, PN.ink, PN.fur, [[-20,-18],[-25,-12],[-22,-5],[-15,-8]], 2.4);
-}
-X.kind('pn_fist', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 번갈아 떨어지는 두 주먹. 마지막엔 함께
-  var el = f * p.dur, a = min(1, f * 8) * min(1, (1 - f) * 6), n = p.ts.length - 1; [0,1].forEach(function (z) { var h = 0, i; p.ts.forEach(function (t, i) { if (i !== n && i % 2 !== z) return; var u = i === n ? 0.26 : 0.17, d = sg(el, t - 0.07, t), r = sg(el, t + 0.03, t + 0.2); if (el > t - u && el < t + 0.2) h = max(h, d * d * (i === n ? 1 : 1 - X.ease(r))); if (i === n && el >= t) h = 1; }); var s = z ? 1 : -1, w = V.calmN ? 0 : sin(el * 9 + z * 2) * 2; put(g, x + s * p.w, y - (1 - h) * p.h + 2 + w * (1 - h), p.sz * (1 + h * 0.05), p.sz * (1 - h * 0.05), s * (1 - h) * -0.22 - s * 0.06, function () { g.globalAlpha = a; paw(g); }); }); g.globalAlpha = 1;
-} });
-X.kind('pn_skin', { L: 0, draw: function (g, p, f, time, V, x, y) {      // 땅이 북 가죽이 되어 출렁인다
-  var el = f * p.dur, a = min(1, f * 7) * min(1, (1 - f) * 5), i, q = 0, lt = -9; p.ts.forEach(function (t) { if (el >= t) lt = t; }); q = lt < 0 ? 0 : 1 - sg(el, lt, lt + 0.34); var o = out(f * 5), r = p.r * o * (1 + q * 0.03), sy = 0.6; g.globalAlpha = a * 0.92; [[PN.ink, 1.12],[PN.red, 1.08],[PN.redD, 0.99],[PN.skin, 0.95]].forEach(function (m) { disc(g, m[0], x, y, r * m[1], r * m[1] * sy); }); g.fillStyle = PN.gold; g.beginPath(); for (i = 0; i < 22; i++) { var b = i * PI / 11; g.moveTo(x + cos(b) * r * 1.035 + 2, y + sin(b) * r * 1.035 * sy); g.arc(x + cos(b) * r * 1.035, y + sin(b) * r * 1.035 * sy, 2,0, PI * 2); } g.fill(); g.strokeStyle = PN.skinD; g.lineWidth = 1.6 + q * 1.6; for (i = 1; i <= 4; i++) { var u = lt < 0 ? i / 5 : (i / 5 + (el - lt) * 1.5) % 1; g.globalAlpha = a * (0.3 + q * 0.7) * (1 - u * 0.4); ell(g, x, y, r * 0.93 * u, r * 0.93 * u * sy); g.stroke(); } g.globalAlpha = a * 0.8; disc(g, PN.skinD, x, y, r * 0.16, r * 0.16 * sy); g.globalAlpha = 1;
-} });
-X.kind('pn_boom', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 북소리: 물결진 고리와 튀어 오르는 흙덩이
-  var o = out(f * 2.4), a = 1 - f, i, j; for (i = 0; i < p.n; i++) { var r = p.r * o * (1 - i * 0.2), P = []; for (j = 0; j <= 40; j++) { var b = j * PI / 20, d = r * (1 + sin(b * 10) * 0.05); P.push([x + cos(b) * d, y + sin(b) * d * 0.62]); } g.globalAlpha = a; bf(g, PN.ink, P, 4 * a + 0.6); bf(g, i % 2 ? PN.gold : W, P, 2.6 * a); } for (i = 0; i < p.m; i++) { var c = i / p.m * PI * 2 + 0.3, v = 0.6 + hs(i, 5) * 0.5, X1 = x + cos(c) * p.r * v * o, Y1 = y + sin(c) * p.r * v * o * 0.6 - sin(PI * min(1, f * 1.2)) * (22 + hs(i, 7) * 26), z = 3 + hs(i, 9) * 4; put(g, X1, Y1,1,1, f * 7 + i, function () { g.globalAlpha = min(1, a * 2.4); pk(g, PN.ink, i % 2 ? '#7c6448' : '#a08860', [[-z, -z * 0.6],[z * 0.4, -z],[z, z * 0.3],[-z * 0.3, z]], 1.8); }); } g.globalAlpha = 1;
-} });
+// 판다의 북과 주먹은 drumdrive.js에서 실제 타격에 맞춰 그린다.
 function pand(sid, big) {
-  var B = big ? [0.42,0.56,0.7,0.84,1.3] : [0.42,0.6,0.78,1.16], n = B.length - 1;
+  var B = big ? [0.42,0.56,0.7,0.84,1.3] : [0.42,0.6,0.78,1.16];
   U.combo(sid, { beats: B, w: big ? [1,1,1,1,2.4] : [1,1,1,2], k: big ? 1.33 : 1.33, desc: big ? '땅을 큰북처럼 네 번 두드리고, 두 주먹으로 한 번 더 내리친다. 둘레 2칸 적에게 모두 더해 290%. 마지막에 두 칸 밀어내고, 내 공격이 12초 동안 35% 오른다. 약점: 둘레 2칸에 숲이 있으면 세고 없으면 약하다.' : '고릴라의 핵으로 바꿔 북 치듯 네 번 두드린다. 둘레 2칸 적에게 모두 더해 220%. 마지막에 한 칸 밀어낸다. 신이 나서 내 공격이 10초 동안 25% 오른다. 약점: 둘레 2칸에 숲이 있으면 세고 없으면 약하다.' });
-  reg(sid, 'panda', big, {
-    cast: function (c) { con(c); var o = c.o; c.dim(big ? 1.7 : 1.5).castPose(PN.cores[1]).sfx('charge').fx('pn_core', { x: o[0], y: o[1] - 0.6, dur: 0.44 }); if (big) c.fx('pn_skin', { x: o[0], y: o[1] + 0.3, r: 46, ts: B, dur: B[n] + 0.6 }); c.at(0.2, function () { c.fx('pn_fist', { x: o[0], y: o[1] + 0.35, w: big ? 17 : 14, h: big ? 50 : 42, sz: big ? 0.8 : 0.68, ts: B.map(function (t) { return t - 0.2; }), dur: B[n] + (big ? 0.35 : 0.28) }); }); },
-    beat: function (c, i, last) {
-      var o = c.o, s = i % 2 ? 1 : -1, w = big ? 1.25 : 1.05; if (!last) { c.sfx('quakeHit').shake(0.18).stop(0.02).fx('pn_boom', { x: o[0] + s * w, y: o[1] + 0.4, r: big ? 36 : 32, n: 1, m: c.lite ? 0 : 4, dur: 0.42 }); marks(c).slice(0,6).forEach(function (q) { c.burst(q[0], q[1],[PN.gold, PN.skinD], 2, { spd: 60, up: 70, grav: 180, life: 0.4, size: 2 }); }); return; }
-      c.boom('slam').sfx('quakeHit').shake(big ? 0.5 : 0.32).stop(big ? 0.1 : 0.08).flash(PN.hot, big ? 0.1 : 0.06).light(o[0], o[1], 48, PN.gold, 0.75,0.5); if (big) c.wash(PN.redD, 0.1,0.7); c.fx('pn_boom', { x: o[0], y: o[1] + 0.4, r: big ? 70 : 54, n: big ? 4 : 3, m: c.lite ? 5 : big ? 16 : 11, dur: 0.75 }); c.fx('crack', { x: o[0], y: o[1] + 0.5, r: big ? 48 : 38, n: 11, c: PN.gold, dur: 2.4 });
-    } });
 }
 
 // ───────── 크리링 · 손바닥 위에서 갈리는 빛의 톱날 원반, 공간째 갈라지는 직선 / 여러 장이 갈라져 엇갈려 간다 ─────────

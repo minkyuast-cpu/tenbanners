@@ -1,6 +1,6 @@
 // 명품 필살기 (m): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
 //   저마다 그 사람의 이야기 한 장면: 잔 다르크 = 펼쳐지는 깃발, 유비 = 세 잔과 초가집,
-//   존 스노우 = 흰 늑대와 긴 밤의 눈, 이그리트 = 마주 솟는 칼의 길, 원더우먼 = 올가미와 두 팔찌, 김리 = 구르는 도끼
+//   존 스노우 = 흰 늑대와 긴 밤의 눈, 원더우먼 = 올가미와 두 팔찌, 김리 = 구르는 도끼
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
@@ -11,10 +11,6 @@ function poly(g, a) { g.beginPath(); g.moveTo(a[0], a[1]); for (var i = 2; i < a
 function col(g, c, a) { g.fillStyle = c; poly(g, a); }
 function lay(g, a, glow, rim, core, fn) { g.globalAlpha = a * 0.28; g.fillStyle = glow; fn(1.35); g.globalAlpha = a; g.fillStyle = rim; fn(1); g.fillStyle = core; fn(0.62); }      // 번짐 · 테 · 심지. fn(굵기)
 function at(g, x, y, r, s, fn) { g.save(); g.translate(x, y); g.rotate(r); if (s.length) g.scale(s[0], s[1]); else g.scale(s, s); fn(); g.restore(); }
-function sword(g, a, L, w, C) {      // 자루가 원점, 끝이 +x 인 칼. C = [번짐, 테, 날, 골, 자루]
-  lay(g, a, C[0], C[1], C[2], function (m) { poly(g, [4, -w * m, L * 0.86, -w * 0.8 * m, L + 3 * m, 0, L * 0.86, w * 0.8 * m, 4, w * m]); });
-  g.fillStyle = C[3]; g.fillRect(8, -0.7, L * 0.7, 1.4); g.fillStyle = C[4]; poly(g, [3, -w * 3, 7, -w * 2.6, 6, 0, 7, w * 2.6, 3, w * 3, 1, 0]); g.fillRect(-w * 2.6, -w * 0.4, w * 2.8, w * 0.8);
-}
 function open(c) { if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c); c.a0 = c.ang; c.o = [c.ux, c.uy]; c.s = c.dx < -0.01 ? -1 : 1; return c; }
 function on(c, d, s) { return [c.o[0] + cos(c.a0) * d - sin(c.a0) * (s || 0), c.o[1] + sin(c.a0) * d + cos(c.a0) * (s || 0)]; }      // 앞으로 d칸, 옆으로 s칸
 function bang(c, big, snd, x, y, cl, cols, an, sp) { c.boom(snd).shake(big ? 0.45 : 0.28).stop(big ? 0.09 : 0.06).light(x, y, 44, cl, 0.75, 0.3).spray(x, y - 0.2, cols, big ? 18 : 12, an, sp, { spd: 125, up: 44, life: 0.55, size: 2 }); if (big) c.flash(cl, 0.09); }
@@ -73,34 +69,11 @@ both(function (big) {
 X.sound && X.sound('wolfHowl', function (tone, noise) { tone(330, 620, 0.22, 'triangle', 0.12); tone(620, 540, 0.4, 'triangle', 0.12, 0.2); noise(0.6, 0.08, 1100, 0.7, 0, 'bandpass'); }, 1.4);
 
 // ───────── 이그리트 · 임금 앞의 칼 ─────────
-var IG = { ink: '#0d0a14', red: '#e0243c', deep: '#5a0c1e', violet: '#7c5cff', steel: '#ffd9de', gold: '#e0a24a' }, IGC = [IG.red, IG.red, IG.ink, IG.red, IG.deep];
-// 바친 칼: 두 손으로 세워 든 큰 칼이 떨다가, 길 위로 쓰러지듯 내리긋는다
-X.kind('igris_blade', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, q = Math.pow(u01((el - p.up) / 0.14), 1.6), a = min(1, el * 7) * (1 - u01((el - p.up - 0.34) * 4)), S = -PI / 2, D = Math.atan2(sin(p.a - S), cos(p.a - S)), A = S + D * q, L = p.len * out(el * 5), k = V.calmN ? 0 : Math.floor(el * 14), i; if (Math.abs(D) > 3) D = 3;
-  g.save(); g.translate(x, y - 6); if (q > 0) { g.globalAlpha = a * 0.45; g.fillStyle = IG.deep; g.beginPath(); g.arc(0, 0, L, S, A, D < 0); g.arc(0, 0, L * 0.5, A, S, D > 0); g.closePath(); g.fill(); g.globalAlpha = a; g.fillStyle = IG.red; g.beginPath(); g.arc(0, 0, L, S, A, D < 0); g.arc(0, 0, L * 0.95, A, S, D > 0); g.closePath(); g.fill(); }
-  g.rotate(A); g.globalAlpha = a * 0.75; g.fillStyle = IG.deep; for (i = 0; i < 5; i++) { var z = L * (0.25 + i * 0.15), h = 9 + 8 * hs(i + k, 3), s = D > 0 ? -1 : 1; poly(g, [z - 5, s * p.w * 0.8, z + 5, s * p.w * 0.8, z - 7, s * (p.w + h)]); } sword(g, a, L, p.w, IGC); g.restore(); g.globalAlpha = 1;
-} });
-// 칼의 길: 양쪽에서 큰 칼이 짝지어 솟아 길 위에서 엇갈린다
-X.kind('igris_arch', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, i, a = 1 - u01((el - p.fin) * 4), n = 4, o = []; for (i = 0; i < n * 2; i++) o.push(i); function P(i) { var d = 18 + (i >> 1) * p.len / n, s = (i % 2 ? 1 : -1) * 21; return [cos(p.a) * d - sin(p.a) * s, sin(p.a) * d + cos(p.a) * s]; } o.sort(function (A, B) { return P(A)[1] - P(B)[1]; });
-  o.forEach(function (i) { var u = out((el - p.t0[min(2, i >> 1)] - (i > 5 ? 0.05 : 0)) * 8), Q = P(i), s = i % 2 ? 1 : -1, H = 46; if (u <= 0) return; g.save(); g.beginPath(); g.rect(x + Q[0] - 60, y - 160, 120, 168 + Q[1]); g.clip(); at(g, x + Q[0], y + 8 + Q[1] + (1 - u) * H, -PI / 2 - s * 0.42 * (Math.abs(sin(p.a)) > 0.7 ? -1 : cos(p.a) < 0 ? -1 : 1) * (Math.abs(cos(p.a)) > 0.7 ? 0.75 : 1), 1, function () { sword(g, a, H, 4, IGC); }); g.restore(); }); g.globalAlpha = 1;
-} });
 both(function (big) {
-  var B = big ? [0.42, 0.58, 0.74, 1.4] : [0.55, 0.98], l0 = B.length - 1;
+  var B = big ? [0.42, 0.58, 0.74, 1.4] : [0.55, 0.98];
   if (!U.combo('w_igris' + (big ? '_x' : ''), big ? { beats: B, w: [1, 1, 1, 3.6], k: 1.21, desc: '직선 5칸 양쪽에서 큰 칼이 짝지어 솟으며 세 번 베고, 임금에게 바친 칼로 그 길을 내리긋는다. 모두 더해 280%. 6초 동안 나를 노리게 하고 둘레 3칸 아군에게 공격의 120%만큼 보호막. 약점: 체력이 60%보다 낮은 아군이 셋 이상이면 세고 아무도 없으면 약하다.' }
     : { beats: B, w: [2.4, 1], k: 1.08, desc: '바쳐 든 큰 칼을 내리그어 직선 5칸을 베고, 갈라진 땅이 한 번 더 터진다. 모두 더해 220%. 5초 동안 나를 노리게 하고, 둘레 2칸 아군에게 공격의 80%만큼 보호막. 약점: 체력이 60%보다 낮은 아군이 셋 이상이면 세고 아무도 없으면 약하다.' })) return;
-  reg('igris', big, {
-    cast: function (c) { open(c).dim(B[l0] + 0.45).castPose(IG.red).pose('sink', 0.4, 5).sfx('charge').light(c.ux, c.uy, 38, IG.red, 0.5, 0.5); if (big) { c.fx('igris_arch', { x: c.ux, y: c.uy, a: c.a0, len: 82, t0: [0.36, 0.52, 0.68], fin: B[3] + 0.18, dur: B[3] + 0.45 }); c.at(0.92, function () { c.fx('igris_blade', { x: c.o[0], y: c.o[1], a: c.a0, len: 100, w: 9, up: 0.38, dur: 1 }); c.pose('rise', 0.4, 5).sfx('charge'); }); } else c.fx('igris_blade', { x: c.ux, y: c.uy, a: c.a0, len: 84, w: 7, up: 0.44, dur: 1 }); },
-    beat: function (c, i, last) {
-      var a = c.a0, m = on(c, 2.8), cols = [IG.red, IG.steel, IG.violet];
-      if (big && !last) { var q = on(c, 1.4 + i * 1.4); c.sfx('slash').shake(0.18).burst(q[0], q[1], cols, 6, { spd: 60, up: 60, life: 0.5, grav: 120, size: 2 }); chips(c, cols, 2); return; }
-      if (!big && last) { c.fx('emit', { x: m[0], y: m[1], rate: 16, n: 2, dur: 0.25, cols: cols, o: { spd: 36, up: 90, life: 0.6, grav: 120, size: 2 }, sp: 34 }); c.fx('igris_rift', { x: c.o[0], y: c.o[1], a: a, len: 82, dur: 0.6 }); c.boom('quakeHit').shake(0.26); }
-      else { if (!c.calm) c.lunge(cos(a), sin(a)); bang(c, big, 'yoruCut', m[0], m[1], IG.steel, cols, a, 1.2); c.fx('uf_scar', { x: c.o[0] + cos(a) * 0.7, y: c.o[1] + 0.35 + sin(a) * 0.7, a: a, len: 84, w: 2.6, c: IG.red, c2: IG.steel, grow: 0.12, dur: 2.2 }); if (big) { c.wash(IG.deep, 0.1, 0.9); c.fx('igris_rift', { x: c.o[0], y: c.o[1], a: a, len: 92, dur: 0.7 }); } }
-      if (last) c.at(0.28, function () { c.ring(c.o[0], c.o[1], big ? 52 : 36, IG.violet, { dur: 0.55, rise: 6 }).sfx('shield'); });
-    } });
 });
-// 갈라진 금에서 솟는 붉은 가시
-X.kind('igris_rift', { L: 1, draw: function (g, p, f, time, V, x, y) { var i, n = 9; for (i = 0; i < n; i++) { var u = out(f * 6 - i * 0.22), d = 14 + p.len * i / n, h = (14 + 16 * hs(i, p.sd)) * u * (1 - u01((f - 0.5) * 2)), s = (i % 2 ? 1 : -1) * 4; if (h <= 0) continue; at(g, x + cos(p.a) * d - sin(p.a) * s, y + 7 + sin(p.a) * d + cos(p.a) * s, (hs(i, 4) - 0.5) * 0.7, 1, function () { g.globalAlpha = 1 - u01((f - 0.6) * 2.5); col(g, IG.red, [-5, 1, 0, -h, 5, 1]); col(g, IG.ink, [-2.6, 1, 0, -h * 0.7, 2.6, 1]); }); } g.globalAlpha = 1; } });
 
 // ───────── 원더우먼 · 올가미와 두 팔찌 ─────────
 var WD = { gold: '#ffcf3f', pale: '#fffbd6', deep: '#a8651a', skin: '#e2a57c', skin2: '#b87450', steel: '#e6edf8', gray: '#8a97b2', red: '#d6303c' };
