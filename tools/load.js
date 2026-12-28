@@ -20,7 +20,17 @@ module.exports = function load(opt) {
   if (!g.localStorage) { const mem = {}; g.localStorage = { getItem: k => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); }, removeItem: k => { delete mem[k]; }, clear: () => { for (const k in mem) delete mem[k]; } }; }
   const log = console.log; if (opt.quiet !== false) console.log = function () {};
   try {
-    for (const f of order()) vm.runInThisContext(fs.readFileSync(path.join(SRC, f + '.js'), 'utf8'), { filename: 'src/' + f + '.js' });
+    for (const f of order()) {
+      vm.runInThisContext(fs.readFileSync(path.join(SRC, f + '.js'), 'utf8'), { filename: 'src/' + f + '.js' });
+      // X.kind는 나중에 온 그림으로 덮어쓴다. 필살기 검사에서는 등록하는 순간에 겹침을 잡는다.
+      if (opt.checkKinds && f === 'skfx') {
+        const X = g.DS.skfx, register = X.kind;
+        X.kind = function (name, spec) {
+          if (Object.hasOwn(X.KINDS, name)) throw Error('효과 이름 중복 ' + name);
+          return register(name, spec);
+        };
+      }
+    }
   } finally { console.log = log; }
   const DS = g.DS;
   if (!DS.lvText) DS.lvText = L => DS.tierOfL(L) + '단 Lv' + DS.lvOfL(L);

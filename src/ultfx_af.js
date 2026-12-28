@@ -126,37 +126,4 @@ function gamora(sid, big) {
 }
 gamora('w_gamora', false); gamora('w_gamora_x', true);
 
-// ───────── 해그리드 · 옆에 수레를 단 오토바이의 앞불이 켜지고 (준비) 줄을 따라 떠서 달리며 골드를 떨어뜨리고 (몰아치기) 끝에서 앞바퀴를 들었다가 (숨) 큰 연기 구름이 터진다 (마지막). 각성은 분홍 불꽃이 튄다 ─────────
-var HG = { body: '#2a2e3a', bhi: '#8a94a8', chrome: '#dce4f0', side: '#4a5a3a', shi: '#7a8a5a', tire: '#14141a', lamp: '#fff2a0', smoke: '#c8c4bc', sdk: '#6a6660', gold: '#ffd24a', pink: '#ff7ad0', sh: '#2a1e18' };
-function bike(g, s, rise) {      // 옆모습(+x)의 오토바이와 옆 수레, 큰 사람의 그림자 (얼굴 없음)
-  g.save(); g.rotate(-rise * 0.35);
-  [[-11, 6], [11, 6]].forEach(function (w) { g.fillStyle = HG.tire; blob(g, w[0] * s, w[1] * s, 5.6 * s, 5.6 * s); g.fill(); g.fillStyle = HG.chrome; blob(g, w[0] * s, w[1] * s, 2.8 * s, 2.8 * s); g.fill(); g.fillStyle = HG.tire; blob(g, w[0] * s, w[1] * s, 1.2 * s, 1.2 * s); g.fill(); });
-  g.fillStyle = HG.side; blob(g, -4 * s, 3 * s, 10 * s, 4.4 * s); g.fill(); g.fillStyle = HG.shi; blob(g, -5 * s, 1.6 * s, 7 * s, 1.6 * s); g.fill();      // 옆 수레
-  g.fillStyle = HG.body; poly(g, [[-12 * s, 1 * s], [8 * s, -2 * s], [13 * s, 3 * s], [-8 * s, 5 * s]]); g.fillStyle = HG.bhi; poly(g, [[-6 * s, -1 * s], [6 * s, -2.6 * s], [8 * s, -0.6 * s], [-4 * s, 1 * s]]);
-  g.fillStyle = HG.chrome; g.fillRect(8 * s, -8 * s, 1.4 * s, 8 * s); g.fillRect(6 * s, -9 * s, 6 * s, 1.2 * s); g.fillStyle = HG.lamp; blob(g, 13 * s, -3 * s, 2 * s, 2 * s); g.fill(); g.fillStyle = HG.chrome; g.fillRect(-15 * s, 3 * s, 6 * s, 1.6 * s);
-  band(g, [[-4 * s, -12 * s], [-12 * s, -8 * s], [-17 * s, -3 * s]], 3 * s, 5 * s, HG.sh, HG.sh, 0, g.globalAlpha); g.fillStyle = HG.sh; poly(g, [[-7 * s, -2 * s], [5 * s, -2 * s], [6 * s, -14 * s], [-7 * s, -15 * s]]); blob(g, -1 * s, -13 * s, 7.6 * s, 5 * s); g.fill();
-  var P = [], k; for (k = 0; k < 14; k++) { var an = k * PI / 7, r = (k % 2 ? 7.4 : 5.6) * s; P.push([1 * s + cos(an) * r, -21 * s + sin(an) * r * 0.9]); } poly(g, P); band(g, [[3 * s, -12 * s], [8 * s, -8 * s], [10 * s, -9 * s]], 2.2 * s, 1.8 * s, HG.sh, HG.sh, 0, g.globalAlpha)      // 큰 몸과 덥수룩한 머리의 그림자
-  g.restore();
-}
-X.kind('hag_ride', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a = X.env(f, 0.04, 0.12), c = cos(p.a), sn = sin(p.a), q = out(u01((f - 0.16) / 0.3)) * 0.8, px = x + c * p.len * q, py = y - 6 + sn * p.len * q - 8 * sin(PI * q), s = c < -0.1 ? -1 : 1, rise = u01((f - 0.46) / 0.08) * (1 - u01((f - 0.6) / 0.1)), S = p.big ? 1.6 : 1.45, fin = u01((f - 0.56) / 0.36), i;
-  for (i = 0; i < (p.lean ? 4 : 10); i++) { var u = u01(q - i * 0.05); if (u <= 0 || q >= 1 && i > 6) continue; var sx = x + c * p.len * u, sy = y - 6 + sn * p.len * u, h = u01((f - 0.16 - i * 0.02) * 3);      // 연기 자취와 떨어지는 골드
-    g.globalAlpha = a * 0.5 * (1 - h * 0.6); g.fillStyle = HG.smoke; blob(g, sx - c * 14 * s, sy + 2 - h * 6, 4 + h * 6, 3 + h * 4); g.fill(); if (i % 3 === 0) { g.globalAlpha = a * (1 - h); g.fillStyle = HG.gold; blob(g, sx, sy - 4 + h * 14, 2, 2); g.fill(); } }
-  if (f < 0.3) { g.globalAlpha = a * 0.5 * sin(PI * u01(f / 0.3)); g.fillStyle = HG.lamp; frame(g, px + s * 18, py - 4, s > 0 ? 0 : PI, function () { g.beginPath(); g.moveTo(0, 0); g.lineTo(60, -14); g.lineTo(60, 14); g.closePath(); g.fill(); }); }      // 앞불
-  if (fin > 0) for (i = 0; i < (p.lean ? 4 : 9); i++) { var an = (i / 9) * PI * 2, d = out(fin) * (18 + hs(i, p.sd) * 24), r = (8 + hs(i + 3, p.sd) * 8) * (0.6 + fin); g.globalAlpha = a * (1 - fin) * 0.9; g.fillStyle = HG.sdk; blob(g, px + cos(an) * d, py - 6 + sin(an) * d * 0.6 - fin * 10, r + 1.4, r * 0.8 + 1.4); g.fill(); g.fillStyle = HG.smoke; blob(g, px + cos(an) * d - 1, py - 7 + sin(an) * d * 0.6 - fin * 10, r, r * 0.8); g.fill(); }      // 큰 연기 구름
-  if (fin > 0 && p.big) for (i = 0; i < 8; i++) { var an2 = hs(i + 9, p.sd) * PI * 2, d2 = out(fin) * 50; g.globalAlpha = a * (1 - fin); g.fillStyle = HG.pink; frame(g, px + cos(an2) * d2, py - 10 + sin(an2) * d2 * 0.6, an2, function () { lens(g, -6, 6, 1.6); g.fill(); }); }
-  g.globalAlpha = a * (1 - u01((f - 0.7) / 0.14)); g.save(); g.translate(px, py); if (s < 0) g.scale(-1, 1); bike(g, S, rise); g.restore();
-  g.globalAlpha = 1;
-} });
-function hagrid(sid, big) {
-  var S = DS.SKILLS[sid]; if (!S) return; var Lt = (S.len || 6) * 16;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'hagrid', own: 1,
-    cast: function (c) { cast0(c, HG.lamp, 'back', 0.2, 3); c.sfx('charge'); c.fx('hag_ride', { x: c.ux, y: c.uy, a: c.a0, len: Lt, big: big, lean: c.lite, dur: 1.8 }); },
-    beat: function (c) {
-      c.boom('quakeHit').shake(big ? 0.3 : 0.22).stop(0.05); c.hits(function (x, y) { c.burst(x, y - 0.3, [HG.smoke, HG.gold, HG.chrome], 4, { spd: 70, up: 30, life: 0.4, size: 2 }); }, 6);
-      c.at(0.2, function () { c.sfx('coinTick'); }); c.at(0.75, function () { c.sfx('coinLand'); });
-      c.at(1.02, function () { c.boom('boom').shake(big ? 0.34 : 0.26).flash(big ? HG.pink : HG.smoke, 0.12); });
-    } });
-}
-hagrid('w_hagrid', false); hagrid('w_hagrid_x', true);
 })();

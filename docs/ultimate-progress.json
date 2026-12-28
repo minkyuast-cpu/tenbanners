@@ -192,5 +192,12 @@
   {"id":"rai","cls":"mag","version":"8.7.42"},
   {"id":"gandal","cls":"inf","version":"8.7.42"},
   {"id":"rocket","cls":"arc","version":"8.7.42"},
-  {"id":"mystique","cls":"sha","version":"8.7.42"}
+  {"id":"mystique","cls":"sha","version":"8.7.42"},
+  {"id":"trunks","cls":"inf","version":"8.7.43"},
+  {"id":"hagrid","cls":"mar","version":"8.7.43"},
+  {"id":"dende","cls":"mon","version":"8.7.43"},
+  {"id":"saruman","cls":"mag","version":"8.7.43"},
+  {"id":"goni","cls":"arc","version":"8.7.43"},
+  {"id":"orm","cls":"pike","version":"8.7.43"},
+  {"id":"hani","cls":"cav","version":"8.7.43"}
 ]

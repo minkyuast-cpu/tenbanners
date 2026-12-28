@@ -42,7 +42,7 @@ function read(c,events,i){
         if(p.qid===c.qid&&p.caster===c.u.id){p.stand=a;break;}
       }
       c.fx('oathField',{a:a,dur:wind+1.02});
-      c.fx('oathEdge',{a:a,dur:wind+.92});
+      c.fx('lastStandEdge',{a:a,dur:wind+.92});
     },
     beat:function(c,i,last){
       var a=c.stand;
@@ -139,7 +139,7 @@ X.kind('oathField',{L:0,draw:function(g,p,f,time,v){
   }finally{g.restore();}
 }});
 // 피해를 받은 횟수만큼만 흠집을 낸다. 보호막이 전부 막으면 푸른 조각만 튄다.
-X.kind('oathEdge',{L:1,draw:function(g,p,f,time,v){
+X.kind('lastStandEdge',{L:1,draw:function(g,p,f,time,v){
   var a=p.a;if(a.cancel||!a.fin)return;
   var d=v.gclk-a.mark,k=v.calmN?.7:out(d/.24),small=M.compact(v),s=a.s;
   if(d<.46)for(var id in a.marks){

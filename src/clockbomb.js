@@ -6,16 +6,6 @@ var sat=D.stellar.brush.sat,out=P.out,ramp=P.ramp,sin=Math.sin,cos=Math.cos,pi=M
 var ink='#15132b',black='#2c2942',iron='#555379',steel='#a7b8d5',white='#ffffe6';
 var coal='#631c30',red='#f53428',flame='#ff730b',gold='#ffc327',sun='#fff392';
 var sea='#12658c',blue='#09c2ea',cyan='#a7ffff',violet='#9532d5';
-// 같은 묶음에 상태가 바뀌면 마지막 화상만 남긴다. 더 센 불이 남아 있을 때도 장비를 덮지 않는다.
-function burning(c,w,events,i){
-  var b=w.u.st.burn;
-  if(!b||b.p!==c.timer.heat||b.t<=0||c.ally&&b.by!==c.u.id||w.u.dead)return;
-  while(++i<events.length){
-    var h=events[i];
-    if(h.id===w.u.id&&(h.t==='cleanse'||h.s==='burn'&&(h.t==='status'||h.t==='statusEnd')))return;
-  }
-  return b;
-}
 function read(c,ev,i){
   var a=c.timer,v=c.V,e=ev[i],b={at:v.gclk,hits:[],group:e.i,main:e.t==='beat'};
   a.taps.push(b);
@@ -27,7 +17,7 @@ function read(c,ev,i){
     if(h.t==='hit'&&h.by===a.id&&h.v>0&&h.type==='phys')
       b.hits.push({id:h.id,x:w.x*16+8,y:w.y*16+10});
     if(!e.last)continue;
-    if(h.t==='status'&&h.s==='burn'&&burning(c,w,ev,i)){
+    if(h.t==='status'&&h.s==='burn'&&M.activeStatus(c,w,ev,i,a.heat)){
       M.clasp(c,w,'st','burn',gauntlet);a.burns.push(h.id);
     }
     if(h.t==='gauge'&&h.v<0&&h.by===a.id)a.drain.push({id:h.id,v:h.v});

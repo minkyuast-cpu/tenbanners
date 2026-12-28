@@ -129,6 +129,18 @@ module.exports=async (page,shot,L)=>{
           if(id==='gandal')traces.push([actor,'vow']);
           if(id==='rai')traces.push([victim,'splinter']);
           if(id==='rocket')traces.push([victim,'cinder']);
+          if(id==='trunks'){
+            traces.push([actor,'attire']);
+            if(big)traces.push([actor,'plate']);
+          }
+          if(id==='dende'||id==='hagrid')traces.push([actor,'rally']);
+          if(id==='saruman'){
+            traces.push([victim,'snare']);
+            if(big)traces.push([victim,'seam']);
+          }
+          if(id==='orm')traces.push([victim,'spray']);
+          if(big&&(id==='orm'||id==='hani'))traces.push([victim,'snare']);
+          if(big&&id==='goni')traces.push([victim,'splinter']);
           if(id==='mystique')traces.push([victim,'smudge']);
           if(id==='jinwoo'||id==='byakuya'||id==='tien'||id==='nightking'||id==='naruto'){
             const gang=m.units.filter(o=>o.owner===u.id&&o.role==='summon');
@@ -170,5 +182,5 @@ module.exports=async (page,shot,L)=>{
     return {fields,duels,inherited,errors:D.skfx.stat.err,counts};
   },roster);
   console.log('hits',result.counts.join(','));
-  L.assert(result.fields===230&&result.duels===460&&result.inherited===396&&!result.errors,'들판 230회, 전당 양쪽 460회와 계승 396회');
+  L.assert(result.fields===244&&result.duels===488&&result.inherited===424&&!result.errors,'들판 244회, 전당 양쪽 488회와 계승 424회');
 };

@@ -6,16 +6,6 @@ var out=P.out,ramp=P.ramp,sat=D.stellar.brush.sat,sin=Math.sin,pi=Math.PI;
 var ink='#17152c',bark='#743029',wood='#cb6e29',gold='#ffbc34',cream='#fff6ad',white='#ffffec';
 var moss='#09463f',leaf='#0f9d52',lime='#9deb35',pearl='#edff87',rose='#d92152';
 var coal='#831432',red='#f33422',fire='#ff851c',sun='#ffe54b';
-// 같은 틱에 다시 걸린 표식은 뒤의 기술에 맡긴다. 화상도 가장 나중에 남은 것만 쓴다.
-function active(c,w,events,i,power){
-  var e=events[i],b=w.u.st[e.s];
-  if(!b||b.p!==power||b.t<=0||c.ally&&b.by!==c.u.id||w.u.dead)return;
-  while(++i<events.length){
-    var h=events[i];
-    if(h.id===e.id&&(h.t==='cleanse'||h.s===e.s&&(h.t==='status'||h.t==='statusEnd')))return;
-  }
-  return b;
-}
 function read(c,ev,i){
   var a=c.seedbow,v=c.V,e=ev[i],b={at:v.gclk,hits:[],last:e.last};
   a.taps.push(b);
@@ -26,7 +16,7 @@ function read(c,ev,i){
     if(!w||w.gone||w.u.veil||w.u.side===c.u.side||e.ids.indexOf(h.id)<0)continue;
     if(h.t==='hit'&&h.by===a.id&&h.v>0&&h.type==='phys')b.hits.push({id:h.id,x:w.x*16+8,y:w.y*16+6});
     if(!e.last||h.t!=='status')continue;
-    if(h.s==='mark'&&active(c,w,ev,i,a.power)){
+    if(h.s==='mark'&&M.activeStatus(c,w,ev,i,a.power)){
       M.clasp(c,w,'st','mark',shoot);a.marks.push(h.id);
       // 여럿이 모인 곳에서는 바깥쪽으로 자라야 잎이 체력 막대 아래 숨지 않는다.
       // 그 뒤 병사가 움직여도 뿌리는 따라가고 싹을 틔운 방향은 그대로 둔다.
@@ -34,7 +24,7 @@ function read(c,ev,i){
       a.tilt[h.id]=r>.12&&r<2.1?Math.atan2(dx,-dy):0;
     }
     if(h.s==='burn'&&a.big){
-      var burn=active(c,w,ev,i,a.heat);
+      var burn=M.activeStatus(c,w,ev,i,a.heat);
       if(burn)a.coals[h.id]={b:burn,by:burn.by};
     }
   }

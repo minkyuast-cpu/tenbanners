@@ -179,6 +179,16 @@ M.ward=function(c,w,e,draw){
   w.traces=true;
   return w.vow={shd:b,full:Math.max(b.p,b.mx),epoch:c.V.wearEpoch,a:c.motionState,draw:draw,keep:hasWard};
 };
+// 같은 묶음에서 뒤에 걸린 상태와 이미 더 센 효과가 차지한 자리는 덮지 않는다.
+M.activeStatus=function(c,w,events,i,power){
+  var e=events[i],b=w.u.st[e.s];
+  if(!b||b.p!==power||b.t<=0||c.ally&&b.by!==c.u.id||w.u.dead)return;
+  while(++i<events.length){
+    var h=events[i];
+    if(h.id===e.id&&(h.t==='cleanse'||h.s===e.s&&(h.t==='status'||h.t==='statusEnd')))return;
+  }
+  return b;
+};
 M.clasp=function(c,w,table,key,draw){
   if(!w||w.gone||w.u.dead||!c.motionState)return;
   var sign=w.u[table][key];

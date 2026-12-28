@@ -63,4 +63,18 @@ module.exports = async function (page,shot,L) {
     return log;
   });
   hits.forEach(function (h) { L.assert(h.free&&h.labels===(h.edge?'98/63/37':'+87/295/91'),JSON.stringify(h)); });
+  // 짧은 도감의 맨 윗줄에서 하니의 마지막 타격이 커진 뒤 밀려 올라가는 상황.
+  const edge=await page.evaluate(()=>{
+    const v=new DS.View(document.createElement('canvas'));
+    v.cv.width=v.W=302;v.cv.height=v.H=145;v.k=1.39;v.cam={x:-20,y:9.8};
+    function top(preview){
+      v.skillPreview=preview;v.floats=[];
+      const p=v.float(5,1,313,'#fff',{num:true,s:2,pk:2.5});
+      p.ult=true;p.strikes=8;p.t=.28;
+      v.drawFx(v.g,.04);
+      return p.numY-v.cam.y-p.numH/2;
+    }
+    return [top(false),top(true)];
+  });
+  L.assert(edge[0]<0&&edge[1]>=1.99,'전장 밖 숫자는 그대로, 도감은 윗줄의 타수까지 보존');
 };

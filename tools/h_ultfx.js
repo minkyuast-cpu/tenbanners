@@ -1,6 +1,6 @@
 // 명품 필살기의 규칙: 박자로 나눠도 겨눔 · 거리 · 효과가 그대로, 설명에 약점이 남는다, 쉬운 말
 'use strict';
-const D=require('./load')(),A=require('node:assert/strict');let n=0;
+const D=require('./load')({checkKinds:true}),A=require('node:assert/strict');let n=0;
 for(const w of Object.values(D.WI))for(const s of ['','_x']){
   const id='w_'+w.id+s,S=D.SKILLS[id],F=D.SKFX[id];A.ok(/약점: ./.test(S.desc),id+' 약점');A.ok(!/위력|—|–|대장(?!간|장이)/.test(S.desc),id+' 말');A.ok(S.desc.length<=210,id+' 길이 '+S.desc.length);
   if(!F||!F.own)continue;n++;

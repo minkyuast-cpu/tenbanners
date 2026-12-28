@@ -2828,14 +2828,15 @@ function drawShape(g, p, f, time) {
 // 새로 맞은 수치는 원래 자리에 남기고, 그 자리를 덮는 앞선 수치만 띄운다.
 // 움직임이 달라져도 아래로 튀지 않게 한 번 벌린 간격을 유지한다.
 function drawFloatNum(v, g, i, p, x, y, sc, col) {
-  var mid = y + sc * 2.5;
+  var mid = y + sc * 2.5, preview = v.skillPreview && p.ult;
   p.numW = (4 * p.text.length + 1) * sc; p.numH = 7 * sc;
   if (p.strikes) { p.numH+=10; p.numW=Math.max(p.numW,21); }
-  var top = v.cam.y + v.inset.top / v.k + p.numH / 2, limit = Math.max(top, mid - 36);
+  // 짧은 시연 창에서도 마지막 타수와 합계를 함께 남긴다. 화면이 흔들릴 때를 위해 두 픽셀 비운다.
+  var top = v.cam.y + v.inset.top / v.k + p.numH / 2 + (preview ? 2 : 0), limit = Math.max(top, mid - 36);
   var left = v.cam.x + p.numW / 2, right = v.cam.x + v.W / v.k - p.numW / 2;
   var cx = x + (p.numSlide || 0), cy = mid - (p.numLift || 0);
   // 화면 밖의 수치를 끌어오지 않고, 위쪽 판 바로 아래에서만 옆으로 자리를 내준다.
-  if (mid >= top - 16 && x >= v.cam.x && x <= v.cam.x + v.W / v.k) {
+  if ((preview || mid >= top - 16) && x >= v.cam.x && x <= v.cam.x + v.W / v.k) {
     cy = Math.max(limit, cy); cx = Math.max(left, Math.min(right, cx));
     for (var j = v.floats.length - 1; j > i; j--) {
       var q = v.floats[j]; if (!q.numW || q.t >= q.life * .7) continue;

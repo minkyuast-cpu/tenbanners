@@ -158,34 +158,6 @@ function mantis(sid, big) {
 }
 mantis('w_mantis', false); mantis('w_mantis_x', true);
 
-// ───────── 덴데 · 두 손의 빛 / 신전의 빛 ─────────
-//   보통: 아군 뒤쪽 위로 하얀 신전의 기둥 넷과 세모 지붕이 솟고, 기둥 사이로 따뜻한 빛줄기가 비스듬히 쏟아져 아군 위로 옅게 내린다. 덴데의 두 손 사이에도 빛 덩이가 핀다. 각성: 기둥이 여섯, 빛이 더 밝다
-var DE = { hand: ['#2a6a2a', '#5ab84a', '#a8f08a'], warm: ['#e89a2a', '#ffd06a', '#fff6d0'], stone: ['#9a9488', '#dcd6c8', '#fbf8ee'] };
-X.kind('de_temple', { L: 0, draw: function (g, p, f, time, V, x, y) {      // 기둥 넷(여섯)과 세모 지붕, 그 사이로 비스듬히 쏟아지는 빛
-  var up = out(u01(f / 0.35)), a = (f < 0.78 ? 1 : (1 - f) / 0.22) * 0.78, n = p.m ? 6 : 4, W = p.m ? 92 : 72, H = 48 * up, bx = x + p.s * 10, by = y - 6, i;
-  g.globalAlpha = a * 0.3 * up; g.fillStyle = DE.warm[2]; g.beginPath(); for (i = 0; i < n - 1; i++) { var c0 = bx - W / 2 + (i + 0.5) * W / n + W / n * 0.25, c1 = c0 + W / n * 0.5; g.moveTo(c0, by - H); g.lineTo(c1, by - H); g.lineTo(c1 + 14, by + 12); g.lineTo(c0 + 14, by + 12); } g.fill();
-  for (i = 0; i < n; i++) { var cx = bx - W / 2 + (i + 0.5) * W / n; tone3(g, a, DE.stone, function (k) { g.beginPath(); g.rect(cx - 4.5 * k, by - H, 9 * k, H); }); g.globalAlpha = a; g.fillStyle = DE.stone[1]; g.fillRect(cx - 6, by - H - 3, 12, 3); g.fillRect(cx - 6, by - 2, 12, 3); }
-  tone3(g, a, DE.stone, function (k) { g.beginPath(); g.moveTo(bx - W / 2 - 6, by - H - 3); g.lineTo(bx, by - H - 3 - 18 * k * up); g.lineTo(bx + W / 2 + 6, by - H - 3); g.closePath(); });
-  g.globalAlpha = 1;
-} });
-X.kind('de_hands', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 내민 두 손바닥과 그 사이의 빛 덩이
-  var up = out(f * 4), a = f < 0.75 ? 1 : (1 - f) / 0.25, cx = x + p.s * 12, cy = y - 12, R = 6 * up * p.sz;
-  for (var s = -1; s <= 1; s += 2) frame(g, cx, cy + s * 6, 0, function () { g.scale(p.s, s); tone3(g, a, DE.hand, function (k) { cv(g, [[-6 * k, 0], [-2 * k, -4 * k], [5 * k, -5 * k], [7 * k, -2 * k], [3 * k, 1 * k]]); }); });
-  dot(g, cx + p.s * 4, cy, R * 2, DE.warm[1], a * 0.3); tone3(g, a, DE.warm, function (k) { g.beginPath(); g.arc(cx + p.s * 4, cy, R * k, 0, TAU); }); g.globalAlpha = 1;
-} });
-X.kind('de_glow', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 아군 위로 옅게 내려앉는 빛
-  var t = follow(V, p), a = sin(u01(f) * PI) * 0.5; g.globalAlpha = a; g.fillStyle = DE.warm[2]; g.beginPath(); g.moveTo(t[0] - 4, t[1] - 40); g.lineTo(t[0] + 4, t[1] - 40); g.lineTo(t[0] + 11, t[1] + 4); g.lineTo(t[0] - 7, t[1] + 4); g.fill(); g.globalAlpha = 1;
-} });
-function dende(sid, big) {
-  ult(sid, big, 'dende', { col: DE.warm[1], pose: 'sink', snd: 'heal',
-    cast: function (c) { c.dim(1.9); },
-    beat: function (c) {
-      var s = fw(c); c.fx('de_temple', { x: c.ux, y: c.uy, s: s, m: big ? 1 : 0, dur: 1.9 }); c.fx('de_hands', { x: c.ux, y: c.uy, s: s, sz: big ? 1.5 : 1.1, dur: 1.4 }); c.sfx('holy').light(c.ux, c.uy - 2, 70, DE.warm[1], 0.55, 1.5);
-      c.at(0.45, function () { c.sfx('heal'); (c.ids || []).slice(0, c.lite ? 4 : 8).forEach(function (id) { var q = c.pos(id); if (q) c.fx('de_glow', { x: q[0], y: q[1], tid: id, lx: q[0], ly: q[1], dur: 1 }); }); });
-    } });
-}
-dende('w_dende', false); dende('w_dende_x', true);
-
 // ───────── 이설화 · 해독제 한 병 / 독을 아는 의사 ─────────
 //   보통: 아군 뒤쪽 위로 커다란 약병이 떠올라 마개가 퐁 빠지고, 아군 몸에서 보랏빛 독 나비들이 날아올라 약병의 초록 김 속으로 들어가 사라진다. 초록 방울 몇이 아군 위로 떨어진다. 각성: 나비가 더 많고 약병이 더 크다
 var SH2 = { glass: ['#5a7a8a', '#c8e8f0', '#ffffff'], cork: '#a87a4a', med: ['#1a8a4a', '#5ae88a', '#d8ffe0'], fly: ['#4a1a6a', '#a85ae8', '#e8c8ff'] };

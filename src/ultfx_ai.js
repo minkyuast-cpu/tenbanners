@@ -37,39 +37,6 @@ function ownLate(c) { var fx0 = c.fx; c.fx = function (k) { return /^wi3_late/.t
 function poly(g, P) { g.beginPath(); g.moveTo(P[0][0], P[0][1]); for (var i = 1; i < P.length; i++) g.lineTo(P[i][0], P[i][1]); g.closePath(); g.fill(); }
 function ring(cx, cy, r, ry, n) { var P = [], k; for (k = 0; k <= n; k++) P.push([cx + cos(k * PI * 2 / n) * r, cy + sin(k * PI * 2 / n) * ry]); return P; }
 
-// ───────── 오션 마스터 · 삼지창을 치켜들었다 내리긋고 (준비) 줄을 따라 물기둥이 차례로 솟고 (몰아치기) 물이 가라앉은 뒤 (숨) 끝이 말린 큰 물결이 줄 전체를 덮으며 지나간다 (마지막) ─────────
-var OM = { gold: '#e8b848', gdk: '#5a3a08', ghi: '#fff0b0', deep: '#0f3d6e', sea: '#2b87c8', sky: '#8fdcf0', foam: '#f4fdff' };
-function trident(g, s) {      // 위(-y)로 선 삼지창: 금빛 자루 · 가지 셋과 미늘
-  g.fillStyle = OM.gdk; g.fillRect(-1.4 * s, -8 * s, 2.8 * s, 34 * s); g.fillStyle = OM.gold; g.fillRect(-0.7 * s, -8 * s, 1.4 * s, 34 * s);
-  [-1, 0, 1].forEach(function (k) { g.fillStyle = OM.gdk; poly(g, [[k * 6 * s - 1.4 * s, -8 * s], [k * 6 * s + 1.4 * s, -8 * s], [k * 6 * s + 1.2 * s, -20 * s - (k ? 0 : 4 * s)], [k * 6 * s, -24 * s - (k ? 0 : 4 * s)], [k * 6 * s - 1.2 * s, -20 * s - (k ? 0 : 4 * s)]]); g.fillStyle = OM.ghi; g.fillRect(k * 6 * s - 0.4 * s, -20 * s, 0.8 * s, 10 * s); });
-  g.fillStyle = OM.gdk; g.beginPath(); g.moveTo(-7.4 * s, -8 * s); g.quadraticCurveTo(0, -3 * s, 7.4 * s, -8 * s); g.lineTo(7.4 * s, -6 * s); g.quadraticCurveTo(0, -0.6 * s, -7.4 * s, -6 * s); g.fill();
-}
-function curl(g, H, w, a) {      // 끝이 말려 부서지는 파도 (네 겹, +x 로 말린다)
-  [[OM.foam, 1.08], [OM.sky, 0.98], [OM.sea, 0.84], [OM.deep, 0.5]].forEach(function (C) { var h = H * C[1]; g.globalAlpha = a; g.fillStyle = C[0]; g.beginPath(); g.moveTo(-10, 6); g.quadraticCurveTo(10, -h * 0.3, 22, -h * 0.76); g.quadraticCurveTo(32, -h * 1.18, 50, -h * 0.9); g.quadraticCurveTo(58, -h * 0.66, 51, -h * 0.42 + 2 * sin(w)); g.quadraticCurveTo(46, -h * 0.62, 40, -h * 0.5); g.quadraticCurveTo(52, -h * 0.1, 64, 6); g.closePath(); g.fill(); });
-  g.fillStyle = OM.foam; for (var i = 0; i < 5; i++) { blob(g, 30 + i * 5.4, -H * (1.02 - Math.abs(i - 2) * 0.06) + sin(w + i) * 1.2, 3.4, 2.4); g.fill(); }
-}
-X.kind('orm_tide', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a = X.env(f, 0.04, 0.12), c = cos(p.a), sn = sin(p.a), s = c < -0.1 ? -1 : 1, i, sw = out(u01((f - 0.14) / 0.08)), fin = u01((f - 0.56) / 0.38), w = V.calmN ? 0 : f * 16;
-  if (f < 0.4) { g.globalAlpha = a * (1 - u01((f - 0.3) / 0.1)); g.save(); g.translate(x + s * 6, y - 10); g.rotate(s * sw * 1.9); trident(g, p.big ? 1.3 : 1.2); g.restore(); }
-  for (i = 0; i < 5; i++) { var q = u01((f - 0.2 - i * 0.04) / 0.3); if (q <= 0 || q >= 1) continue; var u = (i + 0.6) / 5.4 * p.len, px = x + c * u, py = y + 4 + sn * u, h = 40 * sin(PI * q) * (p.big ? 1.15 : 1);      // 차례로 솟는 물기둥
-    [[OM.deep, 9], [OM.sea, 7], [OM.sky, 4], [OM.foam, 1.4]].forEach(function (k) { g.globalAlpha = a; g.fillStyle = k[0]; g.beginPath(); g.moveTo(px - k[1], py); g.quadraticCurveTo(px - k[1] * 0.8, py - h * 0.6, px + sin(q * 9) * 2, py - h); g.quadraticCurveTo(px + k[1] * 0.8, py - h * 0.6, px + k[1], py); g.closePath(); g.fill(); });
-    g.fillStyle = OM.foam; blob(g, px, py - h, 5, 3); g.fill(); blob(g, px, py + 1, 11, 3); g.fill(); }
-  if (fin > 0) { var fr = out(fin) * (p.len + 30), fa = 1 - u01((fin - 0.8) / 0.2), H = p.big ? 50 : 42;      // 줄 전체를 덮는 큰 물결
-    g.globalAlpha = a * fa * 0.6; frame(g, x, y + 2, p.a, function () { g.fillStyle = OM.sea; lens(g, 0, fr, 10); g.fill(); g.fillStyle = OM.foam; for (i = 0; i < 6; i++) { blob(g, fr * (i + 0.5) / 6, sin(i * 2 + w) * 4, 3, 2); g.fill(); } });
-    g.save(); g.translate(x + c * (fr - 40) , y + 6 + sn * (fr - 40)); if (s < 0) g.scale(-1, 1); curl(g, H, w, a * fa); g.restore(); }
-  g.globalAlpha = 1;
-} });
-function orm(sid, big) {
-  var S = DS.SKILLS[sid]; if (!S) return; var Lt = (S.len || 5) * 16 + 8;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'orm', own: 1,
-    cast: function (c) { cast0(c, OM.sea, 'rise', 0.2, 3); c.sfx('water'); c.fx('orm_tide', { x: c.ux, y: c.uy, a: c.a0, len: Lt, big: big, dur: 1.8 }); },
-    beat: function (c) {
-      c.boom('water').shake(0.22).stop(0.05); c.hits(function (x, y) { c.burst(x, y - 0.3, [OM.sky, OM.foam, OM.sea], 4, { spd: 50, up: 50, life: 0.5, grav: 140, size: 2 }); }, 6);
-      c.at(0.2, function () { c.sfx('water'); }); c.at(1.05, function () { c.boom('water').shake(big ? 0.36 : 0.28).stop(0.06).flash(OM.sky, 0.14); });
-    } });
-}
-orm('w_orm', false); orm('w_orm_x', true);
-
 // ───────── 엔도르시 자하드 · 신수가 몸 둘레를 휘감고 (준비) 분홍빛 꼬리를 끌며 줄을 꿰뚫고 달려 (몰아치기) 끝에서 몸을 틀었다가 (숨) 화면을 가르는 큰 발차기 호와 별빛이 터진다 (마지막) ─────────
 var EN = { pink: '#ff7ad0', pdk: '#5a1050', phi: '#ffe0f4', vio: '#a07aff', sky: '#bfe8ff', gold: '#ffe08a' };
 X.kind('endo_run', { L: 1, draw: function (g, p, f, time, V, x, y) {
