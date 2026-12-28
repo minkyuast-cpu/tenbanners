@@ -1250,7 +1250,8 @@ var traceWi = Object.create(null);
  'rengoku','nightking','grievous','usopp','kara',
  'naruto','king','gandal','rocket','mystique',
  'trunks','hagrid','dende','saruman','goni','orm','hani',
- 'himmel','seolhwa','pororo','snape','ppopa','garou','kamo'].forEach(function (id) { traceWi[id] = true; });
+ 'himmel','seolhwa','pororo','snape','ppopa','garou','kamo',
+ 'ichigo','crong','stark','byunggu','kaitokid','mcgonagall','rak'].forEach(function (id) { traceWi[id] = true; });
 P.seqBeat = function (Q, part) {
   var u = Q.u, S = SK[Q.sk], i = Q.bi, tiles = Q.tiles, vs, more = part && part.more;
   if (more) Q.sub=(Q.sub||0)+1;

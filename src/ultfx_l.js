@@ -250,46 +250,10 @@ zhaoyun('w_zhaoyun', false); zhaoyun('w_zhaoyun_x', true);
 });
 
 // ───────── 슈타르크 · 섬천격 / 스승의 한 방 ─────────
-//   큰 도끼가 하늘에서 내려와 땅을 찍고, 붉은 기운이 줄을 따라 땅을 가르며 바위를 튀긴다. 각성은 반대쪽에서 스승의 도끼 그림자가 함께 찍는다. 도끼
-var SK = { k: '#2a2a30', s: '#b8bcc8', p: '#f0f2f8', r: '#ff3a2a', o: '#ff9a4a', w: '#6a4a2a', R: '#4a3a2c' };
-var AXE = [[-12, 0], [0, -5], [8, -7], [15, -20], [24, -27], [29, -13], [28, 0], [29, 13], [24, 27], [15, 20], [8, 7], [0, 5]];
-function axe(g, a, ghost) {      // 자루 끝(원점)에서 +x 로 자루, 끝에 반달 도끼날
-  al(g, a); g.fillStyle = ghost ? SK.o : SK.w; g.fillRect(0, -2.4, 70, 4.8); fp(g, [70, -4, 64, -14, 62, -4], SK.s);
-  g.save(); g.translate(62, 0); g.rotate(PI / 2);
-  three(g, a, ghost ? '#a8402a' : '#7a808c', ghost ? SK.o : SK.k, function (m) { pl(g, AXE, m, 12, 0); });
-  al(g, a); g.strokeStyle = ghost ? SK.p : SK.p; g.lineWidth = 1.6; g.beginPath(); g.moveTo(25, -22); g.quadraticCurveTo(30, 0, 25, 22); g.stroke(); g.restore();
-}
-X.kind('stark_axe', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var h = p.hit, k = u01(f / h), e = k * k, b = u01((f - h) / (1 - h)), a = b < 0.5 ? min(1, f / 0.06) : (1 - b) * 2, S = p.s, d = p.dr;
-  g.save(); g.translate(x - d * 30 * S, y - 40 * S); g.scale(d * S, S); g.rotate(-2.4 + 2.95 * e);
-  if (k < 1 && k > 0.4) { al(g, a * 0.4); g.fillStyle = p.ghost ? SK.o : SK.r; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, 96, -0.5, -0.5 - 1.2 * (k - 0.4), true); g.closePath(); g.fill(); }
-  axe(g, a * (p.ghost ? 0.6 : 1), p.ghost); g.restore(); al(g, 1);
-} });
-X.kind('stark_rift', { L: 0, draw: function (g, p, f, time, V, x, y) {      // 줄을 따라 붉게 갈라지는 땅과 차례로 튀는 바위
-  var L = p.len, go = out(u01(f / 0.3)), a = f < 0.6 ? 1 : (1 - f) / 0.4, n = 12, i, P = [], T = [];
-  for (i = 0; i <= n; i++) P.push([L * go * i / n, (hs(i, p.sd) - 0.5) * 8 * (i ? 1 : 0)]);
-  frame(g, x, y + 4, p.a, function () {
-    three(g, a, SK.r, SK.o, function (m) { band(g, P, function (t) { return (p.big ? 6 : 4.5) * m * (1 - t * 0.6); }); });
-    for (i = 1; i < n; i++) { var q = u01((f - i / n * 0.3) / 0.35), hh = (8 + 8 * hs(i + 5, p.sd)) * sin(PI * q) * (p.big ? 1.4 : 1); if (hh <= 0.5 || i / n > go) continue; var c = P[i], s2 = i % 2 ? -1 : 1; T.push(c[0] - 5, c[1] + s2 * 5, c[0] + 2, c[1] + s2 * 6 - hh, c[0] + 6, c[1] + s2 * 4); }
-    al(g, a); tri(g, T, SK.R);
-  });
-  al(g, 1);
-} });
 function stark(sid, big) {
   var S = DS.SKILLS[sid]; if (!S) return;
   if (!S.beats) U.combo(sid, big ? { beats: [0.34, 0.56, 0.92], w: [0.26, 0.26, 0.48], k: U.km.starkx, desc: '도끼로 세 번 내리찍어 (마지막은 스승의 도끼와 함께) 직선 5칸에 모두 320%. 방어를 10초 동안 25% 낮춘다. 둘레 3칸 아군은 게이지 +30. 약점: 길이 좁으면 세고 사방이 트이면 약하다.' }
     : { beats: [0.36, 0.64], w: [0.45, 0.55], k: U.km.stark, desc: '도끼를 내리찍고 땅을 갈라 직선 5칸에 모두 250%. 방어를 8초 동안 20% 낮춘다. 해냈다는 얼굴에 둘레 2칸 아군은 게이지 +20. 약점: 길이 좁으면 세고 사방이 트이면 약하다.' });
-  var B = S.beats || [0.3], len = (S.len || 5) * 16;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'stark', own: 1,
-    cast: function (c) { con(c); c.o = [c.ux, c.uy, c.ang, dirOf(c)]; c.dim(last(B) + 0.6).castPose(SK.r).sfx('swell').light(c.ux, c.uy, 26, SK.r, 0.5, B[0]); if (!c.calm) c.pose('hop', B[0] - 0.04, 7); c.fx('stark_axe', { x: c.ux, y: c.uy, dr: c.o[3], s: big ? 1 : 0.85, hit: B[0] / (B[0] + 0.3), dur: B[0] + 0.3 }); },
-    beat: function (c, i, L) {
-      var o = c.o, nx = B[i + 1];
-      if (nx != null) c.at(0.04, function () { var gap = nx - B[i] - 0.04; c.fx('stark_axe', { x: o[0], y: o[1], dr: big && i + 2 === B.length ? -o[3] : o[3], ghost: big && i + 2 === B.length, s: big ? 1 : 0.85, hit: gap / (gap + 0.3), dur: gap + 0.3 }); });
-      c.fx('stark_rift', { x: o[0], y: o[1], a: o[2], len: len, big: L, dur: L ? 1.1 : 0.7 });
-      c.boom(L ? 'quakeHit' : 'slam').shake(L ? (big ? 0.48 : 0.32) : 0.2).stop(L ? 0.06 : 0.03).light(o[0], o[1], 40, SK.o, 0.6, 0.25);
-      if (L) { c.fx('crack', { x: o[0], y: o[1] + 0.3, r: big ? 30 : 22, n: 7, c: SK.R, dur: 1.8 }); if (big) c.wash('#3a0a08', 0.08, 0.6); }
-      c.hits(function (tx, ty) { c.burst(tx, ty - 0.2, [SK.r, SK.o, SK.R], c.lite ? 3 : 5, { spd: 50, up: 60, life: 0.5, grav: 160 }); }, 8);
-    } });
 }
 U.km.stark = 1.06; U.km.starkx = 1.1;
 stark('w_stark', false); stark('w_stark_x', true);

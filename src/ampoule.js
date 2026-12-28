@@ -7,17 +7,8 @@ var ink='#151533',sea='#184361',sky='#53cacf',ice='#bdfffb',white='#fffff4',
     rust='#903640',copper='#eb682a',gold='#ffb922',sun='#fff18a',
     jade=['#005752','#00b580','#45ffae','#eaff89'],plum=['#45216e','#8e39cb','#ff73e6','#ffdedf'];
 function read(c,ev,i){
-  var a=c.ampoule,v=c.V,e=ev[i],b={at:v.gclk,heal:[],clean:[],gauge:[]};
-  a.beats.push(b);if(e.last)a.end=b;
-  while(++i<ev.length){
-    var h=ev[i];if(M.beatBoundary(h.t))break;
-    var w=v.vu[h.id];if(!w||w.gone||w.u.dead||w.u.side!==c.u.side)continue;
-    if(h.t==='heal'&&h.v>0&&!h.drain)b.heal.push({id:h.id,n:h.v});
-    if(h.t==='cleanse')b.clean.push(h.id);
-    if(h.t==='gauge'&&h.by===a.id&&h.v>0)b.gauge.push(h.id);
-    // 첫 회복에 이미 보호막이 생긴다. 같은 순간에 다른 가호로 바뀌었으면 약병을 달지 않는다.
-    if(a.big&&a.beats.length===1&&M.wardEvent(c,w,ev,i,guard))a.party.push(h.id);
-  }
+  var a=c.ampoule,v=c.V,e=ev[i];
+  M.careBeat(c,ev,i,a.big&&guard);
   if(!M.visibleCaster(v,a))return;
   if(e.last)c.boom(a.big?'holy':'heal').shake(a.big?.32:.21);
   else c.sfx(a.beats.length===1?(a.big?'shieldUp':'flip'):'water');

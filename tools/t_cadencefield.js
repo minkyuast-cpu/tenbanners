@@ -9,6 +9,7 @@ module.exports=async (page,shot,L)=>{
     let fields=0,duels=0,inherited=0;
     const counts=[];
     const correction={
+      mcgonagall:['2.2','2.9'],
       magneto:['0.586,0.586,0.939','0.599,0.599,0.599,1.079'],
       tinker:['0.617,0.617,0.802','0.772,0.772,1.004'],
       snape:['1.03,1.03,1.441','1.265,1.265,1.77']
@@ -149,6 +150,12 @@ module.exports=async (page,shot,L)=>{
           if(id==='snape')traces.push([victim,big?'smudge':'snare']);
           if(big&&id==='kamo')traces.push([victim,'seam']);
           if(id==='garou')check(v.skfx.some(p=>p.k==='riftLock'&&p.a.target===victim.u.id&&p.mark),'터지기 전의 물살');
+          if(id==='ichigo'||id==='crong')traces.push([actor,'attire']);
+          if(id==='ichigo'||id==='byunggu')traces.push([actor,'vow']);
+          if(id==='stark')traces.push([victim,'splinter']);
+          if(id==='kaitokid')traces.push([victim,'smudge']);
+          if(id==='mcgonagall')traces.push([victim,'snare']);
+          if(id==='rak')traces.push([victim,big?'snare':'seam']);
           if(id==='mystique')traces.push([victim,'smudge']);
           if(id==='jinwoo'||id==='byakuya'||id==='tien'||id==='nightking'||id==='naruto'){
             const gang=m.units.filter(o=>o.owner===u.id&&o.role==='summon');
@@ -190,5 +197,5 @@ module.exports=async (page,shot,L)=>{
     return {fields,duels,inherited,errors:D.skfx.stat.err,counts};
   },roster);
   console.log('hits',result.counts.join(','));
-  L.assert(result.fields===258&&result.duels===516&&result.inherited===452&&!result.errors,'들판 258회, 전당 양쪽 516회와 계승 452회');
+  L.assert(result.fields===272&&result.duels===544&&result.inherited===480&&!result.errors,'들판 272회, 전당 양쪽 544회와 계승 480회');
 };

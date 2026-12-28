@@ -191,6 +191,20 @@ M.wardEvent=function(c,w,events,i,draw){
   }
   return M.ward(c,w,e,draw);
 };
+// 이미 끝난 회복량을 다시 계산하지 않고, 한 박자 안에서 실제로 받은 사람과 양을 읽는다.
+M.careBeat=function(c,ev,i,guard){
+  var a=c.motionState,v=c.V,e=ev[i],b={at:v.gclk,heal:[],clean:[],gauge:[]};
+  a.beats.push(b);if(e.last)a.end=b;
+  while(++i<ev.length){
+    var h=ev[i];if(M.beatBoundary(h.t))break;
+    var w=v.vu[h.id];if(!w||w.gone||w.u.dead||w.u.side!==c.u.side)continue;
+    if(h.t==='heal'&&h.v>0&&!h.drain)b.heal.push({id:h.id,n:h.v});
+    if(h.t==='cleanse')b.clean.push(h.id);
+    if(h.t==='gauge'&&h.by===a.id&&h.v>0)b.gauge.push(h.id);
+    // 첫 회복에 이미 보호막이 생긴다. 같은 순간에 다른 가호로 바뀌었으면 장식을 달지 않는다.
+    if(guard&&a.beats.length===1&&M.wardEvent(c,w,ev,i,guard))a.party.push(h.id);
+  }
+};
 // 같은 묶음에서 뒤에 걸린 상태와 이미 더 센 효과가 차지한 자리는 덮지 않는다.
 M.activeStatus=function(c,w,events,i,power){
   var e=events[i],b=w.u.st[e.s];

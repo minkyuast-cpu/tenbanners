@@ -158,31 +158,6 @@ function mantis(sid, big) {
 }
 mantis('w_mantis', false); mantis('w_mantis_x', true);
 
-// ───────── 민병구 · 치유의 빛 / 공격대는 내가 지킨다 ─────────
-//   보통: 아군 앞, 적 쪽에 커다란 십자 모양의 초록 빛 방벽이 땅에서 솟아 서고, 그 안에서 빛이 물결치며 아군 쪽으로 옅게 번진다. 각성: 방벽 안에 육각 무늬가 떠오르고 더 크다
-var BG = { wall: ['#1a8a3a', '#5ae87a', '#e8ffe8'], hex: '#c8ffd8' };
-X.kind('bg_wall', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 땅에서 솟아 서는 큰 십자 빛 방벽 (안이 비친다)
-  var up = out(u01(f / 0.3)), a = (f < 0.8 ? 1 : (1 - f) / 0.2) * 0.75, S = p.sz, k = V.calmN ? 0 : f * 4, i;
-  frame(g, x + p.s * 22, y - 2, 0, function () { g.scale(S, S * up);
-    var P = [[-6, 0], [6, 0], [6, -24], [20, -24], [20, -36], [6, -36], [6, -52], [-6, -52], [-6, -36], [-20, -36], [-20, -24], [-6, -24]];
-    g.globalAlpha = a * 0.35; g.fillStyle = BG.wall[1]; pg(g, P); g.fill(); g.globalAlpha = a; g.strokeStyle = BG.wall[0]; g.lineWidth = 4; pg(g, P); g.stroke(); g.strokeStyle = BG.wall[2]; g.lineWidth = 1.6; g.stroke();
-    g.globalAlpha = a * 0.6; g.strokeStyle = BG.wall[2]; g.lineWidth = 1; g.beginPath(); for (i = 0; i < 3; i++) { var yy = -6 - ((k * 20 + i * 16) % 46); g.moveTo(-5, yy); g.lineTo(5, yy); } g.stroke();
-    if (p.m) { g.globalAlpha = a * 0.5; g.strokeStyle = BG.hex; g.lineWidth = 0.8; g.beginPath(); for (i = 0; i < 4; i++) { var hx = [0, -13, 13, 0][i], hy = [-30, -30, -30, -10][i]; for (var j = 0; j <= 6; j++) g.lineTo(hx + cos(j * PI / 3) * 4.5, hy + sin(j * PI / 3) * 4.5); g.moveTo(hx + 10, hy); } g.stroke(); } });
-  g.globalAlpha = 1;
-} });
-X.kind('bg_touch', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 아군에게 번지는 옅은 초록 빛
-  var t = follow(V, p), a = sin(u01(f) * PI) * 0.45; g.globalAlpha = a; g.strokeStyle = BG.wall[1]; g.lineWidth = 2; g.beginPath(); g.ellipse(t[0], t[1] + 2, 11, 4, 0, 0, TAU); g.stroke(); g.globalAlpha = 1;
-} });
-function byunggu(sid, big) {
-  ult(sid, big, 'byunggu', { col: BG.wall[1], pose: 'rise', snd: 'heal',
-    cast: function (c) { c.dim(1.9); },
-    beat: function (c) {
-      var s = fw(c); c.fx('bg_wall', { x: c.ux, y: c.uy, s: s, sz: big ? 1.45 : 1.2, m: big ? 1 : 0, dur: 1.9 }); c.sfx('shieldUp').light(c.ux + s * 1.4, c.uy - 2, 70, BG.wall[1], 0.6, 1.4);
-      c.at(0.4, function () { c.sfx('heal'); (c.ids || []).slice(0, c.lite ? 4 : 9).forEach(function (id) { var q = c.pos(id); if (q) c.fx('bg_touch', { x: q[0], y: q[1], tid: id, lx: q[0], ly: q[1], dur: 0.9 }); }); });
-    } });
-}
-byunggu('w_byunggu', false); byunggu('w_byunggu_x', true);
-
 // 마법 피해를 맞추기 전에 박자와 등록을 마친다. 꽃시계는 pollenclock.js에서 그린다.
 function tinker(sid, big) {
   U.combo(sid, { beats: [0.35, 0.6, 0.85], w: [1, 1, 1.3], k: big ? 1.22 : 1.26 });

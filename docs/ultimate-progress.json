@@ -206,5 +206,12 @@
   {"id":"snape","cls":"sha","version":"8.7.44"},
   {"id":"ppopa","cls":"mar","version":"8.7.44"},
   {"id":"garou","cls":"cle","version":"8.7.44"},
-  {"id":"kamo","cls":"arc","version":"8.7.44"}
+  {"id":"kamo","cls":"arc","version":"8.7.44"},
+  {"id":"ichigo","cls":"inf","version":"8.7.45"},
+  {"id":"crong","cls":"mar","version":"8.7.45"},
+  {"id":"stark","cls":"pike","version":"8.7.45"},
+  {"id":"byunggu","cls":"mon","version":"8.7.45"},
+  {"id":"kaitokid","cls":"fly","version":"8.7.45"},
+  {"id":"mcgonagall","cls":"mag","version":"8.7.45"},
+  {"id":"rak","cls":"cav","version":"8.7.45"}
 ]

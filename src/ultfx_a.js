@@ -137,61 +137,11 @@ function shanks(sid, big) {
 shanks('w_shanks', false); shanks('w_shanks_x', true);
 
 // ───────── 이치고 · 우뚝 선 송곳니 ─────────
-var IC = [{ core: '#f4fbff', rim: '#4aa8ff', glow: '#1c5cc8', pale: '#cfeaff' }, { core: '#0c070d', rim: '#ff2f44', glow: '#7a0818', pale: '#ffc2c8' }];
-function flameBack(g, r, w, k, sd) {      // 앞은 매끈한 초승달, 뒤는 타오르는 혀
-  var i, n = 6, y, b, z; g.beginPath(); g.moveTo(-w * 0.9, -r); g.quadraticCurveTo(w * 1.9, 0, -w * 0.9, r);
-  for (i = n; i > 0; i--) { y = -r + 2 * r * (i - 0.5) / n; b = 1 - Math.pow(y / r, 2); z = -w * (0.7 + b * (0.5 + 2.6 * hs(i + k * 17, sd))); g.quadraticCurveTo(z * 0.35, y + r / n * 0.4, z, y * 0.72); g.quadraticCurveTo(z * 0.3, y * 0.9, i > 1 ? -w * (0.55 - b * 0.55) : -w * 0.9, y - r / n); }
-  g.closePath(); g.fill();
-}
-// 칼과 몸을 감고 솟는 기운
-X.kind('ichigo_aura', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var C = IC[p.b], a = X.env(f, 0.12, 0.15), k = V.calmN ? 0 : Math.floor(f * p.dur * 18), up = out(f * 2), H = p.h * up;
-  function tongue(m) { g.beginPath(); g.moveTo(-8 * m, 3); for (var i = 0; i < 9; i++) { var e = sin(PI * (0.1 + i * 0.1)), z = (-15 + i * 3.75) * m; g.quadraticCurveTo(z - 1, -H * e * 0.2, z * (i % 2 ? 1 : 0.8), -H * e * (i % 2 ? 0.75 + 0.35 * hs(i + k * 9, p.sd) : 0.42) * m); } g.quadraticCurveTo(15 * m, -4, 8 * m, 3); g.quadraticCurveTo(0, 9 * m, -8 * m, 3); g.closePath(); g.fill(); }
-  g.save(); g.translate(x, y); g.globalAlpha = a * 0.3; g.fillStyle = C.glow; tongue(1.35); g.globalAlpha = a * 0.62; g.fillStyle = C.rim; tongue(1); g.globalAlpha = a * 0.42; g.fillStyle = C.core; tongue(0.55);
-  if (!p.no) { g.rotate(p.s * (0.15 + (f > 0.88 ? (f - 0.88) * 13 : 0))); g.globalAlpha = a; g.fillStyle = C.rim; g.fillRect(-3, -14 - 30 * up, 6, 30 * up); g.fillStyle = p.b ? '#15101a' : '#dfe8f2'; poly(g, [-2.2, -14, -2.2, -14 - 28 * up, 2.4, -18 - 32 * up, 2.4, -14]); }
-  g.restore(); g.globalAlpha = 1;
-} });
-// 땅을 가르며 나아가는, 사람 키 두 배의 송곳니
-X.kind('ichigo_fang', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var C = IC[p.b], el = f * p.dur, a = X.env(f, 0.05, 0.16), d = 8 + p.len * u01(f * 1.1), k = V.calmN ? 0 : Math.floor(el * 20), r = p.r * (0.55 + 0.45 * out(f * 5)), i;
-  frame(g, x + cos(p.a) * d, y - 6 + sin(p.a) * d, p.a, function () {
-    for (i = p.lean ? 0 : 2; i > 0; i--) { g.save(); g.translate(-i * 15, 0); g.globalAlpha = a * (0.4 - i * 0.12); g.fillStyle = C.glow; flameBack(g, r * (1 - i * 0.12), p.w, k + i, p.sd); g.restore(); }
-    g.globalAlpha = a * 0.28; g.fillStyle = C.rim; flameBack(g, r * 1.14, p.w * 1.35, k, p.sd); g.globalAlpha = a; g.fillStyle = C.rim; flameBack(g, r, p.w, k, p.sd); g.save(); g.translate(-1.5, 0); g.fillStyle = C.core; flameBack(g, r * 0.88, p.w * 0.68, k, p.sd); g.restore();
-  }); g.globalAlpha = 1;
-} });
-// 검은 턱: 위아래에서 송곳니가 맞물린다
-X.kind('ichigo_jaw', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var C = IC[1], q = f < 0.2 ? f / 0.2 : 1, gap = 46 * (1 - q * q) - 3, a = f < 0.5 ? X.env(f, 0.06, 0.01) : (1 - f) * 2, L = p.len, n = 5, i;
-  frame(g, x, y - 4, p.a, function () {
-    [-1, 1].forEach(function (s) { g.save(); g.scale(1, s); g.translate(s > 0 ? L / n / 2 : 0, gap + (f > 0.5 ? (f - 0.5) * 20 : 0));
-      lay(g, a, C.glow, f > 0.18 && f < 0.27 ? W : C.rim, C.core, function (m) { g.beginPath(); g.moveTo(-L / 2, 24); for (i = 0; i < n; i++) { var X0 = -L / 2 + L * i / n, w = L / n, h = (i % 2 ? 6 : -8) + (1 - m) * 16; g.lineTo(X0 + w * 0.1, 20 + (1 - m) * 6); g.quadraticCurveTo(X0 + w * 0.32, 8, X0 + w * 0.62, h - 6); g.quadraticCurveTo(X0 + w * 0.72, 10, X0 + w * 0.9, 20 + (1 - m) * 6); } g.lineTo(L / 2, 24); g.quadraticCurveTo(0, 38 - (1 - m) * 20, -L / 2, 24); g.closePath(); g.fill(); });
-      g.restore(); });
-  }); g.globalAlpha = 1;
-} });
 X.sound && X.sound('ichigoRoar', function (tone, noise) { noise(0.4, 0.26, 700, 0.6, 0, 'lowpass'); tone(210, 60, 0.4, 'sawtooth', 0.1); noise(0.12, 0.16, 3600, 0.8, 0, 'highpass'); }, 1.5);
 function ichigo(sid, big) {
-  var B = big ? [0.6, 0.76, 0.92, 1.08, 1.66] : [0.5, 0.66, 0.82, 1.0], last0 = B.length - 1, C = IC[big ? 1 : 0];
+  var B = big ? [0.6, 0.76, 0.92, 1.08, 1.66] : [0.5, 0.66, 0.82, 1.0];
   if (!U.combo(sid, big ? { beats: B, w: [1, 1, 1, 1, 4], k: 1.25, desc: '검은 초승달이 직선 5칸을 네 번 긁고 지나간 뒤, 송곳니처럼 맞물린다. 모두 더해 280%. 6초 동안 나를 노리게 하고 둘레 3칸 아군에게 공격의 120%만큼 보호막. 약점: 체력이 60%보다 낮은 아군이 셋 이상이면 세고 아무도 없으면 약하다.' }
     : { beats: B, w: [1, 1, 1, 2.2], k: 1.24, desc: '칼끝에서 초승달 꼴 칼바람을 날려 직선 5칸을 네 번 벤다. 모두 더해 220%. 5초 동안 나를 노리게 하고, 둘레 2칸 아군에게 공격의 80%만큼 보호막. 약점: 체력이 60%보다 낮은 아군이 셋 이상이면 세고 아무도 없으면 약하다.' })) return;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'ichigo', own: 1,
-    cast: function (c) {
-      open(c).dim(B[last0] + 0.45).castPose(C.rim).pose('back', B[0], big ? 6 : 5).sfx('charge');
-      c.fx('ichigo_aura', { x: c.ux, y: c.uy, s: c.s, b: big ? 1 : 0, h: big ? 62 : 44, dur: B[0] + 0.05 });
-      c.light(c.ux, c.uy - 0.6, 38, C.rim, 0.5, B[0]);
-      if (big) c.at(1.24, function () { c.pose('hop', 0.42, 8).sfx('swoosh').fx('ichigo_aura', { x: c.o[0], y: c.o[1], s: c.s, b: 1, h: 46, dur: 0.42 }); });
-    },
-    beat: function (c, i, last) {
-      var a = c.a0, m = on(c, 3), e = on(c, 5), q = on(c, 1 + i * 1.25);
-      if (!i) {
-        c.fx('ichigo_fang', { x: c.o[0], y: c.o[1], a: a, b: big ? 1 : 0, len: 86, r: big ? 48 : 36, w: big ? 17 : 13, lean: c.lite, dur: (big ? B[3] : B[3]) - B[0] + 0.16 });
-        c.fx('uf_scar', { x: c.o[0] + cos(a) * 0.6, y: c.o[1] + 0.35 + sin(a) * 0.6, a: a, len: 84, w: big ? 2.8 : 2, c: C.rim, c2: C.pale, grow: B[3] - B[0], dur: 2.6 });
-        c.sfx('ichigoRoar'); if (!c.calm) c.lunge(cos(a), sin(a));
-      }
-      if (!last) { c.sfx('slash').shake(big ? 0.18 : 0.12).light(q[0], q[1], 32, C.rim, 0.5, 0.14).burst(q[0], q[1] + 0.2, ['#5a4a3a', C.rim, C.pale], big ? 8 : 6, { spd: 46, up: 70, life: 0.5, grav: 150, size: 2 }); return; }
-      if (big) { c.fx('ichigo_jaw', { x: m[0], y: m[1], a: a, len: 96, dur: 0.72 }); c.at(0.17, function () { c.boom('ichigoRoar').flash(C.pale, 0.1).shake(0.45).wash(C.glow, 0.1, 0.8).light(m[0], m[1], 44, C.rim, 0.8, 0.35).fx('crack', { x: m[0], y: m[1] + 0.3, r: 30, n: 8, c: C.rim, dur: 2 }); c.spray(m[0], m[1], [C.core, C.rim, C.pale], 18, -PI / 2, 2.6, { spd: 130, up: 40, life: 0.55, size: 2 }); }); c.stop(0.09); }
-      else { c.boom('ichigoRoar').shake(0.3).stop(0.06).light(e[0], e[1], 36, C.pale, 0.7, 0.3).fx('ichigo_aura', { x: e[0], y: e[1], s: c.s, b: 0, no: 1, h: 72, dur: 0.5 }); c.spray(e[0], e[1], [W, C.rim, C.pale], 12, a, 1, { spd: 120, up: 46, life: 0.5, size: 2 }); }
-      c.at(0.26, function () { c.ring(c.o[0], c.o[1], big ? 54 : 38, C.pale, { dur: 0.5, rise: 5 }).sfx('shield'); });
-    } });
 }
 ichigo('w_ichigo', false); ichigo('w_ichigo_x', true);
 
