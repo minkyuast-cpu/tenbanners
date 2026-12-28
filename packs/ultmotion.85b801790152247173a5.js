@@ -59,13 +59,26 @@ M.wearWhile=function(c,keep,draw,size,buff){
   if(w&&!w.gone&&c.motionState)w.attire={a:c.motionState,epoch:c.V.wearEpoch,keep:keep,draw:draw,size:size,buff:buff};
 };
 
+
+var fasten={wet:'spray',def:'splinter',slow:'snare',atk:'smudge',mark:'seam'};
+var layers=Object.keys(fasten).map(function(k){return fasten[k];});
 M.clasp=function(c,w,table,key,draw){
   if(!w||w.gone||w.u.dead||!c.motionState)return;
   var sign=w.u[table][key];
   if(!sign||sign.t<=0)return;
-  var slot=key==='def'?'splinter':key==='slow'?'snare':'seam',power=sign.p,owner=sign.by;
+  var slot=fasten[key],power=sign.p,owner=sign.by;
+  w.traces=true;
   w[slot]={a:c.motionState,epoch:c.V.wearEpoch,draw:draw,
     keep:function(a,v){return v.u[table][key]===sign&&sign.t>0&&sign.p===power&&sign.by===owner;}};
+};
+M.drawTraces=function(g,w,v,x,y,spn,pose,step,scale){
+  var active=false;
+  for(var i=0;i<layers.length;i++){
+    var slot=layers[i],r=w[slot]&&M.worn(v,w,slot);
+    if(r)M.dress(g,r,w,v,x,y,true,spn,pose,step,scale);
+    if(w[slot])active=true; // 은신 중이라도 풀리지 않은 표식은 다시 보인다.
+  }
+  w.traces=active;
 };
 
 M.worn=function(v,w,slot){

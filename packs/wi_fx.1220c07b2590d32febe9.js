@@ -1915,26 +1915,6 @@ piece('lamp', 1, function (g, p, f, x, y, s) {
   }
 }, [0.06, 0.2, 0.55]);
 
-piece('wings', 1, function (g, p, f, x, y, s) {
-  var fl = [0, 2, 4, 2][rnd(f * 14) % 4], red = p.up ? '#ff5a4a' : '#c8302e', q = ease(u01(f * 4)), i, j, k, o;
-  for (o = 0; o < 2; o++) for (j = -1; j <= 1; j += 2) for (i = 0; i < 7; i++) {
-    var t = i / 6, wx = x + j * (4 + i * 3.6 * q) * s, top = y - 8 - (sin(t * 1.9) * (7 + fl * 1.6) + t * 2) * s * q, h = max(2, rnd((4 + sin((t * 0.8 + 0.2) * PI) * 9) * s * q));
-    for (k = 0; k < 3; k++) { var xx = wx + j * k * 1.5 - 2, yy = top + k * h / 3, hh = Math.ceil(h / 3); if (!o) rect(g, xx - 1, yy - 1, 6, hh + 2, K); else rect(g, xx, yy, 4, hh, k === 2 ? '#8a1a1a' : i % 2 ? red : '#e8504a'); }
-    if (o) rect(g, wx - 2, top, 4, 2, '#ff9a8a');
-  }
-}, [0.05, 0.3, 0.4]);
-
-piece('volley', 1, function (g, p, f, x, y, s) {
-  var n = p.lean ? 3 : 6, red = p.up ? '#ff5a4a' : '#c8302e', hz = abs(p.dx) >= abs(p.dy), i;
-  for (i = 0; i < n; i++) {
-    var q = u01(f * 2 - i * 0.07), o = ((i % 3) - 1) * 5 * s + (p.beat % 2 ? 2 : -2), l, fx, fy;
-    if (q <= 0) continue; l = p.len * (0.35 + 0.65 * ((i * 3 + p.beat * 2) % n + 1) / n) * ease(q); fx = x + p.dx * l - p.dy * o; fy = y - 7 + p.dy * l + p.dx * o;
-    if (q < 1) { bar(g, fx - p.dx * 12, fy - p.dy * 12, p.dx, p.dy, 8, 1, '#e8a0a0'); }
-    rect(g, fx - (hz ? 4 : 2), fy - (hz ? 2 : 4), hz ? 8 : 4, hz ? 4 : 8, K); rect(g, fx - (hz ? 3 : 1), fy - (hz ? 1 : 3), hz ? 6 : 2, hz ? 2 : 6, red); rect(g, fx + p.dx * 3 - 1, fy + p.dy * 3 - 1, 2, 2, W);
-    if (q >= 1 && f < 0.85) rect(g, fx - p.dx * 4 - 1, fy - p.dy * 4 + 3, 3, 1, '#7a1a1a');
-  }
-}, [0.03, 0.3, 0.5]);
-
 
 piece('smokesnake', 1, function (g, p, f, x, y, s) {
   var D = Math.sqrt(p.tx * p.tx + p.ty * p.ty) || 1, ux = p.tx / D, uy = p.ty / D, ext = ease(u01(f / 0.3)) * (1 - 0.7 * ease(u01((f - 0.55) / 0.4))), n = p.lean ? 6 : 11, i, z, hx, hy;
@@ -2377,7 +2357,6 @@ var V = {
   jeongpyeonggu: { cast: function (c, gr) { rise(c, '#e8dcc0', gr); }, beat: function (c, i, l, gr) { var L = lineLen(c) + 14; put(c, 'bigeo', c.ux, c.uy, gr, 0.9, far(c)); c.each(function (x, y) { var d = abs(x - c.ux) + abs(y - c.uy); c.at(min(0.7, (0.8 * (d * 16 + 8) / L + 0.1) * 0.9), function () { c.burst(x, y - 0.2, ['#c8b890', '#8a8478', WHITE], 3, { spd: 30, life: 0.3 }); }); }, 8); c.light(c.cx, c.cy, 30, '#e8dcc0', 0.6, 0.3).shake(0.2).boom('quakeHit'); bless(c, 2, '#e8dcc0', '#8ab8e8', 'shieldUp', gr); } },
   seonnyeo: { cast: function (c, gr) { rise(c, '#f0b8c8', gr); c.pose('rise', 0.4, 5); put(c, 'robe', c.ux, c.uy, gr, 1.3); if (!c.lite) c.fx('wi_feather', { x: c.ux, y: c.uy, n: 8, c: '#f8e0e8', c2: '#cfe8f4', dur: 1.4 }); }, beat: function (c, i, l, gr) { c.fx('arc', { x: c.ux, y: c.uy, r: 26, a0: 0, sw: 6.28, w: 3, c: '#f0b8c8', c2: '#cfe8f4', dur: 0.6 }); impact(c, c.ux, c.uy, '#f0b8c8', '#cfe8f4', 40, 'holy', gr); bless(c, 2, '#cfe8f4', '#f0b8c8', 'heal', gr); } },
   aladdin: { cast: function (c, gr) { rise(c, '#8ab8f0', gr); put(c, 'carpet', c.ux, c.uy, gr, 0.8, far(c)); }, beat: function (c, i, l, gr) { put(c, 'lamp', c.ux, c.uy, gr, 1.6); sweep(c, '#8ab8f0', '#e2c058', 'swoosh', gr); c.streak(gr ? 8 : 6, c.ang, '#e2c058', 0.5, 0.25); } },
-  earhart: { cast: function (c, gr) { rise(c, '#e8504a', gr); c.ghost(-c.dx, -c.dy, '#c8302e', 0.4, 0.6); put(c, 'wings', c.ux, c.uy, gr, 0.9); }, beat: function (c, i, l, gr) { put(c, 'volley', c.ux, c.uy, gr, 0.45, far(c, { beat: i })); c.each(function (x, y) { var d = abs(x - c.ux) + abs(y - c.uy); c.at(min(0.3, d * 0.03), function () { c.burst(x, y - 0.2, ['#c8302e', WHITE], 2, { spd: 30, life: 0.25 }); }); }, 9); c.hits(function (x, y) { c.shape({ k: 'slash', x: x, y: y, dur: 0.14, c: WHITE }); }, 3); c.light(c.cx, c.cy, 24, '#e8504a', 0.5, 0.2).shake(0.14).boom('arrow'); if (l && !c.lite) c.fx('wi_feather', { x: c.cx, y: c.cy, n: 8, c: '#c8302e', c2: '#e8504a', dur: 1.2 }); } },
   hook: { cast: function (c, gr) { rise(c, '#e8e8e8', gr); }, beat: function (c, i, l, gr) { if (!i) { put(c, 'smokesnake', c.ux, c.uy, gr, 0.6, to(c)); c.fx('cloud', { x: c.cx, y: c.cy, hgt: 0, w: 16, c: '#e8e8e8', dur: 0.8 }); c.burst(c.cx, c.cy - 0.3, ['#f0f0f0', '#c8ccd6'], 6, { spd: 24, life: 0.4 }); c.shake(0.14).boom('slash'); } else { put(c, 'jitte', c.cx, c.cy, gr, 0.7); oneHit(c, '#c8ccd6', '#a8202a', 'slash', gr); } } },
   sindbad: { cast: function (c, gr) { rise(c, '#8fd0ff', gr); }, mark: function (c, e, gr) { c.fx('sigil', { x: c.cx, y: c.cy, r: 28, sides: 6, c: '#bfe8ff', dur: e.dur + 0.2 }); put(c, 'iceblock', c.cx, c.cy, gr, e.dur); }, beat: function (c, i, l, gr) { put(c, 'icefield', c.cx, c.cy, gr, 2.0); c.fx('crack', { x: c.cx, y: c.cy, r: 26, n: 8, c: '#bfe8ff', dur: 1.4 }); impact(c, c.cx, c.cy, '#bfe8ff', '#4aa8d8', 44, 'quakeHit', gr); } },
   popeye: { cast: function (c, gr) { rise(c, '#5ac8f0', gr); }, beat: function (c, i, l, gr) { if (!i) { put(c, 'cola', c.ux, c.uy, gr, 0.6); c.burst(c.ux, c.uy - 0.6, ['#7a4a2c', '#5ac8f0', WHITE], 8, { up: 40, spd: 20, life: 0.5 }); c.float(c.ux, c.uy - 1, '콜라!', '#5ac8f0', { life: 0.9 }); c.boom('heal'); } else { put(c, 'chainfist', c.ux, c.uy, gr, 0.6, to(c)); c.lunge(c.dx, c.dy); c.shape({ k: 'impact', x: c.cx, y: c.cy, dur: 0.25, c: WHITE, r: 11 }); impact(c, c.cx, c.cy, '#e8c090', '#2a3a6a', 34, 'punch', gr); c.streak(gr ? 8 : 6, c.ang, '#aab4c8', 0.4, 0.25); } } },
@@ -2406,6 +2385,7 @@ var V = {
 };
 for (var k in V) V0[k] = V[k];
 DS.WI3_IDS.forEach(function (id) {
+  if (id === 'earhart') return;      // 세 차례의 깃털은 quillwind.js에서 그린다.
   if (id === 'odysseus') return;      // 신호탄과 병사는 signalflight.js에서 함께 맡는다.
   var w = DS.WI[id]; if (!w) return;
   ['', '_x'].forEach(function (sfx) {
@@ -3440,18 +3420,6 @@ guest('rokki', ['#4fc46a','#1f4a2a','#e8c64a','#8affa8','#e8d0b0'], 'dark', 'bac
   }
 });
 
-guest('klintu', ['#b07ae8','#2c2238','#e8d2a0','#ff7ab0'], 'arrow', 'back', 'multi', function (g,p,f,x,y,s,c) {
-  var m = Math.sqrt(p.bx*p.bx+p.by*p.by) || 1, ax = p.bx/m, ay = p.by/m-.9, q = u01((f-(p.beat%5)*.05)*5), r = rnd((13-7*q)*s), i;
-  var hx = x+ax*30*(1-q), hy = y-3+ay*30*(1-q);
-  R(g,x-r-3,y+2,4,1,c[1]); R(g,x+r,y+2,4,1,c[1]); R(g,x,y+2-r*.5-2,1,3,c[1]); R(g,x,y+2+r*.5,1,3,c[1]);
-  if (!p.lean) ring(g,x,y+2,r,r*.5,6,1,c[1],f*3);
-  if (q > 0) {
-    for (i = 1; i <= 6; i++) R(g,hx+ax*i*2+(q >= 1 ? sin(f*40)*i*.2 : 0),hy+ay*i*2,2,2,i > 4 ? c[1] : c[3]);
-    B(g,hx-1,hy-1,2,2,W);
-    if (q >= 1 && f < .7) spark(g,x,y-3,3,c[1]);
-  }
-});
-
 guest('pito', ['#f4f4f0','#2f4fa8','#e0342c','#fff4b0'], 'hook', 'hop', 'self', function (g,p,f,x,y,s,c) {
   var r = 46*s*ease(u01(f*2.2)), ry = r*.55, i, j, k, a, a2, cy = y+4, n = p.lean ? 2 : 3;
   R(g,x-r,cy,rnd(r*2),1,c[1]); R(g,x,cy-ry,1,rnd(ry*2),c[1]);      // 곧은 살은 한 번에
@@ -3468,20 +3436,6 @@ guest('pito', ['#f4f4f0','#2f4fa8','#e0342c','#fff4b0'], 'hook', 'hop', 'self', 
   }
   B(g,x-2,cy-2,4,4,c[3]); R(g,x-1,cy-1,2,2,c[2]);
 });
-
-guest('grut', ['#8ad85a','#6a4a2c','#ffe98a','#c8ff7a'], 'heal', 'rise', 'self', function (g,p,f,x,y,s,c) {
-  var q = ease(u01(f*2)), i, j;
-  for (i = -2; i <= 2; i++) {
-    var h = (22+(2-abs(i))*8)*s*q, xx = x+i*14*s, m = max(1,rnd(h/5));
-    for (j = 0; j < 5; j++) R(g,xx+rnd(sin(j*.9+i+f*3)*2)-1,y+6-(j+1)*m,3,m,c[2]);
-    if (q > .5) { B(g,xx-5,y+6-m*3,4,3,c[1]); B(g,xx+3,y+6-m*4.5,4,3,c[1]); }
-  }
-  if (q > .4) { R(g,x-2,y+6-rnd(38*s*q)+4,1,2,K); R(g,x+2,y+6-rnd(38*s*q)+4,1,2,K); }
-  for (i = 0; i < (p.lean ? 4 : 8); i++) {
-    var t = (f+hs(i,7))%1;
-    R(g,x+(hs(i+2,7)-.5)*70*s+sin(f*6+i)*3,y-t*44*s,2,2,i%2 ? c[3] : W);
-  }
-}, true);
 
 guest('toru', ['#ff9a2a','#a8481c','#ffe07a','#ffd24a'], 'runeTick', 'rise', 'tile', function (g,p,f,x,y,s,c) {
   var r = 18*s*ease(u01(f*2.5)), cy = y-12, i, j, a;
@@ -4737,13 +4691,6 @@ guest('rai', ['#e0342c','#5a1018','#ff9a8a','#ff5a6a'], 'dark', 'rise', 'self', 
   for (i = -1; i <= 1; i += 2) { R(g,x+i*10,y-40+rnd(12*q),2,12,c[1]); R(g,x+i*10-2,y-34+rnd(12*q),6,2,c[1]); }
 });
 
-
-guest('sooyoung', ['#7a5ad8','#1a1428','#c8b8ff','#b08aff'], 'curse', 'back', 'tile', function (g,p,f,x,y,s,c) {
-  var q = ease(u01(f*3.4)), sx = x+p.bx*(1-q), sy = y+p.by*(1-q), i;
-  for (i = 1; i <= 3; i++) { var o = (1-q)*i*.12; if (q < 1) R(g,x+p.bx*(1-q+o)-3,y+p.by*(1-q+o)-14,6,12,c[2]); }
-  R(g,sx-4,sy-15,8,13,K); R(g,sx-3,sy-14,6,11,c[2]); R(g,sx-3,sy-19,6,5,K); R(g,sx-2,sy-18,1,1,c[1]); R(g,sx+1,sy-18,1,1,c[1]);
-  if (q >= 1) for (i = -2; i <= 2; i++) { var h = max(2,rnd((18-abs(i)*5)*s*(1+.25*sin(f*28+i)))); R(g,x+i*4-2,y+3-h,4,h,c[2]); R(g,x+i*4-2,y+3-h,4,2,c[1]); }
-});
 
 guest('frank', ['#b08ae8','#3a2060','#e0c8ff','#ff7ab8'], 'meteorHit', 'rise', 'tile', function (g,p,f,x,y,s,c) {
   var q = u01(f*3), e = ease(u01((f-.33)/.67)), ty = y-6-70*(1-q*q), L = rnd(34*s), n = p.lean ? 5 : 8, i;
