@@ -127,14 +127,7 @@ guest('mando', ['#c9d2e4','#5a6478','#ffb03a','#ffffff'], 'whirl', 'spin', 'self
 // ── 궁병 ──
 // 주디의 당근 펜과 녹음테이프는 voicecoil.js에서 그린다.
 // 네 갈래 채찍과 아홉 톱니는 moonlash.js에서 그린다.
-// 닉. 발바닥 꼴 얼음과자가 빙글 돌며 날아가 터진다.
-guest('nick', ['#e0443c','#3f8a4a','#ffffff','#ff8a5a','#d8b070'], 'punch', 'back', 'tile', function (g,p,f,x,y,s,c) {
-  var q = u01(f*3.4), px = x+p.bx*(1-q), py = y+p.by*(1-q)-8-sin(q*PI)*12, z = s > 1 ? 3 : 2, fl = rnd(f*16)%2, i;
-  if (q < 1) { B(g,px-2*z,py-2*z,4*z,3*z,c[1]); R(g,px-2*z,py-3*z,z,z,c[1]); R(g,px,py-3*z-1,z,z,c[1]); R(g,px+z,py-3*z,z,z,c[1]); R(g,px-(fl ? 1 : 0),py+z,fl ? 2 : 1,3*z,c[5]); return; }
-  var e = ease(u01((f-.3)/.7)); ring(g,x,y-7,14*s*e,12*s*e,10,2,c[1],0);
-  for (i = 0; i < (p.lean ? 4 : 7); i++) { var a = i*T/7+.4; R(g,x+cos(a)*(4+14*e)*s-1,y-7+sin(a)*(4+12*e)*s+e*e*8-1,3,3,i%2 ? c[1] : c[3]); }
-  R(g,x-1,y-2,2,7,c[5]);
-});
+// 닉의 얼음과자와 동전은 sherbet.js에서 그린다.
 // ── 승려 ──
 // 포. 새끼손가락을 편다. 금빛 물결이 아주 멀리까지 번진다.
 guest('po', ['#ffe45c','#c8a04a','#ffffff','#fff6a0','#f4f0e8'], 'quakeHit', 'sink', 'tile', function (g,p,f,x,y,s,c) {

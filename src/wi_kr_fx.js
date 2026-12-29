@@ -117,24 +117,10 @@ guest('pororo', ['#6a9aff','#27447a','#f2a03a','#a8c8ff'], 'quakeHit', 'hop', 't
   if (q < 1 || f < .5) { disc(g,x,by,r+1,K); disc(g,x,by,r,c[1]); R(g,x-rnd(r*.5),by,r,rnd(r*.6),W); R(g,x-1,by+1,3,2,c[3]); R(g,x-r,by-r+1,r*2,2,'#d8a04a'); }
   if (f > .33) { ring(g,x,y+4,30*s*e,15*s*e,12,2,W,0); for (i = 0; i < n; i++) { var a = i*T/n+.3; B(g,x+cos(a)*(8+22*e)*s-2,y+sin(a)*8*s-rnd(sin(e*PI)*18*s)-2,4,4,W); } }
 });
-// 도우너. 바이올린 소리가 별과 음표가 되어 꽂힌다.
-guest('douner', ['#ffe45c','#a85a2c','#8fd0ff','#fff6a0'], 'chant', 'spin', 'multi', function (g,p,f,x,y,s,c) {
-  var d = (p.beat%4)*.07, q = u01((f-d)*4), ny = y-40+30*q, i;
-  if (q <= 0) return;
-  if (q < 1) { B(g,x-2,ny,4,3,c[1]); R(g,x+1,ny-7,1,7,K); R(g,x+1,ny-7,4,2,K); R(g,x-1,ny-10,1,3,c[3]); }
-  else { spark(g,x,y-8,rnd(5*s),c[1]); if (!p.lean) for (i = 0; i < 4; i++) { var a = i*T/4+f*6; R(g,x+cos(a)*11*s-1,y-8+sin(a)*8*s-1,2,2,i%2 ? c[3] : W); } ring(g,x,y+4,9*s,4.5*s,6,1,c[3],f*3); }
-});
+// 도우너의 바이올린과 모래시계는 timebow.js에서 실제 박자에 맞춰 그린다.
 // 베르의 나팔과 잔향은 glasshorn.js에서 함께 그린다.
 // ── 해병 ──
-// 고길동. 빗자루를 한 바퀴 휘두른다. 먼지가 인다.
-guest('gildong', ['#d8b070','#7a4a2c','#ffffff','#ffe08a'], 'whirl', 'spin', 'self', function (g,p,f,x,y,s,c) {
-  var d = p.dx < 0 ? -1 : 1, a = -1.4+d*T*1.3*ease(f), r = 26*s, n = p.lean ? 6 : 10, i;
-  for (i = n; i >= 1; i--) { var b = a-d*i*.2, m = rnd(3+i*.3); R(g,x+cos(b)*r-m/2,y+2+sin(b)*r*.55-m/2,m,m,'#e8dcc8'); }
-  for (i = 1; i <= 5; i++) R(g,x+cos(a)*r*i/6-1,y-4+sin(a)*r*.55*i/6-1,3,3,c[2]);
-  var hx = x+cos(a)*r, hy = y-4+sin(a)*r*.55;
-  B(g,hx-4,hy-4,8,8,c[1]); R(g,hx-4,hy-4,8,2,'#e0443c'); R(g,hx-2,hy-1,1,5,c[2]); R(g,hx+1,hy-1,1,5,c[2]);
-  if (!p.lean) { R(g,x-3,y-30,2,6,c[3]); R(g,x+3,y-32,2,7,c[3]); R(g,x-8,y-27,2,4,c[3]); }
-});
+// 고길동의 빗자루와 밥상은 trayturn.js에서 그린다.
 // 크롱. 꼬리로 한 바퀴 쓸고 발을 구른다.
 guest('crong', ['#7ac45a','#3f8a4a','#f2e08a','#b8ff6a'], 'quakeHit', 'hop', 'self', function (g,p,f,x,y,s,c) {
   var d = p.dx < 0 ? -1 : 1, a = 1+d*T*1.1*ease(f), r = 24*s, n = p.lean ? 6 : 10, i;
@@ -178,13 +164,6 @@ guest('mori', ['#6ac4ff','#27447a','#ffffff','#ffe45c'], 'kick', 'spin', 'tile',
   for (i = 0; i < n; i++) { var t = i/(n-1), a = a0+2.2-sw*t, r = (14+6*sin(t*PI))*s, w = rnd(sin(t*PI)*3)+2; R(g,x+cos(a)*r-w/2,y-7+sin(a)*r*.8-w/2,w,w,t > .7 ? W : c[1]); }
   var e = ease(u01((f-.25)/.75)); ring(g,x,y+4,26*s*e,13*s*e,10,2,c[1],0);
   for (i = 0; i < 3; i++) R(g,x+ax*(14+i*9)*s*e-1,y-7-i*3,3,2,W);
-});
-// 박형석. 본 대로 따라 하는 주먹이 잔상을 남기며 꽂힌다.
-guest('hyungseok', ['#c9d2e4','#3a3a48','#ffffff','#fff1b6','#f2d6b0'], 'punch', 'back', 'multi', function (g,p,f,x,y,s,c) {
-  var d = (p.beat%5)*.05, q = u01((f-d)*5), m = Math.sqrt(p.bx*p.bx+p.by*p.by) || 1, ax = p.bx/m, ay = p.by/m, i;
-  if (q <= 0) return;
-  for (i = 2; i >= 0; i--) { var o = (1-q)*20+i*5; if (i && q >= 1) continue; R(g,x+ax*o-3,y-8+ay*o-3,7,6,i ? c[1] : K); if (!i) { R(g,x+ax*o-2,y-8+ay*o-2,5,4,c[5]); R(g,x+ax*o-2,y-7+ay*o,5,1,K); } }
-  if (q >= 1 && f < d+.6) { spark(g,x-ax*3,y-8-ay*3,rnd(5*s),W); R(g,x-ax*9-1,y-8-ay*9-1,2,2,c[1]); }
 });
 // 또치. 긴 다리로 걷어차고 깃털이 흩날린다.
 guest('ttochi', ['#f2a03a','#8a5a3c','#ffffff','#ffc86a'], 'kick', 'hop', 'self', function (g,p,f,x,y,s,c) {

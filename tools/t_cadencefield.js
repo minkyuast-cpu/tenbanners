@@ -9,6 +9,7 @@ module.exports=async (page,shot,L)=>{
     let fields=0,duels=0,inherited=0;
     const counts=[];
     const correction={
+      frieren:['0.624,0.624,0.624,0.624,1.497','0.548,0.548,0.548,0.548,0.548,0.548,1.865'],
       jeangrey:['3.6','4.5'],
       dooly:['2.2','2.9'],
       inumaki:['0.536,0.536,1.072','0.53,0.53,1.588'],
@@ -86,6 +87,8 @@ module.exports=async (page,shot,L)=>{
         if(after&&!field){
           const M=D.ultMotion,actor=v.vu[u.id],victim=v.vu[target.id];
           const traces=[];
+          if((id==='gildong'&&big)||['nick','ghost','hyungseok'].includes(id))traces.push([actor,'attire'],[victim,'snare']);
+          if(id==='quicksilver'||id==='douner')traces.push([actor,'attire'],[victim,'seam']);
           if(id==='zenitsu'&&big)traces.push([victim,'snare']);
           if(id==='dooly')traces.push([actor,'attire'],[victim,'spray']);
           if(id==='ribawi'||id==='catwoman'){
@@ -107,7 +110,7 @@ module.exports=async (page,shot,L)=>{
           if(big&&(id==='hisoka'||id==='kizaru'))traces.push([victim,'seam']);
           if(big&&id==='kizaru')traces.push([actor,'attire']);
           if(id==='endeavor')traces.push([victim,'cinder']);
-          if(id==='mihawk'||id==='soro'||id==='endorsi')traces.push([actor,'attire'],[victim,'splinter']);
+          if(id==='mihawk'||id==='soro'||id==='endorsi'||id==='tanjiru')traces.push([actor,'attire'],[victim,'splinter']);
           if(id==='frankenstein'){
             const summoned=v.vu[v.skLast[u.id].shoal.raised];
             check(summoned&&summoned.u.owner===u.id,'소환수');
@@ -295,5 +298,5 @@ module.exports=async (page,shot,L)=>{
     return {fields,duels,inherited,errors:D.skfx.stat.err,counts};
   },roster);
   console.log('hits',result.counts.join(','));
-  L.assert(result.fields===504&&result.duels===1008&&result.inherited===944&&!result.errors,'들판 504회, 전당 양쪽 1008회와 계승 944회');
+  L.assert(result.fields===520&&result.duels===1040&&result.inherited===976&&!result.errors,'들판 520회, 전당 양쪽 1040회와 계승 976회');
 };

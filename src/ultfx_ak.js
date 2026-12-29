@@ -1,6 +1,6 @@
 // 명품 필살기 (ak): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
 //   이름난 이들의 얼굴과 몸은 그리지 않는다. 물건과 그림자와 장면으로: 훈이 = 쇠 발과 날아가는 두 주먹, 도우너 = 나는 바이올린과 시간 굴, 크롱 = 꼬리와 발자국, 희동이 = 젖병과 공갈 젖꼭지, 또치 = 긴 다리와 서커스 천막,
-//   차현수 = 날 선 날개 하나, 박형석 = 거울과 두 그림자, 한수영 = 펜과 검은 불꽃(quill.js), 한대위 = 물을 뿜는 해태 석상, 영희 = 무궁화와 달고나
+//   차현수 = 날 선 날개 하나, 박형석 = mirrorfist.js, 한수영 = 펜과 검은 불꽃(quill.js), 한대위 = 물을 뿜는 해태 석상, 영희 = 무궁화와 달고나
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
@@ -34,22 +34,7 @@ both(function (big) {
   if (!U.combo('w_hooni' + (big ? '_x' : ''), big ? { beats: B, w: [1, 1, 1, 3.6], k: 1.17, desc: '로켓 주먹 둘이 둘레를 돌며 2칸 적을 세 번 치고, 한가운데에서 맞부딪쳐 터진다. 모두 더해 260%, 두 칸 밀어낸다. 7초 동안 나를 노리게 하고 공격의 140%만큼 보호막. 둘레 3칸 아군은 게이지 +25.' } : { beats: B, w: [1, 1, 1.8], k: 1.14, desc: '쇠 장화로 두 번 구르고 크게 돌려 찬다. 둘레 2칸 적에게 모두 더해 200%, 두 칸 밀어낸다. 6초 동안 나를 노리게 하고 공격의 100%만큼 보호막을 두른다.' })) return;
 });
 
-// ───────── 도우너 · 나는 바이올린과 시간 굴 ─────────
-var DN = { wood: '#c8692c', dark: '#5e2a14', light: '#f0a050', gold: '#ffd850', pale: '#fff8d8', violet: '#8c5cf0', blue: '#4fb0ff', pink: '#ff86c0', night: '#231a4a' };
-function violin(g) { [[DN.dark, 1.5], [DN.wood, 0]].forEach(function (C) { var o = C[1]; g.fillStyle = C[0]; g.beginPath(); g.moveTo(-26 - o, 0); g.bezierCurveTo(-26 - o, -15 - o, -9, -14 - o, -6, -7 - o); g.quadraticCurveTo(0, -5 - o, 4, -7 - o); g.bezierCurveTo(9, -12 - o, 21 + o, -9 - o, 21 + o, 0); g.bezierCurveTo(21 + o, 9 + o, 9, 12 + o, 4, 7 + o); g.quadraticCurveTo(0, 5 + o, -6, 7 + o); g.bezierCurveTo(-9, 14 + o, -26 - o, 15 + o, -26 - o, 0); g.fill(); }); g.fillStyle = DN.light; g.beginPath(); g.ellipse(-15, -5, 7, 3, -0.2, 0, 7); g.fill(); box(g, DN.dark, 8, -2.4, 34, 4.8); ball(g, DN.dark, 44, 0, 4.4); [32, 38].forEach(function (d) { box(g, DN.gold, d, -6, 2, 12); }); box(g, DN.dark, -9, -5.6, 2, 11.2); [-1.5, 0, 1.5].forEach(function (d) { box(g, DN.pale, -20, d - 0.3, 56, 0.6); }); [-1, 1].forEach(function (s) { box(g, DN.dark, -6, s * 4.6 - 0.6, 6, 1.2); }); }
-// 바이올린이 별 꼬리를 끌고 적에게서 적으로 갈지자로 난다 (p.pts = 들를 곳, 하나에 p.gap 초). 각성은 뒤에서 시간 굴이 돈다
-X.kind('doun_fly', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, a = min(1, el * 9) * (1 - u01((el - p.dur + 0.25) * 4)), n = p.pts.length, i, P = [], tm = V.calmN ? 0.4 : el; if (p.big) { var o = out(el * 3); for (i = 0; i < 6; i++) { var u = ((i + tm * 2.2) % 6) / 6, R = 10 + 66 * u; at(g, x, y - 26, (i % 2 ? 1 : -1) * tm * 1.6 + i, [o, o * 0.82], function () { g.globalAlpha = a * (0.25 + 0.6 * u) * (1 - u01((u - 0.8) * 5)); g.fillStyle = [DN.violet, DN.blue, DN.pink][i % 3]; ring(g, 0, 0, R, R, 3 + 5 * u); g.fillStyle = DN.pale; for (var j = 0; j < 12; j++) at(g, 0, 0, j * PI / 6, 1, function () { g.fillRect(R - 9 * u - 5, -0.7, 5 * u + 2, 1.4); }); }); } g.globalAlpha = a * 0.7; ball(g, DN.night, x, y - 26, 11 * o, 9 * o); }
-  function pt(t) { var s = max(0, min(n - 1, t / p.gap)), k = min(n - 2, Math.floor(s)), u = X.ease(s - k); if (n < 2) return [p.pts[0][0] * 16 + 8, p.pts[0][1] * 16 - 4]; var A = p.pts[k], B = p.pts[k + 1]; return [(A[0] + (B[0] - A[0]) * u) * 16 + 8, (A[1] + (B[1] - A[1]) * u) * 16 - 6 - 24 * sin(PI * u)]; } var T = max(0, el - p.t0); for (i = 0; i <= 18; i++) P.push(pt(max(0, T - 0.42 + 0.42 * i / 18))); [[DN.violet, 6.5, 0.35], [DN.pink, 3.8, 0.7], [DN.pale, 1.3, 1]].forEach(function (C) { g.globalAlpha = a * C[2]; g.fillStyle = C[0]; band(g, P, function (v) { return C[1] * v; }); }); for (i = 2; i < 17; i += 3) { g.globalAlpha = a * i / 18; g.fillStyle = i % 2 ? DN.gold : DN.blue; at(g, P[i][0], P[i][1] + 7 * sin(i * 2 + tm * 9), i + tm * 5, 1, function () { star(g, 0, 0, 7); }); } var H = P[18], K = P[16], r = Math.atan2(H[1] - K[1], H[0] - K[0] || 0.01); at(g, H[0], H[1], V.calmN ? 0 : r * 0.6 + 0.3 * sin(tm * 14), [cos(r) < 0 ? -0.95 : 0.95, 0.95], function () { g.globalAlpha = a; violin(g); }); g.globalAlpha = 1;
-} });
-X.kind('doun_dizzy', { L: 1, draw: function (g, p, f, time, V, x, y) { var F = U.follow(V, p), a = X.env(f, 0.1, 0.3), i; g.globalAlpha = a; for (i = 0; i < 4; i++) { var z = f * 11 + i * PI / 2; g.fillStyle = [DN.gold, DN.pink, DN.blue, DN.violet][i]; star(g, F[0] + cos(z) * 12, F[1] - 14 + sin(z) * 4, 6); } g.globalAlpha = 1; } });
-both(function (big) {
-  reg('douner', big, {
-    cast: function (c) { open(c).dim(big ? 1.6 : 1.3).castPose(DN.pink).sfx('blink').light(c.ux, c.uy, 38, DN.violet, 0.5, 0.4); },
-    beat: function (c) { var T = [[c.o[0], c.o[1]]], gap = big ? 0.17 : 0.15, t0 = big ? 0.26 : 0.06, cols = [DN.gold, DN.pink, DN.blue]; c.hits(function (x, y) { T.push([x, y]); }, 5); if (big) { T.push([c.o[0], c.o[1] - 3]); c.wash(DN.night, 0.1, 1.2); } c.fx('doun_fly', { x: c.o[0], y: c.o[1], big: big, pts: T, gap: gap, t0: t0, dur: t0 + gap * (T.length - 1) + 0.5 }); c.sfx('leap').shake(0.12); chips(c, cols, 3); many(c, t0 + gap, gap, function (q, i, id) { c.boom(i % 2 ? 'starFall' : 'punch').shake(0.17).light(q[0], q[1], 32, DN.gold, 0.55, 0.2).burst(q[0], q[1] - 0.4, cols, big ? 7 : 6, { spd: 70, up: 44, life: 0.6, size: 2 }); if (!i) c.stop(0.05); c.fx('doun_dizzy', { x: q[0], y: q[1], tid: id, lx: q[0], ly: q[1], dur: 1 }); }); if (big) c.at(t0 + gap * (T.length - 1), function () { c.boom('blink').shake(0.3).flash(DN.pale, 0.08).ring(c.o[0], c.o[1] - 1.4, 60, DN.violet, { dur: 0.5, w: 3 }).spray(c.o[0], c.o[1] - 1.6, cols, 14, -PI / 2, 3, { spd: 95, up: 10, life: 0.7, size: 2 }); }); }
-  });
-});
-
+// 도우너의 바이올린과 모래시계는 timebow.js에서 실제 박자에 맞춰 그린다.
 // ───────── 크롱 · 꼬리와 발자국 ─────────
 both(function (big) {
   var B = big ? [0.36, 0.56, 0.76, 1.34] : [0.36, 0.82];
@@ -96,22 +81,6 @@ both(function (big) {
 both(function (big) {
   var B = big ? [0.44, 0.64, 0.84, 1.44] : [0.42, 0.62, 1.04];
   U.combo('w_hyunsu' + (big ? '_x' : ''), big ? { beats: B, w: [1, 1, 1, 3.4], k: 1.21, desc: '날개로 몸을 감싸 버틴다. 안의 빛이 세 번 뛰며 둘레 2칸 적을 베고, 날개를 활짝 열어 한 번 더 찌른다. 모두 더해 290%. 두 칸 밀어내고 게이지를 45 깎는다. 둘레 3칸 아군은 게이지 +25.' } : { beats: B, w: [1, 1, 1.9], k: 1.18, desc: '한쪽 팔이 날 선 날개로 바뀌어 둘레 2칸 적을 세 번 휩쓴다. 모두 더해 220%. 두 칸 밀어내고 게이지를 30 깎는다.' });
-});
-
-// ───────── 박형석 · 거울과 두 그림자 ─────────
-var HK = { ink: '#14161f', a: '#3c62b8', b: '#e0913a', glass: '#cfe6f8', glass2: '#8fb4d6', frame: '#4a3a30', gold: '#d9ae62', pale: '#f8fcff', wrap: '#f4efe4' };
-function shade(g, slim, k) {      // 얼굴 없는 그림자. slim 1 = 길고 곧은 몸, 0 = 둥글고 작은 몸. k = 주먹을 내민 만큼
-  var h = slim ? 44 : 31, w = slim ? 9 : 14; ball(g, g.fillStyle, 0, -h - 6, slim ? 6 : 7.4, slim ? 7 : 7.4); g.beginPath(); g.moveTo(-w * 0.8, -h); g.quadraticCurveTo(0, -h - 5, w * 0.8, -h); g.quadraticCurveTo(w * (slim ? 1 : 1.35), -h * 0.6, w * (slim ? 0.7 : 1.15), -h * 0.36); g.lineTo(w * 1.15 + 5 * k, 4); g.lineTo(w * 0.35 + 5 * k, 4); g.lineTo(0, -h * 0.22); g.lineTo(-w * 0.6 - 6 * k, 4); g.lineTo(-w * 1.35 - 6 * k, 4); g.lineTo(-w * (slim ? 0.7 : 1.15), -h * 0.36); g.quadraticCurveTo(-w * (slim ? 1 : 1.35), -h * 0.6, -w * 0.8, -h); g.fill(); g.strokeStyle = g.fillStyle; g.lineCap = 'round'; g.lineWidth = slim ? 5 : 6.6; g.beginPath(); g.moveTo(w * 0.6, -h + 4); g.lineTo(w + 6 + 6 * k, -h + 9 - 4 * k); g.lineTo(w + 5 + 22 * k, -h - 2 + 6 * k); g.moveTo(-w * 0.6, -h + 4); g.lineTo(-w - 5, -h + 13); g.lineTo(-w + 3, -h + 7); g.stroke(); g.lineCap = 'butt'; ball(g, g.fillStyle, w + 7 + 23 * k, -h - 2 + 6 * k, slim ? 4.4 : 5.4);
-}
-// 전신 거울: 앞에는 둥근 그림자, 거울 속에는 긴 그림자. 같은 자세를 따라 하다가 거울이 깨지며 둘이 하나로 겹친다
-X.kind('hyeong_mirror', { L: 1, draw: function (g, p, f, time, V, x, y) { var el = f * p.dur, a = min(1, el * 9) * (1 - u01((el - p.dur + 0.24) * 4.2)), up = out(el * 6), i, Y = y - 14, b = p.big ? el - p.brk : -1, k = V.calmN ? 0.5 : 0.5 + 0.5 * sin(el * 15); if (b < 0) at(g, x, Y, 0, [1, up], function () { g.globalAlpha = a; box(g, HK.ink, -25, -74, 50, 78); box(g, HK.frame, -23.6, -72.6, 47.2, 75.2); box(g, HK.gold, -20.6, -69.6, 41.2, 69.2); box(g, HK.glass2, -18.6, -67.6, 37.2, 65.2); g.globalAlpha = a * 0.55; col(g, HK.glass, [-18, -67, 2, -67, -18, -30]); col(g, HK.glass, [18, -44, 18, -20, 2, -3, -8, -3]); g.globalAlpha = a * 0.92; g.save(); g.beginPath(); g.rect(-18.6, -67.6, 37.2, 65.2); g.clip(); g.translate(-4, -6); g.fillStyle = HK.a; shade(g, 1, k); g.restore(); }); else for (i = 0; i < 14; i++) { var z = i * 2.4, v = 34 + 70 * hs(i, 3); at(g, x + (hs(i, 5) - 0.5) * 34 + cos(z) * v * b * 1.4, Y - 66 * hs(i, 7) + sin(z) * v * b * 0.6 - 30 * b + 170 * b * b, b * 9 * (hs(i, 9) - 0.5), 1, function () { g.globalAlpha = a * (1 - u01((b - 0.4) * 3)); col(g, i % 3 ? HK.glass : HK.glass2, [-7, 3, 1, -9, 7, 1, -1, 7]); g.globalAlpha *= 0.8; col(g, W, [-4, 2, 1, -6, 2, 0]); }); } g.globalAlpha = 1; } });
-// 적마다 그림자가 나타나 한 가지씩 다른 자세로 친다: 짝수는 둥근 이, 홀수는 긴 이. 각성은 둘이 양쪽에서 한꺼번에
-X.kind('hyeong_hit', { L: 1, draw: function (g, p, f, time, V, x, y) { var el = f * p.dur, F = U.follow(V, p), q = out(el * 9), a = 1 - u01((el - 0.2) * 5), i; (p.two ? [0, 1] : [p.n % 2]).forEach(function (m) { var s = (p.two ? (m ? 1 : -1) : p.sd), r = [0, -0.35, 0.3, -0.15, 0.5][p.n % 5]; at(g, F[0] - s * (33 - 11 * q), F[1] + 8, s * r * 0.5, [s * 0.68, 0.68], function () { for (i = 2; i >= 0; i--) { g.globalAlpha = a * (i ? 0.16 : 0.9); g.fillStyle = m ? HK.a : HK.b; g.save(); g.translate(-i * 10 * (1 - q * 0.5), 0); shade(g, m, q); g.restore(); if (!i) { g.globalAlpha = a; g.fillStyle = HK.wrap; ball(g, HK.wrap, (m ? 9 : 14) + 7 + 23 * q, (m ? -44 : -31) + 4, 4.4); } } }); }); if (el > 0.07) { g.globalAlpha = a; g.fillStyle = HK.pale; for (i = 0; i < 8; i++) at(g, F[0], F[1] - 16, i * PI / 4 + p.n, 1, function () { lens(g, 5, 11 + 60 * (el - 0.07), 2.2); g.fill(); }); } g.globalAlpha = 1; } });
-both(function (big) {
-  reg('hyungseok', big, {
-    cast: function (c) { open(c).dim(big ? 1.6 : 1.2).castPose(HK.gold).sfx('ready').light(c.ux, c.uy, 34, HK.glass, 0.45, 0.4); },
-    beat: function (c) { var ids = c.ids || [], cols = [HK.b, HK.a, HK.pale], t0 = big ? 0.56 : 0.16, gap = big ? 0.13 : 0.12; chips(c, cols, 3); c.sfx('blink').shake(0.1); c.fx('hyeong_mirror', { x: c.o[0], y: c.o[1], big: big, brk: 0.46, dur: big ? 1.3 : 0.95 }); if (big) c.at(0.46, function () { c.boom('iceBreak').shake(0.3).flash(HK.pale, 0.08).light(c.o[0], c.o[1] - 2, 40, HK.glass, 0.6, 0.3); }); many(c, t0, gap, function (q, i, id) { c.fx('hyeong_hit', { x: q[0], y: q[1], tid: id, lx: q[0], ly: q[1], n: i, sd: i % 2 ? -1 : 1, two: big, dur: 0.42 }); c.at(0.07, function () { c.boom(i % 2 ? 'kick' : 'punch').shake(big ? 0.24 : 0.18).light(q[0], q[1], 28, HK.pale, 0.5, 0.18).burst(q[0], q[1] - 0.6, cols, 6, { spd: 72, up: 34, life: 0.45, size: 2 }); if (!i) c.stop(0.05); }); }); }
-  });
 });
 
 // ───────── 한수영 · 펜과 검은 불꽃 ─────────

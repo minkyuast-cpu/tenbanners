@@ -11,7 +11,6 @@ var R = H.rect, W = '#fffff1', K = '#1b1626', PI = Math.PI, T = PI * 2;
 var sin = Math.sin, cos = Math.cos, abs = Math.abs, min = Math.min, max = Math.max, rnd = Math.round, ease = X.ease;
 function u01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
 function B(g, x, y, w, h, col) { R(g, x-1, y-1, w+2, h+2, K); R(g, x, y, w, h, col); }
-function spark(g, x, y, r, col) { R(g, x-r, y, r*2+1, 1, col); R(g, x, y-r, 1, r*2+1, col); R(g, x-1, y-1, 3, 3, W); }
 function ring(g, x, y, rx, ry, n, w, col, ph) {
   for (var i = 0; i < n; i++) { var a = i*T/n + (ph || 0); R(g, x+cos(a)*rx-w/2, y+sin(a)*ry-w/2, w, w, col); }
 }
@@ -31,16 +30,13 @@ function stamp(g, rows, c, x, y, z, flip) {
 }
 var HORN = ['....000','..00330','00333.0','0333..0','.00..00'];
 var NOTE = ['..00','..010','..0.0','000..','0110.','.00..'];
-var FRUIT = ['...0..','.0000.','011110','011310','.0110.','..00..'];
 
-// 각성 필살기의 끝동작. 표에 없으면 awaken.js 가 기술 꼴(fx)로 공용 끝동작을 고르는데, 에오메르(quake → 바위 기둥)와
-//   퀵실버(slash → 엇갈린 큰 칼빛)는 제 연출과 겹쳐 화면이 붐볐다. 또 공용 끝동작은 다른 위인과 겹친다(t_cadence 는 사람마다 다른 짝을 바란다).
-//   그래서 열 명 모두 cadence.js 의 표(D.awakeScore)에 아직 아무도 안 쓴 짝(움직임/소품)을 더한다.
+// 각성 필살기의 끝동작이 공용 연출과 겹치지 않도록 움직임과 소품을 지정한다.
 //   cadence.js 는 이 파일보다 늦게 읽히므로, 모든 파일을 다 읽은 뒤(마이크로태스크)에 넣는다. 이미 누가 정했으면 건드리지 않는다.
 var OWN_END = {
   eomer: ['orbit', 'spear', '창을 둥글게 세워 둘레 지키기'], drogo: ['upper', 'moon', '초승달 칼로 걷어 올리기'],
   valkyrie: ['drop', 'feather', '깃털을 접고 내리꽂기'], mumen: ['roll', 'ring', '바퀴 같은 고리를 굴려 밀기'],
-  iida: ['pulse', 'gear', '엔진 톱니를 겹겹이 돌리기'], quicksilver: ['relay', 'shoe', '발자국으로 적을 차례로 잇기'],
+  iida: ['pulse', 'gear', '엔진 톱니를 겹겹이 돌리기'],
   dash: ['road', 'shoe', '달린 길에 발자국 남기기'], jessie: ['chime', 'heart', '요들 메아리에 마음 띄우기'],
   grievous: ['scissor', 'blade', '네 칼날로 죄어 오기'], kakashi: ['rise', 'bolt', '땅에서 번개 솟구치기']
 };
@@ -111,21 +107,6 @@ rider('iida', ['#7ac8f8','#3f6fd0','#e8ecf0','#ffffff','#bfe4ff'], 'zap', 'back'
     R(g,sx+p.dx*l-1,sy+p.dy*l-1,3,3,W);
   }
   if (f > .4 && f < .9) for (i = 0; i < 3; i++) R(g,x+p.dx*l-ox*(i-1)*3-1,y-14-(f-.6)*20-i*2,2,2,'#d8dde8');
-});
-// 퀵실버. 화면이 아주 느려지고, 맞을 적 곁에 은빛 발자국과 떠 있는 과일이 먼저 보인다. 한참 뒤 한꺼번에 맞는다.
-rider('quicksilver', ['#d8dce4','#8a8a94','#bfe4ff','#ffffff','#e8503a'], 'zap', 'spin', 'multi', function (g,p,f,x,y,s,c) {
-  var d = (p.beat%4)*.03, slow = u01((f-d)*4), hit = f < .3+d, i, n = p.lean ? 3 : 5;
-  if (slow <= 0) return;
-  if (!hit) {
-    for (i = 0; i < n; i++) { var t = i/n, sx = x+p.bx*(1-t)*.6, sy = y-2+p.by*(1-t)*.6; R(g,sx-1,sy,2,2,c[2]); }
-    stamp(g,FRUIT,[K,c[5],'#7a1c1c',W],x+8,y-16-slow*3,2);
-    ring(g,x,y-6,12,7,p.lean ? 4 : 8,1,c[2],f*.8);
-  } else {
-    var k = u01((f-d)*6);
-    var hb = 1-abs(k*2-1); for (i = 0; i < 4; i++) R(g,x-8+i*4-1,y-12+((i*5)%7)-hb*3,2,rnd(8*hb)+1,i%2 ? c[1] : c[3]);
-    if (k < .7) spark(g,x,y-8,rnd(4*s),W);
-    if (p.up && !p.lean) stamp(g,NOTE,[K,c[1]],x-10,y-24-k*6,2);
-  }
 });
 // 대시. 다리가 흐릿한 동그라미가 되어 빨간 줄로 달려가고, 양옆으로 물보라가 튄다. 맞은 적 머리 위에 작은 별이 돈다.
 rider('dash', ['#c8322c','#8a1c1c','#e8b84a','#ff6a5a','#bfe4ff'], 'charge', 'hop', 'line', function (g,p,f,x,y,s,c) {

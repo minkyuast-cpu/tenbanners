@@ -91,9 +91,9 @@ module.exports=async(page,L,spec)=>{
         if(v.calmN)check(!draw(0)&&!draw(1)&&!v.shake,'움직임 줄이기');
         if(mode==='full'){
           check(draw(0)&&draw(1)&&a.len===range*16,'두 그림과 길이');
-          if(kind==='wingheel'){
+          if(kind==='wingheel'||kind==='sawtooth'){
             check(land&&push.length===1&&push[0][1]===side*16,'울타리 앞 한 칸만');
-            check(a.taps.every(b=>b.reach===range*16),'발끝이 닿은 거리');
+            check(a.taps.every(b=>b.reach===range*16),'각 타가 닿은 거리');
           }else check(!land&&!push.length,'막힌 길');
           const clock=v.gclk;v.gclk+=.17;const spread=draw(1);
           v.lite=v.lowFx=true;check(draw(1)!==spread,'절약');

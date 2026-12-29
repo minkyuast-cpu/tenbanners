@@ -10,7 +10,7 @@ function index(a,w){
   }
   return 0;
 }
-M.readVolley=function(c,ev,i,brake,flag){
+M.readVolley=function(c,ev,i,brake,flag,dtype){
   var a=c.motionState,v=c.V,e=ev[i];
   if(a.cut||a.end||e.sk!==c.e.sk||e.id!==a.id||e.qid!==c.qid)return;
   var b={at:v.gclk,hits:[],blocks:[],push:[],main:e.t==='beat',group:e.i},seen=Object.create(null);
@@ -25,7 +25,7 @@ M.readVolley=function(c,ev,i,brake,flag){
       if(h.s==='mark')a.marks.push({id:h.id,x:x,y:y,j:j});
     }
     if(w.u.veil)continue;
-    if(h.t==='hit'&&!seen[h.id]&&h.v>0&&h.by===a.id&&h.type===(c.u.dtype||'phys')&&(!h.series||h.series===c.qid)){
+    if(h.t==='hit'&&!seen[h.id]&&h.v>0&&h.by===a.id&&h.type===(dtype||c.u.dtype||'phys')&&(!h.series||h.series===c.qid)){
       seen[h.id]=true;b.hits.push({id:h.id,j:j,x:x,y:y});
     }
     if(h.t==='shd'&&h.v>0)b.blocks.push({id:h.id,x:x,y:y});

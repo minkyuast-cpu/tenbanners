@@ -206,7 +206,6 @@ set('toru','pull','star','별을 끌어모아 한 점 만들기');
 set('elssa','gate','ice','얼음 성문 닫기');
 set('magneto','pull','gear','사방의 쇠붙이 끌어당기기');
 set('sentry','drop','sun','한낮의 해 내리꽂기');
-set('frieren','scissor','star','별 두 개를 맞부딪치기');
 set('law','cross','ring','두 고리 자리 바꾸기');
 set('shoto','cross','ice','교차하는 얼음 칼날');
 set('megumi','cage','moon','반달 여섯으로 둘러싸기');

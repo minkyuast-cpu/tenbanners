@@ -63,7 +63,6 @@ function beam(g, x, y, dx, dy, l0, l1, w, col) {      // 굵은 빛줄기. 가�
   else if (Math.abs(dx) < 0.02) R(g, x - w / 2, y + Math.min(dy * l0, dy * l1), w, l1 - l0, col);
   else for (var l = l0, st = Math.max(2, w); l < l1; l += st) R(g, x + dx * l - w / 2, y + dy * l - w / 2, st, st, col);
 }
-function hollow(g, x, y, w, h, col) { R(g, x, y, w, 2, col); R(g, x, y + h - 2, w, 2, col); R(g, x, y, 2, h, col); R(g, x + w - 2, y, 2, h, col); }
 function unit(p) { var L = Math.sqrt(p.fx0 * p.fx0 + p.fy0 * p.fy0) || 1; p.ux = p.fx0 / L; p.uy = p.fy0 / L; }      // 쓰는 이 쪽의 방향 (조각을 만들 때 한 번만 셈한다)
 // ── 틀 ──
 // target: self 제자리 · line 곧은 줄 · tile 겨눈 칸 · one 적 하나 · multi 맞는 칸마다.
@@ -365,16 +364,5 @@ fxdef('mystique', ['#3f7fe8', '#1c3566', '#ffd23f'], ['#5aa8ff', '#c8322c', '#ff
   if (f > 0.25 && f < 0.82) { O(g, x - 5, y - 7 - 2 * s, 4, 2, c[3], c[0]); O(g, x + 2, y - 7 - 2 * s, 4, 2, c[3], c[0]); }
   if (f > 0.62) { q = Math.min(1, (f - 0.62) * 5); line(g, x - 11 * K, y - 6 - 9 * K, x - 11 * K + 22 * K * q, y - 6 - 9 * K + 18 * K * q, 1.8, c[4], c[1]); }
 });
-// 고스트. 테만 남은 몸이 줄을 따라 어긋나게 깜빡이며 지나간다.
-fxdef('ghost', ['#bfefff', '#6a6a8a', '#ffffff'], ['#ffffff', '#8a7aff', '#d8c8ff'], 'dark', 'back', 'line', { ghost: 'line' }, function (g, p, f, x, y, c) {
-  var K = p.z, n = p.lean ? 2 : 3, sd = p.still ? 1 : Math.floor(f * 16), i, t, ph, jx, l, xx, yy, col;
-  for (i = 0; i < 6; i++) O(g, x + p.dx * p.reach * i / 6, y - 6 + p.dy * p.reach * i / 6, 3, 1, c[1], c[2]);
-  for (i = 0; i < n; i++) {
-    t = (i + 1) / n; ph = f * 1.8 - t * 0.7; if (ph <= 0 || ph >= 1) continue;
-    jx = Math.round((hs(i, sd) - 0.5) * 5); l = p.reach * t; xx = Math.round(x + p.dx * l) + jx; yy = Math.round(y - 6 + p.dy * l); col = (i + sd) % 2 ? c[1] : c[3];
-    hollow(g, xx - 4 * K + 1, yy - 13 * K + 1, 8 * K, 8 * K, c[0]); hollow(g, xx - 5 * K + 1, yy - 5 * K + 1, 10 * K, 12 * K, c[0]);
-    hollow(g, xx - 4 * K, yy - 13 * K, 8 * K, 8 * K, col); hollow(g, xx - 5 * K, yy - 5 * K, 10 * K, 12 * K, col);
-    R(g, xx - 8 * K - jx * 2, yy - 9 + (sd + i) % 5 * 3, 16 * K, 1, c[4]);
-  }
-});
+// 고스트의 낫과 사슬은 glasskama.js에서 함께 그린다.
 })();

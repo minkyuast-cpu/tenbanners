@@ -16,12 +16,6 @@ function beam(g, x0, L, w, rim, glow, a) {
   g.globalAlpha = a; g.fillStyle = rim; g.beginPath(); g.moveTo(x0, -w); g.lineTo(x0 + L, -w * 1.2); g.quadraticCurveTo(x0 + L + w * 1.6, 0, x0 + L, w * 1.2); g.lineTo(x0, w); g.fill();
   g.fillStyle = W; g.fillRect(x0, -w * 0.38, L, w * 0.76);
 }
-// 마법진: 두 겹 고리와 돌아가는 눈금 (sq 는 납작한 정도)
-function ring(g, r, col, a, rot, n, sq) {
-  g.globalAlpha = a; g.strokeStyle = col; g.lineWidth = 1.4; g.beginPath(); g.ellipse(0, 0, r, r * sq, 0, 0, TAU); g.stroke();
-  g.lineWidth = 0.8; g.beginPath(); g.ellipse(0, 0, r * 0.72, r * 0.72 * sq, 0, 0, TAU); g.stroke();
-  g.fillStyle = col; for (var i = 0; i < n; i++) { var t = rot + i * TAU / n; g.fillRect(cos(t) * r * 0.86 - 1, sin(t) * r * 0.86 * sq - 1, 2, 2); }
-}
 // 불꽃 한 혀 (아래가 뿌리) · 둘레에 납작한 고리로 늘어놓기
 function tongue(g, h, w, col, a, sw) { g.globalAlpha = a; g.fillStyle = col; g.beginPath(); g.moveTo(-w, 0); g.quadraticCurveTo(-w * 0.9, -h * 0.55, sw, -h); g.quadraticCurveTo(w * 0.9, -h * 0.55, w, 0); g.closePath(); g.fill(); }
 function ringOf(x, y, r, n, fn) { for (var i = 0; i < n; i++) { var t = i * TAU / n; fn(x + cos(t) * r, y + sin(t) * r * 0.45, i); } }
@@ -43,49 +37,17 @@ function ult(sid, big, who, o) {
     beat: function (c, i, last) { o.beat(c, i, last, tgt(c), B, L); } });
 }
 
-// ───────── 프리렌 · 졸트라크 ─────────
-//   등 뒤의 마법진에서 빛살이 차례로 꽂혀 밀고, 굵은 한 줄기로 끝낸다. 각성: 하늘에서 금빛 기둥
-var FR = { rim: '#b98cff', glow: '#6a3fd0', pale: '#efe6ff', gold: '#ffe08a' };
-X.kind('frieren_seal', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a = env(f, 0.08, 0.15), i, k, q, r = V.calmN ? 0 : time * 4;
-  for (i = 0; i < p.n; i++) {
-    q = out(f * p.dur / (0.08 + i * 0.05)); if (q <= 0) continue; k = i - (p.n - 1) / 2;
-    frame(g, x - p.s * (8 + abs(k) * 3), y - 16 - k * 9 - abs(k) * 2, 0, function () { ring(g, 7 * q, i % 2 ? FR.pale : FR.rim, a, r + i, 6, 1); dot(g, 0, 0, 5 * q, FR.glow, a * 0.25); });
-  }
-  g.globalAlpha = 1;
-} });
-X.kind('frieren_bolt', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var t = follow(V, p), dx = t[0] - x, dy = t[1] - 4 - y, D = Math.sqrt(dx * dx + dy * dy), go = out(f * 4);
-  frame(g, x, y, Math.atan2(dy, dx), function () { beam(g, D * go * 0.35, D * go * 0.65 + 4, p.w, FR.rim, FR.glow, f < 0.5 ? 1 : (1 - f) * 2); if (f < 0.25) dot(g, D * go, 0, p.w * 1.8, W, 1); });
-  g.globalAlpha = 1;
-} });
-X.kind('frieren_beam', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var go = out(f * 5), w = max(0.5, p.w * (f < 0.6 ? 1 : 1 - (f - 0.6) / 0.4) * (V.calmN ? 1 : 1 + sin(time * 50) * 0.04)), a = f < 0.75 ? 1 : (1 - f) / 0.25, q, t;
-  frame(g, x, y - 4, p.a, function () { beam(g, 4, p.len * go, w, FR.rim, FR.glow, a); g.translate(12, 0); ring(g, 5 + w * 0.7, FR.pale, a, time * 6, 8, 2); });
-  if (p.sky && (q = u01((f - 0.25) / 0.25)) > 0) { t = follow(V, p); frame(g, t[0], t[1], -PI / 2, function () { beam(g, -6, 150 * out(q), w * 0.8, FR.gold, FR.rim, a); }); frame(g, t[0], t[1] - 120, 0, function () { ring(g, 22, FR.gold, a, time * 3, 10, 0.35); }); }
-  g.globalAlpha = 1;
-} });
-function frieren(sid, big) {
-  var n = big ? 6 : 4;
-  ult(sid, big, 'frieren', { col: FR.rim, pose: 'rise',
-    combo: { beats: big ? [0.5, 0.58, 0.66, 0.74, 0.82, 0.9, 1.35] : [0.38, 0.48, 0.58, 0.68, 1.0], w: big ? [1, 1, 1, 1, 1, 1, 3.4] : [1, 1, 1, 1, 2.4], k: big ? 1.43 : 1.35, push: big ? [1, 3, 6] : [2, 4],
+// 빛살의 피해와 밀치기 순서. 연출은 prismrack.js에서 실제 타격을 따라간다.
+[false,true].forEach(function(big){
+  var sid=big?'w_frieren_x':'w_frieren';
+  U.combo(sid,{ beats: big ? [0.5, 0.58, 0.66, 0.74, 0.82, 0.9, 1.35] : [0.38, 0.48, 0.58, 0.68, 1.0], w: big ? [1, 1, 1, 1, 1, 1, 3.4] : [1, 1, 1, 1, 2.4], k: big ? 1.43 : 1.35, push: big ? [1, 3, 6] : [2, 4],
       desc: big ? '4칸 안의 적 하나에게 숨긴 마력을 다 풀어 빛살 여섯 줄기를 꽂고, 굵은 빛줄기와 하늘의 빛기둥으로 끝낸다. 모두 더해 마법 480%. 세 칸 밀어내고 게이지를 40 깎는다. 약점: 쉰 살부터 세고 서른 살 아래면 약하다.'
-        : '4칸 안의 적 하나에게 가는 빛살 네 줄기를 꽂고 굵은 빛줄기로 끝낸다. 모두 더해 마법 380%. 두 칸 밀어낸다. 옛날에는 무서운 마법이었는데 이제는 누구나 쓴다. 약점: 쉰 살부터 세고 서른 살 아래면 약하다.' },
-    cast: function (c, B, L) {
-      c.fx('frieren_seal', { x: c.ux, y: c.uy, s: c.s, n: n, dur: B[L - 1] + 0.15 });
-      if (big) { c.ring(c.ux, c.uy, 26, FR.pale, { inv: 1, dur: B[0] }); c.fx('column', { x: c.ux, y: c.uy, w: 10, h: 70, c: FR.rim, a: 0.35, dur: B[0] + 0.2 }); }
-    },
-    beat: function (c, i, last, T) {
-      var x = T.x, y = T.y, k = i % n - (n - 1) / 2;
-      if (!last) { c.fx('frieren_bolt', { x: c.ux - c.s * (0.5 + abs(k) * 0.18), y: c.uy - 1 - k * 0.56, tid: T.id, lx: x, ly: y, w: big ? 1.6 : 1.3, dur: 0.22 }); c.sfx('zap').light(x, y, 22, FR.rim, 0.5, 0.12); sp(c, x, y, [FR.pale, FR.rim, W], 4, 80); return; }
-      if (!c.calm) c.pose('back', 0.22, 5);
-      c.fx('frieren_beam', { x: c.ux, y: c.uy, a: Math.atan2(y - c.uy, x - c.ux), len: (dist(c.ux, c.uy, x, y) + (big ? 5 : 3)) * 16, w: big ? 7 : 5, sky: big, tid: T.id, lx: x, ly: y, dur: big ? 0.8 : 0.55 });
-      c.boom('charge').shake(big ? 0.4 : 0.24).stop(big ? 0.08 : 0.05).light(x, y, 44, FR.pale, 0.8, 0.35).fx('stain', { x: x, y: y + 0.2, r: big ? 22 : 15, c: FR.glow, dur: 1.6 });
-      if (big) { c.flash(FR.pale, 0.08).wash(FR.glow, 0.08, 0.8); c.at(0.22, function () { c.boom('meteorHit').fx('crack', { x: x, y: y + 0.3, r: 22, n: 7, c: FR.gold, dur: 2 }); }); }
-      sp(c, x, y, [FR.pale, FR.rim, FR.gold], big ? 14 : 8, 140);
-    } });
-}
-frieren('w_frieren', false); frieren('w_frieren_x', true);
+        : '4칸 안의 적 하나에게 가는 빛살 네 줄기를 꽂고 굵은 빛줄기로 끝낸다. 모두 더해 마법 380%. 두 칸 밀어낸다. 옛날에는 무서운 마법이었는데 이제는 누구나 쓴다. 약점: 쉰 살부터 세고 서른 살 아래면 약하다.' });
+  // ultfx_end가 이 등록을 보고 기존 마법 피해를 보정한다.
+  X.reg(sid,{guest:'frieren',tier:big?5:4,own:1,
+    cast:function(c){DS.prismRackCast(c);},cancel:function(c){DS.ultMotion.cancelCast(c);},
+    motion:big?'양쪽 수정 부채를 포개 하늘빛과 맞물리기':'수정 살 넷을 접어 한 줄기로 쏘기'});
+});
 
 // ───────── 해리 포터 · 엑스펠리아르무스 / 익스펙토 패트로눔 ─────────
 //   보통: 고동치며 미는 붉은 빛줄기. 각성: 들이받는 은빛 사슴

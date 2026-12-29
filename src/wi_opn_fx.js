@@ -237,13 +237,6 @@ guest('king', ['#ffb03a','#3a3a48','#e0443c','#ffe45c'], 'shout', 'sink', 'self'
   }
 }, true);
 // ── 법사 ──
-// 프리렌. 마법진에서 검고 흰 빛줄기가 곧게 뻗는다.
-guest('frieren', ['#f4f8ff','#22222c','#8fd0ff','#bfe0ff'], 'thunderBig', 'back', 'tile', function (g,p,f,x,y,s,c) {
-  var m = Math.sqrt(p.bx*p.bx+p.by*p.by) || 1, ax = -p.bx/m, ay = -p.by/m, sx = x+p.bx+ax*8, sy = y+p.by-8+ay*8, q = u01(f*5), L = (m+26*s)*q, n = p.lean ? 8 : 13, w = rnd((f < .55 ? 6 : 3)*s), i;
-  for (i = 0; i < n; i++) { var t = i/(n-1), xx = sx+ax*L*t, yy = sy+ay*L*t; R(g,xx-w/2-1,yy-w/2-1,w+2,w+2,c[1]); R(g,xx-w/2+1,yy-w/2+1,max(1,w-2),max(1,w-2),c[2]); }
-  for (i = 0; i < 10; i++) { var a = i*T/10+f*5; R(g,sx-ay*cos(a)*11*s+ax*0-1,sy+ax*cos(a)*11*s*.8+sin(a)*11*s*(abs(ax) > .5 ? 1 : .3)-1,2,2,i%2 ? c[3] : W); }
-  if (q >= 1) spark(g,x,y-7,rnd(6*s),c[3]);
-});
 // 트라팔가 로. 푸른 방이 덮이고 그 안의 것들이 서로 자리를 바꾼다.
 guest('law', ['#6ac4ff','#22222c','#f2d24a','#a8e4ff'], 'ward', 'rise', 'tile', function (g,p,f,x,y,s,c) {
   var q = ease(u01(f*2.6)), r = 34*s*q, n = p.lean ? 10 : 16, i;
