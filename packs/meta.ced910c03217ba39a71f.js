@@ -83,7 +83,7 @@ DS.gearSellL = function () {
   var t = 0; ls.forEach(function (L) { t += L; });
   return Math.round(t / ls.length);
 };
-DS.gearFits = function (cls, g) { var G = DS.CLS_GEAR[cls], X = DS.GEAR_ALSO && DS.GEAR_ALSO[cls]; return !!(g && G && ((G[g.slot] && G[g.slot].indexOf(g.cat) >= 0) || (X && X[g.slot] && X[g.slot].indexOf(g.cat) >= 0))); };      // 2.2.6: GEAR_ALSO (무투가의 옛 성구 · 로브)
+DS.gearFits = function (cls, g) { var G = DS.CLS_GEAR[cls], X = DS.GEAR_ALSO && DS.GEAR_ALSO[cls]; return !!(g && G && (g.pouch || (G[g.slot] && G[g.slot].indexOf(g.cat) >= 0) || (X && X[g.slot] && X[g.slot].indexOf(g.cat) >= 0))); };      // 2.2.6: GEAR_ALSO (무투가의 옛 성구 · 로브)
 
 DS.gearAt = function (g, L, cls, te) {
   if (!g) return null;
@@ -167,7 +167,7 @@ DS.autoEquip = function (save, ch) {
   var changed = false; DS.gearRefSave(save);
   ['w', 'a'].forEach(function (slot) {
     var best = null, bs = DS.gearScore(DS.gear(ch[slot]), ch);      // 2.1.0: 그 사람의 레벨·병과로 잰다 (맞지 않는 계열의 깎임 — 2.6.0 −50% — 이 점수에 든다)
-    for (var id in save.gear) { var g = DS.gear(id); if (g && g.slot === slot && save.gear[id] > 0 && DS.canEquip(ch, id)) { var sc = DS.gearScore(g, ch); if (sc > bs) { bs = sc; best = id; } } }
+    for (var id in save.gear) { var g = DS.gear(id); if (g && !g.pouch && g.slot === slot && save.gear[id] > 0 && DS.canEquip(ch, id)) { var sc = DS.gearScore(g, ch); if (sc > bs) { bs = sc; best = id; } } }
     if (best && DS.equip(save, ch, best)) changed = true;
   });
   return changed;
@@ -176,13 +176,13 @@ DS.autoEquip = function (save, ch) {
 
 
 
-DS.enhRate = function (g) { return g && (g.slot === 'w' || g.slot === 'a') && g.enh < DS.ENH.max ? DS.enhTable(g)[g.enh + 1] : 0; };
+DS.enhRate = function (g) { return g && (g.slot === 'w' || g.slot === 'a') && g.enh < DS.ENH.max ? DS.enhTable(g)[g.enh + 1] || 0 : 0; };
 DS.enhance = function (save, ref, rnd) {
   var sl = ref.sl === 'a' ? 'a' : 'w', ch = ref.ch ? save.chars[ref.ch] : null, id = ch ? ch[sl] : ref.id, g = DS.gear(id);
-  if (!g || (ch ? g.slot !== sl : !(g.slot === 'w' || g.slot === 'a')) || g.enh >= DS.ENH.max) return null;
+  if (!g || (ch ? g.slot !== sl : !(g.slot === 'w' || g.slot === 'a')) || !DS.enhRate(g)) return null;
   if (!ch && !(save.gear[id] > 0)) return null;
 
-  if (ref.prot && g.enh >= DS.protMax) return null;
+  if (ref.prot && (g.pouch || g.enh >= DS.protMax)) return null;
   var cost = DS.enhCost ? DS.enhCost(g) : 0;
   if (cost && !((save.gold || 0) >= cost)) return null;
   var safe = DS.enhSafe && DS.enhSafe(g), prot = !!ref.prot && !safe && save.items && save.items.prot > 0;
@@ -1745,6 +1745,7 @@ function build(id) {
   var C = DS.GEAR_CAT[p[0]], U = own(UNIQ, p[0]) && own(UNIQ[p[0]], p[1]) ? UNIQ[p[0]][p[1]] : null, aD = DS.aDef(refTe()), g, k, i;
   if (!C || !C.slot || (en && ((C.slot !== 'w' && C.slot !== 'a') || en > DS.ENH.max))) return null;
   var X = (U && U.x) || {}, ex = X.enx || 1;
+  if (X.pouch && (ax.length !== 1 || en >= DS.bellNotice.chance.length)) return null;
   if (U) {
     var wE = C.slot === 'w' ? en : 0, aE = C.slot === 'a' ? en : 0;
     g = { cat: p[0], line: p[1], slot: C.slot, kind: C.name, note: '', enh: en, pk: 1,
@@ -1760,6 +1761,12 @@ function build(id) {
   if (U && U.x) {
     for (k in X) {
       if (k === 'lead') { f.lead = {}; for (i in X.lead) { f.lead[i] = X.lead[i]; g.special.push(LEAD_TXT[i] + ' +' + pct(X.lead[i] - 1) + '%'); } }
+      else if (k === 'pouch') {
+        g.pouch = X.pouch + en;
+        engAdd(f, 'huntGold', g.pouch);
+        g.special.push('모든 병과 · 사냥 골드 ' + g.pouch + '배 · 첫 타격부터 처치까지 착용자가 살아 있어야 한다');
+        g.special.push('최대 +8 · 첫 강화부터 부적 불가 · 실패 시 영구 파괴');
+      }
       else if (k === 'ult') { f.ult = X.ult; g.special.push('장착 중 필살기 교체 · ' + DS.SKILLS[X.ult].name); }
       else if (k === 'skill') { f.skills = [X.skill]; var skn = DS.SKILLS[X.skill].name, skc = skn.charCodeAt(skn.length - 1); g.special.push('기술 「' + skn + '」' + (skc >= 0xAC00 && skc <= 0xD7A3 && (skc - 0xAC00) % 28 ? '을' : '를') + ' 쓸 수 있다'); }      // 받침에 맞춘 조사
       else if (k === 'drain') { f.drain = X.drain; g.special.push('준 피해의 ' + pct(X.drain) + '%만큼 HP 회복'); }
@@ -2205,6 +2212,8 @@ DS.legDex = function (save) {
   var ids = legIds();
   if (DS.asura && DS.asura.has(save)) ids = ids.concat(DS.asura.id);
   if (DS.asura && DS.asura.has(save,true)) ids = ids.concat(DS.asura.trueId);
+  if (DS.bellGift && DS.bellGift.has(save)) ids = ids.concat(DS.bellGift.id);
+  if (DS.bellGift && DS.bellGift.has(save,true)) ids = ids.concat(DS.bellGift.trueId);
   return ids.map(function (id) {
     var L = legOf(id), f = L.from || '', p = f.split(':'), fz = fbZone(f), n = p[0] === 'scn' ? +p[1] : p[0] === 'zone' || fz ? 0 : bossScn(f), sc = n && DS.scn ? DS.scn(n) : null;
     return { id: id, name: L.n, lore: L.lore || '', kind: p[0] === 'raid' ? 'raid' : p[0] === 'zone' ? 'zone' : p[0] === 'scn' ? 'scn' : fz ? 'field' : n ? 'boss' : 'pit', scn: n, zone: p[0] === 'zone' ? p[1] : fz ? fz : sc ? sc.zone : '', boss: p.length === 1 ? bossName(f) || '' : '', found: DS.legFound(save, id) };
@@ -2878,7 +2887,7 @@ function detail(id, redraw) {
     var rare = DS.asura && g.core === DS.asura.trueId, blade = DS.asura && (rare || g.core === DS.asura.id);
     var art = blade ? DS.asura.panel(rare) : DS.iconHtml ? DS.iconHtml('gear', id, { cls: 'ldico' }) : '';
     var lk = !!g.bound || !!s.lock[id], h = '<div class="result ldet lr' + g.grade + (blade ? ' asura-gear' : '') + '">' + U.navTitle('<h2>' + art + gname(g) + '</h2>') + '<p class="lsub">' + DS.valueChip(g) + tagsH([DS.gearTag(g) ? esc(DS.gearTag(g)) : '', esc(g.kind), '×' + s.gear[id], lk ? '잠김' : '']) + '</p><p class="lstat">' + DS.statChips(g.stat) + '</p>';      // 3.0.0: 긴 풀이는 아래 「누가 입을까」 머리의 작은 글 한 줄로
-    h += g.bound ? '<button class="btn gold wide" data-asura-watch>'+DS.SKILLS[g.fx.ult].name+' 보기</button>' : '<div class="bagtrade"><button class="btn" data-loot-lock="1" aria-pressed="' + lk + '">' + (lk ? '잠금 해제' : '잠그기') + '</button>' +
+    h += g.pouch ? '' : g.bound ? '<button class="btn gold wide" data-asura-watch>'+DS.SKILLS[g.fx.ult].name+' 보기</button>' : '<div class="bagtrade"><button class="btn" data-loot-lock="1" aria-pressed="' + lk + '">' + (lk ? '잠금 해제' : '잠그기') + '</button>' +
       '<button class="btn red" data-loot-sell="1"' + (lk ? ' disabled' : '') + '>판매 +' + (+g.sell).toLocaleString() + '골드</button></div>';
     h += '<p class="hint sm">가치는 능력치와 옵션을 합친 점수다. 가방은 부대 Lv '+DS.gearRefL()+' 기준이다. 아래는 각자 입었을 때의 가치와 지금 장비와의 차이다.</p>';
     var gs = DS.ghParts(s, id), gc = DS.ghChain(s, id);

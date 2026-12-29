@@ -1731,7 +1731,7 @@ if (en0) DS.enhance = function (save) {
   var R = DS.ENH.rate, N = DS.ENH.rateN, up = function (x) { return enhAdd(x, v); }; DS.ENH.rate = R.map(up); DS.ENH.rateN = N.map(up);
   try { return en0.apply(this, arguments); } finally { DS.ENH.rate = R; DS.ENH.rateN = N; }
 };
-if (er0) DS.enhRate = function (g) { var r = er0.apply(this, arguments), v = DS.lgVal(null, 'enh'); return v ? enhAdd(r, v) : r; };
+if (er0) DS.enhRate = function (g) { var r = er0.apply(this, arguments), v = g && g.pouch ? 0 : DS.lgVal(null, 'enh'); return v ? enhAdd(r, v) : r; };
 
 var ha0 = DS.hAdd;      // r42: 공훈은 가문의 것 — 가호는 가문 공훈이 쌓이는 몫에
 if (ha0) DS.hAdd = function (s, ch, pts) { var v = DS.lgVal(s, 'merit'); return ha0.call(this, s, ch, v && pts > 0 ? pts * (1 + v / 100) : pts); };

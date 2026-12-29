@@ -779,15 +779,15 @@ DS.ENH = { max: 20, rate: [0, 90, 80, 70, 60, 50, 50, 50, 50, 50, 50, 45, 40, 35
   rateN: [0, 90, 80, 70, 60, 40, 30, 20, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10],
   amp: 0.06, crit: 0.01, ad: 0.06, safe: 0,
   cost: { base: 250, pow: 2.2, grade: [1, 1, 1, 1, 1.5, 2] } };
-DS.enhTable = function (g) { return g && g.nobrk ? DS.ENH.rateN : DS.ENH.rate; };      // 이 장비의 확률표
+DS.enhTable = function (g) { return g && g.pouch ? DS.bellNotice.chance : g && g.nobrk ? DS.ENH.rateN : DS.ENH.rate; };      // 이 장비의 확률표
 DS.enhCost = function (g) {
-  if (!g || !(g.slot === 'w' || g.slot === 'a') || g.enh >= DS.ENH.max) return 0;
+  if (!g || !(g.slot === 'w' || g.slot === 'a') || g.enh >= DS.ENH.max || !DS.enhTable(g)[g.enh + 1]) return 0;
   var C = DS.ENH.cost, k = C.grade[Math.max(1, Math.min(5, g.grade || 1))] || 1;
   return Math.max(10, Math.round(C.base * Math.pow(g.enh + 1, C.pow) * k / 10) * 10);
 };
 DS.protFieldChance = .5;      // 깃술 조각을 모은 보상과 두 번째부터 붉은 달 완주
 DS.protMax = 15;      // +15까지 보호. +15 → +16부터 부적을 바를 수 없다.
-DS.enhSafe = function (g) { return !!g && (g.enh + 1 <= (DS.ENH.safe || 0) || !!g.nobrk); };      // 이번 굴림이 실패해도 부서지지 않는가 (nobrk: 「닳지 않는」 전설)
+DS.enhSafe = function (g) { return !!g && !g.pouch && (g.enh + 1 <= (DS.ENH.safe || 0) || !!g.nobrk); };      // 이번 굴림이 실패해도 부서지지 않는가 (nobrk: 「닳지 않는」 전설)
 
 DS.enhTier = function (n) { return n >= 16 ? 4 : n >= 10 ? 3 : n >= 5 ? 2 : n >= 1 ? 1 : 0; };      // 이펙트 단계: 1~4 / 5~9 / 10~15 / 16~20
 DS.ENH_COL = ['', '#dff0ff', '#5fc4ff', '#c58cff', '#ffd75e'];

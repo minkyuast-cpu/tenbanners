@@ -248,7 +248,7 @@ function forgeOpen(ref, opt) {
   var offers = [], stopFx;
   enhOpen = o;
 
-  function canProt(g) { return g.enh < DS.protMax && s.items.prot > 0 && !(DS.enhSafe && DS.enhSafe(g)); }
+  function canProt(g) { return !g.pouch && g.enh < DS.protMax && s.items.prot > 0 && !(DS.enhSafe && DS.enhSafe(g)); }
   function twoBtns(g, w, ids, r) {      // [부적 바르고, 그냥] 두 단추 (부적이 없거나 부서지지 않는 장비면 하나)
     var c = enhCostOf(g), poor = s.gold < c, off = poor ? ' disabled' : '', pay = '<i>' + (poor ? '골드 부족 ' : '') + fmtN(c) + '골드</i>', step = '<i>+' + g.enh + ' → +' + (g.enh + 1) + '</i>';
     if (!canProt(g)) return '<button class="btn gold wide" id="' + ids[1] + '"' + off + '>' + w + ' <small class="bsub">' + step + '<i>' + r + '%</i>' + pay + '</small></button>';
@@ -268,7 +268,7 @@ function forgeOpen(ref, opt) {
 
   function enhPay(g) {
     var c = enhCostOf(g), r = DS.enhRate(g), poor = s.gold < c;
-    return (g.enh >= DS.protMax && !DS.enhSafe(g) ? '<p class="lock">+16부터는 보호 부적을 쓸 수 없어요. 실패하면 장비가 부서져요.</p>' : '') +
+    return (g.pouch ? '<p class="lock">사냥 골드 ' + g.pouch + '배 → ' + (g.pouch + 1) + '배 · 보호 부적 불가. 실패하면 복주머니가 부서져 다시 받을 수 없어요.</p>' : g.enh >= DS.protMax && !DS.enhSafe(g) ? '<p class="lock">+16부터는 보호 부적을 쓸 수 없어요. 실패하면 장비가 부서져요.</p>' : '') +
       '<p class="enhcost">값 ' + coin(c) + ' <small>가진 골드 ' + fmtN(s.gold) + '</small></p>' +
       (poor ? '<p class="lock">골드가 모자라다</p>' : '') + twoBtns(g, '강화', ['protEnh', 'yesEnh'], r) + (canProt(g) ? '<p class="hint sm">바른 부적은 성공해도 사라진다.</p>' : '');
   }
@@ -388,7 +388,7 @@ DS.forgeOpen = forgeOpen;      // 가방 자세히 창(loot.js)이 쓴다
 function enhTag(g) { var r = DS.enhRate(g); return r ? '<small class="enht">다음 <b class="' + enhCls(g.enh + 1) + '">+' + (g.enh + 1) + '</b> 성공 <b>' + r + '%</b></small>' : '<small class="enht">최고 단계 +' + g.enh + '</small>'; }
 
 function fgStep(g, pn) {
-  if (g.enh >= DS.protMax) pn = 0;
+  if (g.pouch || g.enh >= DS.protMax) pn = 0;
   var r = DS.enhRate(g); if (!r) return '<small class="fgst"><b class="' + enhCls(g.enh) + '">+' + g.enh + '</b><i class="fgk">끝까지 올렸어요</i></small>';
   var safe = DS.enhSafe && DS.enhSafe(g);
   return '<small class="fgst"><b class="' + enhCls(g.enh) + '">+' + g.enh + '</b><em aria-hidden="true">→</em><b class="' + enhCls(g.enh + 1) + '">+' + (g.enh + 1) + '</b><i class="fgk ' + (safe ? 'ok' : pn ? 'amb' : 'warn') + '">' + (safe ? '실패해도 남아요' : pn ? '부적 쓰면 남아요' : '실패하면 부서져요') + '</i></small>';

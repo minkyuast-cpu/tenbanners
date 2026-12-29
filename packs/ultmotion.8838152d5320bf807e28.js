@@ -235,6 +235,29 @@ M.claspLoss=function(c,w,events,i,draw){
   var e=events[i],b=w.u.buffs[e.s];
   if(e.p<0&&b&&b.p===e.p&&M.lastBuff(events,i))M.clasp(c,w,'buffs',e.s,draw);
 };
+
+M.readBlinkLoss=function(c,events,i,lock){
+  var a=c.motionState,v=c.V,e=events[i],id=e.ids?e.ids[0]:a.target;
+  var b={n:a.taps.length,at:v.gclk,last:!!e.last},w=v.vu[id];
+  a.taps.push(b);if(e.last)a.end=b;
+  if(id!=null)a.target=id;
+  while(++i<events.length){
+    var h=events[i];if(M.beatBoundary(h.t))break;
+    if(e.last&&h.t==='blink'&&h.id===a.id){
+      var src=v.vu[a.id];
+      if(src)a.jump={x:src.x*16+8,y:src.y*16+9,tx:h.x*16+8,ty:h.y*16+9};
+    }
+    if(!w||w.gone||h.id!==id||w.u.side===c.u.side)continue;
+    if(h.t==='hit'&&h.by===a.id&&h.type==='magic'&&h.v>0&&!w.u.veil){
+      b.hit=id;b.x=w.x*16+8;b.y=w.y*16+7;
+      b.s=b.x===e.from[0]*16+8?a.s:b.x>e.from[0]*16+8?1:-1;
+    }
+    if(!e.last||w.u.dead)continue;
+    if(h.t==='gauge'&&h.v<0&&h.by===a.id)a.drain=-h.v;
+    if(h.t==='buff'&&h.s==='atk')M.claspLoss(c,w,events,i,lock);
+  }
+  return b;
+};
 M.drawTraces=function(g,w,v,x,y,spn,pose,step,scale){
   var active=false;
   for(var i=0;i<layers.length;i++){

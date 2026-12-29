@@ -2126,7 +2126,6 @@ function stamp(g, rows, c, x, y, z, flip) {
   }
 }
 var SNAKE = ['..000..','.03330.','0335330','0333330','.03330.','..0.0..'];
-var BOOK = ['000000.000000','044440.044440','040040.040040','044440.044440','040040.040040','044440.044440','0000002000000'];
 var FAN = ['...0.0.0...','..030303..','.03030303.','0303030303','.0333333.','...0330...','....00....'];
 var SCALE = ['0000000000000','0.....3.....0','0.....3.....0','0.....3.....0','33....3....33','.33...3...33.','......3......','.....333.....'];
 var SWORD = ['.0.','010','010','010','010','010','222','.2.'];
@@ -2201,27 +2200,6 @@ guest('orochimaru', ['#d8c8ff','#3a2052','#f2d25c','#f4eeff','#ece6e0'], 'swoosh
   var a = 1-u01((f-.5)*2.2), kx = x-p.dx*5, ky = y-14;
   if (a > 0) { g.globalAlpha *= a; ring(g, kx, ky, 4*s, 4*s, 9, 1, c[5]); dots(g, kx-4, ky+4, kx-5, ky+14, 6, 1, c[5]); dots(g, kx+4, ky+4, kx+5, ky+14, 6, 1, c[5]); g.globalAlpha /= a; }
   else for (i = 0; i < 6; i++) R(g, kx-6+i*2.4, ky+10-(f-.95)*60-i%2*3, 1, 2, c[5]);
-}, 1.3);
-
-
-guest('chrollo', ['#c8a0e8','#2a1a3a','#8a5a3a','#e8d8ff','#f4ecd8','#e0342c','#4a8ae8','#5ac85a'], 'curse', 'back', 'tile', function (g,p,f,x,y,s,c) {
-  var i, orb = c[5+((p.beat|0)%3)], by0 = y-34, shut = u01((f-.5)*8);
-  var books = p.up ? [-14, 14] : [0];
-  books.forEach(function (o) {
-    var bx = x+o;
-    if (f < .66) {
-      var w = rnd(13*(1-shut*.85));
-      R(g, bx-w-1, by0-8, w*2+2, 14, K); R(g, bx-w, by0-7, w, 12, c[4]); R(g, bx, by0-7, w, 12, c[4]); R(g, bx-1, by0-7, 2, 12, c[2]);
-      for (i = 0; i < 3 && w > 6; i++) { R(g, bx-w+2, by0-5+i*3, w-4, 1, '#b8a88a'); R(g, bx+2, by0-5+i*3, w-4, 1, '#b8a88a'); }
-      if (f < .45 && w > 6) { var t = (f*7)%1; R(g, bx+sin(t*PI-PI/2)*w*.9, by0-8-sin(t*PI)*3, 2, 13, c[3]); }
-    }
-  });
-
-  var q = u01(f*7);
-  if (q < 1) { var oy = by0+(y-8-by0)*ease(q); B(g, x-3, oy-3, 6, 6, orb); R(g, x-1, oy-1, 2, 2, W); }
-  else if (f < .55) { ring(g, x, y-8, (5+f*20)*s, (3+f*12)*s, 10, 2, orb, f*4); if (f < .3) spark(g, x, y-8, rnd(6*s), W); }
-
-  if (f > .6) { var k = (f-.6)*50; for (i = 0; i < 8; i++) { var a = i*T/8+.2; R(g, x+cos(a)*k-1, by0+sin(a)*k*.6-1, 3, 3, i%2 ? c[2] : K); } }
 }, 1.3);
 
 
