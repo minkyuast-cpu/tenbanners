@@ -63,7 +63,7 @@ module.exports=async(p,shot,L)=>{
   await shot('gift');await L.closeAll(p);
   await ev(()=>{DS.G.save.items.prot=3;DS.G.save.gold=1e7;DS.forgeOpen({id:'heavy.truepouch'});});
   await sleep(600);await shot('risk');
-  A(await ev(()=>!document.querySelector('#protEnh')&&document.querySelector('#yesEnh')&&['80%','3배 → 4배','보호 부적 불가','강화 단계만 +0'].every(x=>document.querySelector('.enhov').textContent.includes(x))),'첫 강화부터 부적 없이 +0 안내');
+  A(await ev(()=>!document.querySelector('#protEnh')&&document.querySelector('#yesEnh')&&['20,000골드','80%','3배 → 4배','보호 부적 불가','강화 단계만 +0'].every(x=>document.querySelector('.enhov').textContent.includes(x))),'첫 강화부터 부적 없이 +0 안내');
   await L.closeAll(p);
   // 실제 당첨품을 +3으로 만든 뒤 +4 확률 경계에서 실패시킨다. 확정된 결과를 표시하고 재도전하는 경로까지 검사한다.
   await ev(()=>{
@@ -74,15 +74,17 @@ module.exports=async(p,shot,L)=>{
     DS.enhance=(s,ref)=>enhance(s,ref,()=>.5);
     DS.forgeOpen({id:item});
   });
+  A(await ev(()=>document.querySelector('#yesEnh').textContent.includes('50,000골드')),'+4 도전 비용');
   await tap('#yesEnh');
+  A(await ev(()=>document.querySelector('#yesRisk').textContent.includes('50,000골드')),'+4 확인 비용');
   A(await ev(()=>!(/부서|파괴/.test(document.querySelector('.enhov').textContent))&&document.querySelector('.enhwarn').textContent.includes('3배')),'장비를 잃는 경고 없이 기본 배율 안내');
   await tap('#yesRisk');await wait(()=>document.querySelector('#againEnh:enabled'));
   await shot('reset');
   A(await ev(()=>{
     const k=DS.bellGift.trueId,b=document.querySelector('.enhov');
-    return [DS.G.save,DS.ui.load()].every(s=>s.gear[k]===1&&s.lock[k]&&!s.gear[k+'+3']&&s.items.prot===3)&&
-      b.querySelector('.fr').textContent.includes('+0')&&!b.querySelector('.broken')&&b.querySelector('#againEnh').textContent.includes('80%');
+    return [DS.G.save,DS.ui.load()].every(s=>s.gold===1e7-140000&&s.gear[k]===1&&s.lock[k]&&!s.gear[k+'+3']&&s.items.prot===3)&&
+      b.querySelector('.fr').textContent.includes('+0')&&!b.querySelector('.broken')&&['80%','20,000골드'].every(t=>b.querySelector('#againEnh').textContent.includes(t));
   }),'실패 후 가방, 잠금, 저장, +1 재도전');
   await tap('#againEnh');await tap('#yesRisk');await wait(()=>document.querySelector('#againEnh:enabled'));
-  A(await ev(()=>DS.G.save.gear[DS.bellGift.trueId+'+1']===1&&!DS.G.save.gear[DS.bellGift.trueId]),'같은 창에서 다시 강화');
+  A(await ev(()=>DS.G.save.gold===1e7-160000&&document.querySelector('#againEnh').textContent.includes('30,000골드')&&DS.G.save.gear[DS.bellGift.trueId+'+1']===1&&!DS.G.save.gear[DS.bellGift.trueId]),'같은 창에서 다시 강화');
 };

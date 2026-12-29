@@ -779,6 +779,7 @@ DS.ENH = { max: 20, rate: [0, 90, 80, 70, 60, 50, 50, 50, 50, 50, 50, 45, 40, 35
 DS.enhTable = function (g) { return g && g.pouch ? DS.bellNotice.chance : g && g.nobrk ? DS.ENH.rateN : DS.ENH.rate; };      // 이 장비의 확률표
 DS.enhCost = function (g) {
   if (!g || !(g.slot === 'w' || g.slot === 'a') || g.enh >= DS.ENH.max || !DS.enhTable(g)[g.enh + 1]) return 0;
+  if (g.pouch) return DS.bellNotice.cost(g.enh + 1);
   var C = DS.ENH.cost, k = C.grade[Math.max(1, Math.min(5, g.grade || 1))] || 1;
   return Math.max(10, Math.round(C.base * Math.pow(g.enh + 1, C.pow) * k / 10) * 10);
 };

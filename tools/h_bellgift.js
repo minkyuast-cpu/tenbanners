@@ -20,13 +20,21 @@ for(const rare of [false,true]){
   for(let n=0;n<8;n++){
     const g=D.gear(item),rate=80-10*n;
     A.equal(g.pouch,n+(rare?3:2));A.equal(D.enhRate(g),rate);A(!D.enhSafe(g));
+    const cost=20000+n*10000;
+    A.equal(D.enhCost(g),cost);
     const before=JSON.stringify(s);
+    const poor=JSON.parse(before);
+    poor.gold=cost-1;
+    const unchanged=JSON.stringify(poor);
+    A.equal(D.enhance(poor,{id:item},()=>{throw Error('잔액 부족');}),null);
+    A.equal(JSON.stringify(poor),unchanged);
     A.equal(D.enhance(s,{id:item,prot:true},()=>{throw Error('부적');}),null);A.equal(JSON.stringify(s),before);
     const trial=JSON.parse(before);
+    trial.gold=cost;
     const loss=D.enhance(trial,{id:item},()=>rate/100);
     A(!loss.ok&&loss.kept&&!loss.prot);A.equal(loss.to.id,id);
     A.equal(trial.gear[id],1);A.equal(trial.lock[id],1);
-    A.equal(trial.gold,s.gold-D.enhCost(g));A.equal(trial.items.prot,10);
+    A.equal(loss.cost,cost);A.equal(trial.gold,0);A.equal(D.enhCost(loss.to),20000);A.equal(trial.items.prot,10);
     A.equal(loss.to.pouch,rare?3:2);A.equal(D.enhRate(loss.to),80);
     A.deepEqual(trial.gh[id],s.gh[item]);
     if(n){A(!trial.gear[item]&&!trial.lock[item]&&!trial.gh[item]);}
@@ -36,9 +44,13 @@ for(const rare of [false,true]){
     const reset=D.enhance(dressed,{ch:dressed.hero,sl:'a'},()=>rate/100);
     A(reset.kept&&!reset.ok&&!dressed.gear[id]);A.equal(wearer.a,id);
     A.equal(dressed.lock[id],1);A.equal(D.cmdSpec(wearer,true).fx.huntGold,rare?3:2);
+    A.equal(dressed.gold,s.gold-cost);
     A.equal(D.enhance(dressed,{ch:dressed.hero,sl:'a'},()=>.79).to.id,id+'+1');
+    A.equal(dressed.gold,s.gold-cost-20000);
     A(!gift.grant(trial,rare)&&!gift.grant(trial,!rare));
+    const balance=s.gold;
     const win=D.enhance(s,{id:item},()=>rate/100-.00001);
+    A.equal(win.cost,cost);A.equal(s.gold,balance-cost);
     A(win.ok&&win.to);item=win.to.id;A.equal(s.lock[item],1);A.equal(s.items.prot,10);
   }
   D.G=null;
