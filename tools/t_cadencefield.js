@@ -54,7 +54,9 @@ module.exports=async (page,shot,L)=>{
         if(inherit)u.skills=[key];
         const mana=D.skMpU(u,S),cost=m.skCost(u,S);
         check(m.cast(u,key,aim,!inherit),'시전');
-        if(inherit)check(mana>0&&u.mp===999-mana&&u.gauge===100-cost&&u.cd[key]>0&&S.asx===base,'계승 기술 비용');
+        // 맨티스의 기본기는 첫 회복과 함께 자신을 포함한 동료의 행동력도 20 깎는다.
+        const lull=base==='w_mantis';
+        if(inherit)check(mana>0&&u.mp===999-mana&&u.gauge===100-cost-(lull?20:0)&&u.cd[key]>0&&S.asx===base,'계승 기술 비용');
         let seen=0,hits=0;
         for(let i=0;i<=38;i++){
           if(i){m.t=i*.1;m.seqTick(.1);}
@@ -63,6 +65,7 @@ module.exports=async (page,shot,L)=>{
           if(field&&(!i||ev.length||i%4===0))v.frame(.016,ev);
           else {v.time=m.t;v.skClock();v.handle(ev);v.skFrame(v.gdt);}
           if(!i){
+            if(lull)check(ev.filter(h=>h.t==='gauge'&&h.id===u.id&&h.by===u.id).map(h=>h.v).join()==='-20','잠든 아군의 행동력');
             if(field){
               const names=v.floats.filter(f=>f.text.includes(S.name));
               check(names.length===1&&names[0].call,'같은 이름 한 번 '+names.map(f=>f.text));
@@ -219,7 +222,10 @@ module.exports=async (page,shot,L)=>{
           if(id==='wanda')traces.push([victim,'splinter']);
           if(big&&(id==='tsunade'||id==='leorio'))traces.push([actor,'vow']);
           if(id==='unohana')traces.push([actor,'vow']);
-          if(id==='tatsumaki')traces.push([victim,'smudge']);
+          if(id==='tatsumaki'||id==='sera')traces.push([victim,'smudge']);
+          if(big&&id==='mantis')traces.push([actor,'plate']);
+          if(['elssa','kurt','fern','mantis'].includes(id))traces.push([victim,'snare']);
+          if(id==='flash'||big&&(id==='renji'||id==='fern'))traces.push([victim,'seam']);
           if(id==='donkey')traces.push([actor,'attire']);
           if(id==='madara'||big&&['law','legolas'].includes(id))traces.push([victim,'seam']);
           if(['donkey','law','legolas','tailung'].includes(id)||big&&id==='madara')traces.push([victim,'snare']);
@@ -250,5 +256,5 @@ module.exports=async (page,shot,L)=>{
     return {fields,duels,inherited,errors:D.skfx.stat.err,counts};
   },roster);
   console.log('hits',result.counts.join(','));
-  L.assert(result.fields===412&&result.duels===824&&result.inherited===760&&!result.errors,'들판 412회, 전당 양쪽 824회와 계승 760회');
+  L.assert(result.fields===426&&result.duels===852&&result.inherited===788&&!result.errors,'들판 426회, 전당 양쪽 852회와 계승 788회');
 };

@@ -41,7 +41,6 @@ var HORNS = ['3.....3','33...33','.30003.','.01110.','.05550.','0011100','011111
 var GLOVE = ['.0.0.0.','0303030','0303030','0333330','0353630','0337330','0333330','.03330.','.00000.'];
 var FLAG = ['000000000','024242420','022242220','024444420','022444220','022242220','022242220','024444420','022222220','00.000.00'];
 var BUTT = ['.0333330.','005555500','055505550','055505550','055505550','.0550550.','..00.00..'];
-var MOON = ['..0000.','.01100.','0110...','0110...','0110...','.01100.','..0000.'];
 var POCKET = ['000000000','044444440','044444440','.0444440.','..00000..'];
 var SKULL = ['.00000.','0111110','0101010','0111110','.01010.','.00000.'];
 
@@ -328,18 +327,6 @@ guest('jjangi', ['#f2d24a','#a86a3c','#e0443c','#ffe98a','#f6cfa8'], 'kick', 'ho
     R(g,ex,by-4,1,2,c[1]); R(g,ex+d,by-2,1,4,c[1]); R(g,ex,by+2,1,2,c[1]);
   }
 });
-// 세일러 문. 초승달이 돌며 내려오고 하트가 터진다.
-guest('sera', ['#ffd84a','#3f6fd0','#ff7ab8','#fff2a0'], 'holy', 'rise', 'multi', function (g,p,f,x,y,s,c) {
-  var q = ease(u01(f*2.4)), my = y-40+22*q, z = 2;      // 여러 칸에 겹쳐 뜨므로 각성해도 달은 키우지 않는다
-  if (f < .58) {
-    R(g,x-1,my+6,2,max(1,rnd(y-6-my)),c[3]);
-    stamp(g,MOON,c,x,my,z,rnd(f*9+p.beat)%2 > 0);
-  }
-  else {
-    stamp(g,HEART,c,x,y-9-8*f,s > 1 ? 2 : 1);
-    if (!p.lean) { var a = f*5+p.beat; spark(g,x+cos(a)*14*s,y-9+sin(a)*9*s,2,c[1]); spark(g,x-cos(a)*14*s,y-9-sin(a)*9*s,2,c[1]); }
-  }
-});
 // 스폰지밥. 뒤집개를 휘두르면 버거가 사방으로 뒤집힌다. 방울도 올라온다.
 guest('ppopa', ['#f5cf3f','#8a5a2c','#8fe8ff','#fff07a','#e0a050','#58d67c'], 'punch', 'hop', 'self', function (g,p,f,x,y,s,c) {
   var q = ease(u01(f*1.6)), i;
@@ -397,18 +384,6 @@ guest('doraeng', ['#4fa8f0','#2a5fa8','#f2d24a','#8ad4ff','#ff8ab8','#b87a3c'], 
     if (!p.lean) spark(g,gx+6*z,gy-6*z,1,c[1]);
   }
 }, true);
-// 엘사. 얼음 가시가 가운데부터 차례로 솟는다.
-guest('elssa', ['#8fdcff','#2f6fa8','#f4f8ff','#d8f6ff'], 'iceBreak', 'rise', 'tile', function (g,p,f,x,y,s,c) {
-  for (var i = -3; i <= 3; i++) {
-    var a = abs(i), h = (32-a*7)*s*ease(u01((f-a*.04)*4)), bx = x+i*7*s, by = y+5+(a%2)*3;
-    if (h < 2) continue;
-    var h1 = rnd(h*.45), h2 = rnd(h*.35), h3 = max(1,rnd(h*.2));
-    R(g,bx-3,by-h1,6,h1,c[2]); R(g,bx-3,by-h1,5,h1,c[1]);
-    R(g,bx-2,by-h1-h2,4,h2,c[2]); R(g,bx-2,by-h1-h2,3,h2,c[1]);
-    R(g,bx-1,by-h1-h2-h3,2,h3,c[1]); R(g,bx-2,by-h1-h2+1,1,rnd(h*.6),W);
-  }
-  if (f > .25 && !p.lean) for (i = -1; i <= 1; i++) spark(g,x+i*19*s,y-24*s+abs(i)*12-sin(f*6+i)*3,2,c[3]);
-});
 // 볼드모트. 지팡이 끝에서 초록 빛이 꺾이며 나가고 해골과 뱀이 떠오른다.
 guest('beida', ['#5ae06a','#1f6a3a','#c8ffd0','#a8ff5a'], 'dark', 'back', 'tile', function (g,p,f,x,y,s,c) {
   var sx = x+p.bx, sy = y+p.by-8, m = Math.sqrt(p.bx*p.bx+p.by*p.by) || 1, nx = -p.by/m, ny = p.bx/m, q = u01(f*5), i, n = p.lean ? 7 : 10, w = f < .35 ? 3 : 2;

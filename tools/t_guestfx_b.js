@@ -44,12 +44,14 @@ module.exports = async function (page, shot, L) {
   }
   c = await ev(() => ({ err: DS.skfx.stat.err, last: DS.skfx.lastErr || '', seen: DS.WI_DOOM_IDS.filter(id => !(DS.SKFX['w_' + id] || {}).own && !(DS.WI_DOOM_FX.seen[id] > 10)), runs: DS.WI_DOOM_IDS.filter(id => !(DS.SKFX['w_' + id] || {}).own && !(DS.skfx.stat.runs['w_' + id] > 0 && DS.skfx.stat.runs['w_' + id + '_x'] > 0)) }));
   A(c.err === 0 && !c.seen.length && !c.runs.length, 'every hero drew the dedicated effect in the skill hall, base and awakened, with no effect error' + (c.err ? ' ERR ' + c.last : '') + (c.seen.length ? ' NOT DRAWN ' + c.seen : ''));
-  // ③ 가볍게 + 움직임 줄이기: 같은 서른 명이 줄인 그림으로도 오류 없이 그려진다. 한 프레임의 네모 수도 잰다
+  // ③ 전용 연출로 옮겨도 같은 조각을 쓰는 향로는 보통과 간소화 양쪽에서 직접 잰다.
   c = await ev(async () => {
-    const lite0 = DS.fxLite, g0 = DS.gfxOpt, P = CanvasRenderingContext2D.prototype, fill = P.fillRect, stroke = P.stroke, fillPath = P.fill; let rects = 0, peak = {}, cur = null;
+    const lite0 = DS.fxLite, g0 = DS.gfxOpt, P = CanvasRenderingContext2D.prototype, fill = P.fillRect, stroke = P.stroke, fillPath = P.fill, image = P.drawImage; let rects = 0, peak = {}, cur = null;
     const cv = document.createElement('canvas'); cv.style.cssText = 'position:fixed;left:0;top:0;width:352px;height:288px;opacity:0;pointer-events:none'; document.body.appendChild(cv);
     const K = DS.skfx.KINDS, wrapped = {};
-    DS.WI_DOOM_IDS.forEach(id => { const k = K[DS.WI_DOOM_FX.kinds[id]], d = k.draw; wrapped[id] = d; k.draw = function () { cur = id; const n0 = rects; d.apply(this, arguments); cur = null; frameN[id] = (frameN[id] || 0) + rects - n0; }; });
+    const measured = DS.WI_DOOM_IDS.filter(id => id === 'kurt' || !(DS.SKFX['w_' + id] || {}).own);
+    measured.forEach(id => { const k = K[DS.WI_DOOM_FX.kinds[id]], d = k.draw; wrapped[id] = d; k.draw = function () { cur = id; const n0 = rects; d.apply(this, arguments); cur = null; frameN[id] = (frameN[id] || 0) + rects - n0; }; });
+    P.drawImage = function () { if (cur) rects++; return image.apply(this, arguments); };
     P.fillRect = function () { if (cur) rects++; return fill.apply(this, arguments); };
     P.stroke = function () { if (cur) rects++; return stroke.apply(this, arguments); }; P.fill = function () { if (cur) rects++; return fillPath.apply(this, arguments); };
     let frameN = {}; const out = { drawn: [], peakFull: {}, peakLite: {} };
@@ -66,12 +68,12 @@ module.exports = async function (page, shot, L) {
       v.map = null; return n;
     }
     try {
-      DS.WI_DOOM_IDS.filter(id => !(DS.SKFX['w_' + id] || {}).own).forEach(id => { [false, true].forEach(aw => { if (run(id, aw, false) < 5) out.drawn.push(id + (aw ? '_x' : '') + ':full'); }); });
+      measured.forEach(id => { [false, true].forEach(aw => { if (run(id, aw, false) < 5) out.drawn.push(id + (aw ? '_x' : '') + ':full'); }); });
       DS.fxLite = () => true; DS.gfxOpt = Object.assign({}, g0 || {}, { calm: true });
-      DS.WI_DOOM_IDS.filter(id => !(DS.SKFX['w_' + id] || {}).own).forEach(id => { [false, true].forEach(aw => { if (run(id, aw, true) < 5) out.drawn.push(id + (aw ? '_x' : '') + ':lite'); }); });
+      measured.forEach(id => { [false, true].forEach(aw => { if (run(id, aw, true) < 5) out.drawn.push(id + (aw ? '_x' : '') + ':lite'); }); });
     } finally {
-      DS.fxLite = lite0; DS.gfxOpt = g0; P.fillRect = fill; P.stroke = stroke; P.fill = fillPath;
-      DS.WI_DOOM_IDS.forEach(id => { K[DS.WI_DOOM_FX.kinds[id]].draw = wrapped[id]; }); cv.remove();
+      DS.fxLite = lite0; DS.gfxOpt = g0; P.fillRect = fill; P.stroke = stroke; P.fill = fillPath; P.drawImage = image;
+      measured.forEach(id => { K[DS.WI_DOOM_FX.kinds[id]].draw = wrapped[id]; }); cv.remove();
     }
     out.err = DS.skfx.stat.err; out.last = DS.skfx.lastErr || '';
     out.max = Math.max.apply(null, Object.keys(out.peakFull).map(k => out.peakFull[k])); out.maxLite = Math.max.apply(null, Object.keys(out.peakLite).map(k => out.peakLite[k]));
@@ -79,8 +81,8 @@ module.exports = async function (page, shot, L) {
     out.top = Object.keys(out.peakFull).sort((a, b) => out.peakFull[b] - out.peakFull[a]).slice(0, 5).map(k => k + ' ' + out.peakFull[k]).join(', ');
     return out;
   });
-  console.log('  draw calls per frame (rects, strokes and fills of all pieces of one cast), busiest: ' + c.top + ' / reduced: ' + c.topLite);
-  A(c.err === 0 && !c.drawn.length, 'all sixty ultimates also draw with reduced effects and reduced motion, no error' + (c.err ? ' ERR ' + c.last : '') + (c.drawn.length ? ' NOT DRAWN ' + c.drawn : ''));
+  console.log('  draw calls per frame (rects, strokes, fills and images of all pieces of one cast), busiest: ' + c.top + ' / reduced: ' + c.topLite);
+  A(c.err === 0 && !c.drawn.length && c.peakFull.kurt > 0 && c.peakLite.kurt > 0, 'dedicated pieces draw in both modes, including the censer' + (c.err ? ' ERR ' + c.last : '') + (c.drawn.length ? ' NOT DRAWN ' + c.drawn : ''));
   A(c.max <= 130 && c.maxLite <= 130, 'the busiest effect stays within ' + Math.max(c.max, c.maxLite) + ' draw calls a frame, all its pieces together');
   A(await ev(() => JSON.stringify(DS.G.save)) === before, 'no save changes');
   console.log('PASS t_guestfx_b');

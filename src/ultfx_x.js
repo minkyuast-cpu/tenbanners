@@ -1,5 +1,5 @@
 // 명품 필살기 (x): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
-//   여덟 명의 한 장면: 큰 거미줄(피토) · 거울 창(로키는 mirrorgate.js) · 엇갈린 두 칼(scissorstep.js) · 번개 고리(플래시)
+//   여덟 명의 한 장면: 큰 거미줄(피토) · 거울 창(로키는 mirrorgate.js) · 엇갈린 두 칼(scissorstep.js) · 번개 바퀴(플래시는 voltaic.js)
 //   · 채찍과 발톱(캣우먼) · 광선총과 둥근 배(한 솔로) · 쇠 창 한 바퀴(만달로리안) · 제트팩 비행(보바 펫).
 //   가슴 문양, 로고, 글자는 그리지 않는다.
 var DS = globalThis.DS = globalThis.DS || {};
@@ -14,8 +14,6 @@ function poly(g, P, keep) { if (!keep) g.beginPath(); g.moveTo(P[0], P[1]); for 
 function seg(g, x0, y0, x1, y1, w, keep) { var dx = x1 - x0, dy = y1 - y0, L = Math.sqrt(dx * dx + dy * dy) || 1, nx = -dy / L * w / 2, ny = dx / L * w / 2; if (!keep) g.beginPath(); g.moveTo(x0 + nx, y0 + ny); g.lineTo(x1 + nx, y1 + ny); g.lineTo(x1 - nx, y1 - ny); g.lineTo(x0 - nx, y0 - ny); g.closePath(); if (!keep) g.fill(); }
 function wait(sid, T) { X.def(sid, { beats: [T] }); }      // 한 방 그대로, 준비 동작의 틈만 둔다 (skdmg live 로 잰다)
 function fade(f, a) { return f > a ? max(0, (1 - f) / (1 - a)) : 1; }
-// 실루엣 붓: 점을 이어 칠한다 (keep 이면 지금 path 에 보태기만). 같은 빛깔은 path 하나로
-function pk(g, a) { g.moveTo(a[0], a[1]); for (var i = 2; i < a.length; i += 2) g.lineTo(a[i], a[i + 1]); g.closePath(); }
 function col(g, c, a) { g.fillStyle = c; poly(g, a); }
 function ball(g, c, x, y, r, r2) { g.fillStyle = c; disc(g, x, y, r, r2 || r); g.fill(); }
 function at(g, x, y, r, s, fn) { g.save(); g.translate(x, y); g.rotate(r); if (s.length) g.scale(s[0], s[1]); else g.scale(s, s); fn(); g.restore(); }
@@ -74,36 +72,6 @@ wait('w_rokki', 0.34); wait('w_rokki_x', 0.34);
 
 // 시전 시각은 그대로 두고 그림만 bellows에서 맡는다.
 wait('w_joker', 0.34); wait('w_joker_x', 0.34);
-
-// ───────── 플래시 · 번개 달리기 / 시간보다 빠르게: 매끈한 번개 고리와 회오리 ─────────
-var FL = { red: '#e8202a', rdk: '#7a0a10', gold: '#ffd23a', core: '#fff8d8', dark: '#5a0a0a', wind: '#fff0b0' };
-// 달리는 옆모습 (+x, 원점 = 발, 몸을 숙였다): 여럿을 path 하나로
-function runner(g, x, y, s, k) { pk(g, [x - s * 2, y - 18, x + s * 4, y - 19, x + s * 2, y - 9, x - s * 3, y - 9]); pk(g, [x - s, y - 9, x + s * (6 + k), y - 4, x + s * (9 + k), y, x + s * (7 + k), y + 1, x + s * 3, y - 3, x - s * 3, y - 7]); pk(g, [x - s * 3, y - 9, x - s * (8 + k), y - 4, x - s * (12 + k), y - 5, x - s * (12 + k), y - 3, x - s * 7, y - 2, x - s, y - 7]); pk(g, [x + s, y - 17, x + s * 9, y - 13, x + s * 8, y - 12, x, y - 15]); pk(g, [x, y - 17, x - s * 7, y - 13, x - s * 8, y - 14, x - s, y - 18]); g.moveTo(x + s * 4 + 3.4, y - 22); g.ellipse(x + s * 4, y - 22, 3.4, 3.4, 0, 0, PI * 2); }
-X.kind('flash_ring', { L: 1, draw: function (g, p, f, time, V) {
-  var P = [], i, j, sd = V.calmN ? 2 : Math.floor(time * 24);
-  for (i = 0; i < p.to.length; i++) { var w = V.vu && V.vu[p.to[i]]; if (w) P.push([w.x * 16 + 8, w.y * 16]); }
-  if (!P.length) return; var cx = 0, cy = 0; P.forEach(function (q) { cx += q[0]; cy += q[1]; }); cx /= P.length; cy /= P.length; cy -= 6;
-  var rx = p.sz, ry = p.sz * 0.5, e = out(u01(f / 0.12)), hd = (V.calmN ? 0.6 : f * (p.big ? 3.2 : 2.4)) * PI * 2, span = min(hd, PI * 1.6) * e, a = fade(f, 0.72);
-  g.globalAlpha = a; g.lineCap = 'round';
-  [[FL.dark, 10], [FL.red, 7], [FL.gold, 3.4], [FL.core, 1.4]].forEach(function (C) { g.strokeStyle = C[0]; g.lineWidth = C[1]; g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, hd - span, hd); g.stroke(); });      // 매끈한 타원의 끈
-  g.fillStyle = FL.gold; g.beginPath(); for (j = 0; j < 5; j++) { var an = hd - span * hs(j, sd), bx = cx + cos(an) * rx, by = cy + sin(an) * ry, ox = cos(an) * (10 + 10 * hs(j + 3, sd)), oy = sin(an) * (6 + 6 * hs(j + 5, sd)) - 4; seg(g, bx, by, bx + ox * 0.5 + (hs(j, sd + 1) - 0.5) * 8, by + oy * 0.5, 1.6, 1); seg(g, bx + ox * 0.5 + (hs(j, sd + 1) - 0.5) * 8, by + oy * 0.5, bx + ox, by + oy, 1.4, 1); } g.fill();      // 튀는 노란 번개 가지
-  g.fillStyle = FL.red; g.beginPath(); for (j = 0; j < 6; j++) { var b = hd - j * span / 6, rxp = cx + cos(b) * rx, ryp = cy + sin(b) * ry + 8; if (j * span / 6 > span) break; g.globalAlpha = a; runner(g, rxp, ryp, -sin(b) >= 0 ? 1 : -1, V.calmN ? 0 : sin(time * 30 + j * 2) * 3); } g.fill();      // 붉은 잔상 여섯
-  var tw = u01((f - 0.4) / 0.3); if (tw > 0) { var ta = a * (1 - u01((f - 0.75) / 0.2)); for (j = 0; j < 5; j++) { var lv = j / 4, r = rx * (0.25 + lv * 0.5) * tw, yy = cy + 4 - lv * 60 * tw, tk = (V.calmN ? 0 : time * 9) + j; g.globalAlpha = ta * (0.9 - lv * 0.3); g.strokeStyle = j % 2 ? FL.wind : FL.gold; g.lineWidth = 5 - lv * 2; g.beginPath(); g.ellipse(cx, yy, r, r * 0.3, 0, tk, tk + PI * 1.4); g.stroke(); } }      // 안쪽에서 솟구치는 회오리
-  g.lineCap = 'butt'; g.globalAlpha = 1;
-} });
-function flash(sid, big) {
-  if (!DS.SKILLS[sid]) return;      // 여럿을 치는 기술이라 틈을 두면 live 가 0.96 으로 떨어진다: 엔진 박자 그대로
-  reg(sid, big, 'flash', function (c) {
-    c.dim(1.6).castPose(FL.gold).pose('sink', 0.1, 3).sfx('zap'); c.light(c.ux, c.uy - 0.6, 26, FL.gold, 0.5, 0.3);
-  }, function (c) {
-    var to = []; c.hits(function (x, y, k, u) { if (u) to.push(u.id); }, 6);
-    c.boom('thunder').shake(big ? 0.38 : 0.28).stop(big ? 0.06 : 0.04);
-    c.fx('flash_ring', { to: to, sz: big ? 50 : 42, big: big, dur: big ? 1.3 : 1.1 });
-    c.hits(function (x, y, k, u) { c.at(k * 0.06, function () { c.fx('uf_slit', { x: x, y: y, tid: u && u.id, lx: x, ly: y, jx: 0, jy: -4, a: -0.3, len: 32, w: 2.4, core: FL.dark, c: FL.gold, dur: 0.25 }); c.sfx('hit'); }); }, 6);
-    c.at(0.5, function () { c.sfx('whirl').shake(0.24); if (big) { c.wash(FL.gold, 0.06, 0.3); c.sfx('thunderBig'); } });
-  });
-}
-flash('w_flash', false); flash('w_flash_x', true);
 
 // ───────── 캣우먼 · 채찍 네 번 / 아홉 목숨: 채찍과 발톱 ─────────
 var CW = { blk: '#14101c', sheen: '#8a6ab8', crack: '#fff0a8', claw: '#e8d8ff', pur: '#5a3a8a' };

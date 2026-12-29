@@ -35,7 +35,6 @@ function bar(g, x0, y0, x1, y1, w, col) {
 var MOCHI = ['..00000..', '.0444440.', '044444440', '044444440', '044444440', '.0444440.', '..00000..'];
 var KNIGHT = ['...55....', '..0110...', '.011110..', '.010010..', '.011110..', '..0110...', '.033330..', '03333330.', '0.3333.0.', '..3..3...', '..0..0...'];
 var WIGHT = ['..0000..', '.022220.', '.065560.', '.022220.', '..0220..', '.022220.', '02022020', '..0..0..'];
-var SKULL = ['..0000000.', '.044444440', '04554445540', '04444444440', '.044444440', '..0404040.'];
 
 // 각성 필살기의 끝동작. 정하지 않으면 공용 모양이 장면을 덮는다. 그 사람의 연출과 이어지는 움직임과 소품을 고른다 (cadence.js 의 짝과 겹치지 않게 · tools/endpairs.js).
 var OWN_END = {
@@ -108,18 +107,6 @@ guest('maul', ['#e83a3a','#5a1010','#ffd0c8','#ff7a6a'], 'whirl', 'spin', 'line'
   bar(g,cx-cos(a)*r,cy-sin(a)*r,cx+cos(a)*r,cy+sin(a)*r,3,c[1]); bar(g,cx-cos(a)*r,cy-sin(a)*r,cx+cos(a)*r,cy+sin(a)*r,1,c[3]);
   B(g,cx-2,cy-2,4,4,'#5a5a66');
   if (q >= 1 && f < .7) { ring(g,cx,cy,r+4,r*.6,12,2,c[1],a); spark(g,cx,cy,rnd(5*s),W); }
-});
-// 아바라이 렌지. 마디로 나뉜 칼이 뱀처럼 뻗었다가 철컥 되돌아온다. 각성하면 뼈 뱀이 입을 벌려 붉은 빛을 쏜다.
-guest('renji', ['#c9d2e4','#5a5a6a','#c8322c','#e8dcc0','#ff5a3a'], 'slash', 'back', 'line', function (g,p,f,x,y,s,c) {
-  var out = f < .5 ? ease(u01(f*4)) : 1-ease(u01((f-.5)*2.4)), L = min(70,p.reach), l = L*out, n = 6, i;
-  for (i = 0; i < n; i++) {
-    var t = (i+1)/n, wv = sin(f*14+i)*3*(1-out*.5), xx = x+p.dx*l*t-p.dy*wv, yy = y-7+p.dy*l*t+p.dx*wv;
-    if (s > 1) { B(g,xx-3,yy-3,6,6,c[1]); R(g,xx-1,yy-1,2,2,c[2]); }
-    else { B(g,xx-2,yy-2,5,4,c[1]); R(g,xx+p.dx*3-p.dy*3,yy+p.dy*3-p.dx*3,2,2,W); }
-  }
-  var hx = x+p.dx*l, hy = y-7+p.dy*l;
-  if (s > 1) { stamp(g,SKULL,c,hx+p.dx*6,hy,2,p.dx < 0); if (out > .9 && f < .55) { bar(g,hx,hy,hx+p.dx*24,hy+p.dy*24,3,c[5]); bar(g,hx,hy,hx+p.dx*24,hy+p.dy*24,1,W); } }
-  else if (out > .9) spark(g,hx,hy,rnd(4*s),c[3]);
 });
 // 오션 마스터. 삼지창을 내리긋자 길 위에 물기둥이 차례로 솟았다 가라앉는다.
 guest('orm', ['#5ac8e8','#1e3a6a','#c9d2e4','#8ae0f8','#2a5a9a'], 'water', 'hop', 'line', function (g,p,f,x,y,s,c) {

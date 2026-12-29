@@ -5,8 +5,9 @@ var X=D.skfx,M=D.ultMotion,P=M.pen,place=P.place,poly=P.poly,stroke=P.stroke,ova
 var ramp=P.ramp,out=P.out,sat=D.stellar.brush.sat,sin=Math.sin,cos=Math.cos,pi=Math.PI;
 var ink='#19172b',deep='#302840',rock='#584053',clay='#976656',lit='#cd9567';
 var fir='#134f47',moss='#66ba57',lime='#cafa74',jade='#09bc85',mint='#54ffc2',white='#e3ffe1';
-function read(c,ev,i){
-  var a=c.loom,v=c.V,e=ev[i],ids=e.ids||[];
+// 네 사람의 공격을 낮추고 각성 때 아군을 치료하는 두 기술. 같은 박자에 치료와 피해가 함께 온다.
+M.readFlock=function(c,ev,i,weak){
+  var a=c.motionState,v=c.V,e=ev[i],ids=e.ids||[];
   if(a.cut||a.end||e.qid!==c.qid||e.id!==a.id||e.sk!==c.e.sk)return;
   var b={at:v.gclk,hits:[],guards:[],ids:ids};
   a.beats.push(b);if(e.last)a.end=b;
@@ -18,13 +19,17 @@ function read(c,ev,i){
       continue;
     }
     if(ids.indexOf(h.id)<0)continue;
-    if(e.last&&h.t==='buff'&&h.s==='atk')M.claspLoss(c,w,ev,i,cuff);
+    if(e.last&&h.t==='buff'&&h.s==='atk')M.claspLoss(c,w,ev,i,weak);
     if(w.u.veil)continue;
     var x=w.x*16+8,y=w.y*16+7;
     if(h.t==='hit'&&h.by===a.id&&h.series===c.qid&&h.v>0)b.hits.push({id:h.id,x:x,y:y});
     if(h.t==='shd'&&h.v>0)b.guards.push({id:h.id,x:x,y:y});
   }
-  if(!M.visibleCaster(v,a))return;
+  return b;
+};
+function read(c,ev,i){
+  var a=c.loom,v=c.V,e=ev[i],b=M.readFlock(c,ev,i,cuff);
+  if(!b||!M.visibleCaster(v,a))return;
   if(!b.hits.length){
     if(b.guards.length&&e.t==='beat')c.sfx('qi');
     return;
@@ -35,17 +40,21 @@ function read(c,ev,i){
     if(!v.calmN)c.flash(white,a.big?.09:.06).light((p.x-8)/16,(p.y-7)/16,46,mint,.7,.4);
   }else if(e.t==='beat')c.sfx('qi').shake(.12);
 }
+M.bindFlock=function(c,key,big,listen,air){
+  var a=M.bindCast(c,key,listen,{big:big,span:c.e.dur,source:c.v,ids:[],
+    plan:M.beatTimes(c.S),beats:[],heals:[]});
+  c.who(false,function(x,y,i,u){a.ids.push(u.id);},4);
+  if(c.on||c.tiles.some(function(t){return c.vis(t[0],t[1]);})){
+    c.fx(key+'Ground',{a:a,dur:a.span+.85});c.fx(air,{a:a,dur:a.span+.82});
+  }
+  return a;
+};
 [false,true].forEach(function(big){
   X.reg(D.wiUlt('tatsumaki',big),{guest:'tatsumaki',own:1,tier:big?5:4,
     motion:big?'땅을 켜켜이 들어 두 절벽 맞물리기':'돌을 뿌리째 뽑아 비틀어 던지기',
     cast:function(c){
       D.WI_FXH.con(c);c.dim(c.e.dur+.38).castPose(mint).sfx('quakeHit');
-      var a=M.bindCast(c,'loom',read,{big:big,span:c.e.dur,source:c.v,ids:[],
-        plan:M.beatTimes(c.S),beats:[],heals:[]});
-      c.who(false,function(x,y,i,u){a.ids.push(u.id);},4);
-      if(c.on||c.tiles.some(function(t){return c.vis(t[0],t[1]);})){
-        c.fx('loomGround',{a:a,dur:a.span+.85});c.fx('loomAir',{a:a,dur:a.span+.82});
-      }
+      M.bindFlock(c,'loom',big,read,'loomAir');
     },cancel:M.cancelCast
   });
 });
@@ -129,7 +138,7 @@ function shelf(g,x,y,r,z,s,k,small){
   }
   g.restore();
 }
-function center(a,v,b){
+M.flockCenter=function(a,v,b){
   var ids=b?b.ids:a.ids,n=0,x=0,y=0;
   for(var i=0;i<ids.length;i++){
     var w=v.vu[ids[i]];
@@ -138,11 +147,11 @@ function center(a,v,b){
   }
   if(n){a.x=x/n;a.y=y/n;}
   return n;
-}
+};
 X.kind('loomGround',{L:0,draw:function(g,p,f,time,v){
   var a=p.a,b=a.beats[a.beats.length-1],still=v.calmN,small=M.compact(v);
   if(a.cut||v.sim.result||!a.end&&!M.visibleCaster(v,a))return;
-  if((!a.end||a.x==null)&&!center(a,v,b))return;
+  if((!a.end||a.x==null)&&!M.flockCenter(a,v,b))return;
   if(a.end&&!b.hits.length&&!b.guards.length)return;
   var t=still?a.span*.86:v.gclk-a.at,d=a.end?still?.14:v.gclk-b.at:0;
   var q=out(t/.18),x=a.x,y=a.y;
@@ -225,7 +234,7 @@ function impacts(g,v,a,b,d,small){
 X.kind('loomAir',{L:1,draw:function(g,p,f,time,v){
   var a=p.a,b=a.beats[a.beats.length-1],small=M.compact(v);
   if(a.cut||v.sim.result)return;
-  if(!a.end&&M.visibleCaster(v,a)&&center(a,v,b))whirl(g,v,a,b,v.calmN?a.span*.4:v.gclk-a.at,small);
+  if(!a.end&&M.visibleCaster(v,a)&&M.flockCenter(a,v,b))whirl(g,v,a,b,v.calmN?a.span*.4:v.gclk-a.at,small);
   if(b)impacts(g,v,a,b,v.gclk-b.at,small);
   if(!a.end||!a.heals.length)return;
   var t=v.calmN?.45:sat((v.gclk-b.at)/.78),z=1-ramp((t-.54)/.45);

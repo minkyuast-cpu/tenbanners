@@ -1,4 +1,4 @@
-// 같은 네 칸에 쏘는 화살과 등대. 실제 박자와 상태만 함께 읽고 그림과 소리는 따로 만든다.
+// 여러 칸을 겨눈 화살과 등대, 마디 칼. 실제 박자와 상태만 함께 읽고 그림과 소리는 따로 만든다.
 (function(D){
 'use strict';
 var M=D.ultMotion;
@@ -19,7 +19,7 @@ M.readVolley=function(c,ev,i,brake,flag){
     var h=ev[i];if(M.beatBoundary(h.t))break;
     var w=v.vu[h.id];if(!w||w.gone||w.u.side===c.u.side||!e.ids||e.ids.indexOf(h.id)<0)continue;
     var j=index(a,w),x=w.x*16+8,y=w.y*16+6;
-    if(e.last&&h.t==='status'&&(h.s==='slow'||a.big&&h.s==='mark')&&M.activeStatus(c,w,ev,i,h.s==='slow'?0:a.power)){
+    if(e.last&&h.t==='status'&&(brake&&h.s==='slow'||a.big&&h.s==='mark')&&M.activeStatus(c,w,ev,i,h.s==='slow'?0:a.power)){
       M.clasp(c,w,'st',h.s,h.s==='slow'?brake:flag);
       a.tags[h.id]=j;
       if(h.s==='mark')a.marks.push({id:h.id,x:x,y:y,j:j});

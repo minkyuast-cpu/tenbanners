@@ -2,14 +2,15 @@
 'use strict';
 module.exports=async(page,L,hero)=>{
   const result=await page.evaluate(hero=>{
-    const glass=hero==='khun';
+    // 각 무기가 한 차례에 몇 번씩 쏘는지와 몇 차례 쏘는지를 따로 센다.
+    const patterns={khun:[[2,1],[5,1]],kate:[[4,2],[9,3]],fern:[[9,3],[24,4]]};
     const D=DS,M=D.ultMotion,cv=document.createElement('canvas'),g=cv.getContext('2d',{willReadFrequently:true});
     const save=D.G.save=D.newSave('봄','arc'),before=JSON.stringify(save),views=[new D.View(cv),new D.View(cv)];
     const modes=['full','mirror','inherit','arena','live','auto','lite','calm','off','cancel','cut','batch','empty','swap','block',
       'boss','immune','strong','resist','mixed','later','slain','move','expire','replace','owner','clean','dead','veil','gone','reset','end'];
     let count=0;
     for(const big of [false,true])for(const side of [-1,1])for(const mode of modes){
-      const key=D.wiUlt(hero,big),id=mode==='inherit'?D.ascUltSk(key):key;
+      const [strikes,rounds]=patterns[hero][+big],key=D.wiUlt(hero,big),id=mode==='inherit'?D.ascUltSk(key):key;
       const check=(ok,msg)=>{if(!ok)throw Error([id,side,mode,msg].join(' '));};
       const duel=mode==='arena'||mode==='live',v=views[+duel],off=mode==='off';
       const s=D.skillSample('arc',D.WI[hero],id,false);
@@ -57,9 +58,9 @@ module.exports=async(page,L,hero)=>{
       if(mode==='slain')f.hp=1;
       const taps=[],slow=[],mark=[],push=[];
       for(let i=1;i<=59;i++){
-        if(i===(glass&&!big?1:2)&&mode==='cancel'||i===7&&mode==='cut')u.dead=true;
+        if(i===(a.times[0]<=.05?1:2)&&mode==='cancel'||i===7&&mode==='cut')u.dead=true;
         if(i===7&&mode==='swap'){m.moveTo(f,1,1);m.moveTo(other,...a.tiles[0]);v.vu[other.id]=v.mkVu(other,true);}
-        const dt=i===1&&mode==='batch'?1.14:.05;
+        const dt=i===1&&mode==='batch'?Math.max(1.14,a.times.at(-1)+.08):.05;
         m.t+=dt;m.seqTick(dt);v.time=m.t;v.skClock();
         const ev=m.drain();
         for(const h of ev){
@@ -99,6 +100,10 @@ module.exports=async(page,L,hero)=>{
           check(slow.length===4&&mark.length===(big?4:0)&&new Set(Object.values(a.tags)).size===4,'겨눈 네 칸');
           const at=v.gclk,hit=art();v.gclk+=.18;const flare=art();
           check(flare&&flare!==hit,'마지막 타격과 여운');
+          if(hero==='fern'){
+            v.lite=true;const reduced=art();v.lite=false;
+            check(reduced&&reduced!==flare,'간소화에서도 고리 유지');
+          }
           v.lowFx=v.lite=v.skillPreview=true;check(art()===flare,'구경 중 자동 절약');
           v.lowFx=v.lite=v.skillPreview=false;v.gclk=at;
           if(big){
@@ -110,8 +115,8 @@ module.exports=async(page,L,hero)=>{
         }
       }
       const cut=['cancel','cut'].includes(mode);
-      check(a.cut===cut&&taps.length===(cut?mode==='cut'?a.times.filter(t=>t<=.3).length:0:glass?(big?5:2):big?9:4),'총 타격 수');
-      if(!cut)check(a.taps.filter(b=>b.main).length===(glass?1:big?3:2),'발사 횟수');
+      check(a.cut===cut&&taps.length===(cut?mode==='cut'?a.times.filter(t=>t<=.3).length:0:strikes),'총 타격 수');
+      if(!cut)check(a.taps.filter(b=>b.main).length===rounds,'발사 횟수');
       check(!v.skSeq[c.qid]&&!v.skfx.some(p=>p.a===a)&&!v.scenes.length,'장면 끝');
       if(wear(f,'snare')){
         const factor=mode==='boss'?.5:mode==='resist'?.65:1;

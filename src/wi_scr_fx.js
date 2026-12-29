@@ -87,14 +87,6 @@ guest('wonder', ['#ffe45c','#a8803c','#ffffff','#fff6a0'], 'hook', 'back', 'line
   if (f > .5) spark(g,x+p.dx*l,y-7+p.dy*l,rnd(4*s),W);
 });
 // ── 기병 ──
-// 플래시. 붉은 줄기와 노란 번개가 한 사람씩 훑고 지나간다.
-guest('flash', ['#ffe45c','#c8322c','#ffffff','#fff6a0'], 'zap', 'spin', 'multi', function (g,p,f,x,y,s,c) {
-  var d = (p.beat%4)*.07, q = u01((f-d)*6), m = Math.sqrt(p.bx*p.bx+p.by*p.by) || 1, ax = p.bx/m, ay = p.by/m, i;
-  if (q <= 0) return;
-  for (i = 0; i < 6; i++) { var t = (i-2.5)/2.5, k = (i%2 ? 3 : -3)*s; if (abs(t) > q*1.2) continue; R(g,x+ax*t*16*s-ay*k-2,y-7+ay*t*16*s+ax*k-1,5,3,i%2 ? c[1] : c[2]); }
-  for (i = 0; i < 3; i++) R(g,x-ax*(8+i*5)*s*q-3,y-12+i*4,7,1,c[2]);
-  if (f < d+.55) spark(g,x,y-7,rnd(4*s),W);
-});
 // 우디. 장난감 말이 내달리고 올가미가 앞서 날아간다.
 guest('woody', ['#f2c84a','#7a4a2c','#c8322c','#fff1b6'], 'charge', 'hop', 'line', function (g,p,f,x,y,s,c) {
   var q = ease(u01(f*1.5)), L = min(94,p.reach), l = L*q, i, n = p.lean ? 4 : 7;

@@ -237,17 +237,6 @@ guest('krillin', ['#ffe45c','#e8862a','#fff6c0','#ffffff'], 'whirl', 'back', 'li
   R(g,dx-2,dy-1,4,2,W);
   if (!p.lean) for (i = 0; i < 3; i++) R(g,dx-p.dx*(r+4+i*4)+p.dy*(i-1)*3,dy-p.dy*(r+4+i*4)-2-i*2,2,2,W);
 });
-// 페른. 흔한 공격 마법이 쉴 새 없이 꽂힌다.
-guest('fern', ['#d8b8ff','#7a4fa8','#ffffff','#ff9ad8'], 'runeTick', 'back', 'multi', function (g,p,f,x,y,s,c) {
-  var m = Math.sqrt(p.bx*p.bx+p.by*p.by) || 1, ax = p.bx/m, ay = p.by/m, d = (p.beat%4)*.04, n = p.lean ? 2 : 4, i;
-  ring(g,x,y-7,8*s,8*s,6,2,c[1],f*5);
-  for (i = 0; i < n; i++) {
-    var q = u01((f-d-i*.13)*4.5); if (q <= 0 || q >= 1) continue;
-    var k = (i%2 ? 5 : -5)*s, bx = x+ax*34*(1-q)-ay*k*(1-q), by = y-7+ay*34*(1-q)+ax*k*(1-q);
-    R(g,bx+ax*6-1,by+ay*6-1,2,2,c[2]); R(g,bx+ax*3-1,by+ay*3-1,3,3,c[1]); B(g,bx-2,by-2,4,4,W);
-  }
-  if (f > d+.2) spark(g,x+rnd(sin(f*30)*3),y-7+rnd(cos(f*23)*3),rnd(3*s),W);
-});
 // ── 승려 ──
 // 올마이트. 주먹 한 방에 바람 기둥이 하늘로 감겨 오른다.
 guest('allmight', ['#ffe45c','#2f4fa8','#e0443c','#ffffff','#f2d6b0'], 'punch', 'back', 'tile', function (g,p,f,x,y,s,c) {

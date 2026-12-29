@@ -89,42 +89,6 @@ function endeavor(sid, big) {
 }
 endeavor('w_endeavor', false); endeavor('w_endeavor_x', true);
 
-// ───────── 엘사 · 렛 잇 고 / 얼음 궁전 ─────────
-//   보통: 땅에 눈꽃이 피고 눈보라가 돌다가, 그 자리에서 끝이 뾰족한 얼음 탑 다섯이 성처럼 솟는다. 각성: 벽과 일곱 탑, 가운데 높은 첨탑 끝의 눈꽃까지 갖춘 궁전이 솟았다가 무너진다
-var EL = { face: '#bff4ff', side: '#6ccce8', edge: '#ffffff', deep: '#2a7aa8', snow: '#f4fdff' };
-function tower(g, w, h, a) {      // 좁은 탑 몸 + 뾰족한 지붕. 왼쪽은 밝고 오른쪽은 그늘
-  g.globalAlpha = a; g.fillStyle = EL.side; g.fillRect(-w, -h, w * 2, h); g.fillStyle = EL.face; g.fillRect(-w, -h, w, h);
-  g.beginPath(); g.moveTo(-w - 1.5, -h); g.lineTo(0, -h - w * 3.2); g.lineTo(w + 1.5, -h); g.fillStyle = EL.side; g.fill(); g.beginPath(); g.moveTo(-w - 1.5, -h); g.lineTo(0, -h - w * 3.2); g.lineTo(0, -h); g.fillStyle = EL.face; g.fill();
-  g.strokeStyle = EL.edge; g.lineWidth = 0.8; g.beginPath(); g.moveTo(-w, 0); g.lineTo(-w, -h); g.lineTo(0, -h - w * 3.2); g.lineTo(w, -h); g.lineTo(w, 0); g.stroke();
-  g.fillStyle = EL.deep; g.fillRect(-0.8, -h * 0.7, 1.6, 3);
-}
-X.kind('elsa_flake', { L: 0, draw: function (g, p, f, time, V, x, y) {      // 땅에 피는 눈꽃 무늬
-  var q = out(f * 3), a = f < 0.7 ? 0.9 : (1 - f) / 0.3 * 0.9, R = p.r * q, i;
-  g.globalAlpha = a; g.strokeStyle = EL.face; g.lineWidth = 1.3; g.beginPath();
-  for (i = 0; i < 6; i++) { var t = i * TAU / 6 + (V.calmN ? 0 : time * 0.6), cx = cos(t), sy = sin(t) * 0.45; g.moveTo(x, y); g.lineTo(x + cx * R, y + sy * R); g.moveTo(x + cx * R * 0.55, y + sy * R * 0.55); g.lineTo(x + cos(t + 0.45) * R * 0.8, y + sin(t + 0.45) * R * 0.36); g.moveTo(x + cx * R * 0.55, y + sy * R * 0.55); g.lineTo(x + cos(t - 0.45) * R * 0.8, y + sin(t - 0.45) * R * 0.36); }
-  g.stroke(); g.globalAlpha = 1;
-} });
-X.kind('elsa_castle', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 얼음 성: 가운데가 높고 둘레로 낮아지는 탑들, 각성은 벽과 첨탑 눈꽃
-  var up = out(f * 4.5), dn = u01((f - 0.55) / 0.45), T = p.m ? [[-30, 18, 3.5], [30, 18, 3.5], [-20, 26, 4], [20, 26, 4], [-10, 36, 4.5], [10, 36, 4.5], [0, 50, 5.5]] : [[-22, 16, 3.5], [22, 16, 3.5], [-11, 24, 4], [11, 24, 4], [0, 34, 5]], i;
-  if (p.m) { g.globalAlpha = 0.6 * (1 - dn); g.fillStyle = EL.side; g.fillRect(x - 34, y - 12 * up, 68, 12 * up); g.fillStyle = EL.face; g.fillRect(x - 34, y - 12 * up, 68, 3); }
-  for (i = 0; i < T.length; i++) { var t = T[i], h = t[1] * up * (1 - dn * 0.6); frame(g, x + t[0] + dn * t[0] * 0.3, y + 2 + dn * dn * 10, dn * (t[0] / 30), function () { tower(g, t[2], h, 0.72 * (1 - dn)); }); }
-  if (p.m && !dn) frame(g, x, y - 50 * up - 22, time, function () { g.globalAlpha = up; g.strokeStyle = EL.edge; g.lineWidth = 1.4; g.beginPath(); for (i = 0; i < 6; i++) { var t = i * TAU / 6; g.moveTo(0, 0); g.lineTo(cos(t) * 7, sin(t) * 7); } g.stroke(); });
-  g.globalAlpha = 1;
-} });
-function elssa(sid, big) {
-  ult(sid, big, 'elssa', { col: EL.face, pose: 'shake', snd: 'freeze',
-    mark: function (c, e) {
-      c.fx('elsa_flake', { x: c.cx, y: c.cy + 0.2, r: big ? 34 : 26, dur: e.dur + 0.9 });
-      c.fx('emit', { x: c.cx, y: c.cy, rate: 18, n: 1, dur: e.dur, cols: [EL.snow, EL.face], o: { spd: 30, up: 30, grav: -4, life: 0.6, size: 1.6 } });
-    },
-    beat: function (c) {
-      var x = c.cx, y = c.cy; c.boom('iceBreak').shake(big ? 0.4 : 0.25).stop(big ? 0.07 : 0.04).light(x, y - 1, 60, EL.face, 0.8, 0.6);
-      c.fx('elsa_castle', { x: x, y: y + 0.3, m: big ? 1 : 0, dur: big ? 1.3 : 1.05 });
-      c.burst(x, y - 0.3, [EL.snow, EL.face, EL.side], big ? 20 : 12, { spd: 60, up: 26, life: 0.6 });
-      if (big) c.flash(EL.face, 0.08).fx('shock', { x: x, y: y, r: 54, c: EL.face, c2: EL.edge, w: 2, dur: 0.5 });
-    } });
-}
-elssa('w_elssa', false); elssa('w_elssa_x', true);
 // ───────── 매그니토 · 쇠붙이 걷어 가기 / 쇠는 내 말을 듣는다 ─────────
 // 마법 피해 보정 전에 등록한다. 쇠다리와 볼트는 drawbridge.js에서 그린다.
 function magneto(sid, big) {

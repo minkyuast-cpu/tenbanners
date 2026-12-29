@@ -5,15 +5,13 @@ var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
 var X = DS.skfx, U = DS.ultfx; if (!X || !U) return;
-var sin = Math.sin, cos = Math.cos, PI = Math.PI, TAU = PI * 2, max = Math.max, hs = X.hs, W = '#ffffff', u01 = U.u01, out = U.out, frame = U.frame, follow = U.follow, env = X.env;
+var sin = Math.sin, cos = Math.cos, PI = Math.PI, TAU = PI * 2, max = Math.max, hs = X.hs, W = '#ffffff', u01 = U.u01, out = U.out, frame = U.frame, env = X.env;
 function pg(g, P) { g.beginPath(); for (var i = 0; i < P.length; i++) g.lineTo(P[i][0], P[i][1]); g.closePath(); }
 // 세 단계 명암: 어두운 바탕 · 가운데 · 밝은 속을 크기를 줄여 겹친다
 function tone3(g, a, C, fn) { g.globalAlpha = a; g.fillStyle = C[0]; fn(1.12); g.fill(); g.fillStyle = C[1]; fn(1); g.fill(); g.fillStyle = C[2]; fn(0.6); g.fill(); }
 // 앞쪽(적 쪽) 방향: 제 둘레 기술은 c.dx 가 얼굴 방향일 뿐이라, 아군이 모인 쪽을 뒤로 본다
 function fw(c) { var n = 0, sx = 0, me = c.u && c.u.side; (c.ids || []).forEach(function (id) { var q = c.pos(id), u = c.V && c.V.sim && c.V.sim.byId ? c.V.sim.byId[id] : null; if (q && (!u || u.side === me) && id !== (c.u && c.u.id)) { sx += q[0] - c.ux; n++; } }); return n && abs(sx) > 0.2 ? (sx < 0 ? 1 : -1) : (c.dx < -0.01 ? -1 : 1); }
 function abs(v) { return v < 0 ? -v : v; }
-function dot(g, x, y, r, c, a) { g.globalAlpha = a; g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }
-function oval(g, x, y, rx, ry, c, a) { g.globalAlpha = a; g.fillStyle = c; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, TAU); g.fill(); }
 function dist(ax, ay, bx, by) { return Math.sqrt((bx - ax) * (bx - ax) + (by - ay) * (by - ay)); }
 // 곧은 빛줄기: 옅은 번짐 · 밝은 테 · 흰 심지의 세 겹 (앞이 +x)
 function beam(g, x0, L, w, rim, glow, a) {
@@ -98,37 +96,10 @@ tsuyu('w_tsuyu', false); tsuyu('w_tsuyu_x', true);
 U.combo('w_mumen', { beats: [0.5, 0.66], w: [1, 1.3], k: 1.06 });
 U.combo('w_mumen_x', { beats: [0.6, 0.78], w: [1, 1.3], k: 1.06, push: [1] });
 
-// ───────── 페른 · 일반 공격 마법 / 화난 페른 ─────────
-//   보통: 적을 향해 큰 보랏빛 마법진 셋이 겹쳐 서고, 거기서 굵은 빛줄기가 쉴 새 없이 쏟아져 적 넷에게 번갈아 꽂힌다. 각성: 빛줄기가 더 많고 굵으며, 쓰는 이 머리 위에 김이 피어오른다
-var FN = { bolt: ['#4a1a8a', '#a86aff', '#f0e4ff'], steam: '#e8e8f0' };
-X.kind('fn_circle', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 적을 향해 겹쳐 선 큰 보랏빛 마법진 셋 (옆에서 본 납작한 원)
-  var up = out(u01(f / 0.25)), a = f < 0.85 ? 1 : (1 - f) / 0.15, k = V.calmN ? 0 : f * 6, i;
-  frame(g, x + p.s * 10, y - 12, p.an, function () { for (i = 0; i < 3; i++) { var R = (14 + i * 5) * up, ox = i * 7; g.globalAlpha = a * (0.9 - i * 0.15); g.strokeStyle = FN.bolt[1]; g.lineWidth = 2; g.beginPath(); g.ellipse(ox, 0, R * 0.3, R, 0, 0, TAU); g.stroke();
-    g.strokeStyle = FN.bolt[2]; g.lineWidth = 0.8; g.beginPath(); g.ellipse(ox, 0, R * 0.22, R * 0.72, 0, 0, TAU); g.stroke(); g.fillStyle = FN.bolt[2]; for (var j = 0; j < 6; j++) { var t = k * (i % 2 ? -1 : 1) + j * TAU / 6; g.fillRect(ox + cos(t) * R * 0.26 - 1, sin(t) * R * 0.86 - 1, 2, 2); } } });
-  g.globalAlpha = 1;
-} });
-X.kind('fn_bolt', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 마법진에서 맞은 이에게 쏟아지는 굵은 빛줄기
-  var t = follow(V, p), q = out(u01(f / 0.3)), a = f < 0.5 ? 1 : (1 - f) / 0.5, sx = p.ox, sy = p.oy, ex = t[0], ey = t[1] - 8, L = Math.sqrt((ex - sx) * (ex - sx) + (ey - sy) * (ey - sy)) * q, an = Math.atan2(ey - sy, ex - sx), w = 6 * p.sz * (1 - f * 0.5);
-  frame(g, sx, sy, an, function () { g.globalAlpha = a * 0.35; g.fillStyle = FN.bolt[1]; g.fillRect(0, -w * 1.6, L, w * 3.2); g.globalAlpha = a; g.fillStyle = FN.bolt[1]; g.fillRect(0, -w * 0.8, L, w * 1.6); g.fillStyle = FN.bolt[2]; g.fillRect(0, -w * 0.3, L, w * 0.6); });
-  if (q >= 1) dot(g, ex, ey, w * 1.6, FN.bolt[2], a * 0.7); g.globalAlpha = 1;
-} });
-X.kind('fn_steam', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 화가 나서 머리 위로 피어오르는 김
-  var a = sin(u01(f) * PI) * 0.7, i; for (i = 0; i < 3; i++) { var q = (f * 2 + i / 3) % 1; oval(g, x + (i - 1) * 6 + sin(q * 6) * 2, y - 32 - q * 16, 3 + q * 4, 2 + q * 3, FN.steam, a * (1 - q)); } g.globalAlpha = 1;
-} });
-function fern(sid, big) {
-  var N = big ? 12 : 8;
-  ult(sid, big, 'fern', { col: FN.bolt[1], pose: 'back', snd: 'zap',
-    combo: { beats: big ? [0.25, 0.45, 0.65, 0.95] : [0.25, 0.45, 0.75], w: big ? [1, 1, 1, 1.4] : [1, 1, 1.3], k: big ? 1.25 : 1.2 },
-    cast: function (c, B, L) {
-      var s = c.dx < -0.01 ? -1 : 1, an = Math.atan2(c.cy - c.uy, (c.cx - c.ux) || s) - (s < 0 ? PI : 0), ox = c.ux * 16 + 8 + s * 14, oy = c.uy * 16 + 4 - 12; if (big) c.fx('fn_steam', { x: c.ux, y: c.uy, dur: B[L] + 0.6 });
-      c.fx('fn_circle', { x: c.ux, y: c.uy, s: s, an: an, dur: B[L] + 0.4 });
-      for (var j = 0; j < N; j++) (function (j) { c.at(0.12 + j * (B[L] - 0.15) / N, function () { var T = c.tiles || [], id = c.ids && c.ids.length ? c.ids[j % c.ids.length] : null, q = id != null ? c.pos(id) : T[j % Math.max(1, T.length)]; if (!q) return; c.fx('fn_bolt', { x: c.ux, y: c.uy, ox: ox, oy: oy, tid: id, lx: q[0], ly: q[1], sz: big ? 1.3 : 1.05, dur: 0.3 }); if (j % 2) c.sfx('zap'); }); })(j);
-    },
-    beat: function (c, i, last) {
-      c.hits(function (x, y) { c.burst(x, y - 0.4, FN.bolt, last ? 6 : 3, { spd: 50, up: 20, life: 0.35 }); }, 8); c.shake(last ? (big ? 0.3 : 0.22) : 0.08); if (last) c.light(c.cx, c.cy, 50, FN.bolt[1], 0.5, 0.4);
-    } });
-}
-fern('w_fern', false); fern('w_fern_x', true);
+// 셋씩 세 차례 또는 여섯씩 네 차례 쏜다. 불꽃과 표식은 prismloom에서 실제로 맞은 칸에 잇는다.
+[false,true].forEach(function(big){
+  U.combo('w_fern'+(big?'_x':''), { beats: big ? [0.25, 0.45, 0.65, 0.95] : [0.25, 0.45, 0.75], w: big ? [1, 1, 1, 1.4] : [1, 1, 1.3], k: big ? 1.25 : 1.2 });
+});
 
 // 바람과 쇠주먹은 gustpress.js에서 그린다. 밀어내는 박자와 타격 비중은 유지한다.
 [false,true].forEach(function(big){

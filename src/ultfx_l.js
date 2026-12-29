@@ -5,7 +5,7 @@ var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
 var X = DS.skfx, U = DS.ultfx; if (!X || !U) return;
-var sin = Math.sin, cos = Math.cos, PI = Math.PI, max = Math.max, min = Math.min, hs = X.hs, W = '#ffffff', u01 = U.u01, out = U.out, frame = U.frame;
+var sin = Math.sin, cos = Math.cos, PI = Math.PI, max = Math.max, min = Math.min, hs = X.hs, W = '#ffffff', u01 = U.u01, out = U.out;
 function con(c) { if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c); }
 function last(B) { return B && B.length ? B[B.length - 1] : 0.3; }
 function al(g, v) { g.globalAlpha = v; }
@@ -162,43 +162,10 @@ U.km.stark = 1.06; U.km.starkx = 1.1;
 stark('w_stark', false); stark('w_stark_x', true);
 
 // ───────── 아바라이 렌지 · 짖어라, 자비마루 / 비골대포 ─────────
-//   마디로 나뉜 칼날이 뱀처럼 굽이치며 늘어나 줄을 문다. 각성은 뼈로 된 큰 뱀의 머리가 입을 벌려 붉은 빛을 쏜다. 마디 칼
-var RJ = { k: '#3a3a44', s: '#d0d6de', r: '#c8322c', b: '#e8e0c8', d: '#5a4a3a', e: '#ff3a2a', y: '#ffd0a0' };
-var SKULL = [[0, -10], [14, -14], [30, -12], [46, -6], [50, -1], [30, 0], [12, 2], [12, 4], [30, 10], [44, 14], [26, 16], [6, 12], [0, 10]];
-X.kind('renji_whip', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var L = p.len + 10, ex = f < 0.4 ? out(f / 0.32) : 1 - 0.75 * u01((f - 0.55) / 0.4), a = f < 0.8 ? 1 : (1 - f) / 0.2, n = p.big ? 11 : 9, ph = V.calmN ? 0 : time * 10, i, P = [], A = p.big ? 14 : 11;
-  for (i = 0; i <= n; i++) { var t = i / n; P.push([L * ex * t, sin(t * 7 - ph + p.s) * A * sin(PI * t) * ex]); }
-  frame(g, x, y - 10, p.a, function () {
-    if (p.big) {      // 뼈 뱀: 척추 마디와 머리 (갈비뼈 가시)
-      for (i = 1; i < n; i++) { var c = P[i], d0 = P[i - 1], an = Math.atan2(c[1] - d0[1], c[0] - d0[0]); g.save(); g.translate(c[0], c[1]); g.rotate(an); three(g, a, RJ.d, RJ.b, function (m) { g.beginPath(); g.ellipse(0, 0, 7 * m, 6 * m, 0, 0, PI * 2); }); tri(g, [-2, -5, 2, -16, 4, -5, -2, 5, 2, 16, 4, 5], RJ.b); g.restore(); }
-      var e = P[n], q = P[n - 1]; g.save(); g.translate(e[0], e[1]); g.rotate(Math.atan2(e[1] - q[1], e[0] - q[0])); g.scale(1.3, 1.3);
-      three(g, a, RJ.d, RJ.b, function (m) { pl(g, SKULL, m, 24, 0); }); al(g, a); g.fillStyle = RJ.e; g.fillRect(16, -8, 6, 3); tri(g, [30, 0, 32, 5, 34, 0, 38, 0, 40, 4, 42, 0, 30, 10, 32, 6, 34, 11], RJ.b); g.restore();
-    } else for (i = 1; i <= n; i++) {      // 칼 마디: 바깥 쪽에 이빨이 선 사다리꼴 날, 사이는 붉은 끈
-      var c2 = P[i], d1 = P[i - 1], an2 = Math.atan2(c2[1] - d1[1], c2[0] - d1[0]), l = Math.hypot(c2[0] - d1[0], c2[1] - d1[1]);
-      g.save(); g.translate(d1[0], d1[1]); g.rotate(an2); al(g, a); g.fillStyle = RJ.r; g.fillRect(0, -1, l, 2);
-      three(g, a, RJ.k, RJ.s, function (m) { pl(g, [[2, -4], [l - 3, -5], [l - 1, -11], [l - 0.5, 4], [2, 4]], m, l / 2, 0); }); g.restore();
-    }
-  });
-  al(g, 1);
-} });
-X.kind('renji_blast', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 뼈 뱀의 입에서 쏘는 붉은 빛
-  var L = p.len + 20, k = out(f / 0.15), a = f < 0.4 ? 1 : (1 - f) / 0.6, w = 12 * (1 - f * 0.6);
-  frame(g, x, y - 10, p.a, function () { three(g, a, RJ.y, RJ.e, function (m) { g.beginPath(); g.moveTo(0, -w * 0.4 * m); g.lineTo(L * k, -w * m); g.arc(L * k, 0, w * m, -PI / 2, PI / 2); g.lineTo(0, w * 0.4 * m); g.closePath(); }); al(g, a); g.fillStyle = W; g.fillRect(0, -1.5, L * k, 3); });
-  al(g, 1);
-} });
 function renji(sid, big) {
   var S = DS.SKILLS[sid]; if (!S) return;
   if (!S.beats) U.combo(sid, big ? { beats: [0.32, 0.58, 0.95], w: [0.25, 0.25, 0.5], k: U.km.renjix, desc: '뼈로 된 큰 뱀이 두 번 물고 입을 벌려 붉은 빛을 쏘아 직선 5칸에 모두 350% (둔화된 적에게 1.3배). 밀어내고 게이지를 50 깎고 10초 동안 표식(+25%). 약점: 보스나 강적 앞에서 세고, 시시한 적에게는 약하다.' }
     : { beats: [0.3, 0.62], w: [0.45, 0.55], k: U.km.renji, desc: '마디로 나뉜 칼이 뱀처럼 두 번 늘어나 직선 4칸에 모두 270% (둔화된 적에게 1.3배). 한 칸 밀어내고 게이지를 40 깎는다. 약점: 보스나 강적 앞에서 세고, 시시한 적에게는 약하다.' });
-  var B = S.beats || [0.3], len = (S.len || 4) * 16;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'renji', own: 1,
-    cast: function (c) { con(c); c.o = [c.ux, c.uy, c.ang]; c.dim(last(B) + 0.6).castPose(RJ.r).sfx('swoosh').light(c.ux, c.uy, 26, RJ.r, 0.5, B[0]); if (!c.calm) c.pose('back', B[0] - 0.04, 4); },
-    beat: function (c, i, L) {
-      var o = c.o;
-      if (!L || !big) { c.fx('renji_whip', { x: o[0], y: o[1], a: o[2], len: len, big: big, s: i * 2.2, dur: 0.55 }); c.sfx('slash').shake(L ? 0.3 : 0.14); if (!c.calm) c.lunge(c.dx, c.dy); }
-      else { c.fx('renji_whip', { x: o[0], y: o[1], a: o[2], len: len * 0.55, big: true, s: 1, dur: 0.9 }); c.at(0.08, function () { c.fx('renji_blast', { x: o[0] + Math.cos(o[2]) * len * 0.035, y: o[1] + Math.sin(o[2]) * len * 0.035, a: o[2], len: len * 0.55, dur: 0.6 }); }); c.boom('fireRoar').shake(0.45).stop(0.07).light(c.cx, c.cy, 48, RJ.e, 0.8, 0.35).wash('#3a0a08', 0.1, 0.6); }
-      c.hits(function (tx, ty) { c.burst(tx, ty - 0.3, [RJ.s, RJ.r, RJ.b], c.lite ? 3 : 5, { spd: 70, up: 20, life: 0.4 }); }, 8);
-    } });
 }
 U.km.renji = 1.06; U.km.renjix = 1.1;
 renji('w_renji', false); renji('w_renji_x', true);

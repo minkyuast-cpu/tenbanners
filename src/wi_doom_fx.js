@@ -317,15 +317,6 @@ fxdef('yelena', ['#59d8ff', '#1c4a9a', '#d8ff5a'], ['#a0f0ff', '#3a2ad0', '#ffff
     O(g, x - 3, y - 9, 2, 4, c[3], c[0]); O(g, x + 1, y - 9, 2, 4, c[3], c[0]);
   }
 });
-// ── 승려 ──
-// 나이트크롤러. 떠난 자리, 지나간 자리, 닿은 자리마다 짙은 남빛 연기가 펑 하고 핀다.
-fxdef('kurt', ['#3a2f8a', '#1c1848', '#8a7aff'], ['#5a2fb0', '#2a1458', '#d08aff'], 'dark', 'sink', 'multi', { cast: 1, end: 1 }, function (g, p, f, x, y, c) {
-  var K = p.z, n = p.lean ? 3 : 5, r = (3 + f * 12) * K, s = Math.max(2, (6 - f * 3) * K), i, a, xx, yy;
-  if (!p.sign && f < 0.45) line(g, x - 10 * K, y - 6 + 9 * K, x - 10 * K + 20 * K * Math.min(1, f * 4), y - 6 + 9 * K - 18 * K * Math.min(1, f * 4), 1.6, c[4], c[3]);
-  blob(g, x, y - 6 - f * 6, s + 2, s + 2, c[3]); blob(g, x, y - 6 - f * 6, s + 1, s + 1, c[2]);
-  for (i = 0; i < n; i++) { a = i * T / n + 1 + p.n; xx = x + cos(a) * r; yy = y - 6 + sin(a) * r * 0.6 - f * 9; blob(g, xx, yy, s, s, i % 2 ? c[1] : c[2]); if (i < 2) R(g, xx - s * 0.5, yy - s * 0.7, s * 0.8, 1.5, c[3]); }
-  O(g, x - r - 2, y - 14 - f * 8, 2, 2, GOLD, c[2]); O(g, x + r, y - 2 - f * 12, 2, 2, GOLD, c[2]);
-});
 // ── 신관 ──
 // 수 스톰. 맑은 방울이 부풀어 몸을 감싸고, 지켜 주는 이마다 작은 방울이 하나씩 씌워진다.
 fxdef('sue', ['#9fdcff', '#3f8fe0', '#ffffff'], ['#c8f0ff', '#5a7aff', '#fff0a0'], 'shieldUp', 'rise', 'self', { hits: 1, soft: 1 }, function (g, p, f, x, y, c, a0) {

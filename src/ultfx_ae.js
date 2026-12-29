@@ -9,12 +9,10 @@ var sin = Math.sin, cos = Math.cos, PI = Math.PI, max = Math.max, min = Math.min
 function con(c) { if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c); }
 function last(B) { return B && B.length ? B[B.length - 1] : 0.3; }
 function al(g, v) { g.globalAlpha = v; }
-function fp(g, a, c) { g.fillStyle = c; g.beginPath(); g.moveTo(a[0], a[1]); for (var i = 2; i < a.length; i += 2) g.lineTo(a[i], a[i + 1]); g.fill(); }
 function tri(g, T, c) { g.fillStyle = c; g.beginPath(); for (var i = 0; i < T.length; i += 6) { g.moveTo(T[i], T[i + 1]); g.lineTo(T[i + 2], T[i + 3]); g.lineTo(T[i + 4], T[i + 5]); } g.fill(); }
 // 세 겹 (옅은 번짐 → 밝은 테 → 심지): path(m) 은 m 배 크기의 길을 만든다
 function three(g, a, core, rim, path) { al(g, a * 0.26); g.fillStyle = rim; path(1.18); g.fill(); al(g, a); path(1); g.fill(); g.fillStyle = core; path(0.84); g.fill(); }
 function pl(g, P, m, ox, oy) { m = m || 1; ox = ox || 0; oy = oy || 0; g.beginPath(); for (var i = 0; i < P.length; i++) g[i ? 'lineTo' : 'moveTo'](ox + (P[i][0] - ox) * m, oy + (P[i][1] - oy) * m); g.closePath(); }
-function blob(g, r, sd, k) { var i, n = 9, an, rr; g.beginPath(); for (i = 0; i <= n; i++) { an = i / n * PI * 2; rr = r * (0.8 + 0.32 * hs(i % n + k, sd)); g[i ? 'lineTo' : 'moveTo'](cos(an) * rr, sin(an) * rr); } g.closePath(); }
 
 // 한 방은 그대로, 준비 동작의 틈만 둔다 (설명도 그대로)
 function wait(sid, T) { var S = DS.SKILLS[sid]; if (S && !S.beats && !S.fall) U.combo(sid, { beats: [T], w: [1], k: 1 }); }
@@ -126,29 +124,11 @@ function shuri(sid, big) {
 U.km.shuri = 1.09; U.km.shurix = 1.13;
 shuri('w_shuri', false); shuri('w_shuri_x', true);
 
-// ───────── 나이트크롤러 · 연기 사이로 ─────────
-//   적마다 남보랏빛 연기 구름이 펑 터지고, 그 속에서 끝이 뾰족한 꼬리가 휘두르고 칼이 두 번 긋는다. 순간이동의 흔적. 연기
-var NC = { k: '#1a1438', s: '#4a3a7a', l: '#9a8acc', t: '#2a2050', y: '#ffe08a', w: '#f0ecff' };
-X.kind('kurt_puff', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var t = U.follow(V, p), q = out(f / 0.25), a = f < 0.35 ? 1 : max(0, (0.8 - f) / 0.45), i, S = p.sz;
-  for (i = 0; i < 5; i++) { var an = i / 5 * PI * 2 + p.ph, r = 6 * q * S; g.save(); g.translate(t[0] + cos(an) * r, t[1] - 10 + sin(an) * r * 0.7 - f * 8); three(g, a * 0.6, NC.s, NC.k, function (m) { blob(g, (4.5 + 2 * hs(i, p.sd)) * q * S * m, p.sd + i, i); }); g.restore(); }
-  if (f < 0.55) { var k2 = out(f / 0.35); frame(g, t[0], t[1] - 6, p.ph, function () { g.scale(S, S); g.lineCap = 'round'; al(g, a); g.strokeStyle = NC.t; g.lineWidth = 2.6; g.beginPath(); g.moveTo(-14, 6); g.quadraticCurveTo(-2, -16 * k2, 16 * k2, -6); g.stroke(); g.lineCap = 'butt'; var ex = 16 * k2, ey = -6; fp(g, [ex, ey - 4, ex + 7, ey, ex, ey + 4, ex + 2, ey], NC.t); }); }
-  if (f > 0.15 && f < 0.6) for (i = 0; i < 2; i++) frame(g, t[0], t[1] - 10, (i ? 0.8 : -0.7) + p.ph * 0.2, function () { three(g, a, W, NC.l, function (m) { U.lens(g, -16 * S, 16 * S * out((f - 0.15) / 0.2), 2 * m); }); });
-  al(g, a); g.fillStyle = NC.y; g.fillRect(t[0] - 4, t[1] - 13, 2, 1.4); g.fillRect(t[0] + 2, t[1] - 13, 2, 1.4);
-  al(g, 1);
-} });
+// 연기 사이로 사라지는 두 기술의 판정. 향로와 반달칼은 smokepot.js에서 그린다.
 function kurt(sid, big) {
   var S = DS.SKILLS[sid]; if (!S) return;
   if (!S.beats) U.combo(sid, big ? { beats: [0.14, 0.3, 0.52], w: [0.25, 0.25, 0.5], k: U.km.kurtx, desc: '연기 구름을 남기며 적 다섯 사이를 세 번 옮겨 다녀 기공 모두 210%. 7초 동안 느리게 하고 게이지를 25 깎는다. 약점: 둘레 2칸에 아군이 없으면 세고 둘 이상이면 약하다.' }
     : { beats: [0.14, 0.34], w: [0.45, 0.55], k: U.km.kurt, desc: '연기를 남기며 적 다섯 사이를 두 번 옮겨 다녀 기공 모두 160%. 5초 동안 느리게 한다. 유황 냄새가 난다. 약점: 둘레 2칸에 아군이 없으면 세고 둘 이상이면 약하다.' });
-  var B = S.beats || [0.3];
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'kurt', own: 1,
-    cast: function (c) { con(c); c.dim(last(B) + 0.6).castPose(NC.l).sfx('blink').light(c.ux, c.uy, 22, NC.l, 0.4, B[0]); c.fx('kurt_puff', { x: c.ux, y: c.uy, tid: c.u && c.u.id, lx: c.ux, ly: c.uy, ph: 0, sz: 1, dur: 0.5 }); },
-    beat: function (c, i, L) {
-      var fin = big && L;
-      c.hits(function (tx, ty, n, w) { c.fx('kurt_puff', { x: tx, y: ty, tid: w && w.id, lx: tx, ly: ty, ph: n * 1.3 + i, sz: fin ? 1.4 : 1, dur: 0.6, d: n * 0.03 }); c.burst(tx, ty - 0.4, [NC.l, NC.w, NC.s], c.lite ? 2 : 3, { spd: 50, up: 30, life: 0.4 }); }, 5);
-      c.sfx(L ? 'slash' : 'blink').shake(L ? 0.3 : 0.12).light(c.cx, c.cy, 34, NC.l, 0.5, 0.2); if (fin) c.boom('dark').stop(0.05).wash(NC.k, 0.1, 0.5);
-    } });
 }
 U.km.kurt = 1.12; U.km.kurtx = 1.18;
 kurt('w_kurt', false); kurt('w_kurt_x', true);
