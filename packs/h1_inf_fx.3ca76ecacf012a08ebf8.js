@@ -829,7 +829,6 @@ var OWN_END = {
   okoye: ['plant', 'ring', '창을 꽂고 금빛 고리 퍼뜨리기'], oberyn: ['rain', 'vial', '독방울을 흩뿌리기'],
   katakuri: ['drop', 'bowl', '떡메로 떡 치듯 내리찍기'], maul: ['wheel', 'moon', '붉은 반달 둘을 바퀴처럼 굴리기'],
   renji: ['relay', 'chain', '마디 칼을 적마다 이어 감기'], orm: ['rise', 'wave', '발밑에서 물기둥 솟구치기'],
-  endorsi: ['road', 'star', '달려간 길 끝에서 별 터뜨리기'],
   polnareff: ['rake', 'star', '칼끝 별빛으로 여러 번 찌르기'], nightking: ['drop', 'ice', '얼음 창을 내리꽂기']
 };
 function ownEnd() {
@@ -906,13 +905,6 @@ guest('orm', ['#5ac8e8','#1e3a6a','#c9d2e4','#8ae0f8','#2a5a9a'], 'water', 'hop'
     if (!p.lean && up > .6) { R(g,xx-7,yy-h+4,2,2,c[1]); R(g,xx+6,yy-h+6,2,2,c[1]); }
   }
   if (f < .3) { bar(g,x,y-20,x+p.dx*10,y-4+p.dy*10,2,c[3]); spark(g,x+p.dx*10,y-4,3,W); }
-});
-
-guest('endorsi', ['#8ac8f0','#4a3a8a','#e8c64a','#c8f0ff','#7a5ab8'], 'kick', 'back', 'line', function (g,p,f,x,y,s,c) {
-  var q = ease(u01(f*3.6)), L = min(84,p.reach), l = L*q, i, hx = x+p.dx*l, hy = y-6+p.dy*l;
-  for (i = -1; i <= 1; i++) { var o = i*4*s, st = l*(.2+abs(i)*.15); bar(g,x+p.dx*st-p.dy*o,y-6+p.dy*st+p.dx*o,hx-p.dy*o,hy+p.dx*o,i ? 1 : 2,i ? c[5] : c[1]); }
-  disc(g,hx,hy,5*s,c[1]); disc(g,hx,hy,3*s,W);
-  if (q >= 1 && f < .85) { var e = ease(u01((f-.28)*2.5)); spark(g,hx,hy,rnd((5+6*e)*s),c[3]); if (!p.lean) ring(g,hx,hy,12*e*s,6*e*s,8,2,c[1],0); }
 });
 
 guest('polnareff', ['#d8dce8','#5a6078','#c8b8f0','#ffffff','#e8e8f0','#c8b8f0'], 'slash', 'back', 'tile', function (g,p,f,x,y,s,c) {
@@ -1666,13 +1658,12 @@ var TOAD = ['..00...00..', '.0660.0660.', '05555555550', '05522222550', '0555555
 var DOVE = ['..44.....', '.4044....', '.44444444', '..44444..', '...4.4...'];
 var HAT = ['..000000..', '..000000..', '..000000..', '..011110..', '0000000000'];
 var KNIGHT = ['..555...', '.56665..', '..555..4', '.5555554', '5.5555.4', '..5555..', '..5..5..', '.55..55.'];
-var PHX = ['3.........3', '33.......33', '.331...133.', '..3311133..', '...31113...', '....111....', '...1.1.1...'];
 var FIST = ['.0000000.', '055555550', '055555550', '000000550', '055550550', '.0222220.'];
 
 
 
 var OWN_END = {
-  wanda: ['orbit', 'stone', '떠오른 돌을 둘레로 돌리기'], jeangrey: ['rise', 'feather', '불새 깃털을 솟구치게 하기'],
+  wanda: ['orbit', 'stone', '떠오른 돌을 둘레로 돌리기'],
   zatanna: ['float', 'card', '마술 카드를 띄워 흩날리기'],
   saruman: ['pulse', 'ring', '목소리를 고리처럼 퍼뜨리기'], mcgonagall: ['cage', 'shield', '돌 기사의 방패로 에워싸기'],
   denken: ['sweep', 'fist', '주먹으로 회오리 걷어 내기'], mera: ['rain', 'wave', '굳은 물을 비처럼 쏟기'],
@@ -1725,25 +1716,6 @@ function guest(id, cols, sound, pose, target, draw, pre, at) {
   });
 }
 
-
-guest('jeangrey', ['#ff8ad0', '#7a2a5a', '#ffd0ec', '#ff9a3a', '#ffe45c'], 'boom', 'rise', 'tile', function (g,p,f,x,y,s,c) {
-  var q = ease(u01(f*3)), i;
-  if (f < .2) for (i = 0; i < 4; i++) R(g, x-1+(i-1.5)*5, y-30+rnd(f*120), 2, 8, i%2 ? c[1] : W);
-  dust(g, x, y, (6+24*q)*s, p.lean ? 8 : 14, '#c8b090');
-  ring(g, x, y+4, (4+20*q)*s, (2+9*q)*s, p.lean ? 8 : 12, 2, c[1], 0);
-  for (i = 0; i < 5; i++) { var a = i*T/5+.3, l = 10*s*q; R(g, x+cos(a)*l-1, y+4+sin(a)*l*.45, 2, 1, K); R(g, x+cos(a)*l*.6-1, y+4+sin(a)*l*.27, 2, 1, K); }
-  if (p.up) {
-    var by = y-8-44*ease(u01((f-.12)*1.6));
-    if (f > .12) { stamp(g, PHX, [K, '#ff9a3a', 0, '#ffe45c'], x, by, 3); for (i = 1; i <= 4; i++) R(g, x-1+rnd(sin(f*20+i)*2), by+10+i*4, 3, 3, i%2 ? c[5] : c[1]); }
-  }
-}, function (g,p,f,x,y,s,c) {
-  var lift = rnd(10*ease(u01(f*1.6))), w = 12*s, h = 16*s, top = y-2-h-lift, i;
-  R(g, x-w, top, 5, 2, c[1]); R(g, x-w, top, 2, 5, c[1]); R(g, x+w-5, top, 5, 2, c[1]); R(g, x+w-2, top, 2, 5, c[1]);
-  R(g, x-w, top+h-2, 5, 2, c[1]); R(g, x-w, top+h-5, 2, 5, c[1]); R(g, x+w-5, top+h-2, 5, 2, c[1]); R(g, x+w-2, top+h-5, 2, 5, c[1]);
-  for (i = 0; i < 3; i++) R(g, x-8+i*8+rnd(sin(f*14+i)*2), top-6-i%2*3, 2, 2, c[3]);
-  R(g, x-6, y+5, 12, 1, '#1b162688');
-  var hx = p.bx, hy = p.by-24; if (f < .5) { spark(g, hx-2, hy, 2, c[1]); spark(g, hx+3, hy-1, 2, W); }       // 시전한 사람의 관자놀이가 빛난다
-}, 't');
 
 guest('zatanna', ['#c8a0ff', '#4a2a7a', '#e8d8ff', '#e0c8ff', '#c8a05a'], 'runeTick', 'rise', 'tile', function (g,p,f,x,y,s,c) {
   var n = p.lean ? 4 : 6, grow = ease(u01(f*3)), bend = ease(u01((f-.3)*3)), i, j;

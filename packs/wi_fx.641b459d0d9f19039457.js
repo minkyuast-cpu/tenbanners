@@ -784,31 +784,6 @@ piece('nightingale', ['#ffd880', '#c8903a', '#fff6d8', '#ffe8a0', '#5a554c', '#f
 HV.nightingale = { cast: function (c, gr) { rise(c, '#ffd880', gr); put(c, 'nightingale', 0, c.ux, c.uy, gr, { dur: 1.7, sf: .5 }); },
   beat: function (c, i, l, gr) { allyGlow(c, '#ffd880', '#f0f0f4', 'heal', gr); c.hits(function (x, y, k) { if (abs(x - c.ux) + abs(y - c.uy) > .5) put(c, 'nightingale', 1, x, y, gr, { dur: 1.2, d: .2 + k * .07, sf: .6 }); }, c.lite ? 2 : 5); } };
 
-function fly(g, x, y, open, c) {
-  if (open) { Bx(g, x - 4, y - 3, 3, 3, c[1]); Bx(g, x + 2, y - 3, 3, 3, c[1]); Bx(g, x - 3, y + 1, 2, 2, c[3]); Bx(g, x + 2, y + 1, 2, 2, c[3]); rect(g, x - 3, y - 2, 1, 1, c[5]); rect(g, x + 3, y - 2, 1, 1, c[5]); }
-  else { Bx(g, x - 1, y - 4, 2, 6, c[1]); rect(g, x, y - 3, 1, 2, c[5]); }
-  rect(g, x, y - 3, 1, 6, K);
-}
-piece('huatuo', ['#b890e8', '#5a3a8a', '#9fe8d8', '#d8b0ff', '#f0c8f0', '#e8f8f0'], function (g, p, f, x, y, s, c, A) {
-  var i, j, t = f * p.dur;
-  if (p.m) {
-    var u = ease(sg(f, 0, .3)); fly(g, x + rnd(8 * (1 - u)), y - 15 - rnd(10 * (1 - u)), (t * 5 | 0) % 2, c);
-    if (u >= 1) for (i = 0; i < 2; i++) { var k = (t * 1.2 + i * .5) % 1; g.globalAlpha = A * (1 - k); rect(g, x - 3 + i * 6, y - 9 + 10 * k, 1, 2, c[1]); }
-    g.globalAlpha = A;
-    return;
-  }
-  for (i = 0; i < (p.lean ? 2 : 4); i++) {      // 늘어진 등꽃 송이
-    var wx = rnd(x + (i - 1.5) * 15), wy = y - 46 + rnd(12 * ease(sg(f, i * .05, .4 + i * .05)));
-    rect(g, wx, wy - 4, 1, 4, c[2]);
-    for (j = 0; j < 5; j++) { var w = j < 2 ? 4 : 5 - j, o2 = (j % 2) - (w >> 1); rect(g, wx + o2 - 1, wy + j * 3 - 1, w + 2, 4, K); rect(g, wx + o2, wy + j * 3, w, 2, j % 2 ? c[5] : c[1]); rect(g, wx + o2, wy + j * 3, 1, 1, c[6]); }
-  }
-  if (f < .18) odots(g, x - 12, y + 2, x - 12 + 26 * sg(f, 0, .1), y + 2 - 16 * sg(f, 0, .1), 7, 1, c[6]);
-  var n = p.lean ? 4 : 7, r0 = ease(sg(f, 0, .6));
-  for (i = 0; i < n; i++) { var a = i * T2 / n + t * 2.2, r = (6 + 30 * r0) * s * (.6 + .4 * hs(i, 3)); fly(g, x + cos(a) * r, y - 8 + sin(a) * r * .55 - 4 * sin(t * 5 + i), ((t * 10 | 0) + i) % 2, c); }
-});
-HV.huatuo = { cast: function (c, gr) { rise(c, '#b8d070', gr); },
-  beat: function (c, i, l, gr) { put(c, 'huatuo', 0, c.ux, c.uy, gr, { dur: 1.5, sf: .5 }); c.fx('stain', { x: c.ux, y: c.uy, r: 32, c: '#6a5a8a', dur: 1.6 }); impact(c, c.ux, c.uy, '#b890e8', '#5a3a8a', 40, 'holy', gr); c.hits(function (x, y, k) { put(c, 'huatuo', 1, x, y, gr, { dur: 1.2, d: .2 + k * .06, sf: .6 }); }, c.lite ? 2 : 5); } };
-
 
 function glyphRuns(g, G, x, y, zx, zy, col) {      // 5×5 글자: 이어진 가로줄은 한 번에
   for (var r = 0; r < 5; r++) for (var q = 0, k; q < 5; q = k + 1) { k = q; if (!(G[r] & (16 >> q))) continue; while (k < 4 && (G[r] & (16 >> (k + 1)))) k++; rect(g, x + q * zx, y + r * zy, (k - q + 1) * zx, zy, col); }
@@ -3000,20 +2975,6 @@ guest('nupi', ['#ffd24a','#2f4fa8','#e8443c','#fff09a','#f2c79a'], 'quakeHit', '
   if (f > .32) stamp(g,HEART,c,x+p.dx*9+14*s,y-27-10*e,1);
 });
 
-guest('soro', ['#58d67c','#1f6a3e','#e8e0c8','#b6ff9a'], 'slash', 'back', 'line', function (g,p,f,x,y,s,c) {
-  var L = min(78,p.reach)+6, n = p.lean ? 7 : 10, hz = abs(p.dx) >= abs(p.dy), seg = Math.ceil(L/(n-1))+1;
-  for (var k = 0; k < 3; k++) {
-    var q = u01((f-k*.13)*4.5), w0 = k === 2 ? 0 : (k ? 17 : -17)*s;
-    for (var i = 0; i < n && i <= q*(n-1); i++) {
-      var u = i/(n-1), l = u*L, w = w0*(1-2*u), th = 1+rnd(sin(u*PI)*(s > 1 ? 3 : 2));      // 가운데가 두꺼운 칼자국
-      var xx = x+p.dx*l-p.dy*w, yy = y-5+p.dy*l+p.dx*w;
-      if (hz) { R(g,xx-seg/2,yy-th/2-1,seg,th+2,k === 2 ? c[2] : c[1]); R(g,xx-seg/2,yy-th/2,seg,th,W); }
-      else { R(g,xx-th/2-1,yy-seg/2,th+2,seg,k === 2 ? c[2] : c[1]); R(g,xx-th/2,yy-seg/2,th,seg,W); }
-    }
-    if (q >= 1) spark(g,x+p.dx*L+p.dy*w0,y-5+p.dy*L-p.dx*w0,3,W);
-  }
-});
-
 guest('sanji', ['#ff7a2a','#b8281c','#ffe45c','#6ad8ff','#3a3a5a'], 'fireRoar', 'spin', 'self', function (g,p,f,x,y,s,c) {
   var d = p.dx < 0 ? -1 : 1, a = -1.2+d*T*1.2*ease(f), r = 21*s, n = p.lean ? 8 : 13, j;
   for (j = n; j >= 1; j--) {
@@ -3036,16 +2997,6 @@ guest('narutto', ['#e0342c','#4a1a4a','#e0342c','#ff5a8a'], 'dark', 'sink', 'til
   }
   if (f > .08) stamp(g,EYE,c,x,y-31*s,2);
   else R(g,x-10,y-31*s,20,2,c[1]);
-});
-
-guest('ribawi', ['#cfe8dc','#2a5f3f','#f4f1e6','#9affc0','#4a8b5c'], 'whirl', 'spin', 'multi', function (g,p,f,x,y,s,c) {
-  var a = f*T*2.6+p.beat, r = 15*s, j;
-  if (f < .5) dots(g,x+p.bx*.85,y+p.by*.85-8,x,y-6,4,1,c[3]);
-  for (var k = 0; k < 2; k++) {
-    var b = a+k*PI;
-    if (!p.lean) for (j = 1; j <= 4; j++) R(g,x+cos(b-j*.3)*r-1,y-6+sin(b-j*.3)*r*.6-1,3,3,c[5]);
-    for (j = 1; j <= 5; j++) R(g,x+cos(b)*r*j/5-1,y-6+sin(b)*r*.6*j/5-1,3,3,j > 3 ? W : c[1]);
-  }
 });
 
 guest('taku', ['#f7d250','#4a4a58','#f4f4ee','#fff6b0'], 'swoosh', 'back', 'line', function (g,p,f,x,y,s,c) {
@@ -3690,16 +3641,6 @@ guest('rengoku', ['#ff7a2a','#c8322c','#ffe45c','#ffb03a'], 'fireRoar', 'back', 
 });
 
 
-guest('zenitsu', ['#ffe45c','#e8862a','#ffffff','#fff6a0'], 'thunderBig', 'back', 'line', function (g,p,f,x,y,s,c) {
-  var q = u01(f*4), L = min(84,p.reach), n = p.lean ? 7 : 11, w = f < .5 ? 5 : 3, i;
-  for (i = 0; i <= n && i <= q*n; i++) {
-    var l = L*i/n, k = (i%2 ? 5 : -5)*s*(i && i < n ? 1 : 0), xx = x+p.dx*l-p.dy*k, yy = y-6+p.dy*l+p.dx*k;
-    R(g,xx-w/2-1,yy-w/2-1,w+2,w+2,c[1]); R(g,xx-1,yy-1,w > 3 ? 3 : 2,w > 3 ? 3 : 2,W);
-    if (i%3 === 1 && !p.lean) R(g,xx-p.dy*9*(i%2 ? 1 : -1),yy-8+p.dx*9*(i%2 ? 1 : -1),2,4,c[1]);
-  }
-  if (q >= 1) spark(g,x+p.dx*L,y-6+p.dy*L,rnd(6*s),W);
-});
-
 guest('yoruichi', ['#fff6c0','#5a3a8a','#ffffff','#ffe45c','#4a3a5a'], 'zap', 'spin', 'multi', function (g,p,f,x,y,s,c) {
   var d = (p.beat%4)*.07, q = u01((f-d)*6), i;
   if (q <= 0) return;
@@ -4009,16 +3950,6 @@ guest('crong', ['#7ac45a','#3f8a4a','#f2e08a','#b8ff6a'], 'quakeHit', 'hop', 'se
   if (f < .4) { B(g,x-9,y-22,5,5,c[1]); B(g,x+5,y-25,5,5,c[1]); R(g,x-8,y-21,2,2,W); R(g,x+6,y-24,2,2,W); }
 });
 
-guest('dooly', ['#8fdcff','#2f6fa8','#ffe45c','#d8f6ff'], 'water', 'hop', 'tile', function (g,p,f,x,y,s,c) {
-  var q = ease(u01(f*2.4)), r = 30*s*q, n = p.lean ? 5 : 9, i;
-  ring(g,x,y+4,r,r*.5,12,2,c[1],0);
-  for (i = 0; i < n; i++) {
-    var u = (f*1.3+hs(i,7))%1, xx = x+(hs(i+3,7)-.5)*50*s, yy = y-46+u*50;
-    if (i%3) { R(g,xx-1,yy-3,2,6,c[1]); R(g,xx-1,yy+2,2,2,W); } else { B(g,xx-3,yy-3,6,6,c[4]); R(g,xx-2,yy-2,2,2,c[1]); }
-  }
-  for (i = 0; i < 6; i++) R(g,x-r*.8+i*r*.32,y+3+(i%2)*3,rnd(r*.2)+1,1,W);
-  if (f < .35) spark(g,x+p.bx*(1-u01(f*4)),y+p.by*(1-u01(f*4))-12,4,c[3]);
-});
 
 
 guest('jinwoo', ['#8a7aff','#16161e','#c8b8ff','#b08aff'], 'dark', 'rise', 'self', function (g,p,f,x,y,s,c) {
@@ -4246,13 +4177,6 @@ guest('mando', ['#c9d2e4','#5a6478','#ffb03a','#ffffff'], 'whirl', 'spin', 'self
 
 
 
-guest('catwoman', ['#c9d2e4','#22222c','#8fd0ff','#ffffff'], 'hook', 'back', 'multi', function (g,p,f,x,y,s,c) {
-  var d = (p.beat%4)*.07, q = u01((f-d)*4), m = Math.sqrt(p.bx*p.bx+p.by*p.by) || 1, ax = p.bx/m, ay = p.by/m, n = p.lean ? 6 : 9, i;
-  if (q <= 0) return;
-  for (i = 0; i < n && i <= q*n; i++) { var t = 1-i/n, w = sin(t*7+f*10)*5*s*t; B(g,x+ax*t*28*s-ay*w-1,y-7+ay*t*28*s+ax*w-1,2,2,'#4a3a2a'); }
-  if (q >= 1 && f < d+.6) { spark(g,x,y-7,rnd(5*s),W); R(g,x-7*s,y-13*s,2,2,c[3]); R(g,x+6*s,y-11*s,2,2,c[3]); }
-  if (q >= 1 && !p.lean) { B(g,x-2,y-22*s,4,4,c[3]); R(g,x-1,y-22*s,2,1,W); }
-});
 
 guest('nick', ['#e0443c','#3f8a4a','#ffffff','#ff8a5a','#d8b070'], 'punch', 'back', 'tile', function (g,p,f,x,y,s,c) {
   var q = u01(f*3.4), px = x+p.bx*(1-q), py = y+p.by*(1-q)-8-sin(q*PI)*12, z = s > 1 ? 3 : 2, fl = rnd(f*16)%2, i;

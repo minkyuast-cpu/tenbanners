@@ -709,7 +709,6 @@ set('dpool','visit','axe','도끼로 한 명씩 찍기');
 set('walker','road','shield','달린 길에 방패 놓기');
 set('maitogai','split','fist','양쪽으로 주먹 지르기');
 set('buggy','return','bomb','되돌아오는 폭탄');
-set('zenitsu','cross','flame','엇갈리는 불길 가르기');
 set('yoruichi','relay','bolt','길목마다 벼락 내리기');
 set('denji','road','gear','길 위로 톱니 굴리기');
 set('hani','split','shoe','양쪽으로 발 구르기');

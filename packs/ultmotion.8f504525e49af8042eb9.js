@@ -93,6 +93,18 @@ M.wearWhile=function(c,keep,draw,size,buff){
   var w=c.V.vu[c.u.id];
   if(w&&!w.gone&&c.motionState)w.attire={a:c.motionState,epoch:c.V.wearEpoch,keep:keep,draw:draw,size:size,buff:buff};
 };
+
+
+M.wearLinked=function(c,targets,slot,draw){
+  if(!targets.length)return;
+  M.wearWhile(c,function(a,w,v){
+    for(var i=0;i<targets.length;i++){
+      var h=targets[i],z=v.vu[slot?h:h.id],r=z&&z[slot||h.slot];
+      if(r&&r.a===a&&!z.gone&&!z.u.dead&&r.keep(a,z))return true;
+    }
+    return false;
+  },draw);
+};
 function keepDodge(a,w,v){
   var b=a.guard;
   return b===w.u._wDg&&b.t>v.sim.t&&(b.n>0||!!(a.turn&&!v.calmN&&v.gclk-a.turn.at<.31));
