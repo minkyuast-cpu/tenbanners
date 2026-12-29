@@ -670,39 +670,10 @@ U.km.akua = 1.06; U.km.akuax = 1.1;
 akua('w_akua', false); akua('w_akua_x', true);
 
 
-
-var BK = { s: '#b8c0cc', d: '#2a3038', l: '#f0f4fa', m: '#6a7484', r: '#c8322c', k: '#1a1a20' };
-X.kind('bucky_fist', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 화면 1/3 의 쇠 주먹 (앞이 +x): 손가락 마디 넷 · 엄지 · 판 이음 · 붉게 도는 이음새. 뒤로 당겼다가 과녁을 친다
-  var t = U.follow(V, p), h = p.hit, k = u01(f / h), e = k * k * k, b = u01((f - h) / (1 - h)), a = b < 0.35 ? 1 : max(0, 1 - (b - 0.35) / 0.4), dx = t[0] - x, dy = t[1] - 10 - (y - 14), D = Math.hypot(dx, dy), an = Math.atan2(dy, dx), pos = -14 * sin(PI * min(1, k * 1.6)) * (1 - e) + (D - 26) * e + 3 * sin(PI * min(1, b * 5)), i, S = p.sz, gl = 0.5 + 0.5 * sin(time * 20);
-  if (a <= 0) return;
-  frame(g, x, y - 14, an, function () {
-    g.translate(pos, 0); g.scale(S, S * (cos(an) < 0 ? -1 : 1)); g.lineJoin = 'round';
-    g.beginPath(); g.moveTo(-30, -11); g.lineTo(-6, -15); g.quadraticCurveTo(14, -18, 22, -12); g.quadraticCurveTo(28, 0, 22, 13); g.quadraticCurveTo(10, 17, -6, 15); g.lineTo(-30, 11); g.closePath();
-    al(g, a); g.fillStyle = BK.s; g.fill(); g.strokeStyle = BK.d; g.lineWidth = 2.4; g.stroke();
-    for (i = 0; i < 4; i++) { var fy = -12 + i * 6.4; g.beginPath(); g.moveTo(10, fy); g.quadraticCurveTo(26, fy - 1, 26, fy + 2.8); g.quadraticCurveTo(26, fy + 6, 10, fy + 5.6); g.closePath(); g.fillStyle = i % 2 ? BK.s : '#c8d0dc'; g.fill(); g.strokeStyle = BK.d; g.lineWidth = 1.6; g.stroke(); }
-    g.beginPath(); g.moveTo(-4, 6); g.quadraticCurveTo(8, 4, 14, 12); g.quadraticCurveTo(6, 16, -6, 14); g.closePath(); g.fillStyle = BK.m; g.fill(); g.stroke();
-    al(g, a * (0.6 + 0.4 * gl)); g.strokeStyle = BK.r; g.lineWidth = 1.4; g.beginPath(); g.moveTo(-6, -15); g.lineTo(-6, 15); g.moveTo(-18, -13); g.lineTo(-18, 13); g.moveTo(-6, 0); g.lineTo(8, -1); g.stroke();
-    al(g, a); g.fillStyle = BK.l; g.fillRect(-26, -9, 18, 1.6); g.fillRect(12, -11, 8, 1.4);
-  });
-  if (b > 0) { var q = out(b / 0.3), r = 30 * p.sz * q, j; g.strokeStyle = BK.k; g.lineWidth = 1.6; al(g, (1 - b) * 0.9); g.beginPath();
-    for (i = 0; i < 9; i++) { var a2 = i / 9 * PI * 2 + 0.3; g.moveTo(t[0], t[1] + 2); g.lineTo(t[0] + cos(a2) * r, t[1] + 2 + sin(a2) * r * 0.45); }
-    for (j = 1; j < 4; j++) { var rr = r * j / 3.4; for (i = 0; i <= 9; i++) { var a3 = i / 9 * PI * 2 + 0.3, w = rr * (0.85 + 0.25 * hs(i + j * 9, 4)); g[i ? 'lineTo' : 'moveTo'](t[0] + cos(a3) * w, t[1] + 2 + sin(a3) * w * 0.45); } } g.stroke(); al(g, (1 - b) * 0.5); g.strokeStyle = BK.r; g.lineWidth = 0.8; g.stroke(); }
-  al(g, 1);
-} });
 function bucky(sid, big) {
   var S = DS.SKILLS[sid]; if (!S) return;
-  if (!S.beats) U.combo(sid, big ? { beats: [0.3, 0.72], w: [0.35, 0.65], k: U.km.buckyx, desc: '쇠팔로 짧게 한 번, 크게 한 번 쳐서 2칸 안의 적 하나에게 모두 430%. 두 칸 밀어내고 방어를 10초 동안 30% 낮추며 게이지를 30 깎는다. 약점: 싸움이 막 시작됐을 때는 약하고 40초에 걸쳐 점점 세진다.' }
+  if (!S.beats) U.combo(sid, big ? { beats: [0.3, 0.72], w: [0.35, 0.65], k: U.km.buckyx, desc: '쇠팔로 짧게 두 번, 크게 한 번 쳐서 2칸 안의 적 하나에게 모두 430%. 두 칸 밀어내고 방어를 10초 동안 30% 낮추며 게이지를 30 깎는다. 약점: 싸움이 막 시작됐을 때는 약하고 40초에 걸쳐 점점 세진다.' }
     : { beats: [0.42], w: [1], k: 1 });
-  var B = S.beats || [0.3];
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'bucky', own: 1,
-    cast: function (c) { con(c); c.o = [c.ux, c.uy]; c.dim(last(B) + 0.6).castPose(BK.s).sfx('charge').light(c.ux, c.uy, 22, BK.l, 0.5, B[0]); if (!c.calm) c.pose('back', B[0] - 0.04, 4); var id = c.ids && c.ids[0], q = id != null ? c.pos(id) : null; c.fx('bucky_fist', { x: c.ux, y: c.uy, tid: id, lx: q ? q[0] : c.cx, ly: q ? q[1] : c.cy, sz: big ? 1.05 : 1.25, hit: B[0] / (B[0] + 0.5), dur: B[0] + 0.5 }); },
-    beat: function (c, i, L) {
-      var o = c.o, id = c.ids && c.ids[0], q = id != null ? c.pos(id) : null, tx = q ? q[0] : c.cx, ty = q ? q[1] : c.cy;
-      if (!L) c.at(0.04, function () { var gap = B[i + 1] - B[i] - 0.04; c.fx('bucky_fist', { x: o[0], y: o[1], tid: id, lx: tx, ly: ty, sz: 1.45, hit: gap / (gap + 0.55), dur: gap + 0.55 }); });
-      c.boom(L ? (big ? 'thunderBig' : 'slam') : 'punch').shake(L ? (big ? 0.45 : 0.3) : 0.16).stop(L ? 0.06 : 0.02).light(tx, ty, 40, BK.l, 0.7, 0.25); if (!c.calm) c.lunge(c.dx, c.dy);
-      if (L && big) c.wash(BK.k, 0.08, 0.4);
-      c.hits(function (x2, y2) { c.burst(x2, y2 - 0.3, [BK.s, BK.l, BK.m], c.lite ? 3 : 6, { spd: 80, up: 30, life: 0.4 }); }, 8);
-    } });
 }
 U.km.buckyx = 1.06;
 bucky('w_bucky', false); bucky('w_bucky_x', true);
@@ -1137,45 +1108,10 @@ var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
 var X = DS.skfx, U = DS.ultfx; if (!X || !U) return;
-var sin = Math.sin, cos = Math.cos, PI = Math.PI, TAU = PI * 2, max = Math.max, hs = X.hs, W = '#ffffff', u01 = U.u01, out = U.out, frame = U.frame, env = X.env;
+var sin = Math.sin, cos = Math.cos, PI = Math.PI, TAU = PI * 2, u01 = U.u01, out = U.out, frame = U.frame;
 function pg(g, P) { g.beginPath(); for (var i = 0; i < P.length; i++) g.lineTo(P[i][0], P[i][1]); g.closePath(); }
 
 function tone3(g, a, C, fn) { g.globalAlpha = a; g.fillStyle = C[0]; fn(1.12); g.fill(); g.fillStyle = C[1]; fn(1); g.fill(); g.fillStyle = C[2]; fn(0.6); g.fill(); }
-
-function fw(c) { var n = 0, sx = 0, me = c.u && c.u.side; (c.ids || []).forEach(function (id) { var q = c.pos(id), u = c.V && c.V.sim && c.V.sim.byId ? c.V.sim.byId[id] : null; if (q && (!u || u.side === me) && id !== (c.u && c.u.id)) { sx += q[0] - c.ux; n++; } }); return n && abs(sx) > 0.2 ? (sx < 0 ? 1 : -1) : (c.dx < -0.01 ? -1 : 1); }
-function abs(v) { return v < 0 ? -v : v; }
-function dist(ax, ay, bx, by) { return Math.sqrt((bx - ax) * (bx - ax) + (by - ay) * (by - ay)); }
-
-function beam(g, x0, L, w, rim, glow, a) {
-  g.globalAlpha = a * 0.32; g.fillStyle = glow; g.beginPath(); g.moveTo(x0, -w * 1.9); g.lineTo(x0 + L, -w * 2.4); g.lineTo(x0 + L, w * 2.4); g.lineTo(x0, w * 1.9); g.fill();
-  g.globalAlpha = a; g.fillStyle = rim; g.beginPath(); g.moveTo(x0, -w); g.lineTo(x0 + L, -w * 1.2); g.quadraticCurveTo(x0 + L + w * 1.6, 0, x0 + L, w * 1.2); g.lineTo(x0, w); g.fill();
-  g.fillStyle = W; g.fillRect(x0, -w * 0.38, L, w * 0.76);
-}
-
-function ring(g, r, col, a, rot, n, sq) {
-  g.globalAlpha = a; g.strokeStyle = col; g.lineWidth = 1.4; g.beginPath(); g.ellipse(0, 0, r, r * sq, 0, 0, TAU); g.stroke();
-  g.lineWidth = 0.8; g.beginPath(); g.ellipse(0, 0, r * 0.72, r * 0.72 * sq, 0, 0, TAU); g.stroke();
-  g.fillStyle = col; for (var i = 0; i < n; i++) { var t = rot + i * TAU / n; g.fillRect(cos(t) * r * 0.86 - 1, sin(t) * r * 0.86 * sq - 1, 2, 2); }
-}
-
-function tongue(g, h, w, col, a, sw) { g.globalAlpha = a; g.fillStyle = col; g.beginPath(); g.moveTo(-w, 0); g.quadraticCurveTo(-w * 0.9, -h * 0.55, sw, -h); g.quadraticCurveTo(w * 0.9, -h * 0.55, w, 0); g.closePath(); g.fill(); }
-function ringOf(x, y, r, n, fn) { for (var i = 0; i < n; i++) { var t = i * TAU / n; fn(x + cos(t) * r, y + sin(t) * r * 0.45, i); } }
-function tgt(c) { var id = c.ids && c.ids[0], p = id != null ? c.pos(id) : null; return { id: id, x: p ? p[0] : c.cx, y: p ? p[1] : c.cy }; }
-function sp(c, x, y, cols, n, s) { c.spray(x, y - 0.3, cols, n, c.a0, 0.6, { spd: s || 90, up: 12, life: 0.32, size: 2 }); }
-
-function ult(sid, big, who, o) {
-  var S = DS.SKILLS[sid]; if (!S) return;
-  if (o.combo) U.combo(sid, o.combo);
-  var B = S.beats || [S.fall ? S.fall.delay : 0.45], L = B.length - 1;
-  X.reg(sid, { tier: big ? 5 : 4, guest: who, own: 1, mark: o.mark, chain: o.chain,
-    cast: function (c) {
-      if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c);
-      c.s = c.dx < -0.01 ? -1 : 1; c.a0 = c.ang;
-      c.dim(B[L] + 0.7).castPose(o.col).pose(o.pose || 'back', B[0], big ? 5 : 3).sfx(o.snd || 'chant').light(c.ux, c.uy - 1, big ? 38 : 28, o.col, 0.55, B[0]);
-      if (o.cast) o.cast(c, B, L);
-    },
-    beat: function (c, i, last) { o.beat(c, i, last, tgt(c), B, L); } });
-}
 
 
 
@@ -1199,30 +1135,9 @@ X.kind('pg_hat', { L: 0, draw: function (g, p, f, time, V, x, y) {      // 크�
 });
 
 
-
-var TS2 = { tongue: ['#8a1a3a', '#ff6a9a', '#ffc8d8'], rain: '#9ad0ff', wave: ['#1a5ab0', '#5aa0e8', '#e0f4ff'] };
-X.kind('ts_tongue', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 쭉 뻗어 휘었다가 말리며 돌아오는 긴 혀
-  var out1 = f < 0.45 ? out(f / 0.45) : 1 - out((f - 0.45) / 0.55), L = p.len * out1, sw = sin(f * PI * 2) * 14, i, P = [];
-  for (i = 0; i <= 16; i++) { var u = i / 16, px = u * L, py = sin(u * PI) * sw; P.push([px, py]); }
-  frame(g, x + p.s * 4, y - 10, p.a, function () { if (p.s < 0) g.scale(1, -1); g.lineCap = 'round';
-    if (p.m) { g.globalAlpha = 0.45; g.strokeStyle = TS2.wave[1]; g.lineWidth = 14; g.beginPath(); P.forEach(function (q, j) { g[j ? 'lineTo' : 'moveTo'](q[0], q[1] + 6); }); g.stroke(); }
-    for (var w = 0; w < 3; w++) { g.globalAlpha = 1; g.strokeStyle = TS2.tongue[w]; g.lineWidth = [7, 5, 1.6][w]; g.beginPath(); P.forEach(function (q, j) { g[j ? 'lineTo' : 'moveTo'](q[0], q[1] - (w === 2 ? 1 : 0)); }); g.stroke(); }
-    var e = P[16]; tone3(g, 1, TS2.tongue, function (k) { g.beginPath(); g.ellipse(e[0], e[1], 6 * k, 4.4 * k, 0, 0, TAU); }); g.lineCap = 'butt'; });
-  g.globalAlpha = 1;
-} });
-X.kind('ts_rain', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 줄 위로 쏟아지는 빗줄기 (옅게)
-  var a = sin(u01(f) * PI) * 0.6, n = p.lean ? 14 : 28, i; g.globalAlpha = a; g.strokeStyle = TS2.rain; g.lineWidth = 1; g.beginPath();
-  for (i = 0; i < n; i++) { var bx = x + (hs(i, 2) - 0.2) * p.len * p.s, by = y - 70 + ((f * 3 + hs(i, 4)) % 1) * 80; g.moveTo(bx, by); g.lineTo(bx - 3, by + 9); } g.stroke(); g.globalAlpha = 1;
-} });
-function tsuyu(sid, big) {
-  ult(sid, big, 'tsuyu', { col: TS2.tongue[1], pose: 'back', snd: 'water',
-    combo: { beats: big ? [0.3, 0.42, 0.6] : [0.25, 0.36, 0.52], w: [1, 1, 1.4], k: big ? 1.18 : 1.21, push: big ? [0, 1, 2] : [1, 2] },
-    cast: function (c, B, L) { var s = c.dx < -0.01 ? -1 : 1, len = c.tiles.length * 16 + 8; c.at(0.1, function () { c.fx('ts_tongue', { x: c.ux, y: c.uy, a: c.ang, s: s, len: len, m: big ? 1 : 0, dur: B[L] + 0.35 }); c.sfx('whirl'); }); if (big) c.fx('ts_rain', { x: c.ux, y: c.uy, s: s, len: len, lean: c.lite, dur: B[L] + 0.8 }); },
-    beat: function (c, i, last) {
-      c.hits(function (x, y) { c.burst(x, y - 0.3, [TS2.rain, TS2.wave[2], TS2.tongue[2]], last ? 6 : 3, { spd: 50, up: 30, grav: 120, life: 0.4 }); }, 8); c.sfx(last ? 'water' : 'hit').shake(last ? (big ? 0.32 : 0.22) : 0.1); if (last) c.light(c.cx, c.cy, 50, TS2.rain, 0.5, 0.4);
-    } });
-}
-tsuyu('w_tsuyu', false); tsuyu('w_tsuyu_x', true);
+[false,true].forEach(function(big){
+  U.combo('w_tsuyu'+(big?'_x':''), { beats: big ? [0.3, 0.42, 0.6] : [0.25, 0.36, 0.52], w: [1, 1, 1.4], k: big ? 1.18 : 1.21, push: big ? [0, 1, 2] : [1, 2] });
+});
 
 
 U.combo('w_mumen', { beats: [0.5, 0.66], w: [1, 1.3], k: 1.06 });
