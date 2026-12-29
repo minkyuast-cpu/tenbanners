@@ -1576,50 +1576,40 @@ harry('w_harry', false); harry('w_harry_x', true);
 
 var YM = { core: '#7a1608', red: '#e8401c', org: '#ff9a2a', yel: '#ffe27a', ash: '#d8d0c4', white: '#fff6e0', dark: '#2a2420' };
 X.kind('yama_ring', { L: 1, draw: function (g, p, f, time, V, x, y) {      // m 0 퍼지는 불의 고리 · 1 불기둥의 성 · 2 화면을 채웠다가 칼끝으로 빨려 드는 불길
-  var el = f * p.dur, a = p.m > 1 ? 1 : env(f, 0.03, 0.38), k = V.calmN ? 0 : time * 14, gr = out(el / 0.25), q = p.m > 1 ? u01((el - p.t1) / (p.t2 - p.t1)) : 0, e = q * q, bx = x + (p.s || 1) * 4, by = y - 34;
+  if (!DS.ultMotion.visibleCaster(V, p.a)) return;
+  if (V.calmN) f = 0.38;
+  var el = f * p.dur, a = p.m > 1 ? 1 : env(f, 0.03, 0.38), k = V.calmN ? 0 : time * 14, gr = out(el / 0.25), q = p.m > 1 ? u01((el - p.t1) / (p.t2 - p.t1)) : 0, e = q * q, bx = x + (p.s || 1) * 7, by = y - 50;
   if (q >= 1) return;
   ringOf(x, y + 4, p.m ? p.r * (1 - e * 0.85) : 10 + p.r * out(f * 1.4), p.n, function (px, py, i) {
     var h = p.m > 1 ? (34 + hs(i, 5) * 30) * gr * (1 - e) : p.m ? p.h * out(f * 3) * (0.85 + hs(i, 9) * 0.3) : (12 + hs(i, p.sd) * 10) * (1 - f * 0.6), m = p.m > 1 ? 2.2 : p.m ? 1.8 : 1, sw = sin(k + i * 1.7) * (1 + m);
-    frame(g, px + (bx - px) * e, py + (by - py) * e, 0, function () { tongue(g, h * 1.2, 5 * m, YM.core, a * 0.5, sw); tongue(g, h, 3.8 * m, YM.red, a, sw); tongue(g, h * 0.65, 2.4 * m, p.m ? YM.org : YM.yel, a, sw * 0.6); if (p.m) tongue(g, h * 0.4, 2.6, YM.white, a, 0); });
+    if (p.m && py > y && abs(px - x) < 15) h *= 0.47;
+    frame(g, px + (bx - px) * e, py + (by - py) * e, (px - x) * (p.m > 1 ? -0.013 * q : 0.004), function () { tongue(g, h * 1.2, 5 * m, YM.core, a * 0.5, sw); tongue(g, h, 3.8 * m, YM.red, a, sw); tongue(g, h * 0.65, 2.4 * m, p.m ? YM.org : YM.yel, a, sw * 0.6); if (p.m) tongue(g, h * 0.4, 2.6, YM.white, a, 0); });
   });
-  if (p.m > 1) frame(g, x, y + 4, 0, function () { var h = 76 * gr * (1 - e); tongue(g, h * 1.15, 24, YM.core, 0.55, sin(k) * 5); tongue(g, h, 18, YM.red, 1, sin(k) * 5); tongue(g, h * 0.6, 9, YM.yel, 1, 0); });
+  if (p.m > 1) frame(g, x + (bx - x) * e, y + 4 - 54 * e, 0, function () { var h = 76 * gr * (1 - e); tongue(g, h * 1.15, 24, YM.core, 0.55, sin(k) * 5); tongue(g, h, 18, YM.red, 1, sin(k) * 5); tongue(g, h * 0.6, 9, YM.yel, 1, 0); });
   g.globalAlpha = 1;
 } });
 X.kind('yama_stroke', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 하얗게 사라지는 한 획
+  if (!DS.ultMotion.visibleCaster(V, p.a)) return;
+  if (V.calmN) f = 0.2;
   var L = p.len, d = out(f / 0.14), w = f < 0.14 ? 1 : p.w * out((f - 0.14) / 0.14) * (f < 0.45 ? 1 : 1 - (f - 0.45) / 0.55), i;
   frame(g, x, y - 6, 0, function () {
     var x0 = -L * p.s, x1 = x0 + 2 * L * p.s * d, m = (x0 + x1) / 2, h = (x1 - x0) / 2;
     g.globalAlpha = 0.3 * (f < 0.6 ? 1 : (1 - f) / 0.4); g.fillStyle = YM.ash; U.lens(g, m - h * 1.04, m + h * 1.04, w * 2.6); g.fill();
     g.globalAlpha = f < 0.7 ? 1 : (1 - f) / 0.3; g.fillStyle = W; U.lens(g, m - h, m + h, max(0.6, w)); g.fill();
-    if (f > 0.45) for (i = 0; i < 16; i++) dot(g, (hs(i, 4) * 2 - 1) * L, -(f - 0.45) * 30 * hs(i, 2), 1, W, (1 - f) * 1.6);
+    if (!p.lean && f > 0.45) for (i = 0; i < 16; i++) dot(g, (hs(i, 4) * 2 - 1) * L, -(f - 0.45) * 30 * hs(i, 2), 1, W, (1 - f) * 1.6);
   });
   g.globalAlpha = 1;
 } });
 function yama(sid, big) {
-  ult(sid, big, 'yamamoto', { col: big ? YM.yel : YM.red, pose: 'sink', snd: 'fireRoar',
+  ult(sid, big, 'yamamoto', { motion: big ? '불을 칼에 담아 하얗게 가르기' : '지팡이에서 칼을 뽑아 불기둥 세우기',
+    cancel: function (c) { DS.ultMotion.ashSteel.cancel(c); },
+    col: big ? YM.yel : YM.red, pose: 'sink', snd: 'fireRoar',
     combo: big ? { beats: [1.2], w: [1], k: 1,
       desc: '불길이 칼로 빨려 들고, 칼이 지나간 자리가 하얗게 사라진다. 둘레 3칸 적에게 마법 270%. 두 칸 밀어내고 방어를 10초 동안 30% 낮추며 게이지를 30 깎는다. 약점: 쉰 살부터 세고 서른 살 아래면 약하다.' }
       : { beats: [0.42, 0.6, 0.78, 1.15], w: [1, 1, 1, 2], k: 1.53, push: [1, 3],
       desc: '칼을 뽑자 불의 고리가 세 번 퍼지고 불기둥이 선다. 둘레 3칸 적에게 모두 더해 마법 200%, 두 칸 밀어내고 방어를 8초 동안 25% 낮춘다. 약점: 쉰 살부터 세고 서른 살 아래면 약하다.' },
-    cast: function (c, B, L) {
-      if (big) {      // 불길 → 빨려 듦 → 고요
-        c.fx('yama_ring', { x: c.ux, y: c.uy, m: 2, s: c.s, r: 52, n: c.lite ? 9 : 15, t1: 0.5, t2: 0.85, dur: 0.86 });
-        c.wash(YM.red, 0.1, 0.5).shake(0.2);
-        c.at(0.5, function () { c.sfx('dark').fx('spike', { x: c.ux + c.s * 0.3, y: c.uy, h: 30, w: 3, c: [W, YM.yel, YM.org], dur: B[L] - 0.4 }); });
-        c.at(0.88, function () { c.dim(0.5).wash(YM.dark, 0.1, 0.4); });
-      } else { c.fx('spike', { x: c.ux + c.s * 0.3, y: c.uy, h: 26, w: 3, c: [YM.yel, YM.org, YM.red], dur: B[0] + 0.05 }); c.fx('stain', { x: c.ux, y: c.uy + 0.3, r: 44, c: '#3a1408', dur: B[L] + 2 }); }
-    },
-    beat: function (c, i, last) {
-      var x = c.ux, y = c.uy;
-      if (!last) { c.fx('yama_ring', { x: x, y: y, r: 24 + i * 8, n: c.lite ? 10 : 16, sd: i, dur: 0.6 }); c.sfx('fireRoar'); c.shake(0.12).light(x, y, 40, YM.org, 0.55, 0.2); return; }
-      if (big) {
-        c.fx('yama_stroke', { x: x + c.s * 1.5, y: y, s: c.s, len: 120, w: 7, lean: c.lite, dur: 0.9 }); c.sfx('slash');
-        c.at(0.14, function () { c.boom('quakeHit').shake(0.42).stop(0.08).flash(W, 0.08).light(x + c.s * 2, y, 60, W, 0.8, 0.4); c.fx('crack', { x: x, y: y + 0.3, r: 46, n: 9, c: YM.ash, dur: 2.6 }); c.fx('stain', { x: x, y: y + 0.3, r: 54, c: '#5a5048', dur: 2.6 }); c.burst(x, y, [YM.ash, '#a89a8a', W], 20, { spd: 40, up: 50, grav: 30, life: 1.1 }); });
-        return;
-      }
-      c.boom('fireRoar').shake(0.3).stop(0.05).light(x, y, 50, YM.org, 0.85, 0.45);
-      c.fx('yama_ring', { x: x, y: y, m: 1, r: 40, n: c.lite ? 6 : 9, h: 44, dur: 0.95 }); c.wash(YM.red, 0.08, 0.8).burst(x, y, [YM.yel, YM.org, YM.red], 16, { spd: 40, up: 50, grav: -20, life: 0.8 });
-    } });
+    cast: function (c) { DS.ultMotion.ashSteel.cast(c, big); },
+    beat: function (c, i, last) { DS.ultMotion.ashSteel.beat(c, i, last); } });
 }
 yama('w_yamamoto', false); yama('w_yamamoto_x', true);
 
@@ -2192,8 +2182,9 @@ function hand(g, x, y, r, s, flip) {      // 손톱 긴 손. 손가락이 +x 로
 }
 
 X.kind('yuta_rika', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, up = out(el * 3), a = min(1, el * 6) * (1 - u01((el - p.fin) * 3.4)), k = V.calmN ? 0 : sin(el * 5) * 1.5, z = p.big ? 0.94 : 0.84, i, H = [[-34, -44, -2.2], [34, -44, -0.95]], s;
-  function mv(h, A, q) { q = X.ease(u01(q)); H[h] = [H[h][0] + (A[0] - H[h][0]) * q, H[h][1] + (A[1] - H[h][1]) * q, H[h][2] + (A[2] - H[h][2]) * q]; }
+  if (!DS.ultMotion.visibleCaster(V, p.a)) return;
+  var el = f * p.dur, up = V.calmN ? 1 : out(el * 3), a = min(1, el * 6) * (1 - u01((el - p.fin) * 3.4)), k = V.calmN ? 0 : sin(el * 5) * 1.5, z = p.big ? 0.94 : 0.84, i, H = [[-34, -44, -2.2], [34, -44, -0.95]], s;
+  function mv(h, A, q) { if (V.calmN) return; q = X.ease(u01(q)); H[h] = [H[h][0] + (A[0] - H[h][0]) * q, H[h][1] + (A[1] - H[h][1]) * q, H[h][2] + (A[2] - H[h][2]) * q]; }
   if (p.big) { mv(0, [-17, -80, -0.5], el * 4); mv(1, [17, -80, -2.65], el * 4); mv(0, [-52, 6, 2.6], (el - p.hit + 0.12) * 8); mv(1, [52, 6, 0.5], (el - p.hit + 0.12) * 8); }
   else { mv(0, [-46, 12, 0.9], (el - p.b[0] + 0.12) * 8); mv(1, [46, 12, 2.2], (el - p.b[1] + 0.12) * 8); mv(0, [-26, -62, -2], (el - p.b[0] - 0.12) * 6); mv(1, [26, -62, -1.1], (el - p.b[1] - 0.08) * 6); mv(0, [-30, 24, 1.8], (el - p.hit + 0.1) * 10); mv(1, [30, 24, 1.3], (el - p.hit + 0.1) * 10); }
   g.save(); g.translate(x, y - 14 + 14 * (1 - up)); g.scale(z, z * up);
@@ -2207,31 +2198,20 @@ X.kind('yuta_rika', { L: 1, draw: function (g, p, f, time, V, x, y) {
 } });
 
 X.kind('yuta_love', { L: 1, draw: function (g, p, f, time, V, x, y) {
+  if (!DS.ultMotion.visibleCaster(V, p.a)) return;
   var el = f * p.dur, q = u01(el / p.hit), b = el - p.hit, i, z, k = V.calmN ? 0 : el * 3, r, n = 18;
-  if (b < 0) { r = 4 + 15 * q; var cy = y - 92 + 84 * Math.pow(u01((el - p.hit + 0.14) / 0.14), 2);
-    for (i = 0; i < 8; i++) { z = (el * 1.6 + i / 8) % 1; var an = i * 0.8 + el * 2, d = (1 - z) * 48; g.globalAlpha = z * 0.8; g.fillStyle = i % 2 ? YU.hot : YU.rim; frame(g, x + cos(an) * d, cy + sin(an) * d, an, function () { lens(g, -2, 12 * (1 - z) + 3, 1.6); g.fill(); }); }
+  if (b < 0) { r = 4 + 15 * q; var cy = V.calmN ? y - 73 : y - 92 + 84 * Math.pow(u01((el - p.hit + 0.14) / 0.14), 2);
+    if (!DS.ultMotion.compactCast(V)) for (i = 0; i < 8; i++) { z = (el * 1.6 + i / 8) % 1; var an = i * 0.8 + el * 2, d = (1 - z) * 48; g.globalAlpha = z * 0.8; g.fillStyle = i % 2 ? YU.hot : YU.rim; frame(g, x + cos(an) * d, cy + sin(an) * d, an, function () { lens(g, -2, 12 * (1 - z) + 3, 1.6); g.fill(); }); }
     [[YU.rim, 1.5, 0.35], [YU.dark, 1.14, 1], [YU.hot, 0.95, 1], [W, 0.55, 1]].forEach(function (C) { g.globalAlpha = C[2]; g.fillStyle = C[0]; g.beginPath(); for (i = 0; i < n * 2; i++) { z = i / n * PI + k; var R = r * C[1] * (C[0] === YU.dark && i % 2 ? 1.35 : 1); g.lineTo(x + cos(z) * R, cy + sin(z) * R); } g.closePath(); g.fill(); }); }
-  else { var e = out(b * 2.8), a = 1 - u01((b - 0.22) * 2.8); r = 16 + 44 * e; g.save(); g.translate(x, y + 2); g.scale(1, 0.72);
+  else { var e = V.calmN ? 1 : out(b * 2.8), a = 1 - u01((b - 0.22) * 2.8); r = 16 + 44 * e; g.save(); g.translate(x, y + 2); g.scale(1, 0.72);
     [[YU.dark, 1.14, 0], [YU.rim, 1, 0.1], [YU.hot, 0.8, 0.2], [W, 0.45 * (1 - e * 0.6), 0]].forEach(function (C, j) { g.globalAlpha = a * (j ? 0.62 : 0.9); g.fillStyle = C[0]; g.beginPath(); for (i = 0; i <= 80; i++) { z = i / 80 * PI * 2; var R = r * C[1] * (0.8 + 0.28 * Math.abs(cos(z * 4 + C[2]))); g.lineTo(cos(z) * R, sin(z) * R); } if (j < 3) for (i = 80; i >= 0; i--) { z = i / 80 * PI * 2; R = r * C[1] * (0.8 + 0.28 * Math.abs(cos(z * 4 + C[2]))) * (0.86 * e); g.lineTo(cos(z) * R, sin(z) * R); } g.fill(); }); g.restore(); }
   g.globalAlpha = 1;
 } });
+
 function yuta(sid, big) {
-  var B = big ? [0.5, 0.7, 0.9, 1.55] : [0.5, 0.72, 1.12], last0 = B.length - 1;
-  if (!U.combo(sid, big ? { beats: B, w: [1, 1, 1, 4], k: 1.24, desc: '리카와 힘을 다 모은다. 모이는 힘이 둘레 2칸 적을 세 번 할퀴고, 한꺼번에 터진다. 모두 더해 260%, 두 칸 밀어낸다. 7초 동안 나를 노리게 하고 공격의 140%만큼 보호막 (12초). 둘레 3칸 아군은 게이지 +25. 약점: 체력이 60%보다 낮은 아군이 셋 이상이면 세고, 아무도 다치지 않았으면 약하다.' }
-    : { beats: B, w: [1, 1, 2.2], k: 1.18, desc: '등 뒤에서 커다란 리카가 한 손씩 후려치고 두 손으로 내려찍는다. 둘레 2칸 적에게 모두 더해 200%, 두 칸 밀어낸다. 6초 동안 나를 노리게 하고 공격의 100%만큼 보호막을 두른다 (10초). 약점: 체력이 60%보다 낮은 아군이 셋 이상이면 세고, 아무도 다치지 않았으면 약하다.' })) return;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'yuta', own: 1,
-    cast: function (c) {
-      open(c).dim(B[last0] + 0.5).castPose(YU.rim).pose('rise', B[0], 3).sfx('dark').light(c.ux, c.uy - 2, 44, YU.rim, 0.5, B[0]); c.ring(c.ux, c.uy, 40, YU.rim, { inv: 1, dur: B[0] });
-      c.fx('yuta_rika', { x: c.ux, y: c.uy, big: big, b: B, hit: B[last0], fin: B[last0] + 0.25, dur: B[last0] + 0.6 });
-      if (big) c.fx('yuta_love', { x: c.ux, y: c.uy, hit: B[last0], dur: B[last0] + 0.65 });
-    },
-    beat: function (c, i, last) {
-      var x = c.ux, y = c.uy, cols = [YU.rim, YU.hot, YU.dark, W];
-      if (!last) { c.sfx(big ? 'dark' : 'quakeHit').shake(0.2); if (!big) { var s = i ? 1 : -1; c.fx('crack', { x: x + s * 2.4, y: y + 0.3, r: 16, n: 6, c: YU.rim, dur: 1.4 }); c.ring(x + s * 2.4, y + 0.2, 22, YU.hot, { dur: 0.35 }); } else c.ring(x, y, 44, i % 2 ? YU.hot : YU.rim, { inv: 1, dur: 0.3, w: 2 }); chips(c, cols, 3); return; }
-      bang(c, big, big ? 'shanksHaki' : 'quakeHit', x, y, YU.hot, cols, -PI / 2, 3); if (big) c.wash(YU.dark, 0.1, 1).sfx('yoruCut');
-      c.fx('shock', { x: x, y: y + 0.2, r0: 8, r: big ? 60 : 46, w: 5, c: YU.hot, dust: YU.rim, dur: 0.5 }); c.fx('crack', { x: x, y: y + 0.3, r: big ? 34 : 28, n: 9, c: YU.rim, dur: 2.2 });
-      c.at(0.3, function () { c.ring(x, y, 24, YU.hot, { dur: 0.5, rise: 8 }).sfx('shield'); });
-    } });
+  var B = big ? [0.5, 0.7, 0.9, 1.55] : [0.5, 0.72, 1.12];
+  U.combo(sid, big ? { beats: B, w: [1, 1, 1, 4], k: 1.24, desc: '리카와 힘을 다 모은다. 모이는 힘이 둘레 2칸 적을 세 번 할퀴고, 한꺼번에 터진다. 모두 더해 260%, 두 칸 밀어낸다. 7초 동안 나를 노리게 하고 공격의 140%만큼 보호막 (12초). 둘레 3칸 아군은 게이지 +25. 약점: 체력이 60%보다 낮은 아군이 셋 이상이면 세고, 아무도 다치지 않았으면 약하다.' }
+    : { beats: B, w: [1, 1, 2.2], k: 1.18, desc: '등 뒤에서 커다란 리카가 한 손씩 후려치고 두 손으로 내려찍는다. 둘레 2칸 적에게 모두 더해 200%, 두 칸 밀어낸다. 6초 동안 나를 노리게 하고 공격의 100%만큼 보호막을 두른다 (10초). 약점: 체력이 60%보다 낮은 아군이 셋 이상이면 세고, 아무도 다치지 않았으면 약하다.' });
 }
 yuta('w_yuta', false); yuta('w_yuta_x', true);
 
@@ -2688,7 +2668,6 @@ function fist(g, s, core, rim, a, glow) {
 }
 
 function blob(g, x, y, rx, ry) { g.beginPath(); g.moveTo(x + rx, y); g.quadraticCurveTo(x + rx, y + ry, x, y + ry); g.quadraticCurveTo(x - rx, y + ry, x - rx, y); g.quadraticCurveTo(x - rx, y - ry, x, y - ry); g.quadraticCurveTo(x + rx, y - ry, x + rx, y); g.closePath(); }
-function puff(g, x, y, r, col, a) { g.globalAlpha = a; g.fillStyle = col; blob(g, x, y, r, r * 0.8); g.fill(); blob(g, x - r * 0.7, y + r * 0.2, r * 0.6, r * 0.5); g.fill(); blob(g, x + r * 0.7, y + r * 0.25, r * 0.55, r * 0.45); g.fill(); }
 function cast0(c, col, pose, t, amp) { if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c); c.a0 = c.ang; c.o = [c.ux, c.uy]; c.s0 = c.dx < -0.01 ? -1 : 1; c.dim(t + 0.6).castPose(col); if (!c.calm) c.pose(pose, t, amp); }
 function tgt(c) { var id = c.ids && c.ids[0], p = id != null ? c.pos(id) : null; return { id: id, x: p ? p[0] : c.cx, y: p ? p[1] : c.cy }; }
 
@@ -2698,8 +2677,6 @@ function ribbon(g, P, w0, w1) {
   g.beginPath(); g.moveTo(L[0][0], L[0][1]); for (i = 1; i < n; i++) g.lineTo(L[i][0], L[i][1]); for (i = n - 1; i >= 0; i--) g.lineTo(R[i][0], R[i][1]); g.closePath(); g.fill();
 }
 function band(g, P, w0, w1, dark, core, hi, a) { g.globalAlpha = a; g.fillStyle = dark; ribbon(g, P, w0 + 1.4, w1 + 1.4); g.fillStyle = core; ribbon(g, P, w0, w1); if (hi) { g.fillStyle = hi; ribbon(g, P, w0 * 0.3, w1 * 0.3); } }
-
-function ownLate(c) { var fx0 = c.fx; c.fx = function (k) { return /^wi3_late/.test(k) ? null : fx0.apply(c, arguments); }; }
 U.mi = { sj: 1.15, sjx: 1.12, nz: 1.11, nzx: 1.09, mo: 1, mox: 1.03, sc: 1.06, scx: 1.04, po: 1, pox: 1, tl: 1.26, tlx: 1.2 };      // 박자로 나눈 기술의 배수 (tools/skdmg.js 로 잰다)
 
 
@@ -2787,30 +2764,9 @@ function mori(sid, big) {
 mori('w_mori', false); mori('w_mori_x', true);
 
 
-var SC = { ring: '#5ab8ff', deep: '#163a8a', gold: '#ffd24a', hot: '#e8f8ff' };
-function hoop(g, x, y, r, w, c1, c2, a, tl) { var P = [], i; for (i = 0; i <= 12; i++) P.push([x + cos(i * PI / 6) * r, y + sin(i * PI / 6) * r * (0.45 + 0.4 * tl)]); band(g, P, w, w, c2, c1, W, a); }      // 속이 빈 고리 (안쪽 길은 거꾸로 돌아 구멍이 난다)
-X.kind('shang_rings', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a = X.env(f, 0.04, 0.15), i, an, r, fly = u01((f - p.go) / 0.25), back = u01((f - p.go - 0.3) / 0.3), d, px, py, n = p.lean ? 5 : 10;
-  for (i = 0; i < n; i++) {
-    an = (V.calmN ? 0 : f * 9) + i * PI * 2 / n; d = 14 + (p.big ? 46 : 34) * sin(PI * 0.5 * fly) * (1 - back);
-    px = x + cos(an) * d; py = y - 8 + sin(an) * d * 0.55;
-    hoop(g, px, py, p.big ? 7.4 : 6.2, 1.5, i % 3 ? SC.ring : SC.gold, SC.deep, a, (sin(an * 2 + f * 6) + 1) / 2);
-    if (fly > 0 && back < 1) { g.globalAlpha = a * 0.35; g.fillStyle = SC.ring; frame(g, x, y - 8, an, function () { lens(g, 8, d, 2.4); g.fill(); }); }
-  }
-  g.globalAlpha = 1;
-} });
 function shangchi(sid, big) {
   var S = DS.SKILLS[sid]; if (!S) return;
   U.combo(sid, { beats: [0.55, 0.95], w: [0.45, 0.55], k: big ? U.mi.scx : U.mi.sc, desc: S.desc.replace('휘둘러 둘레 2칸 적에게 기공', '돌리다 사방으로 던졌다 되받아 둘레 2칸 적에게 두 번 모두 기공').replace('둘레 2칸 적에게 기공 260%', '고리가 두 번 지나가 둘레 2칸 적에게 모두 기공 260%') });
-  var B = DS.SKILLS[sid].beats || [0];
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'shangchi', own: 1,
-    cast: function (c) { cast0(c, SC.ring, 'rise', B[0], 3); c.sfx('magic'); c.fx('shang_rings', { x: c.ux, y: c.uy, big: big, go: 0.32, lean: c.lite, dur: B[1] + 0.45 }); c.light(c.ux, c.uy - 0.5, 28, SC.ring, 0.55, B[1]); },
-    beat: function (c, i, last) {
-      c.hits(function (x, y) { c.burst(x, y - 0.3, [SC.ring, SC.gold, W], last ? 5 : 3, { spd: 70, up: 16, life: 0.35, size: 2 }); c.fx('shock', { x: x, y: y + 0.2, r0: 2, r: 12, w: 2, c: i ? SC.gold : SC.ring, dur: 0.3 }); }, 6);
-      if (!last) { c.boom('shieldSlam').shake(0.18); return; }
-      c.boom('zap').shake(big ? 0.36 : 0.24).stop(big ? 0.07 : 0.05).light(c.o[0], c.o[1], big ? 40 : 30, SC.ring, 0.75, 0.3);
-      if (big) c.fx('shock', { x: c.o[0], y: c.o[1] + 0.2, r0: 8, r: 44, w: 3, c: SC.ring, dur: 0.5 });
-    } });
 }
 shangchi('w_shangchi', false); shangchi('w_shangchi_x', true);
 

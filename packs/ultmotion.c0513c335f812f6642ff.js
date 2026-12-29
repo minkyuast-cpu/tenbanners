@@ -99,7 +99,7 @@ function keepDodge(a,w,v){
 }
 
 function turnOnMiss(v,ev,i){
-  var e=ev[i],w=v.vu[e.id],a=w.attire.a,b=a.guard;
+  var e=ev[i],w=v.vu[e.id],a=this.a,b=a.guard;
   if(w.u._wDg!==b||w.u.dead||b.t<=v.sim.t||a.left<=b.n)return;
   var used=a.left-b.n,miss=1;
   for(var j=i+1;j<ev.length;j++)if(ev[j].t==='miss'&&ev[j].id===e.id)miss++;
@@ -112,8 +112,8 @@ function turnOnMiss(v,ev,i){
     D.fpDist(w.u,q.u)<=2;
   a.turn={at:v.gclk,id:e.by,back:!!back,dx:(q.x-w.x)*16,dy:(q.y-w.y)*16};
 }
-M.dodgeGear=function(c,ev,i,draw){
-  var w=c.v,b=c.u._wDg,a=c.motionState;
+M.dodgeGear=function(c,ev,i,draw,ally){
+  var w=ally||c.v,b=w&&w.u._wDg,a=ally?{id:w.u.id,at:c.V.gclk}:c.motionState;
   if(!w||w.gone||w.u.dead||!b||b.t<=c.V.sim.t)return;
   for(var j=i+1;j<ev.length;j++){
     var h=ev[j];if(h.t==='wiMark'&&h.k==='dodge'&&h.ids.indexOf(a.id)>=0)return;
@@ -121,6 +121,10 @@ M.dodgeGear=function(c,ev,i,draw){
   var grant=c.S.eff.find(function(e){return e.t==='wDodge';});
   if(!grant||b.ctr!==grant.ctr)return;
   a.guard=b;a.left=grant.n;
+  if(ally){
+    w.traces=true;
+    return w.prism={a:a,draw:draw,epoch:c.V.wearEpoch,keep:keepDodge,onMiss:turnOnMiss};
+  }
   M.wearWhile(c,keepDodge,draw);w.attire.onMiss=turnOnMiss;
 };
 
@@ -159,7 +163,7 @@ M.issueSword=function(c,event,draw){
 var fasten={wet:'spray',def:'splinter',slow:'snare',atk:'smudge',mark:'seam',burn:'cinder',poison:'toxin'};
 var layers=Object.keys(fasten).map(function(k){return fasten[k];});
 
-layers.push('vow','rally','plate','pace','linkage');
+layers.push('vow','rally','plate','pace','linkage','prism');
 
 function hasGift(a,w,v,r){return w.u.buffs[r.key]===r.buff&&r.buff.p>0&&r.buff.t>0;}
 M.bestow=function(c,events,i,key,draw){

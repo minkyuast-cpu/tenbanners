@@ -725,7 +725,8 @@ V.handle = function (evs) {
       DS.redTide.dodge(self, evs, i);
 
     if (e.t === 'miss') {
-      var gear = self.vu[e.id] && self.vu[e.id].attire;
+      var wearer = self.vu[e.id];
+      var gear = wearer && (wearer.prism && wearer.prism.a.guard === wearer.u._wDg ? wearer.prism : wearer.attire);
       if (gear && gear.onMiss && gear.epoch === self.wearEpoch) gear.onMiss(self, evs, i);
     }
 

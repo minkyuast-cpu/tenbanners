@@ -2971,17 +2971,6 @@ fxdef('yelena', ['#59d8ff', '#1c4a9a', '#d8ff5a'], ['#a0f0ff', '#3a2ad0', '#ffff
 });
 
 
-fxdef('shangchi', ['#ffd23f', '#3fa8ff', '#a8741c'], ['#fff08a', '#7de8ff', '#d89a2a'], 'whirl', 'spin', 'self', {}, function (g, p, f, x, y, c) {
-  var K = p.z, n = p.lean ? 6 : 10, s = 3.6 * K, i, a, r, xx, yy, out = f > 0.55 ? (f - 0.55) / 0.45 : 0;
-  r = (13 + 9 * E(Math.min(1, f * 1.4)) + out * 34) * K;
-  for (i = 0; i < n; i++) {
-    a = i * T / n + f * (7 - out * 4); xx = x + cos(a) * r; yy = y - 6 + sin(a) * r * 0.5 - (1 - out) * sin(f * 10 + i) * 2;
-    R(g, x + cos(a - 0.2) * r - 1, y - 6 + sin(a - 0.2) * r * 0.5 - 1, 3, 3, c[2]);
-    ring(g, xx, yy, s, s * 0.85, 1.7, c[1], c[0]);
-    R(g, xx - s * 0.7, yy - s * 0.7, 2, 1, c[4]);
-  }
-});
-
 fxdef('kurt', ['#3a2f8a', '#1c1848', '#8a7aff'], ['#5a2fb0', '#2a1458', '#d08aff'], 'dark', 'sink', 'multi', { cast: 1, end: 1 }, function (g, p, f, x, y, c) {
   var K = p.z, n = p.lean ? 3 : 5, r = (3 + f * 12) * K, s = Math.max(2, (6 - f * 3) * K), i, a, xx, yy;
   if (!p.sign && f < 0.45) line(g, x - 10 * K, y - 6 + 9 * K, x - 10 * K + 20 * K * Math.min(1, f * 4), y - 6 + 9 * K - 18 * K * Math.min(1, f * 4), 1.6, c[4], c[3]);
@@ -3066,19 +3055,6 @@ fxdef('sentry', ['#ffd23f', '#e8862a', '#fff3b0'], ['#fff08a', '#ffb02a', '#ffff
   blob(g, x, y - 7, r + 1.5, r + 1.5, c[2]); blob(g, x, y - 7, r, r, c[1]); blob(g, x, y - 7, r * 0.5, r * 0.5, c[4]);
 });
 
-
-var IRON = ['.0000000.', '033333330', '033333330', '031131130', '033333330', '033030330', '030303030', '.0333330.', '..00000..'];
-fxdef('doom', ['#4dff6a', '#0f6a2a', '#aab4c4'], ['#a8ff5a', '#1a8a1a', '#e8eef8'], 'thunderBig', 'rise', 'tile', { mark: 1 }, function (g, p, f, x, y, c) {
-  var K = p.z, sd = p.still ? 2 : Math.floor(f * 12), j, r;
-  if (p.sign) {
-    ring(g, x, y + 4, 22 * K, 9 * K, 1.6, c[1], c[2]);
-    stamp(g, IRON, c, x, y - 34 * K + 4 * sin(f * 3.14), 2);
-    return;
-  }
-  r = (8 + f * 24) * K; ring(g, x, y + 4, r, r * 0.42, 2.2, c[1], c[2]);
-  for (j = -1; j <= 1; j++) if ((sd + j + 3) % 3) bolt(g, x + j * 15 * K + (hs(j, sd) - 0.5) * 10, y - 80, x + j * 11 * K, y + 3, 6, 6, sd * 3 + j, c[2], j ? c[1] : c[4], j ? 1.6 : 2.2);
-  for (j = -1; j <= 1; j++) spark(g, x + j * 11 * K, y + 2, 3, c[1]);
-});
 
 fxdef('mystique', ['#3f7fe8', '#1c3566', '#ffd23f'], ['#5aa8ff', '#c8322c', '#fff36a'], 'dark', 'back', 'one', { ghost: 'at' }, function (g, p, f, x, y, c) {
   var K = p.z, s = 3 * K, i, j, ph, w, q;
@@ -3459,19 +3435,6 @@ guest('ppopa', ['#f5cf3f','#8a5a2c','#8fe8ff','#fff07a','#e0a050','#58d67c'], 'p
     var t = (f+hs(i,4))%1, ux = x+(hs(i+3,4)-.5)*64*s+sin(f*7+i)*2, uy = y+4-t*46;
     R(g,ux-1,uy-1,3,3,c[3]); R(g,ux,uy,1,1,W);
   }
-});
-
-guest('akua', ['#f0a02a','#2f7a5a','#7ad8ff','#ffd24a','#f2c84a'], 'water', 'back', 'line', function (g,p,f,x,y,s,c) {
-  var q = ease(u01(f*1.5)), L = min(80,p.reach), n = p.lean ? 5 : 8, i, l, w, xx, yy;
-  for (i = 0; i < 10; i++) { l = L*q*i/9; R(g,x+p.dx*l-1,y+4+p.dy*l+rnd(sin(i*1.1+f*14)*2),3,2,i%2 ? c[3] : W); }
-  for (i = 0; i < n; i++) {
-    l = L*q-8-i*8; if (l < 0) continue;
-    w = sin(i*1.3+f*14)*6*s; xx = x+p.dx*l-p.dy*w; yy = y-6+p.dy*l+p.dx*w;
-    R(g,xx-p.dx*4-1,yy-p.dy*4-2,2,4,c[1]); B(g,xx-2,yy-1,4,3,i%2 ? c[3] : c[1]); R(g,xx+p.dx,yy-1,1,1,K);
-  }
-  xx = x+p.dx*L*q; yy = y-6+p.dy*L*q;
-  for (i = 1; i <= 5; i++) R(g,xx-p.dx*i*3-1,yy-p.dy*i*3-1,2,2,c[5]);
-  for (i = -1; i <= 1; i++) { R(g,xx-p.dy*i*4-1,yy+p.dx*i*4-1,2,2,c[5]); B(g,xx+p.dx*4-p.dy*i*4-1,yy+p.dy*4+p.dx*i*4-1,2,2,i ? c[5] : W); }
 });
 
 guest('gonan', ['#e0443c','#2f4fa8','#f4f0e8','#ff8a5a'], 'arrow', 'back', 'tile', function (g,p,f,x,y,s,c) {
