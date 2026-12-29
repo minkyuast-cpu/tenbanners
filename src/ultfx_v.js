@@ -1,7 +1,7 @@
 // 명품 필살기 (v): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
 //   이노스케 = 멧돼지 탈의 사람이 뛰어들고 남는 X 자 칼자국 여섯, 시노부 = 큰 나비 모양으로 모인 나비 떼와 바늘 찌르기,
 //   키사메 = 물기둥에서 솟구쳐 덮치는 큰 상어, 츠나데 = 이마의 무늬 · 뒤집히는 땅 · 초록 치유의 물결,
-//   지라이야 = 하늘에서 떨어지는 큰 두꺼비, 클로로 = 화면 높이의 책에서 튀어나오는 네 가지 능력, 폴나레프 = 은빛 장갑 팔의 부채살 찌르기와 화면을 가로지르는 한 번
+//   지라이야 = 하늘에서 떨어지는 큰 두꺼비, 폴나레프 = 은빛 장갑 팔의 부채살 찌르기와 화면을 가로지르는 한 번
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
@@ -181,49 +181,6 @@ function jiraiya(sid, big) {
     } });
 }
 jiraiya('w_jiraiya', false); jiraiya('w_jiraiya_x', true);
-
-// ───────── 클로로 · 화면 높이만 한 책이 떠올라 펼쳐지고 (준비) 책장이 넘어갈 때마다 다른 빛의 능력(불 · 물고기 · 쇠 · 빛)이 튀어나와 적을 친다 (몰아치기) 책장이 멈췄다가 (숨) 책이 탁 닫히며 책장이 흩날리고 어둠이 터진다 (마지막) ─────────
-var CL = { cover: '#4a1e5e', cdk: '#14081c', chi: '#8a5aa8', gold: '#e8c060', page: '#f4ecd8', pdk: '#8a7a5a', glow: '#c8a0ff', dark: '#2a1040',
-  fire: ['#ff5a1a', '#ffd24a'], fish: ['#1a8a8a', '#7ae8e0'], iron: ['#5a6070', '#e8ecf4'], light: ['#ffd24a', '#fffbe0'] };
-function book(g, s, open, turn) {      // 펼친 책: 표지 · 양쪽 책장 · 줄 (글자 없음) · 넘어가는 한 장
-  var w = 34 * s * open, h = 50 * s, i;
-  g.fillStyle = CL.cdk; poly(g, [[-w - 3 * s, -h / 2 - 2 * s], [0, -h / 2 + 3 * s], [w + 3 * s, -h / 2 - 2 * s], [w + 3 * s, h / 2 + 3 * s], [0, h / 2 + 7 * s], [-w - 3 * s, h / 2 + 3 * s]]);
-  g.fillStyle = CL.cover; poly(g, [[-w - 2 * s, -h / 2 - 1 * s], [0, -h / 2 + 4 * s], [w + 2 * s, -h / 2 - 1 * s], [w + 2 * s, h / 2 + 2 * s], [0, h / 2 + 6 * s], [-w - 2 * s, h / 2 + 2 * s]]); g.fillStyle = CL.gold; g.fillRect(-1 * s, -h / 2 + 4 * s, 2 * s, h + 2 * s);
-  if (open < 0.15) return;
-  [-1, 1].forEach(function (k) { g.fillStyle = CL.pdk; poly(g, [[0, -h / 2 + 3 * s], [k * w, -h / 2], [k * w, h / 2], [0, h / 2 + 4 * s]]); g.fillStyle = CL.page; poly(g, [[0, -h / 2 + 4 * s], [k * (w - 1.4 * s), -h / 2 + 1 * s], [k * (w - 1.4 * s), h / 2 - 1 * s], [0, h / 2 + 3 * s]]);
-    g.fillStyle = CL.pdk; for (i = 0; i < 7; i++) g.fillRect(k > 0 ? 5 * s : -w + 4 * s, -h / 2 + 10 * s + i * 5.4 * s, w - 10 * s, 0.9 * s); });
-  var tw = cos(turn * PI) * w; g.fillStyle = CL.pdk; poly(g, [[0, -h / 2 + 3 * s], [tw, -h / 2 - 4 * s * sin(turn * PI)], [tw, h / 2 - 4 * s * sin(turn * PI)], [0, h / 2 + 4 * s]]); g.fillStyle = W; poly(g, [[0, -h / 2 + 4 * s], [tw * 0.96, -h / 2 - 3 * s * sin(turn * PI)], [tw * 0.96, h / 2 - 5 * s * sin(turn * PI)], [0, h / 2 + 3 * s]]);
-}
-function power(g, k, s, t) {      // 책장에서 나온 능력 하나: 0 불꽃 · 1 물고기 · 2 쇠 칼날 · 3 빛살
-  var C = [CL.fire, CL.fish, CL.iron, CL.light][k];
-  if (k === 0) { [[C[0], 1], [C[1], 0.55]].forEach(function (L) { g.fillStyle = L[0]; g.beginPath(); g.moveTo(10 * s * L[1], 0); g.quadraticCurveTo(0, -7 * s * L[1], -14 * s * L[1], -2 * s * sin(t * 20)); g.quadraticCurveTo(-4 * s * L[1], 0, -14 * s * L[1], 3 * s); g.quadraticCurveTo(0, 7 * s * L[1], 10 * s * L[1], 0); g.fill(); }); }
-  else if (k === 1) { g.fillStyle = C[0]; g.beginPath(); g.moveTo(10 * s, 0); g.quadraticCurveTo(2 * s, -7 * s, -8 * s, 0); g.quadraticCurveTo(2 * s, 7 * s, 10 * s, 0); g.fill(); poly(g, [[-7 * s, 0], [-14 * s, -6 * s + sin(t * 30) * 2 * s], [-13 * s, 6 * s + sin(t * 30) * 2 * s]]); g.fillStyle = C[1]; blob(g, 2 * s, -1.4 * s, 5 * s, 2 * s); g.fill(); g.fillStyle = K; g.fillRect(6 * s, -2 * s, 1.4 * s, 1.4 * s); }
-  else if (k === 2) { g.fillStyle = K; poly(g, [[14 * s, 0], [-10 * s, -3.6 * s], [-12 * s, 0], [-10 * s, 3.6 * s]]); g.fillStyle = C[0]; poly(g, [[12 * s, 0], [-9 * s, -2.6 * s], [-10.6 * s, 0], [-9 * s, 2.6 * s]]); g.fillStyle = C[1]; poly(g, [[11 * s, -0.2 * s], [-8 * s, -1.6 * s], [-8 * s, -0.4 * s]]); }
-  else { g.fillStyle = C[0]; for (var i = 0; i < 8; i++) frame(g, 0, 0, i * PI / 4 + t * 4, function () { lens(g, 2 * s, (i % 2 ? 7 : 12) * s, 1.6 * s); g.fill(); }); g.fillStyle = C[1]; blob(g, 0, 0, 4 * s, 4 * s); g.fill(); }
-}
-X.kind('chro_book', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var t = follow(V, p), a = X.env(f, 0.04, 0.1), op = out(u01((f - 0.04) / 0.14)) * (1 - out(u01((f - 0.66) / 0.06))), bx = x + p.s * 22, by = y - 20, i, k, S = p.big ? 1.0 : 0.9, sh = u01((f - 0.7) / 0.25);
-  g.globalAlpha = a * 0.3; g.fillStyle = CL.glow; blob(g, bx, by, 46 * S * Math.max(op, 0.3), 34 * S); g.fill();
-  g.globalAlpha = a * (1 - u01((f - 0.8) / 0.2)); g.save(); g.translate(bx, by); book(g, S, op, V.calmN ? 0.5 : f < 0.5 ? (f * 7) % 1 : 0.5); g.restore();
-  for (k = 0; k < 4; k++) { var q = u01((f - 0.16 - k * 0.045) / 0.15); if (q <= 0 || q >= 1) continue; var px = bx + (t[0] - bx) * out(q), py = by + (t[1] - 8 - by) * q - sin(PI * q) * 20;      // 튀어나와 날아가는 능력
-    g.globalAlpha = 1; g.save(); g.translate(px, py); g.rotate(Math.atan2(t[1] - 8 - by - PI * cos(PI * q) * 20, t[0] - bx)); g.globalAlpha = 0.35; g.fillStyle = [CL.fire, CL.fish, CL.iron, CL.light][k][1]; blob(g, 0, 0, 16, 9); g.fill(); g.globalAlpha = 1; power(g, k, p.big ? 1.6 : 1.4, f); g.restore(); }
-  if (sh > 0 && sh < 1 && !p.lean) for (i = 0; i < 12; i++) { var an = hs(i, p.sd) * PI * 2, d = out(sh) * (40 + hs(i + 3, p.sd) * 40);      // 닫힐 때 흩날리는 책장
-    g.globalAlpha = 1 - sh; g.save(); g.translate(bx + cos(an) * d, by + sin(an) * d * 0.7 + sh * sh * 20); g.rotate(sh * 8 + i); g.fillStyle = CL.pdk; g.fillRect(-5, -3.6, 10, 7.2); g.fillStyle = CL.page; g.fillRect(-4.4, -3, 8.8, 6); g.restore(); }
-  var e = u01((f - 0.7) / 0.3); if (e > 0 && e < 1) { g.globalAlpha = (1 - e) * 0.85; g.fillStyle = CL.dark; blob(g, t[0], t[1] - 9, 10 + e * 36, 8 + e * 24); g.fill(); g.fillStyle = CL.glow; for (i = 0; i < 8; i++) frame(g, t[0], t[1] - 9, i * PI / 4, function () { lens(g, 6, 12 + e * 40, 2); g.fill(); }); }      // 마지막 어둠
-  g.globalAlpha = 1;
-} });
-function chrollo(sid, big) {
-  var S = DS.SKILLS[sid], B = [0.5]; if (!S) return;      // 박자는 바탕의 것 그대로. 뒤에 읽히는 파일이 박자를 정하므로 걸 때 읽는다
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'chrollo', own: 1,
-    cast: function (c) { B = DS.SKILLS[sid].beats || [0.5]; cast0(c, CL.glow, 'sink', B[0], 2); c.sfx('magic'); var T = tgt(c); c.fx('chro_book', { x: c.ux, y: c.uy, s: c.s0, tid: T.id, lx: T.x, ly: T.y, big: big, lean: c.lite, dur: B[0] / 0.3 + 0.2 }); [0, 1, 2, 3].forEach(function (k) { c.at(B[0] * (0.55 + k * 0.15), function () { c.sfx(['fire', 'water', 'sword', 'holy'][k]); }); }); },
-    beat: function (c) {
-      var T = tgt(c);
-      c.boom('dark').shake(0.22).stop(0.05).light(T.x, T.y, 32, CL.glow, 0.6, 0.3);
-      c.burst(T.x, T.y - 0.3, [CL.fire[0], CL.fish[1], CL.iron[1], CL.light[0]], 8, { spd: 80, up: 20, life: 0.45, size: 2 });
-      c.at(B[0] * 1.55, function () { c.boom('dark').sfx('slam').shake(big ? 0.38 : 0.28).stop(0.07).flash(CL.glow, 0.18); if (!c.calm) c.ghost(0, 0, CL.glow, 0.3, 0.45); });
-    } });
-}
-chrollo('w_chrollo', false); chrollo('w_chrollo_x', true);
 
 // ───────── 폴나레프 · 어깨에서 은빛 장갑 낀 팔이 가는 칼을 쥐고 뻗어 나와 (준비) 부채살처럼 수십 번 찌른 잔상을 남기고 (몰아치기) 팔을 당겼다가 (숨) 마지막 한 번이 화면을 가로지른다 (마지막). 각성은 팔이 셋으로 보일 만큼 빠르다 ─────────
 var PN = { silver: '#c9d2e4', sdk: '#262e40', shi: '#f4f8ff', mid: '#7e8aa6', blade: '#f0f4ff', gold: '#ffd24a', gdk: '#7a5410' };

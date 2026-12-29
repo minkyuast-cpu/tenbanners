@@ -7,9 +7,6 @@ var DS = globalThis.DS = globalThis.DS || {};
 var X = DS.skfx, U = DS.ultfx; if (!X || !U) return;
 var sin = Math.sin, cos = Math.cos, PI = Math.PI, TAU = PI * 2, max = Math.max, hs = X.hs, W = '#ffffff', u01 = U.u01, out = U.out, frame = U.frame, follow = U.follow, env = X.env;
 function pg(g, P) { g.beginPath(); for (var i = 0; i < P.length; i++) g.lineTo(P[i][0], P[i][1]); g.closePath(); }
-function petal(g, L, w) { g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(w, -L * 0.5, 0, -L); g.quadraticCurveTo(-w, -L * 0.5, 0, 0); }
-// 매끈한 닫힌 곡선: 점들 사이를 굽은 선으로 잇는다 (네모난 꺾임을 피한다)
-function cv(g, P) { var n = P.length, i, a, b; g.beginPath(); a = P[n - 1]; b = P[0]; g.moveTo((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); for (i = 0; i < n; i++) { a = P[i]; b = P[(i + 1) % n]; g.quadraticCurveTo(a[0], a[1], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); } g.closePath(); }
 // 세 단계 명암: 어두운 바탕 · 가운데 · 밝은 속을 크기를 줄여 겹친다
 function tone3(g, a, C, fn) { g.globalAlpha = a; g.fillStyle = C[0]; fn(1.12); g.fill(); g.fillStyle = C[1]; fn(1); g.fill(); g.fillStyle = C[2]; fn(0.6); g.fill(); }
 // 앞쪽(적 쪽) 방향: 제 둘레 기술은 c.dx 가 얼굴 방향일 뿐이라, 아군이 모인 쪽을 뒤로 본다
@@ -133,31 +130,10 @@ function fern(sid, big) {
 }
 fern('w_fern', false); fern('w_fern_x', true);
 
-// ───────── 덴켄 · 돌개바람 마법 / 마지막에는 주먹 ─────────
-//   보통: 맞은 적의 발밑에서 회오리가 솟아 감아올리고, 잎과 먼지가 그 둘레를 돌다가 회오리가 터지며 내던진다. 각성: 회오리가 걷히는 순간 커다란 주먹 그림자 하나가 내리꽂힌다
-var DK = { wind: ['#6a8a9a', '#c8e0e8', '#ffffff'], leaf: '#8ab84a', fist: ['#2a2018', '#5a4a38', '#9a8468'] };
-X.kind('dk_twist', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 맞은 이를 감아올리는 회오리 (위가 넓다)
-  var t = follow(V, p), up = out(u01(f / 0.25)), a = f < 0.75 ? 1 : (1 - f) / 0.25, k = V.calmN ? 0 : f * 18, H = 60 * up, i;
-  for (i = 0; i < 7; i++) { var u = i / 6, r = (5 + u * 22) * p.sz, yy = t[1] + 4 - u * H; g.globalAlpha = a * (0.9 - u * 0.3); g.strokeStyle = DK.wind[i % 3]; g.lineWidth = 2.6 - u; g.beginPath(); g.ellipse(t[0] + sin(k * 0.3 + u * 3) * 3, yy, r, r * 0.3, 0, k + u * 4, k + u * 4 + 4.6); g.stroke(); }
-  for (i = 0; i < 6; i++) { var th = k * 1.4 + i * 1.05, u2 = (i / 6 + f) % 1, rr = (6 + u2 * 20) * p.sz; frame(g, t[0] + cos(th) * rr, t[1] + 4 - u2 * H + sin(th) * rr * 0.3, th, function () { g.globalAlpha = a; g.fillStyle = i % 2 ? DK.leaf : DK.wind[0]; petal(g, 5, 2); g.fill(); }); }
-  g.globalAlpha = 1;
-} });
-X.kind('dk_fist', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 위에서 내리꽂히는 큰 주먹 그림자 (쥔 손가락 넷 · 엄지)
-  var t = follow(V, p), q = out(u01(f / 0.3)), a = f < 0.6 ? 1 : (1 - f) / 0.4;
-  frame(g, t[0], t[1] - 14 - (1 - q) * 70, 0, function () { g.scale(1.6, 1.6); tone3(g, a, DK.fist, function (k) { cv(g, [[-10 * k, -14], [10 * k, -14], [12 * k, -2], [10 * k, 8 * k], [-10 * k, 8 * k], [-12 * k, -2]]); });
-    g.globalAlpha = a; g.strokeStyle = DK.fist[0]; g.lineWidth = 1; g.beginPath(); for (var i = 1; i < 4; i++) { g.moveTo(-10 + i * 5, 0); g.lineTo(-10 + i * 5, 7); } g.stroke(); g.fillStyle = DK.fist[1]; cv(g, [[-12, -4], [-15, 0], [-12, 4], [-8, 2]]); g.fill(); g.fillStyle = DK.fist[0]; g.fillRect(-7, -30, 14, 16); }); g.globalAlpha = 1;
-} });
-function denken(sid, big) {
-  ult(sid, big, 'denken', { col: DK.wind[1], pose: 'rise', snd: 'wind',
-    combo: { beats: big ? [0.35, 0.6, 1.05] : [0.35, 0.6, 0.85], w: big ? [1, 1, 1.6] : [1, 1, 1.4], k: 1.06, push: big ? [0, 1, 2] : [1, 2] },
-    cast: function (c, B, L) { var x = c.cx, y = c.cy; c.at(0.1, function () { c.tw = c.fx('dk_twist', { x: x, y: y, lx: x, ly: y, sz: big ? 1.3 : 1.1, dur: (big ? B[1] : B[L]) + 0.35 }); c.sfx('wind'); });
-      if (big) c.at(B[L] - 0.3, function () { c.fs = c.fx('dk_fist', { x: x, y: y, lx: x, ly: y, tid: c.tid, dur: 0.7 }); }); },
-    beat: function (c, i, last, T) {
-      if (T.id != null) { c.tid = T.id; if (c.tw) c.tw.tid = T.id; if (c.fs) c.fs.tid = T.id; }
-      c.burst(T.x, T.y - 0.6, [DK.wind[2], DK.wind[1], DK.leaf], last ? 8 : 4, { spd: 60, up: 40, life: 0.45 }); c.sfx(last ? (big ? 'punch' : 'boom') : 'whirl').shake(last ? (big ? 0.44 : 0.3) : 0.1); if (last) c.stop(big ? 0.08 : 0.05).light(T.x, T.y, 50, DK.wind[1], 0.6, 0.4);
-    } });
-}
-denken('w_denken', false); denken('w_denken_x', true);
+// 바람과 쇠주먹은 gustpress.js에서 그린다. 밀어내는 박자와 타격 비중은 유지한다.
+[false,true].forEach(function(big){
+  U.combo('w_denken'+(big?'_x':''), { beats: big ? [0.35, 0.6, 1.05] : [0.35, 0.6, 0.85], w: big ? [1, 1, 1.6] : [1, 1, 1.4], k: 1.06, push: big ? [0, 1, 2] : [1, 2] });
+});
 
 // 아우라의 한 박자와 소환은 그대로 둔다. 저울 그림은 soulbalance.js.
 ['w_aura', 'w_aura_x'].forEach(function (sid) {

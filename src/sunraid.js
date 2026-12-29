@@ -85,32 +85,37 @@ R.hazard=function(d,elapsed){
 R.red=function(p,u){return !!p&&!!p.mask[u.x+W*u.y];};
 R.inside=function(x,y){return x>=0&&x<W&&y>=4&&y<H;};
 // 이미 맞은 공격은 반복하지 않는다. 복귀 직후에는 다음 장판을 눈으로 보고 피할 수 있는 칸에서 시작한다.
-R.spawn=function(d,t){
-  var p=R.hazard(d,t),b=R.bossAt(d,t),best=Infinity,pos;
+R.spawn=function(d,t,course){
+  var rules=course||R,p=rules.hazard(d,t),b=rules.bossAt(d,t),best=Infinity,pos;
   for(var y=4;y<H;y++)for(var x=0;x<W;x++){
     var tile={x:x,y:y};
     if(p&&t<p.hit&&R.red(p,tile))continue;
     var score=Math.hypot(x-b.x,y-b.y-2);
     if(score<best){best=score;pos=tile;}
   }
-  pos.tick=p?p.i-(t<p.hit?1:0):t<offset?-1:R.maxTick;
+  pos.tick=p?p.i-(t<p.hit?1:0):t<offset?-1:course?Math.floor((t-offset)/period):R.maxTick;
   return pos;
 };
 R.bounds=function(u,elapsed,combat){
   // 접속이 끊긴 뒤 밀린 공격을 다시 쏟거나, 장판을 여러 번 맞히지 않는다.
   var i=Math.max(0,(u.tick==null?-1:u.tick)+1),events=[];
-  while(cue(i)<=elapsed){
-    var p=R.pattern(u.d,i++);if(elapsed<p.hit||p.hit>=length)break;
+  while((u.course?u.course.cue(i):cue(i))<=elapsed){
+    var p=(u.course||R).pattern(u.d,i++);if(elapsed<p.hit||p.hit>=length)break;
     u.tick=p.i;
     if(u.dead)continue;
-    if(R.red(p,u)){
-      var hurt=460+48*p.phase+(p.k===4?130:0);
+    if(u.course&&combat)combat.advance(p.hit);
+    if(u.dead)continue;
+    if(u.course&&R.bell.broken(p,u)){
+      u.focus=1;events.push({i:p.i,evade:true,break:true});continue;
+    }
+    if(p.freeze?u.slipped===p.i:R.red(p,u)){
+      var hurt=u.course?320+55*p.phase+(p.breakable?120:0):460+48*p.phase+(p.k===4?130:0);
       if(combat)hurt=combat.hurt(hurt,p);
       else u.hp=Math.max(0,u.hp-hurt);
       u.dead=+!u.hp;u.focus=0;
       if(u.dead)u.fell=p.hit;
       // 낙뢰는 다리 아래로, 검은 해는 보스에게서 바깥으로 밀어낸다.
-      var dx=p.k===3?Math.sign(u.x-p.origin.x):0,dy=p.k===3?Math.sign(u.y-p.origin.y):1;
+      var dx=(p.radial||p.k===3)?Math.sign(u.x-p.origin.x):0,dy=(p.radial||p.k===3)?Math.sign(u.y-p.origin.y):1;
       if(!dx&&!dy)dy=1;
       var beforeX=u.x,beforeY=u.y,dist=u.dead?0:p.push;
       u.x=Math.max(0,Math.min(W-1,u.x+dx*dist));
@@ -118,7 +123,12 @@ R.bounds=function(u,elapsed,combat){
       var pushed=Math.max(Math.abs(u.x-beforeX),Math.abs(u.y-beforeY));
       if(pushed&&combat)combat.sim.cutChannel(combat.me);
       events.push({i:p.i,hurt:hurt,push:pushed});
-    }else if(u.dodge===p.i){
+    }else if(u.dodge===p.i||p.safe&&p.safe.length||p.freeze){
+      if(p.safe&&p.safe.length&&combat){
+        u.chime={i:p.i,side:u.x<5?0:1};
+        var me=combat.me;
+        me.mp=Math.min(me.mmp,me.mp+Math.ceil(me.mmp*.16));
+      }
       if(combat)combat.advance(p.hit);
       u.focus=1;events.push({i:p.i,evade:true});
     }
@@ -135,9 +145,13 @@ R.contrib=function(rows,d){
   return {list:arr,sum:sum};
 };
 // 실제 확정한 기여량의 합 위에 한 점만 찍는다. 순서가 다른 기기와 재접속도 같은 칸에 멈춘다.
-R.draw=function(rows,d){
+R.draw=function(rows,d,bell){
   var a=R.contrib(rows,d);
-  if(R.bossLife(d,a.sum)>0)return null;
+  if(bell){
+    var late=a.list.reduce(function(n,r){return n+(r.late||0);},0);
+    if(d<R.bell.day||R.bell.life(R.maxHp(d),a.sum,late)>0)return null;
+    a.bell=true;a.day=d;
+  }else if(R.bossLife(d,a.sum)>0)return null;
   // 토벌에 참가한 사람과 돌림판의 칸을 구분한다. 전투에 들어온 뒤 피해를 주지 못한 동료도 검을 받는다.
   var go=first+d*day+intro,cut=go+length,seen=Object.create(null);
   a.list.forEach(function(r){
@@ -178,11 +192,11 @@ R.draw=function(rows,d){
   });
   return a;
 };
-R.cleared=function(rows){
+R.cleared=function(rows,bell){
   var days=Object.create(null);
   for(var i=0;i<rows.length;i++)days[rows[i].d]=1;
   var ds=Object.keys(days).map(Number).sort(function(a,b){return a-b;});
-  for(i=0;i<ds.length;i++){var result=R.draw(rows,ds[i]);if(result){result.day=ds[i];return result;}}
+  for(i=0;i<ds.length;i++){var result=R.draw(rows,ds[i],bell);if(result){result.day=ds[i];return result;}}
   return null;
 };
 })(DS);

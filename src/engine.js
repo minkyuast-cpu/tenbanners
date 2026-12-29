@@ -635,6 +635,11 @@ P.hurt = function (v, dmg, src, o) {
     if (sb.p <= 0) { delete v.buffs.shd; this.emit({ t: 'buffEnd', id: v.id, s: 'shd' }); }
     if (dmg <= 0) { if (!o.repeat && src && src.ult && src !== v && o.type !== 'reflect') src.uc = Math.min(100, (src.uc || 0) + DS.ULT.hitGain * this.ultUp(src)); return; }
   }
+  // 처치 직전에 갈아입어 체력 부담을 피할 수 없도록 첫 타격의 착용자를 기억한다.
+  if (dmg > 0 && v.gold && v.side === 'enemy' && !v.summoned && v.pouchOwner === undefined && (this.mode === 'zone' || this.mode === 'scn')) {
+    var pouch = this.units.find(function (u) { return u.side === 'ally' && !u.dead && u.role === 'cmd' && u.fx && u.fx.huntGold; });
+    v.pouchOwner = pouch ? pouch.id : null;
+  }
   v.hp -= dmg; this.lastHit = this.t; if (v.side === 'ally' && dmg > 0) this.hitT = this.t;      // 2.18.0: 우리 편이 마지막으로 맞은 때 (마을 이동은 이 뒤 3초부터)
   if (!o.repeat && this.tacAim && this.tacAim.marks && dmg > 0 && !o.refl && o.type !== 'reflect' && o.type !== 'poison' && o.type !== 'burn') DS.tacContact(this,v,src);
   if (v.fx && v.hp > 0) {      // 전설 손질: 마지막 비늘(보호막) · 맞으며 크는 막내
@@ -732,7 +737,10 @@ P.kill = function (v, by) {
   }
   if (v.side === 'enemy') {
     if (v.gold && by && by.side === 'ally' && by.fx && by.fx.goldUp && !by.dead) this.gfx(by, 'goldUp', null, v.id);      // 장사꾼의 저울추
-    if (v.exp || v.gold) { var re = { t: 'reward', exp: v.ek ? Math.max(1, Math.round((v.exp || 0) * v.ek)) : v.exp || 0, gold: Math.round((v.gold || 0) * (v.gk || 1) * (by && by.side === 'ally' && by.fx && by.fx.goldUp ? 1 + by.fx.goldUp : 1)), L: v.L, x: v.x, y: v.y, boss: v.role === 'boss', type: v.type }; if (v.ek) { re.ek = v.ek; re.dk = v.dk; } if (v.summoned) re.sum = true; if (v.night) re.night = 1; if (v.blood) re.blood = 1; if (v.moonWolf) re.wolf = 1; if (v.elite != null) re.elite = v.elite; if (v.eliteCrew != null) re.eliteCrew = v.eliteCrew; if (this.mode === 'scn') re.mode = 'scn'; this.emit(re); }      // elite·eliteCrew: 현상 수배 정예(plan), mode: 시나리오 안의 처치(현상금이 거른다)      // sum: 불려 나온 적 (전리품을 떨어뜨리지 않게 가릴 때)      // 2.2.2 ek·gk·dk: 큰 부대에 맞춰 불어난 들판 무리 — 하나하나의 경험치·골드·드랍은 조금 덜 (DS.packOf)
+    if (v.exp || v.gold) { var re = { t: 'reward', exp: v.ek ? Math.max(1, Math.round((v.exp || 0) * v.ek)) : v.exp || 0, gold: Math.round((v.gold || 0) * (v.gk || 1) * (by && by.side === 'ally' && by.fx && by.fx.goldUp ? 1 + by.fx.goldUp : 1)), L: v.L, x: v.x, y: v.y, boss: v.role === 'boss', type: v.type };
+      var wearer = v.pouchOwner != null && this.byId[v.pouchOwner];
+      if (wearer && !wearer.dead && wearer.fx && wearer.fx.huntGold) re.gold *= wearer.fx.huntGold;
+      if (v.ek) { re.ek = v.ek; re.dk = v.dk; } if (v.summoned) re.sum = true; if (v.night) re.night = 1; if (v.blood) re.blood = 1; if (v.moonWolf) re.wolf = 1; if (v.elite != null) re.elite = v.elite; if (v.eliteCrew != null) re.eliteCrew = v.eliteCrew; if (this.mode === 'scn') re.mode = 'scn'; this.emit(re); }      // elite·eliteCrew: 현상 수배 정예(plan), mode: 시나리오 안의 처치(현상금이 거른다)      // sum: 불려 나온 적 (전리품을 떨어뜨리지 않게 가릴 때)      // 2.2.2 ek·gk·dk: 큰 부대에 맞춰 불어난 들판 무리 — 하나하나의 경험치·골드·드랍은 조금 덜 (DS.packOf)
     if (v.split && !this.result && !v.boomed) this.splitOf(v);      // 2.3.0: 쓰러지며 갈라진다 (갈라진 것은 다시 갈라지지 않는다)
     var g = this.groups.filter(function (g) { return g.id === v.grp; })[0];
     if (g && g.alive > 0 && !v.summoned) { g.alive--; if (!g.alive) { g.deadAt = this.t; if (this.mode === 'zone') this.emit({ t: 'pack', gid: g.id, L: g.L, x: g.x, y: g.y, re: g.re || 0 }); } }      // 2.14.0: 무리 하나를 다 쓰러뜨렸다 (원정 · 소탕 — play.js)
@@ -1255,7 +1263,7 @@ var traceWi = Object.create(null);
  'wonder','kate','colossus','recoverygirl','wednesday','shuri','iida',
  'stibu','eomer','sanji','zatanna','sindbad','hange','profx',
  'jonsnow','reiner','kiyoung','sasha','oberyn','bellatrix','anya',
- 'batman','attuma','rokki','buggy','dukchun'].forEach(function (id) { traceWi[id] = true; });
+ 'batman','attuma','rokki','buggy','dukchun','chrollo','hooni','olaf','beru','beast','denken'].forEach(function (id) { traceWi[id] = true; });
 P.seqBeat = function (Q, part) {
   var u = Q.u, S = SK[Q.sk], i = Q.bi, tiles = Q.tiles, vs, more = part && part.more;
   if (more) Q.sub=(Q.sub||0)+1;

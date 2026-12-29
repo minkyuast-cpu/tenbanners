@@ -103,7 +103,13 @@ module.exports=async function(page,shot,L){
       }
       return {check,count:seen.size,blocked};
     },id);
-    await wait(500);      // 비교 창이 들어오는 동안에는 바깥 테두리까지 함께 움직인다.
+    // 고정 대기 시간 안에 글꼴과 확대 동작이 끝나지 않는 느린 환경에서도, 최종 위치에서 잰다.
+    await ev(async()=>{
+      await document.fonts.ready;
+      const anim=document.querySelector('.sg-pair').closest('.sg-layer').getAnimations({subtree:true});
+      await Promise.all(anim.filter(o=>isFinite(o.effect.getComputedTiming().endTime)).map(o=>o.finished));
+      await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
+    });
     const text=await pair();
     A(motion.check && !motion.blocked && motion.count===(id==='newton'?4:8),id+' 밀기와 끌기의 중간 동작 '+JSON.stringify(motion));
     A(await fit() && (id==='newton'?text.every(t=>t.includes('2명 끌어당김')):text[0].includes('4명 1칸 밀침') && text[1].includes('4명 2칸 밀침')),id+' 자리 바뀐 적만 센다 '+text);

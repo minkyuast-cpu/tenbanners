@@ -83,7 +83,7 @@ DS.gearSellL = function () {
   var t = 0; ls.forEach(function (L) { t += L; });
   return Math.round(t / ls.length);
 };
-DS.gearFits = function (cls, g) { var G = DS.CLS_GEAR[cls], X = DS.GEAR_ALSO && DS.GEAR_ALSO[cls]; return !!(g && G && ((G[g.slot] && G[g.slot].indexOf(g.cat) >= 0) || (X && X[g.slot] && X[g.slot].indexOf(g.cat) >= 0))); };      // 2.2.6: GEAR_ALSO (무투가의 옛 성구 · 로브)
+DS.gearFits = function (cls, g) { var G = DS.CLS_GEAR[cls], X = DS.GEAR_ALSO && DS.GEAR_ALSO[cls]; return !!(g && G && (g.pouch || (G[g.slot] && G[g.slot].indexOf(g.cat) >= 0) || (X && X[g.slot] && X[g.slot].indexOf(g.cat) >= 0))); };      // 2.2.6: GEAR_ALSO (무투가의 옛 성구 · 로브)
 // 입은 사람 기준의 수치. L = 입은 사람의 레벨, cls = 그 병과 (없으면 깎지 않는다), te = 눈금을 바로 줄 때 (기본 장비 stdGear 의 단 — 용병·연무장 기준치)
 DS.gearAt = function (g, L, cls, te) {
   if (!g) return null;
@@ -167,7 +167,7 @@ DS.autoEquip = function (save, ch) {
   var changed = false; DS.gearRefSave(save);
   ['w', 'a'].forEach(function (slot) {
     var best = null, bs = DS.gearScore(DS.gear(ch[slot]), ch);      // 2.1.0: 그 사람의 레벨·병과로 잰다 (맞지 않는 계열의 깎임 — 2.6.0 −50% — 이 점수에 든다)
-    for (var id in save.gear) { var g = DS.gear(id); if (g && g.slot === slot && save.gear[id] > 0 && DS.canEquip(ch, id)) { var sc = DS.gearScore(g, ch); if (sc > bs) { bs = sc; best = id; } } }
+    for (var id in save.gear) { var g = DS.gear(id); if (g && !g.pouch && g.slot === slot && save.gear[id] > 0 && DS.canEquip(ch, id)) { var sc = DS.gearScore(g, ch); if (sc > bs) { bs = sc; best = id; } } }
     if (best && DS.equip(save, ch, best)) changed = true;
   });
   return changed;
@@ -176,13 +176,13 @@ DS.autoEquip = function (save, ch) {
 // 강화: 골드(DS.enhCost)를 내고 굴린다. 실패하면 장비가 부서진다 — 강화 보호 부적(ref.prot, save.items.prot)을 바르면 실패해도 그대로 (바른 부적은 성공해도 사라진다). 무기·방어구 같은 확률표, 부서지지 않는 장비만 rateN.
 //   골드가 모자라면 null (화면은 단추에서 미리 막는다). 돌려주는 것에 cost(낸 골드)·kept(실패했지만 남음)·prot(부적을 썼다)
 // ref = { ch: 지휘관 id, sl: 'w'|'a' (없으면 'w'), prot: 부적을 쓸까 } (입고 있는 장비) 또는 { id: 가방의 장비, prot }
-DS.enhRate = function (g) { return g && (g.slot === 'w' || g.slot === 'a') && g.enh < DS.ENH.max ? DS.enhTable(g)[g.enh + 1] : 0; };
+DS.enhRate = function (g) { return g && (g.slot === 'w' || g.slot === 'a') && g.enh < DS.ENH.max ? DS.enhTable(g)[g.enh + 1] || 0 : 0; };
 DS.enhance = function (save, ref, rnd) {
   var sl = ref.sl === 'a' ? 'a' : 'w', ch = ref.ch ? save.chars[ref.ch] : null, id = ch ? ch[sl] : ref.id, g = DS.gear(id);
-  if (!g || (ch ? g.slot !== sl : !(g.slot === 'w' || g.slot === 'a')) || g.enh >= DS.ENH.max) return null;
+  if (!g || (ch ? g.slot !== sl : !(g.slot === 'w' || g.slot === 'a')) || !DS.enhRate(g)) return null;
   if (!ch && !(save.gear[id] > 0)) return null;
   // 이전 화면의 보호 요청을 무방비 강화로 바꾸지 않는다.
-  if (ref.prot && g.enh >= DS.protMax) return null;
+  if (ref.prot && (g.pouch || g.enh >= DS.protMax)) return null;
   var cost = DS.enhCost ? DS.enhCost(g) : 0;
   if (cost && !((save.gold || 0) >= cost)) return null;
   var safe = DS.enhSafe && DS.enhSafe(g), prot = !!ref.prot && !safe && save.items && save.items.prot > 0;

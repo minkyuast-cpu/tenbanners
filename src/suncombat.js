@@ -24,11 +24,26 @@ function recent(list,t){
   });
 }
 function whole(x,hi){return Number.isInteger(x)&&x>=0&&x<=hi;}
+function recentHits(list,t){
+  var last=-1,total=0;
+  if(!Array.isArray(list)||list.length>12)return [];
+  return list.filter(function(e){
+    if(!e||!whole(e.t,t)||e.t<=last||t-e.t>4200||!whole(e.sum,R.hp)||!whole(e.n,e.sum-total)||!e.n||
+       !whole(e.k,3)||!e.k||!whole(e.x,10)||!whole(e.y,13)||e.y<4)return false;
+    last=e.t;total=e.sum;return true;
+  }).map(function(e){return {t:e.t,x:e.x,y:e.y,k:e.k,n:e.n,sum:e.sum};});
+}
 R.readFight=function(f){
   if(!f||!whole(f.t,R.length)||!whole(f.ap,10000)||!whole(f.uc,10000)||!whole(f.mp,100000000)||
      !whole(f.slot,20)||!whole(f.used,R.length)||!whole(f.pool,5000)||!Array.isArray(f.cd)||f.cd.length>20||
      !f.cd.every(function(x){return whole(x,600000);}))return null;
-  return {t:f.t,ap:f.ap,uc:f.uc,mp:f.mp,slot:f.slot,used:f.used,pool:f.pool,cd:f.cd.slice(),casts:recent(f.casts,f.t)};
+  var out={t:f.t,ap:f.ap,uc:f.uc,mp:f.mp,slot:f.slot,used:f.used,pool:f.pool,cd:f.cd.slice(),casts:recent(f.casts,f.t)};
+  if(f.hits)out.hits=recentHits(f.hits,f.t);
+  if(f.chime&&whole(f.chime.i,R.maxTick)&&whole(f.chime.side,1))out.chime={i:f.chime.i,side:f.chime.side};
+  if(whole(f.linked,R.maxTick))out.linked=f.linked;
+  if(whole(f.slipped,R.maxTick))out.slipped=f.slipped;
+  if(whole(f.broke,R.maxTick))out.broke=f.broke;
+  return out;
 };
 R.limit=function(elapsed){
   return (1+Math.floor(elapsed/2400))*1116+(1+Math.floor(elapsed/9400))*3402;
@@ -48,7 +63,7 @@ R.combat=function(u,start,drill){
   Object.assign(unit,{id:'fighter',x:5,y:3,auto:false,arena:1});
   // 보스 본체는 방마다 하나다. 이 표적은 접근 판정과 기술별 타격, 약화와 흡혈을 계산할 때만 쓴다.
   var edge=Math.max(unit.atk,unit.mag,1),body=Math.round(edge*12);
-  Object.assign(monster,{id:'sun',name:drill?'어스름의 왕':'김썬규',boss:true,hp:body,mhp:body,atk:1,mag:1,
+  Object.assign(monster,{id:'sun',name:u.course?u.course.name(0):drill?'어스름의 왕':'김썬규',boss:true,hp:body,mhp:body,atk:1,mag:1,
     def:Math.floor(edge*.17),res:Math.floor(edge*.17),skills:[],aggro:true});
   var sim=new D.Sim({map:rows,units:[unit,monster],seed:713+u.d,mode:'scn',objective:'all',inv:{}});
   var me=sim.byId.fighter,boss=sim.byId.sun,think=sim.think;
@@ -65,7 +80,10 @@ R.combat=function(u,start,drill){
   boss.aggro=true;sim.combat=true;sim.heroId=sim.leader=me.id;
   var ids=R.skillSlots(me);
   var time=old?old.t:Math.max(join,u.returned||0),slot=old?old.slot:0,used=old?old.used:-10000;
-  var amplified=false,casts=old?old.casts:[];
+  if(old&&u.course){
+    u.chime=old.chime;u.linked=old.linked;u.slipped=old.slipped;u.broke=old.broke;
+  }
+  var amplified=false,casts=old?old.casts:[],hits=old&&old.hits||[];
   var pool=old?old.pool:st.power*6,events=[];
   me.busy=0;me.gauge=old?old.ap/100:60;me.uc=me.ult?(old?old.uc/100:D.ARENA.ult0):0;
   me.mp=old?Math.min(me.mmp,old.mp/100):me.mmp;
@@ -73,9 +91,17 @@ R.combat=function(u,start,drill){
   if(old)ids.forEach(function(k,i){if(k&&old.cd[i])me.cd[k]=old.cd[i]/1000;});
   sim.drain();
   function keep(){
-    return {t:time,casts:recent(casts,time),slot:slot,used:Math.max(0,used),ap:Math.round(me.gauge*100),mp:Math.max(0,Math.round(me.mp*100)),
+    var out={t:time,casts:recent(casts,time),slot:slot,used:Math.max(0,used),ap:Math.round(me.gauge*100),mp:Math.max(0,Math.round(me.mp*100)),
       uc:Math.round((me.uc||0)*100),pool:Math.floor(pool),
       cd:ids.map(function(k){return Math.max(0,Math.round((me.cd[k]||0)*1000));})};
+    if(u.course){
+      out.hits=recentHits(hits,time);
+      if(u.chime)out.chime=u.chime;
+      if(u.linked!=null)out.linked=u.linked;
+      if(u.slipped!=null)out.slipped=u.slipped;
+      if(u.broke!=null)out.broke=u.broke;
+    }
+    return out;
   }
   // 기술의 실제 박자에서만 피해를 더한다. 연타와 소환수도 한 사람의 공격 예산을 공유한다.
   function collect(){
@@ -100,7 +126,19 @@ R.combat=function(u,start,drill){
     var power=Math.min(st.power*(st.near?1.09:1)*raw/edge,pool);
     var dmg=Math.min(Math.round(power*(counter?1.55:1)),R.limit(time-join)-u.dmg);
     if(dmg>0){
+      var before=u.dmg;
       amplified=counter;u.kind=counter?3:slot?2:1;u.focus=0;u.act=start+time;u.dmg=Math.min(R.maxHp(drill?null:u.d),u.dmg+dmg);pool-=power;
+      if(u.course&&u.dmg>before){
+        var p=u.course.hazard(u.d,time),last=hits[hits.length-1];
+        if(p&&p.breakable&&p.hit>time)u.broke=p.i;
+        if(time>=u.course.reveal)u.late=(u.late||0)+u.dmg-before;
+        if(last&&time-last.t<95){
+          last.n+=u.dmg-before;last.sum=u.dmg;last.k=u.kind;
+        }else{
+          hits.push({t:time,k:u.kind,n:u.dmg-before,sum:u.dmg,x:u.x,y:u.y});
+          if(hits.length>12)hits.shift();
+        }
+      }
     }
   }
   function anchor(){
@@ -110,6 +148,7 @@ R.combat=function(u,start,drill){
   }
   function advance(t){
     t=Math.min(R.length-1,Math.floor(t));
+    if(u.course)boss.name=u.course.name(t);
     while(time<t&&!u.dead){
       var dt=Math.min(50,t-time);
       time+=dt;pool=Math.min(st.power*6,pool+st.power*.455*dt/1000);
@@ -141,6 +180,10 @@ R.combat=function(u,start,drill){
     if(me.gauge<cost||u.dead)return false;
     // 개인 전투의 표적은 고정되어 있으므로 공용 전장에서 실제로 움직인 순간을 전달한다.
     sim.cutChannel(me);
+    if(u.course){
+      var p=u.course.hazard(u.d,t);
+      if(p&&p.freeze&&t>=p.hit-1350&&t<p.hit)u.slipped=p.i;
+    }
     me.gauge-=cost;
     u.x+=Math.sign(x-u.x);u.y+=Math.sign(y-u.y);
     next=t+stride();
@@ -162,7 +205,7 @@ R.combat=function(u,start,drill){
     var cd=Math.max(0,me.cd[k]||0),ult=a&&a.ult;
     var lock=t<join||t>=R.length||u.dead||u.busy>t||me.busy>0||me.casting;
     var self=R.selfSkill(a);
-    var radius=reach(a),far=!self&&!R.inRange(u,R.bossAt(u.d,t),radius);
+    var radius=reach(a),far=!self&&!R.inRange(u,(u.course||R).bossAt(u.d,t),radius);
     return {radius:radius,mp:mp,ap:ap,cd:cd,ult:!!ult,self:!!self,far:far,ready:!!(!lock&&!far&&cd<=0&&me.gauge>=ap&&me.mp>=mp&&(!ult||me.uc>=100))};
   }
   function use(i,t){

@@ -5,31 +5,12 @@ var M=D.ultMotion,X=D.skfx,P=M.pen,place=P.place,stroke=P.stroke,poly=P.poly,ova
 var ramp=P.ramp,out=P.out,sat=D.stellar.brush.sat,sin=Math.sin,cos=Math.cos,pi=Math.PI;
 var ink='#0c102e',navy='#192870',blue='#2246cd',sky='#408dff',aqua='#52ebff',pale='#c6f7ff';
 var ivory='#fff9bc',white='#fffefa',brass='#994422',amber='#ff9527',gold='#ffdb47';
-function compact(v){return M.compact(v)&&!D.direction.finishPreview(v);}
 function shown(w,a){
   return w&&!w.gone&&!w.u.veil&&(!w.u.dead||a.end&&a.end.hit);
 }
 // 각성의 첫째와 셋째 타도 따로 읽는다. 순간 이동은 방향이나 사거리로 짐작하지 않는다.
 function read(c,events,i){
-  var a=c.mirrorscale,v=c.V,e=events[i],id=e.ids?e.ids[0]:a.target;
-  var b={n:a.taps.length,at:v.gclk,last:!!e.last},w=v.vu[id];
-  a.taps.push(b);if(e.last)a.end=b;
-  if(id!=null)a.target=id;
-  while(++i<events.length){
-    var h=events[i];if(M.beatBoundary(h.t))break;
-    if(e.last&&h.t==='blink'&&h.id===a.id){
-      var src=v.vu[a.id];
-      if(src)a.jump={x:src.x*16+8,y:src.y*16+9,tx:h.x*16+8,ty:h.y*16+9};
-    }
-    if(!w||w.gone||h.id!==id||w.u.side===c.u.side)continue;
-    if(h.t==='hit'&&h.by===a.id&&h.type==='magic'&&h.v>0&&!w.u.veil){
-      b.hit=id;b.x=w.x*16+8;b.y=w.y*16+7;
-      b.s=b.x===e.from[0]*16+8?a.s:b.x>e.from[0]*16+8?1:-1;
-    }
-    if(!e.last||w.u.dead)continue;
-    if(h.t==='gauge'&&h.v<0&&h.by===a.id)a.drain=-h.v;
-    if(h.t==='buff'&&h.s==='atk')M.claspLoss(c,w,events,i,lock);
-  }
+  var b=M.readBlinkLoss(c,events,i,lock),a=c.mirrorscale,v=c.V,e=events[i],w=v.vu[b.hit];
   if(!b.hit)return;
   if(!e.last)c.sfx(b.n%2?'sword':'slash').shake(.11);
   else{
@@ -141,7 +122,7 @@ function path(g,j,d,big,small){
 }
 X.kind('mirrorFan',{L:0,draw:function(g,p,f,time,v){
   var a=p.a,w=M.visibleCaster(v,a),z=v.vu[a.target];if(!w||!shown(z,a))return;
-  var small=compact(v),still=v.calmN,j=a.jump;
+  var small=M.compactCast(v),still=v.calmN,j=a.jump;
   if(a.end){
     if(!j)return;
     var d=v.gclk-a.end.at;
@@ -212,7 +193,7 @@ function claw(g,b,d,big,small){
 }
 X.kind('mirrorJaws',{L:1,draw:function(g,p,f,time,v){
   var a=p.a,w=M.visibleCaster(v,a),z=v.vu[a.target];if(!w||!shown(z,a))return;
-  var still=v.calmN,small=compact(v),now=v.gclk;
+  var still=v.calmN,small=M.compactCast(v),now=v.gclk;
   shutters(g,a,w,z,now,still,small);
   if(still)return;
   for(var i=0;i<a.taps.length;i++){
@@ -232,7 +213,7 @@ M.solo.mystique={floor:0,delay:.06,span:1.14,
   },
   draw:function(g,p,t,v){
     var a=p.mirrorscale;
-    if(!a||!a.end||compact(v)||!M.visibleCaster(v,a))return;
+    if(!a||!a.end||M.compactCast(v)||!M.visibleCaster(v,a))return;
     var z=v.vu[a.target];if(!shown(z,a)||!a.end.hit&&!a.drain)return;
     var x=z.x*16+8,y=z.y*16+7,q=out(t);
     for(var i=0;i<8;i++){

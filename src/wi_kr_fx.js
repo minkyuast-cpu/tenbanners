@@ -36,7 +36,6 @@ function disc(g, x, y, r, col) {
   for (var i = -3; i < 3; i++) { var h = r/3, m = (i+.5)*h, w = rnd(Math.sqrt(max(0, r*r-m*m))); if (w > 0) R(g, x-w, y+rnd(i*h), w*2, Math.ceil(h), col); }
 }
 var FIST = ['.0000000.','050505050','055555550','055555550','000000550','055550550','.0222220.','.0000000.'];
-var ROBOT = ['...030...','..01110..','.0111110.','.0144410.','.0141410.','.0111110.','003333300','013111310','011131110','.0110110.'];
 var SHOE = ['..0000...','.022220..','0222222000','0222222220','.000000000'].map(function (r) { return (r + '..........').slice(0, 10); });
 var BOOK = ['000000000','044404440','041404140','044404440','041404140','044404440','000000000'];
 var BOWL = ['.3.3.3...','..3.3.3..','000000000','044444440','.0444440.','..00000..'];
@@ -97,13 +96,6 @@ guest('igris', ['#e0443c','#5a1c1c','#c9d2e4','#b08aff'], 'slash', 'back', 'line
   }
   B(g,x+p.dx*4-1,y-30+rnd(22*q),3,18,c[3]); R(g,x+p.dx*4-4,y-13+rnd(22*q),9,2,'#f7c75b');
 });
-// 훈이. 큰 쇠 사람이 내려앉아 둘레를 쓸어 낸다.
-guest('hooni', ['#6a9aff','#27447a','#e0443c','#a8c8ff'], 'shieldSlam', 'hop', 'self', function (g,p,f,x,y,s,c) {
-  var q = u01(f*3.4), e = ease(u01((f-.28)/.72)), r = 32*s*e, z = s > 1 ? 4 : 3;
-  if (f > .28) { ring(g,x,y+4,r,r*.5,p.lean ? 10 : 16,2,c[1],0); ring(g,x,y+4,r*.6,r*.3,8,2,W,.4); }
-  R(g,x-10*s,y+5,rnd(20*s),3,'#1b162688');
-  stamp(g,ROBOT,c,x,y-8-z*3-50*(1-q)*(1-q),z);
-});
 // ── 기병 ──
 // 하니. 이를 악물고 달린다. 먼지와 땀방울, 그리고 끊어지는 결승선.
 guest('hani', ['#e0443c','#7a1c20','#ffffff','#ff8a5a'], 'kick', 'back', 'line', function (g,p,f,x,y,s,c) {
@@ -144,14 +136,7 @@ guest('douner', ['#ffe45c','#a85a2c','#8fd0ff','#fff6a0'], 'chant', 'spin', 'mul
   if (q < 1) { B(g,x-2,ny,4,3,c[1]); R(g,x+1,ny-7,1,7,K); R(g,x+1,ny-7,4,2,K); R(g,x-1,ny-10,1,3,c[3]); }
   else { spark(g,x,y-8,rnd(5*s),c[1]); if (!p.lean) for (i = 0; i < 4; i++) { var a = i*T/4+f*6; R(g,x+cos(a)*11*s-1,y-8+sin(a)*8*s-1,2,2,i%2 ? c[3] : W); } ring(g,x,y+4,9*s,4.5*s,6,1,c[3],f*3); }
 });
-// 베르. 울부짖음이 푸른 고리로 번져 겁을 준다.
-guest('beru', ['#6ac4ff','#2a2a40','#b8ff9a','#8aff9a'], 'shout', 'back', 'multi', function (g,p,f,x,y,s,c) {
-  var d = (p.beat%4)*.06, k = ((f-d)*2.2)%1, i;
-  if (f <= d) return;
-  ring(g,x,y-7,(15-11*k)*s,(15-11*k)*s,p.lean ? 6 : 9,2,c[1],k*2);
-  for (i = -1; i <= 1; i += 2) { R(g,x+i*6*s-1,y-22*s,2,7,c[2]); R(g,x+i*9*s-1,y-25*s,2,5,c[2]); R(g,x+i*4*s-1,y-16*s,2,3,W); }
-  if (f > d+.3) R(g,x-1,y-9,3,3,W);
-});
+// 베르의 나팔과 잔향은 glasshorn.js에서 함께 그린다.
 // ── 해병 ──
 // 고길동. 빗자루를 한 바퀴 휘두른다. 먼지가 인다.
 guest('gildong', ['#d8b070','#7a4a2c','#ffffff','#ffe08a'], 'whirl', 'spin', 'self', function (g,p,f,x,y,s,c) {

@@ -168,8 +168,8 @@ module.exports=async (page,shot,L)=>{
           if(id==='zatanna')traces.push([victim,'snare']);
           if(big&&id==='zatanna'||id==='hange')traces.push([victim,'seam']);
           if(big&&id==='sindbad')traces.push([victim,'spray']);
-          if(id==='mystique')traces.push([victim,'smudge']);
-          if(id==='jinwoo'||id==='byakuya'||id==='tien'||id==='nightking'||id==='rokki'||id==='naruto'){
+          if(id==='mystique'||id==='chrollo'||id==='beru')traces.push([victim,'smudge']);
+          if(id==='jinwoo'||id==='byakuya'||id==='tien'||id==='nightking'||id==='frodo'||id==='rokki'||id==='naruto'){
             const gang=m.units.filter(o=>o.owner===u.id&&o.role==='summon');
             check(gang.length===(id==='tien'||id==='naruto'?(big?5:4):(big?3:2)),'소환된 검병 수');
             for(const o of gang)traces.push([v.vu[o.id],'attire']);
@@ -187,13 +187,14 @@ module.exports=async (page,shot,L)=>{
           if(id==='sasha'&&big)traces.push([victim,'seam']);
           if(id==='oberyn')traces.push([victim,'splinter']);
           if(id==='bellatrix')traces.push([victim,'toxin']);
-          if(id==='anya')traces.push([actor,'plate']);
+          if(id==='anya'||id==='olaf')traces.push([actor,'plate']);
           if(id==='batman'||big&&id==='williamtell')traces.push([victim,'seam']);
           if(big&&id==='batman'||id==='buggy')traces.push([actor,'attire']);
-          if(id==='choibaedal')traces.push([victim,'splinter']);
+          if(id==='choibaedal'||id==='beast')traces.push([victim,'splinter']);
           if(id==='attuma')traces.push([victim,'spray']);
           if(id==='attuma'&&big||id==='buggy')traces.push([victim,'snare']);
-          if(id==='dukchun')traces.push([actor,'vow']);
+          if(id==='dukchun'||id==='hooni')traces.push([actor,'vow']);
+          if(id==='hooni')traces.push([actor,'attire']);
           for(const [who,slot] of traces)check(!!M.worn(v,who,slot),'남은 효과 '+slot);
           for(const who of [actor,victim]){
             const pen=cv.getContext('2d');
@@ -221,5 +222,5 @@ module.exports=async (page,shot,L)=>{
     return {fields,duels,inherited,errors:D.skfx.stat.err,counts};
   },roster);
   console.log('hits',result.counts.join(','));
-  L.assert(result.fields===328&&result.duels===656&&result.inherited===592&&!result.errors,'들판 328회, 전당 양쪽 656회와 계승 592회');
+  L.assert(result.fields===342&&result.duels===684&&result.inherited===620&&!result.errors,'들판 342회, 전당 양쪽 684회와 계승 620회');
 };

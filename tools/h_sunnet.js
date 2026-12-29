@@ -8,15 +8,16 @@ const docs = {}, readers = new Set(), first = Date.parse('2026-12-27T21:30:00+09
 let now = first, writes = 0, queue = Promise.resolve(), metadata = {};
 const doc = id => ({ id, exists: !!docs[id], data: () => docs[id] });
 function snapshot() {
-  const list = Object.keys(docs).filter(id => docs[id].lv && docs[id].lv.sun).map(doc);
+  const list = Object.keys(docs).filter(id => docs[id].lv && docs[id].lv[field]).map(doc);
   return { docs: list, metadata };
 }
 function broadcast() { readers.forEach(f => f(snapshot())); }
+let field='sun';
 const db = {
   collection(name) {
     assert.equal(name, 'hall');
     return { where(k, op, v) {
-      assert.equal(k, 'lv.sun.key'); assert.equal(op, '=='); assert.equal(v, 'sun261227_2230');
+      assert.equal(k, 'lv.'+field+'.key'); assert.equal(op, '=='); assert.equal(v, field==='sun'?'sun261227_2230':'bell270101');
       return {
         get: opt => { assert.equal(opt.source, 'server'); return Promise.resolve(snapshot()); },
         onSnapshot: (opt, cb, err) => {
@@ -40,7 +41,7 @@ const db = {
           assert.equal(h.v, 1);
           assert(Object.keys(h).every(k => ['v','fc','name','house','al','c','dr','wl','pt','r','t','at','lv','lvTo'].includes(k)));
           assert(h.lvTo == null || (typeof h.lvTo === 'string' && h.lvTo.length <= 128));
-          assert(h.lv.sun && Object.keys(h.lv).length <= 40);
+          assert(h.lv[field] && Object.keys(h.lv).length <= 40);
           update = () => { Object.assign(docs[id], data); writes++; broadcast(); };
         }
       });
@@ -191,6 +192,67 @@ async function run() {
   now+=300000;
   await next.send({retry:true},true);assert(next.me.dead);await next.close();
   assert.equal(readers.size,0);
+  // 새해 두 기기의 기술과 실제 타격을 양방향으로 보낸다. 기존 전당 상태와 검 수령 기록은 보존한다.
+  field='bell';
+  const B=R.bell,jan=B.schedule(R.first+B.day*R.day),bellUsers=[client(0),client(1)];
+  const origRecords=bellUsers.map((u,i)=>JSON.stringify(docs['player'+i].lv.sun));
+  const enter=(u,i)=>u.DS.bellNet.join(B.day,{x:4+i,y:7,tick:-1},a=>{u.seen=a;},e=>{u.err=e;});
+  now=jan.open-1;
+  await assert.rejects(enter(bellUsers[0],0),e=>e.code==='day');
+  now=jan.open;
+  const sessions=await Promise.all(bellUsers.map(enter));
+  assert.equal(bellUsers[0].seen.length,2);
+  assert.equal(await bellUsers[0].DS.bellNet.claim(B.day,'night0',false),false);
+  now=jan.go+1900;
+  const teams=sessions.map(s=>{
+    const u={...s.me,course:B.live},f=R.combat(u,jan.go,false);
+    assert(f.use(0,100));f.advance(1900);assert(u.dmg>0);
+    return {u,f};
+  });
+  for(let i=0;i<2;i++){
+    const {u,f}=teams[i];
+    await sessions[i].send({dmg:u.dmg,act:u.act,kind:u.kind,fight:f.pack(),late:999},true);
+    const remote=bellUsers[1-i].seen.find(a=>a.id===u.id);
+    assert.equal(remote.late,0);
+    assert.equal(remote.fight.hits.at(-1).sum,u.dmg);
+  }
+  now=jan.go+B.live.reveal+7000;
+  await sessions[0].send({dmg:8800,act:now,late:1250},true);
+  assert.equal(bellUsers[1].seen[0].late,1250);
+  await sessions[0].send({dmg:8801,act:now,late:3000},true);
+  assert.equal(bellUsers[1].seen[0].late,1250);
+  const fall=B.live.pattern(B.day,27).hit;
+  now=jan.go+fall+4200;
+  await sessions[1].send({hp:0,dead:1,fell:fall},true);
+  assert.equal(sessions[1].me.retryAt,jan.go+fall+R.retryMs);
+  now=sessions[1].me.retryAt;
+  await sessions[1].send({retry:true},true);
+  assert.equal(sessions[1].me.dead,false);
+  assert.equal(sessions[1].me.tick,B.live.spawn(B.day,now-jan.go).tick);
+  await Promise.all(sessions.map(s=>s.close()));
+  assert.equal(readers.size,0);
+  for(let i=0;i<2;i++){
+    assert.equal(JSON.stringify(docs['player'+i].lv.sun),origRecords[i]);
+    assert(!bellUsers[i].err);assert(!docs['player'+i].lv.bell.offDraw);
+  }
+  now=jan.go+900000;
+  const last=docs.player0.lv.bell;
+  Object.assign(last,{at:now,server:{toMillis:()=>jan.go+900000},dmg:R.maxHp(B.day)-docs.player1.lv.bell.dmg,act:now,stop:now,late:0});
+  assert(!R.cleared(await bellUsers[0].DS.bellNet.read(),true),'마지막 막을 거치지 않고 수령할 수 없다');
+  last.late=Math.round(R.maxHp(B.day)*.15);
+  now+=13000;
+  const draw=R.cleared(await bellUsers[0].DS.bellNet.read(),true);
+  assert(draw&&draw.bell&&draw.list.length===2&&draw.winner);
+  for(let i=0;i<2;i++){
+    const api=bellUsers[i].DS.bellNet,won=draw.winner.id==='player'+i;
+    assert.equal(await api.claim(B.day,'night'+i,!won),false);
+    assert.equal(await api.claim(B.day,'night'+i,won),true);
+    assert.equal(await api.claim(B.day,'night'+i,won),true);
+    assert.equal(await api.claim(B.day,'other'+i,won),false);
+    assert.equal(!!docs['player'+i].lv.bell.claim,won);
+    assert.equal(JSON.stringify(docs['player'+i].lv.sun),origRecords[i]);
+  }
+  console.log('bellnet OK · 새해 두 기기 · 양방향 피해 · 마지막 체력 · 재도전 · 앞선 보상 보존');
   console.log('sunnet OK · 전당 10명 · 묶음 전송 · 서버 확정 · 재접속 · 중복 차단 · 귀속 · 다음 회차');
 }
 run().catch(e => { console.error(e); process.exit(1); });

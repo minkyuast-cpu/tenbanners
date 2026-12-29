@@ -352,18 +352,6 @@ fxdef('shangchi', ['#ffd23f', '#3fa8ff', '#a8741c'], ['#fff08a', '#7de8ff', '#d8
     R(g, xx - s * 0.7, yy - s * 0.7, 2, 1, c[4]);
   }
 });
-// 비스트. 파란 털뭉치가 재주를 넘으며 날아와 구르고, 그 위로 동그란 안경이 둥실 뜬다.
-fxdef('beast', ['#3f7fe0', '#2a4a9a', '#8fc0ff'], ['#5a9aff', '#2a3ad0', '#fff0a0'], 'punch', 'hop', 'multi', {}, function (g, p, f, x, y, c) {
-  var K = p.z, q = Math.min(1, f * 2), bx = x + p.fx0 * (1 - q), by = y - 6 + p.fy0 * (1 - q) - sin(q * 3.14) * 22 * K - (q >= 1 ? Math.abs(sin((f - 0.5) * 12)) * 7 * (1 - f) : 0), i, t, a = f * 26, gy;
-  for (i = 1; i <= 5; i++) { t = Math.max(0, q - i * 0.07); R(g, x + p.fx0 * (1 - t) - 1, y - 6 + p.fy0 * (1 - t) - sin(t * 3.14) * 22 * K - 1, 3, 3, i % 2 ? c[1] : c[3]); }
-  blob(g, bx, by, 6 * K, 6 * K, c[0]); blob(g, bx, by, 5 * K, 5 * K, c[1]);
-  O(g, bx + cos(a) * 5 * K - 1, by + sin(a) * 5 * K - 1, 3, 3, c[3], c[2]); O(g, bx - cos(a) * 5 * K - 1, by - sin(a) * 5 * K - 1, 3, 3, c[1], c[2]); R(g, bx + cos(a + 1.6) * 3 * K - 1, by + sin(a + 1.6) * 3 * K - 1, 2, 2, c[3]);
-  if (q >= 1) {
-    gy = y - 23 * K - sin((f - 0.5) * 6.28) * 2;
-    ring(g, x - 4, gy + 2, 3, 3, 1.3, c[4], c[0]); ring(g, x + 4, gy + 2, 3, 3, 1.3, c[4], c[0]); R(g, x - 1, gy + 1, 2, 1, c[4]);
-    spark(g, x - 13 * K, y - 12 - f * 8, 2, c[3]); spark(g, x + 13 * K, y - 8 - f * 10, 2, c[3]);
-  }
-});
 // 나이트크롤러. 떠난 자리, 지나간 자리, 닿은 자리마다 짙은 남빛 연기가 펑 하고 핀다.
 fxdef('kurt', ['#3a2f8a', '#1c1848', '#8a7aff'], ['#5a2fb0', '#2a1458', '#d08aff'], 'dark', 'sink', 'multi', { cast: 1, end: 1 }, function (g, p, f, x, y, c) {
   var K = p.z, n = p.lean ? 3 : 5, r = (3 + f * 12) * K, s = Math.max(2, (6 - f * 3) * K), i, a, xx, yy;

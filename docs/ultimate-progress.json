@@ -241,5 +241,12 @@
   {"id":"attuma","cls":"mar","version":"8.7.49"},
   {"id":"rokki","cls":"pike","version":"8.7.49"},
   {"id":"dukchun","cls":"mon","version":"8.7.49"},
-  {"id":"buggy","cls":"cav","version":"8.7.49"}
+  {"id":"buggy","cls":"cav","version":"8.7.49"},
+  {"id":"hooni","cls":"inf","version":"8.7.50"},
+  {"id":"frodo","cls":"pike","version":"8.7.50"},
+  {"id":"olaf","cls":"mon","version":"8.7.50"},
+  {"id":"chrollo","cls":"sha","version":"8.7.50"},
+  {"id":"beru","cls":"fly","version":"8.7.50"},
+  {"id":"beast","cls":"cle","version":"8.7.50"},
+  {"id":"denken","cls":"mag","version":"8.7.50"}
 ]

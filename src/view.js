@@ -3599,7 +3599,7 @@ function gearSpec(g) {
   if (band === 'gild' || band === 'gold' || band === 'star') ex.g = band === 'star' ? '#e6d4ff' : '#f6cf57';
   return [b[0], b[1], ex];
 }
-function legKey(g) { var k = g && g.uniq ? g.cat + '.' + g.line : ''; return k && ICON.leg[k] ? k : ''; }      // 전설 손질: 그 전설만의 그림이 있으면 그 열쇠
+function legKey(g) { var k = g && g.uniq ? g.cat + '.' + g.line : ''; return k && (ICON.leg[k] || g.pouch) ? k : ''; }      // 전설 손질: 그 전설만의 그림이 있으면 그 열쇠
 function specOf(kind, id) {
   var I = ICON[kind] || {}, s = I[id];
   if (s) return s;
@@ -3630,6 +3630,11 @@ DS.iconCanvas = function (kind, id) {
   if (kind === 'crest' && DS.crestCanvas) { try { return DS.crestCanvas(id, 2); } catch (e) { return null; } }      // r11: 가문 문장 (DS.icon('crest', 집 이름))
   var key = keyOf(kind, id);
   if (cache[key] !== undefined) return cache[key] && cache[key].cv;
+  if (DS.bellGift && typeof document !== 'undefined' && (key === 'gear:leg:' + DS.bellGift.id || key === 'gear:leg:' + DS.bellGift.trueId)) {
+    var cv = document.createElement('canvas'); cv.width = cv.height = 64;
+    DS.bellNotice.art(cv.getContext('2d'),0,0,64,key === 'gear:leg:' + DS.bellGift.trueId);
+    cache[key] = { cv: cv, cls: null }; return cv;
+  }
   var s = specOf(kind, id); if (!s || !T[s[0]] || typeof document === 'undefined') { cache[key] = null; return null; }
   var rare = DS.asura && key === 'gear:leg:' + DS.asura.trueId;
   var blade = DS.asura && (rare || key === 'gear:leg:' + DS.asura.id);

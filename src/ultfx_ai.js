@@ -1,7 +1,7 @@
 // 명품 필살기 (ai): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
 //   만화와 웹툰에서 온 아홉 사람. 얼굴 대신 물건 · 그림자 · 움직임으로:
 //   오션 마스터 = 삼지창과 땅을 덮는 큰 물결, 엔도르시 = 신수를 두른 돌진과 큰 발차기 호, 밤 = 검은 신수의 바늘과 푸른 꽃잎,
-//   쿤 = 빛나는 네모 등대 넷과 계산의 그물, 라크 = 큰 창의 돌진과 꿰뚫린 바위, 베르 = 어둠 속 두 눈과 투명한 날개, 큰 발톱 자국, 최종인 = 불로 빚은 창과 불기둥,
+//   쿤 = 빛나는 네모 등대 넷과 계산의 그물, 라크 = 큰 창의 돌진과 꿰뚫린 바위, 베르 = glasshorn.js, 최종인 = 불로 빚은 창과 불기둥,
 //   라이 = 갑옷을 찌그러뜨리는 힘(redpress.js), 프랑켄슈타인 = 하늘에서 떨어지는 보랏빛 큰 창
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
@@ -111,38 +111,6 @@ function khun(sid, big) {
 }
 khun('w_khun', false); khun('w_khun_x', true);
 
-
-// ───────── 베르 · 등 뒤 어둠 속에 보랏빛 두 눈과 투명한 날개 넷이 솟고 (준비) 날카로운 울부짖음이 적 넷에게 꽂히고 (몰아치기) 그림자가 날개를 접었다가 (숨) 적마다 큰 발톱 자국 셋이 그어진다 (마지막). 각성은 아군에게 푸른 빛이 내린다 ─────────
-var BE = { sh: '#120a1e', rim: '#5a2a8a', vio: '#a06aff', vhi: '#e8d8ff', wing: '#3a2a5a', eye: '#c88aff', heal: '#7aeea0' };
-function antsh(g, s, open) {      // 어둠 속의 보랏빛 두 눈과 크게 펼친 투명한 날개 넷 (몸은 그리지 않는다)
-  [-1, 1].forEach(function (k) { [[1.0, 34, 9], [0.45, 26, 7]].forEach(function (w) { g.save(); g.rotate(k * (w[0] + 0.45 * open)); g.globalAlpha *= 0.32; g.fillStyle = BE.vhi; g.beginPath(); g.ellipse(0, -w[1] * s * 0.55, w[2] * s, w[1] * s * 0.62, 0, 0, PI * 2); g.fill(); g.globalAlpha /= 0.32;
-    g.strokeStyle = BE.vio; g.lineWidth = 1.2 * s; g.beginPath(); g.ellipse(0, -w[1] * s * 0.55, w[2] * s, w[1] * s * 0.62, 0, 0, PI * 2); g.stroke(); g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -w[1] * s * 1.1); g.stroke(); g.restore(); }); });
-  g.globalAlpha *= 0.6; g.fillStyle = BE.sh; blob(g, 0, -4 * s, 14 * s, 10 * s); g.fill(); g.globalAlpha /= 0.6;
-  [-1, 1].forEach(function (k) { g.globalAlpha *= 0.5; g.fillStyle = BE.vio; blob(g, k * 5 * s, -5 * s, 5 * s, 3 * s); g.fill(); g.globalAlpha /= 0.5; g.fillStyle = BE.eye; frame(g, k * 5 * s, -5 * s, k * -0.3, function () { lens(g, -3.6 * s, 3.6 * s, 1.6 * s); g.fill(); }); g.fillStyle = W; blob(g, k * 5 * s, -5.2 * s, 1 * s, 0.6 * s); g.fill(); });
-}
-X.kind('beru_roar', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a = X.env(f, 0.04, 0.12), T = p.T, i, k, up = out(u01(f / 0.18)), open = f < 0.5 ? 1 : 0.3 + 0.7 * u01((f - 0.56) / 0.1), fin = u01((f - 0.56) / 0.36), S = p.big ? 1.5 : 1.35;
-  g.globalAlpha = a * up * (1 - u01((f - 0.8) / 0.15)) * 0.9; g.save(); g.translate(x - p.s * 6, y - 26 - 6 * up); antsh(g, S, open); g.restore();
-  for (k = 0; k < 4; k++) { var q = u01((f - 0.18 - k * 0.06) / 0.3); if (q <= 0 || q >= 1) continue; var R = 10 + q * 60, P = [];      // 날카로운 울부짖음
-    for (i = 0; i <= 16; i++) { var an = i * PI / 8, rr = R + (i % 2 ? 5 : -3); P.push([x + cos(an) * rr, y - 24 + sin(an) * rr * 0.6]); } g.globalAlpha = a * (1 - q); g.strokeStyle = BE.vio; g.lineWidth = 2.6; g.beginPath(); P.forEach(function (pt, j) { g[j ? 'lineTo' : 'moveTo'](pt[0], pt[1]); }); g.stroke(); }
-  if (f > 0.24 && f < 0.5) T.forEach(function (t, j) { var tx = t[0] * 16 + 8, ty = t[1] * 16 - 8; g.globalAlpha = a * 0.7 * sin(PI * u01((f - 0.24) / 0.26)); g.strokeStyle = BE.vio; g.lineWidth = 1.6; g.beginPath(); for (i = 0; i <= 8; i++) { var u = i / 8; g[i ? 'lineTo' : 'moveTo'](x + (tx - x) * u + (i % 2 ? 3 : -3), y - 24 + (ty - y + 24) * u); } g.stroke(); });
-  if (fin > 0) T.forEach(function (t, j) { var e = u01(fin * 1.6 - j * 0.12), fa = 1 - u01((fin - 0.75) / 0.25), tx = t[0] * 16 + 8, ty = t[1] * 16 - 10; if (e <= 0) return;      // 큰 발톱 자국 셋
-    for (k = -1; k <= 1; k++) { g.save(); g.translate(tx + k * 11, ty); g.rotate(-0.7); g.globalAlpha = a * fa; g.fillStyle = BE.sh; lens(g, -36, -36 + 72 * out(e), 6.8); g.fill(); g.fillStyle = BE.vio; lens(g, -34, -34 + 68 * out(e), 4.4); g.fill(); g.fillStyle = BE.vhi; lens(g, -28, -28 + 56 * out(e), 1.6); g.fill(); g.restore(); } });
-  if (p.big && fin > 0) { for (i = 0; i < 8; i++) { var h = (fin * 1.4 + hs(i, p.sd)) % 1; g.globalAlpha = a * sin(PI * h) * 0.8; g.fillStyle = BE.heal; g.fillRect(x + (hs(i + 3, p.sd) - 0.5) * 70 - 2, y + 4 - h * 30, 4, 1.2); g.fillRect(x + (hs(i + 3, p.sd) - 0.5) * 70 - 0.6, y + 2.6 - h * 30, 1.2, 4); } }
-  g.globalAlpha = 1;
-} });
-function beru(sid, big) {
-  if (!DS.SKILLS[sid]) return;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'beru', own: 1,
-    cast: function (c) { cast0(c, BE.vio, 'rise', 0.3, 3); c.sfx('dark'); },
-    beat: function (c) {
-      var T = []; c.hits(function (x, y) { T.push([x, y]); }, 4); if (T.length < 2 && c.u) { var T1 = T[0]; T = T1 ? [T1] : []; c.near(c.u.x, c.u.y, 9, function (x, y) { if (T.length < 4 && !(T1 && x === T1[0] && y === T1[1])) T.push([x, y]); }, 8); } if (!T.length) T.push([c.cx, c.cy]);      // 박자의 ids 가 하나뿐이면 가까운 적 넷으로 (그림만)
-      c.fx('beru_roar', { x: c.ux, y: c.uy, s: c.s0, T: T, big: big, dur: 1.7 });
-      c.at(0.3, function () { c.boom('shout').shake(0.24); });
-      c.at(1.0, function () { c.boom('slash').shake(big ? 0.34 : 0.26).stop(0.06).flash(BE.vio, 0.14); T.forEach(function (q) { c.burst(q[0], q[1] - 0.4, [BE.vio, BE.vhi, BE.sh], 3, { spd: 60, up: 20, life: 0.4, size: 2 }); }); if (big) c.sfx('heal'); });
-    } });
-}
-beru('w_beru', false); beru('w_beru_x', true);
 
 // ───────── 최종인 · 손 위로 불길이 모여 긴 창이 되고 (준비) 불꼬리를 끌며 날아가 꽂히고 (몰아치기) 창이 달아올랐다가 (숨) 큰 불기둥으로 터진다 (마지막) ─────────
 var JG = { red: '#e8341a', org: '#ff8a2a', yel: '#ffd24a', core: '#fff6c8', dk: '#5a1008', smoke: '#3a2a2a' };

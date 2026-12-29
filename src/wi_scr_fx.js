@@ -34,7 +34,6 @@ var FIST = ['.0000000.','050505050','055555550','055555550','000000550','0555505
 var BAT = ['0.......0','00.0.0.00','000000000','.0000000.','..00.00..'];
 var STAG = ['4.4.4.4','.44.44.','..444..','..444..','.44444.','.4.4.4.'];
 var BIRD = ['3.......3','13.....31','.113.311.','..11311..','...131...','...1.1...'];
-var HEART = ['.00.00.','0330330','0333330','.03330.','..030..','...0...'];
 
 // id, [으뜸, 어두운, 곁, 각성한 으뜸, 그 사람만의 빛깔...], 소리, 몸짓, 겨눔(self 제자리 · line 앞으로 · tile 맞는 자리 · multi 맞는 칸마다), 그리기
 function guest(id, cols, sound, pose, target, draw, soft) {
@@ -157,14 +156,7 @@ guest('mando', ['#c9d2e4','#5a6478','#ffb03a','#ffffff'], 'whirl', 'spin', 'self
   B(g,x+cos(a)*r-2,y-6+sin(a)*r*.5-2,4,4,W);
   if (f < .5) { R(g,x-d*5-1,y-2,3,rnd(8*s*(1-f*2))+1,c[3]); R(g,x-d*5,y-2,1,rnd(5*s*(1-f*2))+1,'#ffe45c'); }
 });
-// 프로도. 푸른 칼빛이 번지고 벗들이 달려온다. 반지는 머리 위에서 돈다.
-guest('frodo', ['#8fd0ff','#3f6a3a','#f7c75b','#c8f0ff','#7a5a3c'], 'holy', 'back', 'self', function (g,p,f,x,y,s,c) {
-  var q = ease(u01(f*2.2)), r = 20*s*q, i;
-  ring(g,x,y+4,r,r*.5,p.lean ? 8 : 12,2,c[1],f*2);
-  for (i = -1; i <= 1; i += 2) { var up = ease(u01((f-.15)*2.4)), hx = x+i*17*s, hy = y+8-14*up; if (up > 0) { B(g,hx-3,hy-2,6,8,c[2]); B(g,hx-2,hy-7,5,5,c[5]); R(g,hx-1,hy-5,1,1,K); R(g,hx+1,hy-5,1,1,K); R(g,hx+3,hy-1,1,7,'#c9d2e4'); } }
-  var a = f*T*1.5; ring(g,x+cos(a)*3,y-30,4*s,2.4*s,8,2,c[3],a);
-  for (i = 0; i < 4; i++) R(g,x-1,y-22+i*4,2,3,i%2 ? c[1] : W);
-});
+// 프로도의 금반지와 검병은 lanternroad.js에서 함께 그린다.
 // ── 궁병 ──
 // 주디. 당근 꼴 펜이 떠서 녹음한 말이 물결로 퍼진다.
 guest('judy', ['#ff8a3a','#2f4fa8','#7ac45a','#ffb03a'], 'runeTick', 'back', 'tile', function (g,p,f,x,y,s,c) {
@@ -222,13 +214,6 @@ guest('genie', ['#6ac4ff','#2f6fa8','#ffe45c','#a8e4ff','#f7c75b'], 'holy', 'ris
   for (i = 0; i < n; i++) { var t = i/n*q, w = rnd((2+t*7)*s); R(g,x+6+sin(t*7+f*8)*(4+t*8)*s-w/2,y-10-t*34*s-w/2,w,w,i%3 ? c[1] : c[4]); }
   for (i = 0; i < 3; i++) { var u = u01((f-.25-i*.14)*4); if (u > 0 && u < 1) spark(g,x+(i-1)*20*s,y-34*s-(i%2)*8,rnd(2+5*sin(u*PI)*s),c[3]); }
   ring(g,x,y+4,30*s*q,15*s*q,p.lean ? 8 : 12,2,c[1],0);
-}, true);
-// 올라프. 눈송이가 내리고 따뜻한 마음이 떠오른다.
-guest('olaf', ['#d8f6ff','#8fb8d8','#ff7ab8','#ffffff'], 'heal', 'hop', 'self', function (g,p,f,x,y,s,c) {
-  var n = p.lean ? 5 : 9, i;
-  for (i = 0; i < n; i++) { var u = (f*.8+hs(i,3))%1, xx = x+(hs(i+9,3)-.5)*110*s, yy = y-50+u*58; R(g,xx-1,yy-1,3,3,c[2]); R(g,xx,yy,1,1,W); if (i%4 === 0) { R(g,xx-3,yy,7,1,c[1]); R(g,xx,yy-3,1,7,c[1]); } }
-  for (i = 0; i < (p.lean ? 1 : 2); i++) { var t = (f+i/2)%1; stamp(g,HEART,c,x+(i*2-1)*12*s,y-14-t*26,1); }
-  ring(g,x,y+4,30*s*ease(f),15*s*ease(f),p.lean ? 8 : 12,2,c[1],0);
 }, true);
 // 그로구. 작은 손을 들면 둥근 막이 모두를 감싸고 쇠 구슬이 떠오른다.
 guest('grogu', ['#8aff9a','#3f8a4a','#c9d2e4','#c8ffd0'], 'ward', 'rise', 'self', function (g,p,f,x,y,s,c) {

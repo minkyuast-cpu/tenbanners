@@ -159,8 +159,10 @@ function sheet(g,hot,t,j,small){
     }
     g.lineWidth=.56;g.strokeStyle='#c77669';g.stroke();
   }
-  g.fillStyle=blue;
-  for(var m=0;m<3;m++)g.fillRect(-6,-4+m*3.7,12-((m+j)%3)*3,1.65);
+  // 먹빛 세 줄은 겹치지 않으므로 종이 한 장마다 한 번에 채운다.
+  g.fillStyle=blue;g.beginPath();
+  for(var m=0;m<3;m++)g.rect(-6,-4+m*3.7,12-((m+j)%3)*3,1.65);
+  g.fill();
   g.fillStyle=red;g.fillRect(3,6,3,3);
   if(hot)flame(g,0,13,8,12+12*hot,t,j,small);
 }

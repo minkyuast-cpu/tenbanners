@@ -2,8 +2,10 @@
 // 한 사람의 누적 기록 하나를 교체한다. 뒤늦은 입장, 퇴장, 재접속도 합계에 한 번만 들어간다.
 (function (D) {
 'use strict';
-var N = D.sunNet = {}, KEY = 'sun261227_2230', FIRST = D.sunRaid.first - D.sunRaid.lobby;
+var FIRST = D.sunRaid.first - D.sunRaid.lobby;
 var DAY = D.sunRaid.day, clockGap = 0, checked = 0, clockJob = null, current = null, joining = false;
+function transport(N, KEY, field, course) {
+var R = D.sunRaid;
 function error(code) { return { code: code }; }
 function timeout(p, ms) {
   return new Promise(function (resolve, reject) {
@@ -55,7 +57,7 @@ function champ(id, c) {
 function saveMarker(k) { return typeof k === 'string' && /^[a-zA-Z0-9_-]{6,80}$/.test(k); }
 function readyAt(v) { return whole(v, 0, D.sunRaid.length + 10000) ? v : 0; }
 function row(id, s, hall) {
-  if (!okId(id) || !s || s.key !== KEY || !whole(s.d, 0, 36500)) return null;
+  if (!okId(id) || !s || s.key !== KEY || !whole(s.d, course ? R.bell.day : 0, 36500)) return null;
   var start = FIRST + s.d * DAY, at = stamp(s), hero = champ(id, s.c), cap = D.sunRaid.maxHp(s.d);
   if (!hero || !whole(at, start - 30000, start + DAY * 2) || !whole(s.joined, start - 30000, at + 10000) ||
       !whole(s.x, 0, 10) || !whole(s.y, 4, 13) || !whole(s.hp, 0, 20000) || !whole(s.dmg, 0, cap) ||
@@ -74,6 +76,7 @@ function row(id, s, hall) {
   var owner = info && D.hallFam(info);
   hero.own = owner && owner !== hero.name ? owner : '';
   return { id: id, hero: hero, d: s.d, joined: s.joined, at: at, x: s.x, y: s.y, hp: s.hp, dmg: s.dmg,
+    late: course && whole(s.late, 0, s.dmg) && s.act >= bounds.go + course.reveal ? s.late : 0,
     fight: D.sunRaid.readFight(s.fight), claimed: saveMarker(s.claim), paid: saveMarker(s.prize), offDraw: s.offDraw === 1, heavy: readyAt(s.heavy), light: readyAt(s.light), busy: readyAt(s.busy),
     retryAt: whole(s.retryAt, bounds.go, bounds.end + D.sunRaid.retryMs) ? s.retryAt : 0,
     returned: whole(s.returned, 0, D.sunRaid.length - 1) ? s.returned : 0,
@@ -103,18 +106,18 @@ function verifyFirst(list) {
 function rows(snap) {
   var by = Object.create(null);
   (snap.docs || []).forEach(function (doc) {
-    var h = docData(doc), r = row(doc.id, h && h.lv && h.lv.sun, h);
+    var h = docData(doc), r = row(doc.id, h && h.lv && h.lv[field], h);
     if (r && (!by[r.id] || by[r.id].at < r.at)) by[r.id] = r;
   });
-  return Object.keys(by).sort().map(function (k) { return markFirst(by[k]); });
+  return Object.keys(by).sort().map(function (k) { return course ? by[k] : markFirst(by[k]); });
 }
-function query(db) { return db.collection('hall').where('lv.sun.key', '==', KEY); }
+function query(db) { return db.collection('hall').where('lv.' + field + '.key', '==', KEY); }
 N.read = function () {
   var o = D.Online;
   if (!valid(o)) return Promise.reject(error('offline'));
   return N.clock().then(function () { return timeout(query(o.db).get({ source: 'server' })); }).then(function (s) {
     if (s.metadata && (s.metadata.fromCache || s.metadata.hasPendingWrites)) throw error('offline');
-    return verifyFirst(rows(s));
+    return course ? rows(s) : verifyFirst(rows(s));
   });
 };
 // 입장과 수정은 모두 해당 계정 한 장의 트랜잭션이다. 다른 창이 자리를 넘겨받으면 예전 창은 쓸 수 없다.
@@ -129,11 +132,11 @@ function change(owner, fn, peers) {
       if (Date.now() > until) throw error('timeout');
       var h = docData(doc);
       if (!h) throw error('not-found');
-      var old = h.lv && h.lv.sun;
+      var old = h.lv && h.lv[field];
       return Promise.resolve(fn(h, old && old.key === KEY ? old : null, peers ? rows({ docs: docs }) : null)).then(function (s) {
         if (!s) return true;
         if (!N.ready() || D.Online.uid !== owner.id || D.Online.db !== owner.db) throw error('account');
-        var lv = Object.assign({}, h.lv || {}, { sun: s });
+        var lv = Object.assign({}, h.lv || {}); lv[field] = s;
         return Promise.resolve(tx.update(ref, { lv: lv, lvTo: h.lvTo || null })).then(function () { return s; });
       });
     });
@@ -144,12 +147,12 @@ function change(owner, fn, peers) {
   }));
 }
 // prize는 참가 보상, claim은 추첨 당첨자만 기록한다. 수령 순서가 돌림판에 영향을 주지 않는다.
-// 두 검 중 한 자루만 계정과 저장에 묶고, 로컬 저장이 끊겨도 그 저장으로만 다시 받을 수 있다.
+// 토벌마다 장비 하나만 계정과 저장에 묶고, 로컬 저장이 끊겨도 그 저장으로만 다시 받을 수 있다.
 N.claim = function (day, saveKey, special) {
   if (!N.ready() || !D.Online.db.runTransaction || !D.sunRaid || !saveMarker(saveKey)) return Promise.resolve(false);
   var owner = { id: D.Online.uid, db: D.Online.db };
   function entitled(rows) {
-    var result = D.sunRaid.cleared(rows);
+    var result = D.sunRaid.cleared(rows, !!course);
     if (!result || result.unconfirmed || result.day !== day || !result.list.some(function (r) { return r.id === owner.id; })) return false;
     if (result.list.filter(function (r) { return r.claimed; }).length > 1) return false;
     return !!(result.winner && result.winner.id === owner.id) === (special !== false);
@@ -162,7 +165,7 @@ N.claim = function (day, saveKey, special) {
       if (!me || me.d !== day || !entitled(confirmed) || (old.prize && old.prize !== saveKey) ||
           (old.claim && old.claim !== saveKey)) throw error('claim');
       // 일반 검 수령을 먼저 기록한 당첨자도 처음 받았던 저장에서만 교환한다.
-      if (special !== false && old.prize === saveKey && !old.claim &&
+      if (!course && special !== false && old.prize === saveKey && !old.claim &&
           confirmed.some(function (r) { return r.id === owner.id && r.settled === 1; })) {
         return Object.assign({}, old, { claim: saveKey });
       }
@@ -183,7 +186,7 @@ function retry(id, s) {
   if (!s.dead || s.stop || s.win || s.claim || !s.retryAt || now < R.returnAt(s.d, s.retryAt) || now >= b.end) return;
   var hero = champ(id, s.c);
   if (!hero) return;
-  Object.assign(s, R.spawn(s.d, t), { hp: R.stats(hero).hp, dead: 0, returned: t, retryAt: 0,
+  Object.assign(s, (course || R).spawn(s.d, t), { hp: R.stats(hero).hp, dead: 0, returned: t, retryAt: 0,
     fight: null, heavy: 0, light: 0, busy: 0 });
 }
 function assign(s, p) {
@@ -202,6 +205,7 @@ function assign(s, p) {
     // 마감 전에 누른 공격만, 느린 전송은 정산이 끝나기 전 10초까지만 받는다.
     var bounds = D.sunRaid.schedule(FIRST + s.d * DAY), now = N.now();
     if (now < bounds.end + 10000 && whole(p.act, Math.max(bounds.go, s.act, s.joined - 10000), Math.min(bounds.end - 1, now + 5000))) {
+      if (course && p.act >= bounds.go + course.reveal && whole(p.late, s.late || 0, (s.late || 0) + p.dmg - s.dmg)) s.late = p.late;
       s.dmg = Math.min(D.sunRaid.maxHp(s.d), p.dmg);
       s.act = p.act; if (whole(p.kind, 0, 3)) s.kind = p.kind;
     }
@@ -210,7 +214,7 @@ function assign(s, p) {
     s.dead = 1; s.hp = 0;
     // 절전 뒤 밀린 공격을 정산한 경우에도 실제로 쓰러진 공격부터 5분을 센다.
     var R = D.sunRaid, round = R.schedule(FIRST + s.d * DAY), end = Math.min(N.now(), round.end);
-    var hit = whole(p.fell, last, end - round.go) && R.hazard(s.d, p.fell);
+    var hit = whole(p.fell, last, end - round.go) && (course || R).hazard(s.d, p.fell);
     s.retryAt = (hit && hit.hit === p.fell ? round.go + p.fell : end) + R.retryMs;
   }
   if (N.now() >= FIRST + s.d * DAY + D.sunRaid.lobby) { s.chat = ''; s.ct = 0; }
@@ -241,7 +245,7 @@ function drawSeat(h) {
 function enter(owner, day, init) {
   return change(owner, function (h, old) {
     var t = N.now(), start = FIRST + day * DAY, s;
-    if (!whole(day, 0, 36500) || t < start || t >= D.sunRaid.schedule(start).end) throw error('day');
+    if (!whole(day, course ? R.bell.day : 0, 36500) || t < start || t >= D.sunRaid.schedule(start).end) throw error('day');
     if (old && (old.d > day || (old.d !== day && (old.claim || old.win)))) throw error('finished');
     owner.rejoined = !!(old && old.d === day);
     if (owner.rejoined) {
@@ -256,6 +260,7 @@ function enter(owner, day, init) {
       assign(s, { x: init.x, y: init.y, tick: init.tick });
     }
     s.active = 1; s.seat = owner.seat; s.serial = 0;
+    if (course) return date(s);
     if (s.offDraw === 0 || s.offDraw === 1) return date(s);
     return drawSeat(h).then(function (off) { s.offDraw = off; return date(s); });
   });
@@ -281,7 +286,7 @@ function listen(owner, first, onRows, onError) {
     var at = Date.now();
     for (var i = 0; i < snap.docs.length; i++) {
       var doc = snap.docs[i]; if (doc.id !== owner.id) continue;
-      var h = docData(doc), mine = h && h.lv && h.lv.sun;
+      var h = docData(doc), mine = h && h.lv && h.lv[field];
       if (!mine || mine.seat !== owner.seat) return fail(error('replaced'));
       if (mine.server && typeof mine.server.toMillis === 'function' && measured !== serial && mine.serial === serial && at >= sent && at - sent < 2000) {
         measured = serial;
@@ -373,7 +378,10 @@ N.liveFields = function (db, to, o) {
   'st to k v n why of c pt al sd h ga g ha x so w at f no off z nm ch cw'.split(' ').forEach(function (k) {
     if (!o || !Object.prototype.hasOwnProperty.call(o, k)) patch['lv.' + k] = f.FieldValue.delete();
   });
-  if (o) Object.keys(o).forEach(function (k) { if (k !== 'sun') patch['lv.' + k] = o[k]; });
+  if (o) Object.keys(o).forEach(function (k) { if (k !== 'sun' && k !== 'bell') patch['lv.' + k] = o[k]; });
   return patch;
 };
+}
+transport(D.sunNet = {}, 'sun261227_2230', 'sun', null);
+if (D.sunRaid.bell) transport(D.bellNet = {}, 'bell270101', 'bell', D.sunRaid.bell.live);
 })(DS);

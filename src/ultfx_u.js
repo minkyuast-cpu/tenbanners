@@ -15,9 +15,6 @@ function tri(g, T, c) { g.fillStyle = c; g.beginPath(); for (var i = 0; i < T.le
 function three(g, a, core, rim, path) { al(g, a * 0.26); g.fillStyle = rim; path(1.18); g.fill(); al(g, a); path(1); g.fill(); g.fillStyle = core; path(0.84); g.fill(); }
 function pl(g, P, m, ox, oy) { m = m || 1; ox = ox || 0; oy = oy || 0; g.beginPath(); for (var i = 0; i < P.length; i++) g[i ? 'lineTo' : 'moveTo'](ox + (P[i][0] - ox) * m, oy + (P[i][1] - oy) * m); g.closePath(); }
 function band(g, P, w) { var n = P.length - 1, L = [], R = [], i, a, b, d, q; for (i = 0; i <= n; i++) { a = P[max(0, i - 1)]; b = P[min(n, i + 1)]; d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; q = w(i / n); L.push([P[i][0] - (b[1] - a[1]) / d * q, P[i][1] + (b[0] - a[0]) / d * q]); R.unshift([P[i][0] + (b[1] - a[1]) / d * q, P[i][1] - (b[0] - a[0]) / d * q]); } pl(g, L.concat(R)); }
-function dirOf(c) { return c.dx < -0.01 ? -1 : 1; }
-// 맞은 적들의 가운데 (없으면 기술의 가운데)
-function mid(c) { var q = [0, 0, 0]; c.hits(function (x, y) { q[0] += x; q[1] += y; q[2]++; }, 8); return q[2] ? [q[0] / q[2], q[1] / q[2]] : [c.cx, c.cy]; }
 // 별 모양의 터짐 (세모 n 개)
 function burstT(x, y, n, r0, r1, sq, ph) { var T = [], i, an; for (i = 0; i < n; i++) { an = i / n * PI * 2 + (ph || 0); var r = r1 * (i % 2 ? 0.7 : 1); T.push(x + cos(an - 0.14) * r0, y + sin(an - 0.14) * r0 * sq, x + cos(an) * r, y + sin(an) * r * sq, x + cos(an + 0.14) * r0, y + sin(an + 0.14) * r0 * sq); } return T; }
 
@@ -261,38 +258,12 @@ function beastFront(g, a, up) {      // 가슴이 원점 · 앞모습. up: 앞�
   g.fillStyle = BS.l; g.fillRect(-12, -10, 8, 2); g.fillRect(4, -12, 7, 2); g.fillRect(-4, 4, 8, 2);
   for (s = -1; s < 2; s += 2) { g.fillStyle = BS.d; g.beginPath(); g.arc(s * px, py, 8, 0, PI * 2); g.fill(); g.fillStyle = BS.b; g.beginPath(); g.arc(s * px, py, 6.4, 0, PI * 2); g.fill(); var C = []; for (i = -1; i < 2; i++) C.push(s * px + i * 4.5 - 1.6, py - 6, s * px + i * 5.5, py - 15, s * px + i * 4.5 + 1.6, py - 6); tri(g, C, BS.w); }
 }
-X.kind('beast_pounce', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 쓴 이 → 과녁들의 가운데로 뛰어올라 덮친다 (가까워질수록 커진다) · p.hit 에 닿는다
-  var h = p.hit, k = u01(f / h), e = out(k), b = u01((f - h) / (1 - h)), a = b < 0.2 ? 1 : max(0, 1 - (b - 0.2) / 0.3), S = (0.55 + 0.75 * e) * p.sz, bx = x + (p.tx - x) * e, by = y + (p.ty - y) * e - sin(PI * k) * 50 - 18;
-  if (a <= 0) return;
-  al(g, 0.35 * e); g.fillStyle = BS.d; g.beginPath(); g.ellipse(p.tx, p.ty + 4, 30 * e * p.sz, 9 * e * p.sz, 0, 0, PI * 2); g.fill();
-  g.save(); g.translate(bx, by + b * 10); g.scale(S, S * (1 - b * 0.2)); beastFront(g, a, k < 1 ? 1 - k * 0.4 : 0.2); g.restore(); al(g, 1);
-} });
-X.kind('beast_claw', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 세 줄 발톱 자국 (맞은 이를 따라간다)
-  var t = U.follow(V, p), q = out(f / 0.25), a = f < 0.4 ? 1 : (1 - f) / 0.6, i, S = p.sz;
-  for (i = -1; i < 2; i++) frame(g, t[0] + i * 6 * S, t[1] - 10, -0.9 * p.dr, function () { three(g, a, W, p.big ? BS.y : BS.l, function (m) { U.lens(g, -16 * q * S, 16 * q * S, 2.2 * m); }); });
-  al(g, 1);
-} });
-X.kind('beast_garland', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 별 부스러기가 화환처럼 돈다
-  var a = f < 0.6 ? 1 : (1 - f) / 0.4, R = p.r * out(f / 0.4), i, n = p.lean ? 8 : 16;
-  for (i = 0; i < n; i++) { var an = i / n * PI * 2 + f * 3, sx = x + cos(an) * R, sy = y - 6 + sin(an) * R * 0.45; al(g, a); tri(g, burstT(sx, sy, 8, 1.4, i % 2 ? 6 : 4, 1, time * 2 + i), i % 3 ? BS.y : BS.w); }
-  al(g, a * 0.6); g.strokeStyle = BS.l; g.lineWidth = 2; g.beginPath(); g.ellipse(x, y - 6, R, R * 0.45, 0, 0, PI * 2); g.stroke(); al(g, 1);
-} });
+// 돌진 그림은 그대로 두고, 박자와 책장은 starfolio.js에서 함께 그린다.
+U.beastFront = beastFront;
 function beast(sid, big) {
   var S = DS.SKILLS[sid]; if (!S) return;
   if (!S.beats) U.combo(sid, big ? { beats: [0.14, 0.3, 0.52], w: [0.25, 0.25, 0.5], k: U.km.beastx, desc: '크게 뛰어올라 덮치며 적 셋을 할퀴어 기공 모두 260%. 방어를 10초 동안 25% 낮춘다. 둘레 3칸 아군은 게이지 +20. 약점: 둘레 3칸에 아군이 셋 이상이면 세고 아무도 없으면 약하다.' }
     : { beats: [0.14, 0.34], w: [0.45, 0.55], k: U.km.beast, desc: '뛰어올라 덮치며 적 셋을 할퀴어 기공 모두 200%. 방어를 8초 동안 20% 낮춘다. 그 사이에 책 한 줄을 읊는다. 약점: 둘레 3칸에 아군이 셋 이상이면 세고 아무도 없으면 약하다.' });
-  var B = S.beats || [0.3];
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'beast', own: 1,
-    cast: function (c) {
-      var D = last(B) + 0.5, q = mid(c); con(c); c.o = [c.ux, c.uy, dirOf(c)]; c.dim(D + 0.3).castPose(BS.l).sfx('leap').light(c.ux, c.uy, 24, BS.l, 0.5, B[0]); if (!c.calm) c.pose('hop', 0.2, 8);
-      c.fx('beast_pounce', { x: c.ux, y: c.uy, tx: q[0] * 16 + 8, ty: q[1] * 16 + 4, sz: big ? 0.72 : 0.62, hit: last(B) / D, dur: D });
-    },
-    beat: function (c, i, L) {
-      var o = c.o, fin = big && L;
-      c.hits(function (tx, ty, n, w) { if (L || n === i % 3) c.fx('beast_claw', { x: tx, y: ty, tid: w && w.id, lx: tx, ly: ty, dr: o[2], sz: L ? 1.3 : 0.8, big: fin, dur: L ? 0.6 : 0.4 }); c.burst(tx, ty - 0.4, [BS.l, BS.w, BS.b], c.lite ? 2 : 4, { spd: 60, up: 30, life: 0.4 }); }, 3);
-      c.sfx(L ? 'slash' : 'whirl').shake(L ? 0.32 : 0.12).light(c.cx, c.cy, 36, BS.l, 0.5, 0.2); if (L) c.boom('slam').stop(0.05);
-      if (fin) { c.fx('beast_garland', { x: c.cx, y: c.cy, r: 46, lean: c.lite, dur: 1 }); c.sfx('star'); }
-    } });
 }
 U.km.beast = 1.09; U.km.beastx = 1.14;
 beast('w_beast', false); beast('w_beast_x', true);
