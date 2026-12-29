@@ -60,6 +60,12 @@ module.exports=async(p,shot,L)=>{
   });
   await wait(()=>document.querySelector('.gear-detail'));
   A(await ev(()=>document.querySelector('.gear-detail').textContent.includes('사냥 골드 3배')&&!document.querySelector('.gear-detail [data-loot-sell]')),'전용 갑옷 상세');
+  await sleep(650);
+  A(await ev(()=>{
+    const gear=document.querySelector('.gear-detail'),opts=gear.querySelector('.pouch-opts');
+    return gear.querySelectorAll('.pouch-opts').length===1&&opts.querySelector('.pouch-gain').textContent.includes('사냥 골드 3배')&&
+      opts.querySelector('.pouch-loss').textContent.includes('착용자 최대 HP −90%')&&opts.scrollWidth<=opts.clientWidth+1;
+  }),'실제 수령한 갑옷 상세에 두 옵션을 함께 한 번만 표시');
   await shot('gift');await L.closeAll(p);
   await ev(()=>{DS.G.save.items.prot=3;DS.G.save.gold=1e7;DS.forgeOpen({id:'heavy.truepouch'});});
   await sleep(600);await shot('risk');

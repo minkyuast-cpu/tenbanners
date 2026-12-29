@@ -10,7 +10,14 @@ function start(rare,cls='inf'){
   A.equal(s.gear[id],1);A.equal(s.lock[id],1);
   return {s,id,ch:s.chars[s.hero]};
 }
+A.match(D.gear('heavy.A+3').stat,/방어구 HP \+18%/);
 for(const rare of [false,true]){
+  for(let n=0;n<=8;n++){
+    const base=rare?gift.trueId:gift.id,g=D.gear(base+(n?'+'+n:''));
+    A.equal(g.fx.hpm,.1);A.equal(g.fx.eng.huntGold,n+(rare?3:2));
+    A.equal(D.bellNotice.hpLoss(g),'−90%');A.doesNotMatch(g.stat,/방어구 HP/);
+    if(n)A.match(g.stat,/방어, 마방 \+/);
+  }
   const {s,id,ch}=start(rare);
   A(!Object.keys(D.UNIQ.heavy).includes(id.split('.')[1]));
   A(!D.gear(id+'+9'));A(!D.gear(id+'~greedy'));

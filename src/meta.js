@@ -64,7 +64,7 @@ DS.aDef = function (t) { return t ? 1 + 2.5 * t : 0; };
 //   위력 = wAtk(te) × 위력 계수, 방어·마방·HP = aDef(te) × 계수. 장비는 계수(g.k)만 지니고, 실제 수치는 DS.gearAt(g, L, 병과)가 낸다.
 //   병과에 맞지 않는 계열(DS.CLS_GEAR 밖)은 그 장비의 수치가 DS.GEAR_OFF(2.6.0: ×0.5)로 깎인다 — 입는 제한은 없다.
 //   g.pow·g.def·g.res·g.hp·g.stat 은 「지금 부대 레벨」(DS.gearRefL) 기준으로 읽히는 값이다 (가방·대장간 줄의 글). 능력치 셈은 늘 gearAt 을 쓴다.
-DS.enhAdTxt = function (ad) { var p = Math.round(ad * 100); return '방어, 마방 +' + p + '%, 방어구 HP +' + p + '%'; };      // 강화한 방어구의 능력치 글
+DS.enhAdTxt = function (ad, noHp) { var p = Math.round(ad * 100); return '방어, 마방 +' + p + '%' + (noHp ? '' : ', 방어구 HP +' + p + '%'); };      // 강화한 방어구의 능력치 글
 DS.GEAR_TE0 = 2.7;      // 눈금의 바닥: 옛 판에서 드랍이 적의 단보다 한 단쯤 앞서 나오던 것을 그대로 (봇으로 맞춘 값)
 DS.gearTe = function (L) { return DS.GEAR_TE0 + (Math.max(1, Math.min(110, +L || 1)) - 1) / 10; };      // 2.28.0: 11단은 110 까지
 var refSave = null;      // 저장을 받는 장비 함수가 마지막으로 본 판 (화면 밖 — 봇·시험 — 의 기준 레벨)
@@ -113,7 +113,8 @@ DS.gearStatTxt = function (g, x, cls) {
   if (x.crit) st.push('치명타 +' + pc(x.crit) + '%');
   if (x.spd) st.push('행동 회복 ' + (x.spd > 0 ? '+' : '−') + Math.abs(pc(x.spd)) + '%');
   if (x.mp) st.push('마나 ' + (x.mp > 0 ? '+' : '−') + Math.abs(pc(x.mp)) + '%');
-  if (x.ad) st.push(DS.enhAdTxt(x.ad));
+  // 복주머니의 방어구 HP는 0이라 강화해도 최대 HP 감소를 상쇄하지 않는다.
+  if (x.ad) st.push(DS.enhAdTxt(x.ad, !!g.pouch));
   return st.join(', ');
 };
 // 지금 부대 레벨로 읽히는 칸 (옛 코드가 g.pow·g.stat 를 읽던 자리를 살린다). loot.js 의 옵션·고유 장비도 같은 것을 붙인다

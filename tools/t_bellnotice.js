@@ -20,7 +20,24 @@ module.exports=async(p,shot,L)=>{
       s.scrollWidth<=s.clientWidth+1&&DS.sunRaid.entry().indexOf('data-bellnotice')>=0&&DS.sunRaid.entry().indexOf('data-bellnotice')<DS.sunRaid.entry().indexOf('data-sunentry');
   }),'일정, 수령과 단계별 강화 비용, 두 종류 아홉 단계 배율, 전당의 순서');
   await p.evaluate(()=>document.querySelector('.ny-gifts').scrollIntoView({block:'start'}));
+  A(await p.evaluate(()=>{
+    const items=[...document.querySelectorAll('.ny-gifts .ny-armor')];
+    return items.length===2&&items.every((item,i)=>{
+      const opts=item.querySelector('.pouch-opts');
+      return item.querySelector('canvas')&&item.querySelector('.ny-item b').textContent===(i?'真':'')+'신년복주머니 +0'&&
+        item.querySelector('.ny-item>span').textContent===(i?'돌림판 1등':'1등 외 참가자')&&
+        opts.querySelector('.pouch-label').textContent==='착용 옵션'&&opts.querySelector('.pouch-gain').textContent==='부대 사냥 골드 '+(2+i)+'배'&&
+        opts.querySelector('.pouch-loss').textContent==='착용자 최대 HP −90% (10%만 남음)'&&
+        [item,...item.querySelectorAll('div')].every(el=>el.scrollWidth<=el.clientWidth+1);
+    });
+  }),'각 갑옷의 이름, 대상, 부대 이득과 착용자 손실을 같은 장비 안에 표시');
   await shot('armor');
+  if(process.env.TURN){
+    await p.evaluate(()=>DS.upright.fake(90));await p.setViewportSize({width:844,height:390});await L.sleep(600);
+    A(await p.evaluate(()=>DS.upright.on()===90&&innerWidth===390&&[...document.querySelectorAll('.ny-armor')].every(el=>el.scrollWidth<=el.clientWidth+1)),'가로 회전 때도 세로 구도 유지');
+    await shot('turn');
+    await p.evaluate(()=>DS.upright.fake(0));await p.setViewportSize({width:390,height:844});await L.sleep(550);
+  }
   await p.evaluate(()=>{const s=document.querySelector('.ny-info .sr-scroll');s.scrollTop=s.scrollHeight;});
   await shot('chance');await tap('.ny-info [data-close]');await tap('.sr-banner');
   A(await p.locator('[data-preview]').count()===1,'앞선 레이드 보상 보기 유지');
