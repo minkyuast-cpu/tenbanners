@@ -1,5 +1,5 @@
 // 명품 필살기 (x): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
-//   여덟 명의 한 장면: 큰 거미줄(피토) · 뿔 투구와 환영(로키) · 엇갈린 두 칼(데드풀) · 번개 고리(플래시)
+//   여덟 명의 한 장면: 큰 거미줄(피토) · 거울 창(로키는 mirrorgate.js) · 엇갈린 두 칼(데드풀) · 번개 고리(플래시)
 //   · 채찍과 발톱(캣우먼) · 광선총과 둥근 배(한 솔로) · 쇠 창 한 바퀴(만달로리안) · 제트팩 비행(보바 펫).
 //   가슴 문양, 로고, 글자는 그리지 않는다.
 var DS = globalThis.DS = globalThis.DS || {};
@@ -21,8 +21,6 @@ function pk(g, a) { g.moveTo(a[0], a[1]); for (var i = 2; i < a.length; i += 2) 
 function col(g, c, a) { g.fillStyle = c; poly(g, a); }
 function ball(g, c, x, y, r, r2) { g.fillStyle = c; disc(g, x, y, r, r2 || r); g.fill(); }
 function at(g, x, y, r, s, fn) { g.save(); g.translate(x, y); g.rotate(r); if (s.length) g.scale(s[0], s[1]); else g.scale(s, s); fn(); g.restore(); }
-function band(g, P, w) { var n = P.length - 1, i, A, B, d, q, L = []; if (n < 1) return; g.beginPath(); for (i = 0; i <= n; i++) { A = P[max(0, i - 1)]; B = P[min(n, i + 1)]; d = Math.sqrt((B[0] - A[0]) * (B[0] - A[0]) + (B[1] - A[1]) * (B[1] - A[1])) || 1; q = w(i / n); L.push([(B[1] - A[1]) / d * q, -(B[0] - A[0]) / d * q]); g.lineTo(P[i][0] + L[i][0], P[i][1] + L[i][1]); } for (i = n; i >= 0; i--) g.lineTo(P[i][0] - L[i][0], P[i][1] - L[i][1]); g.closePath(); g.fill(); }      // 점을 잇는 띠, w = 그 자리의 반 굵기
-function curve(a, n) { var P = [], i; for (i = 0; i <= n; i++) { var q = i / n, u = 1 - q; P.push([u * u * u * a[0] + 3 * u * u * q * a[2] + 3 * u * q * q * a[4] + q * q * q * a[6], u * u * u * a[1] + 3 * u * u * q * a[3] + 3 * u * q * q * a[5] + q * q * q * a[7]]); } return P; }      // 세 번 굽은 곡선의 점들
 function star(g, x, y, r, n) { g.moveTo(x + r, y); for (var i = 1; i < n * 2; i++) { var an = i * PI / n, rr = i % 2 ? r * 0.28 : r; g.lineTo(x + cos(an) * rr, y + sin(an) * rr); } g.closePath(); }
 function upx(w) { return [w.x * 16 + 8, w.y * 16 + 2]; }      // 맞은 이의 발밑 (그림 좌표)
 
@@ -71,62 +69,8 @@ function pito(sid, big) {
 }
 pito('w_pito', false); pito('w_pito_x', true);
 
-// ───────── 로키 · 가짜가 둘 / 이번에도 살아 있다: 뿔 투구와 단검 든 환영들 ─────────
-var RO = { gold: '#f0c84a', gdk: '#8a6418', gmid: '#c89a2a', skin: '#2a4a36', hair: '#14121a', cape: '#1f7a44', capedk: '#0c3a20', body: '#1a2a20', spark: '#8aff9a', steel: '#e8f0f4', ghost: '#2aa85e' };
-// 옆얼굴 (+x 를 본다, 원점 = 목): 길게 굽어 뒤로 휘는 두 뿔, 이마의 뾰족한 테, 그늘진 얼굴에 웃는 입만
-function lokiHead(g, k) {
-  g.fillStyle = RO.gdk; band(g, curve([-2, -31, -16, -46, -10, -70, 4, -84], 12), function (q) { return 4 * (1 - q) + 0.6; });      // 뒤 뿔
-  g.fillStyle = RO.hair; poly(g, [-2, -8, -14, -6, -26, 6 + k, -20, -4, -30, 0 + k, -20, -16, -8, -24, 4, -27, 6, -12]);      // 뒤로 날리는 머리칼
-  col(g, RO.skin, [0, -26, 9, -26, 13, -20, 15, -16, 12.6, -14, 13.6, -11, 11.6, -8.4, 12.4, -5, 9, -1, 2, 0, -3, -8]);      // 그늘진 옆얼굴 (코와 턱)
-  col(g, W, [4.6, -7.6, 12.6, -9.4, 10.6, -5.4, 6, -5]); col(g, RO.hair, [4, -8, 13, -10, 12.4, -9, 4.8, -7.2]);      // 웃는 입과 이
-  col(g, RO.gdk, [-11, -21, -7, -33, 4, -37, 13, -33, 16, -24, 12, -18, 10.4, -12, 8.4, -19, 2, -21, -4, -17, -10, -13]); col(g, RO.gold, [-9, -22, -5, -31, 4, -35, 11.6, -31.4, 14, -24.6, 10.6, -19.6, 9.2, -15, 7.6, -20.4, 1.4, -22.6, -4, -19, -8.6, -15]);      // 투구와 코까지 내려오는 뾰족한 테
-  ball(g, RO.spark, 7.6, -17, 1.5, 1.1);
-  g.fillStyle = RO.gmid; band(g, curve([3, -33, -14, -44, -26, -66, -14, -90], 14), function (q) { return 4.6 * (1 - q) + 0.7; }); g.fillStyle = RO.gold; band(g, curve([3.6, -34, -12, -45, -23, -66, -13, -88], 14), function (q) { return 2.6 * (1 - q) + 0.3; });      // 앞 뿔
-}
-// 서 있는 로키 (+x, 원점 = 발): 망토, 몸, 작은 뿔 투구, 앞으로 든 단검. 같은 빛깔은 여러 명을 path 하나로 칠한다 (o = [x, y, 방향, 펄럭임, 크기])
-function lk(g, o, a) { var x = o[0], y = o[1], s = o[2] * o[4], z = o[4], i; g.moveTo(x + a[0] * s, y + a[1] * z); for (i = 2; i < a.length; i += 2) g.lineTo(x + a[i] * s, y + a[i + 1] * z); g.closePath(); }
-function lokiFig(g, L, C) {
-  g.fillStyle = C[0]; g.beginPath(); L.forEach(function (o) { lk(g, o, [-3, -27, 4, -27, 5, -4, -1, 0, -11 - o[3], 2, -8, -12]); }); g.fill();      // 망토
-  g.fillStyle = C[1]; g.beginPath(); L.forEach(function (o) { lk(g, o, [-3, -28, 4, -28, 5, -16, 4, -8, 5, 0, 2, 0, 0.5, -8, -1, 0, -4, 0, -3, -8, -4, -16]); lk(g, o, [3, -26, 10, -30, 12, -28, 4, -22]); lk(g, o, [-3, -31, -1, -36, 3, -36, 5, -31, 3, -28, -2, -28]); }); g.fill();      // 몸 · 든 팔 · 얼굴
-  g.fillStyle = C[2]; g.beginPath(); L.forEach(function (o) { lk(g, o, [-4, -34, -1, -38, 4, -38, 6, -34, 5, -31.4, 3.6, -34, -2, -34, -3, -31]); lk(g, o, [-2, -37, -9, -44, -13, -54, -9, -53, -2, -41]); lk(g, o, [3, -37, 3, -46, 0, -57, 5, -53, 6, -41]); lk(g, o, [11, -30, 22, -35, 12, -27]); }); g.fill();      // 투구 · 뒤로 휜 두 뿔 · 단검
-}
-X.kind('rokki_face', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var e = out(u01(f / 0.2)), br = u01((f - p.hf) / 0.25), a = (1 - br) * min(1, f * 6), k = V.calmN ? 0 : sin(time * 5) * 2;
-  if (a > 0) { g.globalAlpha = a * 0.3; ball(g, RO.ghost, x + p.s * 34, y - 10, 34 * e, 28 * e); g.globalAlpha = a; at(g, x + p.s * 34, y + 34, 0, [p.s * p.sz * e, p.sz * e], function () { lokiHead(g, k); }); }      // 쓴 이 뒤쪽 옆에 크게
-  if (br > 0) { g.globalAlpha = 1 - br; g.fillStyle = RO.spark; g.beginPath(); for (var i = 0; i < 16; i++) { var an = i / 16 * PI * 2 + hs(i, 2), r = 12 + out(br) * 50 * hs(i, 4), px = x + cos(an) * r, py = y - 10 + sin(an) * r * 0.8; pk(g, [px, py - 3.4, px + 2, py, px, py + 3.4, px - 2, py]); } g.fill(); }      // 초록 불티로 흩어진다
-  g.globalAlpha = 1;
-} });
-// 같은 로키 여럿이 둘레에 한꺼번에 서서 단검을 든다. 쏘는 순간 가짜들은 초록 불티로 흩어진다
-X.kind('rokki_many', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var e = out(u01(f / 0.18)), br = u01((f - p.hf) / 0.3), n = p.n, L = [], S = [], i, m = V.calmN ? 0 : sin(time * 6) * 2;
-  for (i = 0; i < n; i++) { var an = -0.35 + i / (n - 1) * (PI + 0.7), px = x + cos(an) * p.r * e, py = y + 10 + sin(an) * p.r * 0.55 * e; (sin(an) < 0 ? S : L).push([px, py, cos(an) > 0 ? -1 : 1, m, 1.35]); }      // 앞쪽 반원에 늘어선다
-  var all = S.concat(L); if (br < 1) { g.globalAlpha = (1 - br) * 0.7; lokiFig(g, all, [RO.capedk, RO.ghost, RO.gold]); }
-  if (br > 0) { g.globalAlpha = 1 - br; g.fillStyle = RO.spark; g.beginPath(); all.forEach(function (o, j) { for (var k = 0; k < 5; k++) { var an = k / 5 * PI * 2 + j, r = 4 + out(br) * 26, qx = o[0] + cos(an) * r, qy = o[1] - 18 + sin(an) * r - br * 14; pk(g, [qx, qy - 2.6, qx + 1.6, qy, qx, qy + 2.6, qx - 1.6, qy]); } }); g.fill(); }
-  g.globalAlpha = 1;
-} });
-// 진짜는 하나: 맞은 이의 등 뒤에 나타나 단검으로 찌른다
-X.kind('rokki_stab', { L: 1, draw: function (g, p, f, time, V) {
-  var t = U.follow(V, p), q = out(u01(f / 0.15)), a = fade(f, 0.6), s = p.s, x = t[0] + s * (14 - 6 * q), y = t[1];
-  g.globalAlpha = a; at(g, x, y, 0, [-s * 1.3, 1.3], function () { lokiFig(g, [[0, 0, 1, 0, 1]], [RO.cape, RO.body, RO.gold]); });
-  if (q > 0.8) { g.fillStyle = RO.spark; g.beginPath(); star(g, t[0], t[1] - 18, 9 * (1 - u01((f - 0.15) / 0.3)), 4); g.fill(); }
-  g.globalAlpha = 1;
-} });
-function rokki(sid, big) {
-  if (!DS.SKILLS[sid]) return; var T = 0.34; wait(sid, T);
-  reg(sid, big, 'rokki', function (c) {
-    var s = c.dx < -0.01 ? -1 : 1; c.o = [c.ux, c.uy, s]; c.dim(T + 1.2).castPose(RO.ghost).pose('rise', T, 3).sfx('magic');
-    c.fx('rokki_face', { x: c.ux, y: c.uy, s: s, sz: big ? 0.95 : 0.8, hf: T / (T + 0.8), dur: T + 0.8 });
-    c.fx('rokki_many', { x: c.ux, y: c.uy, n: big ? 6 : 4, r: big ? 42 : 36, hf: T / (T + 0.9), dur: T + 0.9 });
-  }, function (c) {
-    var t = tgt(c), x = c.o[0], y = c.o[1];
-    c.boom('dark').shake(big ? 0.38 : 0.28).stop(big ? 0.08 : 0.06).light(t.x, t.y, 40, RO.ghost, 0.6, 0.4);
-    c.fx('rokki_stab', { tid: t.id, lx: t.x, ly: t.y, s: t.x >= x ? 1 : -1, dur: 0.7 });
-    c.at(0.12, function () { c.sfx('wolvieSnikt'); c.fx('uf_slit', { x: t.x, y: t.y, tid: t.id, lx: t.x, ly: t.y, jx: 0, jy: -4, a: -0.4, len: 40, w: 3, core: RO.capedk, c: RO.spark, dur: 0.3 }); });
-    c.fx('shock', { x: x, y: y, r0: 4, r: big ? 42 : 34, w: 3, c: RO.ghost, dust: RO.capedk, dur: 0.45 });
-    c.burst(x, y - 0.6, [RO.spark, RO.gold, RO.ghost], big ? 16 : 10, { spd: 70, up: 50, life: 0.6, size: 2 });
-  });
-}
-rokki('w_rokki', false); rokki('w_rokki_x', true);
+// 거울 창으로 바꿔도 원래의 준비 시간은 남겨 둔다. 실제 타격은 ulttempo.js가 나눈다.
+wait('w_rokki', 0.34); wait('w_rokki_x', 0.34);
 
 // ───────── 데드풀 · 최대한 노력 / 속편을 위하여: 쌍칼의 원과 등 돌린 그림자 ─────────
 var DP = { red: '#d8202a', rdk: '#7a0a10', blk: '#1a1214', blade: '#eef2f6', edge: '#8a94a4', eye: '#ffffff' };

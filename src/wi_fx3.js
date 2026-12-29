@@ -369,23 +369,6 @@ piece('inch', 1, function (g, p, f, x, y, s) {
   stamp(g, FIST, SKIN, fx, fy, z, p.dx < 0);
   if (f > 0.05 && f < 0.3) spark(g, x - p.dx * 3, y - 7 - p.dy * 3, rnd(6 * s), '#f0c830');
 }, [0.02, 0.3, 0.3]);
-// 미도리야: 초록 번개가 온몸을 타고 돈다
-piece('cowl', 1, function (g, p, f, x, y, s) {
-  var sd = rnd(f * 14), n = p.lean ? 3 : 6, grn = p.up ? '#c8ffe0' : '#5aff9a', i, j, o;
-  for (o = 0; o < 2; o++) for (i = 0; i < n; i++) {
-    var a = hs(i, sd) * T2, px = x + cos(a) * 9 * s, py = y - 5 + sin(a) * 11 * s;
-    for (j = 0; j < 3; j++) { var nx = px + (hs(i * 3 + j, sd + 1) - 0.5) * 12 * s, ny = py + (hs(i * 3 + j, sd + 2) - 0.5) * 10 * s; dots(g, px, py, nx, ny, 3, o ? 1 : 3, o ? (j ? grn : W) : '#0a4a2a'); px = nx; py = ny; }
-  }
-  ring(g, x, y + 5, 12 * s, 6 * s, p.lean ? 6 : 10, 2, grn, f * 8);
-}, [0.05, 0.3, 0.3]);
-// 미도리야: 큰 주먹이 꽂히고 바람의 압력이 부채꼴로 멀리 밀려 나간다
-piece('smash', 1, function (g, p, f, x, y, s) {
-  var z = s > 1 ? 3 : 2, k = ease(u01(f / 0.1)), fx = x + p.tx * (0.3 + 0.6 * k), fy = y - 9 + p.ty * (0.3 + 0.6 * k), a0 = Math.atan2(p.dy, p.dx), grn = p.up ? '#c8ffe0' : '#5aff9a', i, j;
-  for (j = 0; j < 3; j++) { var u = u01((f - 0.06 - j * 0.08) / 0.55); if (u <= 0 || u >= 1) continue; var r = (14 + 70 * u) * s, w = 0.32 + u * 0.25; for (i = -5; i <= 5; i++) { var a = a0 + i * w / 5, zz = abs(i) > 3 ? 2 : 3; rect(g, x + p.tx + cos(a) * r - 2, y - 7 + p.ty + sin(a) * r * 0.8 - 2, zz + 2, zz + 2, '#2a5a4a'); rect(g, x + p.tx + cos(a) * r - 1, y - 7 + p.ty + sin(a) * r * 0.8 - 1, zz, zz, j === 1 ? grn : W); } }
-  for (i = 0; i < (p.lean ? 3 : 6); i++) { var v = u01((f - 0.08) / 0.6), b = a0 + (hs(i, 3) - 0.5) * 0.9, d = (10 + 60 * v * (0.5 + hs(i, 5))) * s; if (v > 0 && v < 1) B(g, x + p.tx + cos(b) * d - 1, y - 4 + p.ty + sin(b) * d * 0.8 - sin(v * PI) * 10 - 1, 3, 3, '#8a7a5a'); }
-  if (f < 0.45) stamp(g, FIST, SKIN, fx, fy, z, p.dx < 0);
-  if (f > 0.08 && f < 0.35) spark(g, x + p.tx, y - 7 + p.ty, rnd(8 * s), W);
-}, [0.02, 0.25, 0.25]);
 // 네테로: 두 손이 모이고 둘레로 금빛이 퍼진다
 piece('pray', 1, function (g, p, f, x, y, s) {
   var k = ease(u01(f / 0.16)), gap = rnd(10 * (1 - k)), py = y - 24 - 4 * s, gold = p.up ? '#fff0a8' : '#f0d070', c = [K, K, K, K, W, gold], i;
@@ -630,7 +613,6 @@ var V = {
   yangmanchun: { cast: function (c, gr) { rise(c, '#e2c058', gr); c.pose('back', 0.24, 2); put(c, 'rampart', c.ux, c.uy, gr, 1.1); }, beat: function (c, i, l, gr) { put(c, 'longarrow', c.ux, c.uy, gr, 0.9, to(c)); c.at(0.2, function () { impact(c, c.cx, c.cy, '#e2c058', '#9a2a2a', 26, 'arrow', gr); c.fx('sigil', { x: c.cx, y: c.cy, r: 12, sides: 0, c: '#c8302e', dur: 1.0 }); }); } },
   legolas: { cast: function (c, gr) { rise(c, '#8ad07a', gr); c.pose('back', 0.2, 2); put(c, 'elfbow', c.ux, c.uy, gr, 0.8); }, beat: function (c, i, l, gr) { var P = []; c.hits(function (x, y) { P.push([(x - c.ux) * 16, (y - c.uy) * 16]); }, 5); if (P.length) put(c, 'arrows', c.ux, c.uy, gr, 0.45, { pts: P, beat: i, x1: c.cx, y1: c.cy }); c.hits(function (x, y, k) { c.at(0.16 + k * 0.02, function () { c.burst(x, y - 0.2, ['#8ad07a', WHITE], 3, { spd: 30, life: 0.3 }); c.ring(x, y, 7, '#8ad07a', { w: 1, dur: 0.25 }); }); }, 5); c.light(c.ux, c.uy, 22, '#8ad07a', 0.5, 0.2).boom('arrow'); } },
   brucelee: { cast: function (c, gr) { rise(c, '#f0c830', gr); put(c, 'ripple', c.ux, c.uy, gr, 1.2); c.float(c.ux, c.uy - 1, '아뵤!', '#f0c830', { life: 0.8 }); }, beat: function (c, i, l, gr) { c.lunge(c.dx, c.dy); if (!l) { put(c, 'kick', c.cx, c.cy, gr, 0.3, { beat: i }); c.burst(c.cx, c.cy - 0.2, ['#f0c830', WHITE], 3, { spd: 40, life: 0.2 }); c.shake(0.1).boom('punch'); } else { put(c, 'inch', c.cx, c.cy, gr, 0.7); c.fx('shock', { x: c.cx, y: c.cy, r: 18, c: '#f0c830', c2: WHITE, w: 2, dur: 0.3, inward: 1 }); impact(c, c.cx, c.cy, '#f0c830', '#141216', 32, 'punch', gr); } } },
-  choibaedal: { cast: function (c, gr) { rise(c, '#5aff9a', gr); c.pose('sink', 0.4, 3); put(c, 'cowl', c.ux, c.uy, gr, 0.9); }, beat: function (c, i, l, gr) { put(c, 'smash', c.ux, c.uy, gr, 0.8, to(c)); c.lunge(c.dx, c.dy); c.fx('crack', { x: c.cx, y: c.cy, r: 18, n: 7, c: '#f0ece2', dur: 1.4 }); impact(c, c.cx, c.cy, '#f0ece2', '#5aff9a', 38, 'quakeHit', gr); c.streak(gr ? 8 : 6, c.ang, '#e8fff0', 0.5, 0.3); } },
   ali: { cast: function (c, gr) { rise(c, '#f0d070', gr); }, beat: function (c, i, l, gr) { if (!i) { put(c, 'pray', c.ux, c.uy, gr, 0.7); c.fx('dome', { x: c.ux, y: c.uy, r: 16, c: '#f0ece2', a: 0.35, dur: 1.0 }); c.boom('shieldUp'); return; } c.lunge(c.dx, c.dy); if (!l) { put(c, 'palm', c.cx, c.cy, gr, 0.5, { beat: i }); c.burst(c.cx, c.cy - 0.2, ['#f0d070', WHITE], 4, { spd: 40, life: 0.25 }); c.shake(0.14).boom('punch'); } else { put(c, 'bigfist', c.cx, c.cy, gr, 0.6); impact(c, c.cx, c.cy, '#f0d070', '#c8302e', 30, 'punch', gr); } } },
   kenshiro: { cast: function (c, gr) { rise(c, gr ? '#e8504a' : '#4aa8ff', gr); }, beat: function (c, i, l, gr) { c.lunge(c.dx, c.dy); put(c, 'flurry', c.cx, c.cy, gr, l ? 0.6 : 0.3, { beat: i, fin: l }); c.burst(c.cx, c.cy - 0.2, gr ? ['#1a1420', '#e8504a', WHITE] : ['#1e3a8a', '#4aa8ff', WHITE], 4, { spd: 40, life: 0.2 }); c.shake(0.12).boom('punch'); if (l) { c.fx('shock', { x: c.cx, y: c.cy, r: 20, c: gr ? '#e0342c' : '#4aa8ff', c2: WHITE, w: 2, dur: 0.4 }); c.float(c.cx, c.cy - 1, '늦게 터진다', '#e8504a', { life: 1.0 }); } } },
   leejema: { cast: function (c, gr) { rise(c, '#e8dcc8', gr); c.fx('book', { x: c.ux, y: c.uy, hgt: 16, c: '#2a3a6a', dur: 1.0 }); put(c, 'yaktang', c.ux, c.uy, gr, 1.4); }, beat: function (c, i, l, gr) { c.fx('sigil', { x: c.ux, y: c.uy, r: 28, sides: 4, c: '#7ad08a', dur: 1.0 }); allyGlow(c, '#e8dcc8', '#7ad08a', 'heal', gr); c.hits(function (x, y, k) { c.burst(x, y - 0.5, [C4[k % 4], WHITE], 2, { up: 24, grav: -8, spd: 8, life: 0.7 }); }, 8); } },
@@ -647,6 +629,7 @@ var V = {
 };
 for (var k in V) V0[k] = V[k];
 DS.WI3_IDS.forEach(function (id) {
+  if (id === 'choibaedal') return;      // pressurefist.js에서 실제 타격에 맞춰 그린다.
   if (id === 'hook') return;       // 연기 뱀과 쇠몽둥이는 draftcoil.js에서 그린다.
   if (id === 'earhart') return;      // 세 차례의 깃털은 quillwind.js에서 그린다.
   if (id === 'odysseus') return;      // 신호탄과 병사는 signalflight.js에서 함께 맡는다.

@@ -1,6 +1,6 @@
 // 명품 필살기 (f): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
 //   사교 다섯은 어둠의 결이 서로 다르다: 검은 불(이타치) · 운석(마다라) · 베는 선(스쿠나) · 멈춘 시간(디오) · 깨지는 허상(아이젠).
-//   궁병 셋은 화살의 수와 길이 다르다: 레골라스는 낮고 곧은 화살 두 벌, 우류는 빛 화살 비, 주몽은 열 칸을 꿰는 한 대.
+//   궁병 둘은 레골라스와 주몽. 빛의 화살과 소나기는 prismbow.js에서 그린다.
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
@@ -301,48 +301,6 @@ function legolas(sid, big) {
   });
 }
 legolas('w_legolas', false); legolas('w_legolas_x', true);
-
-// ───────── 이시다 우류 · 빛의 화살 / 은령호작: 한 대가 갈라져 소나기로 ─────────
-var UR = { blue: '#8fd8ff', deep: '#2a6ad8', pale: '#f0faff', silver: '#e0e8f4' };
-// 빛으로 엮은 활: 둘레의 빛 알갱이가 모여 큰 활이 되고 시위가 당겨진다
-X.kind('uryu_bow', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a = X.env(f, 0.06, 0.3), e = out(f * 3), R = (p.big ? 24 : 19) * e, i, c = p.big ? UR.silver : UR.blue;
-  for (i = 0; i < (p.lean ? 6 : 12); i++) { var q = u01(f * 2.4 - hs(i, p.sd) * 0.6), an = hs(i + 4, p.sd) * PI * 2, r = (1 - q) * 30; g.globalAlpha = a * q; g.fillStyle = i % 2 ? c : UR.pale; g.fillRect(x + cos(an) * r - 0.6, y - 8 + sin(an) * r * 0.7 - 0.6, 1.4, 1.4); }
-  frame(g, x + p.s * 5, y - 8, p.a, function () {
-    g.globalAlpha = a * 0.35; g.fillStyle = UR.deep; g.beginPath(); g.moveTo(-3, -R - 4); g.quadraticCurveTo(R * 1.2, 0, -3, R + 4); g.quadraticCurveTo(R * 0.5, 0, -3, -R - 4); g.fill();
-    g.globalAlpha = a; g.fillStyle = UR.deep; g.beginPath(); g.moveTo(0, -R); g.quadraticCurveTo(R, 0, 0, R); g.quadraticCurveTo(R * 0.6, 0, 0, -R); g.fill(); g.fillStyle = c; g.beginPath(); g.moveTo(0.6, -R + 1); g.quadraticCurveTo(R * 0.92, 0, 0.6, R - 1); g.quadraticCurveTo(R * 0.68, 0, 0.6, -R + 1); g.fill();
-    g.fillStyle = UR.pale; g.fillRect((f < 0.3 ? -6 * e : 0) - 0.3, -R, 0.6, R * 2);
-  });
-  g.globalAlpha = 1;
-} });
-// 빛의 소나기: 맞은 이 위에서 한 대가 수십 갈래로 갈라져 둘레에 비스듬히 꽂힌다
-X.kind('uryu_rain', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var n = p.lean ? (p.n >> 1) : p.n, i, sx = x - 8, sy = y - 40, c = p.c;
-  if (f < 0.3) { g.globalAlpha = 1 - f / 0.3; g.fillStyle = c; hoop(g, sx, sy, 6 + f * 60, 4 + f * 36, 2); g.fillStyle = UR.pale; disc(g, sx, sy, 5 - f * 12, 5 - f * 12); g.fill(); }      // 갈라지는 자리
-  for (i = 0; i < n; i++) {
-    var t0 = 0.04 + hs(i, p.sd) * 0.5, q = (f - t0) / 0.14, gx = x + (hs(i + 7, p.sd) - 0.5) * p.R * 2, gy = y + 4 + (hs(i + 13, p.sd) - 0.5) * p.R * 0.8;
-    if (q <= 0) continue;
-    if (q < 1) { var px = sx + (gx - sx) * q, py = sy + (gy - sy) * q; frame(g, px, py, Math.atan2(gy - sy, gx - sx), function () { g.globalAlpha = 0.7; g.fillStyle = c; U.lens(g, -26, 5, 2.4); g.fill(); g.globalAlpha = 1; g.fillStyle = UR.pale; U.lens(g, -12, 6, 1.1); g.fill(); }); }
-    else if (q < 4) { g.globalAlpha = 1 - (q - 1) / 3; g.fillStyle = c; g.fillRect(gx - 1, gy - 11, 2, 11); g.fillStyle = UR.pale; g.fillRect(gx - 0.5, gy - 11, 1, 4); g.fillRect(gx - 3, gy - 0.6, 6, 1.2); }      // 꽂혀 잠깐 선 빛살
-  }
-  g.globalAlpha = 1;
-} });
-function uryu(sid, big) {
-  if (!DS.SKILLS[sid]) return; var col = big ? UR.silver : UR.blue;
-  reg(sid, big, 'williamtell', function (c) {
-    c.dim(1.4).castPose(col).sfx('runeTick');
-    c.fx('uryu_bow', { x: c.ux, y: c.uy, s: c.dx < -0.01 ? -1 : 1, a: c.ang, big: big, lean: c.lite, dur: 1.1 });
-  }, function (c) {
-    var t = tgt(c);
-    c.fx('beam', { x0: c.ux, y0: c.uy - 0.4, x1: t.x - 0.5, y1: t.y - 2.5, w: big ? 3.4 : 2.6, c: col, c2: UR.pale, dur: 0.25 });
-    c.fx('uryu_rain', { x: t.x, y: t.y, n: big ? 34 : 24, R: big ? 34 : 26, c: col, lean: c.lite, dur: 1.1 });
-    c.boom('iceShot').shake(big ? 0.26 : 0.16).stop(big ? 0.07 : 0.04).light(t.x, t.y, 36, col, 0.7, 0.6);
-    c.fx('uf_slit', { x: t.x, y: t.y, tid: t.id, lx: t.x, ly: t.y, jx: 0, jy: -4, a: c.ang, len: big ? 46 : 34, w: 2.4, core: UR.deep, c: col, dur: 0.3 });
-    c.at(0.35, function () { c.sfx('iceBreak').shake(big ? 0.2 : 0.12); c.ring(t.x, t.y, big ? 30 : 24, col, { dur: 0.5 }); });
-    if (big) c.flash(UR.pale, 0.06);
-  });
-}
-uryu('w_williamtell', false); uryu('w_williamtell_x', true);
 
 // 주몽의 활시위와 화살은 한 시계로 묶는다. 열 칸의 숫자도 화살촉과 함께 간다.
 [false,true].forEach(function(big){

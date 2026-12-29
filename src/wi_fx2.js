@@ -377,17 +377,6 @@ piece('jumong', function (g, p, f, x, y, s, t) {
     for (i = 1; i <= 4; i++) { var k = i / 5; if (k < q) { var e = seg(t, .1 + .24 * k, .1 + .24 * k + .3); al(g, 1 - e); ringD(g, x + p.dx * (8 + (p.len + 6) * k), y - 6 + p.dy * (8 + (p.len + 6) * k), 2 + 5 * e, (3 + 8 * e) * s, 8, 2, i % 2 ? GOLD : W, 0); } }
   }
 }, .36);
-// 이시다 우류. 빛으로 된 활, 대상에 모이는 겨눔 표시, 굵은 빛 화살 한 줄.
-piece('uryu', function (g, p, f, x, y, s, t) {
-  var tx = x + p.tx, ty = y + p.ty - 5, lock = ease(seg(t, 0, .13)), sh = seg(t, .12, .2), out = seg(t, .2, .5), fl = rnd(t * 30) % 2, i;
-  al(g, 1 - seg(t, .45, .8)); bow(g, x + p.dx * 5, y - 6 + p.dy * 5, p.dx, p.dy, s * 1.15, t < .12 ? 6 * lock : 0, fl ? p.c : '#d8f0ff', W);
-  if (t < .34) for (i = 0; i < 4; i++) { var sx = i % 2 ? 1 : -1, sy = i < 2 ? 1 : -1, d = (16 - 9 * lock) * s; al(g, 1 - seg(t, .2, .34)); B(g, tx + sx * d - (sx > 0 ? 4 : 0), ty + sy * d * .8, 4, 1, p.c); B(g, tx + sx * d - (sx > 0 ? 1 : 0), ty + sy * d * .8 - (sy > 0 ? 3 : 0), 1, 4, p.c); }
-  if (sh > 0 && out < 1) {
-    var ex = x + p.dx * 12 + (tx - x - p.dx * 12) * sh, ey = y - 6 + p.dy * 12 + (ty - y + 6 - p.dy * 12) * sh, w = max(1, rnd(5 * s * (1 - out)));
-    al(g, 1 - out); ln(g, x + p.dx * 12, y - 6 + p.dy * 12, ex, ey, w + 2, p.c); ln(g, x + p.dx * 12, y - 6 + p.dy * 12, ex, ey, w, W);
-    if (sh >= 1) { spark(g, tx, ty, rnd(11 * s * (1 - out * .6)), p.c); for (i = 0; i < (p.lean ? 3 : 6); i++) { var a = i * T2 / 6 + .5, r = 5 + 16 * out; R(g, tx + cos(a) * r - 1, ty + sin(a) * r * .7 - 1, 3, 2, i % 2 ? W : p.c); } }
-  }
-}, .28);
 // 최무선. 화통(청동 대포)이 세 번 불을 뿜고, 떨어진 자리마다 둥근 불덩이와 연기 고리.
 piece('cannon', function (g, p, f, x, y, s, t) {
   var d = p.dx < 0 ? -1 : 1, i, k = 0, sh = -1;
@@ -644,7 +633,6 @@ var V = {
   xiangyu: { cast: function (c, gr) { rise(c, '#a8302a', gr); c.pose('hop', 0.35, 6); }, beat: function (c, i, l, gr) { put(c, 'xiangyu', c.ux, c.uy, gr, 1.2); c.at(0.32, function () { c.fx('crack', { x: c.ux, y: c.uy, r: 26, n: 8, c: '#c8502a', dur: 1.4 }); c.fx('stain', { x: c.ux, y: c.uy, r: 26, c: '#3a2a2a', dur: 1.6 }); impact(c, c.ux, c.uy, '#c8502a', '#26242c', 44, 'quakeHit', gr); }); } },
   achilles: { cast: function (c, gr) { rise(c, '#e2c058', gr); c.pose('back', 0.2, 3); }, beat: function (c, i, l, gr) { put(c, 'achilles', c.cx, c.cy, gr, 0.9, { bx: (c.ux - c.cx) * 16, by: (c.uy - c.cy) * 16, x1: c.ux, y1: c.uy }); for (var k = 0; k < 5; k++) c.at(k * 0.07, function () { c.lunge(c.dx, c.dy); c.burst(c.cx, c.cy - 0.2, ['#e2c058', WHITE], 2, { spd: 30, life: 0.2 }); }); c.at(0.3, function () { impact(c, c.cx, c.cy, '#e2c058', '#b8282e', 26, 'slash', gr); }); } },
   jumong: { cast: function (c, gr) { rise(c, '#f0d070', gr); c.pose('back', 0.24, 2); }, beat: function (c, i, l, gr) { put(c, 'jumong', c.ux, c.uy, gr, 0.95, { len: LEN(c), c: gr ? '#ffb03a' : '#f0d070', x1: c.cx, y1: c.cy }); lineHit(c, '#f0d070', '#a8302a', 'arrow', gr); } },
-  williamtell: { cast: function (c, gr) { rise(c, '#8ac8ff', gr); c.pose('back', 0.24, 2); }, beat: function (c, i, l, gr) { put(c, 'uryu', c.ux, c.uy, gr, 0.9, toward(c, { c: gr ? '#c8b8ff' : '#8ac8ff' })); c.at(0.16, function () { impact(c, c.cx, c.cy, '#8ac8ff', '#3a6ad0', 24, 'arrow', gr); c.burst(c.cx, c.cy - 0.6, ['#8ac8ff', WHITE], 6, { spd: 40, life: 0.4 }); }); } },
   choemuseon: { cast: function (c, gr) { rise(c, '#ff8a3a', gr); }, mark: function (c, e, gr) { c.fx('sigil', { x: c.cx, y: c.cy, r: 24, sides: 0, c: '#ff8a3a', dur: e.dur + 0.6 }); put(c, 'cannon', c.ux + c.dx * 0.9, c.uy + c.dy * 0.9, gr, e.dur + 0.5); for (var k = 0; k < 6; k++) c.fx('orb', { x: c.ux + c.dx * 1.4, y: c.uy + c.dy * 1.4 - 0.6, x1: c.cx + c.rnd(1.6), y1: c.cy + c.rnd(1.6), h: 34, head: 'ember', s: 1, c: '#ff8a3a', dur: e.dur - 0.1 - (k % 3) * 0.16, d: 0.1 + (k % 3) * 0.16 }); },
     beat: function (c, i, l, gr) { var bx = c.cx + c.rnd(1.2), by = c.cy + c.rnd(1.2); put(c, 'blast', l ? c.cx : bx, l ? c.cy : by, gr, 0.75, { big: l ? 1 : 0 }); c.burst(bx, by, ['#ff8a3a', '#ffd060', WHITE], 8, { spd: 44, life: 0.35 }); c.light(c.cx, c.cy, 30, '#ff8a3a', 0.6, 0.25).boom('emberPop'); if (l) impact(c, c.cx, c.cy, '#ff8a3a', '#ffd060', 38, 'fireRoar', gr); } },
   link: { cast: function (c, gr) { rise(c, '#7ad0ff', gr); c.pose('back', 0.2, 2); }, beat: function (c, i, l, gr) { put(c, 'link', c.ux, c.uy, gr, 0.75, toward(c, { c: gr ? '#ffe45c' : '#f0c84a' })); c.at(0.18, function () { impact(c, c.cx, c.cy, '#f0c84a', '#7ad0ff', 24, 'runeTick', gr); }); } },
@@ -666,6 +654,7 @@ var V = {
 };
 for (var k in V) V0[k] = V[k];
 DS.WI2_IDS.forEach(function (id) {
+  if (id === 'williamtell') return;      // prismbow.js에서 실제 타격에 맞춰 그린다.
   var w = DS.WI[id]; if (!w) return;
   ['', '_x'].forEach(function (sfx) {
     var sid = 'w_' + id + sfx, S = DS.SKILLS[sid]; if (!S) return;

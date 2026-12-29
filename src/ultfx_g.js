@@ -202,7 +202,7 @@ function gandal(sid, big) {
 gandal('w_gandal', false); gandal('w_gandal_x', true);
 
 // ───────── 배트맨 · 망토와 박쥐 떼 ─────────
-var BA = { ink: '#0b0d16', navy: '#1d2440', edge: '#6d7fb8', smoke: '#4a5068', mist: '#8089a5', eye: '#f4f8ff', gold: '#ffe28a' };
+var BA = { ink: '#0b0d16', navy: '#1d2440', edge: '#6d7fb8', smoke: '#4a5068', mist: '#8089a5', eye: '#f4f8ff' };
 var CAPE = [0, -39, 3, -40, 5.5, -51, 8.5, -38, 8, -28, 13, -23, 32, -30, 54, -46, 74, -36, 66, -10, 60, 5, 50, -5, 42, 11, 31, 0, 21, 17, 11, 6, 0, 20];
 function cape(g, m) { g.beginPath(); var i; for (i = 0; i < CAPE.length; i += 2) g.lineTo(CAPE[i] * m + (CAPE[i] ? (m - 1) * 0 : 0), CAPE[i + 1]); for (i = CAPE.length - 2; i >= 0; i -= 2) g.lineTo(-CAPE[i] * m, CAPE[i + 1]); g.closePath(); g.fill(); }
 // 펼친 망토의 그림자: 뾰족한 두 귀, 하얀 두 눈
@@ -222,22 +222,11 @@ X.kind('batman_smoke', { L: 0, draw: function (g, p, f, time, V, x, y) { for (va
 // 어둠에서 튀어나오는 주먹: 짧고 굵은 쐐기
 X.kind('batman_fist', { L: 1, draw: function (g, p, f, time, V, x, y) { var q = out(f * 3.5), a = f < 0.5 ? 1 : (1 - f) * 2; frame(g, x, y - 4, p.a, function () { g.translate(p.r * (q - 1) * 0.8, 0); [[BA.edge, 1.6], [BA.ink, 0]].forEach(function (C) { var o = C[1]; g.globalAlpha = a; g.fillStyle = C[0]; poly(g, [-44 * q, 0, -26, -5 - o, -23, -13 - o, -19, -6 - o, -16, -13 - o, -12, -6 - o, -6, -7 - o, -6, 7 + o, -26, 5 + o]); g.beginPath(); g.moveTo(-6, -8 - o); g.lineTo(5, -9 - o); g.quadraticCurveTo(11 + o, -9 - o, 11 + o, -4); g.lineTo(11 + o, 5); g.quadraticCurveTo(10 + o, 9 + o, 4, 9 + o); g.lineTo(-6, 8 + o); g.closePath(); g.fill(); });
   g.fillStyle = BA.navy; g.fillRect(-8, -7, 3, 14); g.fillStyle = BA.mist; for (var k = 0; k < 4; k++) g.fillRect(6, -7.4 + k * 3.9, 4, 2.8); g.fillStyle = BA.edge; poly(g, [-3, 1, 5, 2, 5, 5, -3, 5]); g.translate(12, 0); g.fillStyle = W; for (var i = -2; i <= 2; i++) { g.save(); g.rotate(i * 0.55); g.globalAlpha = a * (1 - f); poly(g, [4 + 8 * q, -1.2, 10 + 16 * q, 0, 4 + 8 * q, 1.2]); g.restore(); } }); g.globalAlpha = 1; } });
+// 판정은 그대로 두고 그림은 nightclasp.js에서 실제 타격과 함께 읽는다.
 function batman(sid, big) {
-  var B = big ? [0.55, 0.7, 0.85, 1.0, 1.6] : [0.5, 0.64, 0.78, 1.18], last0 = B.length - 1;
-  if (!U.combo(sid, big ? { beats: B, w: [1, 1, 1, 1, 4], k: 1.24, desc: '박쥐 떼가 둘레 적을 네 번 휩쓸고, 그 어둠이 망토가 되어 덮친다. 모두 더해 330%. 준 피해의 40%를 회복하고 표식을 건다. 내 공격이 10초 동안 20% 오른다. 약점: 둘레 2칸에 아군이 없으면 세고 둘 이상이면 약하다.' }
-    : { beats: B, w: [1, 1, 1, 2.2], k: 1.2, desc: '연막 속에서 둘레 적을 세 번 치고, 망토를 펼치며 한 번 더 친다. 모두 더해 260%. 준 피해의 30%를 회복하고, 표식으로 8초 동안 피해를 20% 더 받게 한다. 준비는 어제 끝냈다. 약점: 둘레 2칸에 아군이 없으면 세고 둘 이상이면 약하다.' })) return;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'batman', own: 1,
-    cast: function (c) {
-      open(c).dim(B[last0] + 0.5).castPose(BA.navy).pose('sink', B[0], 5).sfx(big ? 'dark' : 'swoosh');
-      if (big) { c.wash(BA.ink, 0.1, 1.4); c.fx('batman_bats', { x: c.ux, y: c.uy, r: 50, s: c.s, lean: c.lite, dur: 1.5 }); c.at(1.2, function () { c.pose('hop', 0.42, 16).sfx('leap'); }); c.at(1.36, function () { c.fx('batman_cape', { x: c.o[0], y: c.o[1], r: 76, h: 54, go: 0.26, hold: 0.55, dur: 0.82 }); c.sfx('swoosh'); }); }
-      else { c.at(0.14, function () { c.fx('batman_smoke', { x: c.o[0], y: c.o[1], r: 40, dur: 1.5 }); c.sfx('quakeHit').ring(c.o[0], c.o[1], 40, BA.mist, { dur: 0.35 }); }); c.at(0.36, function () { c.fx('star', { x: c.o[0], y: c.o[1] - 0.45, s: 8, c: BA.eye, dur: 0.18 }); }); }
-    },
-    beat: function (c, i, last) {
-      var x = c.ux, y = c.uy, cols = [BA.edge, BA.eye, BA.navy], z;
-      if (!last) { if (big) { c.sfx('slash').shake(0.15); c.hits(function (hx, hy, k) { c.fx('uf_slit', { x: hx, y: hy, lx: hx, ly: hy, jx: 0, jy: -2, a: i * 1.1 + k, len: 30, w: 2, core: BA.ink, c: BA.edge, dur: 0.22 }); }, 3); } else { var h = []; c.hits(function (hx, hy) { h.push([hx, hy]); }, 6); z = h.length ? h[i % h.length] : [x + (i - 1), y]; c.fx('batman_fist', { x: z[0], y: z[1], a: Math.atan2(z[1] - y, z[0] - x || 0.01), r: 20, dur: 0.32 }); c.sfx('quakeHit').shake(0.2).stop(0.03); if (!c.calm) c.lunge(z[0] - x, z[1] - y); } chips(c, cols, 3); return; }
-      if (!big) c.fx('batman_cape', { x: x, y: y, r: 56, h: 0, go: 0.16, hold: 0.42, dur: 0.68 }); else c.at(0.3, function () { c.fx('batman_bats', { x: x, y: y, r: 66, s: c.s, out: 1, lean: c.lite, dur: 0.8 }); });
-      bang(c, big, 'quakeHit', x, y, BA.eye, cols, -PI / 2, 3); c.fx('shock', { x: x, y: y + 0.2, r0: 8, r: big ? 58 : 42, w: 5, c: BA.edge, dust: BA.smoke, dur: 0.5 }); c.fx('crack', { x: x, y: y + 0.3, r: big ? 32 : 24, n: 8, c: BA.edge, dur: 2 });
-    } });
+  var B = big ? [0.55, 0.7, 0.85, 1.0, 1.6] : [0.5, 0.64, 0.78, 1.18];
+  U.combo(sid, big ? { beats: B, w: [1, 1, 1, 1, 4], k: 1.24, desc: '박쥐 떼가 둘레 적을 네 번 휩쓸고, 그 어둠이 망토가 되어 덮친다. 모두 더해 330%. 준 피해의 40%를 회복하고 표식을 건다. 내 공격이 10초 동안 20% 오른다. 약점: 둘레 2칸에 아군이 없으면 세고 둘 이상이면 약하다.' }
+    : { beats: B, w: [1, 1, 1, 2.2], k: 1.2, desc: '연막 속에서 둘레 적을 세 번 치고, 망토를 펼치며 한 번 더 친다. 모두 더해 260%. 준 피해의 30%를 회복하고, 표식으로 8초 동안 피해를 20% 더 받게 한다. 준비는 어제 끝냈다. 약점: 둘레 2칸에 아군이 없으면 세고 둘 이상이면 약하다.' });
 }
 batman('w_batman', false); batman('w_batman_x', true);
 

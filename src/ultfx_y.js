@@ -1,12 +1,12 @@
 // 명품 필살기 (y): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
 //   저마다 실루엣이 하나씩: 로빈 후드 = 떡갈나무 활과 갈라지는 화살, 오리히메 = 주황 방패와 여섯 꽃잎, 윈리 = 맞춰지는 강철 팔,
-//   구미호 = 아홉 꼬리와 구슬, 버기 = 조각난 몸과 큰 폭탄
+//   구미호 = 아홉 꼬리와 구슬, 버기 = 칼날과 큰 폭탄
 //   회복 기술의 큰 그림은 뒤쪽 위에 서고, 0.8초 뒤에는 옅어진다 (veil): 아군과 회복 숫자를 가리지 않는다.
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
 var X = DS.skfx, U = DS.ultfx; if (!X || !U) return;
-var sin = Math.sin, cos = Math.cos, PI = Math.PI, max = Math.max, min = Math.min, hs = X.hs, u01 = U.u01, out = U.out, frame = U.frame, lens = U.lens, W = '#ffffff';
+var sin = Math.sin, cos = Math.cos, PI = Math.PI, max = Math.max, min = Math.min, hs = X.hs, u01 = U.u01, out = U.out, frame = U.frame, lens = U.lens;
 // ── 함께 쓰는 붓 ──
 function poly(g, a) { g.beginPath(); g.moveTo(a[0], a[1]); for (var i = 2; i < a.length; i += 2) g.lineTo(a[i], a[i + 1]); g.closePath(); g.fill(); }
 function col(g, c, a) { g.fillStyle = c; poly(g, a); }
@@ -18,9 +18,6 @@ function at(g, x, y, r, s, fn) { g.save(); g.translate(x, y); g.rotate(r); if (s
 function star(g, x, y, r) { at(g, x, y, 0, 1, function () { lens(g, -r, r, r * 0.26); g.fill(); g.rotate(PI / 2); lens(g, -r, r, r * 0.26); g.fill(); }); }
 function veil(el, dur) { return min(1, el * 8) * (1 - 0.62 * u01((el - 0.8) * 4)) * (1 - u01((el - dur + 0.3) * 3.4)); }      // 회복 그림: 0.8초 뒤에는 비켜난다
 function open(c) { if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c); var q = c.tiles && c.tiles[0], x = q ? q[0] - c.ux : 0, y = q ? q[1] - c.uy : 0; c.a0 = c.ang; c.o = [c.ux, c.uy]; if (c.S.tg === 'dir' && x * x + y * y > 0.2) c.a0 = Math.abs(x) >= Math.abs(y) ? (x < 0 ? PI : 0) : (y < 0 ? -PI / 2 : PI / 2); c.s = cos(c.a0) < -0.01 ? -1 : 1; return c; }
-function on(c, n, s) { return [c.o[0] + cos(c.a0) * n - sin(c.a0) * (s || 0), c.o[1] + sin(c.a0) * n + cos(c.a0) * (s || 0)]; }      // 앞으로 n칸, 옆으로 s칸
-function bang(c, big, snd, x, y, cl, cols, an, sp) { c.boom(snd).shake(big ? 0.45 : 0.28).stop(big ? 0.09 : 0.06).light(x, y, 44, cl, 0.75, 0.3).spray(x, y - 0.2, cols, big ? 18 : 12, an, sp, { spd: 125, up: 44, life: 0.55, size: 2 }); if (big) c.flash(cl, 0.09); }
-function chips(c, cols, n) { c.hits(function (x, y) { c.burst(x, y - 0.2, cols, n || 4, { spd: 50, up: 38, life: 0.45, size: 2 }); }, 4); }
 function gift(c, t0, cols, fn) { c.at(t0, function () { c.who(true, function (x, y, i) { c.at(i * 0.07, function () { c.burst(x, y - 0.3, cols, 5, { spd: 24, up: 36, life: 0.8, grav: -8, size: 2 }).ring(x, y + 0.2, 13, cols[0], { dur: 0.6, rise: 6 }); if (fn) fn(x, y, i); }); }, 6); }); }      // 아군마다 하나씩
 function reg(id, big, o) { o.tier = big ? 5 : 4; o.guest = id; o.own = 1; X.reg('w_' + id + (big ? '_x' : ''), o); }
 function both(fn) { fn(false); fn(true); }
@@ -92,28 +89,7 @@ both(function (big) {
   });
 });
 
-// ───────── 버기 · 조각난 몸과 큰 폭탄 ─────────
-var BG = { red: '#e8303a', dark: '#7a1020', white: '#fbf6ea', blue: '#3b8fe0', sky: '#8ed8ff', gold: '#ffcf3a', skin: '#f4cba0', ink: '#20182a', green: '#4fc46a', orange: '#ff8a2a', steel: '#e8eef8' }, BGC = ['#e8303a', '#ffcf3a', '#4fc46a', '#3b8fe0', '#fbf6ea'];
-var BGP = [      // 날아다니는 조각: 머리, 두 손, 몸통, 두 신
-  function (g) { [-1, 1].forEach(function (s) { ball(g, BG.blue, s * 14, -1, 7.4, 6); ball(g, BG.sky, s * 15, -2.4, 4.4, 3); }); ball(g, BG.ink, 0, 0, 12.6, 12); ball(g, BG.skin, 0, 0, 11.4, 10.8); col(g, BG.blue, [-7.6, -8, -4, -8, -5.4, 5]); col(g, BG.blue, [7.6, -8, 4, -8, 5.4, 5]); ball(g, BG.ink, -4.6, -2, 1.7, 2.4); ball(g, BG.ink, 4.6, -2, 1.7, 2.4); g.fillStyle = BG.ink; g.beginPath(); g.moveTo(-7, 3); g.quadraticCurveTo(0, 7, 7, 3); g.quadraticCurveTo(0, 14, -7, 3); g.fill(); box(g, W, -4.4, 4.7, 8.8, 1.6); ball(g, BG.dark, 0, 1, 5); ball(g, BG.red, 0, 0.8, 4.2); ball(g, W, -1.4, -0.6, 1.1); g.fillStyle = BG.ink; g.beginPath(); g.moveTo(-18, -8); g.quadraticCurveTo(-10, -22, 0, -20); g.quadraticCurveTo(10, -22, 18, -8); g.quadraticCurveTo(0, -13, -18, -8); g.fill(); g.fillStyle = BG.orange; g.beginPath(); g.moveTo(-16, -9.6); g.quadraticCurveTo(-9, -20, 0, -18.4); g.quadraticCurveTo(9, -20, 16, -9.6); g.quadraticCurveTo(0, -14, -16, -9.6); g.fill(); },
-  function (g) { for (var i = 0; i < 3; i++) at(g, 5, (i - 1) * 4, (i - 1) * 0.28, 1, function () { col(g, BG.ink, [3, -2.4, 20, -1.8, 25, 0, 20, 2.4, 3, 2.4]); col(g, BG.steel, [4, -1.4, 20, -0.9, 23, 0, 20, 1.2, 4, 1.4]); }); ball(g, BG.ink, 0, 0, 7.6); ball(g, BG.white, 0, 0, 6.4); box(g, BG.red, -9, -5, 4, 10); },
-  function (g) { col(g, BG.ink, [-13, -13, 13, -13, 11, 13, -11, 13]); col(g, BG.white, [-11.6, -11.8, 11.6, -11.8, 9.8, 11.8, -9.8, 11.8]); for (var i = 0; i < 3; i++) box(g, BG.red, -11, -9 + i * 7.4, 22, 3.6); col(g, BG.gold, [-15, -14, -6, -14, -11, 14, -16, 12]); col(g, BG.gold, [15, -14, 6, -14, 11, 14, 16, 12]); },
-  function (g) { g.fillStyle = BG.ink; g.beginPath(); g.moveTo(-8, -6); g.lineTo(1, -6); g.quadraticCurveTo(5, 0, 15, 0); g.quadraticCurveTo(20, 8, 12, 8); g.lineTo(-8, 8); g.fill(); g.fillStyle = BG.green; g.beginPath(); g.moveTo(-6.6, -4.6); g.lineTo(0, -4.6); g.quadraticCurveTo(4, 1.4, 14, 1.4); g.quadraticCurveTo(16, 5, 12, 5); g.lineTo(-6.6, 5); g.fill(); ball(g, BG.gold, 16, 1, 2.4); }];
-X.kind('buggy_parts', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, a = min(1, el * 12) * (1 - u01((el - p.go - 0.2) * 5)), s = p.s, back = X.ease(u01((el - p.go) / 0.2)), i, S = [[2, 0, 0, 0.9], [3, -7, 14, 0.9], [3, -7, -14, 0.9], [1, 14, 19, 1], [1, 14, -19, 1], [0, 8, 0, 1.15]]; for (i = 0; i < (p.lean ? 8 : 18); i++) { var u = i / 18, D = p.len * X.ease(u01(el / p.go)) * u, z = i * 2.4; g.globalAlpha = a * 0.85; at(g, x + cos(p.a) * D - sin(p.a) * 18 * sin(z), y - 6 + sin(p.a) * D + cos(p.a) * 18 * sin(z) + 14 * el * u, z + el * 7, 1, function () { box(g, BGC[i % 5], -2.6, -1.4, 5.2, 2.8); }); }
-  S.forEach(function (Q, i) { var t = u01((el - 0.02 * i) / p.go), q = X.ease(t), w = sin(PI * t), D = p.len * q + Q[1], sd = Q[2] * (0.5 + 1.1 * w) * (1 - back * 0.6), r = i === 5 ? 0.12 * sin(el * 16) : (V.calmN ? 0 : (i % 2 ? 1 : -1) * el * 15 * (1 - back)); at(g, x + cos(p.a) * D - sin(p.a) * sd, y - 7 + sin(p.a) * D + cos(p.a) * sd - 7 * w * (i === 5 ? 1.4 : hs(i, 3)), r, [(s || 1) * Q[3], Q[3]], function () { g.globalAlpha = a; BGP[Q[0]](g); }); }); g.globalAlpha = 1;
-} });
-// 특제 폭탄: 붉은 줄무늬 큰 공이 통통 튀며 굴러가, 심지가 다 타면 터진다
-X.kind('buggy_bomb', { L: 1, draw: function (g, p, f, time, V, x, y) { var el = f * p.dur, q = u01(el / p.go), a = min(1, el * 12), D = p.len * q, h = Math.abs(sin(q * PI * 2.5)) * 22 * (1 - q * 0.6), r = 17, i, X0 = x + cos(p.a) * D, Y0 = y - 12 + sin(p.a) * D - h; g.globalAlpha = 0.3; ball(g, '#0a0a14', X0, y + 8 + sin(p.a) * D, 17, 5); at(g, X0, Y0, V.calmN ? 0 : p.s * q * 9, 1, function () { g.globalAlpha = a; ball(g, BG.ink, 0, 0, r + 1.6); ball(g, BG.white, 0, 0, r); g.fillStyle = BG.red; for (i = 0; i < 3; i++) { g.save(); g.beginPath(); g.arc(0, 0, r, 0, 7); g.clip(); g.fillRect(-r, -13 + i * 10.4, r * 2, 5.4); g.restore(); } box(g, BG.ink, -4, -r - 5, 8, 6); g.strokeStyle = BG.gold; g.lineWidth = 1.8; g.beginPath(); g.moveTo(0, -r - 5); g.quadraticCurveTo(8, -r - 13 + 5 * q, 11 - 8 * q, -r - 9); g.stroke(); g.fillStyle = BG.gold; star(g, 11 - 8 * q, -r - 9, 8 + 3 * hs(Math.floor(el * 20), 3)); }); g.globalAlpha = 0.35; ball(g, W, X0 - 5, Y0 - 6, 5, 4); g.globalAlpha = 1; } });
-X.kind('buggy_boom', { L: 1, draw: function (g, p, f, time, V, x, y) { var u = out(f * 3), a = 1 - u01((f - 0.45) * 1.8), i, el = f * p.dur; at(g, x, y - 6, 0, [1, 0.88], function () { [[BG.dark, 1.08], [BG.red, 0.98], [BG.gold, 0.7], [BG.white, 0.4]].forEach(function (C) { g.globalAlpha = a; g.fillStyle = C[0]; g.beginPath(); for (i = 0; i < 9; i++) { var z = i / 9 * PI * 2 + 0.2, R = p.r * C[1] * u; g.moveTo(0, 0); g.arc(cos(z) * R * 0.62, sin(z) * R * 0.62, R * 0.36, 0, 7); } g.arc(0, 0, p.r * C[1] * u * 0.7, 0, 7); g.fill(); }); }); for (i = 0; i < (p.lean ? 12 : 26); i++) { var z = i * 2.4; var v = 60 + 90 * hs(i, 3); g.globalAlpha = 1 - u01((f - 0.6) * 2.5); at(g, x + cos(z) * v * out(f * 1.8) * 0.8, y - 8 + sin(z) * v * out(f * 1.8) * 0.6 - 16 * f + 46 * f * f, el * 9 + i, [1, V.calmN ? 1 : cos(el * 14 + i)], function () { g.fillStyle = BGC[i % 5]; if (i % 4) g.fillRect(-3, -2, 6, 4); else star(g, 0, 0, 7); }); } g.globalAlpha = 1; } });
-both(function (big) {
-  reg('buggy', big, {
-    cast: function (c) { open(c).dim(big ? 1.6 : 1.1).castPose(BG.red).sfx('leap').light(c.ux, c.uy, 34, BG.red, 0.5, 0.4); },
-    beat: function (c) { var a = c.a0, T = c.tiles || [], m = 2, L, e, go = big ? 0.42 : 0.5, cols = [BG.red, BG.gold, BG.blue]; T.forEach(function (q) { m = max(m, (q[0] - c.o[0]) * cos(a) + (q[1] - c.o[1]) * sin(a)); }); L = m * 16; e = on(c, m - 0.4); chips(c, cols); c.sfx('whirl').shake(0.18).stop(0.04); c.fx('buggy_parts', { x: c.o[0], y: c.o[1], a: a, s: c.s, len: L, lean: c.lite, go: go, dur: go + 0.42 }); [0.12, 0.24, 0.36].forEach(function (t) { c.at(t, function () { c.sfx('slash').shake(0.1); }); });
-      if (!big) { c.at(go, function () { bang(c, false, 'slash', e[0], e[1], BG.gold, cols, a, 1.4); c.sfx('taunt').spray(e[0], e[1] - 0.6, BGC, 14, -PI / 2, 1.6, { spd: 80, up: 40, life: 0.9, grav: 70, size: 3 }); }); return; }
-      c.at(0.5, function () { c.sfx('taunt'); c.fx('buggy_bomb', { x: c.o[0], y: c.o[1], a: a, s: c.s, len: L * 0.7, go: 0.56, dur: 0.56 }); }); c.at(1.06, function () { var q = on(c, m * 0.7); bang(c, true, 'boom', q[0], q[1], BG.gold, cols, -PI / 2, 3); c.fx('buggy_boom', { x: q[0], y: q[1], r: 52, lean: c.lite, dur: 0.95 }); c.wash(BG.red, 0.08, 0.7); c.fx('stain', { x: q[0], y: q[1] + 0.3, r: 34, c: '#1f0f0a', c2: BG.orange, dur: 2 }); }); }
-  });
-});
+// 버기의 폭탄과 폭죽은 festivalfuse.js에서 그린다.
 
 // 바이올린 그림은 bridgebow.js에 있다.
 X.sound && X.sound('brookFiddle', function (tone) { [[392, 0], [494, 0.11], [587, 0.22], [784, 0.33], [659, 0.5], [587, 0.62]].forEach(function (n) { tone(n[0], n[0] * 1.005, 0.17, 'sawtooth', 0.055, n[1]); tone(n[0] * 2, n[0] * 2.01, 0.13, 'triangle', 0.03, n[1]); }); }, 1.4);
