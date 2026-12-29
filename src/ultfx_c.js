@@ -29,62 +29,11 @@ function band(g, P, w) { var n = P.length - 1, L = [], R = [], i, a, b, d, q; fo
   });
 });
 
-// ───────── 헐크 · 헐크 스매시 / 화난 채로 박사 ─────────
-//   맞잡은 두 주먹, 꺼지는 땅과 솟는 바위판. 땅
-var HU = { s: '#5fb84a', d: '#0e2a0c', k: '#1d4a18', l: '#c8ff9a', r: '#8a7a64', R: '#3a3028', u: '#d8c8a8' };
-X.kind('hunk_body', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 둥근 어깨 두 덩이 · 짧은 목과 찌푸린 머리 · 가운데로 모여 맞잡은 주먹 (p.hit 에 땅에 닿는다)
-  var h0 = p.hit, k = u01(f / h0), sw = k * k, a = f < h0 + 0.08 ? min(1, f / 0.1) : u01(1 - (f - h0 - 0.08) / 0.25), S = p.big ? 0.9 : 0.8, fy = -72 + 68 * sw, sh = -48 + 10 * sw, hy = sh - 13, i;
-  if (a <= 0) return;
-  // 조각마다 길을 만든다: 넓은 테를 먼저 다 그리고 속을 나중에 채워 하나로 이어진 몸이 된다
-  var P = [function () { g.moveTo(-24, sh - 4); g.quadraticCurveTo(0, sh - 13, 24, sh - 4); g.lineTo(15, sh + 24); g.quadraticCurveTo(0, sh + 31, -15, sh + 24); g.closePath(); },
-    function () { g.ellipse(0, hy, 9, 9.5, 0, 0, PI * 2); },
-    function () { g.ellipse(-24, sh, 15, 13, -0.3, 0, PI * 2); }, function () { g.ellipse(24, sh, 15, 13, 0.3, 0, PI * 2); },
-    function () { g.ellipse(0, fy, 15, 11, 0, 0, PI * 2); }];
-  [-1, 1].forEach(function (d) { P.push(function () { var c = (36 - 18 * sw) * d, m = (sh + fy) / 2, w0 = 10, w1 = 7.5; g.moveTo(d * (24 + w0), sh + 2); g.quadraticCurveTo(c + d * w0, m, d * (8 + w1), fy - 2); g.lineTo(d * (8 - w1), fy - 6); g.quadraticCurveTo(c - d * w0, m, d * (24 - w0), sh + 4); g.closePath(); }); });
-  frame(g, x - 6, y, 0, function () {
-    g.scale(S, S); g.lineJoin = 'round';
-    for (i = 0; i < 3; i++) P.forEach(function (fn) { g.beginPath(); fn(); if (i < 2) { al(g, i ? a : a * 0.26); g.strokeStyle = HU.l; g.lineWidth = i ? 5 : 11; g.stroke(); } else { al(g, a); g.fillStyle = HU.k; g.fill(); } });
-    al(g, a * 0.7); g.fillStyle = HU.s; g.beginPath(); g.ellipse(-26, sh - 4, 9, 5, -0.4, 0, PI * 2); g.moveTo(35, sh - 4); g.ellipse(26, sh - 4, 9, 5, 0.4, 0, PI * 2); g.moveTo(-4, fy - 4); g.ellipse(-7, fy - 4, 5, 3, 0, 0, PI * 2); g.fill(); al(g, a);
-    g.strokeStyle = HU.s; g.lineWidth = 2; g.beginPath(); g.arc(-24, sh + 2, 10, 3.6, 5.2); g.moveTo(14, sh - 7); g.arc(24, sh + 2, 10, 4.2, 5.8); g.moveTo(-12, sh + 8); g.quadraticCurveTo(0, sh + 14, 12, sh + 8); g.moveTo(0, sh + 6); g.lineTo(0, sh + 22); g.moveTo(-9, fy - 2); g.lineTo(9, fy - 2); g.moveTo(-3, fy - 10); g.lineTo(-3, fy + 6); g.moveTo(3, fy - 10); g.lineTo(3, fy + 6); g.stroke();
-    g.strokeStyle = HU.d; g.lineWidth = 2.6; g.beginPath(); g.moveTo(-7, hy - 4); g.lineTo(-1, hy - 1); g.lineTo(1, hy - 1); g.lineTo(7, hy - 4); g.stroke();
-    g.fillStyle = HU.l; g.fillRect(-5.5, hy - 0.5, 3.5, 1.6); g.fillRect(2, hy - 0.5, 3.5, 1.6); g.fillRect(-3, hy + 4, 6, 1.4);
-  });
-  al(g, 1);
-} });
-X.kind('hunk_quake', { L: 0, draw: function (g, p, f, time, V, x, y) {      // 접시처럼 꺼지는 땅과 둘레에서 솟는 바위판
-  var R = p.r, n = p.n, i, an, k, h, a = X.env(f, 0.02, 0.35), ring = out(f / 0.3);
-  g.globalAlpha = a; g.fillStyle = '#1a140e'; g.beginPath(); g.ellipse(x, y + 4, R * 0.62 * ring, R * 0.26 * ring, 0, 0, PI * 2); g.fill();
-  g.strokeStyle = HU.u; g.lineWidth = 2; g.globalAlpha = a * 0.8; g.beginPath(); g.ellipse(x, y + 3, R * 0.62 * ring, R * 0.26 * ring, 0, PI, PI * 2); g.stroke();
-  g.globalAlpha = a * 0.5 * (1 - f); g.lineWidth = 3; g.beginPath(); g.ellipse(x, y + 4, R * 1.3 * ring, R * 0.6 * ring, 0, 0, PI * 2); g.stroke();
-  for (i = 0; i < n; i++) {
-    an = (i + 0.5) / n * PI * 2; k = R * (0.75 + 0.2 * hs(i, p.sd + 3)); h = (p.big ? 24 : 16) * sin(PI * u01((f - i * 0.01) / 0.6)) * (0.7 + hs(i + 9, p.sd) * 0.6);
-    if (h <= 0.2) continue;
-    frame(g, x + cos(an) * k * ring, y + 4 + sin(an) * k * 0.45 * ring - h * 0.5, (cos(an) > 0 ? 1 : -1) * (0.4 + hs(i, p.sd + 1) * 0.5), function () {
-      g.scale(1.5, 1.5); three(g, a, HU.R, HU.r, function (m) { pl(g, [[-7, 4], [-6, -6], [4, -9], [8, 0], [3, 6]], m); });
-    });
-  }
-  g.globalAlpha = 1;
-} });
+// 돌장갑의 그림은 faultarm.js에 두고, 전투에 쓰이던 피해와 박자는 여기서 그대로 만든다.
 function hunk(sid, big) {
   var S = DS.SKILLS[sid]; if (!S) return;
   if (!S.beats) U.combo(sid, big ? { beats: [0.42, 0.64, 1.02], w: [0.28, 0.28, 0.44], k: U.km.hunkx, desc: '양 주먹으로 땅을 세 번 내리쳐 둘레 2칸 적에게 모두 300%. 두 칸 밀어내고 6초 동안 느리게 한다. 부수면서 계산도 한다.' }
     : { beats: [0.44, 0.82], w: [0.55, 0.45], k: U.km.hunk, desc: '땅을 두 번 내리쳐 둘레 2칸 적에게 모두 230%. 한 칸 밀어낸다. 땅이 먼저 항복한다.' });
-  var B = S.beats || [0.3];
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'hunk', own: 1,
-    cast: function (c) {
-      con(c); c.dim(last(B) + 0.5).castPose(HU.s).sfx('taunt');
-      if (!c.calm) c.pose('hop', B[0] - 0.04, big ? 9 : 7);
-      c.light(c.ux, c.uy, 30, HU.s, 0.5, B[0]);
-      c.fx('hunk_body', { x: c.ux, y: c.uy, big: big, hit: B[0] / (B[0] + 0.3), dur: B[0] + 0.3 });
-    },
-    beat: function (c, i, isLast) {
-      var s = isLast ? (big ? 1.35 : 1.15) : 1;
-      if (!isLast) c.at(0.04, function () { var gap = B[i + 1] - B[i] - 0.04; c.fx('hunk_body', { x: c.ux, y: c.uy, big: big, hit: gap / (gap + 0.3), dur: gap + 0.3 }); });
-      c.fx('hunk_quake', { x: c.ux, y: c.uy, r: (isLast ? 56 : 40) * (big ? 1.1 : 1), n: isLast ? (c.lite ? 6 : 11) : (c.lite ? 4 : 7), big: isLast, dur: isLast ? 1.3 : 0.7 });
-      c.boom('quakeHit').shake(isLast ? (big ? 0.5 : 0.32) : 0.18).stop(isLast ? 0.06 : 0.02).light(c.ux, c.uy, 40 * s, HU.u, 0.6, 0.3);
-      c.hits(function (tx, ty) { c.burst(tx, ty, [HU.r, HU.u, HU.R], c.lite ? 3 : 6, { spd: 40, up: 70, life: 0.6, grav: 170, size: 2 }); }, 8);
-      if (isLast) { c.fx('crack', { x: c.ux, y: c.uy + 0.3, r: big ? 40 : 30, n: 8, c: HU.R, dur: 2.2 }); if (big) c.wash(HU.d, 0.08, 0.7); }
-    } });
 }
 U.km = U.km || {}; U.km.hunk = 1.085; U.km.hunkx = 1.125;
 hunk('w_hunk', false); hunk('w_hunk_x', true);

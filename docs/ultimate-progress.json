@@ -345,5 +345,13 @@
   {"id":"aki","cls":"arc","version":"8.7.66"},
   {"id":"ttochi","cls":"cle","version":"8.7.66"},
   {"id":"sauron","cls":"sha","version":"8.7.66"},
-  {"id":"jongin","cls":"mag","version":"8.7.66"}
+  {"id":"jongin","cls":"mag","version":"8.7.66"},
+  {"id":"mando","cls":"pike","version":"8.7.67"},
+  {"id":"hansolo","cls":"arc","version":"8.7.67"},
+  {"id":"skat","cls":"cav","version":"8.7.67"},
+  {"id":"mahito","cls":"sha","version":"8.7.67"},
+  {"id":"ulquiorra","cls":"fly","version":"8.7.67"},
+  {"id":"hunk","cls":"mar","version":"8.7.67"},
+  {"id":"tigress","cls":"cle","version":"8.7.67"},
+  {"id":"dumbledore","cls":"mag","version":"8.7.67"}
 ]

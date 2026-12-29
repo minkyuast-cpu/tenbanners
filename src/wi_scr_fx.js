@@ -30,7 +30,6 @@ function stamp(g, rows, c, x, y, z, flip) {
 var FIST = ['.0000000.','050505050','055555550','055555550','000000550','055550550','.0222220.','.0000000.'];
 var BAT = ['0.......0','00.0.0.00','000000000','.0000000.','..00.00..'];
 var STAG = ['4.4.4.4','.44.44.','..444..','..444..','.44444.','.4.4.4.'];
-var BIRD = ['3.......3','13.....31','.113.311.','..11311..','...131...','...1.1...'];
 
 // id, [으뜸, 어두운, 곁, 각성한 으뜸, 그 사람만의 빛깔...], 소리, 몸짓, 겨눔(self 제자리 · line 앞으로 · tile 맞는 자리 · multi 맞는 칸마다), 그리기
 function guest(id, cols, sound, pose, target, draw, soft) {
@@ -115,14 +114,7 @@ guest('incredible', ['#ff6a4a','#22222c','#f2a03a','#ffb03a','#e0443c'], 'quakeH
 });
 // ── 창병 ──
 // 길이를 바꾸는 봉과 풀린 팔 보호대는 ratchetstaff.js에서 그린다.
-// 만달로리안. 쇠 창을 한 바퀴 돌린다. 등의 불꽃이 잠깐 켜진다.
-guest('mando', ['#c9d2e4','#5a6478','#ffb03a','#ffffff'], 'whirl', 'spin', 'self', function (g,p,f,x,y,s,c) {
-  var d = p.dx < 0 ? -1 : 1, a = -1.6+d*T*1.2*ease(f), r = 28*s, n = p.lean ? 8 : 13, i;
-  for (i = n; i >= 0; i--) { var b = a-d*i*.17, m = i < 3 ? 3 : 2; R(g,x+cos(b)*r-m/2,y-2+sin(b)*r*.5-m/2,m,m,i < 3 ? W : c[1]); }
-  for (i = 1; i <= 6; i++) R(g,x+cos(a)*r*i/6-1,y-6+sin(a)*r*.5*i/6-1,2,2,c[2]);
-  B(g,x+cos(a)*r-2,y-6+sin(a)*r*.5-2,4,4,W);
-  if (f < .5) { R(g,x-d*5-1,y-2,3,rnd(8*s*(1-f*2))+1,c[3]); R(g,x-d*5,y-2,1,rnd(5*s*(1-f*2))+1,'#ffe45c'); }
-});
+// 쇠 창과 다섯 쌍의 쇠깃은 ironwing.js에서 그린다.
 // 프로도의 금반지와 검병은 lanternroad.js에서 함께 그린다.
 // ── 궁병 ──
 // 주디의 당근 펜과 녹음테이프는 voicecoil.js에서 그린다.
@@ -163,13 +155,7 @@ guest('harry', ['#ff5a4a','#7a1c20','#ffe45c','#d8f6ff'], 'zap', 'back', 'tile',
   stamp(g,STAG,[K,c[1],c[2],c[3],s > 1 ? '#d8f6ff' : c[1]],sx+(x-sx)*u01(f*1.4),sy-14,s > 1 ? 2 : 1);
 });
 // 헤르미온느의 깃털과 돌책은 plumestone.js에서 그린다.
-// 덤블도어. 불새가 날아와 불의 고리를 두른다.
-guest('dumbledore', ['#ff7a2a','#c8322c','#ffe45c','#ffb03a'], 'fireRoar', 'rise', 'tile', function (g,p,f,x,y,s,c) {
-  var q = ease(u01(f*2.2)), r = 28*s*q, n = p.lean ? 6 : 10, i, a0 = f*7;
-  for (i = 0; i < n; i++) { var a = i*T/n+a0, h = max(3,rnd((9+4*sin(f*26+i))*s)), xx = x+cos(a)*r, yy = y+4+sin(a)*r*.5; R(g,xx-2,yy-h,5,h,i%2 ? c[1] : c[2]); R(g,xx-1,yy-h+2,2,max(1,h-4),c[3]); }
-  var by = y-44+26*u01(f*2.4)-rnd(sin(f*20)*2); stamp(g,BIRD,c,x,by,s > 1 ? 3 : 2);
-  for (i = 1; i <= 3; i++) R(g,x-1,by+6+i*4,2,3,i%2 ? c[3] : c[1]);
-});
+// 불새는 wickowl.js에서 지팡이를 떠난다.
 // ── 사교 ──
 // 조커. 풀빛 웃음 가스가 피어오르고 붉은 웃음이 떠 있다.
 guest('joker', ['#9ad85a','#7a4fa8','#e0342c','#c8ff7a'], 'curse', 'back', 'tile', function (g,p,f,x,y,s,c) {

@@ -5,58 +5,9 @@ var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
 var X = DS.skfx, U = DS.ultfx; if (!X || !U) return;
-var sin = Math.sin, cos = Math.cos, PI = Math.PI, max = Math.max, hs = X.hs, W = '#ffffff', u01 = U.u01, out = U.out, frame = U.frame;
-function con(c) { if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c); }
-function al(g, v) { g.globalAlpha = v; }
-function tri(g, T, c) { g.fillStyle = c; g.beginPath(); for (var i = 0; i < T.length; i += 6) { g.moveTo(T[i], T[i + 1]); g.lineTo(T[i + 2], T[i + 3]); g.lineTo(T[i + 4], T[i + 5]); } g.fill(); }
-// 세 겹 (옅은 번짐 → 밝은 테 → 심지): path(m) 은 m 배 크기의 길을 만든다
-function three(g, a, core, rim, path) { al(g, a * 0.26); g.fillStyle = rim; path(1.18); g.fill(); al(g, a); path(1); g.fill(); g.fillStyle = core; path(0.84); g.fill(); }
-function pl(g, P, m, ox, oy) { m = m || 1; ox = ox || 0; oy = oy || 0; g.beginPath(); for (var i = 0; i < P.length; i++) g[i ? 'lineTo' : 'moveTo'](ox + (P[i][0] - ox) * m, oy + (P[i][1] - oy) * m); g.closePath(); }
-
-// 한 방은 그대로, 준비 동작의 틈만 둔다 (설명도 그대로)
-function wait(sid, T) { var S = DS.SKILLS[sid]; if (S && !S.beats && !S.fall) U.combo(sid, { beats: [T], w: [1], k: 1 }); }
-
-// ───────── 앤트맨 · 개미 떼 / 끝에서 커진다 ─────────
-//   큰 개미를 탄 작은 사람이 개미 떼를 이끌고 줄을 내달린다. 각성은 줄 끝에서 갑자기 커진 장화가 쿵 내려앉는다. 개미
-var AN = { k: '#1a0e0a', r: '#8a2a1a', l: '#e8784a', s: '#c8c8d0', g: '#ffd24a' };
-function ant(g, a, S, ph) {      // 옆모습 개미 (앞이 +x): 머리 · 가슴 · 배, 다리 여섯, 더듬이
-  var i; g.strokeStyle = AN.k; g.lineWidth = 1.6; al(g, a); g.beginPath();
-  for (i = 0; i < 3; i++) { var lx = -4 + i * 5, sw = sin(ph + i * 2) * 3; g.moveTo(lx, 0); g.lineTo(lx - 3 + sw, 4); g.lineTo(lx - 4 + sw, 8); g.moveTo(lx, 0); g.lineTo(lx + 3 - sw, 4); g.lineTo(lx + 2 - sw, 8); }
-  g.moveTo(10, -3); g.quadraticCurveTo(14, -10, 18, -9); g.moveTo(9, -3); g.quadraticCurveTo(11, -11, 15, -12); g.stroke();
-  three(g, a, AN.r, AN.k, function (m) { g.beginPath(); g.ellipse(-10, -1, 7 * m, 5 * m, -0.2, 0, PI * 2); g.moveTo(3 + 4 * m, -1); g.ellipse(2, -1, 4 * m, 3 * m, 0, 0, PI * 2); g.moveTo(9 + 3.6 * m, -3); g.ellipse(9, -3, 3.6 * m, 3.2 * m, 0, 0, PI * 2); });
-  al(g, a); g.fillStyle = AN.l; g.fillRect(-13, -4, 5, 1.2); g.fillStyle = AN.g; g.fillRect(9, -4, 1.6, 1.6);
-}
-X.kind('skat_run', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 쓴 이 → 줄 끝으로 달리는 큰 개미(탄 사람) 하나와 작은 개미 떼
-  var L = p.len, h = p.hit, k = out(u01(f / h)), a = f < h + 0.2 ? 1 : max(0, 1 - (f - h - 0.2) / 0.25), i, ph = V.calmN ? 0 : time * 30;
-  frame(g, x, y + 4, p.a, function () {
-    for (i = 0; i < (p.lean ? 8 : 18); i++) { var s = u01(k * 1.2 - i * 0.025), px = L * s - 6 - (i % 3) * 4, py = (hs(i, p.sd) - 0.5) * 18; if (s <= 0) continue; g.save(); g.translate(px, py); g.scale(0.45, 0.45); ant(g, a * 0.9, 1, ph + i); g.restore(); }
-    g.save(); g.translate(L * k, -4); g.scale(1.5, 1.5); ant(g, a, 1, ph);
-    al(g, a); g.fillStyle = AN.r; g.beginPath(); g.arc(1, -8, 2.6, 0, PI * 2); g.fill(); g.fillStyle = AN.s; g.beginPath(); g.arc(1, -8, 1.6, 0, PI * 2); g.fill();
-    al(g, a * 0.5); g.fillStyle = W; g.fillRect(-26, -3, 12, 1); g.fillRect(-30, 1, 14, 1); g.restore();
-  });
-  al(g, 1);
-} });
-X.kind('skat_boot', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 갑자기 커진 장화가 하늘에서 쿵 (그림자가 먼저 커진다)
-  var h = 0.3, k = u01(f / h), b = u01((f - h) / (1 - h)), a = b < 0.4 ? 1 : (1 - b) / 0.6, S = 1.1, i;
-  al(g, 0.4 * k * a); g.fillStyle = AN.k; g.beginPath(); g.ellipse(x, y + 4, 36 * k, 13 * k, 0, 0, PI * 2); g.fill();
-  g.save(); g.translate(x, y + 2 - 110 * (1 - k * k)); g.scale(S, S);
-  three(g, a, '#3a3a44', AN.s, function (m) { pl(g, [[-22, 0], [-22, -14], [-14, -16], [-12, -60], [10, -60], [10, -20], [26, -14], [30, -4], [30, 0]], m, 4, -20); });
-  al(g, a); g.fillStyle = AN.r; g.fillRect(-12, -40, 22, 6); g.fillStyle = AN.k; g.fillRect(-23, -3, 54, 4);
-  g.restore();
-  if (b > 0) { var q = out(b / 0.4); al(g, a); g.strokeStyle = AN.s; g.lineWidth = 3; g.beginPath(); g.ellipse(x, y + 4, 52 * q, 20 * q, 0, 0, PI * 2); g.stroke(); var T = []; for (i = 0; i < 10; i++) { var an = -PI * (0.1 + 0.8 * hs(i, 3)), r = 44 * q, sg = i % 2 ? 1 : -1; T.push(x + cos(an) * r * sg - 3, y + sin(an) * r * 0.7, x + cos(an) * r * sg + 3, y + sin(an) * r * 0.7 - 2, x + cos(an) * r * sg, y + sin(an) * r * 0.7 + 5); } tri(g, T, '#8a7a64'); }
-  al(g, 1);
-} });
-function skat(sid, big) {
-  if (!DS.SKILLS[sid]) return; wait(sid, big ? 0.62 : 0.42);
-  var S = DS.SKILLS[sid], B = S.beats || [0.3], len = (S.len || 6) * 16;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'skat', own: 1,
-    cast: function (c) { con(c); c.o = [c.ux, c.uy, c.ang]; c.dim(B[0] + 0.6).castPose(AN.l).sfx('swoosh').light(c.ux, c.uy, 22, AN.l, 0.5, B[0]); c.fx('skat_run', { x: c.ux, y: c.uy, a: c.ang, len: len, lean: c.lite, hit: (big ? B[0] - 0.25 : B[0]) / (B[0] + 0.4), dur: B[0] + 0.4 }); if (big) c.at(B[0] - 0.3, function () { c.fx('skat_boot', { x: c.o[0] + Math.cos(c.o[2]) * (len / 16 - 1), y: c.o[1] + Math.sin(c.o[2]) * (len / 16 - 1), dur: 1 }); c.sfx('fallWhistle'); }); },
-    beat: function (c) {
-      c.boom(big ? 'quakeHit' : 'slam').shake(big ? 0.5 : 0.24).stop(big ? 0.07 : 0.03).light(c.cx, c.cy, 40, AN.l, 0.6, 0.25); if (big) { c.fx('crack', { x: c.cx, y: c.cy + 0.3, r: 30, n: 8, c: AN.k, dur: 1.8 }); c.wash('#2a1a10', 0.08, 0.5); }
-      c.hits(function (tx, ty) { c.burst(tx, ty - 0.2, [AN.r, AN.l, AN.k], c.lite ? 3 : 5, { spd: 60, up: 40, life: 0.45, grav: 120 }); }, 8);
-    } });
-}
-skat('w_skat', false); skat('w_skat_x', true);
+// 원래 한 박자와 배율을 지킨다. 개미 행렬과 장화는 stride.js에서 그린다.
+U.combo('w_skat', { beats: [0.42], w: [1], k: 1 });
+U.combo('w_skat_x', { beats: [0.62], w: [1], k: 1 });
 
 // ───────── 아쿠아맨 · 삼지창과 물고기 떼 ─────────
 // 기술 수치는 여기서 만들고, 창과 파도는 shoalfork.js에서 그린다.

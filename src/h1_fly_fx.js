@@ -34,7 +34,7 @@ var NOTE = ['.00000', '044440', '033340', '044440', '044440', '000000'];      //
 var SPEAR = ['.1.', '141', '141', '010', '010', '010', '010', '030'];
 var DOVE = ['...44..', '..4444.', '4444404', '.44444.', '..4.4..'];
 var CARD = ['0000', '0110', '0140', '0110', '0000'];
-var WING = ['1.......', '11......', '111...1.', '1111.11.', '11111111', '.1111111', '..111111', '...1111.'];
+
 
 // 각성 필살기의 끝동작 (cadence.js 의 D.awakeScore). 정해 주지 않으면 공용 모양(반달 · 번개)이 장면을 덮고, 다른 위인과 겹친다.
 //   제 연출과 이어지는 움직임과 소품을 고르고, 아무도 안 쓴 짝으로 둔다 (node tools/endpairs.js).
@@ -43,8 +43,7 @@ var OWN_END = {
   carol: ['rise', 'star', '별빛 주먹으로 솟구치기'], storm: ['orbit', 'kite', '바람을 둘러 하늘로 띄우기'],
   kara: ['sweep', 'feather', '망토 바람으로 쓸어 내기'], marco: ['float', 'flame', '푸른 불꽃을 띄워 올리기'],
   tatsumaki: ['orbit', 'leaf', '회오리로 다 띄워 돌리기'],
-  hange: ['road', 'letter', '지나간 자리에 관찰 쪽지 남기기'], kaitokid: ['relay', 'card', '카드를 적마다 차례로 꽂기'],
-  ulquiorra: ['drop', 'spear', '초록 번개 창을 내리꽂기']
+  hange: ['road', 'letter', '지나간 자리에 관찰 쪽지 남기기'], kaitokid: ['relay', 'card', '카드를 적마다 차례로 꽂기']
 };
 function ownEnd() {
   var S = DS.awakeScore, k; if (!S) return;
@@ -213,33 +212,4 @@ X.kind('h1fly_kid_p', { L: 1, draw: function (g, p, f, time, view, x, y) {
   g.globalAlpha = 1;
 } });
 
-// 10. 우르키오라. 박쥐 날개를 펴고 솟았다가 곧게 내리꽂히며 손끝의 초록 빛을 터뜨린다. 몸에 금이 한 번 갔다가 메워진다 (각성: 초록 번개 창)
-hero('ulquiorra', ['#4ad86a', '#16161e', '#c8ffd8', '#9affb0', '#2a8a4a'], { snd: 'dark', pose: 'hop', at: 'tile', castDur: .45,
-  cast: function (g, p, f, x, y, s, c) {
-    var q = ease(u01(f * 2.6)), z = q > .5 ? 2 : 1;
-    stamp(g, WING, [K, '#16161e', K, K, '#3a3a48'], x - 9, y - 10, z, false); stamp(g, WING, [K, '#16161e', K, K, '#3a3a48'], x + 9, y - 10, z, true);
-    disc(g, x + 4, y - 16, rnd(1 + q * 2), c[1]);
-  },
-  draw: function (g, p, f, x, y, s, c) {
-    var q = u01(f * 6), e = ease(u01((f - .1) / .6)), i;
-    if (!p.up) {
-      if (f < .1) { bar(g, x, y - 34, x, y - 6, 3, c[1], 6); bar(g, x, y - 34, x, y - 6, 1, W, 6); }
-      {
-        disc(g, x, y - 6, rnd((7 - e * 5) * s) + 1, c[1]); R(g, x - 1, y - 7, 3, 3, W);
-        ring(g, x, y + 3, 24 * s * e, 11 * s * e, p.lean ? 10 : 14, 2, c[1], 0);
-        for (i = 0; i < 4; i++) { var a = i * T / 4 + .8; bar(g, x, y + 3, x + cos(a) * 9 * s * e, y + 3 + sin(a) * 4 * s * e, 1, K, 4); }
-      }
-    } else {
-      if (f < .5) stamp(g, SPEAR, [K, c[1], K, c[5], c[3]], x - 2, y - 14, 2);
-      if (f < .08) bar(g, x - 30, y - 40, x - 2, y - 14, 2, c[3], 8);
-      { for (i = 0; i < (p.lean ? 3 : 5); i++) { var h = rnd(5 + hs(i, p.sd) * 6); R(g, x - 10 + i * 5, y + 2 - h - rnd(sin(f * 20 + i) * 1.5), 2, h, i % 2 ? c[1] : c[5]); } ring(g, x, y + 3, 26 * e, 12 * e, 14, 2, c[1], 0); zig(g, x, y - 10, x + 8, y + 2, 3, 3, 1, c[3], p.sd); }
-    }
-  },
-  after: function (c, i, last, up) { if (last && !c.calm) c.fx('h1fly_ulq_k', { x: c.ux, y: c.uy, dur: .5, d: .45 }); } });
-// 우르키오라 몸에 가는 작은 금 (체력 15%를 잃는다). 금방 메워진다
-X.kind('h1fly_ulq_k', { L: 1, draw: function (g, p, f, time, view, x, y) {
-  g.globalAlpha = f < .5 ? 1 : (1 - f) * 2;
-  bar(g, x - 2, y - 14, x + 1, y - 9, 1, '#fffff1', 4); bar(g, x + 1, y - 9, x - 1, y - 5, 1, '#fffff1', 3); bar(g, x + 1, y - 9, x + 4, y - 7, 1, '#c8ffd8', 2);
-  g.globalAlpha = 1;
-} });
 })();

@@ -30,7 +30,6 @@ var DOG = ['..0....0', '.00...00.', '0110..011', '01110001.', '.0111110.', '.011
 var DOG2 = ['........', '0.......', '00....00', '0110001.', '.0111110', '.011111.', '.01.01..'];
 var CASS = ['0000000000', '0222222220', '0244444420', '0231441320', '0244444420', '0222222220', '0000000000'];      // 스타로드의 카세트
 var NOTE = ['..00', '..01', '..0.', '000.', '000.'];
-var SAUCER = ['....00000000....', '..002222222200..', '.02222111122220.', '0222221111222220', '0222222222222200', '.022222222222000', '..0000000000.0.0'];      // 위에서 본 납작한 배의 그림자
 var BOMB = ['..30', '.0..', '0000', '0110', '0110', '0000'];
 var SCROLL = ['000000', '043440', '044440', '043340', '044440', '043440', '044440', '000000'];
 var MEAT = ['.0...', '0400.', '.0110', '..011', '...0.'];
@@ -68,23 +67,6 @@ D.dog = function (g, p, f, x, y) { stamp(g, f > .25 ? DOG : DOG2, [K, '#2a2a30']
 D.tracer = function (g, p, f, x, y) {
   var d = to(p), q = ease(u01(f * 2.4)), L = Math.sqrt(d[0] * d[0] + d[1] * d[1]) || 1, ax = d[0] / L, ay = d[1] / L, a = q * L, b = max(0, a - 22), i;
   for (i = b; i <= a; i += 2) R(g, x + ax * i - 1, y - 6 + ay * i - 1, i > a - 4 ? 3 : 2, i > a - 4 ? 3 : 2, i > a - 4 ? W : p.c);
-};
-// 연기 몇 가닥이 피어오른다
-D.smoke = function (g, p, f, x, y) {
-  var n = p.lean ? 3 : 5, i;
-  for (i = 0; i < n; i++) { var t = u01(f * 1.3 - i * .08), s = 1 + rnd(t * 3); if (t <= 0 || t >= 1) continue;
-    R(g, x + sin(t * 6 + i) * 3 - s / 2 + (p.ox2 || 0), y - 8 - t * 22 - i * 2, s + 1, s + 1, i % 2 ? '#c8c4bc' : '#e8e4dc'); }
-};
-// 게이지가 깎이는 흰 줄
-D.gauge = function (g, p, f, x, y) {
-  var q = u01(f * 2.5), w = 16, cut = rnd(w * (p.kk || .5) * q);
-  B(g, x - w / 2, y - 22, w, 2, '#3a6aa8'); R(g, x + w / 2 - cut, y - 22, cut, 2, W); if (q < 1) R(g, x + w / 2 - cut - 1, y - 24, 1, 6, W);
-};
-// 위로 지나가는 배의 그림자
-D.saucer = function (g, p, f, x, y) {
-  var d = to(p), q = ease(f), xx = x - d[0] * .6 + d[0] * 1.8 * q, yy = y - 34 - d[1] * .3 + d[1] * 1.2 * q;
-  g.globalAlpha *= .55; stamp(g, SAUCER, ['#14141c', '#2a2a36', '#3a3a48'], xx, yy, 2, d[0] < 0); g.globalAlpha /= .55;
-  if (!p.lean) { R(g, xx - (d[0] < 0 ? -18 : 18), yy + 2, 2, 2, '#7ad0ff'); }
 };
 // 킁킁: 머리 위로 냄새 줄 셋
 D.sniff = function (g, p, f, x, y) { for (var i = 0; i < 3; i++) { var t = u01(f * 1.6 - i * .15); if (t <= 0 || t >= 1) continue; var yy = y - 26 - i * 4 - t * 6, xx = x + p.side * (6 + t * 6); R(g, xx, yy, 2, 1, '#e8e0cc'); R(g, xx + 2, yy - 1, 2, 1, '#e8e0cc'); R(g, xx + 4, yy, 2, 1, '#e8e0cc'); } };
@@ -189,7 +171,7 @@ function aim(c) { return [c.cx, c.cy]; }
 
 // 각성 끝동작: 그 사람의 연출과 이어지는 움직임과 소품 (cadence.js 의 짝 · tools/endpairs.js 가 겹침을 본다)
 var OWN_END = {
-  riza: ['bounce', 'coin', '튀어 떨어지는 탄피'], hansolo: ['road', 'bolt', '곧게 그은 빨간 광선'],
+  riza: ['bounce', 'coin', '튀어 떨어지는 탄피'],
   sasha: ['send', 'feather', '깃 달린 화살 나눠 쏘기'], quill: ['pulse', 'star', '노래 박자마다 별 터뜨리기'],
   rocket: ['drop', 'bomb', '높이 던진 폭탄 떨구기'], greenarrow: ['split', 'arrow', '갈라져 꽂히는 꼼수 화살'],
   akai: ['drop', 'arrow', '아득한 곳에서 꽂히는 한 발'], kamo: ['return', 'vial', '흩어진 피를 다시 불러오기'],
@@ -217,20 +199,7 @@ FX.riza = {
     if (up) c.at(.5, function () { c.burst(t[0], t[1] - .5, ['#ffe8a0', W], 4, { spd: 14, up: 30, grav: -8, life: .6 }); });
   }
 };
-// 2. 한 솔로: 뽑는 몸짓 없이 빨간 광선 한 줄. 게이지가 깎이고 총구의 연기를 분다. 각성하면 위로 배의 그림자가 지나간다
-FX.hansolo = {
-  cast: function (c, up) { open(c, '#ff5a4a', up, 'back', 2); },
-  beat: function (c, i, last, up) {
-    var t = aim(c);
-    c.fx('beam', { x0: c.ux + c.dx * .3, y0: c.uy - .1, x1: t[0], y1: t[1] - .1, w: up ? 4 : 3, c: '#ff5a4a', c2: '#ffd0c8', dur: .22 });
-    hit(c, t[0], t[1], ['#ff5a4a', '#ffd0c8', W], 7, 'zap', up);
-    c.shake(up ? .18 : .1).stop(.03);
-    put0(c, 'scorch', { x: t[0], y: t[1], r: 4, c: '#ff5a4a', dur: 1.4 });
-    put(c, 'gauge', { x: t[0], y: t[1], kk: up ? .7 : .5, dur: 1.0, fz: .8 });
-    c.at(.25, function (c) { put(c, 'smoke', { x: c.ux + c.dx * .7, y: c.uy, dur: 1.1, fz: .4 }); });
-    if (up) put(c, 'saucer', { x: c.ux, y: c.uy, x1: t[0], y1: t[1], dur: 1.2, fz: .45 });
-  }
-};
+// 2. 한 솔로의 두 기술은 quickdraw.js에서 맡는다.
 // 3. 사샤 브라우스: 코를 킁킁, 바람 쪽을 본다. 화살 넷이 두 번 (박자마다), 맞은 자리에 잎이 흩날린다. 각성하면 고기 뼈가 뜬다
 FX.sasha = {
   cast: function (c, up) { open(c, '#7ac45a', up, 'back', 3); put(c, 'sniff', { x: c.ux, y: c.uy, side: c.dx < 0 ? -1 : 1, dur: .7, fz: .3 }); },

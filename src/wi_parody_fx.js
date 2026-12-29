@@ -180,19 +180,7 @@ guest('toni', ['#8fe8ff','#a8322c','#f2c84a','#ffe98a'], 'zap', 'back', 'tile', 
   ring(g,sx,sy,5,5,8,2,c[3],-f*8);
   if (q >= 1) spark(g,x,y-5,rnd(6*s),W);
 });
-// 헐크. 두 주먹으로 땅을 내려친다. 금이 가고 돌이 튄다.
-guest('hunk', ['#7ad84a','#7a4fa8','#c8a070','#b8ff6a','#6cc24a'], 'quakeHit', 'hop', 'self', function (g,p,f,x,y,s,c) {
-  var q = u01(f*4), e = ease(u01((f-.22)/.5)), i, j;
-  if (f > .22) for (i = 0; i < 6; i++) {
-    var a = i*T/6+.4;
-    for (j = 1; j <= 4; j++) {
-      var r = (5+j*7.5*s)*e, k = (hs(i*7+j,5)-.5)*.5;
-      R(g,x+cos(a+k)*r-1,y+5+sin(a+k)*r*.5-1,j < 3 ? 3 : 2,2,j === 1 ? W : c[1]);
-    }
-    if (!p.lean && i%2) { var t = u01((f-.22)/.6); B(g,x+cos(a+.5)*(10+24*t)*s-1,y+2+sin(a+.5)*8-sin(t*PI)*22*s,3,3,c[3]); }
-  }
-  if (f < .6) { stamp(g,FIST,c,x-12*s,y-6-40*(1-q)*(1-q),2); stamp(g,FIST,c,x+12*s,y-6-40*(1-q)*(1-q),2); }
-});
+// 돌장갑과 땅이 갈라지는 그림은 faultarm.js에서 실제 타격 순서를 읽는다.
 // 로키. 뿔 투구를 쓴 가짜 둘이 양옆에 섰다가 초록 조각으로 흩어진다.
 guest('rokki', ['#4fc46a','#1f4a2a','#e8c64a','#8affa8','#e8d0b0'], 'dark', 'back', 'self', function (g,p,f,x,y,s,c) {
   var q = ease(u01(f*2.2)), a0 = g.globalAlpha, i;
@@ -250,20 +238,6 @@ guest('tanosu', ['#b07ae8','#5a3a7a','#f2c84a','#ff9ad8','#e0443c','#4f9be8','#5
   }
   stamp(g,GLOVE,c,x,gy,s > 1 ? 3 : 2);
   if (f > .22 && f < .5) { spark(g,x+7,gy-10,rnd(6*s),W); ring(g,x+7,gy-10,(f-.22)*60,(f-.22)*60,8,1,c[3],0); }
-});
-// 앤트맨. 개미 떼가 줄지어 달린다. 맨 앞의 개미는 커졌다 작아졌다 한다.
-guest('skat', ['#e0443c','#7a2a22','#d8d2c4','#ff8a5a'], 'charge', 'back', 'line', function (g,p,f,x,y,s,c) {
-  var q = ease(u01(f*1.5)), L = min(94,p.reach), n = p.lean ? 7 : 12, i;
-  for (i = 0; i < n; i++) {
-    var l = L*q*(i+.5)/n, w = sin(i*2.1+f*20)*4*s, xx = x+p.dx*l-p.dy*w, yy = y+2+p.dy*l+p.dx*w;
-    R(g,xx-2,yy+1,5,1,K); R(g,xx-1-p.dx*2,yy-1-p.dy*2,3,3,c[2]); R(g,xx+p.dx*2-1,yy+p.dy*2-1,2,2,c[1]);
-  }
-  var z = rnd((1+(rnd(f*5)%2))*s), fx = x+p.dx*L*q, fy = y-2+p.dy*L*q;
-  for (i = -1; i <= 1; i++) R(g,fx+p.dx*i*z*2-p.dy*z*2-(abs(p.dx) > .5 ? 0 : z*2),fy+p.dy*i*z*2+(abs(p.dx) > .5 ? 0 : -z*.5),abs(p.dx) > .5 ? 1 : z*4,abs(p.dx) > .5 ? z*3 : 1,K);
-  B(g,fx-p.dx*z*3-z*1.5,fy-p.dy*z*3-z*1.5,z*3,z*3,c[2]);
-  B(g,fx-z,fy-z,z*2,z*2,c[1]);
-  B(g,fx+p.dx*z*2.5-z,fy+p.dy*z*2.5-z,z*2,z*2,c[2]);
-  R(g,fx+p.dx*z*4-p.dy*z,fy+p.dy*z*4-p.dx*z-z,1,z,c[3]); R(g,fx+p.dx*z*4+p.dy*z,fy+p.dy*z*4+p.dx*z-z,1,z,c[3]);
 });
 // 아라고른. 흰 나무 깃발이 서고 긴 칼이 둘레를 한 바퀴 벤다.
 guest('gandal', ['#c9d2e4','#2a3a34','#e8c64a','#ffffff'], 'slash', 'rise', 'self', function (g,p,f,x,y,s,c) {

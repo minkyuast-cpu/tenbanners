@@ -1,13 +1,11 @@
 // 명품 필살기 (k): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
-//   쇼토 · 엔데버 · 엘사 · 매그니토 · 완다 · 닥터 스트레인지 · 덤블도어. 사람마다 한 장면을 따로 그린다 (붓은 (e) 와 같은 것을 이 파일에도 둔다).
+//   쇼토 · 엔데버 · 엘사 · 매그니토 · 완다 · 닥터 스트레인지. 사람마다 한 장면을 따로 그린다 (붓은 (e) 와 같은 것을 이 파일에도 둔다).
 //   예고 낙하(fall) · 특별 효과(wx) · 회복만 하는 기술은 엔진 값을 그대로 두고 그림만, 한 방짜리는 U.combo 로 박자를 나눈다 (skdmg 로 전과 같게 잰다).
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
 var X = DS.skfx, U = DS.ultfx; if (!X || !U) return;
 var sin = Math.sin, cos = Math.cos, PI = Math.PI, TAU = PI * 2, hs = X.hs, u01 = U.u01, out = U.out, frame = U.frame, env = X.env;
-function pg(g, P) { g.beginPath(); for (var i = 0; i < P.length; i++) g.lineTo(P[i][0], P[i][1]); g.closePath(); }
-function dot(g, x, y, r, c, a) { g.globalAlpha = a; g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }
 function oval(g, x, y, rx, ry, c, a) { g.globalAlpha = a; g.fillStyle = c; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, TAU); g.fill(); }
 // 마법진: 두 겹 고리와 돌아가는 눈금 (sq 는 납작한 정도)
 function ring(g, r, col, a, rot, n, sq) {
@@ -15,8 +13,6 @@ function ring(g, r, col, a, rot, n, sq) {
   g.lineWidth = 0.8; g.beginPath(); g.ellipse(0, 0, r * 0.72, r * 0.72 * sq, 0, 0, TAU); g.stroke();
   g.fillStyle = col; for (var i = 0; i < n; i++) { var t = rot + i * TAU / n; g.fillRect(cos(t) * r * 0.86 - 1, sin(t) * r * 0.86 * sq - 1, 2, 2); }
 }
-// 불꽃 한 혀 (아래가 뿌리)
-function tongue(g, h, w, col, a, sw) { g.globalAlpha = a; g.fillStyle = col; g.beginPath(); g.moveTo(-w, 0); g.quadraticCurveTo(-w * 0.9, -h * 0.55, sw, -h); g.quadraticCurveTo(w * 0.9, -h * 0.55, w, 0); g.closePath(); g.fill(); }
 function tgt(c) { var id = c.ids && c.ids[0], p = id != null ? c.pos(id) : null; return { id: id, x: p ? p[0] : c.cx, y: p ? p[1] : c.cy }; }
 // 한 필살기를 단다: o = { col, pose, snd, combo, cast(c, B, L), mark, chain, beat(c, i, last, T, B, L) }. 준비 · 어둠 · 빛은 여기서 같이
 function ult(sid, big, who, o) {
@@ -115,45 +111,6 @@ function toru(sid, big) {
 }
 toru('w_toru', false); toru('w_toru_x', true);
 
-// ───────── 덤블도어 · 불사조의 불 / 가장 어두운 때의 빛 ─────────
-//   보통: 넓은 두 날개와 긴 꼬리깃 셋, 굽은 부리의 불사조가 날갯짓하며 내려와 날개로 감싸 안듯 적 둘레에 불의 고리를 두른다. 각성: 더 큰 불사조, 두 겹의 고리, 감싼 뒤 하늘로 날아오른다
-var DB = { red: '#d8281c', deep: '#7a0a0a', gold: '#ffc23a', yel: '#fff0a0' };
-function wing(g, fl, c, rim) {      // 어깨(0,0)에서 뒤로 펼친 넓은 날개. fl 1 = 위로, -1 = 아래로
-  var P = [[0, 0], [-4, -16 * fl], [-14, -30 * fl], [-28, -34 * fl], [-24, -26 * fl], [-34, -24 * fl], [-26, -16 * fl], [-34, -12 * fl], [-20, -6 * fl], [-14, 2]];
-  g.fillStyle = c; pg(g, P); g.fill(); g.strokeStyle = rim; g.lineWidth = 1.4; g.stroke();
-}
-function phoenix(g, fl, a) {      // 옆에서 본 불사조 (앞이 +x)
-  g.globalAlpha = a; g.strokeStyle = DB.gold; g.lineWidth = 2.6; g.beginPath();
-  for (var i = 0; i < 3; i++) { g.moveTo(-12, 1); g.quadraticCurveTo(-30, -2 + i * 5, -52 - i * 3, -8 + i * 9 + fl * 2); } g.stroke();
-  for (i = 0; i < 3; i++) oval(g, -53 - i * 3, -8 + i * 9 + fl * 2, 4, 2.4, DB.yel, a);
-  g.globalAlpha = a * 0.85; wing(g, fl * 0.8, DB.deep, DB.red); g.globalAlpha = a;
-  g.fillStyle = DB.red; pg(g, [[16, -4], [8, -7], [-6, -5], [-14, 0], [-6, 4], [8, 3]]); g.fill();
-  g.beginPath(); g.arc(15, -6, 4.5, 0, TAU); g.fill(); g.fillStyle = DB.gold; pg(g, [[12, -10], [6, -15], [9, -9]]); g.fill();
-  g.beginPath(); g.moveTo(18, -8); g.quadraticCurveTo(25, -8, 23, -2); g.lineTo(19, -4); g.fill(); dot(g, 16, -7, 1, DB.deep, a);
-  g.save(); g.translate(2, -3); wing(g, fl, DB.red, DB.gold); g.restore(); g.globalAlpha = 1;
-}
-X.kind('db_phx', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 날갯짓하며 내려와 → 날개를 펴 감싸고 → (각성) 날아오른다
-  var el = f * p.dur, k = p.m ? 1.5 : 1.2, q = u01(el / p.tb), e = q * q * (3 - 2 * q), up = p.m ? out(u01((el - p.tb - 0.45) / 0.5)) : 0, a = p.m ? 1 - u01((el - p.tb - 0.75) / 0.2) : 1 - u01((el - p.tb - 0.4) / 0.3);
-  var px = x - p.s * 90 * (1 - e), py = y - 22 - 60 * (1 - e) * (1 - e) - up * 70, ang = el < p.tb ? p.s * 0.35 * (1 - e) : -up * p.s * 0.9;
-  var fl = el < p.tb ? (V.calmN ? 0.6 : sin(el * 18)) : el < p.tb + 0.4 ? -1 + u01((el - p.tb) / 0.1) * 0.2 : (V.calmN ? 0.6 : sin(el * 16));
-  frame(g, px, py, ang, function () { g.scale(p.s * k, k); phoenix(g, fl, a); });
-} });
-X.kind('db_ring', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 감싼 자리에 도는 불의 고리
-  var R = p.r * out(f * 6), a = f < 0.6 ? 1 : (1 - f) / 0.4, n = p.lean ? 8 : 14, k = V.calmN ? 0 : time * 2, i;
-  g.globalAlpha = a * 0.8; g.strokeStyle = DB.gold; g.lineWidth = 2; g.beginPath(); g.ellipse(x, y, R, R * 0.42, 0, 0, TAU); g.stroke();
-  for (i = 0; i < n; i++) { var t = i * TAU / n + k; frame(g, x + cos(t) * R, y + sin(t) * R * 0.42, 0, function () { tongue(g, 14 + sin(time * 20 + i) * 3, 4, DB.red, a, 0); tongue(g, 8, 2.2, DB.yel, a, 0); }); }
-  g.globalAlpha = 1;
-} });
-function dumbledore(sid, big) {
-  ult(sid, big, 'dumbledore', { col: DB.gold, pose: 'lunge', snd: 'swoosh',
-    mark: function (c, e) { c.fx('db_phx', { x: c.cx, y: c.cy, s: c.s, m: big ? 1 : 0, tb: e.dur, dur: e.dur + (big ? 1 : 0.7) }); },
-    beat: function (c) {
-      var x = c.cx, y = c.cy; c.boom('fireRoar').shake(big ? 0.38 : 0.25).stop(big ? 0.07 : 0.04).light(x, y - 1, 60, DB.gold, 0.85, 0.6);
-      c.fx('db_ring', { x: x, y: y + 0.3, r: 32, lean: c.lite, dur: 1 }); if (big) { c.fx('db_ring', { x: x, y: y + 0.3, r: 48, lean: 1, dur: 1.1 }); c.flash(DB.gold, 0.08); }
-      c.burst(x, y - 0.5, [DB.yel, DB.gold, DB.red], big ? 18 : 12, { spd: 60, up: 40, life: 0.6 }); c.fx('stain', { x: x, y: y + 0.3, r: 28, c: DB.deep, dur: 1.2 });
-    } });
-}
-dumbledore('w_dumbledore', false); dumbledore('w_dumbledore_x', true);
-
+// 불새의 날갯짓과 불의 고리는 wickowl.js에서 두 타격과 다섯 타격을 따라간다.
 // 저승 포박의 밧줄과 대문은 nethercord.js에서 두 타격 시각에 맞춘다.
 })();

@@ -18,11 +18,6 @@ function band(g, P, w) {      // 굵기가 변하는 띠. w(i / n) = 그 자리�
 function zig(x0, y0, x1, y1, n, amp, sd, k) { var P = [], i, d = Math.hypot(x1 - x0, y1 - y0) || 1, j; for (i = 0; i <= n; i++) { j = i && i < n ? ((i % 2 ? 1 : -1) * (0.45 + hs(i + k * 13, sd) * 0.55)) * amp : 0; P.push([x0 + (x1 - x0) * i / n - (y1 - y0) / d * j, y0 + (y1 - y0) * i / n + (x1 - x0) / d * j]); } return P; }
 function volt(g, P, w, core, rim, a) { [[3, rim, 0.25], [1.5, rim, 1], [0.7, core, 1]].forEach(function (m) { g.globalAlpha = a * m[2]; g.fillStyle = m[1]; band(g, P, function (q) { return w * m[0] * (1 - q * 0.8); }); g.fill(); }); }
 function kn(V, el, r) { return V.calmN ? 0 : Math.floor(el * r); }
-function con(c) { if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c); c.a0 = c.ang; c.o = [c.ux, c.uy]; c.s0 = c.cx < c.ux - 0.01 ? -1 : 1; }
-function marks(c) { var Q = []; (c.ids || []).forEach(function (id) { var p = c.pos(id); if (p) Q.push([p[0], p[1], id]); }); return Q.length ? Q : (c.tiles || []).map(function (t) { return [t[0], t[1], null]; }); }      // 맞는 이들의 지금 자리
-function bits(c, x, y, C, n, o) { c.burst(x, y, C, n, o || { spd: 120, up: 60, grav: 160, life: 0.55, size: 2.1 }); }
-function reg(sid, id, big, o) { o.tier = big ? 5 : 4; o.guest = id; o.own = 1; X.reg(sid, o); }
-
 // 손끝의 빛줄기와 붉은 별은 starshackle.js에서 그린다.
 function frieza(sid, big) {
   var B = big ? [0.32, 0.42, 0.52, 0.62, 1.4] : [0.32, 0.44, 0.56, 1];
@@ -79,23 +74,9 @@ X.kind('ulq_wing', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 크
 X.kind('ulq_cero', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 가운데가 검고 테가 초록인 빛
   var tx = p.x1 * 16 + 8, ty = p.y1 * 16 + 4, el = f * p.dur, L = (Math.hypot(tx - x, ty - y + 6) + 40) * out(el / 0.08), a = f > 0.68 ? (1 - f) / 0.32 : 1, k = kn(V, el, 22), w = p.w * (f > 0.68 ? a : 1), i, q; U.frame(g, x, y - 6, Math.atan2(ty - y + 6, tx - x), function () { [[1.9, UQ.rim, 0.25], [1.25, UQ.rim, 1], [1, UQ.core, 1], [0.8, UQ.ink, 1]].forEach(function (m, z) { var A = [], B = []; for (i = 0; i <= 8; i++) { q = i / 8; var h = w * m[0] * (0.5 + 0.5 * min(1, q * 4)) * (i === 8 ? 0.3 : 1) + (hs(i + k * 5, p.sd) - 0.5) * w * 0.34; A.push([L * q, -h]); B.unshift([L * q, h]); } g.globalAlpha = a * m[2]; poly(g, m[1], A.concat(B)); }); g.globalAlpha = a; for (i = 0; i < 3; i++) volt(g, zig(L * i * 0.26, 0, L * (i * 0.26 + 0.36), (i % 2 ? 1 : -1) * w * 1.9, 4, 4, p.sd + i, k), 1, UQ.core, UQ.rim, a); disc(g, UQ.rim, 0, 0, w * 0.9, w * 1.25); disc(g, UQ.ink, 0, 0, w * 0.6, w * 0.92); }); g.globalAlpha = 1;
 } });
-X.kind('ulq_lance', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 양끝이 갈라진 초록 번개 창
-  var el = f * p.dur, tx = p.x1 * 16 + 8, ty = p.y1 * 16 + 2, q = min(1, el / 0.12), a = f > 0.85 ? (1 - f) / 0.15 : 1, k = kn(V, el, 18), i; U.frame(g, x + (tx - x) * q, y - 10 + (ty - y + 10) * q, q < 1 ? Math.atan2(ty - y + 10, tx - x) : Math.atan2(ty - y + 40, tx - x), function () { if (q >= 1 && !V.calmN) g.rotate(sin(el * 80) * 0.03); [[2.1, UQ.rim, 0.28], [1.1, UQ.rim, 1], [0.55, UQ.core, 1]].forEach(function (m) { var v = 5 * m[0]; g.globalAlpha = a * m[2]; poly(g, m[1], [[16, 0], [2, -v * 1.7], [-6, -v * 0.6], [-24, -v], [-30, -v * 0.4], [-52, -v * 0.9], [-74, -v * 2.4], [-62, 0], [-78, v * 1.6], [-50, v * 0.7], [-32, v], [-26, v * 0.5], [-6, v], [2, v * 1.7]]); }); for (i = 0; i < 3; i++) volt(g, zig(-60 + i * 22, 0, -72 + i * 26, (i % 2 ? 1 : -1) * 24, 4, 4, p.sd + i, k), 1, UQ.core, UQ.rim, a); }); g.globalAlpha = 1;
-} });
 X.kind('ulq_void', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 검은 구가 오그라들었다가 초록 가시로 터진다
   var el = f * p.dur, su = sg(el, 0, p.go), o = out((el - p.go) / 0.22), a = f > 0.6 ? (1 - f) / 0.4 : 1, r = el < p.go ? p.r * 0.5 * (1 - su * 0.7) : p.r * o, i, b, A = [], n = 22; y -= 4; g.save(); g.translate(x, y); g.scale(1, 0.84); if (el >= p.go) { for (i = 0; i < n * 2; i++) { b = i * PI / n; A.push([cos(b) * r * (i % 2 ? 0.92 : 1.05 + hs(i, 3) * 0.95), sin(b) * r * (i % 2 ? 0.92 : 1.05 + hs(i, 3) * 0.95)]); } g.globalAlpha = a; g.save(); g.scale(1.1, 1.1); g.globalAlpha = a * 0.3; poly(g, UQ.rim, A); g.restore(); g.globalAlpha = a; poly(g, UQ.rim, A); } else { g.globalAlpha = 0.8; g.strokeStyle = UQ.rim; g.lineWidth = 2; ell(g, 0, 0, p.r * (1.3 - su), p.r * (1.3 - su)); g.stroke(); disc(g, UQ.rim, 0, 0, r * 1.15); } disc(g, UQ.core, 0, 0, r * 0.88); disc(g, UQ.ink, 0, 0, r * (0.8 - (el > p.go ? sg(el, p.go + 0.15, p.dur) * 0.3 : 0))); g.restore(); g.globalAlpha = 1;
 } });
-function ulq(sid, big) {
-  reg(sid, 'ulquiorra', big, {
-    cast: function (c) { con(c); c.dim(big ? 1.6 : 1.1).castPose(UQ.rim).sfx('dark').fx('ulq_wing', { x: c.o[0], y: c.o[1], sz: big ? 1.1 : 0.9, dur: big ? 1.6 : 1.1 }); },
-    beat: function (c) {
-      var id = c.ids && c.ids[0], q = marks(c)[0] || [c.cx, c.cy], x = q[0], y = q[1], a = c.a0, hx = c.o[0] + cos(a) * 0.8, hy = c.o[1] + sin(a) * 0.8, go = big ? 0.86 : 0.62;
-      c.shake(0.2).stop(0.05).light(x, y, 34, UQ.rim, 0.7, 0.4); if (big) { c.boom('zap').fx('ulq_lance', { x: c.o[0], y: c.o[1] - 1, x1: x, y1: y, dur: go }); c.at(0.12, function () { c.sfx('quakeHit').shake(0.2).burst(x, y, [UQ.rim, UQ.core, UQ.ink], 10, { spd: 130, up: 30, life: 0.4, size: 2 }); c.fx('ulq_void', { x: x, y: y, r: 18, go: 0.001, dur: 0.35 }); }); } else { c.boom('thunder').fx('ulq_cero', { x: hx, y: hy, x1: x, y1: y, w: 10, dur: 0.46 }); c.spray(x, y, [UQ.rim, UQ.core, UQ.ink], 12, a, 0.5, { spd: 150, up: 14, life: 0.4, size: 2 }); }
-      c.fx('uf_scar', { x: hx, y: hy + 0.35, a: a, len: Math.hypot(x - hx, y - hy) * 16 + (big ? 0 : 30), w: big ? 1.6 : 3, c: UQ.ink, c2: UQ.rim, grow: 0.1, dur: 2.4 });
-      c.at(go - 0.24, function () { c.sfx('dark').fx('ulq_void', { x: x, y: y, r: big ? 41 : 28, go: 0.24, dur: big ? 0.88 : 0.7 }); }); c.at(go, function () { c.boom('thunderBig').shake(big ? 0.45 : 0.3).stop(big ? 0.09 : 0.06).flash(UQ.rim, big ? 0.09 : 0.06).light(x, y, 44, UQ.rim, 0.85, 0.5); if (big) c.wash(UQ.deep, 0.1, 0.8); c.fx('crack', { x: x, y: y + 0.3, r: big ? 46 : 28, n: big ? 12 : 8, c: UQ.rim, dur: 2.5 }); bits(c, x, y, [UQ.rim, UQ.core, UQ.ink], big ? 24 : 14); });
-    } });
-}
-
 // 리바이의 타격 배분과 위력은 유지한다.
 function riba(sid, big) {
   var B = big ? [0.28, 0.39, 0.5, 0.61, 1.12] : [0.3, 0.44, 0.58, 0.98];
@@ -127,7 +108,7 @@ function tats(sid, big) {
 }
 
 frieza('w_frieza', false); frieza('w_frieza_x', true); toshi('w_hitsugaya', false); toshi('w_hitsugaya_x', true); roy('w_mustang', false); roy('w_mustang_x', true);
-ulq('w_ulquiorra', false); ulq('w_ulquiorra_x', true);
+
 riba('w_ribawi', false); riba('w_ribawi_x', true); mika('w_mikasa', false); mika('w_mikasa_x', true);
 tats('w_tatsumaki', false); tats('w_tatsumaki_x', true);
 })();

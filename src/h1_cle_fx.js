@@ -42,14 +42,13 @@ function stamp(g, rows, c, x, y, z, flip) {
 function disc(g, x, y, r, col) {
   for (var i = -3; i < 3; i++) { var h = r/3, m = (i+.5)*h, w = rnd(Math.sqrt(max(0, r*r-m*m))); if (w > 0) R(g, x-w, y+rnd(i*h), w*2, Math.ceil(h), col); }
 }
-var PAW = ['..4.4.4..','.04040400','011111110','011111110','011111110','.0111110.','..00000..'];
 var AXE = ['.000..','04440.','044440','04440.','.000..','..3...','..3...','..3...'];
 
 // 각성 필살기의 끝동작: id: [움직임, 소품, 도감에 보일 짧은 말]. 움직임과 소품은 cadence.js 의 이름이고, 짝과 말은 아무와도 겹치지 않는다 (tools/endpairs.js).
 //   그 사람의 연출과 이어지게 골랐다. 정해 두지 않으면 공용 반달과 번개가 장면을 덮는다.
 var OWN_END = {
   sakura: ['furrow', 'fist', '주먹으로 땅을 갈라 금 내기'], neji: ['orbit', 'shield', '회천으로 둘레를 감싸 막기'],
-  tigress: ['rake', 'stone', '앞발로 바위를 쪼개 긁기'], shifu: ['bounce', 'leaf', '나뭇잎처럼 가볍게 튀어 차기'],
+  shifu: ['bounce', 'leaf', '나뭇잎처럼 가볍게 튀어 차기'],
   tien: ['split', 'sun', '넷으로 나뉘어 해처럼 빛 쏘기'], widow: ['sweep', 'bolt', '다리를 휘둘러 전기로 쓰러뜨리기'],
   ran: ['cross', 'shoe', '두 발차기를 엇갈려 차기'], garou: ['return', 'fist', '흘려보낸 주먹을 되돌려 꽂기'],
   daewi: ['flood', 'shield', '물벽을 세워 동료 지키기'], gyomei: ['wheel', 'chain', '쇠사슬을 바퀴처럼 돌려 치기']
@@ -92,22 +91,6 @@ function guest(id, cols, sound, pose, target, draw, soft) {
       beat: function (c, i, last) { beat(c, i, last, up); } });
   });
 }
-
-// 타이그리스. 왼 주먹과 오른 주먹 자리에 주황 발톱 잔상 세 줄, 마지막 박자에는 위에서 아래로 세로 금이 쩍 갈라진다.
-guest('tigress', ['#ffb040','#7a1a28','#e8873a','#ffe0a0','#2a1e16'], 'punch', 'back', 'tile', function (g,p,f,x,y,s,c) {
-  var i, q = u01(f*5);
-  if (p.beat < 2) {
-    var sg = p.beat ? 1 : -1;
-    for (i = 0; i < 3; i++) { var o = (i-1)*4*s; dots(g, x-10*s*sg+o, y-16*s, x-10*s*sg+o+20*s*sg*q, y-16*s+18*s*q, 7, 2, i === 1 ? W : c[1]); }
-    if (q >= 1 && f < .5) spark(g, x, y-7, rnd(5*s), c[1]);
-    return;
-  }
-  if (f > .7) return;
-  var h = rnd(22*s*q), w = 2;
-  for (i = 0; i < h; i += 2) { var zx = x + ((i/2) % 2 ? 1.5 : -1.5)*s; R(g, zx-w, y-18*s+i, w*2+1, 2, K); R(g, zx-1, y-18*s+i, 2, 2, c[3]); }
-  if (q < 1) stamp(g, PAW, c, x, y-26*s+10*s*q, rnd(1.3*s));
-  if (q >= 1 && f < .6) { for (i = 0; i < 4; i++) B(g, x+(i-1.5)*9*s, y+2-6*sin(f*PI*2)*(i%2+1), 2, 2, c[2]); }
-});
 
 // 시푸 사부. 작은 흰 섬광이 적 둘레 네 자리에서 차례로 터지고(발차기), 마지막 박자에 지팡이 끝이 콕 찍는다.
 guest('shifu', ['#e8f0ff','#5a2a1e','#c8a060','#ffffff','#b8562a'], 'kick', 'hop', 'tile', function (g,p,f,x,y,s,c) {

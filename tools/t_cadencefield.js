@@ -9,6 +9,9 @@ module.exports=async (page,shot,L)=>{
     let fields=0,duels=0,inherited=0;
     const counts=[];
     const correction={
+      mahito:['2.5','3.2'],
+      hunk:['1.373,1.123','0.945,0.945,1.485'],
+      dumbledore:['2.2','2.9'],
       jongin:['3.8','4.8'],
       sauron:['2.4','3.1'],
       luke:['1.2,1.2','1.5,1.5'],
@@ -90,6 +93,9 @@ module.exports=async (page,shot,L)=>{
         if(after&&!field){
           const M=D.ultMotion,actor=v.vu[u.id],victim=v.vu[target.id];
           const traces=[];
+          if(['mahito','hansolo','dumbledore'].includes(id)||big&&id==='hunk')traces.push([actor,'attire'],[victim,'snare']);
+          if(id==='ulquiorra'&&big)traces.push([actor,'attire'],[victim,'cinder']);
+          if(id==='skat')traces.push([actor,'attire'],[victim,big?'snare':'seam']);
           if(id==='luke')traces.push([actor,'attire']);
           if(id==='mikasa'||id==='sauron')traces.push([actor,'attire'],[victim,'seam']);
           if(id==='sauron'&&big)traces.push([victim,'snare']);
@@ -305,5 +311,5 @@ module.exports=async (page,shot,L)=>{
     return {fields,duels,inherited,errors:D.skfx.stat.err,counts};
   },roster);
   console.log('hits',result.counts.join(','));
-  L.assert(result.fields===536&&result.duels===1072&&result.inherited===1008&&!result.errors,'들판 536회, 전당 양쪽 1072회와 계승 1008회');
+  L.assert(result.fields===552&&result.duels===1104&&result.inherited===1040&&!result.errors,'들판 552회, 전당 양쪽 1104회와 계승 1040회');
 };

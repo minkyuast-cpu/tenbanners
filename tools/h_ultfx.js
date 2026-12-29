@@ -14,7 +14,7 @@ for(const w of Object.values(D.WI))for(const s of ['','_x']){
 const fs=require('fs'),path=require('path'),dir=path.join(__dirname,'../src');
 for(const f of fs.readdirSync(dir).filter(f=>f.endsWith('.js'))){
   const src=fs.readFileSync(path.join(dir,f),'utf8');
-  if(!/^ultfx/.test(f)&&!src.includes('M.bindCast(')&&!src.includes('M.sprintPath(')&&!src.includes('M.bindBreach('))continue;
+  if(!/^ultfx/.test(f)&&!src.includes('M.bindCast(')&&!src.includes('M.sprintPath(')&&!src.includes('M.bindBreach(')&&!src.includes('M.bindVolley('))continue;
   for(const m of src.matchAll(/(?:sfx|boom)\(([^()]*)\)/g))
     for(const q of m[1].matchAll(/'([a-zA-Z0-9_]+)'/g))A.ok(D.Audio.has(q[1]),f+' 없는 소리 '+q[1]);
 }

@@ -12,7 +12,7 @@ module.exports = async function (page, shot, L) {
   // 시전 상태를 받아 두 겹으로 그리는 전용 연출도 실제로 등록한 이름으로 검사한다.
   await ev(function () {
     window.__guestKind = function (id) {
-      var key = { doraeng: 'foldcase', beida: 'jadeglass' }[id];
+      var key = { doraeng: 'foldcase', beida: 'jadeglass', skat: 'stride', hunk: 'faultarm' }[id];
       return DS.skfx.KINDS[key || 'wi_guest_' + id];
     };
   });
@@ -83,7 +83,7 @@ module.exports = async function (page, shot, L) {
       var kind = window.__guestKind(id), empty = 0;
       // 전투 단위, 마지막 박자와 카메라가 필요한 그림은 첫 박자가 든 구경 표본으로 검사한다.
       function sample(up) {
-        if (id !== 'doraeng' && id !== 'beida') return null;
+        if (kind === X.KINDS['wi_guest_' + id]) return null;
         var w = DS.WI[id], r = DS.skillSample(w.cls, w, DS.wiUlt(id, up)), v = new DS.View(document.createElement('canvas'));
         v.setScene(r.sim, { rows: r.rows, theme: 'grass', seed: 61, pois: [], decor: [] });
         v.W = 352; v.H = 288; v.k = 2; v.cam = {x:0, y:0}; v.onScreen = function(){return true;}; v.sfx = function(){};

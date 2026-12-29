@@ -7,7 +7,6 @@ var DS = globalThis.DS = globalThis.DS || {};
 var X = DS.skfx, U = DS.ultfx; if (!X || !U) return;
 var sin = Math.sin, cos = Math.cos, PI = Math.PI, max = Math.max, u01 = U.u01, out = U.out, frame = U.frame;
 function reg(sid, big, guest, cast, beat, mark) { if (DS.SKILLS[sid]) X.reg(sid, { tier: big ? 5 : 4, guest: guest, own: 1, cast: function (c) { if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c); cast(c); }, beat: beat, mark: mark }); }
-function tgt(c) { var id = c.ids && c.ids[0], p = id != null ? c.pos(id) : null; return { id: id, x: p ? p[0] : c.cx, y: p ? p[1] : c.cy }; }
 function disc(g, x, y, rx, ry, keep) { if (!keep) g.beginPath(); for (var i = 0; i < 20; i++) { var a = i / 20 * PI * 2; g[i ? 'lineTo' : 'moveTo'](x + cos(a) * rx, y + sin(a) * ry); } g.closePath(); }
 function seg(g, x0, y0, x1, y1, w, keep) { var dx = x1 - x0, dy = y1 - y0, L = Math.sqrt(dx * dx + dy * dy) || 1, nx = -dy / L * w / 2, ny = dx / L * w / 2; if (!keep) g.beginPath(); g.moveTo(x0 + nx, y0 + ny); g.lineTo(x1 + nx, y1 + ny); g.lineTo(x1 - nx, y1 - ny); g.lineTo(x0 - nx, y0 - ny); g.closePath(); if (!keep) g.fill(); }      // 굵은 곧은 줄 (keep: 지금 path 에 보태기만 한다. 같은 빛깔은 path 하나로 칠해 한 프레임 40개를 넘지 않게)
 function wait(sid, T) { X.def(sid, { beats: [T] }); }      // 한 방 그대로, 준비 동작의 틈만 둔다 (skdmg live 로 잰다)
@@ -16,42 +15,14 @@ function wait(sid, T) { X.def(sid, { beats: [T] }); }      // 한 방 그대로,
 X.sound && X.sound('dof_str', function (tone, noise) { tone(1320, 660, 0.12, 'triangle', 0.04); noise(0.1, 0.12, 5200, 0.8, 0, 'highpass'); }, 1.3);
 // 불타는 눈의 그림은 emberkiln.js에서 맡는다.
 X.sound && X.sound('sau_roar', function (tone, noise) { noise(0.45, 0.26, 300, 0.6, 0, 'lowpass'); tone(70, 40, 0.45, 'sawtooth', 0.1); }, 1.6);
-// 둥근 끝의 굵은 줄들: 밑칠(굵게, 어둡게) 뒤에 살빛을 얹는다. 빛깔마다 path 하나
-function limb(g, P, w, c0, c1) { g.lineCap = 'round'; g.lineJoin = 'round'; [[c0, w + 2.6], [c1, w]].forEach(function (C) { g.strokeStyle = C[0]; g.lineWidth = C[1]; g.beginPath(); P.forEach(function (q) { g.moveTo(q[0], q[1]); for (var i = 2; i < q.length; i += 2) g.lineTo(q[i], q[i + 1]); }); g.stroke(); }); g.lineCap = 'butt'; g.lineJoin = 'miter'; }
 // crimpglove.js에서 실제 명중에 맞춘다. 공격 판정은 한 번이다.
 wait('w_makima',0.3);wait('w_makima_x',0.3);
 
 // 패와 끈은 resinlace.js에서 그린다. 시한 폭발의 바탕이 되는 한 박자는 보존한다.
 wait('w_hisoka', 0.34); wait('w_hisoka_x', 0.34);
 
-// ───────── 마히토 · 무위전변 / 자폐원돈과: 꿰맨 큰 손 ─────────
-var MH = { skin: '#b8c8d8', seam: '#2a3646', blue: '#6ad8ff', dark: '#1a1e2a', soul: '#a8f0ff', shade: '#8a9cb0' };
-// 꿰맨 자국이 있는 큰 손 하나: 위에서 내려와 펼친 손가락으로 적을 덮어 쥐고, 비틀면 꼴이 일그러진다
-X.kind('mahito_grip', { L: 1, draw: function (g, p, f, time, V) {
-  var t = U.follow(V, p), dn = out(u01(f / p.tf)), cl = out(u01((f - p.tf) / 0.12)), tw = u01((f - p.tf - 0.1) / 0.4), a = f > 0.8 ? (1 - f) / 0.2 : 1, S = p.big ? 1.3 : 1.05, wob = V.calmN ? 0 : sin(tw * PI * 3) * 0.25 * (1 - tw * 0.5);
-  g.save(); g.translate(t[0], t[1] - 30 - 50 * (1 - dn)); g.rotate(tw * 0.9 * (V.calmN ? 0.4 : 1)); g.scale(S * (1 + wob), S * (1 - wob)); g.globalAlpha = a;
-  var F = [], i; for (i = 0; i < 5; i++) { var sd = i - 2, an = PI / 2 + sd * (0.42 - cl * 0.16) + (i === 0 ? -0.55 : 0), L = (i === 0 ? 22 : 30 - Math.abs(sd) * 3) * (1 - cl * 0.25), bx = cos(an) * 13, by = sin(an) * 10 + 4, kx = bx + cos(an) * L * 0.55, ky = by + sin(an) * L * 0.55, ib = -sd * cl * 0.9; F.push([bx, by, kx, ky, kx + cos(an + ib) * L * 0.5, ky + sin(an + ib) * L * 0.5]); }      // 손가락은 아래로 뻗고, 쥐면 끝이 안으로 굽는다
-  g.globalAlpha = a * 0.35; g.fillStyle = MH.dark; disc(g, 0, 44, 30, 9); g.fill(); g.globalAlpha = a;
-  limb(g, F.map(function (q) { return [q[0], q[1], q[2], q[3], q[4], q[5]]; }), 8, MH.seam, MH.skin);      // 다섯 손가락
-  g.fillStyle = MH.seam; disc(g, 0, 4, 18, 15); g.fill(); g.fillStyle = MH.skin; disc(g, 0, 4, 16, 13); g.fill(); g.fillStyle = MH.shade; disc(g, 2, 9, 11, 6); g.fill();      // 손등
-  g.fillStyle = MH.seam; g.beginPath(); seg(g, -12, -2, 12, 10, 1.4, 1); for (i = -2; i <= 2; i++) seg(g, i * 4.8 - 2.4 * 0.5 - 1.5, i * 2.4 + 0.5, i * 4.8 + 1.5, i * 2.4 + 5.5, 1.2, 1); F.forEach(function (q) { var mx = (q[2] + q[4]) / 2, my = (q[3] + q[5]) / 2; seg(g, mx - 3, my - 1, mx + 3, my + 1, 1.2, 1); }); g.fill();      // 꿰맨 자국
-  g.restore(); g.globalAlpha = 1;
-} });
-function mahito(sid, big) {
-  if (!DS.SKILLS[sid]) return; var T = 0.3; wait(sid, T);
-  reg(sid, big, 'mahito', function (c) {
-    var t = tgt(c); c.dim(T + 1.1).castPose(MH.blue).pose('sink', T, 3).sfx('curse');
-    c.fx('mahito_grip', { tid: t.id, lx: t.x, ly: t.y, tf: T / (T + 0.85), big: big, dur: T + 0.85 });
-    c.light(t.x, t.y - 1, 30, MH.blue, 0.45, T);
-  }, function (c) {
-    var t = tgt(c);
-    c.boom('curse').shake(big ? 0.4 : 0.28).stop(big ? 0.08 : 0.06);
-    c.hits(function (x, y, k, u) { c.fx('uf_slit', { x: x, y: y, tid: u && u.id, lx: x, ly: y, jx: 0, jy: -4, a: c.ang + 1.2, len: 30, w: 2.4, core: MH.dark, c: MH.blue, dur: 0.3 }); c.burst(x, y - 0.4, [MH.soul, MH.blue, MH.skin], 4, { spd: 40, up: 50, life: 0.6, size: 2 }); }, 6);
-    c.at(0.14, function () { c.sfx('quakeHit').shake(big ? 0.34 : 0.24); c.fx('shock', { x: t.x, y: t.y, r0: 6, r: big ? 44 : 34, w: 3, c: MH.soul, dust: MH.seam, dur: 0.4 }); });      // 비트는 순간
-    if (big) c.wash(MH.dark, 0.1, 0.7);
-  });
-}
-mahito('w_mahito', false); mahito('w_mahito_x', true);
+// 첫 박자의 기준은 그대로 두고 손의 마디는 wingloom.js에서 움직인다.
+wait('w_mahito',.3);wait('w_mahito_x',.3);
 
 // ───────── 오로치마루 · 잠영사수 / 여덟 머리 큰 뱀: 뱀 ─────────
 var OR = { skin: '#b8a8d8', dark: '#2a1438', belly: '#e8dcb0', eye: '#ffd23a', tongue: '#e8243a' };
