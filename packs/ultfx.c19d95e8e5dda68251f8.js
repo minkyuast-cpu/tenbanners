@@ -2144,48 +2144,6 @@ function legolas(sid, big) {
 legolas('w_legolas', false); legolas('w_legolas_x', true);
 
 
-var UR = { blue: '#8fd8ff', deep: '#2a6ad8', pale: '#f0faff', silver: '#e0e8f4' };
-
-X.kind('uryu_bow', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a = X.env(f, 0.06, 0.3), e = out(f * 3), R = (p.big ? 24 : 19) * e, i, c = p.big ? UR.silver : UR.blue;
-  for (i = 0; i < (p.lean ? 6 : 12); i++) { var q = u01(f * 2.4 - hs(i, p.sd) * 0.6), an = hs(i + 4, p.sd) * PI * 2, r = (1 - q) * 30; g.globalAlpha = a * q; g.fillStyle = i % 2 ? c : UR.pale; g.fillRect(x + cos(an) * r - 0.6, y - 8 + sin(an) * r * 0.7 - 0.6, 1.4, 1.4); }
-  frame(g, x + p.s * 5, y - 8, p.a, function () {
-    g.globalAlpha = a * 0.35; g.fillStyle = UR.deep; g.beginPath(); g.moveTo(-3, -R - 4); g.quadraticCurveTo(R * 1.2, 0, -3, R + 4); g.quadraticCurveTo(R * 0.5, 0, -3, -R - 4); g.fill();
-    g.globalAlpha = a; g.fillStyle = UR.deep; g.beginPath(); g.moveTo(0, -R); g.quadraticCurveTo(R, 0, 0, R); g.quadraticCurveTo(R * 0.6, 0, 0, -R); g.fill(); g.fillStyle = c; g.beginPath(); g.moveTo(0.6, -R + 1); g.quadraticCurveTo(R * 0.92, 0, 0.6, R - 1); g.quadraticCurveTo(R * 0.68, 0, 0.6, -R + 1); g.fill();
-    g.fillStyle = UR.pale; g.fillRect((f < 0.3 ? -6 * e : 0) - 0.3, -R, 0.6, R * 2);
-  });
-  g.globalAlpha = 1;
-} });
-
-X.kind('uryu_rain', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var n = p.lean ? (p.n >> 1) : p.n, i, sx = x - 8, sy = y - 40, c = p.c;
-  if (f < 0.3) { g.globalAlpha = 1 - f / 0.3; g.fillStyle = c; hoop(g, sx, sy, 6 + f * 60, 4 + f * 36, 2); g.fillStyle = UR.pale; disc(g, sx, sy, 5 - f * 12, 5 - f * 12); g.fill(); }      // 갈라지는 자리
-  for (i = 0; i < n; i++) {
-    var t0 = 0.04 + hs(i, p.sd) * 0.5, q = (f - t0) / 0.14, gx = x + (hs(i + 7, p.sd) - 0.5) * p.R * 2, gy = y + 4 + (hs(i + 13, p.sd) - 0.5) * p.R * 0.8;
-    if (q <= 0) continue;
-    if (q < 1) { var px = sx + (gx - sx) * q, py = sy + (gy - sy) * q; frame(g, px, py, Math.atan2(gy - sy, gx - sx), function () { g.globalAlpha = 0.7; g.fillStyle = c; U.lens(g, -26, 5, 2.4); g.fill(); g.globalAlpha = 1; g.fillStyle = UR.pale; U.lens(g, -12, 6, 1.1); g.fill(); }); }
-    else if (q < 4) { g.globalAlpha = 1 - (q - 1) / 3; g.fillStyle = c; g.fillRect(gx - 1, gy - 11, 2, 11); g.fillStyle = UR.pale; g.fillRect(gx - 0.5, gy - 11, 1, 4); g.fillRect(gx - 3, gy - 0.6, 6, 1.2); }      // 꽂혀 잠깐 선 빛살
-  }
-  g.globalAlpha = 1;
-} });
-function uryu(sid, big) {
-  if (!DS.SKILLS[sid]) return; var col = big ? UR.silver : UR.blue;
-  reg(sid, big, 'williamtell', function (c) {
-    c.dim(1.4).castPose(col).sfx('runeTick');
-    c.fx('uryu_bow', { x: c.ux, y: c.uy, s: c.dx < -0.01 ? -1 : 1, a: c.ang, big: big, lean: c.lite, dur: 1.1 });
-  }, function (c) {
-    var t = tgt(c);
-    c.fx('beam', { x0: c.ux, y0: c.uy - 0.4, x1: t.x - 0.5, y1: t.y - 2.5, w: big ? 3.4 : 2.6, c: col, c2: UR.pale, dur: 0.25 });
-    c.fx('uryu_rain', { x: t.x, y: t.y, n: big ? 34 : 24, R: big ? 34 : 26, c: col, lean: c.lite, dur: 1.1 });
-    c.boom('iceShot').shake(big ? 0.26 : 0.16).stop(big ? 0.07 : 0.04).light(t.x, t.y, 36, col, 0.7, 0.6);
-    c.fx('uf_slit', { x: t.x, y: t.y, tid: t.id, lx: t.x, ly: t.y, jx: 0, jy: -4, a: c.ang, len: big ? 46 : 34, w: 2.4, core: UR.deep, c: col, dur: 0.3 });
-    c.at(0.35, function () { c.sfx('iceBreak').shake(big ? 0.2 : 0.12); c.ring(t.x, t.y, big ? 30 : 24, col, { dur: 0.5 }); });
-    if (big) c.flash(UR.pale, 0.06);
-  });
-}
-uryu('w_williamtell', false); uryu('w_williamtell_x', true);
-
-
 [false,true].forEach(function(big){
   var id=DS.wiUlt('jumong',big);
   if(!DS.SKILLS[id])return;
@@ -2400,7 +2358,7 @@ function gandal(sid, big) {
 gandal('w_gandal', false); gandal('w_gandal_x', true);
 
 
-var BA = { ink: '#0b0d16', navy: '#1d2440', edge: '#6d7fb8', smoke: '#4a5068', mist: '#8089a5', eye: '#f4f8ff', gold: '#ffe28a' };
+var BA = { ink: '#0b0d16', navy: '#1d2440', edge: '#6d7fb8', smoke: '#4a5068', mist: '#8089a5', eye: '#f4f8ff' };
 var CAPE = [0, -39, 3, -40, 5.5, -51, 8.5, -38, 8, -28, 13, -23, 32, -30, 54, -46, 74, -36, 66, -10, 60, 5, 50, -5, 42, 11, 31, 0, 21, 17, 11, 6, 0, 20];
 function cape(g, m) { g.beginPath(); var i; for (i = 0; i < CAPE.length; i += 2) g.lineTo(CAPE[i] * m + (CAPE[i] ? (m - 1) * 0 : 0), CAPE[i + 1]); for (i = CAPE.length - 2; i >= 0; i -= 2) g.lineTo(-CAPE[i] * m, CAPE[i + 1]); g.closePath(); g.fill(); }
 
@@ -2420,22 +2378,11 @@ X.kind('batman_smoke', { L: 0, draw: function (g, p, f, time, V, x, y) { for (va
 
 X.kind('batman_fist', { L: 1, draw: function (g, p, f, time, V, x, y) { var q = out(f * 3.5), a = f < 0.5 ? 1 : (1 - f) * 2; frame(g, x, y - 4, p.a, function () { g.translate(p.r * (q - 1) * 0.8, 0); [[BA.edge, 1.6], [BA.ink, 0]].forEach(function (C) { var o = C[1]; g.globalAlpha = a; g.fillStyle = C[0]; poly(g, [-44 * q, 0, -26, -5 - o, -23, -13 - o, -19, -6 - o, -16, -13 - o, -12, -6 - o, -6, -7 - o, -6, 7 + o, -26, 5 + o]); g.beginPath(); g.moveTo(-6, -8 - o); g.lineTo(5, -9 - o); g.quadraticCurveTo(11 + o, -9 - o, 11 + o, -4); g.lineTo(11 + o, 5); g.quadraticCurveTo(10 + o, 9 + o, 4, 9 + o); g.lineTo(-6, 8 + o); g.closePath(); g.fill(); });
   g.fillStyle = BA.navy; g.fillRect(-8, -7, 3, 14); g.fillStyle = BA.mist; for (var k = 0; k < 4; k++) g.fillRect(6, -7.4 + k * 3.9, 4, 2.8); g.fillStyle = BA.edge; poly(g, [-3, 1, 5, 2, 5, 5, -3, 5]); g.translate(12, 0); g.fillStyle = W; for (var i = -2; i <= 2; i++) { g.save(); g.rotate(i * 0.55); g.globalAlpha = a * (1 - f); poly(g, [4 + 8 * q, -1.2, 10 + 16 * q, 0, 4 + 8 * q, 1.2]); g.restore(); } }); g.globalAlpha = 1; } });
+
 function batman(sid, big) {
-  var B = big ? [0.55, 0.7, 0.85, 1.0, 1.6] : [0.5, 0.64, 0.78, 1.18], last0 = B.length - 1;
-  if (!U.combo(sid, big ? { beats: B, w: [1, 1, 1, 1, 4], k: 1.24, desc: '박쥐 떼가 둘레 적을 네 번 휩쓸고, 그 어둠이 망토가 되어 덮친다. 모두 더해 330%. 준 피해의 40%를 회복하고 표식을 건다. 내 공격이 10초 동안 20% 오른다. 약점: 둘레 2칸에 아군이 없으면 세고 둘 이상이면 약하다.' }
-    : { beats: B, w: [1, 1, 1, 2.2], k: 1.2, desc: '연막 속에서 둘레 적을 세 번 치고, 망토를 펼치며 한 번 더 친다. 모두 더해 260%. 준 피해의 30%를 회복하고, 표식으로 8초 동안 피해를 20% 더 받게 한다. 준비는 어제 끝냈다. 약점: 둘레 2칸에 아군이 없으면 세고 둘 이상이면 약하다.' })) return;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'batman', own: 1,
-    cast: function (c) {
-      open(c).dim(B[last0] + 0.5).castPose(BA.navy).pose('sink', B[0], 5).sfx(big ? 'dark' : 'swoosh');
-      if (big) { c.wash(BA.ink, 0.1, 1.4); c.fx('batman_bats', { x: c.ux, y: c.uy, r: 50, s: c.s, lean: c.lite, dur: 1.5 }); c.at(1.2, function () { c.pose('hop', 0.42, 16).sfx('leap'); }); c.at(1.36, function () { c.fx('batman_cape', { x: c.o[0], y: c.o[1], r: 76, h: 54, go: 0.26, hold: 0.55, dur: 0.82 }); c.sfx('swoosh'); }); }
-      else { c.at(0.14, function () { c.fx('batman_smoke', { x: c.o[0], y: c.o[1], r: 40, dur: 1.5 }); c.sfx('quakeHit').ring(c.o[0], c.o[1], 40, BA.mist, { dur: 0.35 }); }); c.at(0.36, function () { c.fx('star', { x: c.o[0], y: c.o[1] - 0.45, s: 8, c: BA.eye, dur: 0.18 }); }); }
-    },
-    beat: function (c, i, last) {
-      var x = c.ux, y = c.uy, cols = [BA.edge, BA.eye, BA.navy], z;
-      if (!last) { if (big) { c.sfx('slash').shake(0.15); c.hits(function (hx, hy, k) { c.fx('uf_slit', { x: hx, y: hy, lx: hx, ly: hy, jx: 0, jy: -2, a: i * 1.1 + k, len: 30, w: 2, core: BA.ink, c: BA.edge, dur: 0.22 }); }, 3); } else { var h = []; c.hits(function (hx, hy) { h.push([hx, hy]); }, 6); z = h.length ? h[i % h.length] : [x + (i - 1), y]; c.fx('batman_fist', { x: z[0], y: z[1], a: Math.atan2(z[1] - y, z[0] - x || 0.01), r: 20, dur: 0.32 }); c.sfx('quakeHit').shake(0.2).stop(0.03); if (!c.calm) c.lunge(z[0] - x, z[1] - y); } chips(c, cols, 3); return; }
-      if (!big) c.fx('batman_cape', { x: x, y: y, r: 56, h: 0, go: 0.16, hold: 0.42, dur: 0.68 }); else c.at(0.3, function () { c.fx('batman_bats', { x: x, y: y, r: 66, s: c.s, out: 1, lean: c.lite, dur: 0.8 }); });
-      bang(c, big, 'quakeHit', x, y, BA.eye, cols, -PI / 2, 3); c.fx('shock', { x: x, y: y + 0.2, r0: 8, r: big ? 58 : 42, w: 5, c: BA.edge, dust: BA.smoke, dur: 0.5 }); c.fx('crack', { x: x, y: y + 0.3, r: big ? 32 : 24, n: 8, c: BA.edge, dur: 2 });
-    } });
+  var B = big ? [0.55, 0.7, 0.85, 1.0, 1.6] : [0.5, 0.64, 0.78, 1.18];
+  U.combo(sid, big ? { beats: B, w: [1, 1, 1, 1, 4], k: 1.24, desc: '박쥐 떼가 둘레 적을 네 번 휩쓸고, 그 어둠이 망토가 되어 덮친다. 모두 더해 330%. 준 피해의 40%를 회복하고 표식을 건다. 내 공격이 10초 동안 20% 오른다. 약점: 둘레 2칸에 아군이 없으면 세고 둘 이상이면 약하다.' }
+    : { beats: B, w: [1, 1, 1, 2.2], k: 1.2, desc: '연막 속에서 둘레 적을 세 번 치고, 망토를 펼치며 한 번 더 친다. 모두 더해 260%. 준 피해의 30%를 회복하고, 표식으로 8초 동안 피해를 20% 더 받게 한다. 준비는 어제 끝냈다. 약점: 둘레 2칸에 아군이 없으면 세고 둘 이상이면 약하다.' });
 }
 batman('w_batman', false); batman('w_batman_x', true);
 
