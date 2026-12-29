@@ -476,7 +476,6 @@ set('himmel','plant','blade','칼을 세워 빛 퍼뜨리기');
 set('ichigo','sweep','moon','땅에 닿게 휘두른 반달');
 set('giyu','split','wave','물결을 두 갈래로 나누기');
 set('rengoku','rise','flame','발끝부터 불길 일으키기');
-set('junghyuk','cross','blade','한 번 더 돌아 엇베기');
 set('igris','road','blade','칼을 줄지어 세우기');
 set('hooni','burst','fist','여섯 방향으로 주먹 뻗기');
 set('batman','burst','moon','어둠 속으로 흩어진 반달');
@@ -505,7 +504,6 @@ set('frieza','visit','star','적 사이를 튕기는 별');
 set('ochako','float','stone','돌을 띄웠다 놓기');
 set('mikasa','send','blade','칼날을 한꺼번에 날리기');
 set('hitsugaya','relay','ice','지나간 자리마다 서리 꽂기');
-set('mustang','clap','flame','불꽃 두 개로 불똥 튀기기');
 set('pororo','bounce','ice','얼음 조각 통통 튀기기');
 set('douner','visit','gear','한 칸씩 튕겨 가는 톱니');
 set('beru','send','leaf','바람에 잎사귀 실어 보내기');
@@ -597,7 +595,6 @@ set('inumaki','visit','ring','표적을 건너뛰는 울림');
 set('khun','visit','card','꺾여 날아가는 패');
 set('huidong','send','wave','표적마다 물결 보내기');
 set('goni','road','card','한 줄로 패 깔기');
-set('judy','toss','star','크게 던져 별 꽂기');
 set('catwoman','visit','moon','반달로 표적 차례로 긋기');
 set('nick','return','card','던졌다 낚아채는 패');
 
@@ -658,7 +655,6 @@ set('sinbi','rain','coin','금화 비 내리기');
 set('dokja','orbit','book','책장을 둥글게 돌리기');
 set('genie','float','lamp','등잔을 띄웠다 받기');
 set('olaf','rain','ice','눈구름에서 얼음 떨구기');
-set('grogu','float','moon','떠올랐다 잠드는 반달');
 
 
 set('zhugeliang','furrow','flame','바람길 따라 불길 일으키기');
@@ -684,7 +680,6 @@ set('jongin','drop','flame','불기둥 한 줄기 꽂기');
 set('rai','plant','bolt','땅을 두드리는 벼락');
 set('gangrim','pull','letter','흩어진 종이 한곳에 모으기');
 set('harry','upper','feather','깃털을 하늘로 띄우기');
-set('hermione','plant','stone','돌을 땅에 박아 굳히기');
 set('dumbledore','bloom','lamp','등불을 펼쳐 어둠 걷기');
 
 
@@ -703,7 +698,6 @@ set('beida','burst','stone','사방으로 돌조각 튀기기');
 set('doom','plant','moon','땅을 울리는 반달');
 set('mystique','split','moon','둘로 갈라지는 달');
 set('ghost','furrow','moon','반달 자국 찍고 사라지기');
-set('light','drop','book','두꺼운 책으로 찍기');
 set('dio','roll','gear','커다란 톱니 굴리기');
 set('madara','rain','star','세 별을 잇달아 떨어뜨리기');
 set('makima','scissor','chain','사슬로 양쪽 묶기');
@@ -741,7 +735,6 @@ set('hani','split','shoe','양쪽으로 발 구르기');
 set('rak','split','spear','양팔로 창 나눠 찌르기');
 set('kiyoung','return','leaf','잎사귀로 돌아올 길 긋기');
 set('flash','visit','shoe','발끝으로 표적 잇기');
-set('woody','split','flag','깃발을 양옆으로 펼치기');
 set('donkey','return','shoe','발자국 되짚기');
 D.awakeScore=score;
 if (!X || !X.Ctx) return;

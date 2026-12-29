@@ -290,9 +290,8 @@ var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
 var X = DS.skfx, U = DS.ultfx; if (!X || !U) return;
-var sin = Math.sin, cos = Math.cos, PI = Math.PI, TAU = PI * 2, max = Math.max, hs = X.hs, W = '#ffffff', u01 = U.u01, out = U.out, frame = U.frame, follow = U.follow, env = X.env;
+var sin = Math.sin, cos = Math.cos, PI = Math.PI, TAU = PI * 2, max = Math.max, W = '#ffffff', u01 = U.u01, out = U.out, frame = U.frame, follow = U.follow, env = X.env;
 function pg(g, P) { g.beginPath(); for (var i = 0; i < P.length; i++) g.lineTo(P[i][0], P[i][1]); g.closePath(); }
-function petal(g, L, w) { g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(w, -L * 0.5, 0, -L); g.quadraticCurveTo(-w, -L * 0.5, 0, 0); }
 function abs(v) { return v < 0 ? -v : v; }
 
 function beam(g, x0, L, w, rim, glow, a) {
@@ -365,60 +364,6 @@ function yoda(sid, big) {
   });
 }
 yoda('w_yoda', false); yoda('w_yoda_x', true);
-
-
-
-var HM = { w: '#ffffff', gold: '#ffe08a', silver: '#dfe6f4', stone: '#8a8e96', stoneL: '#b8bcc4', stoneD: '#4a4e56' };
-X.kind('hm_float', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 떠오르는 깃털과 돌 → p.tb 에 떨어진다
-  var el = f * p.dur, up = out(el / p.tb), dn = u01((el - p.tb) / 0.12), a = 1 - u01((el - p.tb - 0.1) / 0.25), sw = V.calmN ? 0 : sin(el * 5), i;
-  for (i = 0; i < (p.lean ? 4 : 6); i++) { var t = i * TAU / 6 + 0.4, d = p.r * (0.3 + hs(i, 4) * 0.6), rx = x + cos(t) * d, ry = y + sin(t) * d * 0.45, h = (16 + hs(i, 6) * 10) * up * (1 - dn);
-    g.globalAlpha = a * 0.7 * (1 - dn); g.strokeStyle = HM.gold; g.lineWidth = 1; g.beginPath(); g.moveTo(rx, ry); g.lineTo(rx, ry - h + 4); g.stroke();
-    frame(g, rx, ry - h, sw * 0.3 + i, function () { g.globalAlpha = a; g.fillStyle = HM.stoneD; g.beginPath(); g.ellipse(0, 0, 7, 5.5, 0, 0, TAU); g.fill(); g.fillStyle = HM.stoneL; g.beginPath(); g.ellipse(-1.5, -1.5, 4.5, 3, 0, 0, TAU); g.fill(); }); }
-  if (!dn) frame(g, x + sw * 6, y - 8 - 26 * up, sw * 0.5 - 0.4, function () { g.globalAlpha = 1; g.fillStyle = HM.w; g.scale(1.4, 1.4); petal(g, 26, 5); g.fill(); g.strokeStyle = HM.silver; g.lineWidth = 0.8; g.stroke(); g.beginPath(); g.moveTo(0, 4); g.lineTo(0, -24); g.stroke(); });
-  g.globalAlpha = 1;
-} });
-X.kind('hm_floor', { L: 0, draw: function (g, p, f, time, V, x, y) {      // 땅이 회색 돌로 물들며 번진다 → 돌결이 또렷해지고 한순간 멈춘다 → 금 사이로 은빛이 샌다
-  var el = f * p.dur, R = p.r * out(u01(el / 0.3)), gr = u01((el - 0.12) / 0.2), i;
-  g.globalAlpha = 0.9; g.fillStyle = HM.stoneD; g.beginPath(); g.ellipse(x, y, R * 1.04, R * 0.47, 0, 0, TAU); g.fill(); g.fillStyle = HM.stone; g.beginPath(); g.ellipse(x, y, R, R * 0.45, 0, 0, TAU); g.fill();
-  g.globalAlpha = 0.5; g.fillStyle = HM.stoneL; g.beginPath(); g.ellipse(x - R * 0.2, y - R * 0.08, R * 0.55, R * 0.2, 0, 0, TAU); g.fill();
-  g.globalAlpha = gr; g.strokeStyle = HM.stoneD; g.lineWidth = 1.6; g.beginPath();
-  for (i = 0; i < 7; i++) { var t = i * TAU / 7 + 0.3, r0 = R * 0.2, r1 = R * (0.7 + hs(i, 3) * 0.25); g.moveTo(x + cos(t) * r0, y + sin(t) * r0 * 0.45); g.quadraticCurveTo(x + cos(t + 0.3) * r1 * 0.6, y + sin(t + 0.3) * r1 * 0.27, x + cos(t + 0.15) * r1, y + sin(t + 0.15) * r1 * 0.45); } g.stroke();
-  g.globalAlpha = 1;
-} });
-X.kind('hm_crack', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 돌바닥의 금 사이로 새는 은빛
-  var R = p.r, cr = out(u01(f / 0.6)), i;
-  if (cr) { for (var w = 0; w < 2; w++) { g.globalAlpha = cr * (w ? 1 : 0.5); g.strokeStyle = w ? HM.w : HM.silver; g.lineWidth = w ? 2 : 7; g.beginPath();
-    for (i = 0; i < 7; i++) { var t2 = i * TAU / 7, j; g.moveTo(x, y); for (j = 1; j <= 3; j++) { var rr = R * cr * j / 3, tw = t2 + (j % 2 ? 0.12 : -0.1); g.lineTo(x + cos(tw) * rr, y + sin(tw) * rr * 0.45); } } g.stroke(); } }
-  g.globalAlpha = 1;
-} });
-X.kind('hm_slab', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 돌바닥째 크게 들려 두꺼운 돌 조각으로 깨진다 (윗면 · 옆면 · 은빛 테)
-  var up = out(u01(f / 0.3)), dn = u01((f - 0.3) / 0.7), a = 1 - dn * dn, n = p.lean ? 5 : 8, i;
-  for (i = 0; i < n; i++) { var t = i * TAU / n + 0.2, d = p.r * (0.35 + hs(i, 2) * 0.4) * (1 + dn * 0.5), s = p.r * (0.22 + hs(i, 5) * 0.1), h = up * (16 + hs(i, 4) * 12) - dn * dn * 34;
-    frame(g, x + cos(t) * d, y + sin(t) * d * 0.45 - h, (hs(i, 6) - 0.5) * 0.8 * (up + dn * 2), function () { var P = [[-s, -s * 0.2], [-s * 0.3, -s * 0.45], [s * 0.8, -s * 0.35], [s, s * 0.1], [s * 0.2, s * 0.4], [-s * 0.7, s * 0.3]];
-      g.globalAlpha = a; g.fillStyle = HM.stoneD; g.save(); g.translate(0, 5); pg(g, P); g.fill(); g.restore(); g.fillStyle = HM.stone; pg(g, P); g.fill(); g.strokeStyle = HM.w; g.lineWidth = 1.2; g.globalAlpha = a * 0.9; g.stroke();
-      g.globalAlpha = a * 0.6; g.fillStyle = HM.stoneL; pg(g, [[-s * 0.6, -s * 0.15], [-s * 0.2, -s * 0.32], [s * 0.4, -s * 0.25], [0, -s * 0.05]]); g.fill(); }); }
-  g.globalAlpha = 1;
-} });
-X.kind('hm_spiral', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 지팡이 끝에서 크게 감기는 은빛 나선
-  var q = out(f * 2), a = f < 0.7 ? 1 : (1 - f) / 0.3, k = V.calmN ? 0 : f * 9, j, w;
-  for (w = 0; w < 2; w++) { g.globalAlpha = a * (w ? 1 : 0.4); g.strokeStyle = w ? HM.w : HM.silver; g.lineWidth = w ? 1.6 : 5; g.beginPath();
-    for (j = 0; j <= 40 * q; j++) { var u = j / 40, t = u * 4 * PI + k, r = 3 + u * 28; g.lineTo(x + p.s * 8 + cos(t) * r, y - 16 + sin(t) * r * 0.75); } g.stroke(); }
-  g.globalAlpha = 1;
-} });
-function hermione(sid, big) {
-  ult(sid, big, 'hermione', { col: big ? HM.silver : HM.gold, pose: 'lunge', snd: 'magic',
-    mark: function (c, e) {
-      if (big) { c.fx('hm_spiral', { x: c.ux, y: c.uy, s: c.s, dur: e.dur + 0.2 }); c.at(e.dur * 0.6, function () { c.fx('beam', { x0: c.ux, y0: c.uy, x1: c.cx, y1: c.cy, w: 3, c: HM.silver, c2: HM.w, dur: e.dur * 0.4 + 0.1 }); }); }
-      else c.fx('hm_float', { x: c.cx, y: c.cy + 0.2, r: 30, tb: e.dur, lean: c.lite, dur: e.dur + 0.4 });
-      c.fx('emit', { x: c.cx, y: c.cy, rate: 16, n: 1, dur: e.dur, cols: [HM.gold, HM.w], o: { spd: 14, up: 30, grav: -10, life: 0.6, size: 1.4 } });
-    },
-    beat: function (c) {
-      var x = c.cx, y = c.cy; c.boom(big ? 'iceBreak' : 'slam').shake(big ? 0.3 : 0.26).stop(0.05).light(x, y, 54, big ? HM.silver : HM.gold, 0.7, 0.45);
-      if (big) { c.fx('hm_floor', { x: x, y: y + 0.2, r: 50, dur: 0.78 }); c.at(0.48, function () { c.fx('hm_crack', { x: x, y: y + 0.2, r: 50, dur: 0.3 }); }); c.at(0.75, function () { c.fx('hm_slab', { x: x, y: y + 0.2, r: 50, lean: c.lite, dur: 0.8 }); c.sfx('quakeHit').shake(0.36).flash(HM.w, 0.07).light(x, y, 64, HM.silver, 0.8, 0.4); }); }
-      else { c.fx('crack', { x: x, y: y + 0.3, r: 30, c: HM.stoneD, dur: 1 }); c.burst(x, y - 0.2, [HM.stoneL, HM.stone, HM.gold], 12, { spd: 60, up: 40, grav: 140, life: 0.5 }); }
-    } });
-}
-hermione('w_hermione', false); hermione('w_hermione_x', true);
 
 
 
