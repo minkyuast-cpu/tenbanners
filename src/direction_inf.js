@@ -352,9 +352,14 @@ A.register('inf',{
       }else if(v!==3)steel(x*.7,0,(v===2?1.2:1.8)*(1-sat(u*3))+.5*pulse*(beat%2?-1:1),12+x*.31,1.8+1.2*(v===0),1);
       break;
     case 'sky':
-      // 하늘과 별비는 그대로 두고 칼을 쥔 손만 따라간다.
-      g.rotate(p.a);q=m?sat(t/.55)+pulse*.68:sat(t/.42);a=-2.13+q*1.8-1.07*snap;
-      steel(4+6*pulse,-4+4*q,a,13+5*m,1.75,fade);break;
+      // 칼날은 nightsteel.js에서 한 자루만 편다. 반대 손의 칼집은 베는 쪽으로 입구를 올린다.
+      if(!p.steel||p.steel.cut)break;
+      g.scale(C(p.a)<0?-1:1,1);
+      at(1+2*pulse,-2-pulse,-.23-.19*snap-.12*pulse);
+      shape(B,1,1,-1.7,-17,-1.3,-20,-.3,-17,1.3,1,1.7);
+      shape(H,1,0,-.9,-17,-.6,-18,0,0,.1);
+      shape(p.steel.c.gold,1,1,-2,-1,-2,-1,2,1,2);
+      g.restore();break;
   }
   g.restore();
 });

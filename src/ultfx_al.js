@@ -1,6 +1,6 @@
 // 명품 필살기 (al): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
 //   얼굴 · 몸 · 손은 그리지 않고 물건과 장면 하나로 그 사람이 되게 한다:
-//   말풍선과 발굽 자국(echobrass.js) · 닻과 쇠사슬(keelguard.js) · 당근 펜과 소리 물결(주디) · 발바닥 얼음과자(닉)
+//   말풍선과 발굽 자국(echobrass.js) · 닻과 쇠사슬(keelguard.js) · 당근 펜과 소리 물결(voicecoil.js) · 발바닥 얼음과자(닉)
 //   · 쭉 늘어나는 고무 띠(엘라스티걸) · 멈춘 물방울(퀵실버) · 물 위의 물살(대시).
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
@@ -35,29 +35,8 @@ function pts(V, to, dy) { var P = [], i; for (i = 0; i < to.length; i++) { var w
 // 닻을 들어 올리는 시간은 그대로 두고 쇠사슬은 keelguard에서 당긴다.
 wait('w_incredible', 0.32); wait('w_incredible_x', 0.32);
 
-// ───────── 주디 · 당근 펜 / 누구나 뭐든 될 수 있어: 당근 펜과 소리 물결 ─────────
-var JD = { car: '#ff8a2a', cdk: '#a84a0a', leaf: '#5ac83a', ldk: '#2a7a1a', rec: '#e8243a', wave: '#ffd27a', wdk: '#c88a2a' };
-// 큰 당근 모양 펜이 서서 빨간 불을 깜빡이고, 적에게로 굵은 소리 물결이 겹겹이 퍼져 나간다
-X.kind('judy_pen', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var t = U.follow(V, p), e = out(u01(f / 0.2)), a = fade(f, 0.82), bl = Math.floor(time * 6) % 2, px = x + p.s * 14, py = y - 4, an = Math.atan2(t[1] - 8 - (py - 20), t[0] - px), i;
-  for (i = 0; i < 4; i++) { var q = u01((f - 0.2 - i * 0.1) / 0.35); if (q <= 0 || q >= 1) continue; var d = 20 + q * (Math.sqrt((t[0] - px) * (t[0] - px) + (t[1] - py) * (t[1] - py)) - 10), r = 10 + q * 14; g.globalAlpha = a * (1 - q * 0.6); g.lineCap = 'round'; [[JD.wdk, 7], [JD.wave, 4]].forEach(function (C) { g.strokeStyle = C[0]; g.lineWidth = C[1]; g.beginPath(); g.arc(px + cos(an) * d * 0.2, py - 20 + sin(an) * d * 0.2, d * 0.85, an - r / d * 2.2, an + r / d * 2.2); g.stroke(); }); g.lineCap = 'butt'; }      // 소리 물결
-  g.globalAlpha = a; at(g, px, py, 0.25 * p.s, [p.sz * e, p.sz * e], function () {
-    col(g, JD.cdk, [-9, -34, 9, -34, 4, 4, 0, 10, -4, 4]); col(g, JD.car, [-7.6, -33, 7.6, -33, 3, 3, 0, 8, -3, 3]); g.fillStyle = JD.cdk; g.beginPath(); for (var j = 0; j < 4; j++) pk(g, [-6 + j * 0.8, -24 + j * 7, 2 - j * 0.5, -25 + j * 7, 1 - j * 0.5, -23.6 + j * 7, -6 + j * 0.8, -22.6 + j * 7]); g.fill();      // 당근 몸과 주름
-    col(g, JD.ldk, [-2, -34, -10, -50, -4, -48, 0, -40, 4, -50, 10, -46, 2, -34]); col(g, JD.leaf, [-1, -35, -8, -48, -3, -46, 0, -39, 4, -48, 8, -45, 1, -35]);      // 잎
-    ball(g, bl ? JD.rec : JD.cdk, 0, -26, 3.4); ball(g, '#fff', -1, -27, 1);      // 녹음 불
-  });
-  g.globalAlpha = 1;
-} });
-function judy(sid, big) {
-  if (!DS.SKILLS[sid]) return; var T = 0.34; wait(sid, T);
-  reg(sid, big, 'judy', function (c) { var t = tgt(c), s = t.x < c.ux ? -1 : 1; c.dim(T + 1.2).castPose(JD.car).sfx('tap'); c.fx('judy_pen', { x: c.ux, y: c.uy, s: s, tid: t.id, lx: t.x, ly: t.y, sz: big ? 1.6 : 1.4, dur: T + 1.0 }); c.at(0.2, function () { c.sfx('airTap'); }); }, function (c) {
-    var t = tgt(c);
-    c.boom('airReply').shake(big ? 0.4 : 0.3).stop(big ? 0.07 : 0.05).light(t.x, t.y, 40, JD.wave, 0.7, 0.35);
-    c.fx('shock', { x: t.x, y: t.y, r0: 4, r: big ? 44 : 34, w: 4, c: JD.wave, dust: JD.cdk, dur: 0.45 });
-    c.burst(t.x, t.y - 0.4, [JD.wave, JD.car, JD.leaf], big ? 14 : 10, { spd: 80, up: 40, life: 0.5, size: 2 });
-  });
-}
-judy('w_judy', false); judy('w_judy_x', true);
+// 당근 펜은 voicecoil에서 스피커를 편다. 원래 한 방의 시간표는 그대로 둔다.
+wait('w_judy', 0.34); wait('w_judy_x', 0.34);
 
 // ───────── 닉 · 발바닥 얼음과자 / 그걸 사기라고 해: 발바닥 얼음과자 ─────────
 var NK = { pop: '#e8304a', pdk: '#7a0a1a', plt: '#ff8aa0', stick: '#e8c88a', sdk: '#a8884a', ice: '#bfe8ff', idk: '#5aa8d8' };

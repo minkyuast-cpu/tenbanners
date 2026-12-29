@@ -16,9 +16,6 @@ function spark(g, x, y, r, col) { R(g, x-r, y, r*2+1, 1, col); R(g, x, y-r, 1, r
 function ring(g, x, y, rx, ry, n, w, col, ph) {
   for (var i = 0; i < n; i++) { var a = i*T/n + (ph || 0); R(g, x+cos(a)*rx-w/2, y+sin(a)*ry-w/2, w, w, col); }
 }
-function dots(g, x0, y0, x1, y1, n, w, col) {
-  for (var i = 0; i < n; i++) { var t = n > 1 ? i/(n-1) : 0; R(g, x0+(x1-x0)*t-w/2, y0+(y1-y0)*t-w/2, w, w, col); }
-}
 // 글자 그림. 숫자는 빛깔 차례(c[0] 테, c[1] 으뜸, c[2] 어두운, c[3] 곁, c[4] 흰, c[5]부터 그 사람만의 빛깔). 같은 빛깔이 이어진 가로줄은 한 번에 그린다.
 function stamp(g, rows, c, x, y, z, flip) {
   var dx = flip ? -z : z, left = x - rows[0].length*dx/2, top = y - rows.length*z/2;
@@ -38,7 +35,6 @@ var FIST = ['.0000000.','050505050','055555550','055555550','000000550','0555505
 var SWORD = ['..0..','.040.','.040.','.040.','.040.','.040.','00400','03330','.050.','.050.','..0..'];
 var MAGMA = ['..00000..','.0222220.','021212120','022222220','021322120','022212220','.0222220.','..02220..','..02120..'];
 var AXE = ['..0000...','.044440..','04444400.','044440550','04444055.','.04440.5.','..000..5.','.......5.','.......5.'];
-var BOOK = ['000000000','022222220','024444420','022222220','024442220','022222220','024444420','022222220','000000000'];
 
 // id, [으뜸, 어두운, 곁, 각성한 으뜸, 그 사람만의 빛깔...], 소리, 몸짓, 겨눔(self 제자리 · line 앞으로 · tile 맞는 자리 · multi 맞는 칸마다), 그리기
 function guest(id, cols, sound, pose, target, draw, soft) {
@@ -302,15 +298,6 @@ guest('shoto', ['#8fdcff','#2f6fa8','#f4f8ff','#ff7a2a','#8fdcff'], 'iceBreak', 
   if (f > .3 && !p.lean) { spark(g,x-18*s,y-22*s,2,c[3]); spark(g,x+18*s,y-20*s-rnd(sin(f*9)*3),2,s > 1 ? '#ffe45c' : c[3]); }
 });
 // ── 사교 ──
-// 라이토. 검은 공책에 이름이 적히고 사십 초 시계가 한 바퀴 돈다.
-guest('light', ['#e0443c','#16161e','#f4f0e8','#ff7a5a'], 'curse', 'sink', 'tile', function (g,p,f,x,y,s,c) {
-  var n = 12, i, r = 15*s, k = u01(f*1.5), z = s > 1 ? 3 : 2, by = y-34*s;
-  for (i = 0; i < n; i++) { var a = -PI/2+i*T/n, on = i/n <= k; R(g,x+cos(a)*r-1,y-6+sin(a)*r-1,on ? 3 : 2,on ? 3 : 2,on ? c[1] : c[3]); }
-  var ha = -PI/2+k*T; dots(g,x,y-6,x+cos(ha)*(r-4),y-6+sin(ha)*(r-4),4,2,W);
-  stamp(g,BOOK,c,x,by,z);
-  for (i = 0; i < 3; i++) { var w = rnd(u01(f*3-i*.5)*5*z); if (w > 0) R(g,x-2.5*z,by-2.5*z+i*2*z,w,z,c[1]); }
-  if (k >= 1) { spark(g,x,y-6,rnd(6*s),c[1]); R(g,x-1,y-9,3,6,W); }
-});
 // 디오. 시간이 멈추고, 멈춘 칼들이 한꺼번에 날아든다.
 guest('dio', ['#ffe45c','#3a3a48','#c9d2e4','#fff6a0'], 'ward', 'rise', 'self', function (g,p,f,x,y,s,c) {
   var q = ease(u01(f*3)), r = 44*s*q, n = p.lean ? 6 : 10, i, stop = f < .62, t = u01((f-.62)/.25);

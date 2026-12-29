@@ -94,34 +94,9 @@ function toshi(sid, big) {
 }
 
 // ───────── 로이 머스탱 · 손가락을 튕기면 실 같은 불씨가 달려가 터진다 / 한 번 더 튕기면 불바다 ─────────
-var RM = { deep: '#8c1a0a', rim: '#ff6a18', mid: '#ffb42a', core: '#fff2b8', glove: '#f6f2e8', cuff: '#2a3a78' };
-function flame(g, x, y, w, h, bend, a) {      // 끝이 휘는 불꽃 한 잎 (세 겹)
-  [[1.22, RM.deep, 0.55], [1, RM.rim, 1], [0.68, RM.mid, 1], [0.38, RM.core, 1]].forEach(function (m) { var u = w * m[0], v = h * m[0]; g.globalAlpha = a * m[2]; g.fillStyle = m[1]; g.beginPath(); g.moveTo(x - u * 0.6, y); g.quadraticCurveTo(x - u * 1.5, y - v * 0.42, x - u * 0.2 + bend * 0.2, y - v * 0.62); g.quadraticCurveTo(x + bend * 0.2, y - v * 0.8, x + bend, y - v); g.quadraticCurveTo(x + bend * 0.4 + u * 0.9, y - v * 0.7, x + u * 0.7 + bend * 0.2, y - v * 0.46); g.quadraticCurveTo(x + u * 1.35, y - v * 0.2, x + u * 0.6, y); g.quadraticCurveTo(x, y + u * 0.45, x - u * 0.6, y); g.fill(); });
-}
-X.kind('roy_hand', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 흰 장갑 낀 손: 엄지와 가운뎃손가락을 맞댔다가 튕긴다
-  var el = f * p.dur, a = min(1, f * 10) * (f > 0.88 ? (1 - f) / 0.12 : 1), sn = 0, k, D = '#8c8494'; p.ts.forEach(function (t) { if (el > t && el < t + 0.2) sn = max(sn, 1 - (el - t) / 0.2); }); if (el > p.ts[p.ts.length - 1]) sn = max(sn, 0.5); g.save(); g.translate(x - p.s * 6, y - 46); g.scale(p.s * p.sz, p.sz); g.rotate(0.1 - sn * 0.12);
-  function F(c, o) { function fin(x0, y0, x1, y1, w) { g.fillStyle = c; band(g, [[x0, y0], [(x0 + x1) / 2, (y0 + y1) / 2], [x1, y1]], function () { return w + o; }); g.fill(); disc(g, c, x1, y1, w + o); } poly(g, c, [[-11 - o, 20], [-12 - o, 2], [-8, -5 - o], [8 + o, -4 - o], [11 + o, 4], [9 + o, 20]]); fin(-9, 0, -13 - sn * 2, -17, 3); fin(-3.5, -3, -5, -23, 3.1); if (sn > 0.12) fin(3, 0, 9, 7, 3.1); else fin(3, -3, 13, -14, 3.1); fin(8, 0, 14 + sn * 2, -5 + sn * 9, 2.7); fin(-8, 9, sn > 0.12 ? 5 : 11, sn > 0.12 ? -20 : -12, 3.4); }
-  g.globalAlpha = a; F(D, 1.4); F(RM.glove, 0); poly(g, RM.cuff, [[-14, 18], [12, 18], [15, 36], [-17, 36]]); poly(g, '#c8a040', [[-14.4, 20], [12.4, 20], [12.8, 23], [-14.8, 23]]);
-  if (sn > 0.12) { k = sn; g.save(); g.translate(8, -21); g.rotate(el * 3); [0, 1].forEach(function (i) { g.rotate(PI / 4 * i); poly(g, i ? RM.core : RM.mid, [[-16 * k, 0], [-2.4, -2.4], [0, -16 * k], [2.4, -2.4], [16 * k, 0], [2.4, 2.4], [0, 16 * k], [-2.4, 2.4]]); }); g.restore(); } g.restore(); g.globalAlpha = 1;
-} });
-X.kind('roy_fuse', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 공기를 타고 달리는 실 같은 불씨
-  var tx = p.x1 * 16 + 8, ty = p.y1 * 16 + 4, h = min(1, f * 1.6), t = sg(f, 0.45, 1), P = [], i, q; for (i = 0; i <= 9; i++) { q = t + (h - t) * i / 9; P.push([x + (tx - x) * q + sin(q * 11 + p.sd) * 4 * (1 - q), y - 62 + (ty - y + 62) * q * q + sin(q * 15 + p.sd) * 3 * (1 - q)]); } g.globalAlpha = 1; g.fillStyle = RM.rim; band(g, P, function (u) { return 0.6 + u * 1.5; }); g.fill(); g.fillStyle = RM.core; band(g, P, function (u) { return 0.2 + u * 0.8; }); g.fill(); if (h < 1) { disc(g, RM.mid, P[9][0], P[9][1], 4.5); disc(g, W, P[9][0], P[9][1], 2.2); }
-} });
-X.kind('roy_fire', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 한 자리에서 터지는 불꽃 다발
-  var o = out(f * 4), a = f > 0.5 ? (1 - f) * 2 : 1, k = V.calmN ? 0 : f * p.dur * 16, i, z; y += 6; g.globalAlpha = a * 0.3; disc(g, RM.rim, x, y - p.r * 0.35, p.r * 1.2 * o, p.r * 0.9 * o); for (i = 0; i < p.n; i++) { z = (i + 0.5) / p.n * 2 - 1; flame(g, x + z * p.r * 0.72 * o, y + Math.abs(z) * -3, p.r * 0.3, p.r * (1.7 - Math.abs(z) * 0.8) * o * (0.9 + 0.1 * sin(k + i * 2)), z * p.r * 0.7 + sin(k + i) * 3, a); } g.globalAlpha = 1;
-} });
-X.kind('roy_sea', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 바깥으로 밀려나는 불의 물결
-  var o = out(f * 1.7), r = p.r * (0.25 + 0.75 * o), a = f > 0.55 ? (1 - f) / 0.45 : 1, k = V.calmN ? 0 : f * p.dur * 14, n = p.lean ? 11 : 17, i, b, Q = []; y += 4; g.globalAlpha = a * 0.18; disc(g, RM.rim, x, y, r, r * 0.55); for (i = 0; i < n; i++) { b = i / n * PI * 2 + p.sd % 1; Q.push([b, sin(b)]); } Q.sort(function (u, v) { return u[1] - v[1]; }).forEach(function (q, i) { b = q[0]; var h = p.h * (0.75 + 0.35 * sin(k + b * 3)) * (0.5 + 0.5 * o); flame(g, x + cos(b) * r, y + sin(b) * r * 0.55, p.h * 0.26, h, cos(b) * h * 0.5, a * 0.95); }); g.globalAlpha = 1;
-} });
 function roy(sid, big) {
-  var B = big ? [0.42, 0.56, 0.7, 0.84, 1.5] : [0.42, 0.6, 1.08], n = B.length - 1;
+  var B = big ? [0.42, 0.56, 0.7, 0.84, 1.5] : [0.42, 0.6, 1.08];
   U.combo(sid, { beats: B, w: big ? [1, 1, 1, 1, 2.8] : [1, 1, 2], k: big ? 1.13 : 1.09, desc: big ? '손가락을 튕길 때마다 불씨가 달려가 네 번 터지고, 마지막에 불바다가 밀려간다. 둘레 3칸 적에게 모두 더해 공격의 270%만큼 마법 피해와 화상 10초. 한 칸 밀어낸다. 약점: 물가 두 칸 안에서는 가장 약하고 마른 땅에서는 조금 세다.' : '장갑 낀 손가락을 튕겨 불씨를 두 번 터뜨리고, 한 번 더 튕겨 둘레를 태운다. 둘레 3칸 적에게 모두 더해 공격의 200%만큼 마법 피해와 화상 8초. 약점: 물가 두 칸 안에서는 가장 약하고 마른 땅에서는 조금 세다.' });
-  reg(sid, 'mustang', big, {
-    cast: function (c) { con(c); c.dim(big ? 1.8 : 1.3).castPose(RM.mid); c.fx('roy_hand', { x: c.o[0], y: c.o[1], s: c.s0, sz: big ? 0.92 : 0.82, ts: big ? [0.26, 0.4, 0.54, 0.68, 1.26] : [0.26, 0.44, 0.88], dur: B[n] + 0.4 }); B.forEach(function (t, i) { c.at(t - 0.16, function () { c.sfx('guard'); var Q = []; c.near(c.o[0], c.o[1], 3, function (x, y) { Q.push([x, y]); }, 6); Q.forEach(function (q, j) { if (i === n || Q.length < 3 || j % n === i % Q.length || j % 2 === i % 2) c.fx('roy_fuse', { x: c.o[0] + c.s0 * 0.4, y: c.o[1], x1: q[0], y1: q[1], dur: 0.24 }); }); }); }); },
-    beat: function (c, i, last) {
-      var Q = marks(c), o = c.o; if (!last) { c.sfx('boom').shake(0.16).light(c.cx, c.cy, 34, RM.rim, 0.6, 0.25); Q.slice(0, 6).forEach(function (q, j) { if (Q.length < 3 || j % 2 === i % 2) c.fx('roy_fire', { x: q[0], y: q[1], r: 17, n: 3, dur: 0.42 }); c.burst(q[0], q[1], [RM.mid, RM.rim, '#4a3028'], 3, { spd: 80, up: 60, life: 0.4, size: 2 }); }); return; }
-      c.boom('fireRoar').shake(big ? 0.45 : 0.32).stop(big ? 0.09 : 0.07).flash(RM.mid, big ? 0.1 : 0.08).light(o[0], o[1], 44, RM.rim, 0.85, 0.7); if (big) c.wash(RM.rim, 0.1, 0.8); c.fx('roy_sea', { x: o[0], y: o[1], r: big ? 66 : 54, h: big ? 36 : 28, lean: c.lite, dur: big ? 0.85 : 0.75 }); if (big) c.at(0.16, function () { c.sfx('boom').fx('roy_sea', { x: o[0], y: o[1], r: 40, h: 50, lean: 1, dur: 0.6 }); }); Q.slice(0, 6).forEach(function (q) { bits(c, q[0], q[1], [RM.mid, RM.rim, '#3a2420'], big ? 4 : 3); }); c.fx('crack', { x: o[0], y: o[1] + 0.3, r: big ? 48 : 36, n: 10, c: RM.rim, dur: 2.4 });
-    } });
 }
 
 // ───────── 우르키오라 · 검은 박쥐 날개와 초록 테의 검은 빛 / 두 손으로 던지는 번개 창 ─────────

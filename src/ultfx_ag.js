@@ -1,6 +1,6 @@
 // 명품 필살기 (ag): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
 //   얼굴과 몸을 크게 그대로 그리지 않고 물건 · 그림자 · 동작으로 알아보게 한다 (원작 그림을 옮기지 않는다):
-//   로켓의 시계 장치(clockbomb.js) · 떠오르는 큰 바위와 은빛 구슬(그로구) · 갈라지는 화살(splitflight.js)
+//   로켓의 시계 장치(clockbomb.js) · 떠오르는 큰 바위와 은빛 구슬(cradlerock.js) · 갈라지는 화살(splitflight.js)
 //   · 도는 봉과 노란 깃털(로빈) · 해 아래 큰 눈송이(올라프).
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
@@ -8,16 +8,12 @@ var DS = globalThis.DS = globalThis.DS || {};
 var X = DS.skfx, U = DS.ultfx; if (!X || !U) return;
 var sin = Math.sin, cos = Math.cos, PI = Math.PI, max = Math.max, min = Math.min, abs = Math.abs, hs = X.hs, W = '#ffffff', u01 = U.u01, out = U.out, frame = U.frame;
 function reg(sid, big, guest, cast, beat) { if (DS.SKILLS[sid]) X.reg(sid, { tier: big ? 5 : 4, guest: guest, own: 1, cast: function (c) { if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c); cast(c); }, beat: beat }); }
-function disc(g, x, y, rx, ry, keep) { if (!keep) g.beginPath(); g.moveTo(x + rx, y); g.ellipse(x, y, max(0.1, rx), max(0.1, ry), 0, 0, PI * 2); }
 function poly(g, P, keep) { if (!keep) g.beginPath(); g.moveTo(P[0], P[1]); for (var i = 2; i < P.length; i += 2) g.lineTo(P[i], P[i + 1]); g.closePath(); if (!keep) g.fill(); }
 // 둥근 끝의 굵은 줄: 어두운 테 위에 밝은 몸 (빛깔마다 path 하나)
 function line2(g, P, w, c0, c1) { g.lineCap = 'round'; g.lineJoin = 'round'; [[c0, w + 2.6], [c1, w]].forEach(function (C) { if (!C[0]) return; g.strokeStyle = C[0]; g.lineWidth = C[1]; g.beginPath(); P.forEach(function (q) { g.moveTo(q[0], q[1]); for (var i = 2; i < q.length; i += 2) g.lineTo(q[i], q[i + 1]); }); g.stroke(); }); g.lineCap = 'butt'; g.lineJoin = 'miter'; }
 function wait(sid, T) { X.def(sid, { beats: [T] }); }      // 한 방 그대로, 준비 동작의 틈만 둔다 (skdmg live 로 잰다)
 function fade(f, a) { return f > a ? max(0, (1 - f) / (1 - a)) : 1; }
-// 실루엣 붓: 점을 이어 칠한다 (keep 이면 지금 path 에 보태기만). 같은 빛깔은 path 하나로
-function pk(g, a) { g.moveTo(a[0], a[1]); for (var i = 2; i < a.length; i += 2) g.lineTo(a[i], a[i + 1]); g.closePath(); }
 function col(g, c, a) { g.fillStyle = c; poly(g, a); }
-function ball(g, c, x, y, r, r2) { g.fillStyle = c; disc(g, x, y, r, r2 || r); g.fill(); }
 function at(g, x, y, r, s, fn) { g.save(); g.translate(x, y); g.rotate(r); if (s.length) g.scale(s[0], s[1]); else g.scale(s, s); fn(); g.restore(); }
 function upx(w) { return [w.x * 16 + 8, w.y * 16 + 2]; }      // 맞은 이의 발밑 (그림 좌표)
 
@@ -25,32 +21,7 @@ function upx(w) { return [w.x * 16 + 8, w.y * 16 + 2]; }      // 맞은 이의 �
 // 양쪽 울림포는 windlass.js에서 그린다. 기존 준비 시간은 유지한다.
 wait('w_chewie', .3); wait('w_chewie_x', .3);
 
-// ───────── 그로구 · 작은 손의 힘 / 깊은 잠: 고요히 떠오르는 큰 바위 ─────────
-var GR = { glow: '#a8f088', gdk: '#4a9a3a', rock: '#9a948a', rdk: '#5a554e', rlt: '#c8c2b6', orb: '#e8eef4', odk: '#8a94a4', dust: '#c8b8a0' };
-// 큰 바위와 둘레의 작은 돌들이 고요히 떠오르고, 아래로 초록 숨결이 번진다. 곁에 작은 은빛 구슬 하나. 끝에 살며시 내려앉으며 먼지 고리
-X.kind('grogu_rock', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var e = out(u01(f / 0.2)), up = X.ease ? X.ease(u01(f / 0.35)) * (1 - X.ease(u01((f - 0.7) / 0.18))) : 1, a = fade(f, 0.88), bx = x + p.s * 34, by = y + 18, lift = up * 30 * p.sz, wob = V.calmN ? 0 : sin(time * 3) * 2 * up, i, land = u01((f - 0.86) / 0.14);
-  g.globalAlpha = a * 0.35 * up; [[GR.gdk, 1], [GR.glow, 0.6]].forEach(function (C) { g.fillStyle = C[0]; g.beginPath(); for (i = 0; i < 3; i++) { var r = (24 + i * 14 + (V.calmN ? 0 : sin(time * 4 + i) * 3)) * p.sz * C[1]; disc(g, bx, by, r, r * 0.34, 1); } g.fill(); });      // 바위 아래로 번지는 초록 숨결
-  g.globalAlpha = a * (0.3 - 0.15 * up); ball(g, '#000', bx, by + 2, 34 * p.sz, 8 * p.sz);
-  g.globalAlpha = a; g.fillStyle = GR.rdk; g.beginPath(); for (i = 0; i < 6; i++) { var an = i / 6 * PI * 2 + (V.calmN ? 0 : time * 0.8), rx = bx + cos(an) * 44 * p.sz, ry = by - lift * (0.6 + 0.4 * hs(i, 3)) - 14 + sin(an) * 12 + wob, z = (3 + hs(i, 5) * 3) * p.sz; pk(g, [rx - z, ry, rx - z * 0.4, ry - z, rx + z, ry - z * 0.6, rx + z * 0.7, ry + z * 0.6]); } g.fill();      // 둘레의 작은 돌들
-  at(g, bx, by - lift + wob, 0, [p.sz * e, p.sz * e], function () {
-    col(g, GR.rdk, [-34, 0, -30, -18, -16, -32, 6, -35, 24, -27, 34, -11, 32, 3, 15, 8, -15, 8]); col(g, GR.rock, [-31, -1, -27, -17, -15, -29, 6, -32, 22, -25, 31, -11, 29, 2, 14, 6, -14, 6]);
-    col(g, GR.rdk, [-29, -3, -14, 2, 14, 2, 28, -2, 26, 4, 12, 7, -12, 7, -27, 3]); col(g, GR.rlt, [-23, -18, -12, -27, 2, -29, -4, -23, -16, -15]);      // 아래쪽 그늘과 빛 받은 윗면
-    g.strokeStyle = GR.rdk; g.lineWidth = 1.4; g.lineCap = 'round'; g.beginPath(); g.moveTo(-6, -30); g.lineTo(-2, -22); g.lineTo(-8, -14); g.lineTo(-4, -6); g.moveTo(16, -24); g.lineTo(12, -16); g.lineTo(18, -9); g.stroke(); g.lineCap = 'butt';      // 금 두 줄
-    g.fillStyle = GR.gdk; g.beginPath(); g.moveTo(-14, -30); g.quadraticCurveTo(4, -38, 20, -27); g.quadraticCurveTo(4, -33, -14, -27); g.closePath(); g.fill();      // 이끼 한 줄
-  });
-  var ox = x - p.s * 10, oy = y - 30 + (V.calmN ? 0 : sin(time * 2.4) * 3); ball(g, GR.odk, ox, oy, 5.4); ball(g, GR.orb, ox - 0.8, oy - 0.8, 4.4); ball(g, W, ox - 2, oy - 2, 1.4);      // 곁에 떠 있는 작은 은빛 구슬
-  if (land > 0 && land < 1) { g.globalAlpha = 1 - land; g.strokeStyle = GR.dust; g.lineWidth = 5 * (1 - land) + 1; g.beginPath(); g.ellipse(bx, by + 4, (30 + land * 40) * p.sz, (8 + land * 12) * p.sz, 0, 0, PI * 2); g.stroke(); }      // 먼지 고리
-  g.globalAlpha = 1;
-} });
-function grogu(sid, big) {
-  if (!DS.SKILLS[sid]) return;      // 피해가 없는 기술이라 엔진 박자 그대로
-  reg(sid, big, 'grogu', function (c) { c.dim(1.8).castPose(GR.glow).sfx('holy'); c.fx('grogu_rock', { x: c.ux, y: c.uy, s: c.dx < -0.01 ? -1 : 1, sz: big ? 1.35 : 1.15, dur: 1.8 }); }, function (c) {
-    c.at(1.55, function () { c.sfx('quakeHit').shake(big ? 0.24 : 0.16); });      // 살며시 내려앉는다
-    c.at(0.4, function () { c.sfx('shield'); c.hits(function (x, y) { c.fx('shock', { x: x, y: y, r0: 2, r: 16, w: 2, c: GR.glow, dust: GR.gdk, dur: 0.5 }); c.burst(x, y - 0.6, [GR.glow, GR.gdk, W], 4, { spd: 20, up: 50, grav: -20, life: 0.8, size: 2 }); }, 10); });
-  });
-}
-grogu('w_grogu', false); grogu('w_grogu_x', true);
+// 이끼 바위와 구슬은 보호막과 함께 cradlerock.js에서 그린다.
 
 // 연사와 갈라지는 화살은 splitflight.js에서 그린다.
 wait('w_greenarrow', .32); wait('w_greenarrow_x', .32);

@@ -90,7 +90,7 @@ module.exports=async (page,shot,L)=>{
           if(id==='neji'||id==='thing'&&big)traces.push([actor,'attire']);
           if(id==='heiter')traces.push([actor,'shelter']);
           if(id==='puss')traces.push([actor,'splinter']);
-          if(id==='drogo')traces.push([victim,'splinter']);
+          if(id==='drogo'||id==='junghyuk')traces.push([victim,'splinter']);
           if(id==='odysseus'||id==='sasuke'||['gangrim','youngi'].includes(id)&&big)traces.push([victim,'seam']);
           if(['gangrim','youngi'].includes(id))traces.push([victim,'snare']);
           if(id==='okoye'||id==='mumen')traces.push([actor,'attire']);
@@ -101,7 +101,7 @@ module.exports=async (page,shot,L)=>{
             traces.push([victim,'spray']);
             if(big)traces.push([victim,'snare']);
           }
-          if(id==='saturn'||id==='brienne')traces.push([actor,'vow']);
+          if(id==='saturn'||id==='brienne'||id==='grogu')traces.push([actor,'vow']);
           if(id==='saturn'||id==='kakashi'&&big)traces.push([actor,'attire']);
           if(id==='akai'){
             traces.push([victim,'seam'],[victim,'smudge']);
@@ -110,8 +110,8 @@ module.exports=async (page,shot,L)=>{
           if(id==='doflamingo')traces.push([victim,'snare'],[victim,'splinter']);
           if(id==='hook')traces.push([victim,'seam']);
           if(id==='sakura'||id==='magneto'||id==='rocklee')traces.push([victim,'splinter']);
-          if(id==='nobara')traces.push([victim,'snare']);
-          if(id==='agwi')traces.push([victim,big?'smudge':'snare']);
+          if(id==='nobara'||id==='judy')traces.push([victim,'snare']);
+          if(id==='agwi'||id==='light')traces.push([victim,big?'smudge':'snare']);
           if(id==='yoriichi')traces.push([actor,'attire']);
           if(id==='tinker')traces.push([victim,'seam']);
           if(['quill','lancelot','popeye','jekyll','josuke'].includes(id)||id==='hannibal'&&big)traces.push([actor,'attire']);
@@ -229,6 +229,12 @@ module.exports=async (page,shot,L)=>{
           if(id==='donkey')traces.push([actor,'attire']);
           if(id==='madara'||big&&['law','legolas'].includes(id))traces.push([victim,'seam']);
           if(['donkey','law','legolas','tailung'].includes(id)||big&&id==='madara')traces.push([victim,'snare']);
+          if(id==='woody')traces.push([victim,big?'snare':'seam']);
+          if(id==='mustang')traces.push([victim,'cinder']);
+          if(id==='hermione'){
+            traces.push([victim,'snare']);
+            if(big)traces.push([victim,'seam']);
+          }
           for(const [who,slot] of traces)check(!!M.worn(v,who,slot),'남은 효과 '+slot);
           for(const who of [actor,victim]){
             const pen=cv.getContext('2d');
@@ -256,5 +262,5 @@ module.exports=async (page,shot,L)=>{
     return {fields,duels,inherited,errors:D.skfx.stat.err,counts};
   },roster);
   console.log('hits',result.counts.join(','));
-  L.assert(result.fields===426&&result.duels===852&&result.inherited===788&&!result.errors,'들판 426회, 전당 양쪽 852회와 계승 788회');
+  L.assert(result.fields===440&&result.duels===880&&result.inherited===816&&!result.errors,'들판 440회, 전당 양쪽 880회와 계승 816회');
 };

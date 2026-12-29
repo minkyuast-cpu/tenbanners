@@ -155,16 +155,7 @@ guest('hitsugaya', ['#8fdcff','#2f6fa8','#f4f8ff','#d8f6ff'], 'iceBreak', 'rise'
   }
   B(g,x-1,y-8,3,3,W); if (!p.lean) ring(g,x,y+4,r*.9,r*.45,4,2,c[3],0);
 });
-// 머스탱. 손가락을 튕기면 불꽃이 줄을 타고 가서 둘레가 터진다.
-guest('mustang', ['#ff7a2a','#c8322c','#ffe45c','#ffb03a'], 'emberPop', 'back', 'self', function (g,p,f,x,y,s,c) {
-  var q = ease(u01((f-.12)*1.7)), r = 46*s*q, n = p.lean ? 8 : 12, i;
-  if (f < .2) { spark(g,x+p.dx*7,y-14,3,c[3]); return; }
-  ring(g,x,y+4,r*.5,r*.25,8,2,c[3],f*4);
-  for (i = 0; i < n; i++) {
-    var a = i*T/n+.2, h = max(3,rnd((10+5*sin(f*24+i*2))*s*(1-q*.4))), xx = x+cos(a)*r, yy = y+4+sin(a)*r*.5;
-    R(g,xx-2,yy-h,5,h,i%2 ? c[1] : c[2]); R(g,xx-1,yy-h+2,2,max(1,h-4),c[3]); R(g,xx,yy-h-3,2,2,'#5a5a68');
-  }
-});
+// 머스탱의 장갑과 불씨는 flint.js에 있다.
 // ── 해병 ──
 // 알폰스. 땅에 연성진이 그려지고 큰 쇠주먹이 내지른다.
 guest('alphonse', ['#8fd0ff','#5a6478','#c9d2e4','#c8f0ff','#9aa4b8'], 'shieldSlam', 'back', 'self', function (g,p,f,x,y,s,c) {

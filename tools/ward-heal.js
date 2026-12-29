@@ -3,14 +3,15 @@
 module.exports=async(page,L,hero)=>{
   const report=await page.evaluate(hero=>{
     const kit=hero==='leorio',dew=hero==='tsunade',ray=hero==='unohana',lotus=hero==='dukchun',beacon=hero==='byunggu',pace=hero==='recoverygirl',radio=hero==='profx',shell=hero==='anya';
+    const rock=hero==='grogu',both=ray||lotus||rock;
     const gift=pace||radio||shell,effect=pace?'quick':radio?'atk':shell?'def':'shd',slot=pace?'pace':radio?'rally':shell?'plate':'vow';
     const D=DS,M=D.ultMotion,cv=document.createElement('canvas'),g=cv.getContext('2d',{willReadFrequently:true});
     const save=D.newSave('봄','mon'),before=JSON.stringify(save),views=[new D.View(cv),new D.View(cv)];
     const modes=['full','inherit','duel','live','batch','lite','auto','calm','top','off','cancel','move','healthy','filled','clean','block','later','strong','expire','reset','win','gone','dead'];
     let count=0;
     for(const big of [false,true])for(const face of [1,-1])for(const mode of modes){
-      if(!ray&&!lotus&&!beacon&&!gift&&!big&&modes.indexOf(mode)>=modes.indexOf('block'))continue;
-      const ward=big||ray||lotus||beacon||gift;
+      if(!both&&!beacon&&!gift&&!big&&modes.indexOf(mode)>=modes.indexOf('block'))continue;
+      const ward=big||both||beacon||gift;
       const id=D.wiUlt(hero,big),key=['inherit','live'].includes(mode)?D.ascUltSk(id):id;
       const check=(ok,msg)=>{if(!ok)throw Error([key,face,mode,msg].join(' '));};
       const duel=['duel','live'].includes(mode),v=views[+duel];
@@ -74,7 +75,7 @@ module.exports=async(page,L,hero)=>{
       if(pace)check(gear(u).buff===u.buffs.quick&&gear(u).buff.t===(big?14:12)&&m.q(u)===(big?.7:.8),'행동 소모와 시간');
       else if(radio)check(gear(u).buff===u.buffs.atk&&gear(u).buff.t===(big?12:10)&&gear(u).buff.p===(big?20:15),'공격 강화와 남은 시간');
       else if(shell)check(gear(u).buff===u.buffs.def&&gear(u).buff.t===(big?12:10)&&gear(u).buff.p===(big?25:20),'방어 강화와 남은 시간');
-      else if(ward)check(gear(u).shd===u.buffs.shd&&gear(u).shd.t===(ray||lotus?(big?14:12):beacon&&big?12:10),'보호 시간');
+      else if(ward)check(gear(u).shd===u.buffs.shd&&gear(u).shd.t===(both?(big?14:12):beacon&&big?12:10),'보호 시간');
       function paint(fn){
         g.clearRect(0,0,v.W,v.H);fn();check(g.globalAlpha===1&&g.getTransform().isIdentity,'그림 복구');
         const pixels=g.getImageData(0,0,v.W,v.H).data;
@@ -99,8 +100,8 @@ module.exports=async(page,L,hero)=>{
           u.dead=true;check(!shower(.37)&&!frame()&&gear(pal),'이미 받은 가호');u.dead=false;
         }
       }
-      check(a.cut===(mode==='cancel'||(beacon||radio||ray||dew)&&big&&mode==='move')&&taps.length===(a.cut?1:kit?2:dew?(big?8:4):ray?(big?6:3):lotus?(big?4:2):shell?(big?3:2):gift?(big?5:3):beacon?(big?5:2):big?4:3),'실제 회복 횟수');
-      if(mode==='full'&&(beacon||lotus||ray)){
+      check(a.cut===(mode==='cancel'||(beacon||radio||ray||dew||rock)&&big&&mode==='move')&&taps.length===(a.cut?1:kit?2:dew?(big?8:4):ray?(big?6:3):lotus||rock?(big?4:2):shell?(big?3:2):gift?(big?5:3):beacon?(big?5:2):big?4:3),'실제 회복 횟수');
+      if(mode==='full'&&(beacon||both)){
         const got=taps.map(t=>t.heal.find(h=>h.id===pal.id).n);
         if(big)check(taps[0].gauge.length>0&&taps.slice(1).every(t=>!t.gauge.length),'첫 박자 행동 게이지');
         else if(lotus)check(got[1]>got[0]&&taps.every(t=>!t.gauge.length),'두 번째에 더 큰 회복');

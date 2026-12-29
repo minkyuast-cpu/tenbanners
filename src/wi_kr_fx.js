@@ -74,15 +74,7 @@ function guest(id, cols, sound, pose, target, draw, soft) {
 }
 
 // ── 보병 ──
-// 유중혁. 한 칼. 검은 칼자국 하나가 금빛 테를 두르고 지나간다.
-guest('junghyuk', ['#f7c75b','#16161e','#c9d2e4','#fff1b6'], 'slash', 'back', 'tile', function (g,p,f,x,y,s,c) {
-  var m = Math.sqrt(p.bx*p.bx+p.by*p.by), ax = m ? -p.bx/m : p.dx, ay = m ? -p.by/m : p.dy, q = u01(f*5), n = p.lean ? 7 : 11, i;
-  for (i = 0; i < n && i <= q*(n-1); i++) {
-    var t = i/(n-1)-.5, w = rnd((1-abs(t)*2)*4*s)+1, xx = x+(ax*.4-ay)*t*40*s, yy = y-7+(ay*.4+ax)*t*40*s;
-    R(g,xx-w-1,yy-w-1,w*2+2,w*2+2,c[1]); R(g,xx-w,yy-w,w*2,w*2,c[2]);
-  }
-  if (q >= 1 && f < .6) { spark(g,x,y-7,rnd(6*s),W); R(g,x-20*s,y-7,rnd(40*s),1,W); }
-});
+// 유중혁은 ultfx_g.js와 nightsteel.js에서 그린다.
 // 이그리트. 붉은 기사가 큰 칼을 내리긋고 칼바람이 길게 뻗는다.
 guest('igris', ['#e0443c','#5a1c1c','#c9d2e4','#b08aff'], 'slash', 'back', 'line', function (g,p,f,x,y,s,c) {
   var q = ease(u01(f*1.8)), L = min(84,p.reach), n = p.lean ? 8 : 12, hz = abs(p.dx) >= abs(p.dy), i;

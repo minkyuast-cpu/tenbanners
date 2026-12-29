@@ -37,6 +37,7 @@ function hand(g, x, y, r, s, flip) {      // 손톱 긴 손. 손가락이 +x 로
 // 리카: 긴 머리, 눈 없는 얼굴에 웃는 이. 두 손의 자리는 실제 박자에 맞춘다.
 X.kind('yuta_rika', { L: 1, draw: function (g, p, f, time, V, x, y) {
   if (!DS.ultMotion.visibleCaster(V, p.a)) return;
+  if (x == null) { x = p.x * 16 + 8; y = p.y * 16 + 8; }
   var el = f * p.dur, up = V.calmN ? 1 : out(el * 3), a = min(1, el * 6) * (1 - u01((el - p.fin) * 3.4)), k = V.calmN ? 0 : sin(el * 5) * 1.5, z = p.big ? 0.94 : 0.84, i, H = [[-34, -44, -2.2], [34, -44, -0.95]], s;
   function mv(h, A, q) { if (V.calmN) return; q = X.ease(u01(q)); H[h] = [H[h][0] + (A[0] - H[h][0]) * q, H[h][1] + (A[1] - H[h][1]) * q, H[h][2] + (A[2] - H[h][2]) * q]; }
   if (p.big) { mv(0, [-17, -80, -0.5], el * 4); mv(1, [17, -80, -2.65], el * 4); mv(0, [-52, 6, 2.6], (el - p.hit + 0.12) * 8); mv(1, [52, 6, 0.5], (el - p.hit + 0.12) * 8); }
@@ -53,6 +54,7 @@ X.kind('yuta_rika', { L: 1, draw: function (g, p, f, time, V, x, y) {
 // 순애: 두 손 사이에 모이는 힘. 터질 때는 검은 가시 테를 두른 분홍 꽃처럼 벌어진다
 X.kind('yuta_love', { L: 1, draw: function (g, p, f, time, V, x, y) {
   if (!DS.ultMotion.visibleCaster(V, p.a)) return;
+  if (x == null) { x = p.x * 16 + 8; y = p.y * 16 + 8; }
   var el = f * p.dur, q = u01(el / p.hit), b = el - p.hit, i, z, k = V.calmN ? 0 : el * 3, r, n = 18;
   if (b < 0) { r = 4 + 15 * q; var cy = V.calmN ? y - 73 : y - 92 + 84 * Math.pow(u01((el - p.hit + 0.14) / 0.14), 2);
     if (!DS.ultMotion.compactCast(V)) for (i = 0; i < 8; i++) { z = (el * 1.6 + i / 8) % 1; var an = i * 0.8 + el * 2, d = (1 - z) * 48; g.globalAlpha = z * 0.8; g.fillStyle = i % 2 ? YU.hot : YU.rim; frame(g, x + cos(an) * d, cy + sin(an) * d, an, function () { lens(g, -2, 12 * (1 - z) + 3, 1.6); g.fill(); }); }
@@ -191,6 +193,8 @@ batman('w_batman', false); batman('w_batman_x', true);
 var JU = { ink: '#0a0612', violet: '#7a4dff', deep: '#2c1a5c', glass: '#c9b8ff', gold: '#ffcf5a', pale: '#fff4d6' };
 // 하늘 한 장: 벨 때마다 금이 번지고(p.cr = [때, 번진 만큼]), 끝내 조각나 쏟아진다. 뚫린 자리에 별이 보인다
 X.kind('junghyuk_sky', { L: 1, draw: function (g, p, f, time, V, x, y) {
+  if (!DS.ultMotion.visibleCaster(V, p.a)) return;
+  if (x == null) { x = p.x * 16 + 8; y = p.y * 16 + 8; }
   var el = f * p.dur, n = 10, R = p.r, i, A = [], b = el - p.hit, r = 0, e; p.cr.forEach(function (C, j) { var a = j ? p.cr[j - 1][1] : 0; if (el >= C[0]) r = a + (C[1] - a) * out((el - C[0]) * 9); });
   for (i = 0; i <= n; i++) { var z = (i % n + 0.6 * hs(i % n, p.sd)) / n * PI * 2, q = R * (0.3 + 0.22 * hs(i % n, 4)), w = R * (0.85 + 0.3 * hs(i % n, 9)); A.push([cos(z) * q, sin(z) * q * 0.82, cos(z) * w, sin(z) * w * 0.82]); }
   g.save(); g.translate(x, y - 8);
@@ -200,23 +204,23 @@ X.kind('junghyuk_sky', { L: 1, draw: function (g, p, f, time, V, x, y) {
     for (i = 0; i < n * 2; i++) { var j = i >> 1, I = i % 2, P = A[j], Q = A[j + 1], cx = I ? (P[2] + Q[0]) / 2 : (P[0] + Q[0]) / 3, cy = I ? (P[3] + Q[1]) / 2 : (P[1] + Q[1]) / 3, m = 1 - u01(b * 0.9); g.save(); g.translate(cx * (1 + b * 2.2 * (0.6 + hs(i, 5))), cy * (1 + b * 1.2) + 150 * b * b * (0.5 + hs(i, 6)) - 26 * b); g.rotate((hs(i, 8) - 0.5) * b * 9); g.scale(m, m); g.globalAlpha = u01(1.9 - b * 2.6); g.fillStyle = [JU.glass, JU.violet, JU.deep][i % 3]; if (I) poly(g, [P[0] - cx, P[1] - cy, P[2] - cx, P[3] - cy, Q[2] - cx, Q[3] - cy, Q[0] - cx, Q[1] - cy]); else poly(g, [-cx, -cy, P[0] - cx, P[1] - cy, Q[0] - cx, Q[1] - cy]); g.restore(); } }
   g.restore(); g.globalAlpha = 1;
 } });
-// 기운으로 길어진 검은 칼: 치켜들었다가(p.up) 내리긋는다
-X.kind('junghyuk_blade', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, h = out(el * 5), q = X.ease(u01((el - p.up) / 0.12)), a = min(1, el * 8) * (1 - u01((el - p.up - 0.16) * 5)), S = p.a - p.s * 2.05, A = S + p.s * q * 2.25, L = p.len * h, k = V.calmN ? 0 : Math.floor(el * 16), i;
-  g.save(); g.translate(x, y - 6); if (q > 0) { g.globalAlpha = a * 0.5; g.fillStyle = JU.violet; g.beginPath(); g.arc(0, 0, L, S, A, p.s < 0); g.arc(0, 0, L * 0.55, A, S, p.s > 0); g.closePath(); g.fill(); g.globalAlpha = a; g.fillStyle = JU.gold; g.beginPath(); g.arc(0, 0, L, S, A, p.s < 0); g.arc(0, 0, L * 0.93, A, S, p.s > 0); g.closePath(); g.fill(); }
-  g.rotate(A); g.scale(1, p.s); lay(g, a, JU.violet, JU.gold, JU.ink, function (m) { var w = p.w * m; g.beginPath(); g.moveTo(6, -w * 0.7); for (i = 1; i < 7; i++) g.lineTo(6 + (L - 14) * i / 7, -w * (m > 1 && i % 2 ? 1.5 + 0.9 * hs(i + k, p.sd) : 1.1 - i * 0.03)); g.lineTo(L + 4, -w * 0.2); g.quadraticCurveTo(L * 0.9, w * 0.9, L * 0.7, w); g.lineTo(6, w * 0.8); g.closePath(); g.fill(); }); g.restore(); g.globalAlpha = 1;
-} });
 X.sound && X.sound('junghyukGlass', function (tone, noise) { noise(0.3, 0.22, 4600, 0.8, 0, 'highpass'); tone(2600, 1200, 0.16, 'triangle', 0.08, 0.02); tone(3300, 1500, 0.2, 'triangle', 0.06, 0.08); tone(70, 34, 0.5, 'sine', 0.24); }, 1.5);
 function junghyuk(sid, big) {
   var B = big ? [0.56, 0.84, 1.12, 1.72] : [0.42, 0.98], last0 = B.length - 1;
   if (!U.combo(sid, big ? { beats: B, w: [1, 1, 1, 3.6], k: 1.12, desc: '2칸 안의 적 하나를 길어진 칼로 세 번 내리긋고, 금이 간 하늘째 깨뜨린다. 모두 더해 430%. 두 칸 밀어내고 방어를 10초 동안 30% 낮추며 게이지를 30 깎는다. 이번 삶에는 아끼지 않는다. 약점: 싸움에서 처음 쓸 때 세고 그다음부터는 약하다.' }
     : { beats: B, w: [1, 2.2], k: 1.02, desc: '2칸 안의 적 하나를 한 칼에 베면, 한 박자 뒤에 그 자리의 하늘이 깨진다. 모두 더해 340%. 두 칸 밀어내고 방어를 8초 동안 25% 낮춘다. 약점: 싸움에서 처음 쓸 때 세고 그다음부터는 약하다.' })) return;
   X.reg(sid, { tier: big ? 5 : 4, guest: 'junghyuk', own: 1,
+    motion: big ? '칼을 번갈아 휘둘러 하늘을 쪼개고 검은 날 거두기' : '날을 한 조각씩 맞춰 베고 한 박자 뒤 하늘 깨기',
+    cancel: function (c) { DS.ultMotion.cancelCast(c); },
     cast: function (c) {
-      open(c).dim(B[last0] + 0.5).castPose(JU.violet).pose('back', B[0] - 0.06, 6).sfx('charge').light(c.ux, c.uy, 38, JU.violet, 0.55, B[0]);
-      var o = c.o, a = c.a0, i; function blade(t0, hit, s, L) { c.at(t0, function () { c.fx('junghyuk_blade', { x: o[0], y: o[1], a: a, s: s, up: hit - t0 - 0.08, len: L, w: big ? 6 : 4.6, dur: hit - t0 + 0.32 }); }); }
-      c.fx('junghyuk_sky', { x: c.cx, y: c.cy, r: big ? 50 : 34, hit: B[last0], cr: big ? [[B[0], 0.4], [B[1], 0.7], [B[2], 1]] : [[B[0], 0.8], [0.7, 1]], dur: B[last0] + 0.72 });
-      blade(0.02, B[0], c.s, big ? 70 : 58); if (big) { blade(0.6, B[1], -c.s, 74); blade(0.88, B[2], c.s, 78); blade(1.2, B[3], c.s, 98); c.at(1.24, function () { c.pose('sink', 0.4, 6).sfx('charge').ring(o[0], o[1], 40, JU.gold, { inv: 1, dur: 0.4 }); }); }
+      open(c).dim(B[last0] + 0.5).castPose(JU.violet).sfx('charge').light(c.ux, c.uy, 38, JU.violet, 0.55, B[0]);
+      var o = c.o, state = DS.nightSteel(c, big, JU, B);
+      c.fx('junghyuk_sky', { a: state, x: c.cx, y: c.cy, r: big ? 50 : 34, hit: B[last0], cr: big ? [[B[0], 0.4], [B[1], 0.7], [B[2], 1]] : [[B[0], 0.8], [0.7, 1]], dur: B[last0] + 0.72 });
+      if (big) c.at(1.24, function () {
+        if (!DS.ultMotion.visibleCaster(c.V, state)) return;
+        DS.ultMotion.windup(c, 'sink', 0.4, 6);
+        if (!c.calm) c.sfx('charge').ring(o[0], o[1], 40, JU.gold, { inv: 1, dur: 0.4 });
+      });
     },
     beat: function (c, i, last) {
       var t = tgt(c), a = c.a0, cols = [JU.gold, JU.violet, JU.glass];

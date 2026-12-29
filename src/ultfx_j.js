@@ -99,12 +99,6 @@ makima('w_makima', false); makima('w_makima_x', true);
 
 // ───────── 히소카 · 번지 껌 / 속임수 천: 카드와 껌 ─────────
 var HI = { pink: '#ff7ac8', deep: '#8a2a6a', card: '#f8f4ec', ink: '#2a2030', red: '#d8342c', hot: '#ffd0ec' };
-// 날아가는 카드 (글자 없이 붉은 무늬 하나). 라이토의 빈 쪽도 이 틀을 빌린다 (blank)
-X.kind('hisoka_card', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var tx = p.x1 * 16 + 8, ty = p.y1 * 16 - 2, q = out(f / 0.5), px = x + (tx - x) * q, py = y - 8 + (ty - y + 8) * q - sin(PI * q) * 8, a = f > 0.8 ? (1 - f) / 0.2 : 1;
-  frame(g, px, py, (V.calmN ? 0.3 : time * 20) * (1 - q * 0.8), function () { g.globalAlpha = a; g.fillStyle = HI.ink; g.fillRect(-4.6, -6.4, 9.2, 12.8); g.fillStyle = HI.card; g.fillRect(-4, -5.8, 8, 11.6); if (p.blank) return; g.fillStyle = p.i % 2 ? HI.red : HI.ink; g.beginPath(); g.moveTo(0, -2.6); g.lineTo(2, 0); g.lineTo(0, 2.6); g.lineTo(-2, 0); g.fill(); });
-  g.globalAlpha = 1;
-} });
 // 큰 카드 다섯 장: 손 위에서 부채로 펼쳐졌다가 한 장씩 적에게 날아간다
 X.kind('hisoka_fan', { L: 1, draw: function (g, p, f, time, V, x, y) {
   var el = f * p.dur, sp = out(u01(el / 0.18)), a = f > 0.85 ? (1 - f) / 0.15 : 1, i, n = p.to.length;
@@ -270,43 +264,6 @@ function beida(sid, big) {
 }
 beida('w_beida', false); beida('w_beida_x', true);
 
-// ───────── 야가미 라이토 · 데스노트 / 계획대로: 공책 ─────────
-var LI = { ink: '#14141c', page: '#f4f0e6', line: '#8a8478', red: '#d8342c', pen: '#c8c0b0' };
-// 펼친 검은 공책: 줄 그은 쪽에 알아볼 수 없는 물결 줄이 차오른다 (글자는 그리지 않는다)
-X.kind('light_note', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a = X.env(f, 0.12, 0.2), e = out(f / 0.15), w = u01(f / p.tq), i;
-  frame(g, x + p.s * 14, y - 22, -0.12 * p.s, function () {
-    g.scale(e, e); g.globalAlpha = a;
-    g.fillStyle = LI.ink; g.fillRect(-15, -10, 30, 20);
-    g.fillStyle = LI.page; g.fillRect(-13.5, -8.5, 12.6, 17); g.fillRect(0.9, -8.5, 12.6, 17);
-    g.fillStyle = LI.line; for (i = 0; i < 5; i++) { g.fillRect(-12.5, -6 + i * 3.2, 10.6, 0.4); }
-    g.fillStyle = LI.ink; for (i = 0; i < 5; i++) { var q = u01(w * 5 - i); if (q <= 0) break; g.beginPath(); for (var j = 0; j <= 8; j++) { var xx = 2 + j * 1.3 * q; g[j ? 'lineTo' : 'moveTo'](xx, -6.6 + i * 3.2 + sin(j * 2.3 + i) * 0.7); } for (j = 8; j >= 0; j--) g.lineTo(2 + j * 1.3 * q, -6 + i * 3.2 + sin(j * 2.3 + i) * 0.7); g.fill(); }      // 낙서 같은 물결 줄 (읽히지 않는다)
-    var px = 2 + 10.4 * u01(w * 5 - min(4, Math.floor(w * 5))), py = -7 + min(4, Math.floor(w * 5)) * 3.2; g.fillStyle = LI.pen; seg(g, px, py, px + 6, py - 9, 1.4); g.fillStyle = LI.ink; seg(g, px, py, px + 1.5, py - 2.2, 1.4);      // 펜
-  });
-  g.globalAlpha = 1;
-} });
-// 심장 박동 줄: 적 머리 위에서 두 번 뛰다가 곧게 눕는다
-X.kind('light_ecg', { L: 1, draw: function (g, p, f, time, V) {
-  var t = U.follow(V, p), x = t[0] - 18, y = t[1] - 30, a = f > 0.75 ? (1 - f) / 0.25 : 1, sh = u01(f / 0.6) * 36, flat = f > 0.45, i, px = x, py = y;
-  g.globalAlpha = a * 0.55; g.fillStyle = LI.ink; g.fillRect(x - 2, y - 9, 40, 16);
-  g.globalAlpha = a; g.fillStyle = flat ? LI.page : LI.red;
-  for (i = 1; i <= 18; i++) { var xx = i * 2; if (xx > sh) break; var k = i % 9, yy = flat && i > 9 ? 0 : (k === 4 ? -7 : k === 5 ? 5 : k === 3 ? -2 : 0); seg(g, px, py, x + xx, y + yy, 1.2); px = x + xx; py = y + yy; }
-  g.globalAlpha = 1;
-} });
-function light(sid, big) {
-  if (!DS.SKILLS[sid]) return; var T = 0.36; wait(sid, T);
-  reg(sid, big, 'light', function (c) {
-    var t = tgt(c); c.dim(T + 1.2).castPose(LI.red).pose('sink', 0.2, 2).sfx('curse');
-    c.fx('light_note', { x: c.ux, y: c.uy, s: c.dx < -0.01 ? -1 : 1, tq: T / (T + 0.9), dur: T + 0.9 });
-    c.fx('light_ecg', { tid: t.id, lx: t.x, ly: t.y, dur: T + 1.2 });
-  }, function (c) {
-    var t = tgt(c);
-    c.boom('curse').shake(big ? 0.32 : 0.22).stop(big ? 0.1 : 0.07).light(t.x, t.y, 30, LI.red, 0.6, 0.4).flash(LI.ink, 0.06);
-    c.fx('stain', { x: t.x, y: t.y + 0.3, r: big ? 20 : 15, a: 0.55, c: LI.ink, c2: LI.red, dur: 1.6 });
-    c.burst(t.x, t.y - 0.5, [LI.ink, LI.red, LI.page], 8, { spd: 30, up: 30, life: 0.6, size: 2 });
-    if (big) for (var i = 0; i < (c.lite ? 3 : 6); i++) c.fx('hisoka_card', { x: c.ux, y: c.uy, x1: c.ux + (i - 2.5) * 0.9, y1: c.uy - 1 - hs(i, 3) * 0.6, blank: 1, dur: 0.6 });      // 찢긴 빈 쪽들이 쓴 이 위로 흩날린다 (카드 틀을 무늬 없이 빌린다)
-  });
-}
-light('w_light', false); light('w_light_x', true);
-
+// 공책 그림은 quillseal.js에 두고 원래의 한 박자만 남긴다.
+wait('w_light', 0.36); wait('w_light_x', 0.36);
 })();
