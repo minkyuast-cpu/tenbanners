@@ -207,28 +207,10 @@ function mika(sid, big) {
 }
 
 // ───────── 타츠마키 · 땅을 뜯어 띄우고, 초록 힘으로 비튼다 / 벼랑 둘을 세워 손뼉 치듯 ─────────
-var TT = { deep: '#0e5a3c', rim: '#3cf09a', pale: '#c8ffe0', rock: '#5c5048', lit: '#a08c78', dark: '#352c2a', grass: '#6a9a4a' };
-function stone(g, r, sd, a, glow) {      // 뜯겨 나온 바위: 위는 풀, 아래는 뾰족한 뿌리흙
-  var A = [], i, b, d; for (i = 0; i < 9; i++) { b = i / 9 * PI * 2; d = r * (0.8 + hs(i, sd) * 0.4) * (sin(b) > 0.4 ? 1.25 : 1); A.push([cos(b) * d, sin(b) * d * 0.85]); } if (glow) { g.globalAlpha = a * 0.9; poly(g, TT.rim, A.map(function (q) { return [q[0] * 1.16, q[1] * 1.16]; })); } g.globalAlpha = a; poly(g, TT.rock, A); poly(g, TT.lit, [A[4], A[5], A[6], [-r * 0.1, -r * 0.2], [-r * 0.4, r * 0.2]]); poly(g, TT.dark, [A[0], A[1], A[2], A[3], [r * 0.1, r * 0.3]]); poly(g, TT.grass, [A[5], A[6], A[7], A[8], [r * 0.4, -r * 0.42], [-r * 0.3, -r * 0.46]]);
-}
-X.kind('tats_rock', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 떠올라 맴돌다가 표적으로 날아가 부딪힌다
-  var el = f * p.dur, up = out(el / 0.3), q = sg(el, p.go - 0.14, p.go), b = p.b0 + (V.calmN ? 0 : el * p.w), cx = p.cx * 16 + 8, cy = p.cy * 16, tx = p.x1 * 16 + 8, ty = p.y1 * 16 + 2, ox = cx + cos(b) * p.r * up, oy = cy + 10 + sin(b) * p.r * 0.45 * up - 34 * up; q *= q; if (el > p.go) return; g.save(); g.translate(ox + (tx - ox) * q, oy + (ty - oy) * q); g.rotate(V.calmN ? 0 : sin(el * 5 + p.sd) * 0.3 + q * 2); stone(g, p.sz * (0.4 + 0.6 * up), p.sd, 1, 1); g.restore(); g.globalAlpha = 1;
-} });
-X.kind('tats_twist', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 맞은 이를 들어 올려 비트는 초록 띠 두 가닥
-  var q = U.follow(V, p), el = f * p.dur, a = 0.78 * (f > 0.8 ? (1 - f) * 5 : min(1, f * 8)), k = V.calmN ? 0.6 : el * 13, s, i, P, F, u, r = 11 + 2 * sin(el * 20), nip; x = q[0]; y = q[1] + 6; for (s = 0; s < 2; s++) { P = []; for (i = 0; i <= 12; i++) { u = i / 12; nip = 1 - 0.55 * sin(PI * u); P.push([x + sin(u * 7 + k + s * PI) * r * nip * 1.3, y - u * 42 + cos(u * 7 + k + s * PI) * 3]); } [[TT.deep, 3, 0.8], [TT.rim, 1.9, 1], [TT.pale, 0.7, 1]].forEach(function (m) { g.globalAlpha = a * m[2]; g.fillStyle = m[0]; band(g, P, function (v) { return m[1] * (0.25 + 0.75 * sin(PI * v)); }); g.fill(); }); } g.globalAlpha = 1;
-} });
-X.kind('tats_cliff', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 양쪽에서 솟은 벼랑이 맞부딪친다
-  var el = f * p.dur, up = X.ease(sg(el, 0, 0.32)), q = sg(el, p.go - 0.16, p.go), dn = sg(el, p.go + 0.18, p.dur), s, h = p.h * up, w = 46, d; q *= q; d = 66 * (1 - q) + (q >= 1 && !V.calmN ? sin(el * 80) * 1.4 * (1 - dn) : 0) + out(dn) * 26; y += 10; for (s = -1; s <= 1; s += 2) { g.save(); g.translate(x + s * d, y + dn * h * 0.3); g.scale(s, 1); if (dn) g.rotate(dn * 0.35); var A = [[0, 0], [3, -h * 0.2], [-2, -h * 0.38], [4, -h * 0.55], [0, -h * 0.72], [6, -h * 0.9], [16, -h * 1.02], [28, -h * 0.94], [38, -h * 0.98], [w, -h * 0.6], [w + 6, -h * 0.3], [w + 12, 0]]; g.globalAlpha = (1 - dn) * 0.85; poly(g, TT.rim, [[-3, 2]].concat(A.slice(1).map(function (v) { return [v[0] + (v[0] < 10 ? -3 : 3), v[1] - 3]; }))); g.globalAlpha = 1 - dn; poly(g, TT.rock, A); poly(g, TT.lit, [[0, 0], [3, -h * 0.2], [-2, -h * 0.38], [4, -h * 0.55], [0, -h * 0.72], [6, -h * 0.9], [14, -h * 0.7], [11, -h * 0.45], [16, -h * 0.24], [12, 0]]); poly(g, TT.dark, [[w + 12, 0], [w + 6, -h * 0.3], [w, -h * 0.6], [30, -h * 0.5], [36, -h * 0.2], [28, 0]]); poly(g, TT.grass, [[6, -h * 0.9], [16, -h * 1.02], [28, -h * 0.94], [38, -h * 0.98], [w - 3, -h * 0.76], [30, -h * 0.85], [18, -h * 0.9]]); g.restore(); } g.globalAlpha = 1;
-} });
 function tats(sid, big) {
-  var B = big ? [0.34, 0.46, 0.58, 0.7, 1.22] : [0.36, 0.52, 0.68, 1.06], n = B.length - 1;
+  var B = big ? [0.34, 0.46, 0.58, 0.7, 1.22] : [0.36, 0.52, 0.68, 1.06];
   U.combo(sid, { beats: B, w: big ? [1, 1, 1, 1, 2] : [1, 1, 1, 1.7], k: big ? 1.275 : 1.263, desc: big ? '적 넷을 네 번 비튼 뒤, 땅에서 벼랑 둘을 세워 손뼉 치듯 부딪친다. 모두 더해 공격의 240%만큼 마법 피해. 공격을 10초 동안 25% 낮춘다. 귀찮다면서 둘레 3칸 아군을 염력으로 받쳐 조금 회복한다. 약점: 두 칸 안에 동료가 없으면 세고 둘 이상이면 약하다.' : '손가락 하나로 적 넷을 세 번 비틀고, 띄워 둔 바위를 던진다. 모두 더해 공격의 190%만큼 마법 피해. 놀란 적의 공격을 9초 동안 20% 낮춘다. 약점: 두 칸 안에 동료가 없으면 세고 둘 이상이면 약하다.' });
-  reg(sid, 'tatsumaki', big, {
-    cast: function (c) { con(c); var Q = marks(c), M = mid(Q, c), m = c.lite ? 4 : big ? 7 : 6, i, q; c.dim(big ? 1.7 : 1.3).castPose(TT.rim).sfx('quakeHit'); for (i = 0; i < m; i++) { q = Q[i % Q.length]; c.fx('tats_rock', { x: M[0], y: M[1], cx: M[0], cy: M[1], x1: q[0], y1: q[1], b0: i * PI * 2 / m, w: 2.6 * c.s0, r: big ? 62 : 48, sz: 7.5 + (i % 3) * 2.6, go: big ? B[3] + (i % 2) * 0.06 : B[n], dur: B[n] + 0.02 }); } if (big) c.at(0.66, function () { c.sfx('quakeHit').fx('tats_cliff', { x: M[0], y: M[1], h: 92, go: B[n] - 0.66, dur: B[n] - 0.66 + 0.66 }); }); Q.slice(0, 5).forEach(function (q) { c.at(0.16, function () { c.fx('tats_twist', { x: q[0], y: q[1], tid: q[2], lx: q[0], ly: q[1], dur: B[n] - 0.14 }); }); }); },
-    beat: function (c, i, last) {
-      var Q = marks(c), M = mid(Q, c); if (!last) { c.sfx('qi').shake(0.12).light(M[0], M[1], 36, TT.rim, 0.5, 0.2); Q.forEach(function (q) { c.burst(q[0], q[1] - 0.4, [TT.rim, TT.pale, TT.lit], 3, { spd: 80, up: 30, life: 0.35, size: 2 }); }); return; }
-      c.boom('quakeHit').shake(big ? 0.45 : 0.32).stop(big ? 0.09 : 0.07).flash(TT.pale, big ? 0.09 : 0.06).light(M[0], M[1], 44, TT.rim, 0.7, 0.4); if (big) c.wash(TT.deep, 0.09, 0.7); Q.slice(0, 5).forEach(function (q) { bits(c, q[0], q[1], [TT.rock, TT.lit, TT.rim], big ? 5 : 6, { spd: 130, up: 80, grav: 200, life: 0.65, size: 3 }); if (!big) c.fx('uf_slit', { x: q[0], y: q[1], tid: q[2], lx: q[0], ly: q[1], jx: 0, jy: -3, a: 0.4, len: 34, w: 4, core: TT.pale, c: TT.rim, dur: 0.24 }); }); c.fx('crack', { x: M[0], y: M[1] + 0.4, r: big ? 48 : 34, n: big ? 12 : 9, c: TT.rim, dur: 2.5 });
-    } });
+  // 연출은 rockloom.js에서 최종 분할 박자를 따른다.
 }
 
 frieza('w_frieza', false); frieza('w_frieza_x', true); toshi('w_hitsugaya', false); toshi('w_hitsugaya_x', true); roy('w_mustang', false); roy('w_mustang_x', true);

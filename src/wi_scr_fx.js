@@ -102,17 +102,7 @@ guest('woody', ['#f2c84a','#7a4a2c','#c8322c','#fff1b6'], 'charge', 'hop', 'line
   var lx = x+p.dx*(l+10), ly = y-12+p.dy*(l+10); ring(g,lx,ly,7*s,4*s,8,2,c[1],f*10); dots(g,x+p.dx*l,y-8+p.dy*l,lx,ly,4,1,c[1]);
   B(g,x+p.dx*l-4,y-10+p.dy*l-abs(sin(f*24))*3,8,4,c[2]); R(g,x+p.dx*(l+4)-2,y-13+p.dy*l-abs(sin(f*24))*3,4,4,c[2]); R(g,x+p.dx*l-1,y-13+p.dy*l-abs(sin(f*24))*3,3,3,c[3]);
 });
-// 동키. 달리면서 쉬지 않고 떠든다. 말풍선이 줄줄이 따라온다.
-guest('donkey', ['#ffffff','#8a8a94','#22222c','#fff6c0'], 'shout', 'hop', 'line', function (g,p,f,x,y,s,c) {
-  var q = ease(u01(f*1.4)), L = min(94,p.reach), l = L*q, n = p.lean ? 3 : 5, i;
-  for (i = 0; i < n; i++) {
-    var t = (i+1)/(n+1), bx = x+p.dx*l*t, by = y-20-(i%2)*7-sin(f*8+i)*2, w = rnd((9+(i%3)*3)*s);
-    if (f < t*.5) continue;
-    B(g,bx-w/2,by-4,w,7,c[1]); R(g,bx-1,by+3,3,3,c[1]); R(g,bx-w/2+2,by-1,2,2,c[3]); R(g,bx-1,by-1,2,2,c[3]); R(g,bx+w/2-4,by-1,2,2,c[3]);
-  }
-  for (i = 1; i <= 5; i++) R(g,x+p.dx*l*i/6-2,y+3+p.dy*l*i/6-f*4,4,3,'#c8b090');
-  B(g,x+p.dx*l-3,y-10+p.dy*l,7,5,c[2]); R(g,x+p.dx*l-3,y-14+p.dy*l,2,4,c[2]); R(g,x+p.dx*l+2,y-14+p.dy*l,2,4,c[2]);
-});
+// 동키의 나팔과 말풍선은 echobrass.js에서 그린다.
 // ── 비병 ──
 // 슈퍼맨. 두 줄기 붉은 빛이 하늘에서 내리꽂혀 바닥을 긋는다.
 guest('superman', ['#ff5a4a','#7a1c20','#ffe45c','#ffb03a'], 'fireRoar', 'rise', 'tile', function (g,p,f,x,y,s,c) {
@@ -189,16 +179,7 @@ guest('po', ['#ffe45c','#c8a04a','#ffffff','#fff6a0','#f4f0e8'], 'quakeHit', 'si
   for (j = 0; j < 3; j++) { var k = u01(e*1.3-j*.15), r = 60*s*k; if (k > 0 && k < 1) ring(g,x,y+2,r,r*.5,n,j ? 2 : 3,j === 1 ? W : c[1],j); }
   if (f > .2 && f < .55) { R(g,x-1,y-40,2,40,W); R(g,x-22*s,y-6,rnd(44*s),2,W); }
 });
-// 타이렁. 눈보다 빠른 손끝이 여기저기 급소를 찍는다.
-guest('tailung', ['#8fd0ff','#7a4fa8','#ffffff','#c8f0ff'], 'punch', 'spin', 'self', function (g,p,f,x,y,s,c) {
-  var n = p.lean ? 5 : 9, i, st = rnd(f*12);
-  for (i = 0; i < n; i++) {
-    var a = hs(i,st+3)*T, r = (12+hs(i+5,st+3)*30)*s, tx = x+cos(a)*r, ty = y-6+sin(a)*r*.55;
-    R(g,tx-1,ty-1,3,3,W); R(g,tx-3,ty,7,1,c[1]); R(g,tx,ty-3,1,7,c[1]);
-    if (i%3 === 0) { R(g,tx-cos(a)*6-1,ty-sin(a)*4-1,2,2,c[2]); R(g,tx-cos(a)*10-1,ty-sin(a)*7-1,2,2,c[2]); }
-  }
-  ring(g,x,y+4,44*s*ease(f),22*s*ease(f),p.lean ? 8 : 12,2,c[1],0);
-});
+// 타이렁의 급소와 두루마리는 scrollclaw.js에서 그린다.
 // 엘라스티걸. 길게 늘어난 팔이 휘어 가서 한 대씩 친다.
 guest('elasti', ['#e0443c','#22222c','#f2a03a','#ff8a5a'], 'punch', 'back', 'multi', function (g,p,f,x,y,s,c) {
   var d = (p.beat%5)*.05, q = ease(u01((f-d)*4)), n = p.lean ? 6 : 10, i;

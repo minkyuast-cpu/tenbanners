@@ -6,26 +6,11 @@ var sin=Math.sin,cos=Math.cos,pi=Math.PI,round=Math.round;
 var ink='#0a1624',iron='#273249',silver='#aec9d6',ice='#e4fffd',pine='#035451',
     jade='#00c67d',mint='#76ff9a',lime='#d7ff58',white='#fffde9',brass='#a65a28',gold='#ffbd37',sun='#fff295';
 function box(g,c,x,y,w,h){g.fillStyle=c;g.fillRect(round(x),round(y),w,h);}
-// 작은 피해가 반올림으로 사라지는 박자도 있다. 방전과 명중, 표식과 둔화를 따로 읽는다.
+function scatter(c,w,last){
+  c.burst(w.x,w.y-.3,[mint,white,c.crown.big?gold:jade],last?5:2,{spd:60,up:40,life:.4});
+}
 function read(c,ev,i){
-  var a=c.crown,v=c.V,e=ev[i],b={at:v.gclk,hits:[],drain:0};
-  a.taps.push(b);if(e.last)a.end=b;
-  while(++i<ev.length){
-    var h=ev[i];if(M.beatBoundary(h.t))break;
-    var w=v.vu[h.id];if(!w||w.gone||w.u.side===c.u.side||!e.ids||e.ids.indexOf(h.id)<0)continue;
-    if(h.t==='hit'&&h.type==='magic'&&h.by===a.id&&h.v>0&&(!h.series||h.series===c.qid)){
-      b.hits.push(h.id);
-      if(!w.u.veil&&!v.calmN)c.burst(w.x,w.y-.3,[mint,white,a.big?gold:jade],e.last?5:2,{spd:60,up:40,life:.4});
-    }
-    if(!e.last)continue;
-    if(h.t==='gauge'&&h.by===a.id&&h.v<0)b.drain-=h.v;
-    if(h.t!=='status'||!(h.s==='mark'||a.big&&h.s==='slow'))continue;
-    var mark=h.s==='mark',st=M.activeStatus(c,w,ev,i,mark?a.power:0);
-    if(!st)continue;
-    M.clasp(c,w,'st',h.s,mark?pin:boot);
-    w[mark?'seam':'snare'].full=st.t;
-    a[h.s].push(h.id);
-  }
+  var a=c.crown,v=c.V,e=ev[i],b=M.readFall(c,ev,i,pin,a.big&&boot,scatter);
   if(!M.visibleCaster(v,a))return;
   if(e.last){
     c.boom('thunder').shake(a.big?.42:.28).stop(a.big?.06:.04);

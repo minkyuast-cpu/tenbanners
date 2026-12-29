@@ -158,9 +158,9 @@ function po(sid, big) {
 }
 po('w_po', false); po('w_po_x', true);
 
-// ───────── 타이렁 · 눈표범이 크게 뛰어 적들 위를 건너고, 지나간 적마다 한 번씩 푸른 테의 발톱 자국, 마지막에 몸이 굳는다 ─────────
-var TL = { fur: '#e8dcc8', sh: '#b8a890', spot: '#2a2420', deep: '#1a1410', cut: '#f4fbff', blue: '#4aa8ff', numb: '#9ab0d8' };
-function leopard(g, s, run) {      // 옆모습 (앞이 +x): 앞다리는 앞으로, 뒷다리는 뒤로 뻗은 도약
+// 타이렁의 눈표범 그림과 네 동작의 배율. 움직임은 scrollclaw.js에 둔다.
+var TL = { fur: '#e8dcc8', sh: '#b8a890', spot: '#2a2420', deep: '#1a1410' };
+U.snowLeap = function (g, s, run) {      // 옆모습 (앞이 +x): 앞다리는 앞으로, 뒷다리는 뒤로 뻗은 도약
   var k = sin(run) * 0.25;
   band(g, [[-16 * s, -1 * s], [-26 * s, -5 * s], [-34 * s, -2 * s], [-38 * s, -8 * s]], 2.6 * s, 1.6 * s, TL.deep, TL.fur, 0, 1);      // 긴 꼬리
   band(g, [[-12 * s, 2 * s], [-20 * s, 7 * s + k * 10], [-28 * s, 10 * s]], 2.8 * s, 1.4 * s, TL.deep, TL.sh, 0, 1);      // 뒷다리
@@ -169,31 +169,10 @@ function leopard(g, s, run) {      // 옆모습 (앞이 +x): 앞다리는 앞으
   g.fillStyle = TL.deep; blob(g, 15 * s, -4 * s, 6.4 * s, 5.2 * s); g.fill(); g.fillStyle = TL.fur; blob(g, 15 * s, -4 * s, 5.2 * s, 4.2 * s); g.fill();
   g.fillStyle = TL.deep; g.beginPath(); g.moveTo(11 * s, -7 * s); g.lineTo(12.4 * s, -11 * s); g.lineTo(14.4 * s, -7.6 * s); g.fill(); g.fillRect(17.6 * s, -5.4 * s, 1.6 * s, 1.4 * s); g.fillRect(19.6 * s, -2.6 * s, 1.6 * s, 1.2 * s);
   [[-12, -2], [-7, 1.5], [-2, -2.4], [3, 1], [-15, 2], [7, -2]].forEach(function (q) { g.fillStyle = TL.spot; blob(g, q[0] * s, q[1] * s, 1.6 * s, 1.2 * s); g.fill(); g.fillStyle = TL.fur; blob(g, q[0] * s, q[1] * s, 0.7 * s, 0.5 * s); g.fill(); });      // 고리 얼룩
-}
-X.kind('tai_leap', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var dx = (p.x1 - p.x) * 16, dy = (p.y1 - p.y) * 16, q = out(f / 0.8), a = f < 0.82 ? 1 : (1 - f) / 0.18, hop = sin(PI * q) * 26;
-  g.globalAlpha = a; g.save(); g.translate(x + dx * q, y - 8 + dy * q - hop); if (dx < 0) g.scale(-1, 1); g.rotate((0.5 - q) * 0.5); leopard(g, p.big ? 1.25 : 1.05, V.calmN ? 0 : f * 18); g.restore();
-  g.globalAlpha = 1;
-} });
-X.kind('tai_claw', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var t = follow(V, p), k = out(f / 0.18), a = f < 0.45 ? 1 : (1 - f) / 0.55, Lc = (p.big ? 40 : 32) * k, j, P = [];
-  for (j = 0; j <= 6; j++) P.push([-Lc / 2 + Lc * j / 6, sin(PI * j / 6) * -6]);
-  frame(g, t[0], t[1] - 9, p.a, function () { band(g, P, 0.6, p.big ? 4.4 : 3.6, TL.blue, TL.cut, W, a); });
-  if (p.numb && f > 0.3) { g.globalAlpha = (1 - f) * 0.9; g.fillStyle = TL.numb; for (j = 0; j < 5; j++) frame(g, t[0], t[1] - 9, j * 1.26 + 0.4, function () { g.beginPath(); g.moveTo(5, 0); g.lineTo(9, -2); g.lineTo(8, 1); g.lineTo(13, 0); g.lineTo(8, 2.6); g.lineTo(9, -0.4); g.closePath(); g.fill(); }); }
-  g.globalAlpha = 1;
-} });
+};
 function tailung(sid, big) {
   var S = DS.SKILLS[sid]; if (!S) return;
   U.combo(sid, { beats: [0.3, 0.44, 0.58, 0.85], w: [0.2, 0.2, 0.2, 0.4], k: big ? U.mi.tlx : U.mi.tl, desc: S.desc.replace('손끝으로 둘레 3칸 적에게 기공', '손끝으로 둘레 3칸 적을 네 번 할퀴어 모두 기공').replace('둘레 3칸 적에게 기공 230%', '둘레 3칸 적을 네 번 할퀴어 모두 기공 230%') });
-  var B = DS.SKILLS[sid].beats || [0];
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'tailung', own: 1,
-    cast: function (c) { cast0(c, TL.blue, 'sink', B[0], 3); c.sfx('swoosh'); c.clawed = {}; var fx = c.cx + (c.cx - c.ux) * 0.6, fy = c.cy + (c.cy - c.uy) * 0.6; c.fx('tai_leap', { x: c.ux, y: c.uy, x1: fx, y1: fy, big: big, d: B[0] - 0.12, dur: B[3] - B[0] + 0.3 }); },
-    beat: function (c, i, last) {
-      c.hits(function (x, y, j, u) { var id = u && u.id; if (!last && c.clawed[id]) return; c.clawed[id] = 1;
-        c.fx('tai_claw', { x: x, y: y, tid: id, lx: x, ly: y, a: (hs(j, i) - 0.5) * 1.2, big: big, numb: last, dur: last ? 0.6 : 0.36 }); }, last ? 6 : 3);
-      if (!last) { c.sfx('slash'); return; }
-      c.boom('freeze').shake(big ? 0.36 : 0.24).stop(big ? 0.07 : 0.05).light(c.cx, c.cy, big ? 40 : 32, TL.numb, 0.7, 0.3);
-    } });
 }
 tailung('w_tailung', false); tailung('w_tailung_x', true);
 

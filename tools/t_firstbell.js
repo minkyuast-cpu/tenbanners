@@ -34,7 +34,7 @@ module.exports=async(p,shot,L)=>{
     function frame(phase,elapsed,t,calm){
       g.clearRect(0,0,360,360);g.save();g.translate(180,265);
       A.boss(g,31,t,phase,elapsed,t%1,t%1,t%1,Math.sin(t),calm,0);
-      if(g.globalAlpha!==1||g.getTransform().e!==180)throw Error('관절 좌표 복원');
+      if(!g.imageSmoothingEnabled||g.globalAlpha!==1||g.getTransform().e!==180)throw Error('관절 좌표 복원');
       g.restore();
       const d=g.getImageData(0,0,360,360).data;
       let n=0,col=new Set(),hash=0;
@@ -42,6 +42,7 @@ module.exports=async(p,shot,L)=>{
         n++;col.add((d[i-3]<<16)|(d[i-2]<<8)|d[i-1]);hash=(hash*31+d[i-2]+i)|0;
       }
       if(n<3700||col.size<320)throw Error('원화 누락 '+[phase,elapsed,n,col.size]);
+      if(phase===1&&col.size>2100)throw Error('첫 막의 도트 명암과 테두리 확인 '+col.size);
       return hash;
     }
     const states=[frame(1,0,0),frame(1,0,.7),frame(3,0,.7),frame(4,490,.3),frame(4,997,.4),frame(4,2500,.4)];

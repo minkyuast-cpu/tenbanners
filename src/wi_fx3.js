@@ -328,26 +328,6 @@ piece('longarrow', 1, function (g, p, f, x, y, s) {
   if (q >= 1) { k = u01((f - 0.25) / 0.35); ring(g, x + p.tx, y - 8 + p.ty, (14 - 9 * k) * s, (14 - 9 * k) * s, p.lean ? 6 : 10, 2, p.up ? '#ff5a4a' : '#c8302e', f * 7); if (f < 0.55) spark(g, x + p.tx, y - 8 + p.ty, rnd(5 * s), W); }
 }, [0.02, 0.3, 0.6]);
 // ── 궁병 · 승려 · 신관 ──
-// 레골라스: 큰 활이 당겨졌다 놓이고 나뭇잎이 돈다
-piece('elfbow', 1, function (g, p, f, x, y, s) {
-  var d = p.dx < 0 ? -1 : 1, bx = x + d * 9, by = y - 8, pull = f < 0.12 ? f / 0.12 : max(0, 1 - (f - 0.12) / 0.04), R = 13 * s, grn = p.up ? '#b8f08a' : '#8ad07a', i, o;
-  for (o = 0; o < 2; o++) for (i = -6; i <= 6; i++) { var e = i / 6, ax = bx + d * (1 - e * e) * 6 * s, ay = by + e * R; if (!o) rect(g, ax - 2, ay - 2, 4, 4, K); else rect(g, ax - 1, ay - 1, 2, 2, abs(i) > 4 ? '#e2c058' : abs(i) < 2 ? '#e8dcc0' : '#7a5434'); }
-  dots(g, bx, by - R, bx - d * pull * 8, by, 6, 1, W); dots(g, bx - d * pull * 8, by, bx, by + R, 6, 1, W);
-  if (f < 0.13) { bar(g, bx - d * pull * 8, by, d, 0, 17, 3, K); bar(g, bx - d * pull * 8, by, d, 0, 17, 1, '#e8dcc0'); }
-  for (i = 0; i < (p.lean ? 3 : 7); i++) { var a = i * T2 / 7 + f * 6, r = (10 + 9 * f) * s; rect(g, x + cos(a) * r - 2, y - 8 + sin(a) * r * 0.6 - 1, 4, 3, '#2a5a2a'); rect(g, x + cos(a) * r - 1, y - 8 + sin(a) * r * 0.6, 2, 1, i % 2 ? grn : '#d6f4a0'); }
-}, [0.04, 0.3, 0.1]);
-// 레골라스: 화살이 겨눈 이마다 휘어 날아가 꽂힌다
-piece('arrows', 1, function (g, p, f, x, y, s) {
-  var P = p.pts || [], grn = p.up ? '#b8f08a' : '#8ad07a', i, j;
-  for (i = 0; i < P.length; i++) {
-    var q = u01((f - i * 0.05) / 0.4); if (q <= 0) continue;
-    var tx = P[i][0], ty = P[i][1], D = Math.sqrt(tx * tx + ty * ty) || 1, ux = tx / D, uy = ty / D, arc = sin(q * PI) * (p.beat % 2 ? 8 : -8), hx = x + tx * q - uy * arc, hy = y - 8 + ty * q + ux * arc, len = 10 * s;
-    if (q < 1) for (j = 1; j <= 3; j++) rect(g, hx - ux * (len + j * 5), hy - uy * (len + j * 5) + (j % 2), 2, 2, j % 2 ? grn : W);
-    dots(g, hx - ux * len, hy - uy * len, hx, hy, 5, 3, K); dots(g, hx - ux * len, hy - uy * len, hx, hy, 5, 1, '#e8dcc0');
-    B(g, hx - ux * len - 1, hy - uy * len - 1, 3, 3, grn); B(g, hx - 1, hy - 1, 2, 2, W);
-    if (q >= 1 && f < 0.85) spark(g, x + tx, y - 8 + ty, 3, grn);
-  }
-}, [0.02, 0.25, 0.3]);
 // 이소룡: 발밑에서 물결이 번지고 물방울이 튄다
 piece('ripple', 0, function (g, p, f, x, y, s) {
   var n = p.lean ? 8 : 14, blue = p.up ? '#bfe8ff' : '#6ab8e8', i;
@@ -611,7 +591,6 @@ var V = {
   lancelot: { cast: function (c, gr) { rise(c, '#c8ccd6', gr); c.pose('back', 0.3, 3); }, beat: function (c, i, l, gr) { put(c, 'spear', c.ux, c.uy, gr, 0.7, far(c)); c.ghost(-c.dx, -c.dy, '#3a2a5a', 0.3, 0.5); sweep(c, '#e2e8f0', '#8a5ad8', 'charge', gr); c.hits(function (x, y) { put(c, 'pin', x, y, gr, 1.5); }, c.lite ? 2 : 4); c.streak(gr ? 8 : 6, c.ang, '#8a5ad8', 0.5, 0.25); } },
   spartacus: { cast: function (c, gr) { rise(c, '#ffe45c', gr); c.pose('sink', 0.25, 3); put(c, 'titanbolt', c.ux, c.uy, gr, 0.6); }, beat: function (c, i, l, gr) { put(c, 'twinblade', c.ux, c.uy, gr, 0.7); impact(c, c.ux, c.uy, '#c8ccd6', '#8a5a3a', 38, 'whirl', gr); bless(c, 3, '#f0d070', '#c8a050', 'shout', gr); } },
   yangmanchun: { cast: function (c, gr) { rise(c, '#e2c058', gr); c.pose('back', 0.24, 2); put(c, 'rampart', c.ux, c.uy, gr, 1.1); }, beat: function (c, i, l, gr) { put(c, 'longarrow', c.ux, c.uy, gr, 0.9, to(c)); c.at(0.2, function () { impact(c, c.cx, c.cy, '#e2c058', '#9a2a2a', 26, 'arrow', gr); c.fx('sigil', { x: c.cx, y: c.cy, r: 12, sides: 0, c: '#c8302e', dur: 1.0 }); }); } },
-  legolas: { cast: function (c, gr) { rise(c, '#8ad07a', gr); c.pose('back', 0.2, 2); put(c, 'elfbow', c.ux, c.uy, gr, 0.8); }, beat: function (c, i, l, gr) { var P = []; c.hits(function (x, y) { P.push([(x - c.ux) * 16, (y - c.uy) * 16]); }, 5); if (P.length) put(c, 'arrows', c.ux, c.uy, gr, 0.45, { pts: P, beat: i, x1: c.cx, y1: c.cy }); c.hits(function (x, y, k) { c.at(0.16 + k * 0.02, function () { c.burst(x, y - 0.2, ['#8ad07a', WHITE], 3, { spd: 30, life: 0.3 }); c.ring(x, y, 7, '#8ad07a', { w: 1, dur: 0.25 }); }); }, 5); c.light(c.ux, c.uy, 22, '#8ad07a', 0.5, 0.2).boom('arrow'); } },
   brucelee: { cast: function (c, gr) { rise(c, '#f0c830', gr); put(c, 'ripple', c.ux, c.uy, gr, 1.2); c.float(c.ux, c.uy - 1, '아뵤!', '#f0c830', { life: 0.8 }); }, beat: function (c, i, l, gr) { c.lunge(c.dx, c.dy); if (!l) { put(c, 'kick', c.cx, c.cy, gr, 0.3, { beat: i }); c.burst(c.cx, c.cy - 0.2, ['#f0c830', WHITE], 3, { spd: 40, life: 0.2 }); c.shake(0.1).boom('punch'); } else { put(c, 'inch', c.cx, c.cy, gr, 0.7); c.fx('shock', { x: c.cx, y: c.cy, r: 18, c: '#f0c830', c2: WHITE, w: 2, dur: 0.3, inward: 1 }); impact(c, c.cx, c.cy, '#f0c830', '#141216', 32, 'punch', gr); } } },
   ali: { cast: function (c, gr) { rise(c, '#f0d070', gr); }, beat: function (c, i, l, gr) { if (!i) { put(c, 'pray', c.ux, c.uy, gr, 0.7); c.fx('dome', { x: c.ux, y: c.uy, r: 16, c: '#f0ece2', a: 0.35, dur: 1.0 }); c.boom('shieldUp'); return; } c.lunge(c.dx, c.dy); if (!l) { put(c, 'palm', c.cx, c.cy, gr, 0.5, { beat: i }); c.burst(c.cx, c.cy - 0.2, ['#f0d070', WHITE], 4, { spd: 40, life: 0.25 }); c.shake(0.14).boom('punch'); } else { put(c, 'bigfist', c.cx, c.cy, gr, 0.6); impact(c, c.cx, c.cy, '#f0d070', '#c8302e', 30, 'punch', gr); } } },
   kenshiro: { cast: function (c, gr) { rise(c, gr ? '#e8504a' : '#4aa8ff', gr); }, beat: function (c, i, l, gr) { c.lunge(c.dx, c.dy); put(c, 'flurry', c.cx, c.cy, gr, l ? 0.6 : 0.3, { beat: i, fin: l }); c.burst(c.cx, c.cy - 0.2, gr ? ['#1a1420', '#e8504a', WHITE] : ['#1e3a8a', '#4aa8ff', WHITE], 4, { spd: 40, life: 0.2 }); c.shake(0.12).boom('punch'); if (l) { c.fx('shock', { x: c.cx, y: c.cy, r: 20, c: gr ? '#e0342c' : '#4aa8ff', c2: WHITE, w: 2, dur: 0.4 }); c.float(c.cx, c.cy - 1, '늦게 터진다', '#e8504a', { life: 1.0 }); } } },
@@ -632,6 +611,7 @@ DS.WI3_IDS.forEach(function (id) {
   if (id === 'choibaedal') return;      // pressurefist.js에서 실제 타격에 맞춰 그린다.
   if (id === 'hook') return;       // 연기 뱀과 쇠몽둥이는 draftcoil.js에서 그린다.
   if (id === 'earhart') return;      // 세 차례의 깃털은 quillwind.js에서 그린다.
+  if (id === 'legolas') return;      // 잎깃 화살과 방패는 leafskip.js에서 그린다.
   if (id === 'odysseus') return;      // 신호탄과 병사는 signalflight.js에서 함께 맡는다.
   var w = DS.WI[id]; if (!w) return;
   ['', '_x'].forEach(function (sfx) {

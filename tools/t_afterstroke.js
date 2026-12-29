@@ -54,5 +54,5 @@ module.exports=async(page,shot,L)=>{
     await page.evaluate(()=>DS.ui.closeAll());
     await L.sleep(300);
   }
-  L.assert(roster.length===161&&await page.evaluate(()=>!DS.skfx.stat.err),'백예순한 명 회전과 터치');
+  L.assert(roster.length===168&&await page.evaluate(()=>!DS.skfx.stat.err),'백예순여덟 명 회전과 터치');
 };

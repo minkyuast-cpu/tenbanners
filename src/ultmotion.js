@@ -234,6 +234,39 @@ M.clasp=function(c,w,table,key,draw){
   w[slot]={a:c.motionState,epoch:c.V.wearEpoch,draw:draw,
     keep:function(a,v){return v.u[table][key]===sign&&sign.t>0&&sign.p===power&&sign.by===owner;}};
 };
+// 벽에 잘린 마름모도 원래 고른 칸을 찾는다. 가장 긴 가로줄과 세로줄이 만나는 곳이다.
+M.diamondCenter=function(c,tiles){
+  var xs={},ys={},x=c.cx,y=c.cy,n=0,m=0;
+  for(var i=0;i<tiles.length;i++){
+    var u=tiles[i][0],v=tiles[i][1];
+    xs[u]=(xs[u]||0)+1;ys[v]=(ys[v]||0)+1;
+    if(xs[u]>n){n=xs[u];x=u;}
+    if(ys[v]>m){m=ys[v];y=v;}
+  }
+  return {x:x*16+8,y:y*16+8};
+};
+// 작은 피해가 반올림으로 사라지는 박자도 있다. 낙하와 명중, 표식과 둔화를 따로 읽는다.
+M.readFall=function(c,ev,i,pin,boot,onHit){
+  var a=c.motionState,v=c.V,e=ev[i],b={at:v.gclk,hits:[],drain:0};
+  a.taps.push(b);if(e.last)a.end=b;
+  while(++i<ev.length){
+    var h=ev[i];if(M.beatBoundary(h.t))break;
+    var w=v.vu[h.id];if(!w||w.gone||w.u.side===c.u.side||!e.ids||e.ids.indexOf(h.id)<0)continue;
+    if(h.t==='hit'&&h.type==='magic'&&h.by===a.id&&h.v>0&&(!h.series||h.series===c.qid)){
+      b.hits.push(h.id);
+      if(onHit&&!w.u.veil&&!v.calmN)onHit(c,w,e.last);
+    }
+    if(!e.last)continue;
+    if(h.t==='gauge'&&h.by===a.id&&h.v<0)b.drain-=h.v;
+    if(h.t!=='status'||!(pin&&h.s==='mark'||boot&&h.s==='slow'))continue;
+    var mark=h.s==='mark',st=M.activeStatus(c,w,ev,i,mark?a.power:0);
+    if(!st)continue;
+    M.clasp(c,w,'st',h.s,mark?pin:boot);
+    w[mark?'seam':'snare'].full=st.t;
+    a[h.s].push(h.id);
+  }
+  return b;
+};
 // 같은 순간에 지워지거나 더 강한 약화에 밀린 자국은 새로 붙이지 않는다.
 M.claspLoss=function(c,w,events,i,draw){
   var e=events[i],b=w.u.buffs[e.s];

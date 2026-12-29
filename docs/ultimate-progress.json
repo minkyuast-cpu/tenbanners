@@ -262,5 +262,12 @@
   {"id":"shangchi","cls":"cle","version":"8.7.52"},
   {"id":"yamamoto","cls":"mag","version":"8.7.52"},
   {"id":"doom","cls":"sha","version":"8.7.52"},
-  {"id":"akua","cls":"pike","version":"8.7.52"}
+  {"id":"akua","cls":"pike","version":"8.7.52"},
+  {"id":"unohana","cls":"mon","version":"8.7.53"},
+  {"id":"tatsumaki","cls":"fly","version":"8.7.53"},
+  {"id":"donkey","cls":"cav","version":"8.7.53"},
+  {"id":"madara","cls":"sha","version":"8.7.53"},
+  {"id":"law","cls":"mag","version":"8.7.53"},
+  {"id":"legolas","cls":"arc","version":"8.7.53"},
+  {"id":"tailung","cls":"cle","version":"8.7.53"}
 ]

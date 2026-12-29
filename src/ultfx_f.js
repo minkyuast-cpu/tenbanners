@@ -1,6 +1,6 @@
 // 명품 필살기 (f): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
 //   사교 다섯은 어둠의 결이 서로 다르다: 검은 불(이타치) · 운석(마다라) · 베는 선(스쿠나) · 멈춘 시간(디오) · 깨지는 허상(아이젠).
-//   궁병 둘은 레골라스와 주몽. 빛의 화살과 소나기는 prismbow.js에서 그린다.
+//   레골라스의 활과 방패는 leafskip.js로 옮겼다. 빛의 화살과 소나기는 prismbow.js에서 그린다.
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
@@ -63,53 +63,7 @@ function itachi(sid, big) {
 }
 itachi('w_narutto', false); itachi('w_narutto_x', true);
 
-// ───────── 우치하 마다라 · 천애진성 / 두 번째 별: 운석 ─────────
-var MA = { rock: '#3a3346', dark: '#1a1522', rim: '#ff9a3a', hot: '#ffe0a0', smoke: '#5a5266' };
-// 하늘에서 비스듬히 떨어지는 바위. 뒤로 검은 연기 꼬리, 앞에 달군 테
-X.kind('madara_rock', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var q = f * (0.55 + 0.45 * f), h = p.h * (1 - q), sx = p.sx * (1 - q), r = p.r * (0.55 + 0.45 * q), i, P = [], k = V.calmN ? 0 : time * 3;
-  for (i = 0; i < 10; i++) { var an = i / 10 * PI * 2 + k * 0.3, rr = r * (0.78 + hs(i, p.sd) * 0.4); P.push([cos(an) * rr, sin(an) * rr]); }
-  frame(g, x + sx, y - h, 0, function () {
-    var ang = Math.atan2(-p.h, p.sx), L = r * 4.6, fl = V.calmN ? 0 : sin(time * 40) * 0.12;
-    frame(g, 0, 0, ang, function () {      // 꼬리: 바깥은 검은 연기, 안은 달군 불
-      g.globalAlpha = 0.5; g.fillStyle = MA.dark; g.beginPath(); g.moveTo(0, -r * 1.05); g.quadraticCurveTo(L * 0.6, -r * (0.7 + fl), L * 1.1, 0); g.quadraticCurveTo(L * 0.6, r * (0.7 - fl), 0, r * 1.05); g.fill();
-      g.globalAlpha = 0.85; g.fillStyle = MA.rim; g.beginPath(); g.moveTo(0, -r * 0.8); g.quadraticCurveTo(L * 0.4, -r * 0.35, L * 0.7, 0); g.quadraticCurveTo(L * 0.4, r * 0.35, 0, r * 0.8); g.fill();
-      g.fillStyle = MA.hot; g.beginPath(); g.moveTo(0, -r * 0.45); g.quadraticCurveTo(L * 0.2, 0, 0, r * 0.45); g.fill();
-    });
-    function rock(m, dx, dy) { g.beginPath(); for (i = 0; i < 10; i++) g[i ? 'lineTo' : 'moveTo'](P[i][0] * m + dx, P[i][1] * m + dy); g.closePath(); g.fill(); }
-    g.globalAlpha = 1; g.fillStyle = MA.hot; rock(1.1, 0, 0); g.fillStyle = MA.rock; rock(1, 0, 0);
-    g.fillStyle = MA.smoke; rock(0.55, -r * 0.25, -r * 0.25); g.fillStyle = MA.dark; rock(0.35, r * 0.3, r * 0.25); rock(0.2, -r * 0.35, r * 0.35);
-  });
-  g.globalAlpha = 1;
-} });
-// 떨어진 자리에서 솟는 폭발: 달군 속, 검은 겉, 위로 말려 오르는 연기
-X.kind('madara_boom', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var e = out(f * 2.2), a = f > 0.5 ? (1 - f) / 0.5 : 1, R = p.r * e, i, P = [];
-  for (i = 0; i < 14; i++) { var an = i / 14 * PI * 2, rr = R * (0.75 + hs(i, p.sd) * 0.5); P.push([cos(an) * rr, sin(an) * rr * 0.62 - R * 0.35 * (1 - sin(an))]); }
-  function blob(m, dy, col, al) { g.globalAlpha = a * al; g.fillStyle = col; g.beginPath(); for (i = 0; i < 14; i++) g[i ? 'lineTo' : 'moveTo'](x + P[i][0] * m, y + P[i][1] * m + dy - f * 10 * m); g.closePath(); g.fill(); }
-  blob(1, 0, MA.dark, 0.75); blob(0.72, 2, MA.rim, 0.9 * (1 - f)); blob(0.4, 3, MA.hot, 1 - f * 1.5 > 0 ? 1 - f * 1.5 : 0); g.globalAlpha = 1;
-} });
-X.sound && X.sound('mad_hit', function (tone, noise) { noise(0.5, 0.3, 260, 0.6, 0, 'lowpass'); tone(80, 32, 0.5, 'sawtooth', 0.12); }, 1.6);
-function madara(sid, big) {
-  if (!DS.SKILLS[sid]) return;
-  reg(sid, big, 'madara', function (c) { c.dim(1.6).castPose(MA.rim).pose('rise', 0.5, big ? 5 : 3).sfx('dark'); c.light(c.ux, c.uy - 1, 22, MA.rim, 0.4, 0.5); },
-  function (c) {
-    var x = c.cx, y = c.cy;
-    c.boom('mad_hit').shake(big ? 0.45 : 0.3).stop(big ? 0.09 : 0.06).light(x, y, 44, MA.hot, 0.8, 0.5).flash(MA.hot, big ? 0.1 : 0.06);
-    c.fx('madara_boom', { x: x, y: y, r: big ? 38 : 30, dur: big ? 1.1 : 0.9 }); c.fx('shock', { x: x, y: y, r0: 4, r: big ? 46 : 36, w: 4, dust: MA.smoke, c: MA.rim, dur: 0.7 });
-    c.fx('crack', { x: x, y: y + 0.2, r: big ? 34 : 26, n: 8, c: MA.rim, dur: 2.6 });
-    c.fx('stain', { x: x, y: y + 0.3, r: big ? 30 : 22, a: 0.7, c: MA.dark, c2: MA.rim, dur: 3 });
-    c.burst(x, y, [MA.rock, MA.dark, MA.rim, MA.hot], big ? 26 : 16, { spd: 70, up: 80, grav: 160, life: 0.9, size: 3 });
-    if (big) c.wash(MA.rim, 0.08, 0.6);
-  }, function (c, e) {
-    var d = e.dur, x = c.cx, y = c.cy;
-    c.fx('shadow', { x: x, y: y, r: big ? 30 : 24, dur: d });
-    if (big) { c.fx('madara_rock', { x: x - 0.8, y: y - 0.4, h: 110, sx: 80, r: 28, dur: d + 0.32 }); c.at(d + 0.32, function () { c.fx('shock', { x: x - 0.8, y: y - 0.4, r0: 6, r: 40, w: 4, dust: MA.smoke, c: MA.rim, dur: 0.6 }); c.burst(x - 0.8, y - 0.4, [MA.rock, MA.dark, MA.rim], 14, { spd: 60, up: 70, grav: 160, life: 0.8, size: 3 }).sfx('quakeHit').shake(0.35); }); }      // 두 번째 별: 더 큰 바위가 한 박자 늦게 떨어진다
-    c.fx('madara_rock', { x: x, y: y, h: 64, sx: 46, r: big ? 20 : 16, dur: d });
-    c.sfx('fallWhistle').streak(8, PI * 0.62, MA.rim, d, 0.2);
-  });
-}
-madara('w_madara', false); madara('w_madara_x', true);
+// 마다라의 두 낙하와 표식은 starfault.js에서 함께 그린다.
 
 // ───────── 료멘스쿠나 · 손가락을 삼킨다 / 복마어주자: 베는 선 ─────────
 var SU = { core: '#16060a', red: '#e8243a', pale: '#fff0f0', glow: '#5a0a18' };
@@ -262,45 +216,6 @@ function aizen(sid, big) {
   });
 }
 aizen('w_nostradamus', false); aizen('w_nostradamus_x', true);
-
-// ───────── 레골라스 · 쉬지 않는 화살 / 방패를 타고: 잔상마다 곧은 화살 ─────────
-var LE = { head: '#e8f0f8', fl: '#6ad890', glow: '#c8ffd8', wood: '#8a6a3a', shield: '#a87a3c', silver: '#e8f0ff' };
-// 굵고 긴 화살: 쏜 자리(잔상 자리)에서 맞은 이까지 날아가 꽂혀 잠깐 남는다. 꼬리에 은빛 결
-X.kind('legolas_arrow', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var t = U.follow(V, p), x0 = x + p.ox, y0 = y - 6 + p.oy, dx = t[0] - x0, dy = t[1] - 4 - y0, L = Math.sqrt(dx * dx + dy * dy) || 1, go = out(f / 0.18), a = f > 0.7 ? (1 - f) / 0.3 : 1;
-  frame(g, x0, y0, Math.atan2(dy, dx), function () {
-    var hx = L * go; g.globalAlpha = a * 0.7 * (1 - go * 0.5); g.fillStyle = LE.silver; U.lens(g, max(0, hx - 70), hx, 2.2); g.fill(); g.fillStyle = LE.fl; U.lens(g, max(0, hx - 40), hx, 1); g.fill();
-    g.globalAlpha = a; g.fillStyle = '#2a1e12'; g.fillRect(hx - 34, -1.8, 34, 3.6); g.fillStyle = LE.wood; g.fillRect(hx - 33, -1.1, 32, 2.2);
-    g.fillStyle = '#2a1e12'; g.beginPath(); g.moveTo(hx - 2, -4); g.lineTo(hx + 7, 0); g.lineTo(hx - 2, 4); g.fill(); g.fillStyle = LE.head; g.beginPath(); g.moveTo(hx - 1, -2.8); g.lineTo(hx + 5.4, 0); g.lineTo(hx - 1, 2.8); g.fill();
-    g.fillStyle = LE.fl; g.fillRect(hx - 35, -3.6, 7, 2.2); g.fillRect(hx - 35, 1.4, 7, 2.2);
-  });
-  g.globalAlpha = 1;
-} });
-// 방패 미끄럼: 발밑에서 방패가 긁고 지나간 자국
-X.kind('legolas_skid', { L: 0, draw: function (g, p, f, time, V, x, y) {
-  var a = X.env(f, 0.05, 0.4), L = 56 * out(f * 3);
-  frame(g, x, y + 5, p.a, function () { g.globalAlpha = a * 0.6; g.fillStyle = '#5a4a34'; g.fillRect(-L, -1.6, L, 3.2); g.globalAlpha = a; g.fillStyle = LE.shield; g.beginPath(); g.moveTo(-7, -3.4); g.quadraticCurveTo(5, -4.6, 8, 0); g.quadraticCurveTo(5, 4.6, -7, 3.4); g.fill(); g.fillStyle = '#e0c070'; g.fillRect(-5, -0.7, 10, 1.4); });
-  g.globalAlpha = 1;
-} });
-function legolas(sid, big) {
-  if (!DS.SKILLS[sid]) return; var B = DS.SKILLS[sid].beats;
-  reg(sid, big, 'legolas', function (c) {
-    var n = big ? 4 : 2, i, bx = -c.dx, by = -c.dy; c.gp = [];
-    c.dim(B[1] + 0.8).castPose(LE.fl).pose('back', 0.08, 3).sfx('arrow');
-    c.fx('legolas_skid', { x: c.ux, y: c.uy, a: c.ang + PI, dur: B[1] + 0.7 }); c.streak(big ? 8 : 5, c.ang, LE.glow, B[1] + 0.2, 0.18);
-    for (i = 0; i < n; i++) { var k = (i + 1) * 0.55, s2 = (i % 2 ? 1 : -1) * (0.5 + i * 0.25); c.gp.push([(bx * k - by * s2) * 16, (by * k + bx * s2) * 16]); c.ghost(bx * k - by * s2, by * k + bx * s2, LE.fl, B[1] + 0.4, 0.55 - i * 0.08); }      // 미끄러지며 지난 자리마다 잔상
-  }, function (c, i) {
-    var gp = c.gp || [];
-    c.hits(function (x, y, k, u) {
-      c.fx('legolas_arrow', { x: c.ux, y: c.uy, ox: 0, oy: i ? 3 : -3, tid: u && u.id, lx: x, ly: y, d: k * 0.015, dur: 0.6 });
-      if (gp[k]) c.fx('legolas_arrow', { x: c.ux, y: c.uy, ox: gp[k][0], oy: gp[k][1], tid: u && u.id, lx: x, ly: y, d: 0.03 + k * 0.02, dur: 0.6 });      // 잔상마다 한 대씩, 부채처럼 펼쳐진다
-      c.spray(x, y - 0.3, [LE.glow, LE.fl, LE.silver], 3, c.ang, 0.6, { spd: 70, up: 10, life: 0.3, size: 2 });
-    }, 5);
-    c.sfx('arrow').light(c.ux, c.uy, 22, LE.glow, 0.45, 0.15); if (!c.calm) c.pose('back', 0.1, 3);
-    if (i) { c.boom('slash').shake(big ? 0.22 : 0.14); c.hits(function (x, y) { c.ring(x, y, big ? 14 : 10, LE.silver, { dur: 0.35 }); }, 5); }
-  });
-}
-legolas('w_legolas', false); legolas('w_legolas_x', true);
 
 // 주몽의 활시위와 화살은 한 시계로 묶는다. 열 칸의 숫자도 화살촉과 함께 간다.
 [false,true].forEach(function(big){

@@ -1,4 +1,4 @@
-// 두 위인 명부의 연출 시험. 공통 조각과 독립 연출을 각각 실제 등록 방식으로 재생한다.
+// 손님 위인 명부의 연출 시험. 공통 조각과 독립 연출을 각각 실제 등록 방식으로 재생한다.
 'use strict';
 module.exports=async function(page,shot,L,ids,pick,before,prefix){
   const A=L.assert,ev=(f,a)=>page.evaluate(f,a);

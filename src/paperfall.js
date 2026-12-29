@@ -7,17 +7,6 @@ var ink='#110d22',indigo='#443566',iris='#9887d9',lilac='#dad2ff',white='#fffcef
 var bites=[.62,.99,1.33];
 var leaf='#83db4c',pine='#145f50',red='#f8133d',wine='#8c0838',rose='#ff8170';
 var paper='#fff1c6',ochre='#c98f60',gold='#ffbe40',light='#ffef87';
-// 벽에 잘린 마름모도 원래 고른 칸을 찾는다. 가장 긴 가로줄과 세로줄이 만나는 곳이다.
-function center(c,tiles){
-  var xs={},ys={},x=c.cx,y=c.cy,n=0,m=0;
-  for(var i=0;i<tiles.length;i++){
-    var u=tiles[i][0],v=tiles[i][1];
-    xs[u]=(xs[u]||0)+1;ys[v]=(ys[v]||0)+1;
-    if(xs[u]>n){n=xs[u];x=u;}
-    if(ys[v]>m){m=ys[v];y=v;}
-  }
-  return {x:x*16+8,y:y*16+8};
-}
 function reduced(v){return M.compact(v)&&!D.direction.finishPreview(v);}
 function read(c,events,i){
   var a=c.folio,v=c.V,e=events[i],seen=Object.create(null);
@@ -53,7 +42,7 @@ function read(c,events,i){
     motion:big?'종이를 사과로 접어 떨어뜨리기':'종이를 깃으로 접어 먹물 찍기',
     cast:function(c){
       D.WI_FXH.con(c);c.dim(c.e.dur+.32).castPose(iris).sfx('curse');
-      var q=center(c,c.tiles);
+      var q=M.diamondCenter(c,c.tiles);
       var origin=c.e.from||[c.ux,c.uy];
       M.bindCast(c,'folio',read,{big:big,source:c.v,s:c.u.face<0?-1:1,x:q.x,y:q.y,
         ox:origin[0]*16+8,oy:origin[1]*16-30,span:c.e.dur,power:c.S.eff.find(function(h){return h.s==='mark';}).p,

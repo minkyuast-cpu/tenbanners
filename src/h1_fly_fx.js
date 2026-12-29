@@ -195,24 +195,6 @@ hero('marco', ['#4ad8ff', '#1f6fb8', '#f2e05a', '#8ae8ff', '#2f9ad8'], { snd: 'h
     if (p.up && f > .2) { var py = y - 30 - u01((f - .2) * 2) * 10; stamp(g, PHOENIX, c, x + sin(f * 5) * 12, py, 2); if (!p.lean) for (var k = 0; k < 3; k++) R(g, x + sin(f * 5 - k * .3) * 12 - 1, py + 10 + k * 4, 2, 2, c[3]); }
   } });
 
-// 6. 타츠마키. 손가락 하나를 든다. 적 넷이 초록 빛에 감싸여 떠올랐다가 비틀리고 떨어진다 (각성: 초록 회오리)
-hero('tatsumaki', ['#7af08a', '#2f8a48', '#c8ffd0', '#b8ffc8'], { snd: 'whirl', pose: 'rise', at: 'multi', castDur: .5,
-  cast: function (g, p, f, x, y, s, c) {
-    var q = ease(u01(f * 2.5));
-    R(g, x + 3, y - 20 - q * 4, 2, 6, '#f4d6b8'); disc(g, x + 4, y - 26 - q * 4, rnd(2 + q * 3), c[1]); R(g, x + 3, y - 27 - q * 4, 2, 2, W);
-    ring(g, x, y - 6, 15 * q, 15 * q, 12, 1, c[1], f * 3);
-  },
-  draw: function (g, p, f, x, y, s, c) {
-    var d = (p.beat % 4) * .05, q = u01((f - d) * 3), lift = sin(u01((f - d) * 1.6) * PI) * 12, i;
-    if (q <= 0) return;
-    var cy = y - 6 - lift;
-    ring(g, x, cy, 11 * s, 11 * s, p.lean ? 8 : 12, 4, K, f * 6); ring(g, x, cy, 11 * s, 11 * s, p.lean ? 8 : 12, 2, c[1], f * 6);
-    if (!p.lean) ring(g, x, cy, 7 * s, 7 * s, 6, 1, c[3], -f * 9);
-    for (i = 0; i < 3; i++) { var a = f * 12 + i * 2.1; R(g, x + cos(a) * 6 - 1, cy + sin(a) * 6 - 1, 2, 2, W); }
-    if (p.up) for (i = 0; i < 10; i++) { var t = i / 10, aa = f * 10 + t * 8, rr = (4 + t * 14) * s; R(g, x + cos(aa) * rr - 1, y + 4 - t * 34 - 1, 2, 2, i % 2 ? c[1] : c[3]); }
-    if (f > d + .55) R(g, x - 8, y + 5, 16, 2, '#8a7a6a');
-  } });
-
 // 7. 한지 조에. 보안경이 번쩍, 줄을 쏘아 적 넷을 돌며 베고 맞은 적마다 관찰 쪽지가 붙는다 (각성: 뇌창을 꽂고 늦게 터진다)
 hero('hange', ['#e8e0d0', '#8a6a4a', '#9fd8ff', '#ffb45a', '#c9d2e4', '#ff6a2a'], { snd: 'slash', pose: 'back', at: 'multi', castDur: .45,
   cast: function (g, p, f, x, y, s, c) {
