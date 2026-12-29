@@ -32,12 +32,12 @@ P.art=function(g,x,y,size,rare){
 };
 if(typeof document==='undefined')return;
 P.entry=function(){
-  return '<button class="sr-entry ny-entry" data-bellnotice><b>새해 첫 종</b><span>1월 1일 · 레이드 안내 〉</span></button>';
+  return '<button class="sr-entry ny-entry" data-bellnotice><b>양의 해 · 새해 첫 종</b><span>1월 1일 · 레이드 안내 〉</span></button>';
 };
 P.title=function(prev){
   var b=document.createElement('button');
   b.type='button';b.className='ny-banner';b.setAttribute('data-bellnotice','');
-  b.innerHTML='<canvas width="64" height="64"></canvas><span><b>새해 첫 종</b><small>1월 1일 밤 10시 · 신년복주머니</small></span><i>레이드 안내 〉</i>';
+  b.innerHTML='<canvas width="64" height="64"></canvas><span><b>양의 해 · 새해 첫 종</b><small>1월 1일 밤 10시 · 신년복주머니</small></span><i>레이드 안내 〉</i>';
   prev.before(b);P.art(b.firstChild.getContext('2d'),0,0,64,false);
 };
 function notice(){
@@ -46,7 +46,7 @@ function notice(){
     return '<tr><th scope="row">+'+n+'</th><td>'+(n?rate+'%':'수령')+'</td><td>'+(n?P.cost(n)/10000+'만':'무료')+'</td><td>'+P.gold(false,n)+'배</td><td>'+P.gold(true,n)+'배</td></tr>';
   }).join('');
   var o=D.ui.overlay('<header class="sr-head"><b>새해 레이드</b><button data-close aria-label="닫기">×</button></header>'+
-    '<section class="sr-scroll"><div class="ny-dawn"><small>2027년 1월 1일 금요일</small><strong>새해 첫 종</strong><b>눈길 끝에 흰 양 한 마리가 서 있다.<br>첫 종이 울리자 눈밭에 금이 간다.</b></div>'+
+    '<section class="sr-scroll"><div class="ny-dawn"><small>2027년 1월 1일 금요일 · 붉은 양의 해</small><strong>새해 첫 종</strong><b>해마다 한빛탑에 새해 소원을 매단다.<br>올해는 양이 그 소원을 실어 갈 차례다.<br>첫 종이 울리자 붉은 소원 끈이 풀려<br>눈길 끝에 선 양의 두 뿔로 날아갔다.<br>방울이 한 번 울리자 눈밭에 금이 갔다.</b></div>'+
     '<div class="sr-details"><div class="ny-times"><span>대기실<b>21:30</b></span><span>개전<b>22:00</b></span><span>종료<b>22:30</b></span></div>'+
     '<p>한국 시각 기준이에요. 단수 제한 없이 전당에 등록한 챔프로 참가하세요. 쓰러져도 <strong>5분 뒤</strong> 다시 들어올 수 있고, 기여도는 이어져요. 토벌에 실패하면 다음 날 같은 시간에 다시 열려요.</p>'+
     '<h3>눈길을 건너는 법</h3><p>돌진은 옆으로 피하고, 종이 울리면 바닥의 예고를 살피세요. 푸른 등불 안에서 눈보라를 견딘 뒤 운석이 떨어지기 전에 빠져나오세요. 붉은 매듭은 공격으로 풀 수 있어요.</p>'+

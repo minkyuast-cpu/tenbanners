@@ -5,7 +5,14 @@ module.exports=async(p,shot,L)=>{
   await L.sleep(1100);
   if(process.env.TURN){await ev(()=>DS.upright.fake(90));await p.setViewportSize({width:844,height:390});await L.sleep(500);A(await ev(()=>DS.upright.on()===90&&innerWidth===390),'가로에서 세로 유지');}
   await ev(()=>{
-    const R=DS.sunRaid,field=R.field;
+    const R=DS.sunRaid,field=R.field,paint=DS.paintMap;
+    const art=R.bell.art,boss=art.boss;
+    art.boss=function(...args){window.paintedPhase=args[3];return boss.apply(this,args);};
+    window.floors=[];
+    DS.paintMap=function(m,...args){
+      if(m.rows.length===17&&m.rows[0].length===17)floors.push(m.theme);
+      return paint.call(this,m,...args);
+    };
     window.now=0;
     DS.sunNet.now=()=>window.now;
     R.field=cv=>{
@@ -50,9 +57,38 @@ module.exports=async(p,shot,L)=>{
       frame(1,0,0,true)===frame(1,0,.7,true)&&frame(4,500,0,true)===frame(4,2300,.64,true);
   });
   A(art,'방울과 앞발, 눈, 마지막 막 전환과 동작 줄이기');
+  const wishes=await ev(()=>{
+    const cv=document.createElement('canvas'),art=DS.sunRaid.bell.art;
+    cv.width=320;cv.height=640;
+    const g=cv.getContext('2d',{willReadFrequently:true});
+    function intro(t,calm){
+      const labels=[];
+      art.intro(g,320,640,t,calm,(_,text)=>labels.push(text));
+      const data=g.getImageData(0,0,320,640).data;
+      let left=0,right=0,hash=0;
+      for(let i=0;i<data.length;i+=4){
+        const x=i/4%320,y=i/1280|0;
+        hash=(hash*31+data[i]+data[i+1])|0;
+        if(y>290&&y<380&&data[i]>162&&data[i+1]<87&&data[i+2]<88){
+          if(x>35&&x<110)left++;
+          if(x>210&&x<285)right++;
+        }
+      }
+      return {left,right,hash,lines:labels.join(' ')};
+    }
+    const first=intro(0,false),end=intro(2.4,false),still=intro(0,true);
+    return end.lines.includes('붉은 양의 해')&&end.lines.includes('소원 끈')&&
+      end.left>first.left+100&&end.right>first.right+100&&still.left>100&&still.right>100&&
+      still.hash===intro(3.6,true).hash&&g.getTransform().isIdentity;
+  });
+  A(wishes,'두 뿔에 소원 끈이 감기고 동작 줄이기에서는 완성된 모습 유지');
+  await ev(()=>window.now=3600);
+  await p.waitForFunction(()=>view.intro&&view.time===3600);
+  await shot('wishes');
   await go(10);await p.tap('[data-light]');await go(930);
   A(await ev(()=>view.peers.length===2&&view.u.dmg>0&&view.fight.pack().hits.length),'직접 평타, 연습 동료 둘');
   await go(3100);await fit();await shot('charge');
+  A(await ev(()=>floors.join(',')==='snow'),'설원은 전투 시작 때 한 번만 생성');
   A(await ev(()=>view.p.move===0&&DS.sunRaid.red(view.p,view.u)),'돌진 경고');
   const q=await ev(()=>{
     const cv=document.querySelector('.sr-room canvas'),r=cv.getBoundingClientRect(),c=Math.min(cv.clientWidth/11,cv.clientHeight/14);
@@ -81,6 +117,7 @@ module.exports=async(p,shot,L)=>{
   }
   await go(78700);await fit();await shot('result');
   A(await ev(()=>document.querySelector('[data-retry]')&&oldSave===JSON.stringify(localStorage)),'연습 종료, 저장 그대로');
+  A(await ev(()=>paintedPhase===4),'전투가 끝난 결과 화면에서도 마지막 막의 모습 유지');
   await p.tap('[data-retry]');await L.sleep(410);
   A(await ev(()=>document.querySelectorAll('.sr-room:not(.ghost)').length===1&&!document.querySelector('.sr-head').textContent.includes('늑대')),'새 연습에서 정체 숨김');
 };

@@ -16,17 +16,19 @@ function spr(h,cache,step,flip,pose){
   if(!cache[key])cache[key]=D.spriteCanvas(lk[0],lk[1]||'',{hd:1,step:step,flip:flip,pose:pose});
   return cache[key];
 }
-// 본편과 같은 타일을 한 번만 굽는다. 전당의 모래밭과 잔디를 두고 하단 다리와 위쪽 하늘을 연결한다.
-var ground;
-function terrace(g,c,t,calm){
+// 전투 중 갈라지는 조각도 같은 지면에서 잘라 낸다. 두 레이드를 오가도 계절이 섞이지 않는다.
+var grounds={};
+function terrace(g,c,t,calm,art){
+  var theme=art?'snow':'highland',ground=grounds[theme];
   if(!ground){
-    // 전당의 흙바닥과 나무를 같은 타일로 굽고, 다리 끝에서 한빛탑이 보이게 한다.
     var rows=['fffhhffhhhhffhhff','ffFffFfffffFfffFf','ff.Ff..rrr..fF.ff','wf.f...rrr...f.fw',
       'wff....rrr....ffw','wff...ddddd...ffw','wf....ddddd....fw','w.f..ddddddd..f.w',
       'w.f..ddddddd..f.w','wf...ddddddd...fw','wf....ddddd....fw','wff...ddddd...ffw',
       'wff....rrr....ffw','wf.f...rrr...f.fw','wfFff..rrr..ffFfw','wwwfff=====fffwww','wwwwww=====wwwwww'];
-    var cv=D.paintMap({rows:rows,theme:'highland',seed:39,pois:[],decor:[]},0);
-    ground=document.createElement('canvas');ground.width=cv.width;ground.height=cv.height;
+    // 설원은 이동 가능한 11×10칸에 바위 장식이 놓이지 않는 배치를 쓴다.
+    if(art)rows=rows.map(function(row){return row.replace(/[rd]/g,'.');});
+    var cv=D.paintMap({rows:rows,theme:theme,seed:art?2762:39,pois:[],decor:[]},0);
+    ground=grounds[theme]=document.createElement('canvas');ground.width=cv.width;ground.height=cv.height;
     var m=ground.getContext('2d'),d=cv.width/17;
     m.drawImage(cv,0,0);
     var f=m.createLinearGradient(0,0,0,cv.height);
@@ -51,9 +53,11 @@ function terrace(g,c,t,calm){
     halo(g,x,y-.48*c,c*1.26,'#ff9c45',.55+pulse);
     g.fillStyle='#2b2333';g.fillRect(x-c*.095,y-c*.5,c*.19,c*.5);
     g.fillStyle='#b27b52';g.fillRect(x-c*.16,y-c*.5,c*.32,c*.1);
+    if(art){art.lantern(g,x,y-.71*c,c*.038);continue;}
     g.fillStyle='#ff9934';g.beginPath();g.ellipse(x,y-c*.6,c*.11,c*(.22+pulse),.15,0,tau);g.fill();
     g.fillStyle='#fff4ac';g.beginPath();g.ellipse(x,y-c*.55,c*.063,c*.13,0,0,tau);g.fill();
   }
+  return ground;
 }
 function halo(g,x,y,r,color,a){
   var f=g.createRadialGradient(x,y,0,x,y,r);
@@ -528,7 +532,7 @@ R.field=function(cv){
     else A.sky(g,w,top+3.5*c,sec);
     g.fillStyle='#0c1022';g.fillRect(0,top+3.5*c,w,h);
     g.save();g.translate(left,top);
-    terrace(g,c,sec,calm);
+    var ground=terrace(g,c,sec,calm,art);
     var boss=(course||R).bossAt(u.d,a.battle?a.time:0),bossX=(boss.x+.5)*c,bossY=(boss.y+.64)*c;
     var mine=glide(u,true,a),radius=a.radius||R.stats(u.hero).radius;
     var still=calm||D.fxLite();
@@ -574,7 +578,8 @@ R.field=function(cv){
     });
     if(course){
       g.translate(0,lift);
-      art.boss(g,c,sec,phase,a.time-course.reveal,cast,slam,Math.max(recoil,a.hit),drum,still,a.fade);
+      // 연습 결과도 전투는 멈추지만 마지막 모습은 남는다. 개전 전만 0막이다.
+      art.boss(g,c,sec,a.time<0?0:phase,a.time-course.reveal,cast,slam,Math.max(recoil,a.hit),drum,still,a.fade);
     }else if(a.drill)shadowKing(g,0,lift,c,cast,a.hit,sec);
     else A.boss(g,0,lift,4*heroSize,sec,{phase:p?p.phase:1,cast:cast,calm:calm,hit:a.hit,dead:a.fade});
     g.restore();

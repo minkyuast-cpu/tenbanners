@@ -131,13 +131,54 @@ function ties(g){
   poly(g,'#932638',[-2,29,-4,34,1,40,4,34,2,29]);
   poly(g,'#eb6233',[-2,30,1,30,1,36,-2,34]);
 }
-function ram(g,phase,swing){
+// 뿔을 감싼 비단은 머리와 같은 관절에 붙인다. 매듭 뒤의 두 자락만 한 박자 늦게 따라온다.
+function wish(g,side,swing,from){
+  var f=1,bow=0;
+  if(from){
+    f=smooth((from.t-(side>0?.48:.26))/1.42);
+    bow=Math.sin(Math.PI*f);
+    var span=.24+.76*f;
+    g.translate(39*f+(from.edge-side*from.offset)*(1-f)+bow*20,-25*f+from.y*(1-f)-bow*39);
+    g.rotate(bow*1.39);
+    g.scale(span,span);
+  }else g.translate(39,-25);
+  var pull=(swing||0)*side;
+  g.save();g.translate(3,2);g.rotate(-.25-pull*.42);
+  poly(g,'#471b34',[-2,-2,3,0,7,12,6,21,10,28,5,26,3,29,1,21,2,13]);
+  poly(g,'#b42a3c',[-1,-1,2,0,6,12,5,20,8,26,4,24,3,27,2,21,3,12]);
+  poly(g,'#ff7748',[1,0,2,0,6,12,5,18,5,12]);
+  g.restore();
+  g.save();g.rotate(-.12-pull*.62);
+  var end=8+pull*6+bow*6;
+  poly(g,'#421930',[-3,-2,4,0,8,11,6,20,end+4,33,end,31,end-3,35,0,21,1,11]);
+  poly(g,'#c62a37',[-2,-1,3,0,7,11,5,20,end+3,32,end,30,end-2,33,1,21,2,11]);
+  poly(g,'#f9683b',[-2,0,0,1,4,11,2,20,end-1,31,end-2,32,1,21,2,11]);
+  poly(g,'#882137',[2,11,7,11,6,14,2,12]);
+  poly(g,'#ffac62',[3,3,5,8,4,7,3,6]);
+  poly(g,'#872138',[3,16,5,15,5,17,4,19,3,18]);
+  poly(g,gold,[end-3,26,end+1,25,end+1,27,end-2,28]);
+  g.restore();
+  if(f>.7){
+    g.save();g.globalAlpha*=smooth((f-.7)/.3);
+    poly(g,'#521736',[-9,3,-4,-4,1,-8,6,-2,2,0,-5,7]);
+    poly(g,'#b42336',[-8,3,-4,-3,1,-7,5,-2,0,0,-5,6]);
+    poly(g,'#ff6741',[-8,3,-4,-3,1,-7,2,-5,-4,0]);
+    g.restore();
+  }
+  poly(g,ink,[-4,0,0,-5,5,0,0,5]);
+  poly(g,gold,[-3,0,0,-4,4,0,0,4]);
+  poly(g,'#ab2d30',[-1,0,0,-2,2,0,0,2]);
+  g.fillStyle=pale;g.fillRect(-1,-3,1.6,1.6);
+}
+function ram(g,phase,swing,from){
   g.save();g.scale(.88,.88);
   ties(g);
   piece(g,rig.ram,-50.8,-44.9,100);
   poly(g,'#9a3040',[-3,-9,0,-7,3,-9,0,-3]);
   poly(g,'#ffc26e',[-1,-8,0,-10,1,-8,0,-6]);
-  gaze(g,false,phase,0);
+  // 대기실(0막)에서는 아직 끈이 탑에 있다.
+  if(phase)pair(g,function(g,side){wish(g,side,swing,from);});
+  gaze(g,false,phase||1,0);
   g.restore();
   if(swing===null)return;
   g.save();g.translate(.9,25);g.rotate(swing);
@@ -255,7 +296,7 @@ function reveal(g,t){
   if(t<1.7)skin(g,t,pull);
   g.restore();
 }
-A.boss=function(g,c,t,phase,elapsed,cast,slam,hit,walk,still,fade){
+A.boss=function(g,c,t,phase,elapsed,cast,slam,hit,walk,still,fade,from){
   if(!rig)prepare();
   var dark=phase===4;
   if(still){walk=hit=slam=0;}
@@ -276,7 +317,7 @@ A.boss=function(g,c,t,phase,elapsed,cast,slam,hit,walk,still,fade){
     g.translate(walk*1.75,y+(dark?-8:-9)+beat*.57+brace*2+slam*2-hit*2.4);
     g.rotate(beat*.013+walk*.053+hit*.086);
     if(dark)maw(g,.06+.65*brace+.28*slam+.06*hit,.8+brace*.045+slam*.10);
-    else ram(g,phase,beat*.19+walk*.5+hit*.66);
+    else ram(g,phase,beat*.19+walk*.5+hit*.66,from);
   }
   g.restore();
 };
@@ -298,11 +339,15 @@ A.sky=function(g,w,h,t,dark){
   }
 };
 // 눈밭은 화면 크기가 바뀔 때만 다시 그린다. 발 바로 아래 그늘과 떠다니는 눈발은 움직인다.
-var pass;
+// 한빛탑 전망대의 바깥쪽에서 끈 두 가닥이 풀린다.
+var pass,towerX=.37,towerBase=.51,towerH=.29;
 function ridge(g,w,h){
   if(pass&&pass.width===w&&pass.height===h){g.drawImage(pass,0,0);return;}
   pass=document.createElement('canvas');pass.width=w;pass.height=h;
   var b=pass.getContext('2d');
+  if(D.scene6kit)D.scene6kit.hanbit(b,w*towerX,h*towerBase,h*towerH,{
+    c:['#35273f','#75607a','#edc3a4'],win:'#ffe9b4',beacon:'#ff7851'
+  });
   function pine(x,y,H,far){
     var dark=far?'#32384f':'#161c31',frost=far?'#7d8199':'#b2bfd7';
     b.fillStyle=dark;b.fillRect(x-H*.021,y-H,H*.042,H);
@@ -336,20 +381,71 @@ function ridge(g,w,h){
   }
   g.drawImage(pass,0,0);
 }
+// 서막의 처마와 전장 가장자리에 같은 청사초롱을 단다.
+A.lantern=function(g,x,y,u){
+  g.save();g.translate(x,y);g.scale(u,u);
+  function rect(c,x,y,w,h){g.fillStyle=c;g.fillRect(x,y,w,h);}
+  rect(ink,-6,-8,12,16);rect(ink,-4,-10,8,20);
+  rect('#9e3040',-5,-7,10,9);rect('#ef5441',-4,-7,8,8);
+  rect('#ff9454',-3,-6,6,6);rect('#ffdc90',-2,-5,4,5);
+  rect('#153462',-5,1,10,6);rect('#19699b',-4,1,8,6);rect('#73cadd',-2,1,4,5);
+  rect('#843631',-5,0,10,1);rect(gold,-3,0,6,1);
+  rect(gold,-4,-9,8,1);rect('#cc8046',-3,8,6,1);
+  rect('#fcb456',-1,10,2,2);rect('#bb293a',-1,12,2,4);
+  g.restore();
+};
+function blossom(g,x,y,r,t){
+  if(t<=0||t>=1.55)return;
+  g.save();g.translate(x,y);
+  var rise=1-Math.exp(-3.7*t);
+  g.globalAlpha*=.88*(1-smooth((t-.3)/1.25));
+  for(var i=0;i<28;i++){
+    var a=Math.PI*i/14,span=r*(i%2?.64:1);
+    for(var j=0;j<4;j++){
+      var k=Math.max(0,t-.045*j),d=span*rise*(1-j*.068);
+      g.fillStyle=j===0?pale:i%2?'#ffcb72a0':'#ff6e57c0';
+      g.fillRect(Math.round(Math.cos(a)*d),Math.round(Math.sin(a)*d+.46*r*k*k),j?1:2,j?1:2);
+    }
+  }
+  g.restore();
+}
 A.intro=function(g,w,h,t,calm,label){
   var c=Math.min(w/11,h/14);
   A.sky(g,w,h,calm?0:t,false);
+  var still=calm||D.fxLite(),u=c/13,size=c*1.54,scale=size/22;
+  if(!still){
+    blossom(g,w*.19,h*.345,c*1.27,t-.55);
+    blossom(g,w*.628,h*.36,c*1.14,t-1.69);
+    blossom(g,w*.21,h*.295,c*1.36,t-3.02);
+    blossom(g,w*.56,h*.305,c*1.14,t-5.23);
+    blossom(g,w*.18,h*.34,c*1.5,t-6.46);
+  }
   ridge(g,Math.round(w),Math.round(h));
+  var y=h*.128;
+  for(var side=-1;side<=1;side+=2){
+    var x=w*(.5+side*.392);
+    g.fillStyle=ink;g.fillRect(x-u*.52,0,u*1.04,y);
+    dot(g,'#ff983019',x,y,13*u);dot(g,'#ffc8691a',x,y,10*u);
+    A.lantern(g,x,y,u);
+  }
+  var from=still?null:{t:t,edge:h*towerH*.105/(scale*.88),offset:w*(.5-towerX)/(scale*.88),
+    y:((towerBase-towerH*.51-.7)*h/scale+51)/.88};
   dot(g,'#202336ad',w*.5,h*.695,3.2*c,.36*c);
   g.save();g.translate(w/2,h*.7);
-  A.boss(g,c*1.54,calm?0:t,1,0,0,0,0,0,calm,0);g.restore();
+  A.boss(g,size,t,1,0,0,0,0,0,still,0,from);g.restore();
   for(var i=0;i<38;i++){
     g.fillStyle=i%3?'#fff8db68':'#fff8dbc4';
     g.fillRect((w*(i*.616%1)+(calm?0:t*7))%w,h*.72*((Math.sin(i*52)+1+(calm?0:t*.066))%1),2,2);
   }
+  label(g,'2027 · 붉은 양의 해',w/2,h*.098,Math.round(c*.49),'#ffcb8b',w*.62);
   label(g,'새해 첫 종',w/2,h*.18,Math.round(c*1.05),pale,w*.9);
-  label(g,'눈길에 방울 소리가 번진다.',w/2,h*.81,15,'#fff7dc',w*.9);
-  label(g,'붉은 칸을 벗어나 다음 공격으로 반격하세요.',w/2,h*.89,13,'#c8f8ff',w*.95);
+  label(g,'첫 종이 울리자 새해 소원이 날아올랐다.',w/2,h*.8,15,'#fff7dc',w*.94);
+  if(still||t>1.6){
+    g.save();if(!still)g.globalAlpha*=smooth((t-1.6)/.5);
+    label(g,'붉은 소원 끈이 양의 두 뿔에 감겼다.',w/2,h*.8+23,15,'#ffba8b',w*.94);
+    g.restore();
+  }
+  label(g,'붉은 칸을 벗어나 다음 공격으로 반격하세요.',w/2,h*.915,13,'#c8f8ff',w*.95);
 };
 A.link=function(g,c,p,f,still){
   var left=p.safe[4],right=p.safe[13];
