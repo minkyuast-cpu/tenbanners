@@ -235,6 +235,39 @@ M.clasp=function(c,w,table,key,draw){
     keep:function(a,v){return v.u[table][key]===sign&&sign.t>0&&sign.p===power&&sign.by===owner;}};
 };
 
+M.diamondCenter=function(c,tiles){
+  var xs={},ys={},x=c.cx,y=c.cy,n=0,m=0;
+  for(var i=0;i<tiles.length;i++){
+    var u=tiles[i][0],v=tiles[i][1];
+    xs[u]=(xs[u]||0)+1;ys[v]=(ys[v]||0)+1;
+    if(xs[u]>n){n=xs[u];x=u;}
+    if(ys[v]>m){m=ys[v];y=v;}
+  }
+  return {x:x*16+8,y:y*16+8};
+};
+
+M.readFall=function(c,ev,i,pin,boot,onHit){
+  var a=c.motionState,v=c.V,e=ev[i],b={at:v.gclk,hits:[],drain:0};
+  a.taps.push(b);if(e.last)a.end=b;
+  while(++i<ev.length){
+    var h=ev[i];if(M.beatBoundary(h.t))break;
+    var w=v.vu[h.id];if(!w||w.gone||w.u.side===c.u.side||!e.ids||e.ids.indexOf(h.id)<0)continue;
+    if(h.t==='hit'&&h.type==='magic'&&h.by===a.id&&h.v>0&&(!h.series||h.series===c.qid)){
+      b.hits.push(h.id);
+      if(onHit&&!w.u.veil&&!v.calmN)onHit(c,w,e.last);
+    }
+    if(!e.last)continue;
+    if(h.t==='gauge'&&h.by===a.id&&h.v<0)b.drain-=h.v;
+    if(h.t!=='status'||!(pin&&h.s==='mark'||boot&&h.s==='slow'))continue;
+    var mark=h.s==='mark',st=M.activeStatus(c,w,ev,i,mark?a.power:0);
+    if(!st)continue;
+    M.clasp(c,w,'st',h.s,mark?pin:boot);
+    w[mark?'seam':'snare'].full=st.t;
+    a[h.s].push(h.id);
+  }
+  return b;
+};
+
 M.claspLoss=function(c,w,events,i,draw){
   var e=events[i],b=w.u.buffs[e.s];
   if(e.p<0&&b&&b.p===e.p&&M.lastBuff(events,i))M.clasp(c,w,'buffs',e.s,draw);

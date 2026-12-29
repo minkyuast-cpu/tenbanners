@@ -1744,30 +1744,6 @@ function along(P, q) { var d = max(0, min(1, q)) * (P.length - 1), i = min(P.len
 function pts(V, to, dy) { var P = [], i; for (i = 0; i < to.length; i++) { var w = V.vu && V.vu[to[i]]; if (w) P.push([w.x * 16 + 8, w.y * 16 + (dy || 0)]); } return P; }
 
 
-var DK = { bub: '#ffffff', bdk: '#3a3a44', dot: '#5a5a66', hoof: '#6a5a4a', dust: '#c8b898', pop: '#ffd23a' };
-
-X.kind('donkey_talk', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var n = p.lean ? 3 : 5, i, a = fade(f, 0.8), B = [];
-  for (i = 0; i < n; i++) { var z = out(u01((f - i * 0.08) / 0.15)), last = i === n - 1, Pq = along(p.P, (i + 1) / n), bx = Pq[0], by = Pq[1] - 38 - (i % 2 ? 10 : 0), r = (last ? 17 : 8 + i * 1.4) * z * p.sz, pop = last ? u01((f - 0.62) / 0.15) : 0; if (z > 0 && pop < 1) B.push([bx, by, r * (1 + pop * 0.4), last, pop]); }
-  g.globalAlpha = a; g.fillStyle = DK.hoof; g.beginPath(); for (i = 0; i < 8; i++) { var z2 = u01((f - i * 0.04) / 0.1), H = along(p.P, (i + 0.5) / 8), s = i % 2 ? 4 : -4, hx = H[0] - sin(H[2]) * s, hy = H[1] + 2 + cos(H[2]) * s; if (z2 > 0) { disc(g, hx, hy, 3.4, 2.4, 1); } } g.fill();      // 발굽 자국
-  [[DK.bdk, 1.12, 1], [DK.bub, 1, 0]].forEach(function (C) { g.fillStyle = C[0]; g.beginPath(); B.forEach(function (b) { var r = b[2] * C[1]; disc(g, b[0], b[1], r * 1.3, r, 1); pk(g, [b[0] - r * 0.5, b[1] + r * 0.6, b[0] - r * 0.9, b[1] + r * 1.4 + C[2] * 2, b[0] - r * 0.1, b[1] + r * 0.8]); }); g.fill(); });      // 말풍선
-  g.fillStyle = DK.dot; g.beginPath(); B.forEach(function (b) { for (var k = -1; k <= 1; k++) disc(g, b[0] + k * b[2] * 0.42, b[1], b[2] * 0.13, b[2] * 0.13, 1); }); g.fill();      // 점 셋
-  var lb = B.length && B[B.length - 1]; if (lb && lb[3] && lb[4] > 0) { g.globalAlpha = 1 - lb[4]; g.fillStyle = DK.pop; g.beginPath(); star(g, lb[0], lb[1], lb[2] * 1.6, 10); g.fill(); }
-  g.globalAlpha = 1;
-} });
-function donkey(sid, big) {
-  if (!DS.SKILLS[sid]) return;      // 달려 지나가는 기술이라 엔진 박자 그대로
-  reg(sid, big, 'donkey', function (c) { c.o = [c.ux, c.uy]; c.dim(1.6).castPose(DK.pop).sfx('taunt'); }, function (c) {
-    var L = c.tiles.length * 16;
-    c.fx('donkey_talk', { x: c.o[0], y: c.o[1], P: route(c), len: L, sz: big ? 1.3 : 1.1, lean: c.lite, dur: 1.2 });
-    c.boom('cav_gallop').shake(big ? 0.34 : 0.24).stop(0.05);
-    c.hits(function (x, y, k) { c.at(k * 0.05, function () { c.burst(x, y, [DK.dust, DK.hoof], 4, { spd: 50, up: 40, life: 0.4, size: 2 }); c.sfx('step'); }); }, 6);
-    c.at(0.78, function () { c.sfx('shout').shake(big ? 0.34 : 0.24); });
-  });
-}
-donkey('w_donkey', false); donkey('w_donkey_x', true);
-
-
 wait('w_incredible', 0.32); wait('w_incredible_x', 0.32);
 
 
