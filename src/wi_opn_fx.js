@@ -150,14 +150,6 @@ guest('vegeta', ['#8fd0ff','#2f4fa8','#ffffff','#ffe45c'], 'meteorHit', 'back', 
     R(g,x-1,y-6-rnd(30*s*(1-t)),2,rnd(60*s*(1-t))+1,W); R(g,x-rnd(26*s*(1-t)),y-7,rnd(52*s*(1-t))+1,2,W);
   }
 });
-// 프리저. 손가락 끝에서 가는 빛줄기가 하나씩 꿰뚫는다. 각성하면 금빛이다.
-guest('frieza', ['#ff7ab8','#7a4fa8','#ffd0e8','#ffd24a'], 'zap', 'back', 'multi', function (g,p,f,x,y,s,c) {
-  var d = (p.beat%4)*.08, q = u01((f-d)*7), sx = x+p.bx, sy = y+p.by-10, n = p.lean ? 5 : 8, i;
-  if (q <= 0) return;
-  if (f < d+.45) for (i = 0; i <= n; i++) { var t = i/n*q; R(g,sx+(x-sx)*t-1,sy+(y-7-sy)*t-1,s > 1 ? 3 : 2,s > 1 ? 3 : 2,i%3 ? c[1] : W); }
-  ring(g,sx,sy,3,3,4,2,c[3],f*9);
-  if (q >= 1) { var e = u01((f-d-.14)*2.4); ring(g,x,y-7,10*s*e,10*s*e,8,2,c[1],0); spark(g,x,y-7,3,W); R(g,x-1,y-8,3,3,c[2]); }
-});
 // 오차코. 띄워 둔 돌이 한꺼번에 떨어진다. 손끝 다섯 개가 닿으면 풀린다.
 guest('ochako', ['#ff9db8','#6a6a74','#c8ccd8','#ffc8dc'], 'quakeHit', 'rise', 'tile', function (g,p,f,x,y,s,c) {
   var n = p.lean ? 4 : 6, i;

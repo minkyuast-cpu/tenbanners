@@ -4,7 +4,7 @@ var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
 var X = DS.skfx, U = DS.ultfx; if (!X || !U) return;
-var sin = Math.sin, cos = Math.cos, PI = Math.PI, max = Math.max, min = Math.min, hs = X.hs, W = '#ffffff', u01 = U.u01, out = U.out;
+var sin = Math.sin, cos = Math.cos, PI = Math.PI, max = Math.max, min = Math.min, hs = X.hs, u01 = U.u01, out = U.out;
 function sg(t, a, b) { return u01((t - a) / (b - a)); }
 function pts(g, P, m) { g.beginPath(); P.forEach(function (q, i) { g[i ? 'lineTo' : 'moveTo'](q[0] * (m || 1), q[1] * (m || 1)); }); g.closePath(); }
 function poly(g, c, P) { g.fillStyle = c; pts(g, P); g.fill(); }
@@ -24,37 +24,10 @@ function mid(Q, c) { var x = 0, y = 0; if (!Q.length) return [c.cx, c.cy]; Q.for
 function bits(c, x, y, C, n, o) { c.burst(x, y, C, n, o || { spd: 120, up: 60, grav: 160, life: 0.55, size: 2.1 }); }
 function reg(sid, id, big, o) { o.tier = big ? 5 : 4; o.guest = id; o.own = 1; X.reg(sid, o); }
 
-// ───────── 프리저 · 손가락 끝의 가는 빛줄기 / 손가락 하나로 떨어뜨리는 별 ─────────
-var FZ = { a: { skin: '#f4eefa', dark: '#5a3a86', rim: '#e04ae8', core: '#fff0ff', deep: '#7a1ab0' }, b: { skin: '#ffd860', dark: '#8a4a14', rim: '#ff4aa0', core: '#fff4e0', deep: '#c01a6a' } };
-X.kind('friz_hand', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 곧게 편 손가락 하나, 나머지는 접은 손
-  var C = p.C, el = f * p.dur, a = min(1, f * 9) * (f > 0.86 ? (1 - f) / 0.14 : 1), rc = 0, s = cos(p.a) < -0.01 ? -1 : 1; p.ts.forEach(function (t) { if (el > t) rc = max(rc, 1 - (el - t) / 0.1); });
-  U.frame(g, x, y - 8, p.a, function () { g.scale(p.sz, p.sz * s); g.translate(-rc * 4, 0); g.rotate(-rc * 0.06); g.globalAlpha = a;
-    [[C.dark, 1.5], [C.skin, 0]].forEach(function (m) { var o = m[1]; poly(g, m[0], [[-34, -7 - o], [-10, -9 - o], [4, -8 - o], [25, -6 - o], [29 + o, -4], [25, -1.6 + o], [8, -1 + o], [9 + o, 2], [6 + o, 4], [8 + o, 7], [4 + o, 9], [4 + o, 12 + o], [-4, 13 + o], [-14, 9 + o], [-34, 7 + o]]); poly(g, m[0], [[-10, -8], [-2, -15 - o], [6 + o, -16 - o], [8 + o, -13], [2, -9 + o]]); });
-    poly(g, C.dark, [[24, -5.6], [29, -4], [24, -3.6]]); g.fillStyle = C.dark; g.globalAlpha = a * 0.45; g.fillRect(-2, 1.6, 9, 1); g.fillRect(-3, 6, 9, 1); g.fillRect(-30, -6, 3, 12);
-    g.globalAlpha = a; disc(g, C.rim, 31, -4, 5 + rc * 6 + (V.calmN ? 0 : sin(el * 30))); disc(g, C.core, 31, -4, 2.8 + rc * 3.4); }); g.globalAlpha = 1;
-} });
-X.kind('friz_beam', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 바늘처럼 곧고 가는 빛. 맞은 이를 꿰뚫고 뒤로 빠진다
-  var C = p.C, tx = p.x1 * 16 + 8, ty = p.y1 * 16 + 4, D = Math.hypot(tx - x, ty - y + 8), L = (D + 42) * out(f * 6), t = X.ease(sg(f, 0.4, 1)) * L, a = 1 - sg(f, 0.55, 1) * 0.6, w = p.w * (1 - f * 0.55);
-  U.frame(g, x, y - 8, Math.atan2(ty - y + 8, tx - x), function () { [[3, C.rim, 0.25], [1.5, C.rim, 1], [0.65, C.core, 1]].forEach(function (m) { g.globalAlpha = a * m[2]; poly(g, m[1], [[t, 0], [t + 10, -w * m[0]], [L * 0.86, -w * m[0]], [L, 0], [L * 0.86, w * m[0]], [t + 10, w * m[0]]]); }); if (L > D) { g.globalAlpha = a * 0.9; g.strokeStyle = C.rim; g.lineWidth = 1.6; ell(g, D, 0, 3 + f * 5, 7 + f * 16); g.stroke(); } }); g.globalAlpha = 1;
-} });
-X.kind('friz_star', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 머리 위에서 부푸는 붉은 별 → 떨어져 땅을 짓누르고 터진다
-  var el = f * p.dur, gr = out(el / 0.42), q = sg(el, p.go - 0.26, p.go), z = sg(el, p.go, p.go + 0.2), bst = sg(el, p.go + 0.2, p.dur), tx = p.x1 * 16 + 8, ty = p.y1 * 16 - 8, px, py, r = p.r * gr * (1 + z * 0.16), i, b, a = 1; q *= q; px = x + (tx - x) * q; py = y - 74 + (ty - y + 74) * q; if (el > p.go && !V.calmN) px += sin(el * 90) * 1.5;
-  if (bst > 0) { a = 1 - bst; r *= 1 + out(bst) * 0.5; g.globalAlpha = a; for (i = 0; i < 12; i++) { b = i * PI / 6 + 0.2; g.save(); g.translate(px, py + 6); g.scale(1, 0.72); g.rotate(b); poly(g, i % 2 ? '#ff4aa0' : '#ffb03a', [[r * 0.7, -5], [r * (1.4 + hs(i, 3) * 0.9), 0], [r * 0.7, 5]]); g.restore(); } }
-  g.globalAlpha = a * 0.26; disc(g, '#ff7a2a', px, py, r * 1.3); g.globalAlpha = a * (bst ? 0.5 : 1); disc(g, '#ffb03a', px, py, r); disc(g, '#e83a2a', px, py, r * 0.9); disc(g, '#8a1030', px + r * 0.08, py + r * 0.1, r * 0.72);
-  g.save(); g.translate(px, py); g.rotate(V.calmN ? 0.4 : el * 2.2); for (i = 0; i < 3; i++) { g.rotate(PI * 2 / 3); poly(g, i % 2 ? '#ffd060' : '#ff7a2a', [[r * 0.12, -r * 0.7], [r * 0.6, -r * 0.5], [r * 0.78, -r * 0.05], [r * 0.5, -r * 0.3]]); } g.restore(); disc(g, '#ffe8b0', px - r * 0.4, py - r * 0.44, r * 0.16, r * 0.1);
-  if (el < p.go && !p.lean) for (i = 0; i < 4; i++) { b = hs(i + kn(V, el, 14), 5) * PI * 2; volt(g, zig(px + cos(b) * r, py + sin(b) * r, px + cos(b + 0.4) * r * 1.5, py + sin(b + 0.4) * r * 1.5, 3, 3, i, kn(V, el, 14)), 1, W, '#ff4aa0', 0.9); } g.globalAlpha = 1;
-} });
+// 손끝의 빛줄기와 붉은 별은 starshackle.js에서 그린다.
 function frieza(sid, big) {
-  var B = big ? [0.32, 0.42, 0.52, 0.62, 1.4] : [0.32, 0.44, 0.56, 1], n = B.length - 1, C = big ? FZ.b : FZ.a;
+  var B = big ? [0.32, 0.42, 0.52, 0.62, 1.4] : [0.32, 0.44, 0.56, 1];
   U.combo(sid, { beats: B, w: big ? [1, 1, 1, 1, 3] : [1, 1, 1, 1.7], k: big ? 1.285 : 1.25, desc: big ? '금빛 손가락 끝에서 빛줄기를 네 번 쏘고, 손가락 하나로 붉은 별을 떨어뜨린다. 적 넷에게 모두 더해 공격의 240%만큼 마법 피해. 공격을 10초 동안 25% 낮춘다. 오늘은 안 혼나서 둘레 3칸 아군이 조금 회복한다. 약점: 싸움이 막 시작됐을 때는 약하고 40초에 걸쳐 점점 세진다.' : '손가락 끝에서 가는 빛줄기를 네 번 쏘아 적 넷을 꿰뚫는다. 모두 더해 공격의 190%만큼 마법 피해. 겁을 먹여 공격을 9초 동안 20% 낮춘다. 약점: 싸움이 막 시작됐을 때는 약하고 40초에 걸쳐 점점 세진다.' });
-  reg(sid, 'frieza', big, {
-    cast: function (c) { con(c); c.hx = c.o[0] - c.s0 * 0.5; c.hy = c.o[1] - 2.9; c.ha = Math.atan2(c.cy + 1 - c.hy, c.cx - c.hx) * 0.62 + (c.s0 < 0 ? PI * 0.38 * (c.cy + 1 > c.hy ? 1 : -1) : 0); c.dim(big ? 1.6 : 1.1).castPose(C.rim).sfx('charge'); c.fx('friz_hand', { x: c.hx, y: c.hy, a: c.ha, sz: 0.88, C: C, ts: big ? B.slice(0, 4) : B, dur: big ? 0.8 : 1.25 }); if (big) c.at(0.72, function () { c.sfx('dark').fx('friz_star', { x: c.o[0], y: c.o[1], x1: c.cx, y1: c.cy, r: 34, go: B[n] - 0.72, lean: c.lite, dur: B[n] - 0.72 + 0.65 }); }); },
-    beat: function (c, i, last) {
-      var h = c.ha, tx = c.hx + cos(h) * 1.7 + sin(h) * 0.22 * c.s0, ty = c.hy + sin(h) * 1.7 - cos(h) * 0.22 * c.s0, Q = marks(c);
-      if (big && last) { var M = mid(Q, c); c.boom('meteorHit').shake(0.45).stop(0.09).light(M[0], M[1], 44, '#ff7a2a', 0.8, 0.5).fx('crack', { x: M[0], y: M[1] + 0.3, r: 46, n: 12, c: '#ff5a2a', dur: 2.6 }); c.at(0.2, function () { c.sfx('boom').flash('#ffd0a0', 0.1).wash('#ff4aa0', 0.1, 0.7); bits(c, M[0], M[1], ['#ffb03a', '#ff4aa0', '#4a2030'], 24); }); return; }
-      Q.slice(0, 5).forEach(function (q, j) { var m = last || j === i % Q.length; c.fx('friz_beam', { x: tx, y: ty, x1: q[0], y1: q[1], w: last ? 3.4 : m ? 2.6 : 1.3, C: C, dur: last ? 0.42 : 0.24 }); if (m) { c.burst(q[0], q[1], [C.rim, C.core, C.deep], last ? 7 : 4, { spd: 110, up: 20, life: 0.35, size: 1.9 }); if (last) c.fx('crack', { x: q[0], y: q[1] + 0.3, r: 14, n: 5, c: C.rim, dur: 1.6 }); } });
-      if (last) c.boom('thunder').shake(0.3).stop(0.07).flash(C.core, 0.07).light(c.cx, c.cy, 36, C.rim, 0.75, 0.4); else c.sfx('thunder').shake(0.1).light(tx, ty, 22, C.rim, 0.7, 0.15);
-    } });
 }
 
 function trail(Q, n) {      // 지나갈 점들을 매끈한 길로

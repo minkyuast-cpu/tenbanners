@@ -5,45 +5,10 @@ var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
 var X = DS.skfx, U = DS.ultfx; if (!X || !U) return;
-var sin = Math.sin, cos = Math.cos, PI = Math.PI, TAU = PI * 2, max = Math.max, hs = X.hs, W = '#ffffff', u01 = U.u01, out = U.out, frame = U.frame, env = X.env;
+var sin = Math.sin, cos = Math.cos, PI = Math.PI, TAU = PI * 2, u01 = U.u01, out = U.out, frame = U.frame;
 function pg(g, P) { g.beginPath(); for (var i = 0; i < P.length; i++) g.lineTo(P[i][0], P[i][1]); g.closePath(); }
 // 세 단계 명암: 어두운 바탕 · 가운데 · 밝은 속을 크기를 줄여 겹친다
 function tone3(g, a, C, fn) { g.globalAlpha = a; g.fillStyle = C[0]; fn(1.12); g.fill(); g.fillStyle = C[1]; fn(1); g.fill(); g.fillStyle = C[2]; fn(0.6); g.fill(); }
-// 앞쪽(적 쪽) 방향: 제 둘레 기술은 c.dx 가 얼굴 방향일 뿐이라, 아군이 모인 쪽을 뒤로 본다
-function fw(c) { var n = 0, sx = 0, me = c.u && c.u.side; (c.ids || []).forEach(function (id) { var q = c.pos(id), u = c.V && c.V.sim && c.V.sim.byId ? c.V.sim.byId[id] : null; if (q && (!u || u.side === me) && id !== (c.u && c.u.id)) { sx += q[0] - c.ux; n++; } }); return n && abs(sx) > 0.2 ? (sx < 0 ? 1 : -1) : (c.dx < -0.01 ? -1 : 1); }
-function abs(v) { return v < 0 ? -v : v; }
-function dist(ax, ay, bx, by) { return Math.sqrt((bx - ax) * (bx - ax) + (by - ay) * (by - ay)); }
-// 곧은 빛줄기: 옅은 번짐 · 밝은 테 · 흰 심지의 세 겹 (앞이 +x)
-function beam(g, x0, L, w, rim, glow, a) {
-  g.globalAlpha = a * 0.32; g.fillStyle = glow; g.beginPath(); g.moveTo(x0, -w * 1.9); g.lineTo(x0 + L, -w * 2.4); g.lineTo(x0 + L, w * 2.4); g.lineTo(x0, w * 1.9); g.fill();
-  g.globalAlpha = a; g.fillStyle = rim; g.beginPath(); g.moveTo(x0, -w); g.lineTo(x0 + L, -w * 1.2); g.quadraticCurveTo(x0 + L + w * 1.6, 0, x0 + L, w * 1.2); g.lineTo(x0, w); g.fill();
-  g.fillStyle = W; g.fillRect(x0, -w * 0.38, L, w * 0.76);
-}
-// 마법진: 두 겹 고리와 돌아가는 눈금 (sq 는 납작한 정도)
-function ring(g, r, col, a, rot, n, sq) {
-  g.globalAlpha = a; g.strokeStyle = col; g.lineWidth = 1.4; g.beginPath(); g.ellipse(0, 0, r, r * sq, 0, 0, TAU); g.stroke();
-  g.lineWidth = 0.8; g.beginPath(); g.ellipse(0, 0, r * 0.72, r * 0.72 * sq, 0, 0, TAU); g.stroke();
-  g.fillStyle = col; for (var i = 0; i < n; i++) { var t = rot + i * TAU / n; g.fillRect(cos(t) * r * 0.86 - 1, sin(t) * r * 0.86 * sq - 1, 2, 2); }
-}
-// 불꽃 한 혀 (아래가 뿌리) · 둘레에 납작한 고리로 늘어놓기
-function tongue(g, h, w, col, a, sw) { g.globalAlpha = a; g.fillStyle = col; g.beginPath(); g.moveTo(-w, 0); g.quadraticCurveTo(-w * 0.9, -h * 0.55, sw, -h); g.quadraticCurveTo(w * 0.9, -h * 0.55, w, 0); g.closePath(); g.fill(); }
-function ringOf(x, y, r, n, fn) { for (var i = 0; i < n; i++) { var t = i * TAU / n; fn(x + cos(t) * r, y + sin(t) * r * 0.45, i); } }
-function tgt(c) { var id = c.ids && c.ids[0], p = id != null ? c.pos(id) : null; return { id: id, x: p ? p[0] : c.cx, y: p ? p[1] : c.cy }; }
-function sp(c, x, y, cols, n, s) { c.spray(x, y - 0.3, cols, n, c.a0, 0.6, { spd: s || 90, up: 12, life: 0.32, size: 2 }); }
-// 한 필살기를 단다: o = { col, pose, snd, combo, cast(c, B, L), mark, chain, beat(c, i, last, T, B, L) }. 준비 · 어둠 · 빛은 여기서 같이
-function ult(sid, big, who, o) {
-  var S = DS.SKILLS[sid]; if (!S) return;
-  if (o.combo) U.combo(sid, o.combo);
-  var B = S.beats || [S.fall ? S.fall.delay : 0.45], L = B.length - 1;
-  X.reg(sid, { tier: big ? 5 : 4, guest: who, own: 1, mark: o.mark, chain: o.chain,
-    cast: function (c) {
-      if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c);
-      c.s = c.dx < -0.01 ? -1 : 1; c.a0 = c.ang;
-      c.dim(B[L] + 0.7).castPose(o.col).pose(o.pose || 'back', B[0], big ? 5 : 3).sfx(o.snd || 'chant').light(c.ux, c.uy - 1, big ? 38 : 28, o.col, 0.55, B[0]);
-      if (o.cast) o.cast(c, B, L);
-    },
-    beat: function (c, i, last) { o.beat(c, i, last, tgt(c), B, L); } });
-}
 
 // ───────── 페기 카터 · 내 값은 내가 안다 / 춤 약속 ─────────
 //   보통: 쓰는 이 위로 붉은 챙 모자가 크게 떠서 기울고, 그 아래에서 금빛 작전 지도가 펼쳐지며 아군마다 금빛 화살표가 위로 솟는다. 각성: 작은 회중 나침반이 열려 바늘이 돌다 멈추고, 금빛이 더 밝다
@@ -66,31 +31,10 @@ X.kind('pg_hat', { L: 0, draw: function (g, p, f, time, V, x, y) {      // 크�
   U.combo('w_iida'+(big?'_x':''), { beats: big ? [0.3, 0.42, 0.7] : [0.28, 0.4, 0.62], w: [1, 1, 1.4], k: 1.16, push: [1, 2] });
 });
 
-// ───────── 아스이 츠유 · 개구리 혀 채찍 / 장마 물결 ─────────
-//   보통: 긴 분홍 혀가 줄을 따라 쭉 뻗어 휘어지며 적들을 휩쓸고, 끝이 말리며 되돌아온다. 혀가 지난 자리에 물방울이 튄다. 각성: 그 위로 빗줄기가 쏟아지고 혀가 물결을 끌고 간다
-var TS2 = { tongue: ['#8a1a3a', '#ff6a9a', '#ffc8d8'], rain: '#9ad0ff', wave: ['#1a5ab0', '#5aa0e8', '#e0f4ff'] };
-X.kind('ts_tongue', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 쭉 뻗어 휘었다가 말리며 돌아오는 긴 혀
-  var out1 = f < 0.45 ? out(f / 0.45) : 1 - out((f - 0.45) / 0.55), L = p.len * out1, sw = sin(f * PI * 2) * 14, i, P = [];
-  for (i = 0; i <= 16; i++) { var u = i / 16, px = u * L, py = sin(u * PI) * sw; P.push([px, py]); }
-  frame(g, x + p.s * 4, y - 10, p.a, function () { if (p.s < 0) g.scale(1, -1); g.lineCap = 'round';
-    if (p.m) { g.globalAlpha = 0.45; g.strokeStyle = TS2.wave[1]; g.lineWidth = 14; g.beginPath(); P.forEach(function (q, j) { g[j ? 'lineTo' : 'moveTo'](q[0], q[1] + 6); }); g.stroke(); }
-    for (var w = 0; w < 3; w++) { g.globalAlpha = 1; g.strokeStyle = TS2.tongue[w]; g.lineWidth = [7, 5, 1.6][w]; g.beginPath(); P.forEach(function (q, j) { g[j ? 'lineTo' : 'moveTo'](q[0], q[1] - (w === 2 ? 1 : 0)); }); g.stroke(); }
-    var e = P[16]; tone3(g, 1, TS2.tongue, function (k) { g.beginPath(); g.ellipse(e[0], e[1], 6 * k, 4.4 * k, 0, 0, TAU); }); g.lineCap = 'butt'; });
-  g.globalAlpha = 1;
-} });
-X.kind('ts_rain', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 줄 위로 쏟아지는 빗줄기 (옅게)
-  var a = sin(u01(f) * PI) * 0.6, n = p.lean ? 14 : 28, i; g.globalAlpha = a; g.strokeStyle = TS2.rain; g.lineWidth = 1; g.beginPath();
-  for (i = 0; i < n; i++) { var bx = x + (hs(i, 2) - 0.2) * p.len * p.s, by = y - 70 + ((f * 3 + hs(i, 4)) % 1) * 80; g.moveTo(bx, by); g.lineTo(bx - 3, by + 9); } g.stroke(); g.globalAlpha = 1;
-} });
-function tsuyu(sid, big) {
-  ult(sid, big, 'tsuyu', { col: TS2.tongue[1], pose: 'back', snd: 'water',
-    combo: { beats: big ? [0.3, 0.42, 0.6] : [0.25, 0.36, 0.52], w: [1, 1, 1.4], k: big ? 1.18 : 1.21, push: big ? [0, 1, 2] : [1, 2] },
-    cast: function (c, B, L) { var s = c.dx < -0.01 ? -1 : 1, len = c.tiles.length * 16 + 8; c.at(0.1, function () { c.fx('ts_tongue', { x: c.ux, y: c.uy, a: c.ang, s: s, len: len, m: big ? 1 : 0, dur: B[L] + 0.35 }); c.sfx('whirl'); }); if (big) c.fx('ts_rain', { x: c.ux, y: c.uy, s: s, len: len, lean: c.lite, dur: B[L] + 0.8 }); },
-    beat: function (c, i, last) {
-      c.hits(function (x, y) { c.burst(x, y - 0.3, [TS2.rain, TS2.wave[2], TS2.tongue[2]], last ? 6 : 3, { spd: 50, up: 30, grav: 120, life: 0.4 }); }, 8); c.sfx(last ? 'water' : 'hit').shake(last ? (big ? 0.32 : 0.22) : 0.1); if (last) c.light(c.cx, c.cy, 50, TS2.rain, 0.5, 0.4);
-    } });
-}
-tsuyu('w_tsuyu', false); tsuyu('w_tsuyu_x', true);
+// 여섯 타와 아홉 타에 걸쳐 미는 순서는 그대로 두고 연잎과 혀 채찍은 rainwhip에서 그린다.
+[false,true].forEach(function(big){
+  U.combo('w_tsuyu'+(big?'_x':''), { beats: big ? [0.3, 0.42, 0.6] : [0.25, 0.36, 0.52], w: [1, 1, 1.4], k: big ? 1.18 : 1.21, push: big ? [0, 1, 2] : [1, 2] });
+});
 
 // 자전거의 두 박자와 밀기 순서. 그림만 freewheel.js에서 실제 전투 시계에 맞춘다.
 U.combo('w_mumen', { beats: [0.5, 0.66], w: [1, 1.3], k: 1.06 });

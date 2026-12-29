@@ -42,7 +42,6 @@ var GLOVE = ['.0.0.0.','0303030','0303030','0333330','0353630','0337330','033333
 var FLAG = ['000000000','024242420','022242220','024444420','022444220','022242220','022242220','024444420','022222220','00.000.00'];
 var BUTT = ['.0333330.','005555500','055505550','055505550','055505550','.0550550.','..00.00..'];
 var POCKET = ['000000000','044444440','044444440','.0444440.','..00000..'];
-var SKULL = ['.00000.','0111110','0101010','0111110','.01010.','.00000.'];
 
 // id, [으뜸, 어두운, 곁, 각성한 으뜸, 그 사람만의 빛깔...], 소리, 몸짓, 겨눔(self 제자리 · line 앞으로 · tile 맞는 자리 · multi 맞는 칸마다), 그리기
 function guest(id, cols, sound, pose, target, draw, soft) {
@@ -384,18 +383,5 @@ guest('doraeng', ['#4fa8f0','#2a5fa8','#f2d24a','#8ad4ff','#ff8ab8','#b87a3c'], 
     if (!p.lean) spark(g,gx+6*z,gy-6*z,1,c[1]);
   }
 }, true);
-// 볼드모트. 지팡이 끝에서 초록 빛이 꺾이며 나가고 해골과 뱀이 떠오른다.
-guest('beida', ['#5ae06a','#1f6a3a','#c8ffd0','#a8ff5a'], 'dark', 'back', 'tile', function (g,p,f,x,y,s,c) {
-  var sx = x+p.bx, sy = y+p.by-8, m = Math.sqrt(p.bx*p.bx+p.by*p.by) || 1, nx = -p.by/m, ny = p.bx/m, q = u01(f*5), i, n = p.lean ? 7 : 10, w = f < .35 ? 3 : 2;
-  if (f < .62) for (i = 0; i <= n; i++) {
-    var t = i/n*q, k = i && i < n ? (hs(i,rnd(f*8)+p.beat)-.5)*9 : 0, xx = sx+(x-sx)*t+nx*k, yy = sy+(y-6-sy)*t+ny*k;
-    R(g,xx-1,yy-1,w,w,c[1]); R(g,xx,yy,1,1,W);
-  }
-  if (q >= 1) spark(g,x,y-6,rnd(6*s),c[1]);
-  if (f > .2) {
-    var ky = y-30*s-4*f;
-    for (i = 0; i < 9; i++) R(g,x+rnd(sin(i*.9+f*8)*(1+i*.4)),ky+5+i*2,2,2,i === 8 ? W : i%2 ? c[2] : c[1]);
-    stamp(g,SKULL,c,x,ky,s > 1 ? 3 : 2);
-  }
-});
+// 초록 섬광과 일곱 조각은 jadeglass.js에서 그린다.
 })();

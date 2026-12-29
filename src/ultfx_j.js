@@ -5,7 +5,7 @@ var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
 var X = DS.skfx, U = DS.ultfx; if (!X || !U) return;
-var sin = Math.sin, cos = Math.cos, PI = Math.PI, max = Math.max, min = Math.min, hs = X.hs, W = '#ffffff', u01 = U.u01, out = U.out, frame = U.frame;
+var sin = Math.sin, cos = Math.cos, PI = Math.PI, max = Math.max, min = Math.min, W = '#ffffff', u01 = U.u01, out = U.out, frame = U.frame;
 function reg(sid, big, guest, cast, beat, mark) { if (DS.SKILLS[sid]) X.reg(sid, { tier: big ? 5 : 4, guest: guest, own: 1, cast: function (c) { if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c); cast(c); }, beat: beat, mark: mark }); }
 function tgt(c) { var id = c.ids && c.ids[0], p = id != null ? c.pos(id) : null; return { id: id, x: p ? p[0] : c.cx, y: p ? p[1] : c.cy }; }
 function disc(g, x, y, rx, ry, keep) { if (!keep) g.beginPath(); for (var i = 0; i < 20; i++) { var a = i / 20 * PI * 2; g[i ? 'lineTo' : 'moveTo'](x + cos(a) * rx, y + sin(a) * ry); } g.closePath(); }
@@ -163,10 +163,6 @@ function mahito(sid, big) {
 }
 mahito('w_mahito', false); mahito('w_mahito_x', true);
 
-// 들쭉날쭉한 번개 줄 하나: 씨앗이 같으면 같은 꼴 (Math.random 없이)
-function bolt(g, x0, y0, x1, y1, n, amp, sd, w) { g.beginPath(); bolt1(g, x0, y0, x1, y1, n, amp, sd, w); g.fill(); }
-function bolt1(g, x0, y0, x1, y1, n, amp, sd, w) { var dx = x1 - x0, dy = y1 - y0, L = Math.sqrt(dx * dx + dy * dy) || 1, nx = -dy / L, ny = dx / L, px = x0, py = y0, i; for (i = 1; i <= n; i++) { var q = i / n, o = i < n ? (hs(i, sd) - 0.5) * 2 * amp : 0, qx = x0 + dx * q + nx * o, qy = y0 + dy * q + ny * o; seg(g, px, py, qx, qy, w, 1); px = qx; py = qy; } }
-
 // ───────── 오로치마루 · 잠영사수 / 여덟 머리 큰 뱀: 뱀 ─────────
 var OR = { skin: '#b8a8d8', dark: '#2a1438', belly: '#e8dcb0', eye: '#ffd23a', tongue: '#e8243a' };
 // 소매에서 쏟아져 줄을 따라 기어 나가는 뱀 떼: 몸이 물결치고 머리가 앞선다
@@ -209,60 +205,8 @@ function oro(sid, big) {
 }
 oro('w_orochimaru', false); oro('w_orochimaru_x', true);
 
-// ───────── 볼드모트 · 초록 섬광 / 일곱 조각: 초록 번개 ─────────
-var BE = { g: '#3aff6a', core: '#f0fff0', dark: '#06140a', mid: '#1ab84a', robe: '#0c120e', eye: '#ff2a2a', mist: '#5aff8a' };
-// 적까지 꺾여 내닫는 굵은 초록 번개
-X.kind('beida_bolt', { L: 1, draw: function (g, p, f, time, V) {
-  var t = U.follow(V, p), a = f > 0.5 ? (1 - f) / 0.5 : 1, sd = V.calmN ? 3 : Math.floor(time * 24), x0 = p.sx * 16 + 8, y0 = p.sy * 16 - 10;
-  g.globalAlpha = a * 0.35; g.fillStyle = BE.g; bolt(g, x0, y0, t[0], t[1] - 6, 6, 10, sd, p.w * 2.6);
-  g.globalAlpha = a; g.fillStyle = BE.mid; bolt(g, x0, y0, t[0], t[1] - 6, 6, 10, sd, p.w * 1.3); g.fillStyle = BE.g; bolt(g, x0, y0, t[0], t[1] - 6, 6, 10, sd, p.w); g.fillStyle = BE.core; bolt(g, x0, y0, t[0], t[1] - 6, 6, 10, sd, p.w * 0.4);
-  g.globalAlpha = 1;
-} });
-// 뒤에 서는 망토와 두건, 얼굴은 붉은 눈 둘
-X.kind('beida_cloak', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var e = out(f / 0.25), a = f > 0.75 ? (1 - f) / 0.25 : 1, k = V.calmN ? 0 : sin(time * 4) * 3, S = p.big ? 0.95 : 0.85;
-  frame(g, x - p.s * 4, y + 14, 0, function () {
-    g.scale(S, S * e); g.globalAlpha = a * 0.92;
-    g.fillStyle = BE.mid; poly(g, [0, -92, 15, -84, 21, -62, 34 + k, -24, 44 + k, 2, -44 - k, 2, -34 - k, -24, -21, -62, -15, -84]);
-    g.fillStyle = BE.robe; poly(g, [0, -89, 13, -82, 19, -61, 32 + k, -24, 41 + k, 0, 24, -4, 12, 0, 0, -6, -12, 0, -24, -4, -41 - k, 0, -32 - k, -24, -19, -61, -13, -82]);
-    g.fillStyle = '#000000'; disc(g, 0, -68, 9, 11); g.fill();
-    g.fillStyle = BE.eye; disc(g, -4, -70, 2.2, 1.3); g.fill(); disc(g, 4, -70, 2.2, 1.3); g.fill();
-  });
-  g.globalAlpha = 1;
-} });
-// 하늘에 뜨는 초록 해골 안개
-X.kind('beida_skull', { L: 1, draw: function (g, p, f, time, V) {
-  var t = U.follow(V, p), e = out(f / 0.3), a = f > 0.6 ? (1 - f) / 0.4 : min(1, f * 5), R = (p.big ? 30 : 24) * (0.6 + 0.4 * e), x = t[0], y = t[1] - 30 - 12 * e, k = V.calmN ? 0 : time * 3, i;
-  g.globalAlpha = a * 0.3; g.fillStyle = BE.g; g.beginPath(); for (i = 0; i < 7; i++) { var an = i / 7 * PI * 2 + k * 0.2; disc(g, x + cos(an) * R * 0.75, y + sin(an) * R * 0.5, R * 0.55, R * 0.5, 1); } g.fill();
-  g.globalAlpha = a * 0.85; g.fillStyle = BE.mist; disc(g, x, y - R * 0.1, R, R * 0.82); g.fill(); g.fillStyle = BE.mid; disc(g, x, y + R * 0.6, R * 0.55, R * 0.32); g.fill();
-  g.fillStyle = BE.dark; g.beginPath(); disc(g, x - R * 0.38, y - R * 0.1, R * 0.24, R * 0.28, 1); disc(g, x + R * 0.38, y - R * 0.1, R * 0.24, R * 0.28, 1); g.moveTo(x, y + R * 0.12); g.lineTo(x + R * 0.12, y + R * 0.34); g.lineTo(x - R * 0.12, y + R * 0.34); g.closePath(); g.fill();
-  for (i = -2; i <= 2; i++) g.fillRect(x + i * R * 0.17 - R * 0.05, y + R * 0.5, R * 0.1, R * 0.2);
-  g.globalAlpha = 1;
-} });
-// 일곱 조각 (각성): 둘레를 돌다 하나씩 꽂힌다
-X.kind('beida_shards', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var t = U.follow(V, p), i, k = V.calmN ? 0 : time * 4;
-  for (i = 0; i < 7; i++) { var an = i / 7 * PI * 2 + k, q = u01((f - 0.3 - i * 0.05) / 0.2), ox = x + cos(an) * 24, oy = y - 16 + sin(an) * 9, px = ox + (t[0] - ox) * q, py = oy + (t[1] - 6 - oy) * q, a = q >= 1 ? max(0, 1 - (f - 0.65 - i * 0.05) * 6) : 1; if (a <= 0) continue;
-    frame(g, px, py, an + q * 2, function () { g.globalAlpha = a; g.fillStyle = BE.dark; g.beginPath(); g.moveTo(0, -8); g.lineTo(4.4, 0); g.lineTo(0, 8); g.lineTo(-4.4, 0); g.fill(); g.fillStyle = BE.g; g.beginPath(); g.moveTo(0, -6); g.lineTo(2.8, 0); g.lineTo(0, 6); g.lineTo(-2.8, 0); g.fill(); }); }
-  g.globalAlpha = 1;
-} });
-function beida(sid, big) {
-  if (!DS.SKILLS[sid]) return; var T = 0.3; wait(sid, T);
-  reg(sid, big, 'beida', function (c) {
-    var t = tgt(c); c.dim(T + (big ? 1.5 : 1.3)).castPose(BE.g).pose('rise', T, 2).sfx('dark');
-    c.fx('beida_cloak', { x: c.ux, y: c.uy, s: c.dx < -0.01 ? -1 : 1, big: big, dur: T + 0.9 });
-    c.light(c.ux, c.uy - 0.6, 26, BE.g, 0.5, T);
-    if (big) c.fx('beida_shards', { x: c.ux, y: c.uy, tid: t.id, lx: t.x, ly: t.y, dur: T + 1.1 });
-  }, function (c) {
-    var t = tgt(c);
-    c.boom('zap').shake(big ? 0.46 : 0.34).stop(big ? 0.09 : 0.07).flash(BE.g, big ? 0.08 : 0.06).light(t.x, t.y, 48, BE.g, 0.85, 0.45);
-    c.fx('beida_bolt', { sx: c.ux, sy: c.uy, tid: t.id, lx: t.x, ly: t.y, w: big ? 10 : 8, dur: 0.42 });
-    c.fx('shock', { x: t.x, y: t.y, r0: 4, r: big ? 40 : 30, w: 4, c: BE.g, dust: BE.dark, dur: 0.45 });
-    c.burst(t.x, t.y - 0.3, [BE.g, BE.core, BE.mid], big ? 14 : 10, { spd: 80, up: 40, life: 0.5, size: 3 });
-    c.at(0.15, function () { c.fx('beida_skull', { tid: t.id, lx: t.x, ly: t.y, big: big, dur: 1.3 }); c.sfx('curse'); });
-  });
-}
-beida('w_beida', false); beida('w_beida_x', true);
+// 초록 유리와 번개는 jadeglass.js에서 그린다.
+wait('w_beida', 0.3); wait('w_beida_x', 0.3);
 
 // 공책 그림은 quillseal.js에 두고 원래의 한 박자만 남긴다.
 wait('w_light', 0.36); wait('w_light_x', 0.36);

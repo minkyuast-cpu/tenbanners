@@ -213,40 +213,10 @@ function netero(sid,big){
 }
 netero('w_ali',false);netero('w_ali_x',true);
 
-// ───────── 아카자 · 발밑의 큰 눈꽃 나침반, 그 바늘을 따라 곧은 주먹과 푸른 충격줄기가 화면 끝까지 네 번 (각성은 나침반이 더 크고 마지막에 눈꽃이 터진다) ─────────
-var AK = { ice: '#8ae8ff', deep: '#163a7a', pink: '#ff6aa8', line: '#2a2a90', w: '#f0fcff' };
-X.kind('akaza_compass', { L: 0, draw: function (g, p, f, time, V, x, y) {
-  var r = (p.big ? 72 : 56) * out(f / 0.2), a = X.env(f, 0.05, 0.2), sp = V.calmN ? 0 : f * 0.6, i, an, L;
-  g.globalAlpha = a * 0.45; g.fillStyle = AK.deep; blob(g, x, y + 2, r, r * 0.5); g.fill(); g.globalAlpha = a * 0.5; g.fillStyle = AK.ice; blob(g, x, y + 2, r * 0.8, r * 0.4); g.fill();
-  for (i = 0; i < 12; i++) { an = sp + i * PI / 6; L = i % 3 ? r * 0.62 : r; g.save(); g.translate(x, y + 2); g.scale(1, 0.5); g.rotate(an); g.globalAlpha = a; g.fillStyle = i % 3 ? AK.deep : AK.w; lens(g, 3, L, i % 3 ? 2.6 : 4.4); g.fill();
-    if (!(i % 3)) { g.fillStyle = AK.pink; g.beginPath(); g.moveTo(L + 2, 0); g.lineTo(L - 7, -5); g.lineTo(L - 15, 0); g.lineTo(L - 7, 5); g.closePath(); g.fill(); } g.restore(); }
-  g.globalAlpha = a; g.fillStyle = AK.w; blob(g, x, y + 2, 6, 3); g.fill();
-  g.globalAlpha = 1;
-} });
-X.kind('akaza_jab', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var t = follow(V, p), dx = t[0] - x, dy = t[1] - y - 2, D = max(8, Math.sqrt(dx * dx + dy * dy)), k = out(f / 0.25), a = f < 0.5 ? 1 : (1 - f) / 0.5, far = 230 * out(f / 0.4);
-  frame(g, x, y - 6, Math.atan2(dy, dx), function () {
-    g.globalAlpha = a * 0.3; g.fillStyle = AK.ice; lens(g, 4, max(D * k, far), 9); g.fill();      // 화면 끝까지 가는 충격줄기
-    g.globalAlpha = a; g.fillStyle = AK.deep; lens(g, 6, max(D * k, far * 0.9), 3.4); g.fill(); g.fillStyle = AK.w; lens(g, D * k * 0.3, max(D * k, far * 0.85), 1.4); g.fill();
-    g.translate(D * k - 4, 0); fist(g, 1.6, AK.pink, AK.line, a, AK.ice);
-  });
-  g.globalAlpha = 1;
-} });
+// 네 차례의 주먹은 원래대로 나누고, 주먹 사이에 달리는 눈꽃은 hailrose.js에서 그린다.
 function akaza(sid, big) {
   var S = DS.SKILLS[sid]; if (!S) return;
   U.combo(sid, { beats: [0.5, 0.64, 0.78, 1.05], w: [0.2, 0.2, 0.2, 0.4], k: (big ? U.m.akx : U.m.ak) || 1, desc: S.desc.replace('둘레 3칸 적에게 기공', '둘레 3칸 적에게 곧은 주먹을 네 번 뻗어 모두 기공') });
-  var B = DS.SKILLS[sid].beats || [0], n = B.length - 1;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'akaza', own: 1,
-    cast: function (c) { cast0(c, AK.ice, 'sink', B[0], 3); c.sfx('freeze'); c.fx('akaza_compass', { x: c.ux, y: c.uy, big: big, dur: B[n] + 0.5 }); },
-    beat: function (c, i, last) {
-      if (!c.calm) c.lunge(c.dx * (i % 2 ? -0.4 : 0.4), c.dy);
-      c.hits(function (x, y, j, u) { if (j < (last ? 6 : 3)) c.fx('akaza_jab', { x: c.o[0], y: c.o[1], tid: u && u.id, lx: x, ly: y, dur: last ? 0.4 : 0.26 }); }, 6);
-      if (!last) { c.sfx('punch').light(c.o[0], c.o[1], 22, AK.ice, 0.45, 0.12); return; }
-      c.boom('iceBreak').shake(big ? 0.4 : 0.26).stop(big ? 0.08 : 0.05).light(c.o[0], c.o[1], big ? 44 : 34, AK.ice, 0.8, 0.3);
-      c.fx('shock', { x: c.o[0], y: c.o[1] + 0.2, r0: 8, r: big ? 48 : 38, w: 3, c: AK.ice, dur: 0.5 });
-      c.hits(function (x, y) { c.burst(x, y - 0.3, [AK.ice, W, AK.pink], big ? 5 : 3, { spd: 80, up: 18, life: 0.4, size: 2 }); }, 6);
-      if (big) c.burst(c.o[0], c.o[1] - 0.2, [AK.ice, W, AK.pink], 14, { spd: 120, up: 10, life: 0.5, size: 2, flat: 1 });
-    } });
 }
 U.m.ak = 1.26; U.m.akx = 1.2;      // 아카자: 네 번 나눠 때리면 방어에 네 번 깎인다. 옛 한 방과 같게 잰 배수 (tools/skdmg.js)
 akaza('w_akaza', false); akaza('w_akaza_x', true);

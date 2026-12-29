@@ -115,15 +115,6 @@ function fxdef(id, pal, hot, sound, pose, target, opt, draw) {
   });
 }
 // ── 보병 ──
-// 버키. 쇠팔이 판금을 늘이며 뻗어 나가 꽂히고, 맞은 자리에서 불티가 둥글게 튄다.
-fxdef('bucky', ['#c9d2e4', '#7f8aa6', '#e0413a'], ['#f2f6ff', '#9fb0d8', '#ff5a3a'], 'punch', 'back', 'one', {}, function (g, p, f, x, y, c) {
-  var K = p.z, q = E(Math.min(1, f * 2.6)), sx = x + p.fx0 * 0.85, sy = y - 6 + p.fy0 * 0.85, hx = sx + (x - sx) * q, hy = sy + (y - 6 - sy) * q, i, r, a;
-  line(g, sx, sy, hx, hy, 3 * K, c[2], c[0]);
-  for (i = 4; i >= 1; i--) O(g, hx + (sx - hx) * i / 5 - 2 * K, hy + (sy - hy) * i / 5 - 2 * K, 4 * K, 4 * K, i % 2 ? c[2] : c[1], c[0]);
-  O(g, hx + (sx - hx) * 0.8 - 1, hy + (sy - hy) * 0.8 - 1, 3, 3, c[3], c[0]);      // 어깨의 붉은 점
-  O(g, hx - 4 * K, hy - 4 * K, 8 * K, 8 * K, c[1], c[0]); R(g, hx - 4 * K, hy - 4 * K, 8 * K, 2, c[4]); R(g, hx - 4 * K, hy + K, 8 * K, 1, c[2]); R(g, hx - 4 * K, hy + 3 * K - 1, 8 * K, 1, c[2]);
-  if (q >= 0.99) { r = (f - 0.38) * 36 * K + 6; ring(g, x, y - 6, r, r * 0.7, 1.5, c[4], c[0]); for (i = 0; i < 6; i++) { a = i * T / 6; O(g, x + cos(a) * (r + 4) - 1, y - 6 + sin(a) * (r + 4) * 0.7 - 1, 2, 2, i % 2 ? c[4] : c[3], c[0]); } }
-});
 // 레드 가디언. 붉은 둥근 방패가 몸째로 밀고 나간다. 뒤로 먼지 줄이 남는다.
 fxdef('redg', ['#d8322c', '#7a1c20', '#e9d9b8'], ['#ff4a3a', '#a01c2a', '#ffd98a'], 'charge', 'back', 'line', {}, function (g, p, f, x, y, c) {
   var K = p.z, q = E(Math.min(1, f * 1.5)), l = p.reach * q, sx = x + p.dx * l, sy = y - 5 + p.dy * l, i, s;

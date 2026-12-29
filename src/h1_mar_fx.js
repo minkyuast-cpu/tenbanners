@@ -9,7 +9,7 @@ var DS = globalThis.DS = globalThis.DS || {};
 var X = DS.skfx, H = DS.WI_FXH;
 if (!X || !X.reg || !H || !DS.H1) return;
 var R = H.rect, W = '#fffff1', K = '#1b1626', PI = Math.PI, TAU = PI * 2;
-var sin = Math.sin, cos = Math.cos, abs = Math.abs, max = Math.max, min = Math.min, rnd = Math.round, hs = X.hs, ease = X.ease;
+var sin = Math.sin, cos = Math.cos, max = Math.max, rnd = Math.round, hs = X.hs, ease = X.ease;
 function u01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
 // 테를 두른 네모. 밝은 바닥에서도 읽힌다.
 function B(g, x, y, w, h, col) { R(g, x-1, y-1, w+2, h+2, K); R(g, x, y, w, h, col); }
@@ -47,7 +47,7 @@ var OWN_END = {
   kizaru: ['rain', 'sun', '햇살 구슬을 비처럼 쏟기'], sengoku: ['pulse', 'sun', '금빛 햇무리를 겹겹이 퍼뜨리기'],
   kisame: ['return', 'axe', '빼앗은 기운을 큰 날로 거두기'], attuma: ['burst', 'wave', '물살을 둥글게 터뜨리기'],
   blackmanta: ['pull', 'arrow', '작살 줄로 끌어당기기'], captainhook: ['burst', 'bomb', '뱃머리 대포를 한꺼번에 쏘기'],
-  tsuyu: ['sweep', 'leaf', '혀로 쓸고 연잎 띄우기'], reiner: ['plant', 'tower', '갑옷 어깨를 성벽처럼 박기'],
+  reiner: ['plant', 'tower', '갑옷 어깨를 성벽처럼 박기'],
   colossus: ['toss', 'ball', '동료를 공처럼 던져 올리기'], hagrid: ['road', 'coin', '달린 길에 금화 흘리기']
 };
 function ownEnd() {
@@ -188,17 +188,6 @@ guest('captainhook', ['#a86ad8','#5a1a2a','#e0c8ff','#c89aff','#c9d2e4','#7aa8ff
   var w = ease(u01((f-.1)*2));
   for (i = 0; i < n; i++) { var b = i*TAU/n, r = 30*s*w, sz = rnd((4-w*2)*s)+2; g.globalAlpha *= .8; R(g, x+cos(b)*r-sz/2, y-4+sin(b)*r*.5-sz/2-w*6, sz, sz, i%2 ? c[1] : c[3]); g.globalAlpha /= .8; }
   if (f > .55) { var cy = y-30-u01((f-.55)*3)*8, wob = (rnd(f*20)%2) ? 1 : -1; stamp(g, CLOCK, c, x-14+wob, cy, 2); }
-});
-
-// 아스이 츠유. 분홍 혀가 한 줄로 쭉 뻗어 휘두르고 돌아온다. 끝에서 물방울이 튄다. 각성하면 혀를 따라 빗물 물결이 한 줄 더.
-guest('tsuyu', ['#e86a8a','#2a5a3a','#9ad8e8','#ff9ab8','#d8f6ff'], 'swoosh', 'hop', 'line', function (g,p,f,x,y,s,c) {
-  var d = dir(p), L = p.reach, out = f < .45 ? ease(u01(f/.45)) : 1-ease(u01((f-.45)/.4)), len = L*out, i, n = p.lean ? 8 : 14;
-  var sx = x+d[0]*4, sy = y-10+d[1]*4, wv = sin(f*18)*2*(1-out*.5);
-  for (i = 0; i <= n; i++) { var t = i/n, tx = sx+d[0]*len*t-d[1]*wv*t, ty = sy+d[1]*len*t+d[0]*wv*t; R(g, tx-1.5, ty-1.5, 3, 3, c[1]); }
-  var ex = sx+d[0]*len, ey = sy+d[1]*len;
-  if (len > 4) { B(g, ex-3, ey-3, 6, 6, c[1]); R(g, ex-1, ey-2, 2, 2, W); }
-  if (p.up && len > 8) for (i = 0; i < (p.lean ? 4 : 7); i++) { var t3 = i/6; R(g, sx+d[0]*len*t3+d[1]*6-1, sy+d[1]*len*t3-d[0]*6+sin(i+f*10)*2, 2, 3, c[5]); }
-  if (out > .9) for (i = 0; i < 5; i++) { var a = i*1.25+f*3; R(g, ex+cos(a)*8*s, ey+sin(a)*5*s, 2, 2, c[3]); }
 });
 
 // 라이너 브라운. 하얀 갑옷 조각이 몸에 모였다가 어깨로 들이받는다. 땅이 갈라지는 고리와 김.

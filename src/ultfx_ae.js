@@ -69,40 +69,11 @@ function akua(sid, big) {
 U.km.akua = 1.06; U.km.akuax = 1.1;
 akua('w_akua', false); akua('w_akua_x', true);
 
-// ───────── 버키 · 쇠팔 ─────────
-//   화면 1/3 의 쇠 주먹(손가락 마디 · 판 이음 · 붉게 도는 이음새)이 당겼다가 과녁을 친다. 맞은 자리에 거미줄 금. 각성은 짧은 주먹 뒤에 큰 한 방. 쇠 주먹
-var BK = { s: '#b8c0cc', d: '#2a3038', l: '#f0f4fa', m: '#6a7484', r: '#c8322c', k: '#1a1a20' };
-X.kind('bucky_fist', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 화면 1/3 의 쇠 주먹 (앞이 +x): 손가락 마디 넷 · 엄지 · 판 이음 · 붉게 도는 이음새. 뒤로 당겼다가 과녁을 친다
-  var t = U.follow(V, p), h = p.hit, k = u01(f / h), e = k * k * k, b = u01((f - h) / (1 - h)), a = b < 0.35 ? 1 : max(0, 1 - (b - 0.35) / 0.4), dx = t[0] - x, dy = t[1] - 10 - (y - 14), D = Math.hypot(dx, dy), an = Math.atan2(dy, dx), pos = -14 * sin(PI * min(1, k * 1.6)) * (1 - e) + (D - 26) * e + 3 * sin(PI * min(1, b * 5)), i, S = p.sz, gl = 0.5 + 0.5 * sin(time * 20);
-  if (a <= 0) return;
-  frame(g, x, y - 14, an, function () {
-    g.translate(pos, 0); g.scale(S, S * (cos(an) < 0 ? -1 : 1)); g.lineJoin = 'round';
-    g.beginPath(); g.moveTo(-30, -11); g.lineTo(-6, -15); g.quadraticCurveTo(14, -18, 22, -12); g.quadraticCurveTo(28, 0, 22, 13); g.quadraticCurveTo(10, 17, -6, 15); g.lineTo(-30, 11); g.closePath();
-    al(g, a); g.fillStyle = BK.s; g.fill(); g.strokeStyle = BK.d; g.lineWidth = 2.4; g.stroke();
-    for (i = 0; i < 4; i++) { var fy = -12 + i * 6.4; g.beginPath(); g.moveTo(10, fy); g.quadraticCurveTo(26, fy - 1, 26, fy + 2.8); g.quadraticCurveTo(26, fy + 6, 10, fy + 5.6); g.closePath(); g.fillStyle = i % 2 ? BK.s : '#c8d0dc'; g.fill(); g.strokeStyle = BK.d; g.lineWidth = 1.6; g.stroke(); }
-    g.beginPath(); g.moveTo(-4, 6); g.quadraticCurveTo(8, 4, 14, 12); g.quadraticCurveTo(6, 16, -6, 14); g.closePath(); g.fillStyle = BK.m; g.fill(); g.stroke();
-    al(g, a * (0.6 + 0.4 * gl)); g.strokeStyle = BK.r; g.lineWidth = 1.4; g.beginPath(); g.moveTo(-6, -15); g.lineTo(-6, 15); g.moveTo(-18, -13); g.lineTo(-18, 13); g.moveTo(-6, 0); g.lineTo(8, -1); g.stroke();
-    al(g, a); g.fillStyle = BK.l; g.fillRect(-26, -9, 18, 1.6); g.fillRect(12, -11, 8, 1.4);
-  });
-  if (b > 0) { var q = out(b / 0.3), r = 30 * p.sz * q, j; g.strokeStyle = BK.k; g.lineWidth = 1.6; al(g, (1 - b) * 0.9); g.beginPath();
-    for (i = 0; i < 9; i++) { var a2 = i / 9 * PI * 2 + 0.3; g.moveTo(t[0], t[1] + 2); g.lineTo(t[0] + cos(a2) * r, t[1] + 2 + sin(a2) * r * 0.45); }
-    for (j = 1; j < 4; j++) { var rr = r * j / 3.4; for (i = 0; i <= 9; i++) { var a3 = i / 9 * PI * 2 + 0.3, w = rr * (0.85 + 0.25 * hs(i + j * 9, 4)); g[i ? 'lineTo' : 'moveTo'](t[0] + cos(a3) * w, t[1] + 2 + sin(a3) * w * 0.45); } } g.stroke(); al(g, (1 - b) * 0.5); g.strokeStyle = BK.r; g.lineWidth = 0.8; g.stroke(); }
-  al(g, 1);
-} });
+// 버키의 박자와 배율은 유지한다. 쇠팔과 금이 간 손목 고리는 fanglock.js에서 그린다.
 function bucky(sid, big) {
   var S = DS.SKILLS[sid]; if (!S) return;
-  if (!S.beats) U.combo(sid, big ? { beats: [0.3, 0.72], w: [0.35, 0.65], k: U.km.buckyx, desc: '쇠팔로 짧게 한 번, 크게 한 번 쳐서 2칸 안의 적 하나에게 모두 430%. 두 칸 밀어내고 방어를 10초 동안 30% 낮추며 게이지를 30 깎는다. 약점: 싸움이 막 시작됐을 때는 약하고 40초에 걸쳐 점점 세진다.' }
+  if (!S.beats) U.combo(sid, big ? { beats: [0.3, 0.72], w: [0.35, 0.65], k: U.km.buckyx, desc: '쇠팔로 짧게 두 번, 크게 한 번 쳐서 2칸 안의 적 하나에게 모두 430%. 두 칸 밀어내고 방어를 10초 동안 30% 낮추며 게이지를 30 깎는다. 약점: 싸움이 막 시작됐을 때는 약하고 40초에 걸쳐 점점 세진다.' }
     : { beats: [0.42], w: [1], k: 1 });
-  var B = S.beats || [0.3];
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'bucky', own: 1,
-    cast: function (c) { con(c); c.o = [c.ux, c.uy]; c.dim(last(B) + 0.6).castPose(BK.s).sfx('charge').light(c.ux, c.uy, 22, BK.l, 0.5, B[0]); if (!c.calm) c.pose('back', B[0] - 0.04, 4); var id = c.ids && c.ids[0], q = id != null ? c.pos(id) : null; c.fx('bucky_fist', { x: c.ux, y: c.uy, tid: id, lx: q ? q[0] : c.cx, ly: q ? q[1] : c.cy, sz: big ? 1.05 : 1.25, hit: B[0] / (B[0] + 0.5), dur: B[0] + 0.5 }); },
-    beat: function (c, i, L) {
-      var o = c.o, id = c.ids && c.ids[0], q = id != null ? c.pos(id) : null, tx = q ? q[0] : c.cx, ty = q ? q[1] : c.cy;
-      if (!L) c.at(0.04, function () { var gap = B[i + 1] - B[i] - 0.04; c.fx('bucky_fist', { x: o[0], y: o[1], tid: id, lx: tx, ly: ty, sz: 1.45, hit: gap / (gap + 0.55), dur: gap + 0.55 }); });
-      c.boom(L ? (big ? 'thunderBig' : 'slam') : 'punch').shake(L ? (big ? 0.45 : 0.3) : 0.16).stop(L ? 0.06 : 0.02).light(tx, ty, 40, BK.l, 0.7, 0.25); if (!c.calm) c.lunge(c.dx, c.dy);
-      if (L && big) c.wash(BK.k, 0.08, 0.4);
-      c.hits(function (x2, y2) { c.burst(x2, y2 - 0.3, [BK.s, BK.l, BK.m], c.lite ? 3 : 6, { spd: 80, up: 30, life: 0.4 }); }, 8);
-    } });
 }
 U.km.buckyx = 1.06;
 bucky('w_bucky', false); bucky('w_bucky_x', true);

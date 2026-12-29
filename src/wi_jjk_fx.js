@@ -197,16 +197,7 @@ guest('edward', ['#8fd0ff','#6a5a4a','#c8b090','#c8f0ff'], 'quakeHit', 'sink', '
   }
   for (i = 0; i < 4; i++) { var z = i*T/4+rnd(f*10); R(g,x+cos(z)*16*s,y-4+sin(z)*8*s,2,4,W); }
 });
-// 엘빈. 돌격 신호가 오르고 병사들이 줄지어 달려간다.
-guest('erwin', ['#7ad84a','#4a6b52','#ffffff','#b8ff6a'], 'shout', 'back', 'line', function (g,p,f,x,y,s,c) {
-  var q = ease(u01(f*1.4)), L = min(84,p.reach), n = p.lean ? 3 : 5, i, j;
-  for (i = 0; i < n; i++) {
-    var l = L*q*(1-i*.18); if (l < 2) continue;
-    for (j = -2; j <= 2; j++) { var a = abs(j); R(g,x+p.dx*(l-a*4)-p.dy*j*5*s-1,y-6+p.dy*(l-a*4)+p.dx*j*5*s-1,3,3,i ? c[1] : W); }
-  }
-  for (i = 0; i < 5; i++) R(g,x+p.dx*L*q*i/5+sin(i*3)*3,y+4+p.dy*L*q*i/5-f*5,3,2,'#c8b090');
-  var h = rnd(40*s*u01(f*3)); R(g,x-1,y-10-h,2,h,c[1]); R(g,x-3,y-12-h,6,4,c[1]); R(g,x+3,y-14-h,4,3,'#c8d8c0');
-});
+// 엘빈의 돌격 신호와 칼은 fieldstandard.js에서 그린다.
 // ── 궁병 ──
 // 아키. 콩. 땅에서 큰 여우 머리가 솟아 덥석 문다.
 guest('aki', ['#f08a2a','#a8501c','#ffe45c','#ffb03a'], 'hook', 'sink', 'tile', function (g,p,f,x,y,s,c) {
@@ -224,17 +215,6 @@ guest('inumaki', ['#b08ae8','#5a3a8a','#f4f0e8','#ff9ad8'], 'shout', 'back', 'mu
   if (f > d+.2) { B(g,x-3*z,sy-3*z,6*z,6*z,c[1]); R(g,x-2*z,sy-2*z,4*z,4*z,c[3]); R(g,x-z,sy-z,2*z,2*z,c[2]); R(g,x-2*z,sy+3*z,z,2*z,W); R(g,x+z,sy+3*z,z,2*z,W); }      // 입가의 무늬: 눈 하나와 송곳니 둘
 });
 // ── 승려 ──
-// 아카자. 발밑에 눈꽃 나침반이 펼쳐진다.
-guest('akaza', ['#8fd0ff','#2f4fa8','#ff9db8','#c8f0ff'], 'frost', 'sink', 'self', function (g,p,f,x,y,s,c) {
-  var q = ease(u01(f*2.2)), r = 44*s*q, i, j, m = p.lean ? 3 : 5;
-  for (i = 0; i < 6; i++) {
-    var a = i*T/6+f*.6, cx = cos(a), sy = sin(a)*.5;
-    for (j = 1; j <= m; j++) R(g,x+cx*r*j/m-1,y+4+sy*r*j/m-1,j === m ? 3 : 2,j === m ? 3 : 2,j === m ? W : c[1]);
-    R(g,x+cx*r*.6+cos(a+1)*r*.2-1,y+4+sy*r*.6+sin(a+1)*r*.1-1,2,2,c[1]); R(g,x+cx*r*.6+cos(a-1)*r*.2-1,y+4+sy*r*.6+sin(a-1)*r*.1-1,2,2,c[1]);
-  }
-  ring(g,x,y+4,r*.3,r*.15,6,2,c[3],-f*3);
-  if (f > .3 && f < .7) spark(g,x,y-6,rnd(5*s),W);
-});
 // 네즈코. 분홍 불이 둘레에 번지고 걷어찬다.
 guest('nezuko', ['#ff7ab8','#c83a7a','#ffd0e8','#ff5a8a'], 'kick', 'hop', 'self', function (g,p,f,x,y,s,c) {
   var q = ease(u01(f*2)), r = 28*s*q, n = p.lean ? 6 : 10, i, d = p.dx < 0 ? -1 : 1;
@@ -282,17 +262,6 @@ guest('megumi', ['#7a8ad8','#16161e','#f4f0e8','#a8b8ff','#e0342c'], 'dark', 'si
   ring(g,x,y+4,r,r*.5,p.lean ? 8 : 12,2,c[1],f*2);
   for (i = 0; i < (p.lean ? 3 : 6); i++) { var a = i*T/6+.4, h = rnd((8+6*sin(f*14+i))*s*q); R(g,x+cos(a)*r*.8-1,y+3+sin(a)*r*.4-h,2,h,c[2]); }
   stamp(g,DOG,[K,c[1],c[2],c[5],W],x-9*s,y+8-20*up,s > 1 ? 3 : 2); stamp(g,DOG,[K,c[1],c[2],c[5],c[2]],x+9*s,y+10-18*up,s > 1 ? 3 : 2,true);
-});
-// 죠고. 발밑이 분화구가 되어 불덩이가 사방으로 튄다.
-guest('jogo', ['#ff7a2a','#3a2a2a','#ffe45c','#ffb03a'], 'meteorHit', 'sink', 'self', function (g,p,f,x,y,s,c) {
-  var q = ease(f), r = 44*s*q, n = p.lean ? 6 : 10, i;
-  ring(g,x,y+4,r,r*.5,12,3,c[1],0);
-  for (i = 0; i < n; i++) {
-    var a = i*T/n+.5, t = u01((f-.1-(i%3)*.05)*1.5), lx = x+cos(a)*(8+34*t)*s, ly = y+2+sin(a)*14*s*t-sin(t*PI)*30*s;
-    B(g,lx-2,ly-2,5,5,c[1]); R(g,lx-1,ly-1,3,3,c[3]); R(g,lx-cos(a)*4,ly+3,2,2,c[2]);
-  }
-  R(g,x-10,y-2,20,6,c[2]); R(g,x-7,y-7,14,5,c[2]); R(g,x-5,y-8,10,2,c[1]);
-  for (i = -1; i <= 1; i++) { var h = max(2,rnd((16-abs(i)*5)*s*(1+.3*sin(f*30+i)))); R(g,x+i*4-1,y-8-h,3,h,i ? c[1] : c[3]); }
 });
 // 루키아. 바닥에 둥근 달이 그려지고 그 위로 얼음 기둥이 하늘까지 선다.
 guest('rukia', ['#d8f6ff','#6ab0e8','#ffffff','#ffffff'], 'iceBreak', 'rise', 'tile', function (g,p,f,x,y,s,c) {

@@ -179,54 +179,15 @@ yama('w_yamamoto', false); yama('w_yamamoto_x', true);
 
 // ───────── 죠고 · 개관철위산 / 극노의 별똥 ─────────
 //   보통: 발밑의 용암 기둥과 왕관처럼 터지는 둘레. 각성: 비스듬히 내려와 꽂히는 큰 별똥
-var JG = { rock: '#2a1c18', rim: '#ff6a1a', hot: '#ffc23a', lava: '#d8300c', smoke: '#5a4a44', white: '#fff4d0' };
-X.kind('jogo_geyser', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var h = p.h * out(f * 3) * (f < 0.5 ? 1 : 1 - (f - 0.5) * 1.6), a = env(f, 0.02, 0.3), w = p.w, k = V.calmN ? 0 : sin(time * 20) * 1.5;
-  oval(g, x, y + 6, w * 2.2, w * 0.8, JG.lava, a * 0.5);
-  frame(g, x, y + 6, 0, function () { tongue(g, h * 1.1, w * 1.6, JG.rock, a * 0.6, k); tongue(g, h, w, JG.lava, a, k); tongue(g, h * 0.8, w * 0.5, JG.hot, a, k); });
-  g.globalAlpha = 1;
-} });
-X.kind('jogo_crown', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var up = out(f * 3.4), a = env(f, 0.02, 0.4), r = p.r * (0.6 + 0.4 * up);
-  ringOf(x, y + 4, r, p.lean ? 8 : 14, function (px, py, i) { frame(g, px, py, (px - x) / r * 0.5, function () { var h = p.h * up * (0.7 + hs(i, 3) * 0.5); tongue(g, h * 1.1, 7, JG.rock, a * 0.7, 0); tongue(g, h, 5, JG.lava, a, 0); tongue(g, h * 0.55, 2.6, JG.hot, a, 0); }); });
-  g.globalAlpha = 1;
-} });
-X.kind('jogo_meteor', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 비스듬히 내려오는 큰 별똥
-  var q = Math.pow(u01(f * p.dur / p.fall), 1.6), R = p.r * (0.6 + 0.4 * q), cx = x - 70 * p.s * (1 - q), cy = y - 96 * (1 - q) - 4, a = env(f, 0.1, 0.02), i;
-  if (q >= 1) return;
-  frame(g, cx, cy, Math.atan2(96, 70 * p.s), function () {
-    g.rotate(-PI / 2); tongue(g, R * 5, R * 1.2, JG.rim, a * 0.4, 0); tongue(g, R * 3.5, R * 0.8, JG.hot, a * 0.8, V.calmN ? 0 : sin(time * 30) * 2);
-  });
-  dot(g, cx, cy, R * 1.12, JG.rim, a); dot(g, cx + R * 0.1, cy + R * 0.08, R, JG.rock, a);
-  for (i = 0; i < 4; i++) dot(g, cx + R * (hs(i, 6) - 0.5), cy + R * (hs(i, 8) - 0.5), 1.6, JG.lava, a);
-  g.globalAlpha = 1;
-} });
-X.kind('jogo_dome', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 불덩이가 부풀었다가 검게 꺼진다
-  var R = p.r * out(f * 3), a = f < 0.3 ? 1 : 1 - (f - 0.3) / 0.7, hole = u01((f - 0.15) / 0.5);
-  [[1.15, JG.rock, 0.5], [1, JG.rim, 1], [0.7, JG.hot, 1], [0.4, JG.white, 1]].forEach(function (L) { g.globalAlpha = a * L[2]; g.fillStyle = L[1]; g.beginPath(); g.ellipse(x, y + 2, R * L[0], R * L[0] * 0.62, 0, PI, 0); g.ellipse(x, y + 2, R * L[0], R * L[0] * 0.28, 0, 0, PI); g.fill(); });
-  if (hole > 0) oval(g, x, y + 2, R * 0.9 * hole, R * 0.26 * hole, JG.rock, a * hole);
-  g.globalAlpha = 1;
-} });
 function jogo(sid, big) {
-  ult(sid, big, 'jogo', { col: JG.rim, pose: 'shake', snd: 'fireRoar',
+  ult(sid, big, 'jogo', { col: '#ff6a1a', pose: big ? 'rise' : 'sink', snd: 'fireRoar',
+    motion: big ? '껍질을 벗으며 떨어지는 별똥' : '땅을 밀어 올려 터뜨리는 용암',
+    cancel: function (c) { DS.ultMotion.cancelCast(c); },
     combo: { beats: big ? [0.75, 0.88, 1.01, 1.6] : [0.42, 0.58, 0.74, 1.1], w: big ? [1, 1, 1, 2.6] : [1, 1, 1, 2], k: big ? 1.34 : 1.42, push: [1, 3],
       desc: big ? '큰 별똥의 부스러기가 세 번 떨어지고 별똥이 내리꽂힌다. 둘레 3칸 적에게 모두 더해 마법 270%. 두 칸 밀어내고 방어를 10초 동안 30% 낮추며 게이지를 30 깎는다. 약점: 둘레 3칸에 적이 넷 이상이면 세고 하나뿐이면 약하다.'
         : '발밑에서 용암이 세 번 솟고 둘레가 터진다. 둘레 3칸 적에게 모두 더해 마법 200%, 두 칸 밀어내고 방어를 8초 동안 25% 낮춘다. 약점: 둘레 3칸에 적이 넷 이상이면 세고 하나뿐이면 약하다.' },
-    cast: function (c, B, L) {
-      c.fx('crack', { x: c.ux, y: c.uy + 0.3, r: big ? 44 : 34, n: 8, c: JG.rim, dur: B[L] + 2 });
-      if (big) { c.fx('jogo_meteor', { x: c.ux + c.s * 1.5, y: c.uy, s: c.s, r: 22, fall: B[L], dur: B[L] + 0.02 }); c.fx('shadow', { x: c.ux + c.s * 1.5, y: c.uy, r: 34, dur: B[L] }); c.wash(JG.lava, 0.08, B[L]); }
-    },
-    beat: function (c, i, last) {
-      var x = c.ux + (big ? c.s * 1.5 : 0), y = c.uy;
-      if (!last) {
-        c.hits(function (tx, ty, j) { if (big) c.fx('drop', { x: tx, y: ty, h: 70, sx: -30 * c.s, head: 'meteor', s: 1, c: JG.rim, dur: 0.18 }); else c.fx('jogo_geyser', { x: tx, y: ty, h: 28 + (j % 3) * 6, w: 4, dur: 0.5 }); c.burst(tx, ty - 0.3, [JG.hot, JG.rim, JG.rock], 3, { spd: 30, up: 40, life: 0.4 }); }, c.lite ? 3 : 6);
-        c.sfx(big ? 'emberPop' : 'fireRoar').shake(0.14).light(c.ux, c.uy, 36, JG.rim, 0.5, 0.2); return;
-      }
-      c.boom(big ? 'meteorHit' : 'quakeHit').shake(big ? 0.45 : 0.3).stop(big ? 0.09 : 0.05).light(x, y, 56, big ? JG.white : JG.hot, 0.9, 0.5).fx('stain', { x: x, y: y + 0.3, r: big ? 52 : 40, c: '#2a120a', dur: 2.6 });
-      c.fx(big ? 'jogo_dome' : 'jogo_crown', { x: x, y: y, r: big ? 50 : 38, h: 30, lean: c.lite, dur: 0.75 });
-      c.burst(x, y, [JG.rock, JG.smoke, JG.rim], big ? 22 : 14, { spd: 50, up: 70, grav: 140, life: 0.9, size: 2 });
-      if (big) { c.flash(JG.white, 0.1).fx('shock', { x: x, y: y, r: 64, c: JG.hot, c2: JG.rim, w: 3, dur: 0.6 }); }
-    } });
+    cast: function (c) { DS.ultMotion.caldera(c, big); },
+    beat: function (c, i, last) { DS.ultMotion.erupt(c, big, last); } });
 }
 jogo('w_jogo', false); jogo('w_jogo_x', true);
 
