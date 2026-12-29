@@ -212,17 +212,6 @@ fxdef('johnny', ['#ff8a2a', '#c8281c', '#ffe45a'], ['#ffb02a', '#e8281c', '#fff8
   R(g, x - 1, y - 6 * K, 2, 6 * K, c[4]);
 });
 // ── 해병 ──
-// 네이머. 금빛 삼지창이 솟고 둘레로 파도의 벽이 둥글게 밀려 나간다.
-var TRIDENT = ['10.1.01', '10.1.01', '1011101', '1111111', '0011100', '..010..', '..010..', '..010..', '..010..', '..010..'];
-fxdef('namor', ['#f2cf4a', '#1f9a8a', '#8cf0e0'], ['#fff08a', '#2a6fd8', '#c8f6ff'], 'water', 'rise', 'self', {}, function (g, p, f, x, y, c) {
-  var K = p.z, n = p.lean ? 9 : 15, r = (8 + 40 * E(f)) * K, i, a, h, xx, yy;
-  ring(g, x, y + 4, r, r * 0.45, 2.5, c[2], c[0]);
-  for (i = 0; i < n; i++) {
-    a = i * T / n; h = 6 + 3 * sin(i * 1.7 + f * 14); xx = x + cos(a) * r; yy = y + 3 + sin(a) * r * 0.45;
-    R(g, xx - 2, yy - h, 5, h + 2, c[2]); R(g, xx - 2, yy - h - 1, 5, 2, i % 2 ? c[4] : c[3]);
-  }
-  stamp(g, TRIDENT, c, x, y - 12 - 12 * E(Math.min(1, f * 2.4)), 2);
-});
 // 네이모라. 물덩이가 포물선으로 날아가 떨어지고, 그 자리에서 물기둥이 솟는다.
 fxdef('namora', ['#4fd0c8', '#17667a', '#f2cf4a'], ['#7de8ff', '#2440a0', '#fff08a'], 'water', 'back', 'tile', { mark: 1 }, function (g, p, f, x, y, c) {
   var K = p.z, i, t, h, w, yy, q, r;

@@ -73,14 +73,7 @@ X.kind('geto_burst', { L: 1, draw: function (g, p, f, time, V, x, y) {      // �
 X.kind('geto_man', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 넓은 소매를 든 스님 옷의 그림자
   var el = f * p.dur, a = 0.95 * min(1, f * 7) * min(1, (1 - f) * 6), up = X.ease(sg(f, 0.05,0.3)), w = V.calmN ? 0 : sin(el * 4) * 2; put(g, x, y + 7, p.s * p.sz, p.sz, 0, function () { g.globalAlpha = a; poly(g, GT.robe, [[-9,-46],[9,-46],[13,-20],[18 + w, 3],[-19 + w, 3],[-13,-20]]); poly(g, GT.sash, [[-9,-46],[-3,-46],[13,-14],[13,-7],[-4,-24],[-12,-32]]); poly(g, '#8a6a28', [[-4,-40],[11,-14],[12,-11],[-6,-34]]); poly(g, GT.robe, [[6,-45],[18,-48 - up * 8],[30,-56 - up * 14],[34,-40 - up * 8],[28,-24],[10,-32]]); poly(g, GT.robe, [[-7,-45],[-18,-36],[-23,-18],[-12,-16],[-6,-30]]); disc(g, GT.skin, 32,-54 - up * 14,3.8); disc(g, GT.skin, 0,-54,6.6,7.6); poly(g, GT.ink, [[-7,-52],[-9,-62],[0,-67],[8,-62],[7,-57],[2,-61],[-2,-50],[-7,-40],[-11,-36]]); disc(g, GT.ink, -3,-67,4.6,4); g.fillStyle = GT.ink; g.fillRect(2,-55,4,1.2); });
 } });
-function geto(sid, big) {
-  reg(sid, 'frankenstein', big, {
-    cast: function (c) { con(c); var o = c.o; c.dim(big ? 1.9 : 1.3).castPose(GT.lit).sfx('curse').fx('geto_man', { x: o[0], y: o[1], s: c.s0, sz: big ? 1.05 : 0.88, dur: big ? 1.6 : 1.15 }); },
-    beat: function (c) {
-      var x = c.cx, y = c.cy, s = c.s0, go = big ? 1.02 : 0.62; c.shake(0.16).stop(0.04).light(x, y, 36, GT.lit, 0.6,0.4).sfx('dark').fx('geto_burst', { x: x, y: y, r: 22, s: -s, lean: 1, dur: 0.34 }); c.fx('geto_swirl', { x: x, y: y, h: big ? 26 : 12, n: c.lite ? 6 : big ? 11 : 7, r: big ? 92 : 66, sz: big ? 0.92 : 0.86, core: big ? 22 : 12, s: s, go: go, dur: go }); [0.2,0.45,0.7].forEach(function (t) { if (t < go - 0.1) c.at(t, function () { c.sfx('curse').shake(0.1); }); }); if (big) c.at(go - 0.2, function () { c.sfx('charge'); });
-      c.at(go, function () { c.boom('boom').shake(big ? 0.45 : 0.3).stop(big ? 0.09 : 0.06).flash(GT.pale, big ? 0.09 : 0.06).light(x, y, 44, GT.lit, 0.85,0.5); if (big) c.wash(GT.body, 0.1,0.9); c.fx('geto_burst', { x: x, y: y, r: big ? 64 : 42, s: s, lean: c.lite, dur: big ? 0.85 : 0.7 }); c.fx('crack', { x: x, y: y + 0.3, r: big ? 46 : 28, n: big ? 11 : 8, c: GT.body, dur: 2.5 }); bits(c, x, y, [GT.lit, GT.body, GT.gum, GT.ink], big ? 24 : 14); });
-    } });
-}
+// 소환과 공격 박자는 bonewake.js에서 실제 사건에 맞춘다.
 
 // linkshift.js에 이어지는 눈빛.
 var KP = { red: '#f02a3c', deep: '#6a0c1c', lit: '#ff9a90', ink: '#160c14', steel: '#c8d4e4', shade: '#6a788e', core: '#f8fcff', gold: '#f0c860', white: '#f6eef0' };
@@ -89,5 +82,4 @@ X.kind('kura_eyes', { L: 1, draw: function (g, p, f, time, V, x, y) {      // �
 } });
 
 muz('w_phantom', false); muz('w_phantom_x', true); eren('w_spartacus', false); eren('w_spartacus_x', true);
-geto('w_frankenstein', false); geto('w_frankenstein_x', true);
 })();

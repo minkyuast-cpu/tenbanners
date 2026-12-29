@@ -6,39 +6,11 @@ var sat=D.stellar.brush.sat,out=P.out,ramp=P.ramp,sin=Math.sin,cos=Math.cos,pi=M
 var ink='#180f32',plum='#542074',iris='#963eea',lilac='#e8adff',white='#fffff4';
 var steel='#7683b6',ice='#bcf2ff',gold='#ffb62b',sun='#fff596',mint='#31e7dc';
 var paint=['#ff496c',mint,gold,'#b171ff'],shine=['#ffccab','#d2ffff',sun,'#f7cdff'];
-// 칸에 쏜 화살이라 도중에 빈 칸이 생겨도 뒤쪽 촉의 색과 모양은 바뀌지 않는다.
-function index(a,w){
-  for(var i=0;i<a.tiles.length;i++){
-    var z=a.tiles[i];
-    if(z[0]===w.tx&&z[1]===w.ty)return i;
-  }
-  return 0;
-}
 function read(c,ev,i){
-  var a=c.snapfletch,v=c.V,e=ev[i];
-  if(a.cut||a.end||e.sk!==c.e.sk||e.id!==a.id||e.qid!==c.qid)return;
-  var b={at:v.gclk,hits:[],blocks:[],push:[],main:e.t==='beat',group:e.i},seen=Object.create(null);
-  a.taps.push(b);if(e.last)a.end=b;
-  while(++i<ev.length){
-    var h=ev[i];if(M.beatBoundary(h.t))break;
-    var w=v.vu[h.id];if(!w||w.gone||w.u.side===c.u.side||!e.ids||e.ids.indexOf(h.id)<0)continue;
-    var j=index(a,w),x=w.x*16+8,y=w.y*16+6;
-    if(e.last&&h.t==='status'&&(h.s==='slow'||a.big&&h.s==='mark')&&M.activeStatus(c,w,ev,i,h.s==='slow'?0:a.power)){
-      M.clasp(c,w,'st',h.s,h.s==='slow'?brake:flag);
-      a.tags[h.id]=j;
-      if(h.s==='mark')a.marks.push({id:h.id,x:x,y:y,j:j});
-    }
-    if(w.u.veil)continue;
-    if(h.t==='hit'&&!seen[h.id]&&h.v>0&&h.by===a.id&&h.type===(c.u.dtype||'phys')&&(!h.series||h.series===c.qid)){
-      seen[h.id]=true;b.hits.push({id:h.id,j:j,x:x,y:y});
-    }
-    if(h.t==='shd'&&h.v>0)b.blocks.push({id:h.id,x:x,y:y});
-    if(h.t==='knock'&&!h.pull&&(w.tx!==h.x||w.ty!==h.y))
-      b.push.push({id:h.id,x:w.tx*16+8,y:w.ty*16+14,dx:(h.x-w.tx)*16,dy:(h.y-w.ty)*16});
-  }
-  if(!M.visibleCaster(v,a))return;
+  var b=M.readVolley(c,ev,i,brake,flag),a=c.snapfletch,v=c.V;
+  if(!b||!M.visibleCaster(v,a))return;
   if(!b.hits.length){if(b.blocks.length)c.sfx('guard');return;}
-  if(e.last){
+  if(b===a.end){
     c.boom(a.big?'boom':'slam').shake(a.big?.36:.2).stop(a.big?.067:.034);
     if(!v.calmN)c.light(c.cx,c.cy,a.big?52:36,a.big?sun:lilac,.64,.29);
   }else if(b.main)c.sfx('arrow').shake(.1);
@@ -48,10 +20,7 @@ function read(c,ev,i){
     motion:big?'날개를 펴고 네 가지 촉을 한꺼번에 터뜨리기':'깃을 접어 쏘고 용수철로 밀어내기',
     cast:function(c){
       D.WI_FXH.con(c);c.castPose(big?gold:iris).dim(c.e.dur+.43).sfx('arrow');
-      var mark=c.S.eff.find(function(h){return h.s==='mark';}),f=c.e.from||[c.ux,c.uy];
-      var a=M.bindCast(c,'snapfletch',read,{source:c.v,big:big,x:f[0]*16+8,y:f[1]*16+6,
-        s:c.dx<0?-1:1,tiles:c.tiles,times:M.beatTimes(c.S),pieces:c.S.tempo.pieces[0],
-        taps:[],tags:Object.create(null),marks:[],power:mark&&mark.p});
+      var a=M.bindVolley(c,'snapfletch',big,read);
       if(!c.on&&!c.tiles.some(function(t){return c.vis(t[0],t[1]);}))return;
       M.windup(c,'back',a.times[0],big?5:3);
       c.fx('snapSpring',{a:a,dur:c.e.dur+.84});

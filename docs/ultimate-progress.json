@@ -276,5 +276,12 @@
   {"id":"tsunade","cls":"mon","version":"8.7.57"},
   {"id":"wanda","cls":"mag","version":"8.7.57"},
   {"id":"carol","cls":"fly","version":"8.7.57"},
-  {"id":"dpool","cls":"cav","version":"8.7.57"}
+  {"id":"dpool","cls":"cav","version":"8.7.57"},
+  {"id":"frankenstein","cls":"sha","version":"8.7.58"},
+  {"id":"namor","cls":"mar","version":"8.7.58"},
+  {"id":"leorio","cls":"mon","version":"8.7.58"},
+  {"id":"daenerys","cls":"fly","version":"8.7.58"},
+  {"id":"chahaein","cls":"inf","version":"8.7.58"},
+  {"id":"khun","cls":"arc","version":"8.7.58"},
+  {"id":"bam","cls":"pike","version":"8.7.58"}
 ]

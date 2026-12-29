@@ -78,6 +78,12 @@ module.exports=async (page,shot,L)=>{
         if(after&&!field){
           const M=D.ultMotion,actor=v.vu[u.id],victim=v.vu[target.id];
           const traces=[];
+          if(id==='frankenstein'){
+            const summoned=v.vu[v.skLast[u.id].shoal.raised];
+            check(summoned&&summoned.u.owner===u.id,'소환수');
+            traces.push([summoned,'attire']);
+          }
+          if(id==='daenerys')traces.push([actor,'splinter'],[victim,'cinder']);
           if(id==='neji'||id==='thing'&&big)traces.push([actor,'attire']);
           if(id==='heiter')traces.push([actor,'shelter']);
           if(id==='puss')traces.push([actor,'splinter']);
@@ -159,12 +165,12 @@ module.exports=async (page,shot,L)=>{
           if(id==='mcgonagall')traces.push([victim,'snare']);
           if(id==='rak')traces.push([victim,big?'snare':'seam']);
           if(id==='wonder'||id==='stibu')traces.push([actor,'attire'],[actor,'vow']);
-          if(id==='kate')traces.push([victim,'snare']);
-          if(big&&id==='kate')traces.push([victim,'seam']);
+          if(id==='kate'||id==='khun')traces.push([victim,'snare']);
+          if(big&&(id==='kate'||id==='khun'))traces.push([victim,'seam']);
           if(id==='colossus')traces.push([actor,'plate']);
           if(id==='recoverygirl')traces.push([actor,'pace']);
           if(id==='wednesday')traces.push([victim,'toxin']);
-          if(id==='shuri')traces.push([victim,'splinter']);
+          if(id==='shuri'||id==='bam'||id==='chahaein')traces.push([victim,'splinter']);
           if(big&&id==='iida')traces.push([victim,'snare']);
           if(id==='sanji')traces.push([victim,'cinder']);
           if(id==='zatanna')traces.push([victim,'snare']);
@@ -193,8 +199,8 @@ module.exports=async (page,shot,L)=>{
           if(id==='batman'||big&&id==='williamtell')traces.push([victim,'seam']);
           if(big&&id==='batman'||id==='buggy')traces.push([actor,'attire']);
           if(id==='choibaedal'||id==='beast')traces.push([victim,'splinter']);
-          if(id==='attuma')traces.push([victim,'spray']);
-          if(id==='attuma'&&big||id==='buggy')traces.push([victim,'snare']);
+          if(id==='attuma'||id==='namor')traces.push([victim,'spray']);
+          if((id==='attuma'||id==='namor')&&big||id==='buggy')traces.push([victim,'snare']);
           if(id==='dukchun'||id==='hooni')traces.push([actor,'vow']);
           if(id==='hooni')traces.push([actor,'attire']);
           if(id==='gamora')traces.push([victim,'splinter']);
@@ -211,7 +217,7 @@ module.exports=async (page,shot,L)=>{
           if(id==='sabo'||id==='carol')traces.push([victim,'cinder']);
           if(id==='sabo'||id==='dpool'||big&&id==='carol')traces.push([victim,'seam']);
           if(id==='wanda')traces.push([victim,'splinter']);
-          if(big&&id==='tsunade')traces.push([actor,'vow']);
+          if(big&&(id==='tsunade'||id==='leorio'))traces.push([actor,'vow']);
           if(id==='unohana')traces.push([actor,'vow']);
           if(id==='tatsumaki')traces.push([victim,'smudge']);
           if(id==='donkey')traces.push([actor,'attire']);
@@ -244,5 +250,5 @@ module.exports=async (page,shot,L)=>{
     return {fields,duels,inherited,errors:D.skfx.stat.err,counts};
   },roster);
   console.log('hits',result.counts.join(','));
-  L.assert(result.fields===398&&result.duels===796&&result.inherited===732&&!result.errors,'들판 398회, 전당 양쪽 796회와 계승 732회');
+  L.assert(result.fields===412&&result.duels===824&&result.inherited===760&&!result.errors,'들판 412회, 전당 양쪽 824회와 계승 760회');
 };

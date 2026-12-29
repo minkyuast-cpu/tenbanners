@@ -31,10 +31,6 @@ function stamp(g, rows, c, x, y, z, flip) {
 function disc(g, x, y, r, col) {
   for (var i = -3; i < 3; i++) { var h = r/3, m = (i+.5)*h, w = rnd(Math.sqrt(max(0, r*r-m*m))); if (w > 0) R(g, x-w, y+rnd(i*h), w*2, Math.ceil(h), col); }
 }
-// 둥근 덩이. 줄 수는 크기와 상관없이 여섯이다.
-function disc(g, x, y, r, col) {
-  for (var i = -3; i < 3; i++) { var h = r/3, m = (i+.5)*h, w = rnd(Math.sqrt(max(0, r*r-m*m))); if (w > 0) R(g, x-w, y+rnd(i*h), w*2, Math.ceil(h), col); }
-}
 var FIST = ['.0000000.','050505050','055555550','055555550','000000550','055550550','.0222220.','.0000000.'];
 var SHOE = ['..0000...','.022220..','0222222000','0222222220','.000000000'].map(function (r) { return (r + '..........').slice(0, 10); });
 var BOOK = ['000000000','044404440','041404140','044404440','041404140','044404440','000000000'];
@@ -177,13 +173,6 @@ guest('jinwoo', ['#8a7aff','#16161e','#c8b8ff','#b08aff'], 'dark', 'rise', 'self
     R(g,sx-3,sy,6,rnd(12*s*up)+2,c[2]); R(g,sx-2,sy-4,4,4,c[2]); R(g,sx-1,sy-3,1,1,c[1]); R(g,sx+1,sy-3,1,1,c[1]); R(g,sx+3,sy-8,1,rnd(10*s*up),c[3]);
   }
 });
-// 밤. 검은 바늘이 곧게 나아가고 푸른 기운이 감긴다.
-guest('bam', ['#6ac4ff','#22222c','#f7c75b','#ff7a7a'], 'thunderBig', 'back', 'line', function (g,p,f,x,y,s,c) {
-  var q = ease(u01(f*1.8)), L = min(84,p.reach), l = L*q, n = p.lean ? 8 : 14, i;
-  for (i = 0; i < n; i++) { var t = i/n, a = t*9-f*14, w = sin(a)*6*s; R(g,x+p.dx*l*t-p.dy*w-1,y-7+p.dy*l*t+p.dx*w-1,cos(a) > 0 ? 3 : 2,cos(a) > 0 ? 3 : 2,cos(a) > 0 ? c[1] : W); }
-  for (i = 0; i < 8; i++) R(g,x+p.dx*(l-i*4)-1,y-7+p.dy*(l-i*4)-1,i ? 2 : 3,i ? 2 : 3,i === 3 ? c[3] : i ? c[2] : W);
-  if (q >= 1) spark(g,x+p.dx*l,y-7+p.dy*l,rnd(5*s),c[1]);
-});
 // 차현수. 팔이 날 선 날개로 펼쳐져 둘레를 벤다.
 guest('hyunsu', ['#b08ae8','#2a2040','#e0c8ff','#ff7ab8'], 'slash', 'spin', 'self', function (g,p,f,x,y,s,c) {
   var d = p.dx < 0 ? -1 : 1, a = -2+d*T*1.1*ease(f), n = p.lean ? 4 : 6, i, j;
@@ -194,14 +183,6 @@ guest('hyunsu', ['#b08ae8','#2a2040','#e0c8ff','#ff7ab8'], 'slash', 'spin', 'sel
   ring(g,x,y+4,30*s*ease(f),15*s*ease(f),p.lean ? 6 : 10,2,c[1],0);
 });
 // ── 궁병 ──
-// 쿤. 빛나는 등대 상자가 하나씩 떠서 빛줄기를 내리쏜다.
-guest('khun', ['#8fe8ff','#3f6fd0','#ffffff','#c8f6ff'], 'runeTick', 'back', 'multi', function (g,p,f,x,y,s,c) {
-  var d = (p.beat%4)*.07, q = ease(u01((f-d)*3)), z = rnd(4*s), ly = y-34*s, i;
-  if (q <= 0) return;
-  B(g,x-z,ly-z,z*2,z*2,c[1]); R(g,x-z+1,ly-z+1,z,2,W); R(g,x-1,ly-1,2,2,c[2]);
-  if (f > d+.25) { for (i = 0; i < 5; i++) R(g,x-1,ly+z+2+i*(y-8-ly-z)/5,i%2 ? 3 : 2,3,i%2 ? W : c[1]); ring(g,x,y+4,8*s,4*s,6,2,c[1],f*4); }
-  if (!p.lean) { R(g,x-z-3,ly,2,1,W); R(g,x+z+1,ly,2,1,W); }
-});
 // 희동이. 젖병과 딸랑이가 날아와 맞고, 깨문 자국이 남는다.
 guest('huidong', ['#ffe45c','#e8862a','#8fd0ff','#ff9db8'], 'punch', 'hop', 'multi', function (g,p,f,x,y,s,c) {
   var m = Math.sqrt(p.bx*p.bx+p.by*p.by) || 1, ax = p.bx/m, ay = p.by/m-.8, d = (p.beat%5)*.05, q = u01((f-d)*4.5), i;

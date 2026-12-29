@@ -6,7 +6,8 @@ var out=P.out,ramp=P.ramp,sat=D.stellar.brush.sat,sin=Math.sin,cos=Math.cos,pi=M
 var ink='#09142d',navy='#132963',blue='#1554ad',sea='#008eca',jade='#0ccdbf',mint='#7effe7',
     ice='#a5eaff',white='#f8ffff',brass='#a04e22',gold='#ffb630',bone='#fff2b6',slate='#406288';
 function box(g,c,x,y,w,h){g.fillStyle=c;g.fillRect(x,y,w,h);}
-function read(c,ev,i){
+// 물살과 해저 절벽이 함께 읽는 젖음, 둔화, 밀려난 자리.
+M.surfBeat=function(c,ev,i,wetDraw,slowDraw){
   var e=ev[i],v=c.V,a=c.surf,b={at:v.gclk,hits:[]};
   a.taps.push(b);if(e.last)a.end=b;
   // 여진은 처음 휘두른 자리에 남고, 점사는 새 칸을 중심으로 다시 퍼진다.
@@ -20,13 +21,17 @@ function read(c,ev,i){
     if(!e.last)continue;
     if(h.t==='status'&&(h.s==='wet'||a.big&&h.s==='slow')&&M.activeStatus(c,w,ev,i,0)){
       var wet=h.s==='wet';
-      M.clasp(c,w,'st',h.s,wet?drip:drag);
+      M.clasp(c,w,'st',h.s,wet?wetDraw:slowDraw);
       w[wet?'spray':'snare'].full=w.u.st[h.s].t;
       a[h.s].push(h.id);
     }
     if(h.t==='knock'&&!h.pull&&!w.u.veil&&(w.tx!==h.x||w.ty!==h.y))
       a.push.push({id:h.id,x:w.tx*16+8,y:w.ty*16+13,dx:(h.x-w.tx)*16,dy:(h.y-w.ty)*16});
   }
+  return b;
+};
+function read(c,ev,i){
+  var e=ev[i],v=c.V,a=c.surf,b=M.surfBeat(c,ev,i,drip,drag);
   if(!M.visibleCaster(v,a)||e.t!=='beat')return;
   if(!e.last&&e.i===0){M.windup(c,'spin',c.S.beats[1]-c.S.beats[0],3);c.sfx('whirl');}
   if(!b.hits.length)return;

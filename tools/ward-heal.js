@@ -2,7 +2,7 @@
 'use strict';
 module.exports=async(page,L,hero)=>{
   const report=await page.evaluate(hero=>{
-    const dew=hero==='tsunade',ray=hero==='unohana',lotus=hero==='dukchun',beacon=hero==='byunggu',pace=hero==='recoverygirl',radio=hero==='profx',shell=hero==='anya';
+    const kit=hero==='leorio',dew=hero==='tsunade',ray=hero==='unohana',lotus=hero==='dukchun',beacon=hero==='byunggu',pace=hero==='recoverygirl',radio=hero==='profx',shell=hero==='anya';
     const gift=pace||radio||shell,effect=pace?'quick':radio?'atk':shell?'def':'shd',slot=pace?'pace':radio?'rally':shell?'plate':'vow';
     const D=DS,M=D.ultMotion,cv=document.createElement('canvas'),g=cv.getContext('2d',{willReadFrequently:true});
     const save=D.newSave('봄','mon'),before=JSON.stringify(save),views=[new D.View(cv),new D.View(cv)];
@@ -91,7 +91,7 @@ module.exports=async(page,L,hero)=>{
         check(JSON.stringify(taps)===JSON.stringify(a.beats),'회복량과 게이지, 정화');
         if(i===2&&first)check((frame()===first)===v.calmN&&(!v.calmN||!v.shake),'첫 회복 동작');
         if(a.cut)check(!frame()&&!a.end&&!v.scenes.length&&!v.ultDim&&!v.vu[u.id].cast&&!!gear(pal)===ward,'중단과 이미 받은 가호');
-        if(big&&mode==='full'&&i===(shell?26:gift?40:beacon||dew?38:36)){
+        if(big&&mode==='full'&&i===(kit?24:shell?26:gift?40:beacon||dew?38:36)){
           const p=v.scenes[0],old=p.t;
           const shower=t=>paint(()=>{p.t=p.before+p.span*t;M.draw(v,g,0);p.t=old;});
           const q=shower(.37);check(q&&q!==shower(.68),'아군에게 닿는 끝동작');
@@ -99,16 +99,16 @@ module.exports=async(page,L,hero)=>{
           u.dead=true;check(!shower(.37)&&!frame()&&gear(pal),'이미 받은 가호');u.dead=false;
         }
       }
-      check(a.cut===(mode==='cancel'||(beacon||radio||ray||dew)&&big&&mode==='move')&&taps.length===(a.cut?1:dew?(big?8:4):ray?(big?6:3):lotus?(big?4:2):shell?(big?3:2):gift?(big?5:3):beacon?(big?5:2):big?4:3),'실제 회복 횟수');
+      check(a.cut===(mode==='cancel'||(beacon||radio||ray||dew)&&big&&mode==='move')&&taps.length===(a.cut?1:kit?2:dew?(big?8:4):ray?(big?6:3):lotus?(big?4:2):shell?(big?3:2):gift?(big?5:3):beacon?(big?5:2):big?4:3),'실제 회복 횟수');
       if(mode==='full'&&(beacon||lotus||ray)){
         const got=taps.map(t=>t.heal.find(h=>h.id===pal.id).n);
         if(big)check(taps[0].gauge.length>0&&taps.slice(1).every(t=>!t.gauge.length),'첫 박자 행동 게이지');
         else if(lotus)check(got[1]>got[0]&&taps.every(t=>!t.gauge.length),'두 번째에 더 큰 회복');
         else check(got[0]>got[1]&&taps.every(t=>!t.gauge.length),'위급할 때 첫 회복이 큼');
       }
-      if(mode==='full'&&dew){
+      if(mode==='full'&&(kit||dew)){
         const timing=M.beatTimes(c.S);
-        check(taps.every((b,i)=>b.at>=timing[i]-.001&&b.at<timing[i]+.051),'네 번과 여덟 번의 실제 시각');
+        check(taps.every((b,i)=>b.at>=timing[i]-.001&&b.at<timing[i]+.051),'회복 박자의 실제 시각');
         check(taps[0].gauge.length&&taps.slice(1).every(b=>!b.gauge.length),'처음만 게이지 회복');
       }
       if(mode==='healthy')check(taps.every(b=>!b.heal.length),'완쾌');
@@ -160,6 +160,6 @@ module.exports=async(page,L,hero)=>{
     }
     return [count,D.skfx.stat.err,before===JSON.stringify(save)];
   },hero);
-  const total=hero==='seolhwa'||hero==='tsunade'?76:92;
+  const total=hero==='seolhwa'||hero==='tsunade'||hero==='leorio'?76:92;
   L.assert(report.join()===total+',0,true',hero+' 회복, 가호, 전당과 저장 '+report);
 };

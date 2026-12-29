@@ -24,9 +24,6 @@ function mid(Q, c) { var x = 0, y = 0; if (!Q.length) return [c.cx, c.cy]; Q.for
 function bits(c, x, y, C, n, o) { c.burst(x, y, C, n, o || { spd: 120, up: 60, grav: 160, life: 0.55, size: 2.1 }); }
 function trail(Q, n) { var P = [], i, j, t, a, b, d, e; for (i = 0; i < Q.length - 1; i++) { a = Q[max(0, i - 1)]; b = Q[i]; d = Q[i + 1]; e = Q[min(Q.length - 1, i + 2)]; for (j = 0; j < n; j++) { t = j / n; P.push([0,1].map(function (k) { return 0.5 * (2 * b[k] + (d[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * d[k] - e[k]) * t * t + (3 * b[k] - a[k] - 3 * d[k] + e[k]) * t * t * t); })); } } P.push(Q[Q.length - 1].slice(0,2)); return P; }      // 점들을 매끈한 길로
 function at(P, u) { var i = min(P.length - 2, max(0, Math.floor(u))), z = u - i; return [P[i][0] + (P[i + 1][0] - P[i][0]) * z, P[i][1] + (P[i + 1][1] - P[i][1]) * z]; }
-function flame(g, C, x, y, w, h, bend, a) {      // 끝이 휘는 불꽃 한 잎
-  [[1.22, C[0], 0.5],[1, C[1], 1],[0.66, C[2], 1],[0.36, C[3], 1]].forEach(function (m) { var u = w * m[0], v = h * m[0]; g.globalAlpha = a * m[2]; g.fillStyle = m[1]; g.beginPath(); g.moveTo(x - u * 0.6, y); g.quadraticCurveTo(x - u * 1.5, y - v * 0.42, x - u * 0.2 + bend * 0.2, y - v * 0.62); g.quadraticCurveTo(x + bend * 0.2, y - v * 0.8, x + bend, y - v); g.quadraticCurveTo(x + bend * 0.4 + u * 0.9, y - v * 0.7, x + u * 0.7 + bend * 0.2, y - v * 0.46); g.quadraticCurveTo(x + u * 1.35, y - v * 0.2, x + u * 0.6, y); g.quadraticCurveTo(x, y + u * 0.45, x - u * 0.6, y); g.fill(); });
-}
 function reg(sid, id, big, o) { o.tier = big ? 5 : 4; o.guest = id; o.own = 1; X.reg(sid, o); }
 
 // ───────── 다 빈치 · 종이에 그린 나는 기계가 정말로 난다 ─────────
@@ -53,31 +50,6 @@ function hong8(sid, big) {
     beat: function (c, i, last) { DS.tales.cut(c, last); },
     cancel: function (c) { DS.tales.cancel(c); }
   });
-}
-
-// ───────── 대너리스 · 낮게 나는 용이 길을 따라 불의 벽을 세운다 / 세 마리 ─────────
-var DN = [['#1c1218', '#3c2028', '#c82c20'],['#14301e', '#2c5a38', '#9ac060'],['#5a4028', '#8c6a40', '#f0dca0']], FI = ['#8c1408', '#ff5a14', '#ffb42a', '#fff4c0'];
-function wyrm(g, C, u, a) {      // 옆모습으로 나는 용 (앞이 +x). u = 날개의 높이 1 … -1
-  function wing(dx, m, z) { poly(g, m, [[10 + dx, -8],[3 + dx, -32 * u - 4],[12 + dx, -60 * u],[-18 + dx, -68 * u],[-62 + dx, -50 * u],[-45 + dx, -36 * u],[-48 + dx, -16 * u - 2],[-30 + dx, -22 * u - 2],[-26 + dx, -5],[-10 + dx, -6]]); if (z) { g.strokeStyle = C[2]; g.lineWidth = 1.5; g.beginPath(); [[-60,-50],[-46,-18],[-27,-8]].forEach(function (q) { g.moveTo(11 + dx, -58 * u); g.lineTo(q[0] + dx, q[1] * u); }); g.stroke(); } }
-  g.globalAlpha = a; wing(16, C[0]); var B = [[-32,-6],[-20,-12],[-10,-9],[0,-14],[8,-10],[18,-16],[24,-13],[32,-18],[35,-14],[37,-22],[44,-13],[55,-8],[62,0],[59,3],[48,-1],[56,8],[51,10],[42,4],[33,-3],[24,0],[13,6],[3,8],[6,16],[1,14],[-3,17],[-8,7],[-13,17],[-18,13],[-20,4],[-36,2],[-54,7],[-70,3],[-82,7],[-92,-4],[-80,-8],[-70,-4],[-54,0]]; poly(g, C[0], B); poly(g, C[1],[[-30,-4],[-8,-8],[14,-9],[34,-12],[44,-10],[57,-2],[44,-4],[32,-6],[20,-4],[4,1],[-18,0]]); poly(g, C[2],[[33,-3],[24,0],[13,6],[3,8],[-8,7],[-20,4],[0,4],[18,-2]]); poly(g, '#ffe060', [[44,-9],[50,-7],[45,-6.4]]); wing(0, C[1], 1);
-}
-X.kind('dany_drag', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 길 위를 지나며 아래로 불을 뿜고 솟아 사라진다
-  var el = f * p.dur, q = sg(el, 0, p.go), up = sg(el, p.go, p.dur), s = p.s, dx = cos(p.a), dy = sin(p.a), d = p.len * (-0.25 + 0.95 * q + up * 0.75), a = min(1, f * 9) * min(1, (1 - f) * 5), u = V.calmN ? 0.7 : 0.25 + 0.75 * sin(el * 10 + p.sd), bx = x + dx * d + (Math.abs(dx) < 0.3 ? s * up * 60 : 0), by = y + dy * d - p.h - up * up * 70 - u * 4, mx = bx + s * 58 * p.sz, my = by + 4 * p.sz, i, j, P, k = kn(V, el, 18), gx, gy;
-  if (el > p.t0 && el < p.go) { gx = x + dx * (d + 42) + (Math.abs(dx) < 0.3 ? s * 14 : 0); gy = y + dy * (d + 42) + 6; [[1.5, FI[0], 0.5],[1.12, FI[1], 1],[0.74, FI[2], 1],[0.36, FI[3], 1]].forEach(function (m, z) { P = []; for (i = 0; i <= 6; i++) { j = i / 6; P.push([mx + (gx + s * 22 - mx) * j, my + (gy - my) * j * (0.7 + 0.3 * j) + (hs(i + k, 3 + z) - 0.5) * 7 * j]); } g.globalAlpha = a * m[2]; g.fillStyle = m[1]; band(g, P, function (v) { return (2 + 13 * v) * m[0] * p.sz; }); }); }
-  put(g, bx, by, s * p.sz, p.sz, 0.1 - up * 0.5, function () { wyrm(g, DN[p.c], u, a); });
-} });
-X.kind('dany_wall', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 길을 따라 차례로 솟는 불의 벽
-  var el = f * p.dur, n = p.n, i, t, h, a = f > 0.68 ? (1 - f) / 0.32 : 1, k = V.calmN ? 0 : el * 13, dx = cos(p.a), dy = sin(p.a), r, rows = p.rows; for (r = 0; r < rows; r++) for (i = 0; i < n; i++) { t = sg(el, i / n * p.run, i / n * p.run + 0.12); if (!t) continue; h = p.h * out(t) * (0.8 + 0.3 * sin(k + i * 1.7 + r)) * (1 - r * 0.1); var z = r - (rows - 1) / 2, j = (i + 0.5 + r * 0.4) / n * p.len; flame(g, FI, x + dx * j - dy * z * 15, y + 8 + dy * j + dx * z * 11, h * 0.24, h, p.s * (3 + sin(k + i) * 4), a * 0.94); } g.globalAlpha = 1;
-} });
-function dany(sid, big) {
-  reg(sid, 'daenerys', big, {
-    cast: function (c) { con(c); var a = c.a0, L = (big ? 6 : 5) * 16, s = c.s0, o = c.o; c.dim(big ? 1.6 : 1.2).castPose(FI[2]).sfx('fallWhistle'); function D(d, cc, sz, h, off) { c.at(d, function () { c.fx('dany_drag', { x: o[0] - sin(a) * off, y: o[1] + cos(a) * off, a: a, s: s, len: L, sz: sz, h: h, c: cc, t0: 0.12, go: 0.62, dur: 1.3 }); }); } if (big) { D(0.2,1,0.5,74,-1.4); D(0.32,2,0.52,40,1.6); } D(0,0, big ? 0.92 : 0.8, big ? 56 : 48,0); },
-    beat: function (c, i, last) {
-      var a = c.a0, L = big ? 6 : 5, o = c.o, x = o[0] + cos(a) * 0.5, y = o[1] + sin(a) * 0.5, ex = o[0] + cos(a) * L * 0.6, ey = o[1] + sin(a) * L * 0.6; c.boom('fireRoar').shake(i ? 0.3 : 0.16).stop(i ? 0.06 : 0.03).light(ex, ey, 44, FI[1], 0.8, i ? 0.7 : 0.35);
-      c.hits(function (hx, hy) { c.burst(hx, hy, [FI[1], FI[2], '#4a2418'], i ? 5 : 3, { spd: 90, up: 70, life: 0.5, size: 2.1 }); }, 5); if (!i) { c.fx('dany_wall', { x: x, y: y, a: a, s: c.s0, len: L * 16, n: 5, rows: 1, h: 22, run: 0.24, dur: 0.6 }); return; }
-      c.fx('dany_wall', { x: x, y: y, a: a, s: c.s0, len: L * 16, n: c.lite ? 5 : 6, rows: big ? 2 : 1, h: big ? 56 : 42, run: 0.2, dur: big ? 0.88 : 0.8 }); c.fx('uf_scar', { x: x, y: y + 0.35, a: a, len: L * 16, w: big ? 4 : 3, c: FI[1], c2: FI[2], grow: 0.24, dur: 2.7 });
-      c.at(0.24, function () { c.boom('boom').shake(big ? 0.45 : 0.28).stop(big ? 0.08 : 0.05).flash(FI[2], big ? 0.09 : 0.06); if (big) c.wash(FI[1], 0.1,0.8); bits(c, ex, ey, [FI[1], FI[2], '#3a1c14'], big ? 20 : 12); c.fx('crack', { x: ex, y: ey + 0.3, r: big ? 36 : 26, n: 8, c: FI[1], dur: 2.4 }); });
-    } });
 }
 
 // 피터 팬의 별자리와 가루는 skycourse.js에서 그린다.
@@ -141,6 +113,6 @@ function eom(sid, big) {
   U.combo(sid, { beats: B, w: big ? [1,1,1,2.6] : [1,1,1.9], k: big ? 1.225 : 1.205, desc: big ? '뿔피리를 불면 기병들이 세 번 스쳐 가고, 동트는 빛을 지고 모두 함께 내달린다. 둘레 2칸 적에게 모두 더해 270%, 마지막에 2칸 밀어낸다. 둘레 4칸 아군의 게이지 +45. 약점: 곁에 기병, 비병이 둘 이상이면 세고, 하나도 없으면 약하다.' : '뿔피리를 불면 기병이 두 번 스쳐 가고, 셋이 나란히 내달린다. 둘레 2칸 적에게 모두 더해 210%, 마지막에 1칸 밀어낸다. 둘레 3칸 아군의 게이지 +30. 약점: 곁에 기병, 비병이 둘 이상이면 세고, 하나도 없으면 약하다.' });
 }
 
-davi('w_davinci', false); davi('w_davinci_x', true); hong8('w_honggildong', false); hong8('w_honggildong_x', true); dany('w_daenerys', false); dany('w_daenerys_x', true);
+davi('w_davinci', false); davi('w_davinci_x', true); hong8('w_honggildong', false); hong8('w_honggildong_x', true);
 sera('w_sera', false); sera('w_sera_x', true); john('w_johnny', false); john('w_johnny_x', true); eom('w_eomer', false); eom('w_eomer_x', true);
 })();

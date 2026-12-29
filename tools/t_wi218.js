@@ -16,7 +16,17 @@ module.exports = async function (page, shot, L) {
   const closeAll = async () => { await L.closeAll(page); for (let i = 0; i < 12; i++) { if (!(await ev(() => !!(DS.cineBusy && DS.cineBusy())))) break; await ev(() => DS.cineSkip()); await sleep(250); } };
   const land = async () => { await page.setViewportSize({ width: 844, height: 390 }); await sleep(600); };
   const port = async () => { await page.setViewportSize({ width: 390, height: 844 }); await sleep(600); };
-  const noScroll = () => ev(() => document.documentElement.scrollWidth <= window.innerWidth && document.body.scrollWidth <= window.innerWidth);
+  // 세로 고정은 게임의 좌표만 돌린다. 문서 스크롤은 기기 좌표에 남아 두 축을 모두 확인한다.
+  const noScroll = () => ev(() => {
+    const [width, height] = DS.upright.size(), turned = DS.upright.on();
+    if (width !== 844 || height !== 390 || innerWidth !== (turned ? height : width)) return false;
+    const panel = document.querySelector('.wbcutov .wicin, .widex');
+    if (!panel) return false;
+    const box = panel.getBoundingClientRect();
+    return box.left >= 0 && box.right <= innerWidth &&
+      [document.documentElement, document.body].every(el =>
+        el.scrollWidth <= width && (!turned || el.scrollHeight <= innerWidth));
+  });
   await L.newGame(page, { cls: 'inf', name: '한울', plain: true }); /* 5.36.0: 위인이 아닌 맹주로 (옛 저장 · 2세 맹주와 같다) */
   await closeAll();
   await ev(() => { DS.G.quiet = true; DS.Audio && DS.Audio.set && DS.Audio.set({ sfx: false, bgm: false }); });

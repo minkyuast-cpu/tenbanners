@@ -8,8 +8,9 @@ var ink='#100d22',slate='#27203f',steel='#524d75',silver='#999fc8',white='#fffaf
     brass='#b96130',gold='#ffb746',honey='#fff8a2';
 var violet={shade:'#41146e',edge:'#7130c6',hot:'#d65fff',light:'#ffd3ff'},
     azure={shade:'#142987',edge:'#0961c2',hot:'#21ddff',light:'#c0fff9'};
-function read(c,ev,i){
-  var a=c.twinbore,v=c.V,e=ev[i];
+// 직선 관통의 타격, 방어 약화와 동료에게 실제로 돌아간 게이지.
+M.pierceBeat=function(c,ev,i,trace){
+  var a=c.motionState,v=c.V,e=ev[i];
   if(a.cut||a.end||e.id!==a.id||e.qid!==c.qid||e.sk!==c.e.sk)return;
   var b={at:v.gclk,index:e.i,pulse:e.t==='ultPulse',hits:[],blocks:[]};
   a.taps.push(b);if(e.last)a.end=b;
@@ -23,7 +24,7 @@ function read(c,ev,i){
     if(!e.ids||e.ids.indexOf(h.id)<0)continue;
     // 전부 막아도 방어는 내려갈 수 있다. 같은 박자에 교체된 갑옷에는 자국을 남기지 않는다.
     if(e.last&&h.t==='buff'&&h.s==='def'){
-      M.claspLoss(c,w,ev,i,fracture);
+      M.claspLoss(c,w,ev,i,trace);
       if(w.splinter&&w.splinter.a===a)a.plates.push(h.id);
     }
     if(w.u.veil||!(h.v>0))continue;
@@ -31,7 +32,18 @@ function read(c,ev,i){
        &&b.hits.indexOf(h.id)<0)b.hits.push(h.id);
     if(h.t==='shd'&&b.blocks.indexOf(h.id)<0)b.blocks.push(h.id);
   }
-  if(!M.visibleCaster(v,a))return;
+  return b;
+};
+M.bindPierce=function(c,key,read,big,times){
+  var f=c.e.from||[c.ux,c.uy],tip=c.tiles[c.tiles.length-1]||f;
+  var dx=tip[0]-f[0],dy=tip[1]-f[1],len=Math.hypot(dx,dy);
+  return M.bindCast(c,key,read,{big:big,source:c.v,x:f[0]*16+8,y:f[1]*16+8,
+    dx:Math.sign(dx),dy:Math.sign(dy),angle:len?Math.atan2(dy,dx):c.ang,
+    len:len*16,times:times,taps:[],gifts:[],plates:[]});
+};
+function read(c,ev,i){
+  var a=c.twinbore,v=c.V,e=ev[i],b=M.pierceBeat(c,ev,i,fracture);
+  if(!b||!M.visibleCaster(v,a))return;
   if(e.last&&a.gifts.length)c.sfx('buff');
   if(!b.hits.length){if(b.blocks.length)c.sfx('guard');return;}
   if(e.last)c.boom(a.big?'thunderBig':'thunder').shake(a.big?.44:.29).stop(a.big?.082:.057);
@@ -47,13 +59,10 @@ function read(c,ev,i){
   X.reg(D.wiUlt('shuri',big),{tier:big?5:4,own:1,guest:'shuri',
     motion:big?'두 포를 번갈아 쏘고 한 줄로 모으기':'포구를 활짝 열어 네 번 쏘기',
     cast:function(c){
-      var f=c.e.from||[c.ux,c.uy],tip=c.tiles[c.tiles.length-1]||f;
-      var dx=tip[0]-f[0],dy=tip[1]-f[1],len=Math.hypot(dx,dy),times=M.beatTimes(c.S);
+      var times=M.beatTimes(c.S);
       D.WI_FXH.con(c);c.dim(c.e.dur+.42).castPose(violet.hot).sfx('swell');
       M.windup(c,'back',times[0],big?5:4);
-      var a=M.bindCast(c,'twinbore',read,{big:big,source:c.v,x:f[0]*16+8,y:f[1]*16+8,
-        dx:Math.sign(dx),dy:Math.sign(dy),angle:len?Math.atan2(dy,dx):c.ang,
-        len:len*16,times:times,taps:[],gifts:[],plates:[]});
+      var a=M.bindPierce(c,'twinbore',read,big,times);
       if(!c.on&&!c.tiles.some(function(t){return c.vis(t[0],t[1]);}))return;
       c.fx('boreRails',{a:a,dur:c.e.dur+1.48});
       c.fx('boreSalvo',{a:a,dur:c.e.dur+1.13});

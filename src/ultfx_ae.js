@@ -109,41 +109,11 @@ function bucky(sid, big) {
 U.km.buckyx = 1.06;
 bucky('w_bucky', false); bucky('w_bucky_x', true);
 
-// ───────── 네이머 · 물기둥 ─────────
-//   발밑에서 도는 큰 소용돌이가 솟아 물기둥이 되었다가 무너져 둘레를 덮친다 (끝이 말리는 물결과 거품). 물
-function foam(g, P, r) { g.beginPath(); P.forEach(function (v, i) { var rr = r * (0.7 + 0.5 * hs(i, 5)); g.moveTo(v[0] + rr, v[1]); g.arc(v[0], v[1], rr, 0, PI * 2); }); g.fill(); }
-var NM = { b: '#2a8ad8', d: '#0a3a6a', l: '#a8e8ff', w: '#f0fbff', g: '#3ac8a0' };
-X.kind('namor_vortex', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 발밑에서 도는 큰 소용돌이 → 솟아 기둥이 되고 → (p.c 에) 무너져 덮친다
-  var A = p.a1, C = p.c, sp = V.calmN ? 0 : time * 7, R = p.r, i, j, a = f < 0.88 ? 1 : (1 - f) / 0.12, rise = out(u01((f - A) / (C - A - 0.05))), cr = u01((f - C) / (1 - C)), H = 86 * rise * (1 - cr);
-  var q = out(u01(f / A));
-  g.save(); g.translate(x, y + 6); g.scale(1, 0.42);
-  for (j = 0; j < 3; j++) { g.beginPath(); for (i = 0; i <= 20; i++) { var t = i / 20, an = sp + j * PI * 2 / 3 + t * 4.4, r = R * q * (1 - cr * 0.3) * (0.12 + 0.88 * t); g[i ? 'lineTo' : 'moveTo'](cos(an) * r, sin(an) * r); } al(g, a); g.strokeStyle = NM.d; g.lineWidth = 9; g.stroke(); g.strokeStyle = j % 2 ? NM.b : NM.g; g.lineWidth = 6; g.stroke(); g.strokeStyle = NM.w; g.lineWidth = 1.4; g.stroke(); }
-  g.restore();
-  if (H > 2) {
-    var n = 8, Lp = [], Rp = [];
-    for (i = 0; i <= n; i++) { var t2 = i / n, w = (R * 0.32) * (1 - t2 * 0.55) + 3 * sin(t2 * 9 + sp); Lp.push([x - w + sin(t2 * 5 + sp) * 3, y + 4 - H * t2]); Rp.unshift([x + w + sin(t2 * 5 + sp) * 3, y + 4 - H * t2]); }
-    pl(g, Lp.concat(Rp)); al(g, a); g.fillStyle = NM.b; g.fill(); g.strokeStyle = NM.d; g.lineWidth = 2.4; g.stroke();
-    g.strokeStyle = NM.l; g.lineWidth = 2; g.beginPath(); for (i = 0; i < 4; i++) { var o = ((sp * 0.15 + i / 4) % 1); g.moveTo(x - R * 0.28 * (1 - o * 0.5), y + 4 - H * o); g.quadraticCurveTo(x, y + 4 - H * o - 6, x + R * 0.28 * (1 - o * 0.5), y + 4 - H * o - 10); } g.stroke();
-    g.fillStyle = NM.w; foam(g, [[x - 6, y + 4 - H], [x + 2, y - H], [x + 8, y + 4 - H], [x - 2, y + 8 - H]], 4);
-  }
-  if (cr > 0) { var k2 = out(cr / 0.5), P = [];
-    for (i = 0; i < 10; i++) { var an2 = i / 10 * PI * 2; P.push([x + cos(an2) * R * 1.1 * k2, y + 4 + sin(an2) * R * 0.46 * k2 - 30 * (1 - cr) * sin(PI * k2)]); }
-    al(g, a * (1 - cr * 0.5)); g.strokeStyle = NM.b; g.lineWidth = 7; g.beginPath(); g.ellipse(x, y + 4, R * 1.1 * k2, R * 0.46 * k2, 0, 0, PI * 2); g.stroke(); g.fillStyle = NM.w; foam(g, P, 5); }
-  al(g, 1);
-} });
+// 두 번 솟는 물기둥의 판정은 유지하고 그림은 breakerwall.js에서 건다.
 function namor(sid, big) {
   var S = DS.SKILLS[sid]; if (!S) return;
   if (!S.beats) U.combo(sid, big ? { beats: [0.32, 0.56, 0.94], w: [0.26, 0.26, 0.48], k: U.km.namorx, desc: '물기둥을 두 번 솟구치고 큰 물의 고리로 덮쳐 둘레 3칸 적에게 모두 280%. 14초 동안 젖게 하고 7초 동안 느리게 하며 두 칸 밀어낸다. 약점: 물가에서 세고 모래 위에서 가장 약하다.' }
     : { beats: [0.34, 0.68], w: [0.45, 0.55], k: U.km.namor, desc: '물기둥을 두 번 솟구쳐 둘레 3칸 적에게 모두 210%. 10초 동안 젖게 하고 한 칸 밀어낸다. 약점: 물가에서 세고 모래 위에서 가장 약하다.' });
-  var B = S.beats || [0.3];
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'namor', own: 1,
-    cast: function (c) { var D = last(B) + 0.7; con(c); c.dim(D).castPose(NM.l).sfx('water').light(c.ux, c.uy, 30, NM.l, 0.5, B[0]); if (!c.calm) c.pose('rise', B[0], 4); c.fx('namor_vortex', { x: c.ux, y: c.uy, r: big ? 52 : 44, a1: B[0] / D, c: last(B) / D, dur: D }); },
-    beat: function (c, i, L) {
-      var fin = big && L;
-      if (L) c.wash(NM.d, big ? 0.1 : 0.06, 0.7);
-      c.boom(L ? 'water' : 'wind').shake(L ? (big ? 0.4 : 0.26) : 0.14).light(c.ux, c.uy, 46, NM.l, 0.6, 0.25);
-      c.hits(function (tx, ty) { c.burst(tx, ty - 0.3, [NM.l, NM.w, NM.b], c.lite ? 3 : 6, { spd: 50, up: 70, life: 0.55, grav: 170 }); }, 8);
-    } });
 }
 U.km.namor = 1.1; U.km.namorx = 1.14;
 namor('w_namor', false); namor('w_namor_x', true);

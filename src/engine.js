@@ -1267,7 +1267,8 @@ var traceWi = Object.create(null);
  'yoruichi','nelson','palpatine',
  'yuta','galadriel','boba','shangchi','yamamoto','doom','akua',
  'unohana','tatsumaki','donkey','madara','legolas','tailung',
- 'daewi','sabo','greenarrow','tsunade','wanda','carol','dpool'].forEach(function (id) { traceWi[id] = true; });
+ 'daewi','sabo','greenarrow','tsunade','wanda','carol','dpool',
+ 'frankenstein', 'namor', 'leorio', 'daenerys', 'chahaein', 'khun', 'bam'].forEach(function (id) { traceWi[id] = true; });
 P.seqBeat = function (Q, part) {
   var u = Q.u, S = SK[Q.sk], i = Q.bi, tiles = Q.tiles, vs, more = part && part.more;
   if (more) Q.sub=(Q.sub||0)+1;
