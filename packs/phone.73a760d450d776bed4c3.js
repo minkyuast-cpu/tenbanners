@@ -1203,7 +1203,7 @@ function hornSend(b) {
 function hornEnh(res) {
   if (!res || !hornOutOn()) return;
   if (res.ok && res.to && res.to.enh >= HN.min) hornSend({ k: 'up', n: res.to.enh, gid: res.to.id });
-  else if (!res.ok && res.from && res.from.enh + 1 >= HN.min) hornSend({ k: 'brk', n: res.from.enh + 1, gid: res.from.id });
+  else if (!res.ok && res.from && !res.from.pouch && res.from.enh + 1 >= HN.min) hornSend({ k: 'brk', n: res.from.enh + 1, gid: res.from.id });
 }
 function hornFuse(s) {
   var LF = DS.lastFuse, ids = LF && LF.ids; if (!ids || !hornOutOn()) return;

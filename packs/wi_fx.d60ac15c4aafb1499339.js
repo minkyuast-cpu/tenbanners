@@ -1380,23 +1380,6 @@ piece('blast', function (g, p, f, x, y, s, t) {
   }
 }, .3);
 
-piece('link', function (g, p, f, x, y, s, t) {
-  var tx = x + p.tx, ty = y + p.ty - 5, pull = t < .08 ? 6 * ease(seg(t, 0, .08)) : 0, q = seg(t, .08, .18), ax = x + p.dx * 10 + (tx - x - p.dx * 10) * q, ay = y - 6 + p.dy * 10 + (ty - y + 6 - p.dy * 10) * q, out = seg(t, .18, .45);
-  al(g, 1 - seg(t, .4, p.dur)); bow(g, x + p.dx * 5, y - 6 + p.dy * 5, p.dx, p.dy, s, pull, '#8a6a3a', '#bfe8ff');
-  if (t < .08) { al(g, 1); arrow(g, x + p.dx * (12 - pull), y - 6 + p.dy * (12 - pull), p.dx, p.dy, 13, p.c, '#f0e0b0'); }
-  else if (out < 1) {
-    al(g, (1 - out) * .9); ln(g, x + p.dx * 10, y - 6 + p.dy * 10, ax, ay, 2, p.c);
-    if (q < 1) { al(g, 1); arrow(g, ax, ay, p.dx, p.dy, 13, p.c, '#f0e0b0'); } else { al(g, 1 - out); spark(g, tx, ty, rnd(9 * s * (1 - out * .5)), p.c); ringD(g, tx, ty, 4 + 12 * out, 4 + 12 * out, 12, 2, W, 0); }
-  }
-}, .32);
-piece('lock', function (g, p, f, x, y, s, t) {
-  var q = ease(seg(t, 0, .18)), r = 10, tick = min(t, .32) * 20, i, cy0 = y - 5;
-  al(g, .9); ringD(g, x, cy0, r + 1, r + 1, 12, 4, K, 0);
-  for (i = 0; i < 12 && i <= q * 12; i++) { var a = i * T2 / 12 - PI / 2; R(g, x + cos(a) * r - 1, cy0 + sin(a) * r - 1, i % 3 ? 2 : 3, i % 3 ? 2 : 3, i % 3 ? p.c : W); }
-  ln(g, x, cy0, x + cos(tick - 1.57) * 7, cy0 + sin(tick - 1.57) * 7, 1, W); ln(g, x, cy0, x + cos(.6) * 4, cy0 + sin(.6) * 4, 2, p.c); R(g, x - 1, cy0 - 1, 2, 2, W);
-  al(g, .85 * q); for (i = -4; i <= 4; i++) { if (!i) continue; R(g, x + i * 3 - 2, cy0 + i * 2.2 - 1, 3, 2, K); R(g, x - i * 3 - 2, cy0 + i * 2.2 - 1, 3, 2, K); R(g, x + i * 3 - 1, cy0 + i * 2.2 - 1, 2, 1, i % 2 ? p.c : '#b88a1a'); R(g, x - i * 3 - 1, cy0 + i * 2.2 - 1, 2, 1, i % 2 ? '#b88a1a' : p.c); }
-}, .5);
-
 
 var FIST = ['.0000000.', '050505050', '055555550', '055555550', '000000550', '055550550', '.0222220.', '.0000000.'];
 piece('fist', function (g, p, f, x, y, s, t) {
@@ -1617,7 +1600,6 @@ var V = {
   jumong: { cast: function (c, gr) { rise(c, '#f0d070', gr); c.pose('back', 0.24, 2); }, beat: function (c, i, l, gr) { put(c, 'jumong', c.ux, c.uy, gr, 0.95, { len: LEN(c), c: gr ? '#ffb03a' : '#f0d070', x1: c.cx, y1: c.cy }); lineHit(c, '#f0d070', '#a8302a', 'arrow', gr); } },
   choemuseon: { cast: function (c, gr) { rise(c, '#ff8a3a', gr); }, mark: function (c, e, gr) { c.fx('sigil', { x: c.cx, y: c.cy, r: 24, sides: 0, c: '#ff8a3a', dur: e.dur + 0.6 }); put(c, 'cannon', c.ux + c.dx * 0.9, c.uy + c.dy * 0.9, gr, e.dur + 0.5); for (var k = 0; k < 6; k++) c.fx('orb', { x: c.ux + c.dx * 1.4, y: c.uy + c.dy * 1.4 - 0.6, x1: c.cx + c.rnd(1.6), y1: c.cy + c.rnd(1.6), h: 34, head: 'ember', s: 1, c: '#ff8a3a', dur: e.dur - 0.1 - (k % 3) * 0.16, d: 0.1 + (k % 3) * 0.16 }); },
     beat: function (c, i, l, gr) { var bx = c.cx + c.rnd(1.2), by = c.cy + c.rnd(1.2); put(c, 'blast', l ? c.cx : bx, l ? c.cy : by, gr, 0.75, { big: l ? 1 : 0 }); c.burst(bx, by, ['#ff8a3a', '#ffd060', WHITE], 8, { spd: 44, life: 0.35 }); c.light(c.cx, c.cy, 30, '#ff8a3a', 0.6, 0.25).boom('emberPop'); if (l) impact(c, c.cx, c.cy, '#ff8a3a', '#ffd060', 38, 'fireRoar', gr); } },
-  link: { cast: function (c, gr) { rise(c, '#7ad0ff', gr); c.pose('back', 0.2, 2); }, beat: function (c, i, l, gr) { put(c, 'link', c.ux, c.uy, gr, 0.75, toward(c, { c: gr ? '#ffe45c' : '#f0c84a' })); c.at(0.18, function () { impact(c, c.cx, c.cy, '#f0c84a', '#7ad0ff', 24, 'runeTick', gr); }); } },
   samyeong: { cast: function (c, gr) { rise(c, '#e8d8a0', gr); }, beat: function (c, i, l, gr) { var a = c.ang + i * 2.1 + 0.4; c.lunge(Math.cos(a), Math.sin(a)); put(c, 'fist', c.ux, c.uy, gr, 0.5, { dx: Math.cos(a), dy: Math.sin(a) * 0.7, R: 15, big: l ? 1 : 0, c: gr ? '#ffd870' : '#e8b888', c2: '#8a5a3a' }); c.burst(c.ux + Math.cos(a), c.uy + Math.sin(a) * 0.7 - 0.2, ['#e8d8a0', WHITE], 5, { spd: 40, life: 0.25 }); c.shake(0.16).boom('punch'); if (l) { put(c, 'beads', c.ux, c.uy, gr, 1.3, { c: gr ? '#e08a3a' : '#b87a3a' }); impact(c, c.ux, c.uy, '#e8d8a0', '#a8302a', 30, 'chant', gr); } } },
   luffy: { cast: function (c, gr) { rise(c, '#e8b888', gr); }, beat: function (c, i, l, gr) { var j = l ? 0 : (i % 2 ? 0.3 : -0.3), tx = (c.cx - c.ux) - c.dy * j, ty = (c.cy - c.uy) + c.dx * j, d = Math.sqrt(tx * tx + ty * ty) || 1; c.lunge(c.dx, c.dy); put(c, 'fist', c.ux, c.uy, gr, l ? 0.6 : 0.36, { dx: tx / d, dy: ty / d, R: Math.max(8, d * 16 - 8), arm: 1, big: l ? 1 : 0, hot: gr ? 1 : 0, c: gr ? '#ff8a6a' : '#e8b888', c2: gr ? '#c8402a' : '#a8703a', x1: c.cx, y1: c.cy }); c.burst(c.cx, c.cy - 0.2, [gr ? '#ff8a3a' : '#e8b888', WHITE], 3, { spd: 40, life: 0.2 }); c.shake(0.14).boom('punch'); if (l) impact(c, c.cx, c.cy, gr ? '#ff8a3a' : '#c8282e', '#e8c050', 28, 'quakeHit', gr); } },
   naruto: { cast: function (c, gr) { rise(c, '#ffa040', gr); }, beat: function (c, i, l, gr) { if (!i) { put(c, 'poof', c.ux, c.uy, gr, 0.8); put(c, 'rasen', c.ux, c.uy, gr, 0.85, { T: 0.3, d: 0.6, c: gr ? '#ffb03a' : '#7ac8ff' }); c.burst(c.ux, c.uy - 0.3, ['#ffa040', WHITE], 10, { spd: 50, life: 0.4 }); c.boom('swoosh'); } else impact(c, c.ux, c.uy, '#7ac8ff', '#ffa040', 38, 'whirl', gr); } },
@@ -1636,7 +1618,7 @@ var V = {
 };
 for (var k in V) V0[k] = V[k];
 DS.WI2_IDS.forEach(function (id) {
-  if (id === 'williamtell') return;      // prismbow.js에서 실제 타격에 맞춰 그린다.
+  if (id === 'williamtell' || id === 'link') return;      // prismbow.js와 clockshaft.js에서 실제 타격에 맞춰 그린다.
   var w = DS.WI[id]; if (!w) return;
   ['', '_x'].forEach(function (sfx) {
     var sid = 'w_' + id + sfx, S = DS.SKILLS[sid]; if (!S) return;
@@ -1652,15 +1634,18 @@ DS.WI2_IDS.forEach(function (id) {
 var VP = DS.View && DS.View.prototype; if (!VP || !VP.frame) return;
 function ctxOf(V, id) { var c = V.skLast && id ? V.skLast[id] : null; return c && (V.gclk || 0) - c.t0 < 8 ? c : null; }
 function pos(V, id) { var w = V.vu && V.vu[id]; return w ? [w.x, w.y] : null; }
-var HOLD = { link: ['lock', '#f0c84a', 0.18], hannibal: ['zaphold', '#8fd0ff', 0.3], zhangfei: ['awe', '#ffd870', 0.1], wednesday: ['grip', '#ece0d8', 0.4], yoda: [null, '#a8ffa8'] };      // 조각 · 빛깔 · 늦게 시작(초)
+var HOLD = { hannibal: ['zaphold', '#8fd0ff', 0.3], zhangfei: ['awe', '#ffd870', 0.1], wednesday: ['grip', '#ece0d8', 0.4], yoda: [null, '#a8ffa8'] };      // 조각 · 빛깔 · 늦게 시작(초)
 function wiEv(V, e) {
   var c, p;
   switch (e.t) {
     case 'wiHold':      // 묶인 적 위의 표시는 묶은 사람에 따라 다르다 (시계와 사슬 · 찌릿한 번개 · 느낌표 · 붙잡은 손)
       c = ctxOf(V, e.by); p = pos(V, e.id); if (!c || !p) break;
 
+      if (c.clockArt && c.clockshaft.target === e.id && c.clockshaft.lock === V.vu[e.id].u._wSt) break;
+
       var knots = c.rootArt && c.staff && c.staff.knots || c.rotorArt && c.rotor && c.rotor.pins || c.viseArt && c.vise && c.vise.pins ||
-        c.hemloomArt && c.hemloom && c.hemloom.pins || c.chimeArt && c.chime && c.chime.pins;
+        c.hemloomArt && c.hemloom && c.hemloom.pins || c.chimeArt && c.chime && c.chime.pins ||
+        c.arcJawArt && c.arcJaw && c.arcJaw.pins;
       if (knots && V.vu[e.id] && knots.some(function (k) {
         return k.id === e.id && k.until === V.vu[e.id].u._wHoldT;
       })) break;

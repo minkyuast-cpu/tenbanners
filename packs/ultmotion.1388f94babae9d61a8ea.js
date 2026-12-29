@@ -159,7 +159,7 @@ M.issueSword=function(c,event,draw){
 var fasten={wet:'spray',def:'splinter',slow:'snare',atk:'smudge',mark:'seam',burn:'cinder',poison:'toxin'};
 var layers=Object.keys(fasten).map(function(k){return fasten[k];});
 
-layers.push('vow','rally','plate','pace');
+layers.push('vow','rally','plate','pace','linkage');
 
 function hasGift(a,w,v,r){return w.u.buffs[r.key]===r.buff&&r.buff.p>0&&r.buff.t>0;}
 M.bestow=function(c,events,i,key,draw){

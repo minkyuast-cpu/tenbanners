@@ -613,7 +613,7 @@ var FX = {
   },
   wHealPct: function (sim, u, e, T, pw) { T.forEach(function (v) { if (!v.dead) sim.healSay(v, v.mhp / (v.hpK || 1) * (e.p || 10) / 100 * pw); }); },
   wMhp: function (sim, u, e, T) {
-    T.forEach(function (v) { if (v.dead || v.role === 'shade') return; var p = e.p || 8, was = v._wMhp || 0; if (was >= p) return; var a = Math.round(v.mhp / (1 + was / 100) * (p - was) / 100); v.mhp += a; v.hp += a; v._wMhp = p; sim.emit({ t: 'heal', id: v.id, v: a }); });
+    T.forEach(function (v) { if (v.dead || v.role === 'shade') return; var p = e.p || 8, was = v._wMhp || 0; if (was >= p) return; var a = Math.round(v.mhp / (1 + was / 100) * (p - was) / 100); v.mhp += a; v.hp += a; v._wMhp = p; sim.emit({ t: 'heal', id: v.id, v: a, wMhp: p }); });
   },
   wDmgN: function (sim, u, e, T, pw) { var n = T.filter(function (v) { return !v.dead && foe(u, v); }).length, k = 1 + (e.per || 0.1) * Math.max(0, Math.min(n, e.cap || 6) - 1); T.forEach(function (v) { if (foe(u, v)) hitM(sim, u, v, e.m * pw * k, e); }); if (n > 1) sim.emit({ t: 'wiMore', id: u.id, n: n, k: 'count' }); },
   wFF: function (sim, u, e, T, pw, c, tgt, top, tiles) {
