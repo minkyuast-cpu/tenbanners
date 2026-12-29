@@ -2765,18 +2765,6 @@ fxdef('cassie', ['#9a5fd8', '#5a3a9a', '#e8dcff'], ['#c07bff', '#7a3fd0', '#fff0
   R(g, bx + toe * K, by - 1, 14 * K, 1, c[0]); R(g, bx - 4 * K, by - 19 * K, 2, 11 * K, c[3]); R(g, bx - 5 * K, by - 10 * K, 9 * K, 2, c[3]); R(g, bx - 5 * K, by - 20 * K, 9 * K, 2, c[3]);
 });
 
-fxdef('dpool', ['#d8322c', '#22222c', '#ff8fc0'], ['#ff4a4a', '#22222c', '#ffd23f'], 'slash', 'back', 'multi', {}, function (g, p, f, x, y, c) {
-  var K = p.z, q = Math.min(1, f * 3.6), b, hx, hy, my;
-  if (f < 0.45) { line(g, x - 11 * K, y - 6 - 10 * K, x - 11 * K + 22 * K * q, y - 6 - 10 * K + 20 * K * q, 1.6, c[4], c[0]); line(g, x + 11 * K, y - 6 - 10 * K, x + 11 * K - 22 * K * q, y - 6 - 10 * K + 20 * K * q, 1.6, c[4], c[1]); }
-  if (f > 0.3) {
-    b = Math.abs(sin((f - 0.3) * 10)) * 9 * (1 - f); my = Math.round(y - 21 * K - b);
-    R(g, x - 5, my - 7, 10, 14, c[0]); R(g, x - 7, my - 5, 14, 10, c[0]); R(g, x - 4, my - 6, 8, 12, c[1]); R(g, x - 6, my - 4, 12, 8, c[1]);
-    R(g, x - 5, my - 3, 4, 6, c[2]); R(g, x + 1, my - 3, 4, 6, c[2]); R(g, x - 4, my - 1, 2, 2, c[4]);
-    if (f > 0.62) R(g, x + 2, my, 2, 1, c[4]); else R(g, x + 2, my - 1, 2, 2, c[4]);      // 한쪽 눈을 찡긋
-    hx = x + 9 * K + sin(f * 9) * 2; hy = y - 24 * K - (f - 0.3) * 22;
-    R(g, hx - 1, hy - 1, 7, 5, c[0]); R(g, hx, hy, 2, 2, c[3]); R(g, hx + 3, hy, 2, 2, c[3]); R(g, hx, hy + 2, 5, 1, c[3]); R(g, hx + 1, hy + 3, 3, 1, c[3]);
-  }
-});
 
 function heater(g, x, y, s, c) {
   var i;
@@ -3527,7 +3515,6 @@ var FIST = ['.0000000.','050505050','055555550','055555550','000000550','0555505
 var SWORD = ['..0..','.040.','.040.','.040.','.040.','.040.','00400','03330','.050.','.050.','..0..'];
 var MAGMA = ['..00000..','.0222220.','021212120','022222220','021322120','022212220','.0222220.','..02220..','..02120..'];
 var AXE = ['..0000...','.044440..','04444400.','044440550','04444055.','.04440.5.','..000..5.','.......5.','.......5.'];
-var SLUG = ['.4...4...','.0...0...','.4...4...','.444440..','4414144..','44444444.','.4141444.','..444444.'];
 var BOOK = ['000000000','022222220','024444420','022222220','024442220','022222220','024444420','022222220','000000000'];
 
 
@@ -3697,14 +3684,6 @@ guest('kaido', ['#b08ae8','#3a2a5a','#ffe45c','#ff7a5a'], 'thunderBig', 'back', 
   }
 });
 
-guest('sabo', ['#ff7a2a','#b8281c','#ffe45c','#ffb03a'], 'fireRoar', 'back', 'multi', function (g,p,f,x,y,s,c) {
-  var m = Math.sqrt(p.bx*p.bx+p.by*p.by) || 1, ax = p.bx/m, ay = p.by/m, d = (p.beat%3)*.08, q = u01((f-d)*5), fx = x+ax*26*(1-q), fy = y-7+ay*26*(1-q), i;
-  if (q <= 0) return;
-  for (i = 1; i <= 4; i++) { var h = rnd((6-i)*s+2*sin(f*30+i)); R(g,fx+ax*i*5-2,fy+ay*i*5-h/2,4,max(1,h),i%2 ? c[1] : c[2]); }
-  for (i = -2; i <= 2; i++) { var hh = rnd((7-abs(i)*2)*s*(1+.25*sin(f*28+i))); R(g,fx+i*2-1,fy-hh,3,hh+3,c[1]); R(g,fx+i*2,fy-hh+2,1,max(1,hh-2),c[3]); }
-  if (q >= 1) for (i = -1; i <= 1; i++) { R(g,x+i*5-3,y-13,2,5,c[3]); R(g,x+i*5-2,y-8,2,5,c[1]); R(g,x+i*5-1,y-3,2,4,c[2]); }
-});
-
 guest('stark', ['#ffb03a','#7a3a2a','#ffe98a','#ffe45c','#7a4a2c'], 'quakeHit', 'hop', 'line', function (g,p,f,x,y,s,c) {
   var k = u01(f*4), q = ease(u01((f-.2)/.5)), L = min(80,p.reach), n = p.lean ? 8 : 12, i;
   for (i = 0; i < n && i <= q*n; i++) {
@@ -3768,17 +3747,6 @@ guest('jotaro', ['#8a7aff','#3a2a8a','#ffe45c','#c8b8ff'], 'punch', 'back', 'mul
   if (!p.lean) { R(g,x-9*s,y-18*s,2,2,c[3]); R(g,x+8*s,y-15*s,2,2,c[3]); }
 });
 
-
-guest('tsunade', ['#b08ae8','#5a3a8a','#8aff9a','#e0c8ff'], 'heal', 'rise', 'self', function (g,p,f,x,y,s,c) {
-  var q = ease(u01(f*1.8)), r = 34*s*q, n = p.lean ? 8 : 16, i;
-  for (i = 0; i < n; i++) {
-    var t = i/n*4, k = t%1, e = rnd(t-k), px = e === 0 ? k : e === 1 ? 1-k : e === 2 ? -k : k-1, py = e === 0 ? k-1 : e === 1 ? k : e === 2 ? 1-k : -k;
-    R(g,x+px*r-1,y+4+py*r*.5-1,3,2,i%2 ? c[1] : W);
-  }
-  for (i = 0; i < (p.lean ? 3 : 6); i++) { var u = (f+hs(i,6))%1; R(g,x+(hs(i+2,6)-.5)*60*s,y-u*40,2,2,c[3]); R(g,x+(hs(i+2,6)-.5)*60*s-1,y-u*40+1,4,1,c[3]); }
-  stamp(g,SLUG,[K,c[1],c[2],c[3],W],x-14*s,y-22-rnd(sin(f*6)*2),s > 1 ? 3 : 2);
-  R(g,x-14*s-2,y-22+2,10,2,'#5a8ad8');
-}, true);
 
 guest('king', ['#ffb03a','#3a3a48','#e0443c','#ffe45c'], 'shout', 'sink', 'self', function (g,p,f,x,y,s,c) {
   var n = p.lean ? 8 : 12, i, j;

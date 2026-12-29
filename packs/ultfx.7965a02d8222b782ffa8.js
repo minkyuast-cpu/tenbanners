@@ -3027,7 +3027,7 @@ var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
 var X = DS.skfx, U = DS.ultfx; if (!X || !U) return;
-var sin = Math.sin, cos = Math.cos, PI = Math.PI, TAU = PI * 2, max = Math.max, hs = X.hs, W = '#ffffff', u01 = U.u01, out = U.out, frame = U.frame, follow = U.follow, env = X.env;
+var sin = Math.sin, cos = Math.cos, PI = Math.PI, TAU = PI * 2, max = Math.max, hs = X.hs, W = '#ffffff', u01 = U.u01, out = U.out, frame = U.frame, env = X.env;
 function pg(g, P) { g.beginPath(); for (var i = 0; i < P.length; i++) g.lineTo(P[i][0], P[i][1]); g.closePath(); }
 function dot(g, x, y, r, c, a) { g.globalAlpha = a; g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }
 function oval(g, x, y, rx, ry, c, a) { g.globalAlpha = a; g.fillStyle = c; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, TAU); g.fill(); }
@@ -3161,38 +3161,13 @@ magneto('w_magneto', false); magneto('w_magneto_x', true);
 
 
 
-var WA = { red: '#e8203c', deep: '#7a0a24', pink: '#ff7a9a', rock: '#6a5a50', rockL: '#9a8a7a' };
-X.kind('wanda_aura', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 몸 둘레를 도는 붉은 안개 자락
-  var a = env(f, 0.15, 0.25), k = V.calmN ? 0 : time * 4, i;
-  for (i = 0; i < 6; i++) { var t = i * TAU / 6 + k, r = 11 + sin(k * 1.3 + i) * 2; g.globalAlpha = a * 0.7; g.strokeStyle = i % 2 ? WA.red : WA.pink; g.lineWidth = 1.6; g.beginPath(); g.ellipse(x, y - 8, r, r * 0.6, 0, t, t + 1.4); g.stroke(); }
-  dot(g, x - 6, y - 9, 3, WA.pink, a); dot(g, x + 6, y - 9, 3, WA.pink, a); g.globalAlpha = 1;
-} });
-X.kind('wanda_vine', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 구불거리며 적에게 닿는 붉은 줄기
-  var t = follow(V, p), dx = t[0] - x, dy = t[1] - 6 - (y - 8), go = out(f * 5), a = f < 0.6 ? 1 : (1 - f) / 0.4, k = V.calmN ? 0 : time * 14, j, w;
-  for (w = 0; w < 2; w++) { g.globalAlpha = a * (w ? 1 : 0.5); g.strokeStyle = w ? WA.red : WA.deep; g.lineWidth = w ? 1.6 : 4; g.beginPath();
-    for (j = 0; j <= 10; j++) { var q = j / 10 * go, s = sin(q * 9 + k + p.sd) * 5 * (1 - q * 0.6); g.lineTo(x + dx * q - dy * s / 40, y - 8 + dy * q + dx * s / 40); } g.stroke(); }
-  if (go >= 1) dot(g, t[0], t[1] - 6, 4 * (1 - f) + 1, WA.pink, a); g.globalAlpha = 1;
-} });
-X.kind('wanda_rock', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 거꾸로 떠오른 돌들 → p.tf 초에 떨어진다
-  var el = f * p.dur, up = out(el / 0.4), dn = u01((el - p.tf) / 0.18), n = p.lean ? 5 : 9, i;
-  for (i = 0; i < n; i++) { var t = hs(i, 3) * TAU, R = p.r * (0.4 + hs(i, 6) * 0.6), h = (22 + hs(i, 8) * 16) * up * (1 - dn) + (V.calmN ? 0 : sin(time * 3 + i) * 1.5), s = 5 + hs(i, 4) * 4;
-    frame(g, x + cos(t) * R, y + sin(t) * R * 0.45 - h, PI + hs(i, 5) * 0.6, function () { g.globalAlpha = 1 - u01((el - p.tf - 0.2) / 0.3); g.fillStyle = WA.rock; g.beginPath(); g.moveTo(-s, 0); g.lineTo(-s * 0.6, -s); g.lineTo(s * 0.5, -s * 1.1); g.lineTo(s, -s * 0.2); g.lineTo(s * 0.4, s * 0.5); g.fill(); g.fillStyle = WA.rockL; g.fillRect(-s * 0.5, -s * 0.9, s, 1.2); g.strokeStyle = WA.red; g.lineWidth = 0.8; g.stroke(); }); }
-  g.globalAlpha = 1;
-} });
 function wanda(sid, big) {
-  ult(sid, big, 'wanda', { col: WA.red, pose: 'shake', snd: 'dark',
-    combo: { beats: big ? [0.3, 0.5, 0.7, 1.05] : [0.3, 0.55, 0.85], w: big ? [1, 1, 1, 1.8] : [1, 1, 1.5], k: big ? 1.59 : 1.54, push: big ? [2, 3] : [1, 2] },
-    cast: function (c, B, L) {
-      c.fx('wanda_aura', { x: c.ux, y: c.uy, dur: B[L] + 0.3 });
-      if (big) c.fx('wanda_rock', { x: c.ux, y: c.uy, r: 46, tf: B[L], lean: c.lite, dur: B[L] + 0.6 });
-    },
-    beat: function (c, i, last) {
-      var ids = (c.ids || []).slice(0, c.lite ? 3 : 5);
-      ids.forEach(function (id, j) { var q = c.pos(id); if (q) c.fx('wanda_vine', { x: c.ux, y: c.uy, tid: id, lx: q[0], ly: q[1], sd: i * 2 + j, dur: 0.35 }); });
-      c.hits(function (x, y) { c.burst(x, y - 0.3, [WA.red, WA.pink], last ? 5 : 3, { spd: 40, up: 20, life: 0.4 }); }, 8);
-      c.sfx(last ? 'curse' : 'dark').shake(last ? (big ? 0.42 : 0.28) : 0.1);
-      if (last) { c.stop(0.06).light(c.ux, c.uy, 60, WA.red, 0.75, 0.45).fx('shock', { x: c.ux, y: c.uy, r: big ? 60 : 46, c: WA.red, c2: WA.pink, w: 3, dur: 0.5 }); if (big) { c.flash(WA.red, 0.08); c.fx('stain', { x: c.ux, y: c.uy + 0.3, r: 40, c: WA.deep, dur: 1 }); } }
-    } });
+  U.combo(sid, { beats: big ? [0.3, 0.5, 0.7, 1.05] : [0.3, 0.55, 0.85], w: big ? [1, 1, 1, 1.8] : [1, 1, 1.5], k: big ? 1.59 : 1.54, push: big ? [2, 3] : [1, 2] });
+  X.reg(sid, { tier: big ? 5 : 4, guest: 'wanda', own: 1,
+    motion: big ? '바위를 거꾸로 띄워 붉은 돌결 터뜨리기' : '두 손에서 붉은 실을 풀어 번갈아 조이기',
+    cast: function (c) { DS.rubyCast(c, big); },
+    cancel: function (c) { DS.ultMotion.cancelCast(c); }
+  });
 }
 wanda('w_wanda', false); wanda('w_wanda_x', true);
 

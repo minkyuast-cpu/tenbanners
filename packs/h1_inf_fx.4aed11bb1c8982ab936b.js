@@ -353,7 +353,7 @@ var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
 var X = DS.skfx, H = DS.WI_FXH;
-if (!X || !X.reg || !H || !DS.WI || !DS.WI.carol) return;
+if (!X || !X.reg || !H || !DS.WI || !DS.WI.storm) return;
 var R = H.rect, W = '#fffff1', K = '#1b1626', PI = Math.PI, T = PI * 2;
 var sin = Math.sin, cos = Math.cos, abs = Math.abs, min = Math.min, max = Math.max, rnd = Math.round, hs = X.hs, ease = X.ease;
 function u01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
@@ -374,7 +374,6 @@ function zig(g, x0, y0, x1, y1, n, j, w, col, sd) {
   var px = x0, py = y0;
   for (var i = 1; i <= n; i++) { var t = i / n, nx = x0 + (x1 - x0) * t + (i < n ? (hs(i, sd) - .5) * j * 2 : 0), ny = y0 + (y1 - y0) * t; bar(g, px, py, nx, ny, w, col, 4); px = nx; py = ny; }
 }
-var STAR8 = ['....1....', '....1....', '1..141..1', '.11444 11'.replace(' ', '.'), '114444411', '.1144411.', '1..141..1', '....1....', '....1....'];
 var PHOENIX = ['3..........3', '33........33', '313......313', '.3113..3113.', '..31133113..', '...311113...', '....3443....', '....3113....', '...3.33.3...', '..3..33..3..'];
 var NOTE = ['.00000', '044440', '033340', '044440', '044440', '000000'];      // 쪽지: 글자로 읽히지 않게 줄 하나만
 var SPEAR = ['.1.', '141', '141', '010', '010', '010', '010', '030'];
@@ -441,28 +440,6 @@ function hero(id, cols, o) {
     X.reg(sid, spec);
   });
 }
-
-
-hero('carol', ['#ffd84a', '#c8322c', '#2a3a7a', '#fff6c8', '#ffe98a'], { snd: 'meteorHit', pose: 'rise', at: 'tile', castDur: .4,
-  cast: function (g, p, f, x, y, s, c) {
-    var q = u01(f * 2.4), r = rnd(1.5 + q * 2.5);
-    for (var i = -1; i <= 1; i += 2) { var fx = x + 3 + i * 4, fy = y - 12 - q * 3; disc(g, fx, fy, r + 1, c[2]); disc(g, fx, fy, r, c[1]); R(g, fx, fy - 1, 1, 1, W); }
-    ring(g, x, y + 5, 10 * s, 4 * s, 10, 1, c[1], f * 4);
-  },
-  drop: function (g, p, f, x, y, s, c) {
-    var q = ease(u01(f * 1.1)), n = p.up ? 3 : 2, sx = x + p.bx, sy = y + p.by - 14, i;
-    for (i = 0; i < n; i++) { var o = (i - (n - 1) / 2) * 4, ex = sx + (x - sx) * q, ey = sy + (y - 6 - sy) * q; bar(g, sx + o, sy, ex + o, ey, 4, c[2], 14); bar(g, sx + o, sy, ex + o, ey, 2, c[1], 14); disc(g, ex + o, ey, 3, W); }
-  },
-  draw: function (g, p, f, x, y, s, c) {
-    var e = ease(u01(f * 2.2)), i, z = f < .35 ? (p.up ? 3 : 2) : 2;
-    if (f < .12) { R(g, x - 2, y - 30, 4, 26, c[1]); R(g, x - 1, y - 30, 2, 26, W); }
-    if (f < .6) stamp(g, STAR8, c, x, y - 6 - rnd(f * 6), z);
-    ring(g, x, y + 3, 30 * s * e, 14 * s * e, p.lean ? 10 : 16, 2, c[1], e);
-    var m = p.lean ? 5 : 8;
-    for (i = 0; i < m; i++) { var a = i * T / m + .4, d = (8 + 22 * e) * s; R(g, x + cos(a) * d - 1, y - 6 + sin(a) * d * .6 - rnd(f * 8), 2, 2, i % 2 ? c[5] : W); }
-    if (f > .3) for (i = 0; i < 4; i++) R(g, x - 14 + i * 9, y + 2 - rnd((f - .3) * 16) - (i % 2) * 3, 2, 2, '#ff8a3a');
-    if (p.up && f > .3) { B(g, x - 2, y - 30, 5, 5, c[1]); R(g, x - 1, y - 29, 3, 3, W); }
-  } });
 
 
 hero('storm', ['#bfe4ff', '#3a3a58', '#fff6a0', '#e8f6ff'], { snd: 'thunderBig', pose: 'rise', at: 'tile', castDur: .5,
@@ -1072,8 +1049,6 @@ var SAUCER = ['....00000000....', '..002222222200..', '.02222111122220.', '02222
 var BOMB = ['..30', '.0..', '0000', '0110', '0110', '0000'];
 var SCROLL = ['000000', '043440', '044440', '043340', '044440', '043440', '044440', '000000'];
 var MEAT = ['.0...', '0400.', '.0110', '..011', '...0.'];
-var NET = ['0.0.0', '.0.0.', '0.0.0', '.0.0.', '0.0.0'];
-var GLOVE = ['.000.', '01110', '01110', '01110', '.000.', '..0..'];
 var WEAP = [
   ['..0..', '.010.', '.010.', '.010.', '.010.', '.000.', '..2..', '.222.'],      // 쿠나이
   ['0...0', '.0.0.', '..1..', '.0.0.', '0...0'],                                // 표창
@@ -1165,13 +1140,6 @@ D.blast = function (g, p, f, x, y) {
   else if (f < .5) { ring(g, x, yy, r + 3, (r + 3) * .7, p.lean ? 8 : 14, 2, p.c, f); ring(g, x, yy, r * .6, r * .45, 8, 2, '#ffd060', -f); }
   if (f > .35) { var s = 1 - (f - .35) / .65; for (i = 0; i < 3; i++) disc(g, x + (i - 1) * 5, yy - 4 - (1 - s) * 12 - (i % 2) * 3, rnd(2 + 2 * s), i % 2 ? '#8a8a92' : '#6a6a72'); }
   if (!p.lean && q < 1) for (i = 0; i < 6; i++) { var a = i * TAU / 6 + .3, l = r + 3 + 6 * q; R(g, x + cos(a) * l - 1, yy + sin(a) * l * .7 - 1, 2, 2, i % 2 ? p.c2 : '#ffd060'); }
-};
-
-D.trick = function (g, p, f, x, y) {
-  var q = ease(u01(f * 3));
-  if (p.v === 0) stamp(g, NET, [K, '#e8e4dc'], x, y - 8, rnd(1 + q));
-  else if (p.v === 1) { disc(g, x - 6, y + 4, rnd(2 + 3 * q), '#2a5a2a'); disc(g, x - 6, y + 3, rnd(1 + 2 * q), '#9aff7a'); }
-  else if (f < .5) { stamp(g, GLOVE, [K, '#d8342c'], x + 7 - p.dx * 8 * (1 - q), y - 12, 1); R(g, x + 7 - p.dx * 8 * (1 - q) - p.dx * 6, y - 10, 5, 1, '#c8c4b8'); }
 };
 
 D.gather = function (g, p, f, x, y) {
@@ -1322,20 +1290,6 @@ FX.rocket = {
   }
 };
 
-FX.greenarrow = {
-  cast: function (c, up) { open(c, '#9aff7a', up, 'back', 2); },
-  beat: function (c, i, last, up) {
-    var t = aim(c), n = up ? 3 : 1, k;
-    for (k = 0; k < n; k++) (function (k) {
-      put(c, 'arrow', { x: c.ux, y: c.uy, x1: t[0], y1: t[1], h: 5 + k * 3, c: '#2e7a3a', c2: up ? ['#e8e4dc', '#9aff7a', '#d8342c'][k] : '#9aff7a', kk: 7, d: k * .06, dur: .5, out: .3, fz: .99 });
-      c.at(.08 + k * .06, function (c) { if (up) put(c, 'trick', { x: t[0], y: t[1], v: k, dx: c.dx, dur: .9, fz: .8 }); c.burst(t[0], t[1] - .3, ['#9aff7a', '#2e7a3a', W], 4, { spd: 34, life: .3 }); });
-    })(k);
-    c.at(.1, function (c) { c.light(t[0], t[1], up ? 36 : 28, '#9aff7a', .7, .35).shake(up ? .2 : .12).stop(.03); });
-    c.boom('arrow');
-    put0(c, 'wake', { x: c.ux, y: c.uy, r: up ? 40 : 30, c: '#9aff7a', dur: .9, fz: .8 });
-  },
-  chain: function (c, a, b) { c.line(a[0], a[1], b[0], b[1], '#9aff7a', { dur: .25, w: 1 }); c.burst(b[0], b[1] - .3, ['#9aff7a', W], 3, { spd: 28, life: .28 }); }
-};
 
 FX.kamo = {
   cast: function (c, up) { open(c, '#d8202a', up, 'back', 2); put(c, 'gather', { x: c.ux, y: c.uy, big: up, dur: .6, fz: .3 }); },
@@ -1382,7 +1336,6 @@ DS.H1_IDS.forEach(function (id) {
       cast: function (c) { ownEnd(); F.cast(c, up); },
       beat: function (c, i, last) { F.beat(c, i, last, up); } };
     if (F.mark) spec.mark = function (c, e) { F.mark(c, e); };
-    if (F.chain) spec.chain = function (c, a, b, n) { F.chain(c, a, b, n); };
     X.reg(sid, spec);
   });
 });
@@ -1433,7 +1386,6 @@ function disc(g, x, y, r, col) {
   for (var i = -3; i < 3; i++) { var h = r/3, m = (i+.5)*h, w = rnd(Math.sqrt(max(0, r*r-m*m))); if (w > 0) R(g, x-w, y+rnd(i*h), w*2, Math.ceil(h), col); }
 }
 var PAW = ['..4.4.4..','.04040400','011111110','011111110','011111110','.0111110.','..00000..'];
-var HAETAE = ['.....5.....','.....5.....','.0..111..0.','.01111111..','0111111111.','01411111410','01111111110','.011666110.','..0111110..','...00000...'];
 var AXE = ['.000..','04440.','044440','04440.','.000..','..3...','..3...','..3...'];
 
 
@@ -1576,17 +1528,6 @@ guest('garou', ['#6ab8ff','#24242c','#8a8a94','#c8e8ff','#8a1a24'], 'punch', 'ba
   if (k > .4) { dots(g, x+3, y-9, x+w, y-12, 4, 2, cc); dots(g, x-1, y-6, x-w, y-8, 4, 2, cc); }
   if (k > .8) { dots(g, x-3, y-3, x-w+2, y, 3, 2, cc); dots(g, x+w, y-12, x+w+2, y-5, 3, 2, cc); }
   if (k < .5) spark(g, x+1, y-8, rnd(5*s), c[1]);
-});
-
-
-guest('daewi', ['#5ac8e8','#2a4a8a','#2878b4','#c8f4ff','#ffffff','#1a5a8a'], 'water', 'rise', 'self', function (g,p,f,x,y,s,c) {
-  var q = u01(f*3), i, hy = y-22*s-8*s*q;
-  stamp(g, HAETAE, c, x, hy, rnd(2*s*(.6+.4*q)));
-  if (f > .2) {
-    var k = u01((f-.2)*2.2), r = rnd(44*s*k), n = p.lean ? 12 : 20;
-    ring(g, x, y, r, r*.6, n, 3, c[1], 0); if (!p.lean) ring(g, x, y, r*.8, r*.48, n, 2, c[3], .2);
-    for (i = 0; i < (p.lean ? 4 : 8); i++) { var a = i*T/8, h = sin(k*PI)*10*s; B(g, x+cos(a)*r, y+sin(a)*r*.6-h, 2, 3, c[3]); }
-  }
 });
 
 
@@ -1868,22 +1809,6 @@ function guest(id, cols, sound, pose, target, draw, pre, at) {
   });
 }
 
-
-guest('wanda', ['#ff4a6a', '#7a1a2a', '#ff9aaa', '#ff2a4a', '#8a7a6a'], 'curse', 'rise', 'self', function (g,p,f,x,y,s,c) {
-  var q = ease(u01(f*2.6)), tight = f > .42 ? 1-.45*ease(u01((f-.42)*5)) : 1, back = f > .55 ? ease(u01((f-.55)*3))*.5 : 0, r = (8+38*q)*s*(tight+back), m = p.lean ? 7 : 12, i, k;
-  for (k = 0; k < 3; k++) for (i = 0; i < m; i++) {
-    var t = i/m, a = t*4.2+f*9+k*T/3, rr = r*(.25+.75*t);
-    R(g, x+cos(a)*rr-1, y-4+sin(a)*rr*.55-1, 2, 2, i%3 ? c[1] : c[3]);
-  }
-  if (f > .4 && f < .6) spark(g, x, y-6, rnd(5*s), c[3]);
-  var n = p.lean ? 3 : 6, h0 = f < .6 ? ease(u01(f*2.4)) : 1-ease(u01((f-.6)*4));
-  for (i = 0; i < n; i++) {
-    var ox = (hs(i,3)-.5)*64*s, oy = (hs(i+5,3)-.5)*20, h = (8+hs(i+1,3)*12)*h0, w = 3+rnd(hs(i+2,3)*2);
-    R(g, x+ox-w/2, y+5+oy, w, 1, '#1b162688');
-    B(g, x+ox-w/2, y+2+oy-h-w, w, w, c[5]);
-    if (p.up && f > .3 && f < .7) B(g, x+ox-w/2+1, y+2+oy-h-w*2-1, w-1, w-1, c[5]);      // 각성: 돌 위에 돌이 거꾸로 얹힌다
-  }
-});
 
 guest('jeangrey', ['#ff8ad0', '#7a2a5a', '#ffd0ec', '#ff9a3a', '#ffe45c'], 'boom', 'rise', 'tile', function (g,p,f,x,y,s,c) {
   var q = ease(u01(f*3)), i;
