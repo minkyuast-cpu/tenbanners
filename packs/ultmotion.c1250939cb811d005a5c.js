@@ -252,7 +252,7 @@ M.readFall=function(c,ev,i,pin,boot,onHit){
   while(++i<ev.length){
     var h=ev[i];if(M.beatBoundary(h.t))break;
     var w=v.vu[h.id];if(!w||w.gone||w.u.side===c.u.side||!e.ids||e.ids.indexOf(h.id)<0)continue;
-    if(h.t==='hit'&&h.type==='magic'&&h.by===a.id&&h.v>0&&(!h.series||h.series===c.qid)){
+    if(h.t==='hit'&&h.type===(a.hitType||'magic')&&h.by===a.id&&h.v>0&&(!h.series||h.series===c.qid)){
       b.hits.push(h.id);
       if(onHit&&!w.u.veil&&!v.calmN)onHit(c,w,e.last);
     }

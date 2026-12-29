@@ -592,7 +592,7 @@ var DS = globalThis.DS = globalThis.DS || {};
 var X = DS.skfx, H = DS.WI_FXH;
 if (!X || !X.reg || !H || !DS.H1) return;
 var R = H.rect, W = '#fffff1', K = '#1b1626', PI = Math.PI, TAU = PI * 2;
-var sin = Math.sin, cos = Math.cos, max = Math.max, rnd = Math.round, hs = X.hs, ease = X.ease;
+var sin = Math.sin, cos = Math.cos, max = Math.max, rnd = Math.round, ease = X.ease;
 function u01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
 
 function B(g, x, y, w, h, col) { R(g, x-1, y-1, w+2, h+2, K); R(g, x, y, w, h, col); }
@@ -627,7 +627,7 @@ function dir(p) {
 
 
 var OWN_END = {
-  kizaru: ['rain', 'sun', '햇살 구슬을 비처럼 쏟기'], sengoku: ['pulse', 'sun', '금빛 햇무리를 겹겹이 퍼뜨리기'],
+  sengoku: ['pulse', 'sun', '금빛 햇무리를 겹겹이 퍼뜨리기'],
   kisame: ['return', 'axe', '빼앗은 기운을 큰 날로 거두기'], attuma: ['burst', 'wave', '물살을 둥글게 터뜨리기'],
   blackmanta: ['pull', 'arrow', '작살 줄로 끌어당기기'], captainhook: ['burst', 'bomb', '뱃머리 대포를 한꺼번에 쏘기'],
   reiner: ['plant', 'tower', '갑옷 어깨를 성벽처럼 박기'],
@@ -681,18 +681,6 @@ function guest(id, cols, sound, pose, target, draw, soft) {
   });
 }
 
-
-guest('kizaru', ['#ffe45c','#a88a2c','#fff6a0','#fff9c8'], 'zap', 'rise', 'tile', function (g,p,f,x,y,s,c) {
-  var b = p.beat || 0, n = p.lean ? 4 : 7, big = b >= 2 ? 1.5 : 1, i;
-  for (i = 0; i < n; i++) {
-    var d = i*.05, q = u01((f-d)*3.2), ox = (hs(i+b*13,7)-.5)*52*s, oy = (hs(i+b*13+5,7)-.5)*22*s;
-    if (q <= 0) continue;
-    var hx = x+ox-34*(1-q), hy = y+oy-6-56*(1-q);
-    if (q < 1) { dots(g, hx, hy, hx-10, hy-16, 4, 2, c[3]); B(g, hx-2*big, hy-2*big, 4*big, 4*big, c[1]); R(g, hx-1, hy-1, 2, 2, W); }
-    else if (f-d < .55) spark(g, x+ox, y+oy-6, rnd((3+2*big)*s), i%2 ? c[1] : W);
-  }
-  if (b >= 2 && f > .3 && f < .8) { ring(g, x, y-2, 26*s, 12*s, p.lean ? 8 : 14, 2, c[1], f*3); if (p.up) ring(g, x, y-2, 14, 7, 6, 2, '#ff8a3a', -f*4); }
-});
 
 
 guest('sengoku', ['#f2c84a','#a8801c','#fff1b6','#ffe27a'], 'holy', 'rise', function (i) { return i ? 'tile' : 'self'; }, function (g,p,f,x,y,s,c) {
@@ -1664,7 +1652,7 @@ var DS = globalThis.DS = globalThis.DS || {};
 var X = DS.skfx, H = DS.WI_FXH;
 if (!X || !X.reg || !H || !DS.H1_IDS) return;
 var R = H.rect, W = '#fffff1', K = '#1b1626', PI = Math.PI, T = PI * 2;
-var sin = Math.sin, cos = Math.cos, abs = Math.abs, min = Math.min, max = Math.max, rnd = Math.round, hs = X.hs, ease = X.ease;
+var sin = Math.sin, cos = Math.cos, abs = Math.abs, max = Math.max, rnd = Math.round, hs = X.hs, ease = X.ease;
 function u01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
 
 function B(g, x, y, w, h, col) { R(g, x-1, y-1, w+2, h+2, K); R(g, x, y, w, h, col); }
@@ -1700,7 +1688,7 @@ var FIST = ['.0000000.', '055555550', '055555550', '000000550', '055550550', '.0
 
 var OWN_END = {
   wanda: ['orbit', 'stone', '떠오른 돌을 둘레로 돌리기'], jeangrey: ['rise', 'feather', '불새 깃털을 솟구치게 하기'],
-  endeavor: ['burst', 'sun', '온몸의 불을 해처럼 터뜨리기'], zatanna: ['float', 'card', '마술 카드를 띄워 흩날리기'],
+  zatanna: ['float', 'card', '마술 카드를 띄워 흩날리기'],
   saruman: ['pulse', 'ring', '목소리를 고리처럼 퍼뜨리기'], mcgonagall: ['cage', 'shield', '돌 기사의 방패로 에워싸기'],
   denken: ['sweep', 'fist', '주먹으로 회오리 걷어 내기'], mera: ['rain', 'wave', '굳은 물을 비처럼 쏟기'],
   jiraiya: ['drop', 'ball', '푸른 소용돌이 공 내리꽂기']
@@ -1724,9 +1712,9 @@ function guest(id, cols, sound, pose, target, draw, pre, at) {
     pre(g, p, f, x, y, p.up ? 1.3 : 1, p.up ? hot : ink);
     g.globalAlpha = 1;
   } });
-  function emit(c, x, y, up, i) {
+  function emit(c, x, y, up) {
     c.fx(name, { x: x, y: y, up: up, still: c.calm, lean: c.lite, dx: c.dx, dy: c.dy, bx: (c.ux-x)*16, by: (c.uy-y)*16,
-      reach: max(1, c.tiles.length)*16-2, beat: i, dur: up ? 1.07 : .87 });
+      dur: up ? 1.07 : .87 });
   }
   function cast(c, up) {
     c.dim(up ? 1.3 : .92).castPose(ink[1]).light(c.ux, c.uy, 29, ink[1], .55, .46);
@@ -1738,7 +1726,7 @@ function guest(id, cols, sound, pose, target, draw, pre, at) {
   }
   function beat(c, i, last, up) {
     var own = target === 'self' || target === 'line', x = own ? c.ux : c.cx, y = own ? c.uy : c.cy, col = up ? hot[1] : ink[1];
-    emit(c, x, y, up, i);
+    emit(c, x, y, up);
     c.light(x, y, up ? 43 : 32, col, .7, .55).boom(sound);
     if (last) c.shake(up ? .2 : .12).stop(up ? .05 : .025);
     c.hits(function (tx, ty) { c.burst(tx, ty-.3, [col, ink[3], W], up ? 7 : 4, { spd: 36, up: 20, life: .42 }); }, c.lite ? 4 : 8);
@@ -1771,19 +1759,6 @@ guest('jeangrey', ['#ff8ad0', '#7a2a5a', '#ffd0ec', '#ff9a3a', '#ffe45c'], 'boom
   R(g, x-6, y+5, 12, 1, '#1b162688');
   var hx = p.bx, hy = p.by-24; if (f < .5) { spark(g, hx-2, hy, 2, c[1]); spark(g, hx+3, hy-1, 2, W); }       // 시전한 사람의 관자놀이가 빛난다
 }, 't');
-
-guest('endeavor', ['#ff6a1a', '#a8321a', '#ffd04a', '#fff0d0', '#ffb03a'], 'fireRoar', 'back', 'line', function (g,p,f,x,y,s,c) {
-  var L = min(p.up ? 124 : 94, p.reach), q = ease(u01(f*2.2)), l = L*q, n = p.lean ? 7 : 12, i, fade = 1-u01((f-.6)*2.5);
-  for (i = 0; i < n; i++) {
-    var t = i/n; if (t > q) break;
-    var px = x+p.dx*L*t, py = y-5+p.dy*L*t, h = max(2, rnd((5+7*hs(i,rnd(f*12)))*fade*s));
-    R(g, px-2, py-h, 4, h, c[1]); R(g, px-1, py-h+1, 2, max(1, h-2), c[3]);
-  }
-  var hx = x+p.dx*l, hy = y-7+p.dy*l;
-  if (f < .62) { disc(g, hx, hy, 8*s, c[2]); disc(g, hx, hy, 6.6*s, c[1]); disc(g, hx, hy, 3.6*s, c[3]); disc(g, hx, hy, 1.6*s, W); for (i = 1; i <= 3; i++) R(g, hx-p.dx*i*5-1, hy-p.dy*i*5-1+rnd(sin(f*30+i)*2), 3, 3, i%2 ? c[5] : c[1]); }
-  if (f > .42 && f < .7) { stamp(g, FIST, [K, '#e8b894', '#a87858', 0, 0, '#e8b894'], hx+p.dx*6, hy, 2, p.dx < 0); spark(g, hx+p.dx*10, hy, rnd(6*s), W); }
-  if (p.up && f > .55) { var r = L*(1-ease(u01((f-.55)*2.4))); for (i = 0; i < 6; i++) R(g, x+p.dx*(r+i*4)-1, y-7+p.dy*(r+i*4)-1, 3, 3, i%2 ? W : c[3]); }
-});
 
 guest('zatanna', ['#c8a0ff', '#4a2a7a', '#e8d8ff', '#e0c8ff', '#c8a05a'], 'runeTick', 'rise', 'tile', function (g,p,f,x,y,s,c) {
   var n = p.lean ? 4 : 6, grow = ease(u01(f*3)), bend = ease(u01((f-.3)*3)), i, j;
