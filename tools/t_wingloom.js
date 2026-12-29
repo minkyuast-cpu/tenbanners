@@ -1,9 +1,10 @@
 // 손가락과 창끝이 실제로 닿을 때만 옷이 바뀌고, 마지막 약화가 끝나면 풀린다.
 'use strict';
 module.exports=async(page,shot,L)=>{
-  for(const who of ['mahito','ulquiorra']){
+  for(const who of ['mahito','ulquiorra','jiraiya','pito']){
     const result=await page.evaluate(who=>{
-      const palm=who==='mahito',state=palm?'slow':'burn',slot=palm?'snare':'cinder';
+      const palm=who==='mahito',wing=who==='ulquiorra',net=who==='pito',pond=who==='jiraiya';
+      const state=wing?'burn':'slow',slot=wing?'cinder':'snare';
       const D=DS,M=D.ultMotion,cv=document.createElement('canvas'),g=cv.getContext('2d',{willReadFrequently:true});
       const cls=D.WI[who].cls,save=D.newSave('한울',cls),before=JSON.stringify(save),v=new D.View(cv);
       const modes=['full','inherit','arena','live','calm','lite','low','off','batch','early','late','shield','boss','clear','omit',
@@ -22,6 +23,8 @@ module.exports=async(page,shot,L)=>{
           m.units.forEach(o=>m.unplace(o));
           m.units.forEach(o=>{o.side=o.side==='ally'?'enemy':'ally';o.x=m.w-o.x-1;m.place(o);});
         }
+        // 좌우를 바꾼 표본에서도 적으로 바뀐 시전자가 아군을 추격해야 밀린 뒤의 걸음에 비용이 든다.
+        if(side<0&&u.side==='enemy')u.aggro=true;
         const f=foes[0];
         foes.forEach(o=>{
           o.hp=o.mhp=1e6;
@@ -45,18 +48,20 @@ module.exports=async(page,shot,L)=>{
           let sum=0;for(let i=0;i<data.length;i+=4)sum+=(data[i]+data[i+1]+data[i+3])*(i%4093+1);
           return sum;
         }
-        m.drain();v.skClock();check(m.cast(u,key,palm?{x:u.x+side,y:u.y}:f,true),'시전');v.handle(m.drain());
+        m.drain();v.skClock();check(m.cast(u,key,net?null:pond?{x:f.x,y:f.y}:palm?{x:u.x+side,y:u.y}:f,true),'시전');v.handle(m.drain());
         const c=v.skLast[u.id],a=c.motionState,fx=v.skfx.filter(p=>p.a===a);
         const draw=k=>pixels(()=>fx.forEach(p=>{if(p.L===k)D.skfx.KINDS[p.k].draw(g,p,p.t/p.dur,v.time,v);}));
 
-        const total=big&&palm?6:1,cancel=mode==='early'||mode==='late'&&big;
-        check(a===c.loom&&a.big===big&&a.palm===palm&&c.id===base&&D.SKFX[base].motion,'등록');
-        check(a.times.length===total&&Math.abs(a.times.at(-1)-(palm?(big?1.642:.12):(big?.66:.14)))<1e-6,'박자');
+        const total=net?(big?8:4):pond?(big?6:4):big&&palm?6:1;
+        const cancel=mode==='early'||mode==='late'&&(big||net||pond);
+        const last=net?(big?1.816:.292):pond?(big?1.39:1.012):palm?(big?1.642:.12):(big?.66:.14);
+        check((pond||net?a===c.pool&&a.net===net:a===c.loom&&a.palm===palm)&&a.big===big&&c.id===base&&D.SKFX[base].motion,'등록');
+        check(a.times.length===total&&Math.abs(a.times.at(-1)-last)<1e-6,'박자');
         check(!!draw(1)===(mode!=='off'),'준비');
         u.veil=true;check(!draw(1)&&!draw(0),'은신');u.veil=false;
         const taps=[],linked=[];
         for(let i=1;i<=72;i++){
-          if(cancel&&i===(mode==='early'?1:9))u.dead=true;
+          if(cancel&&i===(mode==='early'?1:net?big?17:4:pond?16:9))u.dead=true;
           const dt=mode==='batch'&&i===1?1.9:.05;
           m.t+=dt;m.seqTick(dt);v.time=m.t;v.skClock();
           const ev=m.drain().filter(e=>mode!=='omit'||e.t!=='status');
@@ -66,7 +71,7 @@ module.exports=async(page,shot,L)=>{
               taps.push({hits:[],blocks:[]});
             }
             const b=taps.at(-1);
-            if(e.t==='hit'&&e.by===u.id&&e.v>0&&e.type===(palm?'magic':'phys'))b.hits.push(e.id);
+            if(e.t==='hit'&&e.by===u.id&&e.v>0&&e.type===(wing?'phys':'magic'))b.hits.push(e.id);
             if(e.t==='shd'&&e.v>0)b.blocks.push(e.id);
 
             if(e.t==='status'&&e.s===state&&mode!=='strong'){
@@ -92,24 +97,28 @@ module.exports=async(page,shot,L)=>{
         check(a.cut===cancel&&!v.skSeq[c.qid]&&!v.skfx.some(p=>p.a===a)&&!v.scenes.length,'종료');
         if(cancel){
           check(!wear()&&!foes.some(scar)&&taps.length<total,'중단 뒤');
-          if(mode==='late'&&palm)check(taps.length>0,'연타 도중');
+          if(mode==='late'&&!wing)check(taps.length>0,'연타 도중');
           continue;
         }
         check(taps.length===total,'횟수');
-        if(mode==='full')check(taps.every(b=>b.hits.length===(palm?5:1))&&linked.length===(palm?5:big?1:0),'적과 판정');
+        if(mode==='full')check(taps.every(b=>b.hits.length===(wing?1:5))&&linked.length===(wing?big?1:0:5),'적과 판정');
         if(mode==='shield')check(taps.every(b=>!b.hits.length&&b.blocks.length),'방패');
         check(!!wear()===!!linked.length&&foes.every(o=>!!scar(o)===linked.includes(o.id)),'손과 발목');
         if(!wear())continue;
         const first=m.byId[linked[0]],sign=first.st[state],z=v.vu[first.id];
-        if(mode==='full')check(sign.t===(big?8:6),'지속 시간');
+        if(mode==='full')check(sign.t===(net?(big?10:8):big?8:6),'지속 시간');
         if(['full','calm','lite','low','inherit','arena','live'].includes(mode))for(const t of [w,z]){
           const art=(pose='',step=0)=>pixels(()=>M.dress(g,t===w?wear():scar(first),t,v,88,72,true,'',pose,step,3));
           t.u.face=(t===w?first.x:u.x)>t.u.x?1:-1;
           t.hit=t.lunge=null;t.t=1;const idle=art();
           if(mode==='full'){
             const o=t.u;o.busy=0;o.gauge=100;
-            const j=o.y*m.w+o.x,to=[j+m.w,j-m.w,j-1,j+1].find(k=>!m.occ[k]&&m.stepCost(o,k)>0&&m.stepCost(o,k)<=o.gauge);
-            check(to!=null&&m.step(o,to),'실제 걸음');
+            // 두 칸 밀려난 적이 추격 범위 밖으로 나가지 않게 시전자는 그쪽으로 한 걸음 좁힌다.
+            const j=o.y*m.w+o.x,other=t===w?first:u;
+            const distance=k=>Math.abs(other.x-k%m.w)+Math.abs(other.y-Math.floor(k/m.w));
+            const to=[j+m.w,j-m.w,j-1,j+1].sort((a,b)=>distance(a)-distance(b))
+              .find(k=>!m.occ[k]&&m.stepCost(o,k)>0&&m.stepCost(o,k)<=o.gauge);
+            check(to!=null&&m.step(o,to),'실제 걸음 '+[o.id,j,to,o.gauge,m.paced(o)]);
             v.handle(m.drain());check(!t.t&&t.ty===o.y&&t.tx===o.x,'걷는 중');
           }
           t.t=.5;const left=art('',1),right=art('',2);
@@ -143,7 +152,12 @@ module.exports=async(page,shot,L)=>{
     await page.evaluate(()=>DS.ui.closeAll());
     await page.waitForSelector('.sg-pair',{state:'detached'});
     await require('./skill-replay')(page,shot,L,who,[5,6,9,12,16,21,25],(n,t)=>{
-      if(n===25)L.assert(who==='mahito'?t[0].includes('5명 둔화')&&t[1].includes('6타씩'):t[0]==='1명 명중'&&t[1].includes('1명 화상'),'도감 '+t);
+      if(n!==25)return;
+      if(who==='jiraiya'||who==='pito'){
+        L.assert(t[0].includes('4타씩')&&t[1].includes(who==='jiraiya'?'6타씩':'8타씩'),'도감 '+t);
+        return;
+      }
+      L.assert(who==='mahito'?t[0].includes('5명 둔화')&&t[1].includes('6타씩'):t[0]==='1명 명중'&&t[1].includes('1명 화상'),'도감 '+t);
     });
   }
 };

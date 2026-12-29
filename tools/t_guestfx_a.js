@@ -12,7 +12,7 @@ module.exports = async function (page, shot, L) {
   // 시전 상태를 받아 두 겹으로 그리는 전용 연출도 실제로 등록한 이름으로 검사한다.
   await ev(function () {
     window.__guestKind = function (id) {
-      var key = { doraeng: 'foldcase', beida: 'jadeglass', skat: 'stride', hunk: 'faultarm' }[id];
+      var key = { doraeng: 'foldcase', beida: 'jadeglass', skat: 'stride', hunk: 'faultarm', pito: 'silkcast' }[id];
       return DS.skfx.KINDS[key || 'wi_guest_' + id];
     };
   });

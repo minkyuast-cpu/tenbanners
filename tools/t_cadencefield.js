@@ -9,6 +9,10 @@ module.exports=async (page,shot,L)=>{
     let fields=0,duels=0,inherited=0;
     const counts=[];
     const correction={
+      jiraiya:['2.2','2.9'],
+      pito:['1.8','2.3'],
+      nostradamus:['2','2.6'],
+      johnny:['0.452,0.452,0.452,0.904','0.449,0.449,0.449,0.449,1.256'],
       mahito:['2.5','3.2'],
       hunk:['1.373,1.123','0.945,0.945,1.485'],
       dumbledore:['2.2','2.9'],
@@ -93,8 +97,12 @@ module.exports=async (page,shot,L)=>{
         if(after&&!field){
           const M=D.ultMotion,actor=v.vu[u.id],victim=v.vu[target.id];
           const traces=[];
-          if(['mahito','hansolo','dumbledore'].includes(id)||big&&id==='hunk')traces.push([actor,'attire'],[victim,'snare']);
-          if(id==='ulquiorra'&&big)traces.push([actor,'attire'],[victim,'cinder']);
+          if(['mahito','hansolo','dumbledore','jiraiya','pito'].includes(id)||big&&['hunk','todo'].includes(id))traces.push([actor,'attire'],[victim,'snare']);
+          if(id==='krillin'&&big)traces.push([actor,'attire'],[victim,'splinter']);
+          if(id==='nostradamus')traces.push([actor,'attire'],[victim,'seam']);
+          if(id==='nostradamus'&&big)traces.push([victim,'splinter']);
+          if(id==='maitogai')traces.push([actor,'attire'],[victim,big?'snare':'seam']);
+          if(id==='johnny'||id==='ulquiorra'&&big)traces.push([actor,'attire'],[victim,'cinder']);
           if(id==='skat')traces.push([actor,'attire'],[victim,big?'snare':'seam']);
           if(id==='luke')traces.push([actor,'attire']);
           if(id==='mikasa'||id==='sauron')traces.push([actor,'attire'],[victim,'seam']);
@@ -311,5 +319,5 @@ module.exports=async (page,shot,L)=>{
     return {fields,duels,inherited,errors:D.skfx.stat.err,counts};
   },roster);
   console.log('hits',result.counts.join(','));
-  L.assert(result.fields===552&&result.duels===1104&&result.inherited===1040&&!result.errors,'들판 552회, 전당 양쪽 1104회와 계승 1040회');
+  L.assert(result.fields===568&&result.duels===1136&&result.inherited===1072&&!result.errors,'들판 568회, 전당 양쪽 1136회와 계승 1072회');
 };

@@ -172,50 +172,8 @@ X.kind('vader_arc', { L: 1, draw: function (g, p, f, time, V) {
 } });
 X.sound && X.sound('vad_hum', function (tone, noise) { tone(92, 88, 0.4, 'sawtooth', 0.07); tone(184, 176, 0.4, 'square', 0.025); }, 1.4);
 
-// ───────── 아이젠 소스케 · 흑관 / 경화수월: 깨지는 허상 ─────────
-var AI = { slab: '#14101e', rim: '#8a6ad8', pale: '#e8e0ff', glass: '#bfe0ff', deep: '#3a2a6a' };
-// 검은 관: 네 판이 땅에서 솟아 맞은 자리를 가둔다. 닫힐수록 틈이 좁아진다
-X.kind('aizen_box', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var up = out(f / 0.7), sh = f > 0.88 ? (f - 0.88) / 0.12 : 0, w = p.w * (1 - 0.35 * up), h = p.h * up, a = 1 - sh, i;
-  g.globalAlpha = a * 0.3; g.fillStyle = AI.deep; disc(g, x, y + 2, w + 8, (w + 8) * 0.4); g.fill();
-  [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(function (d, k) {
-    var bx = x + d[0] * w * 0.9, by = y + d[1] * w * 0.35, ww = d[0] ? 5 : w * 1.4, lean = d[0] * 3 * up;
-    g.globalAlpha = a * (d[1] < 0 ? 0.7 : 0.95); g.fillStyle = AI.rim; g.beginPath(); g.moveTo(bx - ww / 2 - 1, by + 1); g.lineTo(bx - ww / 2 - lean - 1, by - h - 1); g.lineTo(bx + ww / 2 - lean + 1, by - h - 1); g.lineTo(bx + ww / 2 + 1, by + 1); g.fill();
-    g.fillStyle = AI.slab; g.beginPath(); g.moveTo(bx - ww / 2, by); g.lineTo(bx - ww / 2 - lean, by - h); g.lineTo(bx + ww / 2 - lean, by - h); g.lineTo(bx + ww / 2, by); g.fill();
-  });
-  if (f > 0.7) for (i = 0; i < (p.lean ? 4 : 8); i++) { var q = u01((f - 0.7 - i * 0.012) / 0.12); if (q <= 0) continue; var an = hs(i, p.sd) * PI * 2; g.globalAlpha = a * (1 - q * 0.5); g.fillStyle = i % 2 ? AI.pale : AI.rim; frame(g, x + cos(an) * w * 1.3 * (1 - q), y - h * 0.5 + sin(an) * h * 0.5 * (1 - q), an, function () { g.fillRect(-9, -0.7, 18, 1.4); }); }      // 사방에서 꽂히는 창
-  g.globalAlpha = 1;
-} });
-// 거울 같은 허상: 맑은 판에 금이 가고 조각나 흩어진다
-X.kind('aizen_mirror', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var br = u01((f - 0.45) / 0.55), a = X.env(f, 0.1, 0.05), R = p.r, i, n = p.lean ? 7 : 12;
-  for (i = 0; i < n; i++) {
-    var a0 = i / n * PI * 2, a1 = (i + 1) / n * PI * 2, am = (a0 + a1) / 2, d = br * (20 + hs(i, p.sd) * 26), dy = br * br * 30;
-    frame(g, x + cos(am) * d, y - 14 + sin(am) * d * 0.7 + dy, am + br * (hs(i + 5, p.sd) - 0.5) * 3, function () {
-      g.globalAlpha = a * (0.55 + 0.3 * (i % 2)) * (1 - br * 0.6); g.fillStyle = i % 3 ? AI.glass : AI.pale; g.beginPath(); g.moveTo(0, 0); g.lineTo(cos(a0 - am) * R, sin(a0 - am) * R * 1.2); g.lineTo(cos(a1 - am) * R, sin(a1 - am) * R * 1.2); g.closePath(); g.fill();
-      if (br === 0 && f > 0.25) { g.globalAlpha = a; g.fillStyle = W; g.fillRect(0, -0.4, R * 0.9, 0.8); }
-    });
-  }
-  g.globalAlpha = 1;
-} });
+// 거울이 깨지는 소리. 관의 두 문과 빛을 비추는 칼은 onyxvault.js에서 그린다.
 X.sound && X.sound('aiz_glass', function (tone, noise) { noise(0.22, 0.2, 6800, 0.7, 0, 'highpass'); tone(1480, 1200, 0.18, 'triangle', 0.03); }, 1.3);
-function aizen(sid, big) {
-  if (!DS.SKILLS[sid]) return;
-  reg(sid, big, 'nostradamus', function (c) { c.dim(1.6).castPose(AI.rim).pose('rise', 0.4, 2).sfx('dark'); },
-  function (c) {
-    var x = c.cx, y = c.cy;
-    c.boom('yoruCut').shake(big ? 0.4 : 0.28).stop(big ? 0.08 : 0.05).light(x, y, 40, AI.rim, 0.7, 0.4);
-    c.fx('shock', { x: x, y: y, r0: 4, r: big ? 44 : 34, w: 4, c: AI.rim, dust: AI.deep, dur: 0.6 });
-    c.burst(x, y - 0.6, [AI.slab, AI.rim, AI.pale], big ? 22 : 14, { spd: 80, up: 40, grav: 120, life: 0.7, size: 3 });
-    c.fx('crack', { x: x, y: y + 0.2, r: big ? 30 : 22, n: 8, c: AI.rim, dur: 2.4 });
-    if (big) c.flash(AI.pale, 0.08).wash(AI.deep, 0.08, 0.6);
-  }, function (c, e) {
-    var d = e.dur, x = c.cx, y = c.cy;
-    if (big) { c.fx('aizen_mirror', { x: x, y: y, r: 26, lean: c.lite, dur: 0.6 }); c.at(0.32, function () { c.sfx('aiz_glass').light(x, y - 1, 30, AI.glass, 0.6, 0.3); }); }
-    c.at(big ? 0.35 : 0, function () { c.fx('aizen_box', { x: x, y: y, w: big ? 26 : 22, h: big ? 40 : 32, lean: c.lite, dur: d - (big ? 0.35 : 0) + 0.12 }); c.sfx('wallUp'); });
-  });
-}
-aizen('w_nostradamus', false); aizen('w_nostradamus_x', true);
 
 // 주몽의 활시위와 화살은 한 시계로 묶는다. 열 칸의 숫자도 화살촉과 함께 간다.
 [false,true].forEach(function(big){

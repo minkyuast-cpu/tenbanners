@@ -197,23 +197,6 @@ guest('rokki', ['#4fc46a','#1f4a2a','#e8c64a','#8affa8','#e8d0b0'], 'dark', 'bac
     spark(g,xx-d*9,yy+2,2,c[3]);
   }
 });
-// 스파이더맨. 발밑에서 거미줄이 사방으로 펴진다.
-guest('pito', ['#f4f4f0','#2f4fa8','#e0342c','#fff4b0'], 'hook', 'hop', 'self', function (g,p,f,x,y,s,c) {
-  var r = 46*s*ease(u01(f*2.2)), ry = r*.55, i, j, k, a, a2, cy = y+4, n = p.lean ? 2 : 3;
-  R(g,x-r,cy,rnd(r*2),1,c[1]); R(g,x,cy-ry,1,rnd(ry*2),c[1]);      // 곧은 살은 한 번에
-  for (i = 0; i < 4; i++) {      // 비낀 살은 짧은 가로줄 넷으로 계단처럼
-    a = i*T/4+T/8;
-    for (j = 0; j < 4; j++) R(g,x+cos(a)*r*(j+.5)/4-r/9,cy+sin(a)*ry*(j+.5)/4,rnd(r/4.5)+1,1,c[1]);
-  }
-  for (k = 1; k <= 2; k++) for (i = 0; i < 8; i++) {      // 살 사이를 잇는 줄. 안으로 조금 처진다
-    a = i*T/8; a2 = a+T/8;
-    for (j = 0; j < n; j++) {
-      var t = (j+.5)/n, m = r*k/2*(1-.12*sin(t*PI));
-      R(g,x+(cos(a)*(1-t)+cos(a2)*t)*m-1,cy+(sin(a)*(1-t)+sin(a2)*t)*m*.55-1,2,2,k > 1 ? W : c[1]);
-    }
-  }
-  B(g,x-2,cy-2,4,4,c[3]); R(g,x-1,cy-1,2,2,c[2]);
-});
 // 닥터 스트레인지. 불티가 튀는 둥근 문이 돌면서 열린다.
 guest('toru', ['#ff9a2a','#a8481c','#ffe07a','#ffd24a'], 'runeTick', 'rise', 'tile', function (g,p,f,x,y,s,c) {
   var r = 18*s*ease(u01(f*2.5)), cy = y-12, i, j, a;

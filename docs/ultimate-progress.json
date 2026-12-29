@@ -353,5 +353,13 @@
   {"id":"ulquiorra","cls":"fly","version":"8.7.67"},
   {"id":"hunk","cls":"mar","version":"8.7.67"},
   {"id":"tigress","cls":"cle","version":"8.7.67"},
-  {"id":"dumbledore","cls":"mag","version":"8.7.67"}
+  {"id":"dumbledore","cls":"mag","version":"8.7.67"},
+  {"id":"krillin","cls":"arc","version":"8.7.68"},
+  {"id":"todo","cls":"mar","version":"8.7.68"},
+  {"id":"nostradamus","cls":"sha","version":"8.7.68"},
+  {"id":"jiraiya","cls":"mag","version":"8.7.68"},
+  {"id":"pito","cls":"cle","version":"8.7.68"},
+  {"id":"maitogai","cls":"cav","version":"8.7.68"},
+  {"id":"mbaku","cls":"pike","version":"8.7.68"},
+  {"id":"johnny","cls":"fly","version":"8.7.68"}
 ]

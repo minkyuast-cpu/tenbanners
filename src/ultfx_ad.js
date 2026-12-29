@@ -23,8 +23,6 @@ function sil(g, S, C, R, w) { [0,1].forEach(function (z) { S.forEach(function (s
 function kn(V, el, r) { return V.calmN ? 0 : Math.floor(el * r); }
 function put(g, x, y, sx, sy, r, fn) { g.save(); g.translate(x, y); g.scale(sx, sy); if (r) g.rotate(r); try { fn(); } finally { g.restore(); } g.globalAlpha = 1; }
 function con(c) { if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c); c.a0 = c.ang; c.o = [c.ux, c.uy]; c.s0 = Math.abs(c.cx - c.ux) > 0.01 ? (c.cx < c.ux ? -1 : 1) : c.u && c.u.face < 0 ? -1 : 1; }
-function marks(c) { var Q = []; (c.ids || []).forEach(function (id) { var p = c.pos(id); if (p) Q.push([p[0], p[1], id]); }); return Q.length ? Q : (c.tiles || []).map(function (t) { return [t[0], t[1], null]; }); }      // 맞는 이들의 지금 자리
-function bits(c, x, y, C, n, o) { c.burst(x, y, C, n, o || { spd: 120, up: 60, grav: 160, life: 0.55, size: 2.1 }); }
 function reg(sid, id, big, o) { o.tier = big ? 5 : 4; o.guest = id; o.own = 1; X.reg(sid, o); }
 function puffs(g, L) { g.beginPath(); L.forEach(function (q) { g.moveTo(q[0] + q[2], q[1]); g.arc(q[0], q[1], max(0, q[2]), 0, PI * 2); }); g.fill(); }      // 뭉게구름 한 덩어리
 
@@ -87,29 +85,10 @@ function pand(sid, big) {
   U.combo(sid, { beats: B, w: big ? [1,1,1,1,2.4] : [1,1,1,2], k: big ? 1.33 : 1.33, desc: big ? '땅을 큰북처럼 네 번 두드리고, 두 주먹으로 한 번 더 내리친다. 둘레 2칸 적에게 모두 더해 290%. 마지막에 두 칸 밀어내고, 내 공격이 12초 동안 35% 오른다. 약점: 둘레 2칸에 숲이 있으면 세고 없으면 약하다.' : '고릴라의 핵으로 바꿔 북 치듯 네 번 두드린다. 둘레 2칸 적에게 모두 더해 220%. 마지막에 한 칸 밀어낸다. 신이 나서 내 공격이 10초 동안 25% 오른다. 약점: 둘레 2칸에 숲이 있으면 세고 없으면 약하다.' });
 }
 
-// ───────── 크리링 · 손바닥 위에서 갈리는 빛의 톱날 원반, 공간째 갈라지는 직선 / 여러 장이 갈라져 엇갈려 간다 ─────────
-var KR = { ink: '#4a3208', rim: '#ffb428', gold: '#ffe068', pale: '#fffbe0', skin: '#f4c898', gi: '#f07830', giD: '#b84c18', blue: '#2c4c98', dark: '#181024' };
-function saw(g, V, r, ty, t, a) {      // 톱날 원반. ty = 눕힌 정도
-  var i, b, n = 22, q = V.calmN ? 0 : t * 26; g.save(); g.scale(1, ty); [[KR.ink, 1.1,1.24],[KR.rim, 1,1.15],[KR.gold, 0.84,0.97]].forEach(function (m) { g.globalAlpha = a; g.fillStyle = m[0]; g.beginPath(); for (i = 0; i < n; i++) { b = i / n * PI * 2 + q; g[i ? 'lineTo' : 'moveTo'](cos(b) * r * m[1], sin(b) * r * m[1]); g.lineTo(cos(b + 0.24) * r * m[2], sin(b + 0.24) * r * m[2]); } g.closePath(); g.fill(); }); disc(g, KR.pale, 0,0, r * 0.66); g.strokeStyle = KR.rim; g.lineWidth = 1.6; g.beginPath(); for (i = 0; i < 3; i++) { b = i * PI * 2 / 3 - q * 0.7; g.moveTo(cos(b) * r * 0.2, sin(b) * r * 0.2); g.quadraticCurveTo(cos(b + 0.5) * r * 0.5, sin(b + 0.5) * r * 0.5, cos(b + 1.1) * r * 0.8, sin(b + 1.1) * r * 0.8); } g.stroke(); disc(g, W, 0,0, r * 0.28); g.restore();
-}
-X.kind('kr_palm', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 머리 위로 든 손바닥, 그 위에서 점점 커지는 원반. 던지는 순간 손이 앞으로 꺾인다
-  var el = f * p.dur, u = X.ease(sg(el, 0.02, p.go - 0.08)), q = X.ease(sg(el, p.go - 0.07, p.go + 0.03)), a = min(1, f * 9) * min(1, (1 - f) * 6), i; put(g, x, y - 8, p.s * p.sz, p.sz, q * 0.85 - 0.06, function () { g.globalAlpha = a; pk(g, KR.ink, KR.gi, [[-11,0],[11,0],[13,-19],[-13,-19]], 2.8); poly(g, KR.giD, [[-10,-1],[-3,-1],[-5,-18],[-12,-18]]); pk(g, KR.ink, KR.blue, [[-8,-18],[8,-18],[8,-27],[-8,-27]], 2.6); pk(g, KR.ink, KR.skin, [[-7,-26],[7,-26],[10,-36],[9,-42],[-9,-42],[-10,-36]], 2.6); for (i = 0; i < 4; i++) lim(g, KR.ink, KR.skin, [[-7.4 + i * 4.8,-40],[-9.6 + i * 6.4,-49 - (i === 1 || i === 2 ? 3 : 0)]], 2.3); lim(g, KR.ink, KR.skin, [[8,-34],[15,-40]], 2.4); if (q < 1) { g.translate(0,-60 - u * 5); g.globalAlpha = a * 0.3; disc(g, KR.gold, 0,0,14 + u * 28,7 + u * 13); saw(g, V, 6 + u * p.r, 0.38, el, a * (1 - sg(q, 0.7,1))); if (!V.calmN) for (i = 0; i < 6; i++) { var b = el * 14 + i * 1.05; g.globalAlpha = a * u; g.fillStyle = KR.pale; g.save(); g.translate(cos(b) * (12 + u * p.r), sin(b) * (5 + u * p.r * 0.4)); g.rotate(b + PI / 2); U.lens(g, -9,9,1.4); g.fill(); g.restore(); } } }); g.globalAlpha = 1;
-} });
-X.kind('kr_disc', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 날아가는 원반. 뒤로 빛 꼬리, 지난 자리에 갈라진 금
-  var u = min(1, f * p.dur / p.go), a = min(1, f * 14) * (1 - sg(f, p.go / p.dur, 1)), D = p.D * (u * 0.4 + u * u * 0.6), by = sin(PI * u) * p.bow, h = p.hd; U.frame(g, x, y - 5, p.a, function () { if (!p.lean) { g.globalAlpha = a * 0.8; bf(g, KR.dark, [[4,0],[D * 0.5, by * 0.75],[D, by]], function (v) { return 1 + 2.4 * v; }); g.globalAlpha = a; bf(g, KR.rim, [[max(0, D - 62), by * 0.6],[D - 26, by * 0.9],[D, by]], function (v) { return 8 * v * v; }); bf(g, KR.pale, [[max(0, D - 48), by * 0.7],[D, by]], function (v) { return 3.6 * v * v; }); } g.save(); g.translate(D, by); g.rotate(-p.a); saw(g, V, h, 0.46, f * p.dur, a); g.restore(); }); g.globalAlpha = 1;
-} });
-X.kind('kr_split', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 한 박자 늦게, 지나간 줄을 따라 공간이 위아래로 어긋난다
-  var o = X.ease(sg(f, 0,0.16)), z = sg(f, 0.45,1), a = 1 - z, i, n = 9, A = [], B = []; for (i = 0; i <= n; i++) { var w = p.w * sin(PI * min(1, i / n * 0.94 + 0.05)) * o * (1 - z); A.push([i / n * p.D, -w * (0.6 + hs(i, 3) * 0.5)]); B.unshift([i / n * p.D, w * (0.6 + hs(i, 4) * 0.5)]); } U.frame(g, x, y - 4, p.a, function () { g.globalAlpha = a; pk(g, KR.rim, KR.dark, A.concat(B), 7); pts(g, A.concat(B)); g.strokeStyle = KR.pale; g.lineWidth = 2.2; g.stroke(); g.fillStyle = W; g.globalAlpha = 1 - sg(f, 0.1,0.4); U.lens(g, -14, p.D + 16,4.4); g.fill(); for (i = 0; i < 9; i++) { var s = i % 2 ? 1 : -1, X1 = p.D * (0.1 + 0.1 * i), Y1 = s * (p.w * 0.8 + f * 26 * (0.6 + hs(i, 6))); g.globalAlpha = a; g.save(); g.translate(X1, Y1); g.rotate(f * 6 * s + i); pk(g, KR.ink, KR.gold, [[-4,-2],[3,-3.4],[4,2],[-2,3]], 1.4); g.restore(); } }); g.globalAlpha = 1;
-} });
+// 원반의 궤적과 방어 약화는 sunwheel.js에서 실제 타격과 함께 그린다.
 function kril(sid, big) {
   var B = big ? [0.56,0.72,0.88,1.36] : [0.62,1.0], n = B.length - 1;
   U.combo(sid, { beats: B, w: big ? [1,1,1,2.6] : [1,1.6], k: big ? 1.12 : 1.08, desc: big ? '톱날 원반을 세 장 거푸 던지고, 마지막에 줄 전체를 가른다. 직선 6칸에 모두 더해 340%. 마지막에 두 칸 밀어내고 방어를 10초 동안 25% 낮춘다. 약점: 둘레 3칸에 아군이 셋 이상이면 세고 아무도 없으면 약하다.' : '기로 만든 톱날 원반을 던진다. 지나간 자리가 한 박자 늦게 갈라져, 직선 6칸에 모두 더해 270%. 마지막에 두 칸 밀어낸다. 맞기만 하면 누구든 벤다. 약점: 둘레 3칸에 아군이 셋 이상이면 세고 아무도 없으면 약하다.' });
-  reg(sid, 'krillin', big, {
-    cast: function (c) { con(c); var o = c.o, s = c.s0; c.dim(big ? 1.8 : 1.5).castPose(KR.gold).sfx('charge').fx('kr_palm', { x: o[0], y: o[1], s: s, sz: 0.94, r: big ? 24 : 21, go: B[0] - 0.08, dur: B[0] + 0.2 }); if (big) c.at(B[2] + 0.06, function () { c.sfx('charge').fx('kr_palm', { x: o[0], y: o[1], s: s, sz: 1, r: 30, go: 0.32, dur: 0.54 }); }); },
-    beat: function (c, i, last) {
-      var o = c.o, a = c.a0, Q = marks(c), T = 6 * 16 + 14; function disk(bow, r, go) { c.fx('kr_disc', { x: o[0], y: o[1], a: a, D: T, bow: bow, hd: r, go: go, lean: c.lite, dur: go + 0.12 }); } if (!last) { c.sfx('whirl').shake(0.14); disk(big ? [-26,26,0][i] : 0, big ? 17 : 24,0.24); Q.slice(0,6).forEach(function (q, j) { c.fx('uf_slit', { x: q[0], y: q[1], tid: q[2], lx: q[0], ly: q[1], jx: 0, jy: -4, a: a + (i - 1) * 0.3, len: 34, w: 2.6, core: W, c: KR.rim, dur: 0.22 }); }); return; }
-      if (big) disk(0,32,0.2); c.boom('slash').sfx('iceBreak').shake(big ? 0.45 : 0.3).stop(big ? 0.09 : 0.08).flash(KR.pale, big ? 0.1 : 0.06).light(c.cx, c.cy, 44, KR.gold, 0.8,0.5); if (big) c.wash(KR.rim, 0.09,0.7); c.fx('kr_split', { x: o[0] + cos(a) * 0.6, y: o[1] + sin(a) * 0.6, a: a, D: T - 10, w: big ? 17 : 11, dur: big ? 0.85 : 0.7 }); c.fx('uf_scar', { x: o[0], y: o[1], a: a, len: T, w: big ? 5 : 3.6, c: KR.rim, dur: 2.2 }); Q.slice(0,6).forEach(function (q) { bits(c, q[0], q[1],[KR.gold, KR.pale, KR.rim], big ? 5 : 3); });
-    } });
 }
 
 // 코비의 물벽과 파도. 주먹과 물살은 brine.js에서 실제 타격에 맞춰 함께 그린다.

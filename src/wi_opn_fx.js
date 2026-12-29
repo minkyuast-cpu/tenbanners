@@ -94,17 +94,6 @@ guest('himmel', ['#7ad0ff','#3f6fd0','#ffe98a','#c8f0ff','#7a4a2c'], 'holy', 'ri
   stamp(g,SWORD,c,x,y-30-8*q,s > 1 ? 3 : 2);
 });
 // ── 기병 ──
-// 마이트 가이. 날아 차기가 긴 꼬리를 끌며 지나간다. 각성하면 붉은 김이다.
-guest('maitogai', ['#58d67c','#1f4a2a','#ffe98a','#ff4a3a'], 'kick', 'hop', 'line', function (g,p,f,x,y,s,c) {
-  var q = ease(u01(f*1.5)), L = min(94,p.reach), l = L*q, n = p.lean ? 6 : 10, i;
-  for (i = 0; i < n; i++) {
-    var t = i/n, w = max(1,rnd((2+t*5)*s)), xx = x+p.dx*l*t, yy = y-6+p.dy*l*t+rnd(sin(t*9+f*20)*1.5);
-    R(g,xx-w,yy-w,w*2,w*2,c[1]); if (i%2) R(g,xx-1,yy-1,2,2,c[3]);
-  }
-  var fx = x+p.dx*l, fy = y-6+p.dy*l;
-  B(g,fx-3,fy-3,7,5,'#e8862a'); R(g,fx+p.dx*4-2,fy+p.dy*4-2,4,4,K);
-  for (i = 1; i <= 3; i++) { R(g,fx+p.dx*(6+i*4)-p.dy*i*3,fy+p.dy*(6+i*4)+p.dx*i*3,2,2,W); R(g,fx+p.dx*(6+i*4)+p.dy*i*3,fy+p.dy*(6+i*4)-p.dx*i*3,2,2,W); }
-});
 // 버기. 머리, 손, 발이 따로따로 날아간다. 코가 제일 앞이다.
 guest('buggy', ['#e0443c','#3f8fd8','#f4f0e8','#ff8a5a','#e8862a'], 'swoosh', 'spin', 'line', function (g,p,f,x,y,s,c) {
   var q = ease(u01(f*1.4)), L = min(94,p.reach), i;
@@ -194,15 +183,6 @@ guest('usopp', ['#7ad84a','#2f6a2c','#ffe98a','#ff8a3a'], 'arrow', 'back', 'mult
   for (i = 0; i < 4; i++) R(g,x+rnd(sin(i*1.4+f*4)*2)-1,y+5-(i+1)*h/4,2,max(1,rnd(h/4)),c[2]);
   B(g,x-5,y+5-h*.5,4,2,c[1]); B(g,x+2,y+5-h*.75,4,2,c[1]);
   spark(g,x,y+3-h,rnd(3*s),c[1]); R(g,x-1,y+2-h,3,3,c[3]);
-});
-// 크리링. 톱날 원반이 곧게 날아가며 지나간 자리를 가른다.
-guest('krillin', ['#ffe45c','#e8862a','#fff6c0','#ffffff'], 'whirl', 'back', 'line', function (g,p,f,x,y,s,c) {
-  var q = ease(u01(f*1.4)), L = min(94,p.reach), l = L*q, dx = x+p.dx*l, dy = y-7+p.dy*l, r = rnd(9*s), i;
-  for (i = 0; i < 10; i++) { var t = i/10; R(g,x+p.dx*l*t-1,y-7+p.dy*l*t,3,1,i%2 ? c[1] : W); }
-  for (i = 0; i < 8; i++) { var a = i*T/8+f*26; B(g,dx+cos(a)*(r+2)-1,dy+sin(a)*(r+2)*.45-1,2,2,c[1]); }
-  for (i = -2; i <= 2; i++) { var w = rnd(r*Math.sqrt(1-i*i/6.5)); R(g,dx-w,dy+i*2-1,w*2,2,abs(i) > 1 ? c[1] : c[3]); }
-  R(g,dx-2,dy-1,4,2,W);
-  if (!p.lean) for (i = 0; i < 3; i++) R(g,dx-p.dx*(r+4+i*4)+p.dy*(i-1)*3,dy-p.dy*(r+4+i*4)-2-i*2,2,2,W);
 });
 // ── 승려 ──
 // 올마이트. 주먹 한 방에 바람 기둥이 하늘로 감겨 오른다.

@@ -15,9 +15,6 @@ function tri(g, T, c) { g.fillStyle = c; g.beginPath(); for (var i = 0; i < T.le
 function three(g, a, core, rim, path) { al(g, a * 0.26); g.fillStyle = rim; path(1.18); g.fill(); al(g, a); path(1); g.fill(); g.fillStyle = core; path(0.84); g.fill(); }
 // 점 목록 P 를 (ox, oy) 를 가운데로 m 배 해서 길로
 function pl(g, P, m, ox, oy) { m = m || 1; ox = ox || 0; oy = oy || 0; g.beginPath(); for (var i = 0; i < P.length; i++) g[i ? 'lineTo' : 'moveTo'](ox + (P[i][0] - ox) * m, oy + (P[i][1] - oy) * m); g.closePath(); }
-// 굵기가 변하는 띠
-function band(g, P, w) { var n = P.length - 1, L = [], R = [], i, a, b, d, q; for (i = 0; i <= n; i++) { a = P[max(0, i - 1)]; b = P[min(n, i + 1)]; d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; q = w(i / n); L.push([P[i][0] - (b[1] - a[1]) / d * q, P[i][1] + (b[0] - a[0]) / d * q]); R.unshift([P[i][0] + (b[1] - a[1]) / d * q, P[i][1] - (b[0] - a[0]) / d * q]); } pl(g, L.concat(R)); }
-function blob(g, r, sd, k) { var i, n = 9, an, rr; g.beginPath(); for (i = 0; i <= n; i++) { an = i / n * PI * 2; rr = r * (0.8 + 0.32 * hs(i % n + k, sd)); g[i ? 'lineTo' : 'moveTo'](cos(an) * rr, sin(an) * rr); } g.closePath(); }
 function dirOf(c) { return c.dx < -0.01 ? -1 : 1; }
 
 // ───────── 가프 · 사랑의 주먹 / 은하 충격 ─────────
@@ -69,49 +66,11 @@ function nupi(sid, big) {
 U.km.nupix = 1.06;
 nupi('w_nupi', false); nupi('w_nupi_x', true);
 
-// ───────── 토도 아오이 · 부기우기 / 흑섬 ─────────
-//   크게 마주치는 두 손바닥, 자리를 바꾸는 두 줄기, 그리고 주먹. 각성의 마지막은 검은 불꽃이 붉은 테를 두르고 튄다. 손뼉
-var TD = { s: '#e8b890', d: '#5a3a24', v: '#9a6aff', p: '#f0e8ff', k: '#08080c', r: '#ff2a3a' };
-var HAND = [[-10, 6], [-11, -14], [-11, -27], [-8.6, -29], [-6.4, -27], [-6.2, -31], [-3.8, -33], [-1.4, -31], [-1, -32], [1.4, -34], [3.8, -32], [4, -29], [6.4, -30], [8.6, -28], [9, -14], [15, -21], [18, -19], [11, -2], [10, 6]];
-X.kind('todo_clap', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var h = p.hit, k = u01(f / h), e = k * k * k, b = u01((f - h) / (1 - h)), a = b < 0.4 ? 1 : (1 - b) / 0.6, S = p.big ? 1.15 : 1, i, T = [];
-  for (i = -1; i < 2; i += 2) { g.save(); g.translate(x + i * (8 + 40 * (1 - e)) * S, y - 18); g.scale(-i * S, S); g.rotate(-0.25 * (1 - e)); three(g, a, TD.s, TD.d, function (m) { pl(g, HAND, m, 0, -14); }); al(g, a); g.strokeStyle = TD.d; g.lineWidth = 1.2; g.beginPath(); for (var j = 0; j < 3; j++) { g.moveTo(-6.3 + j * 4.9, -26); g.lineTo(-6.3 + j * 4.9, -14); } g.stroke(); g.restore(); }
-  if (b > 0 && b < 0.6) { var q = out(b / 0.6); for (i = 0; i < 12; i++) { var an = i / 12 * PI * 2, r0 = 10 * q, r1 = (34 + 16 * (i % 2)) * q * S * 0.7; T.push(x + cos(an - 0.13) * r0, y - 34 + sin(an - 0.13) * r0, x + cos(an) * r1, y - 34 + sin(an) * r1, x + cos(an + 0.13) * r0, y - 34 + sin(an + 0.13) * r0); } al(g, 1 - b / 0.6); tri(g, T, TD.p); g.strokeStyle = TD.v; g.lineWidth = 3; g.beginPath(); g.ellipse(x, y - 34, 52 * q, 30 * q, 0, 0, PI * 2); g.stroke(); }
-  al(g, 1);
-} });
-X.kind('todo_swap', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 자리를 맞바꾸는 두 줄기 (쓴 이 ↔ 과녁)
-  var t = U.follow(V, p), a = 1 - f, k = out(f / 0.4), i, j, P;
-  for (i = 0; i < 2; i++) { P = []; for (j = 0; j <= 10; j++) { var q = j / 10 * k, s = i ? 1 - q : q; P.push([x + (t[0] - x) * s, y - 10 + (t[1] - y) * s - sin(PI * s) * (i ? -18 : 28)]); } three(g, a, TD.p, TD.v, function (m) { band(g, P, function (u) { return (1 + 4 * u) * m; }); }); }
-  al(g, 1);
-} });
-X.kind('todo_flash', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 흑섬: 검은 번개 조각이 붉은 테를 두르고 사방으로 튄다 · 보통은 주먹 자국의 흰 별
-  var t = U.follow(V, p), q = out(f / 0.3), a = f < 0.4 ? 1 : (1 - f) / 0.6, n = p.lean ? 6 : 10, i, j, T = [], R = p.big ? 64 : 36, fl = V.calmN ? 0 : Math.floor(time * 18);
-  g.save(); g.translate(t[0], t[1] - 8);
-  for (i = 0; i < n; i++) { var an = i / n * PI * 2 + hs(i, p.sd), r = R * q * (0.6 + 0.5 * hs(i + fl, p.sd)); T.push(cos(an - 0.16) * 8, sin(an - 0.16) * 8, cos(an) * r, sin(an) * r * 0.8, cos(an + 0.16) * 8, sin(an + 0.16) * 8); }
-  if (p.big) {
-    al(g, a * 0.22); g.fillStyle = TD.r; g.beginPath(); g.arc(0, 0, R * 0.45 * q, 0, PI * 2); g.fill();
-    g.save(); g.scale(1.25, 1.25); al(g, a); tri(g, T, TD.r); g.restore(); tri(g, T, TD.k);
-    g.strokeStyle = TD.k; g.lineWidth = 3; g.beginPath(); for (i = 0; i < 4; i++) { var b0 = i * 1.6 + fl; g.moveTo(0, 0); for (j = 1; j < 5; j++) g.lineTo(cos(b0 + (hs(j + i * 4, fl) - 0.5) * 0.5) * j * R * 0.28 * q, sin(b0 + (hs(j, i + fl) - 0.5) * 0.5) * j * R * 0.22 * q); } g.stroke();
-    al(g, a * 0.9); g.strokeStyle = TD.r; g.lineWidth = 1.2; g.stroke();
-  } else { al(g, a); tri(g, T, TD.p); g.strokeStyle = TD.v; g.lineWidth = 2.5; g.beginPath(); g.arc(0, 0, R * 0.6 * q, 0, PI * 2); g.stroke(); }
-  g.restore(); al(g, 1);
-} });
+// 손뼉과 주먹 그림은 palmshift.js에서 판정마다 잇는다.
 function todo(sid, big) {
   var S = DS.SKILLS[sid]; if (!S) return;
   if (!S.beats) U.combo(sid, big ? { beats: [0.3, 0.58, 0.95], w: [0.25, 0.25, 0.5], k: U.km.todox, desc: '손뼉을 두 번 쳐 자리를 바꾸고 검은 불꽃의 주먹을 꽂아 둘레 2칸 적에게 모두 300%. 두 칸 밀어내고 6초 동안 느리게 한다. 약점: 둘레 3칸에 아군이 셋 이상이면 세고 아무도 없으면 약하다.' }
     : { beats: [0.34, 0.66], w: [0.45, 0.55], k: U.km.todo, desc: '손뼉을 쳐 자리를 바꾸고 주먹을 꽂아 어리둥절한 둘레 2칸 적에게 모두 230%. 한 칸 밀어낸다. 약점: 둘레 3칸에 아군이 셋 이상이면 세고 아무도 없으면 약하다.' });
-  var B = S.beats || [0.3];
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'todo', own: 1,
-    cast: function (c) { con(c); c.o = [c.ux, c.uy]; c.dim(last(B) + 0.6).castPose(TD.v).sfx('swell').light(c.ux, c.uy, 26, TD.v, 0.5, B[0]); c.fx('todo_clap', { x: c.ux, y: c.uy, big: big, hit: B[0] / (B[0] + 0.4), dur: B[0] + 0.4 }); },
-    beat: function (c, i, L) {
-      var o = c.o, id = c.ids && c.ids[i % (c.ids.length || 1)], p = id != null ? c.pos(id) : null, tx = p ? p[0] : c.cx, ty = p ? p[1] : c.cy;
-      if (!L) {
-        c.boom('slam').shake(0.16).light(o[0], o[1] - 2, 30, TD.p, 0.6, 0.2);
-        c.fx('todo_swap', { x: o[0], y: o[1], tid: id, lx: tx, ly: ty, dur: 0.45 });
-        if (B[i + 1] - B[i] > 0.3) c.at(0.04, function () { var gap = B[i + 1] - B[i] - 0.04; c.fx('todo_clap', { x: c.ux, y: c.uy, big: big, hit: gap / (gap + 0.4), dur: gap + 0.4 }); });
-      } else { c.fx('todo_flash', { x: o[0], y: o[1], tid: id, lx: tx, ly: ty, big: big, lean: c.lite, dur: big ? 0.8 : 0.55 }); c.boom(big ? 'thunderBig' : 'punch').shake(big ? 0.45 : 0.3).stop(big ? 0.08 : 0.04).light(tx, ty, 44, big ? TD.r : TD.p, 0.8, 0.3); if (!c.calm) c.lunge(c.dx, c.dy); if (big) c.wash(TD.k, 0.12, 0.5); }
-      c.hits(function (tx2, ty2) { c.burst(tx2, ty2 - 0.3, big && L ? [TD.k, TD.r, TD.p] : [TD.v, TD.p, TD.s], c.lite ? 3 : 5, { spd: 70, up: 30, life: 0.4 }); }, 8);
-    } });
 }
 U.km.todo = 1.06; U.km.todox = 1.1;
 todo('w_todo', false); todo('w_todo_x', true);

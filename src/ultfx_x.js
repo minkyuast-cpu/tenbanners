@@ -14,10 +14,9 @@ function seg(g, x0, y0, x1, y1, w, keep) { var dx = x1 - x0, dy = y1 - y0, L = M
 function wait(sid, T) { X.def(sid, { beats: [T] }); }      // 한 방 그대로, 준비 동작의 틈만 둔다 (skdmg live 로 잰다)
 function fade(f, a) { return f > a ? max(0, (1 - f) / (1 - a)) : 1; }
 function col(g, c, a) { g.fillStyle = c; poly(g, a); }
-function upx(w) { return [w.x * 16 + 8, w.y * 16 + 2]; }      // 맞은 이의 발밑 (그림 좌표)
 
 // ───────── 피토 · 거미줄 범벅 / 찌릿한 예감: 큰 거미줄 ─────────
-var PI_ = { web: '#f4f6ff', dim: '#8a93b8', red: '#e8303a', blue: '#2a54c8', zap: '#fff27a' };
+var PI_ = { web: '#f4f6ff', dim: '#8a93b8', zap: '#fff27a' };
 // 쓴 이를 가운데로 둘레 3칸을 덮는 큰 거미줄: 바큇살과 처진 고리
 X.kind('pito_web', { L: 1, draw: function (g, p, f, time, V, x, y) {
   var e = out(u01(f / 0.22)), a = fade(f, 0.62), R = p.sz * e, n = 12, i, j;
@@ -29,15 +28,6 @@ X.kind('pito_web', { L: 1, draw: function (g, p, f, time, V, x, y) {
   g.lineCap = 'butt'; g.fillStyle = PI_.web; disc(g, x, y, 5 * e, 3.4 * e); g.fill();
   g.globalAlpha = 1;
 } });
-// 맞은 이를 감싼 거미줄 뭉치와 쓴 이에게서 뻗은 줄
-X.kind('pito_net', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a = fade(f, 0.6), i, P = [];
-  for (i = 0; i < p.to.length; i++) { var w = V.vu && V.vu[p.to[i]]; if (w) P.push(upx(w)); }
-  g.globalAlpha = a * 0.8; g.strokeStyle = PI_.web; g.lineWidth = 1; g.beginPath(); P.forEach(function (q) { g.moveTo(x, y - 8); g.lineTo(q[0], q[1] - 8); }); g.stroke();
-  g.globalAlpha = a * 0.35; g.fillStyle = PI_.web; g.beginPath(); P.forEach(function (q) { disc(g, q[0], q[1] - 6, 9, 9, 1); }); g.fill(); g.globalAlpha = a;      // 옅은 뭉치 (맞은 이가 비쳐 보이게)
-  g.strokeStyle = PI_.web; g.lineWidth = 1; g.beginPath(); P.forEach(function (q) { for (var j = 0; j < 4; j++) { var an = j * PI / 4; g.moveTo(q[0] - cos(an) * 7, q[1] - 6 - sin(an) * 7); g.lineTo(q[0] + cos(an) * 7, q[1] - 6 + sin(an) * 7); } }); g.stroke();
-  g.globalAlpha = 1;
-} });
 // 찌릿한 예감 (각성): 머리 둘레에 꺾인 떨림 줄
 X.kind('pito_sense', { L: 1, draw: function (g, p, f, time, V, x, y) {
   var a = fade(f, 0.5) * min(1, f * 6), i, q = V.calmN ? 0 : Math.floor(time * 18);
@@ -45,21 +35,8 @@ X.kind('pito_sense', { L: 1, draw: function (g, p, f, time, V, x, y) {
   for (i = 0; i < 6; i++) { var an = -PI / 2 + (i - 2.5) * 0.42, r0 = 12 + hs(i, q) * 3, r1 = 26 + hs(i + 9, q) * 6, mx = (r0 + r1) / 2; seg(g, x + cos(an) * r0, y - 14 + sin(an) * r0, x + cos(an + 0.16) * mx, y - 14 + sin(an + 0.16) * mx, 2.4, 1); seg(g, x + cos(an + 0.16) * mx, y - 14 + sin(an + 0.16) * mx, x + cos(an) * r1, y - 14 + sin(an) * r1, 2.4, 1); }
   g.fill(); g.globalAlpha = 1;
 } });
-function pito(sid, big) {
-  if (!DS.SKILLS[sid]) return; var T = 0.32; wait(sid, T);
-  reg(sid, big, 'pito', function (c) {
-    c.dim(T + 1.1).castPose(PI_.red).pose('sink', T, 3).sfx('swoosh');
-    if (big) { c.fx('pito_sense', { x: c.ux, y: c.uy, dur: T + 0.3 }); c.sfx('zap'); }
-  }, function (c) {
-    var to = []; c.hits(function (x, y, k, u) { if (u) to.push(u.id); }, 10);
-    c.pose('rise', 0.2, 4).boom('whirl').shake(big ? 0.38 : 0.28).stop(big ? 0.07 : 0.05);
-    c.fx('pito_web', { x: c.ux, y: c.uy, sz: big ? 70 : 60, dur: big ? 1.3 : 1.1 });
-    c.fx('pito_net', { x: c.ux, y: c.uy, to: to, dur: big ? 1.2 : 1.0 });
-    c.fx('shock', { x: c.ux, y: c.uy, r0: 6, r: big ? 56 : 48, w: 3, c: PI_.web, dust: PI_.dim, dur: 0.45 });
-    c.hits(function (x, y) { c.burst(x, y - 0.4, [PI_.web, PI_.dim, PI_.red], 4, { spd: 40, up: 30, life: 0.5, size: 2 }); }, 8);
-  });
-}
-pito('w_pito', false); pito('w_pito_x', true);
+// 발밑의 그물과 머리 위의 예감은 reedpool에서 실제 박자에 맞춰 펼친다.
+wait('w_pito', 0.32); wait('w_pito_x', 0.32);
 
 // 거울 창으로 바꿔도 원래의 준비 시간은 남겨 둔다. 실제 타격은 ulttempo.js가 나눈다.
 wait('w_rokki', 0.34); wait('w_rokki_x', 0.34);
