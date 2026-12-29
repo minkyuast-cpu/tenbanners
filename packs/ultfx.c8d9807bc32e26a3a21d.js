@@ -2074,43 +2074,10 @@ function yuta(sid, big) {
 yuta('w_yuta', false); yuta('w_yuta_x', true);
 
 
-var CH = { gold: '#ffd873', pale: '#fffbe8', blue: '#9fc4ff', deep: '#4a5fb8', red: '#e2405a' };
-
-X.kind('chahaein_loop', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, q = X.ease(u01(el / p.go)), a = f < 0.75 ? 1 : (1 - f) * 4, i, P = [], n = 70, t, z, m = Math.floor(n * q);
-  frame(g, x, y - 5, p.a, function () { for (i = max(0, m - 52); i <= m; i++) { t = i / n; z = t * PI * 2 * p.n + PI; P.push([10 + p.len * t + sin(z) * p.r, p.s * cos(z) * p.r * (0.85 + 0.25 * t)]); }
-    lay(g, a, CH.blue, CH.deep, CH.gold, function (w) { band(g, P, function (v) { return (0.6 + 4.4 * Math.pow(v, 1.3)) * w * (v > 0.96 ? (1 - v) * 25 : 1); }); }); g.fillStyle = CH.pale; band(g, P, function (v) { return 1.1 * v * (1 - v) * 3; });
-    if (q < 1 && P.length) { z = P[P.length - 1]; g.save(); g.translate(z[0], z[1]); g.fillStyle = W; lens(g, -7, 7, 1.6); g.fill(); g.rotate(PI / 2); lens(g, -7, 7, 1.6); g.fill(); g.restore(); } }); g.globalAlpha = 1;
-} });
-
-X.kind('chahaein_lily', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, b = u01((el - p.hit) * 1.9), i, a = 1 - b * b;
-  for (i = 0; i < 6; i++) { var u = out((el - p.ts[i]) * 7), z = -PI / 2 + p.s * (i * 2 % 6 + (i > 2 ? 1 : 0)) * PI / 3; if (u <= 0) continue; g.save(); g.translate(x, y - 4); g.scale(1, 0.8); g.rotate(z + p.s * b * 0.9); g.translate(b * 36, 0);
-    lay(g, a * 0.9, CH.blue, i % 2 ? CH.blue : CH.gold, CH.pale, function (m) { var L = p.r * u, w = 13 * u * m; g.beginPath(); g.moveTo(3, 0); g.quadraticCurveTo(L * 0.35, -w * 1.5, L * (0.95 + 0.05 * m), -w * 0.25); g.quadraticCurveTo(L * 0.5, w * 1.25, 3, 0); g.closePath(); g.fill(); }); g.fillStyle = CH.deep; g.translate(0, -1); lens(g, 6, p.r * 0.72 * u, 0.9, -2); g.fill(); g.restore(); }
-  g.globalAlpha = 1;
-} });
-
-X.kind('chahaein_pierce', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var q = out(f * 6), a = f < 0.45 ? 1 : (1 - f) / 0.55; frame(g, x, y, p.a, function () { var L = p.len; g.translate(-L * (1 - q) * 0.8, 0); lay(g, a, CH.gold, f < 0.12 ? W : CH.gold, CH.pale, function (m) { poly(g, [0, 0, -14, -5 * m, -L * 0.62, -2 * m, -L, 0, -L * 0.62, 2 * m, -14, 5 * m]); }); g.fillStyle = CH.deep; g.fillRect(-L * 0.6, -0.5, L * 0.52, 1); g.fillStyle = CH.red; poly(g, [-L * 0.66, -7, -L * 0.62, 0, -L * 0.66, 7, -L * 0.7, 0]); }); g.globalAlpha = 1;
-} });
 function chahaein(sid, big) {
-  var B = big ? [0.4, 0.52, 0.64, 0.76, 0.88, 1.42] : [0.36, 0.52, 0.68, 1.06], last0 = B.length - 1;
-  if (!U.combo(sid, big ? { beats: B, w: [1, 1, 1, 1, 1, 4.6], k: 1.28, desc: '칼춤으로 직선 4칸을 다섯 번 베어 꽃을 피우고, 마지막 박자에 달려들어 칼을 내리꽂는다. 모두 더해 340%. 방어를 10초 동안 25% 낮추고 한 칸 밀어낸다. 약점: 세 칸 안의 적이 하나면 세고, 셋 이상 몰려 있으면 약하다.' }
-    : { beats: B, w: [1, 1, 1, 2.4], k: 1.18, desc: '칼끝으로 원을 그리며 직선 4칸을 세 번 베고, 달려 나가며 한 번 더 벤다. 모두 더해 270%. 맞은 적의 방어를 8초 동안 20% 낮춘다. 약점: 세 칸 안의 적이 하나면 세고, 셋 이상 몰려 있으면 약하다.' })) return;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'chahaein', own: 1,
-    cast: function (c) {
-      open(c).dim(B[last0] + 0.45).castPose(CH.gold).sfx('swoosh').light(c.ux, c.uy, 34, CH.gold, 0.5, B[0]); if (!c.calm) c.pose('spin', B[0], 3); var m = on(c, 2.5);
-      if (big) { c.fx('chahaein_lily', { x: m[0], y: m[1], s: c.s, r: 46, ts: [0.32, 0.4, 0.52, 0.64, 0.76, 0.88], hit: B[last0], dur: B[last0] + 0.6 }); c.at(1.02, function () { c.pose('hop', 0.42, 12).sfx('leap'); }); }
-      else { c.fx('chahaein_loop', { x: c.ux, y: c.uy, a: c.a0, s: c.s, len: 58, r: 19, n: 3, d: 0.18, go: 0.62, dur: 0.95 }); c.at(0.78, function () { c.pose('back', 0.26, 7); }); }
-    },
-    beat: function (c, i, last) {
-      var a = c.a0, m = on(c, 2.5), e = on(c, 4), cols = [CH.gold, CH.pale, CH.blue];
-      if (!last) { c.sfx(i % 2 ? 'soroCut' : 'slash').shake(0.1); chips(c, cols, 3); return; }
-      if (!c.calm) c.lunge(cos(a), sin(a)).ghost(cos(a), sin(a), CH.gold, 0.4, 0.5);
-      if (big) { var v = a + c.s * 0.42; c.fx('chahaein_pierce', { x: e[0], y: e[1] + 0.2, a: v, len: 112, dur: 0.75 }); c.wash(CH.deep, 0.08, 0.8); c.fx('crack', { x: e[0], y: e[1] + 0.3, r: 28, n: 8, c: CH.gold, dur: 2 }); c.fx('shock', { x: e[0], y: e[1] + 0.2, r0: 5, r: 40, w: 4, c: CH.gold, dust: CH.blue, dur: 0.45 }); }
-      else { c.fx('uf_slit', { x: m[0], y: m[1], lx: m[0], ly: m[1], jx: 0, jy: -4, a: a, len: 108, w: 4.4, core: CH.pale, c: CH.gold, dur: 0.5 }); c.fx('uf_scar', { x: c.o[0] + cos(a) * 0.6, y: c.o[1] + 0.35 + sin(a) * 0.6, a: a, len: 62, w: 1.8, c: CH.gold, c2: CH.pale, grow: 0.12, dur: 2 }); }
-      bang(c, big, big ? 'yoruCut' : 'soroCut', big ? e[0] : m[0], big ? e[1] : m[1], CH.pale, cols, big ? -PI / 2 : a, big ? 2 : 0.8);
-    } });
+  var B = big ? [0.4, 0.52, 0.64, 0.76, 0.88, 1.42] : [0.36, 0.52, 0.68, 1.06];
+  U.combo(sid, big ? { beats: B, w: [1, 1, 1, 1, 1, 4.6], k: 1.28, desc: '칼춤으로 직선 4칸을 다섯 번 베어 꽃을 피우고, 마지막 박자에 달려들어 칼을 내리꽂는다. 모두 더해 340%. 방어를 10초 동안 25% 낮추고 한 칸 밀어낸다. 약점: 세 칸 안의 적이 하나면 세고, 셋 이상 몰려 있으면 약하다.' }
+    : { beats: B, w: [1, 1, 1, 2.4], k: 1.18, desc: '칼끝으로 원을 그리며 직선 4칸을 세 번 베고, 달려 나가며 한 번 더 벤다. 모두 더해 270%. 맞은 적의 방어를 8초 동안 20% 낮춘다. 약점: 세 칸 안의 적이 하나면 세고, 셋 이상 몰려 있으면 약하다.' });
 }
 chahaein('w_chahaein', false); chahaein('w_chahaein_x', true);
 

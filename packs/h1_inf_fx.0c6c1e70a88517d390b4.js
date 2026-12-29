@@ -11,7 +11,6 @@ if (!X || !X.reg || !H || !DS.H1_IDS) return;
 var R = H.rect, W = '#fffff1', K = '#1b1626', PI = Math.PI, T = PI * 2;
 var sin = Math.sin, cos = Math.cos, abs = Math.abs, min = Math.min, max = Math.max, rnd = Math.round, ease = X.ease;
 function u01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
-function B(g, x, y, w, h, col) { R(g, x - 1, y - 1, w + 2, h + 2, K); R(g, x, y, w, h, col); }
 function spark(g, x, y, r, col) { R(g, x - r, y, r * 2 + 1, 1, col); R(g, x, y - r, 1, r * 2 + 1, col); R(g, x - 1, y - 1, 3, 3, W); }
 function ring(g, x, y, rx, ry, n, w, col, ph) { for (var i = 0; i < n; i++) { var a = i * T / n + (ph || 0); R(g, x + cos(a) * rx - w / 2, y + sin(a) * ry - w / 2, w, w, col); } }
 function arc(g, x, y, rx, ry, a0, a1, n, w, col) { for (var i = 0; i <= n; i++) { var a = a0 + (a1 - a0) * i / n; R(g, x + cos(a) * rx - w / 2, y + sin(a) * ry - w / 2, w, w, col); } }
@@ -130,28 +129,6 @@ hero('sasuke', ['#5ab0ff', '#1a3a8a', '#d02030', '#b89ae0', '#d8dce6'], 'zap', '
     var a = -2.4 + 2.8 * ease(u01(f * 5));
     arc(g, x, y - 6, 13 * s, 9 * s, -2.4, a, p.lean ? 10 : 18, 3, K); arc(g, x, y - 6, 13 * s, 9 * s, -2.4, a, p.lean ? 10 : 18, 2, c[5]);
     if (f > .15) sharingan(g, x, y - 24 - 2 * sin(f * 6), s > 1 ? 5 : 4, 1, f * 6);
-  }
-});
-
-
-hero('chahaein', ['#ffb0d4', '#8a4a6a', '#e0f0ff', '#ff8ac0', '#f0d070'], 'swoosh', 'spin', 'line', 1.2, function (g, p, f, x, y, s, c) {
-  var L = min(80, p.reach), q = ease(u01(f * 4.5)), n = max(8, rnd(L / 2)), i, px = -p.dy, py = p.dx, lx = x, ly = y - 6;
-  if (f < .25) ring(g, x, y + 4, 8, 4, 12, 1, c[3], f * 20);
-  for (i = 0; i <= n && i <= q * n; i++) {
-    var t = i / n, wv = sin(t * T * 1.5 - f * 5) * 6 * s, xx = x + p.dx * L * t + px * wv, yy = y - 6 + p.dy * L * t + py * wv;
-    if (i) { thick(g, lx, ly + 1, xx, yy + 1, 2, c[2], null); thick(g, lx, ly, xx, yy, 2, c[3], null); }
-    lx = xx; ly = yy;
-  }
-  for (i = 0; i < (p.lean ? 4 : 8); i++) {
-    var t2 = (i + .5) / 8; if (t2 > q) break;
-    var fx = x + p.dx * L * t2 + px * 8 * sin(i * 2.1), fy = y - 8 + p.dy * L * t2 + ((f * 26 + i * 5) % 14), d = i % 2 ? 1 : 0;
-    B(g, fx, fy, 3, 2, c[1]); R(g, fx + d, fy, 1, 1, W);
-  }
-  if (q >= 1 && f < .6) spark(g, x + p.dx * L, y - 6 + p.dy * L, rnd(5 * s), c[1]);
-  if (s > 1 && f > .45) {
-    var k = u01((f - .45) * 5), ex = x + p.dx * L, ey = y - 6 + p.dy * L;
-    B(g, ex - 1, ey - 30 + 22 * k, 2, 14, c[3]); R(g, ex - 3, ey - 17 + 22 * k, 7, 2, c[5]);
-    if (k >= 1) { ring(g, ex, ey + 6, 14, 6, 14, 2, c[1], 0); spark(g, ex, ey + 4, 6, W); }
   }
 });
 

@@ -1689,8 +1689,9 @@ M.solo.zhenghe={floor:0,delay:.04,span:.93,
 var X=D.skfx,M=D.ultMotion,P=M.pen,place=P.place,poly=P.poly,oval=P.oval,stroke=P.stroke;
 var ramp=P.ramp,out=P.out,ink='#241432',bronze='#9b442a',gold='#ffb642',sun='#fff6a2';
 var violet='#8b36cf',lilac='#ffa9ff',teal='#139b9b',ice='#a2ffed';
-function weigh(c,ev,i){
-  var a=c.balance,e=ev[i],last=e.t==='beat',b={at:c.V.gclk,hits:[]};
+
+M.raisedBeat=function(c,ev,i){
+  var a=c.motionState,e=ev[i],last=e.t==='beat',b={at:c.V.gclk,hits:[]};
   a.beats.push(b);
   if(last)a.end=b.at;
   while(++i<ev.length){
@@ -1702,7 +1703,11 @@ function weigh(c,ev,i){
     var w=c.V.vu[q.id];
     if(w&&!w.gone&&!w.u.veil&&w.u.side!==a.side)b.hits.push({id:q.id,x:w.x*16+8,y:w.y*16+12});
   }
-  if(last&&b.hits.length)c.boom('slam').shake(a.big?.23:.14).stop(.04);
+  return b;
+};
+function weigh(c,ev,i){
+  var a=c.balance,b=M.raisedBeat(c,ev,i);
+  if(ev[i].t==='beat'&&b.hits.length)c.boom('slam').shake(a.big?.23:.14).stop(.04);
   else if(b.hits.length)c.sfx('runeTick');
 }
 [false,true].forEach(function(big){
