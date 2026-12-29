@@ -2909,14 +2909,12 @@ function stamp(g, rows, c, x, y, z, flip) {
   }
 }
 var FIST = ['.0000000.','050505050','055555550','055555550','000000550','055550550','.0222220.','.0000000.'];
-var HEART = ['.00.00.','0330330','0333330','.03330.','..030..','...0...'];
 var EYE = ['..0000000..','.443303344.','44333333344','43333033334','44303330344','.443333344.','..0000000..'];
 var DOLL = ['..00000..','.0000000.','005555500','0.50505.0','0.55555.0','..55355..','...111...','..31113..'];
 var WHALE = ['00....00000..','010.001111100','0110111111010','.011111111110','..0144444410.','...00444400..','.....0000....'];
 var HORNS = ['3.....3','33...33','.30003.','.01110.','.05550.','0011100','0111110','0111110','.01110.','.01.10.'];
 var GLOVE = ['.0.0.0.','0303030','0303030','0333330','0353630','0337330','0333330','.03330.','.00000.'];
 var FLAG = ['000000000','024242420','022242220','024444420','022444220','022242220','022242220','024444420','022222220','00.000.00'];
-var BUTT = ['.0333330.','005555500','055505550','055505550','055505550','.0550550.','..00.00..'];
 
 
 function guest(id, cols, sound, pose, target, draw, soft) {
@@ -2954,13 +2952,6 @@ function guest(id, cols, sound, pose, target, draw, soft) {
 }
 
 
-
-guest('nupi', ['#ffd24a','#2f4fa8','#e8443c','#fff09a','#f2c79a'], 'quakeHit', 'hop', 'self', function (g,p,f,x,y,s,c) {
-  var q = u01(f*3.4), e = ease(u01((f-.28)/.72)), r = 34*s*e;
-  if (f > .28) { ring(g,x,y+4,r,r*.45,16,2,c[1],0); ring(g,x,y+4,r*.6,r*.27,8,2,W,.4); }
-  stamp(g,FIST,c,x+p.dx*9,y-7-56*(1-q)*(1-q),s > 1 ? 3 : 2);
-  if (f > .32) stamp(g,HEART,c,x+p.dx*9+14*s,y-27-10*e,1);
-});
 
 guest('sanji', ['#ff7a2a','#b8281c','#ffe45c','#6ad8ff','#3a3a5a'], 'fireRoar', 'spin', 'self', function (g,p,f,x,y,s,c) {
   var d = p.dx < 0 ? -1 : 1, a = -1.2+d*T*1.2*ease(f), r = 21*s, n = p.lean ? 8 : 13, j;
@@ -3047,17 +3038,6 @@ guest('stibu', ['#e0443c','#1c3566','#3f7fe0','#ff6a5a'], 'shieldSlam', 'back', 
   if (q > .93) spark(g,sx+p.dx*8,sy+p.dy*8,4,W);
 });
 
-guest('toni', ['#8fe8ff','#a8322c','#f2c84a','#ffe98a'], 'zap', 'back', 'tile', function (g,p,f,x,y,s,c) {
-  var q = u01(f*5), sx = x+p.bx, sy = y+p.by-7, w = rnd((f < .6 ? 5 : 3)*s), n = p.lean ? 8 : 12, i, r = 22*s*ease(f);
-  ring(g,x,y+3,r,r*.5,12,2,c[1],f);
-  for (i = 0; i < n; i++) {
-    var t = i/(n-1)*q, xx = sx+(x-sx)*t, yy = sy+(y-5-sy)*t;
-    R(g,xx-w/2,yy-w/2,w,w,c[1]); R(g,xx-1,yy-1,w > 3 ? 3 : 2,w > 3 ? 3 : 2,W);
-  }
-  ring(g,sx,sy,5,5,8,2,c[3],-f*8);
-  if (q >= 1) spark(g,x,y-5,rnd(6*s),W);
-});
-
 
 guest('rokki', ['#4fc46a','#1f4a2a','#e8c64a','#8affa8','#e8d0b0'], 'dark', 'back', 'self', function (g,p,f,x,y,s,c) {
   var q = ease(u01(f*2.2)), a0 = g.globalAlpha, i;
@@ -3111,17 +3091,6 @@ guest('gandal', ['#c9d2e4','#2a3a34','#e8c64a','#ffffff'], 'slash', 'rise', 'sel
   stamp(g,FLAG,c,x+9,y-40+rnd(8*(1-ease(u01(f*3)))),2);
 });
 
-guest('jjangi', ['#f2d24a','#a86a3c','#e0443c','#ffe98a','#f6cfa8'], 'kick', 'hop', 'line', function (g,p,f,x,y,s,c) {
-  var q = ease(u01(f*1.4)), L = min(94,p.reach), wg = sin(f*38)*3, bx = x+p.dx*L*q+wg, by = y-6+p.dy*L*q, z = s > 1 ? 3 : 2, i;
-  for (i = 1; i <= 6; i++) { var t = i/7; R(g,x+p.dx*L*q*t-2,y+3+p.dy*L*q*t-f*5,4,3,'#e8dcc8'); }
-  stamp(g,BUTT,c,bx,by,z);
-  for (var d = -1; d <= 1; d += 2) for (i = 0; i < 2; i++) {
-    if ((sin(f*38) > 0) !== (d > 0)) continue;
-    var ex = bx+d*(z*5+3+i*4);
-    R(g,ex,by-4,1,2,c[1]); R(g,ex+d,by-2,1,4,c[1]); R(g,ex,by+2,1,2,c[1]);
-  }
-});
-
 guest('ppopa', ['#f5cf3f','#8a5a2c','#8fe8ff','#fff07a','#e0a050','#58d67c'], 'punch', 'hop', 'self', function (g,p,f,x,y,s,c) {
   var q = ease(u01(f*1.6)), i;
   for (i = 0; i < 4; i++) {
@@ -3133,19 +3102,6 @@ guest('ppopa', ['#f5cf3f','#8a5a2c','#8fe8ff','#fff07a','#e0a050','#58d67c'], 'p
   for (i = 0; i < (p.lean ? 3 : 6); i++) {
     var t = (f+hs(i,4))%1, ux = x+(hs(i+3,4)-.5)*64*s+sin(f*7+i)*2, uy = y+4-t*46;
     R(g,ux-1,uy-1,3,3,c[3]); R(g,ux,uy,1,1,W);
-  }
-});
-
-guest('gonan', ['#e0443c','#2f4fa8','#f4f0e8','#ff8a5a'], 'arrow', 'back', 'tile', function (g,p,f,x,y,s,c) {
-  var q = u01(f*3.4), r = rnd((17-10*q)*s), cy = y-6, i;
-  ring(g,x,cy,r,r,12,2,c[1],f*2);
-  R(g,x-r-4,cy,5,1,c[1]); R(g,x+r,cy,5,1,c[1]); R(g,x,cy-r-4,1,5,c[1]); R(g,x,cy+r,1,5,c[1]);
-  if (f < .32) for (i = 0; i < 4; i++) { var t = u01(q-i*.06); R(g,x+p.bx*(1-t),cy+(p.by-2)*(1-t),2,1,i ? c[3] : W); }
-  else for (i = 0; i < 3; i++) {
-    var k = 3+i, zx = x+7+i*7, zy = y-18-i*8-f*8;
-    if (f < .36+i*.1) continue;
-    R(g,zx-1,zy-1,k+2,k+2,K); R(g,zx,zy,k,1,c[3]); R(g,zx,zy+k-1,k,1,c[3]);
-    for (var j = 1; j < k-1; j++) R(g,zx+k-1-j,zy+j,1,1,c[3]);
   }
 });
 
@@ -3323,16 +3279,6 @@ guest('koby', ['#8fd0ff','#2f4fa8','#ffffff','#c8f0ff','#f2d6b0'], 'punch', 'bac
 });
 
 
-guest('kaido', ['#b08ae8','#3a2a5a','#ffe45c','#ff7a5a'], 'thunderBig', 'back', 'self', function (g,p,f,x,y,s,c) {
-  var d = p.dx < 0 ? -1 : 1, a = -2.2+d*T*1.05*ease(f), r = 26*s, n = p.lean ? 6 : 10, i, j;
-  for (i = n; i >= 1; i--) { var b = a-d*i*.2; R(g,x+cos(b)*r-1,y-4+sin(b)*r*.55-1,3,3,i < 3 ? W : c[1]); }
-  for (j = 2; j <= 6; j++) { var xx = x+cos(a)*r*j/6, yy = y-6+sin(a)*r*.55*j/6; R(g,xx-3,yy-3,6,6,K); R(g,xx-2,yy-2,4,4,'#5a5468'); if (j%2) R(g,xx-1,yy-4,2,2,c[4]); }
-  for (i = 0; i < 3; i++) {
-    var za = a+(i-1)*.7, zx = x+cos(za)*r, zy = y-6+sin(za)*r*.55;
-    for (j = 0; j < 4; j++) R(g,zx+cos(za)*j*5*s+((j+rnd(f*10))%2 ? 2 : -2),zy+sin(za)*j*3*s-j*2,2,3,j%2 ? c[3] : W);
-  }
-});
-
 guest('stark', ['#ffb03a','#7a3a2a','#ffe98a','#ffe45c','#7a4a2c'], 'quakeHit', 'hop', 'line', function (g,p,f,x,y,s,c) {
   var k = u01(f*4), q = ease(u01((f-.2)/.5)), L = min(80,p.reach), n = p.lean ? 8 : 12, i;
   for (i = 0; i < n && i <= q*n; i++) {
@@ -3474,7 +3420,6 @@ function stamp(g, rows, c, x, y, z, flip) {
 var FIST = ['.0000000.','050505050','055555550','055555550','000000550','055550550','.0222220.','.0000000.'];
 var PAW = ['.0.0.0.','0503050','.0.0.0.','.00000.','0555550','0553550','.00000.'];
 var RAY = ['....0....','...010...','..01110..','.0114110.','011111110','.0011100.','...010...','...010...','....0....'];
-var DOG = ['00...00.','040.040.','04404440','04444340','04444440','.0444400','..0000..'];
 
 
 
@@ -3610,15 +3555,6 @@ guest('edward', ['#8fd0ff','#6a5a4a','#c8b090','#c8f0ff'], 'quakeHit', 'sink', '
 
 
 
-guest('nezuko', ['#ff7ab8','#c83a7a','#ffd0e8','#ff5a8a'], 'kick', 'hop', 'self', function (g,p,f,x,y,s,c) {
-  var q = ease(u01(f*2)), r = 28*s*q, n = p.lean ? 6 : 10, i, d = p.dx < 0 ? -1 : 1;
-  for (i = 0; i < n; i++) {
-    var a = i*T/n+.3, h = max(3,rnd((8+4*sin(f*28+i*2))*s)), xx = x+cos(a)*r, yy = y+4+sin(a)*r*.5;
-    R(g,xx-2,yy-h,4,h,c[1]); R(g,xx-1,yy-h+2,2,max(1,h-3),c[3]); R(g,xx-2,yy-2,4,2,c[2]);
-  }
-  for (i = 0; i < 7; i++) { var b = -2.4+i*.5+f*4; R(g,x+d*cos(b)*14*s-1,y-8+sin(b)*10*s-1,3,3,i > 4 ? W : c[1]); }
-});
-
 guest('yor', ['#f2c84a','#22222c','#e0342c','#ffe98a'], 'slash', 'spin', 'multi', function (g,p,f,x,y,s,c) {
   var d = (p.beat%3)*.08, q = u01((f-d)*5), i, j;
   if (q <= 0) return;
@@ -3649,14 +3585,6 @@ guest('anya', ['#ff9db8','#c85a8a','#ffe45c','#ffc8dc','#d8b070'], 'holy', 'hop'
   for (i = 0; i < (p.lean ? 2 : 4); i++) { var a = i*T/4+f*3; spark(g,x+cos(a)*26*s,y-18+sin(a)*12*s,rnd(3*s),c[3]); }
 }, true);
 
-
-guest('megumi', ['#7a8ad8','#16161e','#f4f0e8','#a8b8ff','#e0342c'], 'dark', 'sink', 'tile', function (g,p,f,x,y,s,c) {
-  var q = ease(u01(f*2.6)), r = 30*s*q, i, up = ease(u01((f-.2)*2.4));
-  for (i = -2; i <= 2; i++) { var w = rnd(r*Math.sqrt(1-i*i/6.5)); R(g,x-w,y+3+i*3,w*2,3,c[2]); }
-  ring(g,x,y+4,r,r*.5,p.lean ? 8 : 12,2,c[1],f*2);
-  for (i = 0; i < (p.lean ? 3 : 6); i++) { var a = i*T/6+.4, h = rnd((8+6*sin(f*14+i))*s*q); R(g,x+cos(a)*r*.8-1,y+3+sin(a)*r*.4-h,2,h,c[2]); }
-  stamp(g,DOG,[K,c[1],c[2],c[5],W],x-9*s,y+8-20*up,s > 1 ? 3 : 2); stamp(g,DOG,[K,c[1],c[2],c[5],c[2]],x+9*s,y+10-18*up,s > 1 ? 3 : 2,true);
-});
 
 guest('rukia', ['#d8f6ff','#6ab0e8','#ffffff','#ffffff'], 'iceBreak', 'rise', 'tile', function (g,p,f,x,y,s,c) {
   var q = ease(u01(f*3)), r = 22*s*q, h = rnd(70*s*ease(u01((f-.2)*2.6))), i;
