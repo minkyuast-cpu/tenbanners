@@ -97,22 +97,6 @@ function guest(id, cols, sound, pose, target, draw, pre, at) {
   });
 }
 
-// 완다 막시모프. 붉은 실이 세 갈래로 감겨 나가 둘레를 조였다가 튕긴다. 바닥 돌이 떠올랐다 떨어지고, 각성하면 돌이 거꾸로 쌓였다 무너진다.
-guest('wanda', ['#ff4a6a', '#7a1a2a', '#ff9aaa', '#ff2a4a', '#8a7a6a'], 'curse', 'rise', 'self', function (g,p,f,x,y,s,c) {
-  var q = ease(u01(f*2.6)), tight = f > .42 ? 1-.45*ease(u01((f-.42)*5)) : 1, back = f > .55 ? ease(u01((f-.55)*3))*.5 : 0, r = (8+38*q)*s*(tight+back), m = p.lean ? 7 : 12, i, k;
-  for (k = 0; k < 3; k++) for (i = 0; i < m; i++) {
-    var t = i/m, a = t*4.2+f*9+k*T/3, rr = r*(.25+.75*t);
-    R(g, x+cos(a)*rr-1, y-4+sin(a)*rr*.55-1, 2, 2, i%3 ? c[1] : c[3]);
-  }
-  if (f > .4 && f < .6) spark(g, x, y-6, rnd(5*s), c[3]);
-  var n = p.lean ? 3 : 6, h0 = f < .6 ? ease(u01(f*2.4)) : 1-ease(u01((f-.6)*4));
-  for (i = 0; i < n; i++) {
-    var ox = (hs(i,3)-.5)*64*s, oy = (hs(i+5,3)-.5)*20, h = (8+hs(i+1,3)*12)*h0, w = 3+rnd(hs(i+2,3)*2);
-    R(g, x+ox-w/2, y+5+oy, w, 1, '#1b162688');
-    B(g, x+ox-w/2, y+2+oy-h-w, w, w, c[5]);
-    if (p.up && f > .3 && f < .7) B(g, x+ox-w/2+1, y+2+oy-h-w*2-1, w-1, w-1, c[5]);      // 각성: 돌 위에 돌이 거꾸로 얹힌다
-  }
-});
 // 진 그레이. 예고: 맞을 적이 분홍빛 테에 싸여 떠오른다. 본: 바닥에 내리꽂히며 흙먼지가 퍼지고, 각성하면 그 자리에서 불새가 날아오른다.
 guest('jeangrey', ['#ff8ad0', '#7a2a5a', '#ffd0ec', '#ff9a3a', '#ffe45c'], 'boom', 'rise', 'tile', function (g,p,f,x,y,s,c) {
   var q = ease(u01(f*3)), i;

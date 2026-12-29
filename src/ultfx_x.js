@@ -1,5 +1,5 @@
 // 명품 필살기 (x): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
-//   여덟 명의 한 장면: 큰 거미줄(피토) · 거울 창(로키는 mirrorgate.js) · 엇갈린 두 칼(데드풀) · 번개 고리(플래시)
+//   여덟 명의 한 장면: 큰 거미줄(피토) · 거울 창(로키는 mirrorgate.js) · 엇갈린 두 칼(scissorstep.js) · 번개 고리(플래시)
 //   · 채찍과 발톱(캣우먼) · 광선총과 둥근 배(한 솔로) · 쇠 창 한 바퀴(만달로리안) · 제트팩 비행(보바 펫).
 //   가슴 문양, 로고, 글자는 그리지 않는다.
 var DS = globalThis.DS = globalThis.DS || {};
@@ -70,58 +70,7 @@ pito('w_pito', false); pito('w_pito_x', true);
 // 거울 창으로 바꿔도 원래의 준비 시간은 남겨 둔다. 실제 타격은 ulttempo.js가 나눈다.
 wait('w_rokki', 0.34); wait('w_rokki_x', 0.34);
 
-// ───────── 데드풀 · 최대한 노력 / 속편을 위하여: 쌍칼의 원과 등 돌린 그림자 ─────────
-var DP = { red: '#d8202a', rdk: '#7a0a10', blk: '#1a1214', blade: '#eef2f6', edge: '#8a94a4', eye: '#ffffff' };
-function blade(g, x, y, an, L) { at(g, x, y, an, 1, function () { g.fillStyle = DP.edge; poly(g, [4, -2.8, L, -1.2, L + 6, 0, L, 1.2, 4, 2.8]); g.fillStyle = DP.blade; poly(g, [5, -1.6, L, -0.4, L + 4, 0, L, 0.4, 5, 0.8]); g.fillStyle = DP.blk; g.fillRect(-8, -2, 12, 4); g.fillRect(3, -4.6, 2, 9.2); }); }
-// 몸을 말아 돌며 뛰어든다: 쌍칼이 둥글게 돌며 지나간 자리에 칼의 원이 남는다
-X.kind('dpool_whirl', { L: 1, draw: function (g, p, f, time, V) {
-  var q = out(u01(f / 0.55)), sx = p.sx * 16 + 8, sy = p.sy * 16 - 10, ex = p.ex * 16 + 8, ey = p.ey * 16 - 14, px = sx + (ex - sx) * q, py = sy + (ey - sy) * q - sin(q * PI) * 30, rot = (V.calmN ? 1 : f * 16) * p.dir, a = fade(f, 0.7), i;
-  g.lineCap = 'round';
-  for (i = 0; i < 4; i++) { var z = max(0, q - i * 0.12), cx = sx + (ex - sx) * z, cy = sy + (ey - sy) * z - sin(z * PI) * 30; g.globalAlpha = a * (0.7 - i * 0.15); g.strokeStyle = i % 2 ? DP.red : DP.blade; g.lineWidth = 3.4 - i * 0.6; g.beginPath(); g.ellipse(cx, cy, 24, 24, 0, rot - i - 2.4, rot - i); g.stroke(); }      // 칼의 원
-  g.lineCap = 'butt'; g.globalAlpha = a * (1 - u01((f - 0.55) / 0.1));
-  blade(g, px, py, rot, 22); blade(g, px, py, rot + PI, 22);
-  ball(g, DP.blk, px, py, 9.4, 9.4); ball(g, DP.red, px, py, 8, 8); ball(g, DP.blk, px + 2, py - 3, 3.6, 3); ball(g, DP.eye, px + 3, py - 3.4, 1.4, 0.9);      // 말아 쥔 몸과 눈 하나
-  g.globalAlpha = 1;
-} });
-// 마지막: 붉은 X 자 베인 자국들이 차례로 벌어지고, 두 칼을 등 뒤에서 엇갈려 메는 뒷모습의 어깨 위쪽이 크게 선다
-X.kind('dpool_sit', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a = fade(f, 0.72), i, T = [];
-  for (i = 0; i < p.to.length; i++) { var w = V.vu && V.vu[p.to[i]]; if (w) T.push([w.x * 16 + 8, w.y * 16 - 8, i]); }
-  function lz(x0, y0, an, L, wd) { var c = cos(an), sn = sin(an); g.moveTo(x0 - c * L, y0 - sn * L); g.quadraticCurveTo(x0 - sn * wd, y0 + c * wd, x0 + c * L, y0 + sn * L); g.quadraticCurveTo(x0 + sn * wd, y0 - c * wd, x0 - c * L, y0 - sn * L); g.closePath(); }      // 양끝이 뾰족한 칼자국 하나
-  function op(q) { return out(u01((f - q[2] * 0.08) / 0.12)); }      // 하나씩 차례로 벌어진다
-  g.globalAlpha = a; [[DP.rdk, -0.7, 28, 1.4], [DP.red, -0.7, 26, 0], [DP.rdk, 0.75, 28, 1.4], [DP.red, 0.75, 26, 0]].forEach(function (C) { g.fillStyle = C[0]; g.beginPath(); T.forEach(function (q) { var o = op(q); if (o > 0) lz(q[0], q[1], C[1], C[2] * min(1, o * 1.5), 1.5 + o * 6 + C[3]); }); g.fill(); });      // 붉은 X
-  g.fillStyle = W; g.beginPath(); T.forEach(function (q) { var o = op(q); if (o > 0 && o < 1) { lz(q[0], q[1], -0.7, 20 * o, 1 + o * 2); lz(q[0], q[1], 0.75, 20 * o, 1 + o * 2); } }); g.fill();      // 벌어지는 순간의 흰 심지
-  var e = out(u01((f - p.tb) / 0.15)), S = p.sz * e; if (e <= 0) { g.globalAlpha = 1; return; }
-  g.globalAlpha = a; at(g, x, y, 0, [S, S], function () {
-    col(g, DP.blk, [-34, 14, -30, -2, -20, -10, -8, -13, -8, -18, 8, -18, 8, -13, 20, -10, 30, -2, 34, 14]); col(g, DP.red, [-31, 14, -27.6, -0.6, -18.6, -8, -6.6, -11, -6.6, -16, 6.6, -16, 6.6, -11, 18.6, -8, 27.6, -0.6, 31, 14]);      // 넓은 두 어깨 (가슴 위쪽만, 아래는 잘린다)
-    col(g, DP.rdk, [-1.4, -12, 1.4, -12, 1.4, 14, -1.4, 14]); col(g, DP.rdk, [-22, -4, -12, -8, -14, 14, -24, 14]); col(g, DP.rdk, [22, -4, 12, -8, 14, 14, 24, 14]);      // 등줄기와 어깨뼈의 그늘
-    ball(g, DP.blk, 0, -28, 12, 13); ball(g, DP.red, 0, -28.6, 10.6, 11.6); col(g, DP.blk, [-11, -30, 11, -30, 10.6, -26, -10.6, -26]);      // 뒤통수와 두건의 띠
-    g.fillStyle = DP.blk; g.beginPath(); seg(g, -20, 12, 24, -46, 4.4, 1); seg(g, 20, 12, -24, -46, 4.4, 1); g.fill();      // 등 뒤에서 엇갈린 두 칼집
-    g.fillStyle = DP.edge; g.beginPath(); pk(g, [20, -40, 30, -48, 32, -45, 22, -37]); pk(g, [-20, -40, -30, -48, -32, -45, -22, -37]); g.fill(); g.fillStyle = DP.blk; g.beginPath(); pk(g, [27, -50, 36, -60, 39, -57, 30, -47]); pk(g, [-27, -50, -36, -60, -39, -57, -30, -47]); g.fill(); g.fillStyle = DP.red; g.fillRect(31, -56, 3, 3); g.fillRect(-34, -56, 3, 3);      // 어깨 위로 솟은 코등이와 손잡이
-  });
-  g.globalAlpha = 1;
-} });
-// 화면 쪽을 한 번 본다: 작은 말풍선 (점 셋)
-X.kind('dpool_bub', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var e = out(u01(f / 0.15)) * 0.62, a = fade(f, 0.7), bx = x + 12, by = y - 34, i;
-  g.globalAlpha = a; ball(g, DP.blk, bx, by, 15 * e, 10 * e); ball(g, W, bx, by, 13.4 * e, 8.6 * e);
-  g.fillStyle = DP.blk; g.beginPath(); for (i = -1; i <= 1; i++) disc(g, bx + i * 5 * e, by, 1.6 * e, 1.6 * e, 1); g.fill();
-  g.globalAlpha = 1;
-} });
-function dpool(sid, big) {
-  if (!DS.SKILLS[sid]) return;      // 여럿을 치는 기술이라 틈을 두면 live 가 0.95 로 떨어진다: 엔진 박자 그대로
-  reg(sid, big, 'dpool', function (c) {
-    c.o = [c.ux, c.uy]; c.dim(1.6).castPose(DP.red).pose('back', 0.1, 3).sfx('sword');
-    c.fx('dpool_bub', { x: c.ux, y: c.uy, dur: 1.0 });
-  }, function (c) {
-    var to = [], sx = 0, sy = 0; c.hits(function (x, y, k, u) { if (u) { to.push(u.id); sx += x; sy += y; } }, 6); var n = max(1, to.length), mx = sx / n, my = sy / n;
-    c.fx('dpool_whirl', { sx: c.o[0], sy: c.o[1], ex: mx, ey: my, dir: mx >= c.o[0] ? 1 : -1, dur: 0.75 });
-    c.hits(function (x, y, k, u) { c.at(0.06 + k * 0.07, function () { c.sfx('slash'); c.burst(x, y - 0.4, [DP.red, DP.blade], 3, { spd: 60, up: 20, life: 0.3, size: 2 }); }); }, 6);
-    c.at(0.4, function () { c.fx('dpool_sit', { x: mx, y: my + 0.4, to: to, sz: big ? 1.35 : 1.15, tb: 0.3, dur: big ? 1.1 : 1.0 }); });
-    c.at(0.74, function () { c.boom('slam').shake(big ? 0.46 : 0.34).stop(big ? 0.09 : 0.07).light(mx, my, 50, DP.red, 0.7, 0.4); c.burst(mx, my - 0.4, [DP.red, DP.rdk, DP.blade], big ? 18 : 12, { spd: 90, up: 50, life: 0.5, size: 3 }); if (big) c.wash(DP.rdk, 0.08, 0.5); });
-  });
-}
-dpool('w_dpool', false); dpool('w_dpool_x', true);
+// 쌍칼을 던져 돌리는 동작과 표식은 scissorstep.js가 맡는다.
 
 // 시전 시각은 그대로 두고 그림만 bellows에서 맡는다.
 wait('w_joker', 0.34); wait('w_joker_x', 0.34);

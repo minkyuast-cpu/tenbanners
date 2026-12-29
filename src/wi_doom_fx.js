@@ -155,19 +155,7 @@ fxdef('cassie', ['#9a5fd8', '#5a3a9a', '#e8dcff'], ['#c07bff', '#7a3fd0', '#fff0
   O(g, bx - 5 * K, by - 20 * K, 9 * K, 16 * K, c[1], c[0]); O(g, bx + toe * K, by - 6 * K, 14 * K, 5 * K, c[2], c[0]);
   R(g, bx + toe * K, by - 1, 14 * K, 1, c[0]); R(g, bx - 4 * K, by - 19 * K, 2, 11 * K, c[3]); R(g, bx - 5 * K, by - 10 * K, 9 * K, 2, c[3]); R(g, bx - 5 * K, by - 20 * K, 9 * K, 2, c[3]);
 });
-// 데드풀. 칼 두 자루가 엇갈려 긋고 나면 빨간 가면이 튀어나와 한쪽 눈을 찡긋하고 하트를 날린다.
-fxdef('dpool', ['#d8322c', '#22222c', '#ff8fc0'], ['#ff4a4a', '#22222c', '#ffd23f'], 'slash', 'back', 'multi', {}, function (g, p, f, x, y, c) {
-  var K = p.z, q = Math.min(1, f * 3.6), b, hx, hy, my;
-  if (f < 0.45) { line(g, x - 11 * K, y - 6 - 10 * K, x - 11 * K + 22 * K * q, y - 6 - 10 * K + 20 * K * q, 1.6, c[4], c[0]); line(g, x + 11 * K, y - 6 - 10 * K, x + 11 * K - 22 * K * q, y - 6 - 10 * K + 20 * K * q, 1.6, c[4], c[1]); }
-  if (f > 0.3) {
-    b = Math.abs(sin((f - 0.3) * 10)) * 9 * (1 - f); my = Math.round(y - 21 * K - b);
-    R(g, x - 5, my - 7, 10, 14, c[0]); R(g, x - 7, my - 5, 14, 10, c[0]); R(g, x - 4, my - 6, 8, 12, c[1]); R(g, x - 6, my - 4, 12, 8, c[1]);
-    R(g, x - 5, my - 3, 4, 6, c[2]); R(g, x + 1, my - 3, 4, 6, c[2]); R(g, x - 4, my - 1, 2, 2, c[4]);
-    if (f > 0.62) R(g, x + 2, my, 2, 1, c[4]); else R(g, x + 2, my - 1, 2, 2, c[4]);      // 한쪽 눈을 찡긋
-    hx = x + 9 * K + sin(f * 9) * 2; hy = y - 24 * K - (f - 0.3) * 22;
-    R(g, hx - 1, hy - 1, 7, 5, c[0]); R(g, hx, hy, 2, 2, c[3]); R(g, hx + 3, hy, 2, 2, c[3]); R(g, hx, hy + 2, 5, 1, c[3]); R(g, hx + 1, hy + 3, 3, 1, c[3]);
-  }
-});
+// 쌍칼은 scissorstep.js에서 등록한다.
 // 존 워커. 모난 방패가 잔상을 끌며 줄을 밀고, 끝에서 쇳소리와 함께 불티가 튄다.
 function heater(g, x, y, s, c) {
   var i;

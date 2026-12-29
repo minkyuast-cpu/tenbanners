@@ -1,6 +1,6 @@
 // 명품 필살기 (v): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
 //   이노스케 = 멧돼지 탈의 사람이 뛰어들고 남는 X 자 칼자국 여섯, 시노부 = 큰 나비 모양으로 모인 나비 떼와 바늘 찌르기,
-//   키사메 = 물기둥에서 솟구쳐 덮치는 큰 상어, 츠나데 = 이마의 무늬 · 뒤집히는 땅 · 초록 치유의 물결,
+//   키사메 = 물기둥에서 솟구쳐 덮치는 큰 상어,
 //   지라이야 = 하늘에서 떨어지는 큰 두꺼비
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
@@ -112,44 +112,6 @@ function shinobu(sid, big) {
     } });
 }
 shinobu('w_huatuo', false); shinobu('w_huatuo_x', true);
-
-// ───────── 츠나데 · 이마의 마름모 무늬가 빛나며 번지고 (준비) 발뒤꿈치로 내리찍어 둘레의 땅이 뒤집히고 (몰아치기) 먼지가 가라앉은 뒤 (숨) 초록빛 치유의 물결이 아군 위로 크게 번진다 (마지막). 큰 민달팽이는 옅게 뒤에 선다 ─────────
-var TS = { slug: '#f4f8ff', sdk: '#4a6aa8', stripe: '#5aa8e8', heal: '#7aeea0', hdk: '#1a6a3a', hhi: '#e4ffe8', mark: '#a24ad8', mdk: '#3a1050', rock: '#8a7a64', rdk: '#3a3024', rhi: '#c4b49a' };
-function slug(g, s) {      // 옆모습의 민달팽이 (옅게 뒤에): 낮고 긴 몸 · 등의 안장 · 긴 눈자루 둘
-  g.fillStyle = TS.sdk; g.beginPath(); g.moveTo(-17 * s, 5 * s); g.quadraticCurveTo(-2 * s, 7 * s, 12 * s, 5 * s); g.quadraticCurveTo(15 * s, -2 * s, 11 * s, -8 * s); g.quadraticCurveTo(5 * s, -11 * s, 2 * s, -6 * s); g.quadraticCurveTo(-8 * s, -7 * s, -17 * s, 5 * s); g.fill();
-  g.fillStyle = TS.slug; g.beginPath(); g.moveTo(-15 * s, 4.4 * s); g.quadraticCurveTo(-2 * s, 6 * s, 11 * s, 4.4 * s); g.quadraticCurveTo(13.6 * s, -2 * s, 10 * s, -7 * s); g.quadraticCurveTo(5 * s, -9.6 * s, 2 * s, -5 * s); g.quadraticCurveTo(-8 * s, -6 * s, -15 * s, 4.4 * s); g.fill();
-  g.fillStyle = TS.stripe; blob(g, -2 * s, -3 * s, 6 * s, 1.8 * s); g.fill(); g.fillRect(-11 * s, 1 * s, 18 * s, 1 * s); g.fillStyle = TS.sdk; g.fillRect(8 * s, -14 * s, 1 * s, 7 * s); g.fillRect(11 * s, -13 * s, 1 * s, 6 * s);
-}
-X.kind('tsu_heal', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a = X.env(f, 0.04, 0.12), m = out(u01(f / 0.2)), st = u01((f - 0.24) / 0.16), w = u01((f - 0.56) / 0.4), i, k, s = p.s, R = p.big ? 74 : 64;
-  g.globalAlpha = a * 0.28 * m; g.save(); g.translate(x - s * 20, y - 6); if (s < 0) g.scale(-1, 1); slug(g, 2.4); g.restore();      // 옅게 뒤에 선 민달팽이
-  if (f < 0.6) { var mx = x, my = y - 30 - 4 * m, ma = a * (f < 0.45 ? 1 : 1 - (f - 0.45) / 0.15);      // 이마의 마름모와 번지는 무늬 (글자 아님)
-    g.globalAlpha = ma * 0.35; g.fillStyle = TS.mark; blob(g, mx, my, 14 * m, 14 * m); g.fill();
-    g.globalAlpha = ma; g.strokeStyle = TS.mdk; g.lineWidth = 1.6; for (i = 0; i < 6; i++) { var an = i * PI / 3 + 0.5; g.beginPath(); g.moveTo(mx, my); g.quadraticCurveTo(mx + cos(an) * 14 * m + sin(an) * 8, my + sin(an) * 14 * m - cos(an) * 8, mx + cos(an) * 26 * m, my + sin(an) * 26 * m); g.stroke(); }
-    g.fillStyle = TS.mdk; poly(g, [[mx, my - 9 * m], [mx + 6 * m, my], [mx, my + 9 * m], [mx - 6 * m, my]]); g.fillStyle = TS.mark; poly(g, [[mx, my - 7 * m], [mx + 4.4 * m, my], [mx, my + 7 * m], [mx - 4.4 * m, my]]); g.fillStyle = W; poly(g, [[mx, my - 4 * m], [mx + 1.6 * m, my - 1 * m], [mx, my + 1 * m]]); }
-  if (st > 0 && w < 0.6) { for (i = 0; i < (p.lean ? 5 : 9); i++) { var an2 = i * PI * 2 / (p.lean ? 5 : 9) + 0.3, d = 20 + 10 * out(st), up = sin(PI * Math.min(1, st * 1.4)) * 0.9;      // 뒤집혀 솟는 땅 조각
-      g.globalAlpha = a * (1 - u01((w - 0.3) / 0.3)); g.save(); g.translate(x + cos(an2) * d, y + 4 + sin(an2) * d * 0.5 - up * 10); g.rotate(cos(an2) * up * 0.9); g.scale(1, 0.4 + up * 0.8);
-      g.fillStyle = TS.rdk; poly(g, [[-9, -6], [9, -7], [10, 6], [-8, 7]]); g.fillStyle = TS.rock; poly(g, [[-7.6, -4.6], [7.6, -5.6], [8.6, 4.6], [-6.6, 5.6]]); g.fillStyle = TS.rhi; g.fillRect(-6, -4.4, 12, 1.6); g.restore(); }
-    g.globalAlpha = a * (1 - st); g.strokeStyle = TS.rhi; g.lineWidth = 3; g.beginPath(); g.ellipse(x, y + 4, 10 + 40 * st, (10 + 40 * st) * 0.45, 0, 0, PI * 2); g.stroke(); }
-  if (w > 0) for (k = 0; k < 3; k++) { var q = u01(w * 1.3 - k * 0.15); if (q <= 0 || q >= 1) continue; var r = 10 + R * out(q);      // 초록빛 치유의 물결
-    g.globalAlpha = a * (1 - q) * 0.35; g.fillStyle = TS.heal; g.beginPath(); g.ellipse(x, y + 2, r, r * 0.5, 0, 0, PI * 2); g.fill();
-    g.globalAlpha = a * (1 - q); g.strokeStyle = TS.hdk; g.lineWidth = 4; g.beginPath(); g.ellipse(x, y + 2, r, r * 0.5, 0, 0, PI * 2); g.stroke(); g.strokeStyle = TS.hhi; g.lineWidth = 1.6; g.stroke(); }
-  if (w > 0 && !p.lean) for (i = 0; i < 12; i++) { var q2 = (w * 1.4 + hs(i, p.sd)) % 1, lx = x + (hs(i + 3, p.sd) - 0.5) * R * 1.6, ly = y + 6 - q2 * 46; g.globalAlpha = a * sin(PI * q2); g.fillStyle = i % 2 ? TS.heal : TS.hhi; g.fillRect(lx - 3, ly - 0.8, 6, 1.6); g.fillRect(lx - 0.8, ly - 3, 1.6, 6); }
-  g.globalAlpha = 1;
-} });
-function tsunade(sid, big) {
-  if (!DS.SKILLS[sid]) return;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'tsunade', own: 1,
-    cast: function (c) { cast0(c, TS.heal, 'rise', 0.3, 3); c.sfx('magic'); },
-    beat: function (c) {
-      var ex = 0, en = 0; if (c.u) c.near(c.u.x, c.u.y, 40, function (x) { ex += x; en++; }, 12); var sd = en ? (ex / en < c.ux ? -1 : 1) : c.s0;      // 제 몸에 거는 기술이라 적이 많은 쪽을 본다
-      c.fx('tsu_heal', { x: c.ux, y: c.uy, s: sd, big: big, lean: c.lite, dur: 1.8 });
-      c.at(0.42, function () { if (!c.calm) c.pose('hop', 0.2, 5); c.boom('quakeHit').shake(big ? 0.36 : 0.28).stop(0.06); c.burst(c.ux, c.uy, [TS.rock, TS.rdk, TS.rhi], 10, { spd: 60, up: 60, life: 0.5, grav: 160, size: 2 }); });
-      c.at(1.0, function () { c.boom('heal').light(c.ux, c.uy, big ? 48 : 40, TS.heal, 0.7, 0.5); c.who(true, function (x, y) { c.burst(x, y - 0.4, [TS.heal, W], 3, { spd: 14, up: 26, life: 0.5, size: 2 }); }, 8); });
-      c.at(1.3, function () { c.sfx('shieldUp'); });
-    } });
-}
-tsunade('w_tsunade', false); tsunade('w_tsunade_x', true);
 
 // ───────── 지라이야 · 땅에 손을 짚으면 그림자가 커지고, 하늘에서 큰 두꺼비가 떨어져 내려앉는다 (각성은 어깨의 두꺼비 둘이 함께 외친다) ─────────
 var JR = { toad: '#d8783a', tdk: '#4a2010', thi: '#f4b878', belly: '#f4e0b8', eye: '#ffe24a', wart: '#a8501a', smoke: '#f4f0e8' };

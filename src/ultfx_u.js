@@ -1,6 +1,6 @@
 // 명품 필살기 (u): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
-//   맡은 아홉 명: 벤 그림 · 타노스 · 닥터 둠 · 사이클롭스 · 갬빗 · 센트리 · 캡틴 마블 · 비스트 · 콜로서스. 가슴 문양 · 로고 · 글자는 그리지 않는다.
-//   저마다의 실루엣: 바위 주먹, 보석 박힌 금빛 장갑, 쇠 가면, 붉은 눈빛, 빛나는 카드, 태양, 쌍둥이 빛줄기, 털 많은 곡예사, 강철 팔.
+//   맡은 여덟 명: 벤 그림 · 타노스 · 닥터 둠 · 사이클롭스 · 갬빗 · 센트리 · 비스트 · 콜로서스. 가슴 문양 · 로고 · 글자는 그리지 않는다.
+//   저마다의 실루엣: 바위 주먹, 보석 박힌 금빛 장갑, 쇠 가면, 붉은 눈빛, 빛나는 카드, 태양, 털 많은 곡예사, 강철 팔.
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
@@ -14,7 +14,6 @@ function tri(g, T, c) { g.fillStyle = c; g.beginPath(); for (var i = 0; i < T.le
 // 세 겹 (옅은 번짐 → 밝은 테 → 심지): path(m) 은 m 배 크기의 길을 만든다
 function three(g, a, core, rim, path) { al(g, a * 0.26); g.fillStyle = rim; path(1.18); g.fill(); al(g, a); path(1); g.fill(); g.fillStyle = core; path(0.84); g.fill(); }
 function pl(g, P, m, ox, oy) { m = m || 1; ox = ox || 0; oy = oy || 0; g.beginPath(); for (var i = 0; i < P.length; i++) g[i ? 'lineTo' : 'moveTo'](ox + (P[i][0] - ox) * m, oy + (P[i][1] - oy) * m); g.closePath(); }
-function band(g, P, w) { var n = P.length - 1, L = [], R = [], i, a, b, d, q; for (i = 0; i <= n; i++) { a = P[max(0, i - 1)]; b = P[min(n, i + 1)]; d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; q = w(i / n); L.push([P[i][0] - (b[1] - a[1]) / d * q, P[i][1] + (b[0] - a[0]) / d * q]); R.unshift([P[i][0] + (b[1] - a[1]) / d * q, P[i][1] - (b[0] - a[0]) / d * q]); } pl(g, L.concat(R)); }
 // 별 모양의 터짐 (세모 n 개)
 function burstT(x, y, n, r0, r1, sq, ph) { var T = [], i, an; for (i = 0; i < n; i++) { an = i / n * PI * 2 + (ph || 0); var r = r1 * (i % 2 ? 0.7 : 1); T.push(x + cos(an - 0.14) * r0, y + sin(an - 0.14) * r0 * sq, x + cos(an) * r, y + sin(an) * r * sq, x + cos(an + 0.14) * r0, y + sin(an + 0.14) * r0 * sq); } return T; }
 
@@ -185,46 +184,6 @@ function sentry(sid, big) {
 }
 U.km.sentryx = 1.09;
 sentry('w_sentry', false); sentry('w_sentry_x', true);
-
-// ───────── 캡틴 마블 · 포톤 블라스트 / 바이너리 ─────────
-//   빛에 감싸인 사람이 위로 솟았다가 혜성처럼 내리꽂혀 화면을 가로지르고, 지나간 자리에 빛의 갈기가 길게 남는다. 엔진이 떨어뜨리는 순간(0.4초)에 땅에 닿는다. 혜성
-var CM = { g: '#ffd24a', r: '#ff4a2a', b: '#3a6aff', w: '#fff6e0', p: '#ffb0a0', k: '#7a2a10' };
-// 날아가는 사람의 옆모습 (앞이 +x): 내민 주먹 · 몸 · 뒤로 뻗은 다리 · 흩날리는 머리칼
-function flyer(g, a, fl) {
-  g.lineCap = 'round'; [[CM.r, 7.6], [CM.w, 5]].forEach(function (C) { g.strokeStyle = C[0]; g.lineWidth = C[1]; al(g, a); g.beginPath(); g.moveTo(-2, 0); g.lineTo(14, -1); g.lineTo(22, -2); g.moveTo(-2, 0); g.lineTo(-16, 2); g.lineTo(-28, 5); g.moveTo(-14, 2); g.lineTo(-26, -1); g.stroke(); }); g.lineCap = 'butt';
-  g.fillStyle = CM.r; g.beginPath(); g.ellipse(4, -4, 5.4, 5.4, 0, 0, PI * 2); g.fill(); g.fillStyle = CM.w; g.beginPath(); g.ellipse(4, -4, 4, 4, 0, 0, PI * 2); g.fill();
-  tri(g, [2, -8, -14, -12 + fl, 0, -4, 0, -6, -12, -4 - fl, 2, -2], CM.g); g.fillStyle = CM.g; g.beginPath(); g.arc(23, -2, 3.6, 0, PI * 2); g.fill();
-}
-X.kind('carol_comet', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 솟고 (0 ~ 0.5 h) 내리꽂힌다 (h 에 닿는다) · 빛의 갈기는 남았다가 옅어진다
-  var h = p.hit, d = p.dr, ax = x - d * 26, ay = y - 58, i, P = [], s = u01(f / h), S = p.big ? 1.25 : 1, n = 18, fl = V.calmN ? 0 : sin(time * 30) * 2;
-  function at(u) { if (u < 0.45) { var q = out(u / 0.45); return [x + (ax - x) * q, y - 10 + (ay - y + 10) * q]; } var r = (u - 0.45) / 0.55; r = r * r; return [ax + (p.tx - ax) * r, ay + (p.ty - 6 - ay) * r]; }
-  var s0 = max(0, s - (f < h ? 0.55 : 0.55 + (f - h) * 2)), aT = f < h ? 1 : max(0, 1 - (f - h) / (1 - h));
-  for (i = 0; i <= n; i++) P.push(at(s0 + (s - s0) * i / n));
-  if (s - s0 > 0.02) { three(g, aT * 0.85, CM.w, CM.r, function (m) { band(g, P, function (u) { return (0.5 + (p.big ? 9 : 7) * u * u) * m; }); }); al(g, aT * 0.8); g.strokeStyle = CM.b; g.lineWidth = 1.4; g.beginPath(); P.forEach(function (v, j) { g[j ? 'lineTo' : 'moveTo'](v[0] + sin(j + time * 20) * 3, v[1] + 4); }); g.stroke(); }
-  if (f < h) { var e = P[n], q = P[n - 1], an = Math.atan2(e[1] - q[1], e[0] - q[0]);
-    al(g, 0.4); g.fillStyle = CM.g; g.beginPath(); g.ellipse(e[0], e[1], 18 * S, 14 * S, an, 0, PI * 2); g.fill();
-    g.save(); g.translate(e[0], e[1]); g.rotate(an); g.scale(S, S * (cos(an) < 0 ? -1 : 1)); g.translate(-12, 0); flyer(g, 1, fl); g.restore(); }
-  else { var b = (f - h) / (1 - h), k2 = out(b / 0.3), T = [], j;
-    al(g, (1 - b) * 0.35); g.fillStyle = CM.r; g.beginPath(); g.ellipse(p.tx, p.ty, 46 * k2 * S, 18 * k2 * S, 0, 0, PI * 2); g.fill();
-    for (j = 0; j < 8; j++) { var an2 = j / 8 * PI * 2 + 0.2, r = 40 * k2 * S, cx = p.tx + cos(an2) * r, cy = p.ty - 6 + sin(an2) * r * 0.5, z = 6; T.push(cx, cy - z, cx + z * 0.87, cy + z * 0.5, cx - z * 0.87, cy + z * 0.5); }
-    al(g, 1 - b); tri(g, T, CM.g); tri(g, burstT(p.tx, p.ty - 6, 14, 6, 40 * k2 * S, 0.7, 0), CM.w); }
-  al(g, 1);
-} });
-function carol(sid, big) {      // 엔진이 0.4초 뒤에 떨어뜨린다 (fall): 그 순간에 혜성이 닿는다
-  var S = DS.SKILLS[sid]; if (!S) return;
-  var T0 = S.fall ? S.fall.delay : 0.3;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'carol', own: 1,
-    cast: function (c) {
-      var D = T0 + 1.1; con(c); c.dim(D).castPose(CM.g).sfx('charge').light(c.ux, c.uy, 30, CM.g, 0.6, T0); if (!c.calm) c.pose('rise', 0.25, 6);
-      c.fx('carol_comet', { x: c.ux, y: c.uy, tx: c.cx * 16 + 8, ty: c.cy * 16 + 4, dr: c.dx < -0.01 ? -1 : 1, big: big, hit: T0 / D, dur: D });
-      c.at(T0 * 0.5, function () { c.sfx('fallWhistle'); });
-    },
-    beat: function (c) {
-      c.boom(big ? 'thunderBig' : 'meteorHit').shake(big ? 0.46 : 0.3).stop(big ? 0.07 : 0.04).light(c.cx, c.cy, 50, CM.w, 0.8, 0.3); c.fx('crack', { x: c.cx, y: c.cy + 0.3, r: big ? 30 : 22, n: 7, c: CM.k, dur: 1.6 }); if (big) c.wash('#5a1a0a', 0.08, 0.5);
-      c.hits(function (tx, ty) { c.burst(tx, ty - 0.3, [CM.g, CM.r, CM.w], c.lite ? 3 : 6, { spd: 70, up: 40, life: 0.45 }); }, 8);
-    } });
-}
-carol('w_carol', false); carol('w_carol_x', true);
 
 // ───────── 비스트 · 재주넘기 강의 / 오, 별과 화환이여 ─────────
 //   털 많은 푸른 짐승의 앞모습이 크게 뛰어올라 덮친다: 쳐든 큰 앞발, 송곳니, 노란 눈, 뻗친 갈기. 닿은 뒤에 세 줄 발톱 자국. 각성은 별 화환이 돈다. 짐승

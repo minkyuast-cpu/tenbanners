@@ -34,8 +34,6 @@ var SAUCER = ['....00000000....', '..002222222200..', '.02222111122220.', '02222
 var BOMB = ['..30', '.0..', '0000', '0110', '0110', '0000'];
 var SCROLL = ['000000', '043440', '044440', '043340', '044440', '043440', '044440', '000000'];
 var MEAT = ['.0...', '0400.', '.0110', '..011', '...0.'];
-var NET = ['0.0.0', '.0.0.', '0.0.0', '.0.0.', '0.0.0'];
-var GLOVE = ['.000.', '01110', '01110', '01110', '.000.', '..0..'];
 var WEAP = [
   ['..0..', '.010.', '.010.', '.010.', '.010.', '.000.', '..2..', '.222.'],      // 쿠나이
   ['0...0', '.0.0.', '..1..', '.0.0.', '0...0'],                                // 표창
@@ -127,13 +125,6 @@ D.blast = function (g, p, f, x, y) {
   else if (f < .5) { ring(g, x, yy, r + 3, (r + 3) * .7, p.lean ? 8 : 14, 2, p.c, f); ring(g, x, yy, r * .6, r * .45, 8, 2, '#ffd060', -f); }
   if (f > .35) { var s = 1 - (f - .35) / .65; for (i = 0; i < 3; i++) disc(g, x + (i - 1) * 5, yy - 4 - (1 - s) * 12 - (i % 2) * 3, rnd(2 + 2 * s), i % 2 ? '#8a8a92' : '#6a6a72'); }
   if (!p.lean && q < 1) for (i = 0; i < 6; i++) { var a = i * TAU / 6 + .3, l = r + 3 + 6 * q; R(g, x + cos(a) * l - 1, yy + sin(a) * l * .7 - 1, 2, 2, i % 2 ? p.c2 : '#ffd060'); }
-};
-// 그린 애로우의 꼼수 화살 셋: 그물 · 끈끈이 · 권투 장갑
-D.trick = function (g, p, f, x, y) {
-  var q = ease(u01(f * 3));
-  if (p.v === 0) stamp(g, NET, [K, '#e8e4dc'], x, y - 8, rnd(1 + q));
-  else if (p.v === 1) { disc(g, x - 6, y + 4, rnd(2 + 3 * q), '#2a5a2a'); disc(g, x - 6, y + 3, rnd(1 + 2 * q), '#9aff7a'); }
-  else if (f < .5) { stamp(g, GLOVE, [K, '#d8342c'], x + 7 - p.dx * 8 * (1 - q), y - 12, 1); R(g, x + 7 - p.dx * 8 * (1 - q) - p.dx * 6, y - 10, 5, 1, '#c8c4b8'); }
 };
 // 피가 손으로 모인다 → 바늘처럼 가늘어진다
 D.gather = function (g, p, f, x, y) {
@@ -283,21 +274,7 @@ FX.rocket = {
     if (last) { put0(c, 'scorch', { x: c.cx, y: c.cy, r: 9, c: col, dur: 2 }); c.fx('stain', { x: c.cx, y: c.cy, r: 24, c: '#3a2418', dur: 2 }); }
   }
 };
-// 6. 그린 애로우: 녹색 깃의 화살이 꽂히고 갈라진 화살이 곁으로. 둘레 아군 발밑에 녹색 고리. 각성하면 그물 · 끈끈이 · 권투 장갑 셋이 차례로
-FX.greenarrow = {
-  cast: function (c, up) { open(c, '#9aff7a', up, 'back', 2); },
-  beat: function (c, i, last, up) {
-    var t = aim(c), n = up ? 3 : 1, k;
-    for (k = 0; k < n; k++) (function (k) {
-      put(c, 'arrow', { x: c.ux, y: c.uy, x1: t[0], y1: t[1], h: 5 + k * 3, c: '#2e7a3a', c2: up ? ['#e8e4dc', '#9aff7a', '#d8342c'][k] : '#9aff7a', kk: 7, d: k * .06, dur: .5, out: .3, fz: .99 });
-      c.at(.08 + k * .06, function (c) { if (up) put(c, 'trick', { x: t[0], y: t[1], v: k, dx: c.dx, dur: .9, fz: .8 }); c.burst(t[0], t[1] - .3, ['#9aff7a', '#2e7a3a', W], 4, { spd: 34, life: .3 }); });
-    })(k);
-    c.at(.1, function (c) { c.light(t[0], t[1], up ? 36 : 28, '#9aff7a', .7, .35).shake(up ? .2 : .12).stop(.03); });
-    c.boom('arrow');
-    put0(c, 'wake', { x: c.ux, y: c.uy, r: up ? 40 : 30, c: '#9aff7a', dur: .9, fz: .8 });
-  },
-  chain: function (c, a, b) { c.line(a[0], a[1], b[0], b[1], '#9aff7a', { dur: .25, w: 1 }); c.burst(b[0], b[1] - .3, ['#9aff7a', W], 3, { spd: 28, life: .28 }); }
-};
+// 6. 그린 애로우의 연사는 splitflight.js가 맡는다.
 // 8. 카모 노리토시: 두 손에 피를 모아 바늘처럼 가늘게, 직선 10칸으로 붉은 줄이 단숨에. 붉은 김이 남는다. 각성하면 굵고 방울이 더 모인다
 FX.kamo = {
   cast: function (c, up) { open(c, '#d8202a', up, 'back', 2); put(c, 'gather', { x: c.ux, y: c.uy, big: up, dur: .6, fz: .3 }); },
@@ -344,7 +321,6 @@ DS.H1_IDS.forEach(function (id) {
       cast: function (c) { ownEnd(); F.cast(c, up); },
       beat: function (c, i, last) { F.beat(c, i, last, up); } };
     if (F.mark) spec.mark = function (c, e) { F.mark(c, e); };
-    if (F.chain) spec.chain = function (c, a, b, n) { F.chain(c, a, b, n); };
     X.reg(sid, spec);
   });
 });

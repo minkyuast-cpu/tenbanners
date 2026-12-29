@@ -1,4 +1,4 @@
-// 새 위인 비병 열 명(h1_data.js)의 필살기 연출. 설계와 장면 차례는 docs/hero100/fly.md.
+// 새 위인 비병(h1_data.js)의 필살기 연출. 설계와 장면 차례는 docs/hero100/fly.md.
 //   그림만 더한다. 피해, 거리, 박자, 글, 난수는 건드리지 않는다. 조각은 게임 시계(c.fx)를 써서 멈춤과 배속을 따른다.
 //   한 사람에 조각이 둘이다: 건 순간 그 사람 자리에 서는 「손짓」(0.3초 안에 누구인지 보인다)과, 맞는 박자마다 서는 「장면」.
 //   맞는 순간은 엔진의 박자(beat)에 맞춘다. 장면의 그림은 첫 몇 프레임에 부딪히고 그 뒤로 여운이 남는다.
@@ -8,7 +8,7 @@ var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
 var X = DS.skfx, H = DS.WI_FXH;
-if (!X || !X.reg || !H || !DS.WI || !DS.WI.carol) return;
+if (!X || !X.reg || !H || !DS.WI || !DS.WI.storm) return;
 var R = H.rect, W = '#fffff1', K = '#1b1626', PI = Math.PI, T = PI * 2;
 var sin = Math.sin, cos = Math.cos, abs = Math.abs, min = Math.min, max = Math.max, rnd = Math.round, hs = X.hs, ease = X.ease;
 function u01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
@@ -29,7 +29,6 @@ function zig(g, x0, y0, x1, y1, n, j, w, col, sd) {
   var px = x0, py = y0;
   for (var i = 1; i <= n; i++) { var t = i / n, nx = x0 + (x1 - x0) * t + (i < n ? (hs(i, sd) - .5) * j * 2 : 0), ny = y0 + (y1 - y0) * t; bar(g, px, py, nx, ny, w, col, 4); px = nx; py = ny; }
 }
-var STAR8 = ['....1....', '....1....', '1..141..1', '.11444 11'.replace(' ', '.'), '114444411', '.1144411.', '1..141..1', '....1....', '....1....'];
 var PHOENIX = ['3..........3', '33........33', '313......313', '.3113..3113.', '..31133113..', '...311113...', '....3443....', '....3113....', '...3.33.3...', '..3..33..3..'];
 var NOTE = ['.00000', '044440', '033340', '044440', '044440', '000000'];      // 쪽지: 글자로 읽히지 않게 줄 하나만
 var SPEAR = ['.1.', '141', '141', '010', '010', '010', '010', '030'];
@@ -96,28 +95,6 @@ function hero(id, cols, o) {
     X.reg(sid, spec);
   });
 }
-
-// 1. 캡틴 마블. 두 주먹에 별빛을 모아 하늘에서 쏜다. 겨눈 곳에 별 모양으로 터진다 (각성: 빛줄기 셋, 별 조각, 표식)
-hero('carol', ['#ffd84a', '#c8322c', '#2a3a7a', '#fff6c8', '#ffe98a'], { snd: 'meteorHit', pose: 'rise', at: 'tile', castDur: .4,
-  cast: function (g, p, f, x, y, s, c) {
-    var q = u01(f * 2.4), r = rnd(1.5 + q * 2.5);
-    for (var i = -1; i <= 1; i += 2) { var fx = x + 3 + i * 4, fy = y - 12 - q * 3; disc(g, fx, fy, r + 1, c[2]); disc(g, fx, fy, r, c[1]); R(g, fx, fy - 1, 1, 1, W); }
-    ring(g, x, y + 5, 10 * s, 4 * s, 10, 1, c[1], f * 4);
-  },
-  drop: function (g, p, f, x, y, s, c) {
-    var q = ease(u01(f * 1.1)), n = p.up ? 3 : 2, sx = x + p.bx, sy = y + p.by - 14, i;
-    for (i = 0; i < n; i++) { var o = (i - (n - 1) / 2) * 4, ex = sx + (x - sx) * q, ey = sy + (y - 6 - sy) * q; bar(g, sx + o, sy, ex + o, ey, 4, c[2], 14); bar(g, sx + o, sy, ex + o, ey, 2, c[1], 14); disc(g, ex + o, ey, 3, W); }
-  },
-  draw: function (g, p, f, x, y, s, c) {
-    var e = ease(u01(f * 2.2)), i, z = f < .35 ? (p.up ? 3 : 2) : 2;
-    if (f < .12) { R(g, x - 2, y - 30, 4, 26, c[1]); R(g, x - 1, y - 30, 2, 26, W); }
-    if (f < .6) stamp(g, STAR8, c, x, y - 6 - rnd(f * 6), z);
-    ring(g, x, y + 3, 30 * s * e, 14 * s * e, p.lean ? 10 : 16, 2, c[1], e);
-    var m = p.lean ? 5 : 8;
-    for (i = 0; i < m; i++) { var a = i * T / m + .4, d = (8 + 22 * e) * s; R(g, x + cos(a) * d - 1, y - 6 + sin(a) * d * .6 - rnd(f * 8), 2, 2, i % 2 ? c[5] : W); }
-    if (f > .3) for (i = 0; i < 4; i++) R(g, x - 14 + i * 9, y + 2 - rnd((f - .3) * 16) - (i % 2) * 3, 2, 2, '#ff8a3a');
-    if (p.up && f > .3) { B(g, x - 2, y - 30, 5, 5, c[1]); R(g, x - 1, y - 29, 3, 3, W); }
-  } });
 
 // 2. 스톰. 머리 위로 먹구름이 모이고, 겨눈 적에게 번개가 떨어져 적 사이를 옮겨 다닌다. 다 치면 바람이 등 뒤로 감아 돈다
 hero('storm', ['#bfe4ff', '#3a3a58', '#fff6a0', '#e8f6ff'], { snd: 'thunderBig', pose: 'rise', at: 'tile', castDur: .5,

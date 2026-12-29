@@ -9,6 +9,7 @@ module.exports=async (page,shot,L)=>{
     let fields=0,duels=0,inherited=0;
     const counts=[];
     const correction={
+      wanda:['0.618,0.618,0.927','0.616,0.616,0.616,1.109'],
       yamamoto:['0.438,0.438,0.438,0.876','2.7'],
       mcgonagall:['2.2','2.9'],
       magneto:['0.586,0.586,0.939','0.599,0.599,0.599,1.079'],
@@ -207,6 +208,10 @@ module.exports=async (page,shot,L)=>{
           if(id==='doom'||id==='boba'&&big)traces.push([victim,'seam']);
           if(id==='akua')traces.push([victim,'spray']);
           if(big&&['doom','akua','shangchi'].includes(id))traces.push([victim,'snare']);
+          if(id==='sabo'||id==='carol')traces.push([victim,'cinder']);
+          if(id==='sabo'||id==='dpool'||big&&id==='carol')traces.push([victim,'seam']);
+          if(id==='wanda')traces.push([victim,'splinter']);
+          if(big&&id==='tsunade')traces.push([actor,'vow']);
           if(id==='unohana')traces.push([actor,'vow']);
           if(id==='tatsumaki')traces.push([victim,'smudge']);
           if(id==='donkey')traces.push([actor,'attire']);
@@ -239,5 +244,5 @@ module.exports=async (page,shot,L)=>{
     return {fields,duels,inherited,errors:D.skfx.stat.err,counts};
   },roster);
   console.log('hits',result.counts.join(','));
-  L.assert(result.fields===384&&result.duels===768&&result.inherited===704&&!result.errors,'들판 384회, 전당 양쪽 768회와 계승 704회');
+  L.assert(result.fields===398&&result.duels===796&&result.inherited===732&&!result.errors,'들판 398회, 전당 양쪽 796회와 계승 732회');
 };
