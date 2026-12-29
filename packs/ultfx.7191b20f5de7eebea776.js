@@ -3080,42 +3080,6 @@ endeavor('w_endeavor', false); endeavor('w_endeavor_x', true);
 
 
 
-var EL = { face: '#bff4ff', side: '#6ccce8', edge: '#ffffff', deep: '#2a7aa8', snow: '#f4fdff' };
-function tower(g, w, h, a) {      // 좁은 탑 몸 + 뾰족한 지붕. 왼쪽은 밝고 오른쪽은 그늘
-  g.globalAlpha = a; g.fillStyle = EL.side; g.fillRect(-w, -h, w * 2, h); g.fillStyle = EL.face; g.fillRect(-w, -h, w, h);
-  g.beginPath(); g.moveTo(-w - 1.5, -h); g.lineTo(0, -h - w * 3.2); g.lineTo(w + 1.5, -h); g.fillStyle = EL.side; g.fill(); g.beginPath(); g.moveTo(-w - 1.5, -h); g.lineTo(0, -h - w * 3.2); g.lineTo(0, -h); g.fillStyle = EL.face; g.fill();
-  g.strokeStyle = EL.edge; g.lineWidth = 0.8; g.beginPath(); g.moveTo(-w, 0); g.lineTo(-w, -h); g.lineTo(0, -h - w * 3.2); g.lineTo(w, -h); g.lineTo(w, 0); g.stroke();
-  g.fillStyle = EL.deep; g.fillRect(-0.8, -h * 0.7, 1.6, 3);
-}
-X.kind('elsa_flake', { L: 0, draw: function (g, p, f, time, V, x, y) {      // 땅에 피는 눈꽃 무늬
-  var q = out(f * 3), a = f < 0.7 ? 0.9 : (1 - f) / 0.3 * 0.9, R = p.r * q, i;
-  g.globalAlpha = a; g.strokeStyle = EL.face; g.lineWidth = 1.3; g.beginPath();
-  for (i = 0; i < 6; i++) { var t = i * TAU / 6 + (V.calmN ? 0 : time * 0.6), cx = cos(t), sy = sin(t) * 0.45; g.moveTo(x, y); g.lineTo(x + cx * R, y + sy * R); g.moveTo(x + cx * R * 0.55, y + sy * R * 0.55); g.lineTo(x + cos(t + 0.45) * R * 0.8, y + sin(t + 0.45) * R * 0.36); g.moveTo(x + cx * R * 0.55, y + sy * R * 0.55); g.lineTo(x + cos(t - 0.45) * R * 0.8, y + sin(t - 0.45) * R * 0.36); }
-  g.stroke(); g.globalAlpha = 1;
-} });
-X.kind('elsa_castle', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 얼음 성: 가운데가 높고 둘레로 낮아지는 탑들, 각성은 벽과 첨탑 눈꽃
-  var up = out(f * 4.5), dn = u01((f - 0.55) / 0.45), T = p.m ? [[-30, 18, 3.5], [30, 18, 3.5], [-20, 26, 4], [20, 26, 4], [-10, 36, 4.5], [10, 36, 4.5], [0, 50, 5.5]] : [[-22, 16, 3.5], [22, 16, 3.5], [-11, 24, 4], [11, 24, 4], [0, 34, 5]], i;
-  if (p.m) { g.globalAlpha = 0.6 * (1 - dn); g.fillStyle = EL.side; g.fillRect(x - 34, y - 12 * up, 68, 12 * up); g.fillStyle = EL.face; g.fillRect(x - 34, y - 12 * up, 68, 3); }
-  for (i = 0; i < T.length; i++) { var t = T[i], h = t[1] * up * (1 - dn * 0.6); frame(g, x + t[0] + dn * t[0] * 0.3, y + 2 + dn * dn * 10, dn * (t[0] / 30), function () { tower(g, t[2], h, 0.72 * (1 - dn)); }); }
-  if (p.m && !dn) frame(g, x, y - 50 * up - 22, time, function () { g.globalAlpha = up; g.strokeStyle = EL.edge; g.lineWidth = 1.4; g.beginPath(); for (i = 0; i < 6; i++) { var t = i * TAU / 6; g.moveTo(0, 0); g.lineTo(cos(t) * 7, sin(t) * 7); } g.stroke(); });
-  g.globalAlpha = 1;
-} });
-function elssa(sid, big) {
-  ult(sid, big, 'elssa', { col: EL.face, pose: 'shake', snd: 'freeze',
-    mark: function (c, e) {
-      c.fx('elsa_flake', { x: c.cx, y: c.cy + 0.2, r: big ? 34 : 26, dur: e.dur + 0.9 });
-      c.fx('emit', { x: c.cx, y: c.cy, rate: 18, n: 1, dur: e.dur, cols: [EL.snow, EL.face], o: { spd: 30, up: 30, grav: -4, life: 0.6, size: 1.6 } });
-    },
-    beat: function (c) {
-      var x = c.cx, y = c.cy; c.boom('iceBreak').shake(big ? 0.4 : 0.25).stop(big ? 0.07 : 0.04).light(x, y - 1, 60, EL.face, 0.8, 0.6);
-      c.fx('elsa_castle', { x: x, y: y + 0.3, m: big ? 1 : 0, dur: big ? 1.3 : 1.05 });
-      c.burst(x, y - 0.3, [EL.snow, EL.face, EL.side], big ? 20 : 12, { spd: 60, up: 26, life: 0.6 });
-      if (big) c.flash(EL.face, 0.08).fx('shock', { x: x, y: y, r: 54, c: EL.face, c2: EL.edge, w: 2, dur: 0.5 });
-    } });
-}
-elssa('w_elssa', false); elssa('w_elssa_x', true);
-
-
 function magneto(sid, big) {
   U.combo(sid, { beats: big ? [0.35, 0.55, 0.75, 1.1] : [0.35, 0.6, 1], w: big ? [1, 1, 1, 1.8] : [1, 1, 1.6], k: big ? 1.35 : 1.3, push: big ? [2, 3] : [1, 2] });
   X.reg(sid, { tier: big ? 5 : 4, guest: 'magneto', own: 1,
@@ -3223,7 +3187,7 @@ var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
 var X = DS.skfx, U = DS.ultfx; if (!X || !U) return;
-var sin = Math.sin, cos = Math.cos, PI = Math.PI, max = Math.max, min = Math.min, hs = X.hs, W = '#ffffff', u01 = U.u01, out = U.out, frame = U.frame;
+var sin = Math.sin, cos = Math.cos, PI = Math.PI, max = Math.max, min = Math.min, hs = X.hs, W = '#ffffff', u01 = U.u01, out = U.out;
 function con(c) { if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c); }
 function last(B) { return B && B.length ? B[B.length - 1] : 0.3; }
 function al(g, v) { g.globalAlpha = v; }
@@ -3380,43 +3344,10 @@ U.km.stark = 1.06; U.km.starkx = 1.1;
 stark('w_stark', false); stark('w_stark_x', true);
 
 
-
-var RJ = { k: '#3a3a44', s: '#d0d6de', r: '#c8322c', b: '#e8e0c8', d: '#5a4a3a', e: '#ff3a2a', y: '#ffd0a0' };
-var SKULL = [[0, -10], [14, -14], [30, -12], [46, -6], [50, -1], [30, 0], [12, 2], [12, 4], [30, 10], [44, 14], [26, 16], [6, 12], [0, 10]];
-X.kind('renji_whip', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var L = p.len + 10, ex = f < 0.4 ? out(f / 0.32) : 1 - 0.75 * u01((f - 0.55) / 0.4), a = f < 0.8 ? 1 : (1 - f) / 0.2, n = p.big ? 11 : 9, ph = V.calmN ? 0 : time * 10, i, P = [], A = p.big ? 14 : 11;
-  for (i = 0; i <= n; i++) { var t = i / n; P.push([L * ex * t, sin(t * 7 - ph + p.s) * A * sin(PI * t) * ex]); }
-  frame(g, x, y - 10, p.a, function () {
-    if (p.big) {      // 뼈 뱀: 척추 마디와 머리 (갈비뼈 가시)
-      for (i = 1; i < n; i++) { var c = P[i], d0 = P[i - 1], an = Math.atan2(c[1] - d0[1], c[0] - d0[0]); g.save(); g.translate(c[0], c[1]); g.rotate(an); three(g, a, RJ.d, RJ.b, function (m) { g.beginPath(); g.ellipse(0, 0, 7 * m, 6 * m, 0, 0, PI * 2); }); tri(g, [-2, -5, 2, -16, 4, -5, -2, 5, 2, 16, 4, 5], RJ.b); g.restore(); }
-      var e = P[n], q = P[n - 1]; g.save(); g.translate(e[0], e[1]); g.rotate(Math.atan2(e[1] - q[1], e[0] - q[0])); g.scale(1.3, 1.3);
-      three(g, a, RJ.d, RJ.b, function (m) { pl(g, SKULL, m, 24, 0); }); al(g, a); g.fillStyle = RJ.e; g.fillRect(16, -8, 6, 3); tri(g, [30, 0, 32, 5, 34, 0, 38, 0, 40, 4, 42, 0, 30, 10, 32, 6, 34, 11], RJ.b); g.restore();
-    } else for (i = 1; i <= n; i++) {      // 칼 마디: 바깥 쪽에 이빨이 선 사다리꼴 날, 사이는 붉은 끈
-      var c2 = P[i], d1 = P[i - 1], an2 = Math.atan2(c2[1] - d1[1], c2[0] - d1[0]), l = Math.hypot(c2[0] - d1[0], c2[1] - d1[1]);
-      g.save(); g.translate(d1[0], d1[1]); g.rotate(an2); al(g, a); g.fillStyle = RJ.r; g.fillRect(0, -1, l, 2);
-      three(g, a, RJ.k, RJ.s, function (m) { pl(g, [[2, -4], [l - 3, -5], [l - 1, -11], [l - 0.5, 4], [2, 4]], m, l / 2, 0); }); g.restore();
-    }
-  });
-  al(g, 1);
-} });
-X.kind('renji_blast', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 뼈 뱀의 입에서 쏘는 붉은 빛
-  var L = p.len + 20, k = out(f / 0.15), a = f < 0.4 ? 1 : (1 - f) / 0.6, w = 12 * (1 - f * 0.6);
-  frame(g, x, y - 10, p.a, function () { three(g, a, RJ.y, RJ.e, function (m) { g.beginPath(); g.moveTo(0, -w * 0.4 * m); g.lineTo(L * k, -w * m); g.arc(L * k, 0, w * m, -PI / 2, PI / 2); g.lineTo(0, w * 0.4 * m); g.closePath(); }); al(g, a); g.fillStyle = W; g.fillRect(0, -1.5, L * k, 3); });
-  al(g, 1);
-} });
 function renji(sid, big) {
   var S = DS.SKILLS[sid]; if (!S) return;
   if (!S.beats) U.combo(sid, big ? { beats: [0.32, 0.58, 0.95], w: [0.25, 0.25, 0.5], k: U.km.renjix, desc: '뼈로 된 큰 뱀이 두 번 물고 입을 벌려 붉은 빛을 쏘아 직선 5칸에 모두 350% (둔화된 적에게 1.3배). 밀어내고 게이지를 50 깎고 10초 동안 표식(+25%). 약점: 보스나 강적 앞에서 세고, 시시한 적에게는 약하다.' }
     : { beats: [0.3, 0.62], w: [0.45, 0.55], k: U.km.renji, desc: '마디로 나뉜 칼이 뱀처럼 두 번 늘어나 직선 4칸에 모두 270% (둔화된 적에게 1.3배). 한 칸 밀어내고 게이지를 40 깎는다. 약점: 보스나 강적 앞에서 세고, 시시한 적에게는 약하다.' });
-  var B = S.beats || [0.3], len = (S.len || 4) * 16;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'renji', own: 1,
-    cast: function (c) { con(c); c.o = [c.ux, c.uy, c.ang]; c.dim(last(B) + 0.6).castPose(RJ.r).sfx('swoosh').light(c.ux, c.uy, 26, RJ.r, 0.5, B[0]); if (!c.calm) c.pose('back', B[0] - 0.04, 4); },
-    beat: function (c, i, L) {
-      var o = c.o;
-      if (!L || !big) { c.fx('renji_whip', { x: o[0], y: o[1], a: o[2], len: len, big: big, s: i * 2.2, dur: 0.55 }); c.sfx('slash').shake(L ? 0.3 : 0.14); if (!c.calm) c.lunge(c.dx, c.dy); }
-      else { c.fx('renji_whip', { x: o[0], y: o[1], a: o[2], len: len * 0.55, big: true, s: 1, dur: 0.9 }); c.at(0.08, function () { c.fx('renji_blast', { x: o[0] + Math.cos(o[2]) * len * 0.035, y: o[1] + Math.sin(o[2]) * len * 0.035, a: o[2], len: len * 0.55, dur: 0.6 }); }); c.boom('fireRoar').shake(0.45).stop(0.07).light(c.cx, c.cy, 48, RJ.e, 0.8, 0.35).wash('#3a0a08', 0.1, 0.6); }
-      c.hits(function (tx, ty) { c.burst(tx, ty - 0.3, [RJ.s, RJ.r, RJ.b], c.lite ? 3 : 5, { spd: 70, up: 20, life: 0.4 }); }, 8);
-    } });
 }
 U.km.renji = 1.06; U.km.renjix = 1.1;
 renji('w_renji', false); renji('w_renji_x', true);

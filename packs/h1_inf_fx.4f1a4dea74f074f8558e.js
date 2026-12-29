@@ -861,7 +861,6 @@ function bar(g, x0, y0, x1, y1, w, col) {
 var MOCHI = ['..00000..', '.0444440.', '044444440', '044444440', '044444440', '.0444440.', '..00000..'];
 var KNIGHT = ['...55....', '..0110...', '.011110..', '.010010..', '.011110..', '..0110...', '.033330..', '03333330.', '0.3333.0.', '..3..3...', '..0..0...'];
 var WIGHT = ['..0000..', '.022220.', '.065560.', '.022220.', '..0220..', '.022220.', '02022020', '..0..0..'];
-var SKULL = ['..0000000.', '.044444440', '04554445540', '04444444440', '.044444440', '..0404040.'];
 
 
 var OWN_END = {
@@ -934,18 +933,6 @@ guest('maul', ['#e83a3a','#5a1010','#ffd0c8','#ff7a6a'], 'whirl', 'spin', 'line'
   bar(g,cx-cos(a)*r,cy-sin(a)*r,cx+cos(a)*r,cy+sin(a)*r,3,c[1]); bar(g,cx-cos(a)*r,cy-sin(a)*r,cx+cos(a)*r,cy+sin(a)*r,1,c[3]);
   B(g,cx-2,cy-2,4,4,'#5a5a66');
   if (q >= 1 && f < .7) { ring(g,cx,cy,r+4,r*.6,12,2,c[1],a); spark(g,cx,cy,rnd(5*s),W); }
-});
-
-guest('renji', ['#c9d2e4','#5a5a6a','#c8322c','#e8dcc0','#ff5a3a'], 'slash', 'back', 'line', function (g,p,f,x,y,s,c) {
-  var out = f < .5 ? ease(u01(f*4)) : 1-ease(u01((f-.5)*2.4)), L = min(70,p.reach), l = L*out, n = 6, i;
-  for (i = 0; i < n; i++) {
-    var t = (i+1)/n, wv = sin(f*14+i)*3*(1-out*.5), xx = x+p.dx*l*t-p.dy*wv, yy = y-7+p.dy*l*t+p.dx*wv;
-    if (s > 1) { B(g,xx-3,yy-3,6,6,c[1]); R(g,xx-1,yy-1,2,2,c[2]); }
-    else { B(g,xx-2,yy-2,5,4,c[1]); R(g,xx+p.dx*3-p.dy*3,yy+p.dy*3-p.dx*3,2,2,W); }
-  }
-  var hx = x+p.dx*l, hy = y-7+p.dy*l;
-  if (s > 1) { stamp(g,SKULL,c,hx+p.dx*6,hy,2,p.dx < 0); if (out > .9 && f < .55) { bar(g,hx,hy,hx+p.dx*24,hy+p.dy*24,3,c[5]); bar(g,hx,hy,hx+p.dx*24,hy+p.dy*24,1,W); } }
-  else if (out > .9) spark(g,hx,hy,rnd(4*s),c[3]);
 });
 
 guest('orm', ['#5ac8e8','#1e3a6a','#c9d2e4','#8ae0f8','#2a5a9a'], 'water', 'hop', 'line', function (g,p,f,x,y,s,c) {
@@ -1554,7 +1541,6 @@ function disc(g, x, y, r, col) {
 }
 var HEART = ['.11.11.','1111111','1144111','.11111.','..111..','...1...'];
 var GLASS = ['0000000','0444440','.04440.','..040..','.01110.','0111110','0000000'];
-var EYE = ['0.....0','.0...0.','..000..'];
 var FLOWER = ['.1.1.','11311','.111.','..2..'];
 var VIAL = ['..0..','.000.','.050.','05550','05550','.000.'];
 var DIAMOND = ['...0...','..010..','.01410.','0114110','.01110.','..010..','...0...'];
@@ -1634,15 +1620,6 @@ guest('shoko', ['#a0e8d8','#3a7a8a','#f4f0e8','#d0fff4','#7a6a80'], 'runeTick', 
   if (f > .3) for (i = 0; i < n; i++) { var t = u01((f-.3)*2.2-i*.04), a = i*T/n, ex = x+5+cos(a)*34*s*t, ey = y-6+sin(a)*16*s*t, m;
     for (m = 1; m <= 4; m++) R(g,x+5+(ex-x-5)*m/4,y-6+(ey-y+6)*m/4,2,2,m%2 ? c[1] : W);
     if (t >= 1) { R(g,ex-2,ey-2,1,1,c[3]); R(g,ex+1,ey+1,1,1,c[3]); R(g,ex-2,ey+1,1,1,c[3]); R(g,ex+1,ey-2,1,1,c[3]); R(g,ex-1,ey-1,2,2,c[1]); } }
-});
-
-guest('mantis', ['#e8f4a0','#3f6a4a','#fff4b0','#fffbe0','#7ac45a'], 'holy', 'rise', function (g,p,f,x,y,s,c) {
-  var n = p.lean ? 3 : 5, i;
-  if (f < .25) { spark(g,x-5,y-22,rnd(4*s),c[3]); spark(g,x+5,y-22,rnd(4*s),c[3]); }
-  for (i = 0; i < 3; i++) { var t = u01((f-.15-i*.16)*1.8); if (t > 0 && t < 1) ring(g,x,y+2,(8+30*t)*s,(4+15*t)*s,p.lean ? 10 : 16,2,i === 1 ? c[3] : c[1],t*2); }
-  if (f > .35) for (i = 0; i < n; i++) { var t = u01((f-.35)*1.6-hs(i,3)*.3), a = i*T/n+.6, ex = x+cos(a)*26*s, ey = y-8+sin(a)*10*s-t*12;
-    if (t > 0 && t < 1) stamp(g,EYE,[c[3],K,c[2],c[3],W],ex,ey,2); }
-  if (f > .5) { var k = u01((f-.5)*3); disc(g,x+5,y-6,rnd(3*k*s),c[5]); }
 });
 
 guest('tamayo', ['#f0a0c0','#c8506a','#5a3a6a','#ffc0d8','#ff6a5a','#5aa0ff','#ffe45c','#7ac45a'], 'runeTick', 'rise', function (g,p,f,x,y,s,c) {
