@@ -1,12 +1,18 @@
 // 겹쳐 들어오는 가속 타격과 빛살이 피해를 낸 바로 그 자리에서만 터져야 한다.
 'use strict';
 module.exports=async(page,shot,L)=>{
-  const result=await page.evaluate(()=>{
+  const specs={
+    quicksilver:{slot:'skate',taps:[12,36],targets:4},
+    frieren:{slot:'rack',taps:[10,21],targets:1},
+    jongin:{slot:'kiln',taps:[4,8],targets:1},
+    sauron:{slot:'kiln',taps:[1,5],targets:5}
+  };
+  const result=await page.evaluate(specs=>{
     const D=DS,M=D.ultMotion,cv=document.createElement('canvas'),g=cv.getContext('2d',{willReadFrequently:true});
     const modes=['full','inherit','arena','live','auto','small','calm','batch','shield','interrupt','off','expire','replace','clear','reset','end','dead','owner','boss','resist','swap'];
     let count=0;
-    for(const id of ['quicksilver','frieren']){
-      const skate=id==='quicksilver',cls=D.WI[id].cls,save=D.newSave('봄',cls),before=JSON.stringify(save);
+    for(const [id,spec] of Object.entries(specs)){
+      const skate=id==='quicksilver',rack=id==='frieren',eye=id==='sauron',cls=D.WI[id].cls,save=D.newSave('봄',cls),before=JSON.stringify(save);
       const views=[new D.View(cv),new D.View(cv)];
       for(const big of [false,true])for(const side of [1,-1])for(const mode of modes){
         const base=D.wiUlt(id,big),key=['live','inherit'].includes(mode)?D.ascUltSk(base):base;
@@ -25,7 +31,7 @@ module.exports=async(page,shot,L)=>{
             m.units.forEach(o=>{o.x=m.w-o.x-1;o.side=o.side==='ally'?'enemy':'ally';m.place(o);});
           }
         }
-        if(mode==='swap'&&!skate){
+        if(mode==='swap'&&rack){
           const extra=D.enemySpec('goblin',50,{x:u.x+side,y:u.y+1});
           extra.side=side>0?'enemy':'ally';extra.hp=extra.mhp*=8;m.add(extra);
         }
@@ -44,9 +50,9 @@ module.exports=async(page,shot,L)=>{
         v.onScreen=()=>mode!=='off';v.liveDuel=mode==='live';v.sfx=()=>{};
         v.lowFx=mode==='auto';v.lite=v.lowFx||mode==='small';v.fxK=mode==='small'?.55:1;v.calmN=mode==='calm';
         m.units.forEach(o=>v.vu[o.id]=v.mkVu(o,true));
-        m.drain();v.skClock();check(m.cast(u,key,skate?null:foes[0],mode!=='live'),'시전');v.handle(m.drain());
+        m.drain();v.skClock();check(m.cast(u,key,skate?null:eye?{x:foes[0].x,y:foes[0].y}:foes[0],mode!=='live'),'시전');v.handle(m.drain());
         const c=v.skLast[u.id],a=c.motionState,actor=v.vu[u.id],parts=v.skfx.filter(p=>p.a===a);
-        check(a.big===big&&a===(skate?c.skate:c.rack)&&parts.length===(mode==='off'?0:2),'두 층');
+        check(a.big===big&&a===c[spec.slot]&&parts.length===(mode==='off'?0:2),'두 층');
         function paint(fn){
           g.clearRect(0,0,v.W,v.H);fn();check(g.getTransform().isIdentity&&g.globalAlpha===1,'그림 복구');
           const q=g.getImageData(0,0,v.W,v.H).data;
@@ -56,12 +62,12 @@ module.exports=async(page,shot,L)=>{
         const scene=()=>paint(()=>{for(const p of parts)D.skfx.KINDS[p.k].draw(g,p,p.t/p.dur,v.time,v);});
         const first=scene(),taps=[],marks=[];
         check(!!first===(mode!=='off'),'준비');
-        for(let i=1;i<=60;i++){
+        for(let i=1;i<=(eye?68:60);i++){
           if(i===1&&mode==='interrupt')u.dead=true;
-          if(i===5&&mode==='swap'&&!skate&&a.taps.length){
+          if(i===5&&mode==='swap'&&rack&&a.taps.length){
             const hit=a.taps[0].hits[0];if(hit)m.byId[hit.id].dead=true;
           }
-          const dt=i===1&&mode==='batch'?1.85:.05;
+          const dt=i===1&&mode==='batch'?(eye?2.35:1.85):.05;
           m.t+=dt;m.seqTick(dt);v.time=m.t;v.skClock();
           const ev=m.drain();
           for(const h of ev){
@@ -82,14 +88,14 @@ module.exports=async(page,shot,L)=>{
           check(!!jump===!!a.landing&&a.end===a.taps.at(-1),'착지');
           if(jump)check(a.landing.x===jump.x*16+8&&a.landing.y===jump.y*16+10,'착지 칸');
           if(mode==='full'){
-            check(scene()&&scene()!==first&&a.end.hits.length===(skate?4:1),'결정타');
-            if(!skate)check(a.taps.reduce((n,b)=>n+b.push.length,0)===(big?3:2),'밀리는 횟수');
+            check(scene()&&scene()!==first&&a.end.hits.length===spec.targets,'결정타');
+            if(rack)check(a.taps.reduce((n,b)=>n+b.push.length,0)===(big?3:2),'밀리는 횟수');
           }
         }
-        check(a.cut===(mode==='interrupt'||mode==='swap'&&!skate&&!big),'중단 여부');
-        if(mode==='swap'&&!skate&&big)check(a.end.hits[0].id!==a.taps[0].hits[0].id,'각성 추격 대상');
+        check(a.cut===(mode==='interrupt'||mode==='swap'&&rack&&!big),'중단 여부');
+        if(mode==='swap'&&rack&&big)check(a.end.hits[0].id!==a.taps[0].hits[0].id,'각성 추격 대상');
         check(taps.every((b,j)=>['hits','blocks'].every(k=>b[k].join()===a.taps[j][k].map(o=>o.id).join())),'실제 적중');
-        if(!a.cut)check(taps.length===(skate?(big?36:12):(big?21:10)),'끝 박자');
+        if(!a.cut)check(taps.length===spec.taps[+big],'끝 박자');
         if(mode==='shield')check(!a.end.hits.length&&a.end.blocks.length,'보호막');
         check(!v.skSeq[c.qid]&&!v.skfx.some(p=>p.a===a)&&!v.scenes.length,'여운 종료');
         const wear=()=>M.worn(v,actor);
@@ -110,6 +116,11 @@ module.exports=async(page,shot,L)=>{
           m.hurt(u,3,o,{type:'phys'});v.handle(m.drain());check(actor.hit,'피격');u.face=side;actor.hit.t=.5;
           looks.push(dress('hit'));
           check(pin&&looks[0]&&new Set(looks).size===(v.calmN?1:5),'발걸음과 타격');
+          if(eye&&big){
+            check(M.worn(v,w,'snare')&&o.st.slow.t>0,'발목의 둔화');
+            delete o.st.slow;
+            check(!M.worn(v,w,'snare')&&trace()&&dress(),'둔화만 먼저 해제');
+          }
           if(mode==='expire')z.t=0;
           else if(mode==='replace')o.st.mark={...z};
           else if(mode==='owner')z.by='other';
@@ -124,7 +135,18 @@ module.exports=async(page,shot,L)=>{
       if(JSON.stringify(save)!==before)throw Error('저장 변경');
     }
     return [count,D.skfx.stat.err];
-  });
-  L.assert(result[0]===168&&!result[1],'은날과 빛살의 타격과 해제 '+result);
-  for(const id of ['quicksilver','frieren'])await require('./skill-replay')(page,shot,L,id,[5,6,8,10,12,15,18,20,22,25,29]);
+  },specs);
+  L.assert(result[0]===336&&!result[1],'은날, 빛살, 불꽃 창과 낙인의 타격과 해제 '+result);
+  const replay=require('./skill-replay'),marks=[5,6,8,10,12,15,18,20,22,25,29];
+  for(const id of Object.keys(specs)){
+    // 이전 도감이 남으면 그쪽 버튼으로 시간을 넘기고 새 도감은 준비 화면만 찍힌다.
+    await page.evaluate(()=>DS.ui.closeAll());
+    await page.waitForSelector('.sg-pair',{state:'detached'});
+    await replay(page,shot,L,id,marks);
+    const time=await page.evaluate(()=>{
+      const bars=document.querySelectorAll('.sg-pair .sg-meter i');
+      return bars.length===1?5.5*parseFloat(bars[0].style.transform.slice(7)):-1;
+    });
+    L.assert(Math.abs(time-marks.at(-1)/10)<.001,'도감 재생 위치 '+id);
+  }
 };

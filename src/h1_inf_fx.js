@@ -132,19 +132,6 @@ hero('sasuke', ['#5ab0ff', '#1a3a8a', '#d02030', '#b89ae0', '#d8dce6'], 'zap', '
   }
 });
 
-// 루크 스카이워커. 초록 빛 칼을 켜고 앞으로 두 번 긋는다. 첫 박은 나가는 빛줄, 둘째 박은 되돌아오는 빛줄. 각성하면 눈을 감은 자리에서 흰 포스 물결이 번진다.
-hero('luke', ['#5aff6a', '#1a6a2a', '#e8ffe8', '#c8fff0', '#c8f0ff'], 'slash', 'back', 'line', 0.9, function (g, p, f, x, y, s, c) {
-  var L = min(s > 1 ? 96 : 80, p.reach), q = ease(u01(f * 4)), hz = abs(p.dx) >= abs(p.dy), off = p.beat ? 3 : -3, i;
-  var x0 = x + p.dx * 6 + (hz ? 0 : off), y0 = y - 6 + p.dy * 6 + (hz ? off : 0);
-  if (p.beat) { x0 += p.dx * (L - 6); y0 += p.dy * (L - 6); }
-  var sx = p.beat ? -p.dx : p.dx, sy = p.beat ? -p.dy : p.dy, x1 = x0 + sx * (L - 6) * q, y1 = y0 + sy * (L - 6) * q, a = f < .65 ? 1 : (1 - f) / .35;
-  g.globalAlpha *= a;
-  thick(g, x0, y0, x1, y1, 5, c[2], null); thick(g, x0, y0, x1, y1, 3, c[1], null); thick(g, x0, y0, x1, y1, 1, W, null);
-  g.globalAlpha /= a;
-  if (q < 1) spark(g, x1, y1, rnd(4 * s), c[3]);
-  if (s > 1 && p.beat === 0) for (i = 0; i < 3; i++) { var k = u01(f * 1.8 - i * .25); if (k > 0 && k < 1) ring(g, x + p.bx, y - 4 + p.by, 10 + 30 * k, 6 + 14 * k, p.lean ? 10 : 18, 1, c[5], i); }
-});
-
 // 보로미르. 칼을 땅에 꽂고 뿔나팔을 길게 분다. 둥근 소리 물결이 세 겹 퍼진다. 각성하면 물결이 넷으로 더 멀리 간다.
 hero('boromir', ['#f6d880', '#7a2a2a', '#ece2c8', '#fff0b0', '#9a9aa4'], 'shout', 'rise', 'self', 1.5, function (g, p, f, x, y, s, c) {
   var i, m = s > 1 ? 4 : 3;

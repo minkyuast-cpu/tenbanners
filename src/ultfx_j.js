@@ -1,59 +1,21 @@
 // 명품 필살기 (j): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
-//   열 명의 물질이 서로 멀다: 실(도플라밍고) · 눈(사우론) · 손가락 총(마키마) · 카드와 껌(히소카) · 뒤틀리는 손(마히토)
+//   물질이 서로 멀다: 실(도플라밍고) · 손가락 총(마키마) · 카드와 껌(히소카) · 뒤틀리는 손(마히토)
 //   · 뱀(오로치마루) · 초록 번개(볼드모트) · 공책(라이토, 읽을 글자 없음) · 푸른 번개(팰퍼틴) · 검은 칼(헬라).
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
 var X = DS.skfx, U = DS.ultfx; if (!X || !U) return;
-var sin = Math.sin, cos = Math.cos, PI = Math.PI, max = Math.max, min = Math.min, u01 = U.u01, out = U.out, frame = U.frame;
+var sin = Math.sin, cos = Math.cos, PI = Math.PI, max = Math.max, u01 = U.u01, out = U.out, frame = U.frame;
 function reg(sid, big, guest, cast, beat, mark) { if (DS.SKILLS[sid]) X.reg(sid, { tier: big ? 5 : 4, guest: guest, own: 1, cast: function (c) { if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c); cast(c); }, beat: beat, mark: mark }); }
 function tgt(c) { var id = c.ids && c.ids[0], p = id != null ? c.pos(id) : null; return { id: id, x: p ? p[0] : c.cx, y: p ? p[1] : c.cy }; }
 function disc(g, x, y, rx, ry, keep) { if (!keep) g.beginPath(); for (var i = 0; i < 20; i++) { var a = i / 20 * PI * 2; g[i ? 'lineTo' : 'moveTo'](x + cos(a) * rx, y + sin(a) * ry); } g.closePath(); }
-function hoop(g, x, y, rx, ry, t) { disc(g, x, y, rx, ry); disc(g, x, y, max(0.1, rx - t), max(0.1, ry - t * ry / rx), 1); g.fill('evenodd'); }
 function seg(g, x0, y0, x1, y1, w, keep) { var dx = x1 - x0, dy = y1 - y0, L = Math.sqrt(dx * dx + dy * dy) || 1, nx = -dy / L * w / 2, ny = dx / L * w / 2; if (!keep) g.beginPath(); g.moveTo(x0 + nx, y0 + ny); g.lineTo(x1 + nx, y1 + ny); g.lineTo(x1 - nx, y1 - ny); g.lineTo(x0 - nx, y0 - ny); g.closePath(); if (!keep) g.fill(); }      // 굵은 곧은 줄 (keep: 지금 path 에 보태기만 한다. 같은 빛깔은 path 하나로 칠해 한 프레임 40개를 넘지 않게)
 function wait(sid, T) { X.def(sid, { beats: [T] }); }      // 한 방 그대로, 준비 동작의 틈만 둔다 (skdmg live 로 잰다)
 
 // ───────── 돈키호테 도플라밍고 · 새장 / 오색실: 실 ─────────
 X.sound && X.sound('dof_str', function (tone, noise) { tone(1320, 660, 0.12, 'triangle', 0.04); noise(0.1, 0.12, 5200, 0.8, 0, 'highpass'); }, 1.3);
-// ───────── 사우론 · 불타는 눈 / 반지 하나: 눈 ─────────
-var SA = { fire: '#ff6a1a', hot: '#ffd070', dark: '#1a0a08', ember: '#c8321a', gold: '#ffd24a' };
-// 하늘에 뜬 불의 눈: 불꽃 테두리의 아몬드 꼴, 세로로 갈라진 검은 눈동자. 맞을 자리를 내려다본다
-X.kind('sauron_eye', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var e = out(f / 0.35), a = f > 0.85 ? (1 - f) / 0.15 : 1, Wd = p.w * e, H = p.w * 0.42 * e, k = V.calmN ? 0 : time * 10, i, cy = y - p.h;
-  g.globalAlpha = a * 0.25; g.fillStyle = SA.fire; disc(g, x, cy, Wd * 1.3, H * 1.8); g.fill();
-  g.globalAlpha = a; g.fillStyle = SA.fire; g.beginPath(); for (i = 0; i <= 16; i++) { var s = i / 16, xx = -Wd + s * 2 * Wd, j = 1 + 0.25 * sin(k + i * 2.1); g[i ? 'lineTo' : 'moveTo'](x + xx, cy - H * sin(PI * s) * j - 2); } for (i = 16; i >= 0; i--) { var s2 = i / 16; g.lineTo(x - Wd + s2 * 2 * Wd, cy + H * sin(PI * s2) + 2); } g.fill();
-  g.fillStyle = SA.hot; g.beginPath(); g.moveTo(x - Wd * 0.8, cy); g.quadraticCurveTo(x, cy - H * 1.1, x + Wd * 0.8, cy); g.quadraticCurveTo(x, cy + H * 1.1, x - Wd * 0.8, cy); g.fill();
-  g.fillStyle = SA.dark; g.beginPath(); g.moveTo(x, cy - H * 0.95); g.quadraticCurveTo(x + 3, cy, x, cy + H * 0.95); g.quadraticCurveTo(x - 3, cy, x, cy - H * 0.95); g.fill();
-  if (f > 0.4) { g.globalAlpha = a * 0.3 * min(1, (f - 0.4) * 4); g.fillStyle = SA.fire; g.beginPath(); g.moveTo(x - 3, cy + H); g.lineTo(x - p.r, y + 4); g.lineTo(x + p.r, y + 4); g.lineTo(x + 3, cy + H); g.fill(); }      // 내려다보는 눈빛
-  g.globalAlpha = 1;
-} });
-// 하나의 반지 (각성): 글자 없는 금빛 고리가 돌며 맞을 자리 위로 내려앉는다
-X.kind('sauron_ring', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var q = out(f / 0.8), a = f > 0.85 ? (1 - f) / 0.15 : 1, r = 26 - 10 * q, h = 40 * (1 - q), sp = V.calmN ? 0.3 : sin(time * 7) * 0.9;
-  g.globalAlpha = a * 0.3; g.fillStyle = SA.fire; hoop(g, x, y - 6 - h, r + 3, (r + 3) * (0.3 + 0.25 * sp), 4);
-  g.globalAlpha = a; g.fillStyle = SA.gold; hoop(g, x, y - 6 - h, r, r * (0.3 + 0.25 * sp), 3.4); g.fillStyle = SA.hot; hoop(g, x, y - 7 - h, r - 0.6, (r - 0.6) * (0.3 + 0.25 * sp), 0.8);
-  g.globalAlpha = 1;
-} });
+// 불타는 눈의 그림은 emberkiln.js에서 맡는다.
 X.sound && X.sound('sau_roar', function (tone, noise) { noise(0.45, 0.26, 300, 0.6, 0, 'lowpass'); tone(70, 40, 0.45, 'sawtooth', 0.1); }, 1.6);
-function sauron(sid, big) {
-  if (!DS.SKILLS[sid]) return;
-  reg(sid, big, 'sauron', function (c) { c.dim(1.5).castPose(SA.fire).pose('rise', 0.4, 3).sfx('dark'); },
-  function (c) {
-    var x = c.cx, y = c.cy;
-    c.boom('sau_roar').shake(big ? 0.42 : 0.3).stop(big ? 0.08 : 0.06).light(x, y, 44, SA.hot, 0.8, 0.5).flash(SA.hot, big ? 0.09 : 0.06);
-    c.fx('shock', { x: x, y: y, r0: 4, r: big ? 46 : 36, w: 4, c: SA.fire, dust: SA.ember, dur: 0.6 });
-    c.fx('stain', { x: x, y: y + 0.3, r: big ? 28 : 22, a: 0.6, c: SA.dark, c2: SA.fire, dur: 2.6 });
-    c.burst(x, y, [SA.fire, SA.hot, SA.ember, SA.dark], big ? 22 : 14, { spd: 70, up: 70, grav: 120, life: 0.8, size: 3 });
-    c.fx('crack', { x: x, y: y + 0.2, r: big ? 32 : 24, n: 8, c: SA.fire, dur: 2.4 });
-  }, function (c, e) {
-    var d = e.dur, x = c.cx, y = c.cy;
-    c.fx('sauron_eye', { x: x, y: y, w: big ? 34 : 28, h: big ? 40 : 34, r: big ? 34 : 28, dur: d + 0.55 });
-    if (big) c.fx('sauron_ring', { x: x, y: y, dur: d + 0.1 });
-    c.sfx('fireRoar').light(x, y - 2.5, 30, SA.fire, 0.5, d);
-  });
-}
-sauron('w_sauron', false); sauron('w_sauron_x', true);
-
 // 둥근 끝의 굵은 줄들: 밑칠(굵게, 어둡게) 뒤에 살빛을 얹는다. 빛깔마다 path 하나
 function limb(g, P, w, c0, c1) { g.lineCap = 'round'; g.lineJoin = 'round'; [[c0, w + 2.6], [c1, w]].forEach(function (C) { g.strokeStyle = C[0]; g.lineWidth = C[1]; g.beginPath(); P.forEach(function (q) { g.moveTo(q[0], q[1]); for (var i = 2; i < q.length; i += 2) g.lineTo(q[i], q[i + 1]); }); g.stroke(); }); g.lineCap = 'butt'; g.lineJoin = 'miter'; }
 // crimpglove.js에서 실제 명중에 맞춘다. 공격 판정은 한 번이다.

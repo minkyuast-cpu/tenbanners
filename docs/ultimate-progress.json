@@ -337,5 +337,13 @@
   {"id":"frieren","cls":"mag","version":"8.7.65"},
   {"id":"nick","cls":"arc","version":"8.7.65"},
   {"id":"ghost","cls":"sha","version":"8.7.65"},
-  {"id":"hyungseok","cls":"cle","version":"8.7.65"}
+  {"id":"hyungseok","cls":"cle","version":"8.7.65"},
+  {"id":"luke","cls":"inf","version":"8.7.66"},
+  {"id":"mikasa","cls":"fly","version":"8.7.66"},
+  {"id":"shrek","cls":"mar","version":"8.7.66"},
+  {"id":"dash","cls":"cav","version":"8.7.66"},
+  {"id":"aki","cls":"arc","version":"8.7.66"},
+  {"id":"ttochi","cls":"cle","version":"8.7.66"},
+  {"id":"sauron","cls":"sha","version":"8.7.66"},
+  {"id":"jongin","cls":"mag","version":"8.7.66"}
 ]

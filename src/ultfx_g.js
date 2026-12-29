@@ -1,6 +1,6 @@
 // 명품 필살기 (g): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
 //   저마다 실루엣이 하나씩: 유타 = 등 뒤의 리카, 차해인 = 고리 짓는 칼춤과 백합, 트랭크스 = 지그재그 칼과 불덩이, 울버린 = 세 줄 발톱,
-//   루크 = 빛의 부채, 스티브 = 튕기는 방패, 아라고른 = 깃발과 맹세(oathmast.js), 배트맨 = 망토와 박쥐 떼, 유중혁 = 깨지는 하늘
+//   루크 = 빛의 부채(stonehilt.js), 스티브 = 튕기는 방패, 아라고른 = 깃발과 맹세(oathmast.js), 배트맨 = 망토와 박쥐 떼, 유중혁 = 깨지는 하늘
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
@@ -15,7 +15,6 @@ function band(g, P, w) {      // 점을 잇는 띠. w(0~1) = 그 자리의 반 �
   for (i = n; i >= 0; i--) g.lineTo(P[i][0] - L[i][0], P[i][1] - L[i][1]); g.closePath(); g.fill();
 }
 function open(c) { if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c); c.a0 = c.ang; c.o = [c.ux, c.uy]; c.s = c.dx < -0.01 ? -1 : 1; return c; }
-function on(c, d, s) { return [c.o[0] + cos(c.a0) * d - sin(c.a0) * (s || 0), c.o[1] + sin(c.a0) * d + cos(c.a0) * (s || 0)]; }      // 앞으로 d칸, 옆으로 s칸
 function tgt(c) { var id = c.ids && c.ids[0], p = id != null ? c.pos(id) : null; return { id: id, x: p ? p[0] : c.cx, y: p ? p[1] : c.cy }; }
 function bang(c, big, snd, x, y, col, cols, an, sp) { c.boom(snd).shake(big ? 0.45 : 0.28).stop(big ? 0.09 : 0.06).light(x, y, 44, col, 0.75, 0.3).spray(x, y - 0.2, cols, big ? 18 : 12, an, sp, { spd: 125, up: 44, life: 0.55, size: 2 }); if (big) c.flash(col, 0.09); }
 function chips(c, cols, n) { c.hits(function (x, y) { c.burst(x, y - 0.2, cols, n || 4, { spd: 50, up: 38, life: 0.45, size: 2 }); }, 4); }
@@ -109,38 +108,8 @@ function wolvie(sid, big) {
 }
 wolvie('w_wolvie', false); wolvie('w_wolvie_x', true);
 
-// ───────── 루크 · 빛의 부채 ─────────
-var LU = { green: '#3dff6e', pale: '#eaffea', deep: '#0c5a2a', sky: '#bfe4ff', rock: '#929cb4', dark: '#3f4456' };
-// 곧은 빛의 칼이 돌며 지나간 자리에 부채가 남는다. t0 뒤에 휘두른다
-X.kind('luke_saber', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, q = X.ease(u01(el / p.go)), a = el < p.go ? 1 : 1 - u01((el - p.go - 0.08) / (p.dur - p.go - 0.08)), L = p.len * out(el * 12), A = p.a0 + (p.a1 - p.a0) * q, B = p.a0 + (p.a1 - p.a0) * max(0, q - 0.62 * (1 - u01((el - p.go) * 2) * 0.3)), i, s = p.a1 > p.a0;
-  g.save(); g.translate(x, y - 5);
-  for (i = 0; i < 3; i++) { var b = B + (A - B) * i / 3.4; g.globalAlpha = a * [0.16, 0.24, 0.4][i]; g.fillStyle = i === 2 ? LU.pale : LU.green; g.beginPath(); g.arc(0, 0, L * (1 - i * 0.03), b, A, !s); g.arc(0, 0, L * 0.14, A, b, s); g.closePath(); g.fill(); }
-  g.rotate(A); [[LU.green, 6.5, 0.3], [LU.green, 3.6, 0.95], [W, 1.7, 1]].forEach(function (C) { g.globalAlpha = a * C[2]; g.fillStyle = C[0]; g.beginPath(); g.moveTo(7, -C[1]); g.lineTo(L - 3, -C[1]); g.quadraticCurveTo(L + C[1], 0, L - 3, C[1]); g.lineTo(7, C[1]); g.closePath(); g.fill(); }); g.globalAlpha = a; g.fillStyle = LU.dark; g.fillRect(-2, -1.8, 9, 3.6); g.restore(); g.globalAlpha = 1;
-} });
-// 떠오르는 바위들: 숨을 멈춘 듯 떠 있다가 한꺼번에 떨어진다
-X.kind('luke_rocks', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, up = out(el * 2), dn = u01((el - p.hit) * 4), i, a = 1 - u01((el - p.hit - 0.25) * 4); frame(g, x, y, p.a, function () { for (i = 0; i < 9; i++) { var d = (0.16 + (i + hs(i, 3)) / 10) * p.len, sd = (i % 2 ? 1 : -1) * (13 + 15 * hs(i, 5)), r = 5 + 5 * hs(i, 8), h = (18 + 24 * hs(i, 11)) * up * (1 - dn * dn) + (V.calmN ? 0 : sin(el * 5 + i) * 1.2); g.save(); g.translate(d, sd); g.rotate(-p.a); g.globalAlpha = a * 0.3; g.fillStyle = '#0a0c14'; g.beginPath(); g.ellipse(0, 6, r * 0.9, r * 0.35, 0, 0, 7); g.fill(); g.translate(0, -h); g.rotate((hs(i, 2) - 0.5) * 1.4 * up); g.globalAlpha = a; g.fillStyle = LU.dark; poly(g, [-r, r * 0.3, -r * 0.7, -r * 0.7, r * 0.2, -r, r, -r * 0.3, r * 0.8, r * 0.7, -r * 0.3, r]); g.fillStyle = LU.rock; poly(g, [-r * 0.8, r * 0.1, -r * 0.6, -r * 0.6, r * 0.2, -r * 0.85, r * 0.7, -r * 0.3, 0, r * 0.1]); g.restore(); } }); g.globalAlpha = 1;
-} });
-// 밀어내는 힘: 앞으로 볼록한 투명한 물결 셋
-X.kind('luke_push', { L: 1, draw: function (g, p, f, time, V, x, y) { frame(g, x, y - 4, p.a, function () { for (var i = 0; i < 4; i++) { var q = u01(f * 1.5 - i * 0.14), d = p.len * X.ease(q), r = 15 + 20 * q; if (q <= 0 || q >= 1) continue; g.globalAlpha = (1 - q) * (i ? 0.45 : 0.85); g.fillStyle = i % 2 ? LU.sky : W; g.beginPath(); g.moveTo(d - 8, -r); g.quadraticCurveTo(d + r * 0.75, 0, d - 8, r); g.quadraticCurveTo(d + r * 0.75 - 9, 0, d - 8, -r); g.fill(); } }); g.globalAlpha = 1; } });
+// 빛 칼의 울림은 다른 병과도 함께 쓴다.
 X.sound && X.sound('lukeHum', function (tone, noise) { tone(92, 128, 0.2, 'sawtooth', 0.12); tone(128, 84, 0.24, 'sawtooth', 0.12, 0.14); noise(0.2, 0.08, 700, 0.8, 0.05, 'bandpass'); }, 1.5);
-function luke(sid, big) {
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'luke', own: 1,
-    cast: function (c) {
-      open(c).dim(big ? 1.5 : 1.2).castPose(LU.green).sfx('lukeHum').light(c.ux, c.uy, 40, LU.green, 0.6, 0.5); var a = c.a0;
-      if (big) { c.pose('rise', 0.5, 5); c.fx('luke_rocks', { x: c.ux, y: c.uy, a: a, len: 88, hit: 0.6, dur: 1.15 }); c.at(0.34, function () { c.sfx('lukeHum'); c.fx('luke_saber', { x: c.o[0], y: c.o[1], a0: a - c.s * 2.3, a1: a + c.s * 0.1, len: 112, go: 0.27, dur: 0.95 }); }); }
-      else { c.fx('luke_saber', { x: c.ux, y: c.uy, a0: a - c.s * 0.95, a1: a + c.s * 0.75, len: 90, go: 0.26, dur: 0.44 }); c.at(0.44, function () { c.sfx('lukeHum'); c.fx('luke_saber', { x: c.o[0], y: c.o[1], a0: a + c.s * 0.8, a1: a - c.s * 0.7, len: 96, go: 0.24, dur: 0.75 }); }); }
-    },
-    beat: function (c, i, last) {
-      var a = c.a0, m = on(c, big ? 3 : 2.6), cols = [LU.green, LU.pale, W];
-      if (!last) { if (big) { c.fx('luke_push', { x: c.o[0], y: c.o[1], a: a, len: 96, dur: 0.6 }); c.sfx('quakeHit').shake(0.2); } else c.sfx('soroCut').shake(0.14); if (!c.calm) c.lunge(cos(a), sin(a)); chips(c, big ? [LU.sky, W] : cols); return; }
-      if (!c.calm) c.lunge(cos(a), sin(a)); bang(c, big, big ? 'yoruCut' : 'soroCut', m[0], m[1], LU.green, cols, a, 1.2);
-      c.fx('uf_scar', { x: c.o[0] + cos(a) * 0.6, y: c.o[1] + 0.35 + sin(a) * 0.6, a: a, len: big ? 98 : 78, w: big ? 2.4 : 1.7, c: LU.green, c2: LU.pale, grow: 0.12, dur: 2.2 }); if (big) { c.wash(LU.deep, 0.08, 0.8); c.fx('shock', { x: m[0], y: m[1] + 0.2, r0: 6, r: 50, w: 4, c: LU.green, dust: LU.rock, dur: 0.5 }); }
-      c.at(0.26, function () { c.ring(c.o[0], c.o[1], big ? 50 : 34, LU.green, { dur: 0.5, rise: 6 }).sfx('shield'); });
-    } });
-}
-luke('w_luke', false); luke('w_luke_x', true);
 
 // ───────── 스티브 로저스 · 튕기는 방패 ─────────
 X.sound && X.sound('stibuClang', function (tone, noise) { tone(1320, 1250, 0.28, 'triangle', 0.12); tone(1990, 1900, 0.18, 'sine', 0.07); noise(0.04, 0.2, 3800, 0.8, 0, 'highpass'); }, 1.4);

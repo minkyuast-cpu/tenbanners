@@ -1,12 +1,12 @@
 // 명품 필살기 (al): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
 //   얼굴 · 몸 · 손은 그리지 않고 물건과 장면 하나로 그 사람이 되게 한다:
 //   말풍선과 발굽 자국(echobrass.js) · 닻과 쇠사슬(keelguard.js) · 당근 펜과 소리 물결(voicecoil.js) · 발바닥 얼음과자(닉)
-//   · 쭉 늘어나는 고무 띠(엘라스티걸) · 물 위의 물살(대시).
+//   · 쭉 늘어나는 고무 띠(엘라스티걸) · 물 위의 물살(wakewheel.js).
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
 var X = DS.skfx, U = DS.ultfx; if (!X || !U) return;
-var sin = Math.sin, cos = Math.cos, PI = Math.PI, max = Math.max, min = Math.min, abs = Math.abs, hs = X.hs, W = '#ffffff', u01 = U.u01, out = U.out, frame = U.frame;
+var sin = Math.sin, cos = Math.cos, PI = Math.PI, max = Math.max, min = Math.min, hs = X.hs, W = '#ffffff', u01 = U.u01, out = U.out, frame = U.frame;
 function reg(sid, big, guest, cast, beat) { if (DS.SKILLS[sid]) X.reg(sid, { tier: big ? 5 : 4, guest: guest, own: 1, cast: function (c) { if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c); cast(c); }, beat: beat }); }
 function disc(g, x, y, rx, ry, keep) { if (!keep) g.beginPath(); g.moveTo(x + rx, y); g.ellipse(x, y, max(0.1, rx), max(0.1, ry), 0, 0, PI * 2); }
 function seg(g, x0, y0, x1, y1, w, keep) { var dx = x1 - x0, dy = y1 - y0, L = Math.sqrt(dx * dx + dy * dy) || 1, nx = -dy / L * w / 2, ny = dx / L * w / 2; if (!keep) g.beginPath(); g.moveTo(x0 + nx, y0 + ny); g.lineTo(x1 + nx, y1 + ny); g.lineTo(x1 - nx, y1 - ny); g.lineTo(x0 - nx, y0 - ny); g.closePath(); if (!keep) g.fill(); }
@@ -14,16 +14,11 @@ function seg(g, x0, y0, x1, y1, w, keep) { var dx = x1 - x0, dy = y1 - y0, L = M
 function line2(g, P, w, c0, c1) { g.lineCap = 'round'; g.lineJoin = 'round'; [[c0, w + 2.6], [c1, w]].forEach(function (C) { if (!C[0]) return; g.strokeStyle = C[0]; g.lineWidth = C[1]; g.beginPath(); P.forEach(function (q) { g.moveTo(q[0], q[1]); for (var i = 2; i < q.length; i += 2) g.lineTo(q[i], q[i + 1]); }); g.stroke(); }); g.lineCap = 'butt'; g.lineJoin = 'miter'; }
 function wait(sid, T) { X.def(sid, { beats: [T] }); }      // 한 방 그대로, 준비 동작의 틈만 둔다 (skdmg live 로 잰다)
 function fade(f, a) { return f > a ? max(0, (1 - f) / (1 - a)) : 1; }
-// 실루엣 붓: 점을 이어 칠한다 (keep 이면 지금 path 에 보태기만). 같은 빛깔은 path 하나로
-function pk(g, a) { g.moveTo(a[0], a[1]); for (var i = 2; i < a.length; i += 2) g.lineTo(a[i], a[i + 1]); g.closePath(); }
 function band(g, P, w) { var n = P.length - 1, i, A, B, d, q, L = []; if (n < 1) return; g.beginPath(); for (i = 0; i <= n; i++) { A = P[max(0, i - 1)]; B = P[min(n, i + 1)]; d = Math.sqrt((B[0] - A[0]) * (B[0] - A[0]) + (B[1] - A[1]) * (B[1] - A[1])) || 1; q = w(i / n); L.push([(B[1] - A[1]) / d * q, -(B[0] - A[0]) / d * q]); g.lineTo(P[i][0] + L[i][0], P[i][1] + L[i][1]); } for (i = n; i >= 0; i--) g.lineTo(P[i][0] - L[i][0], P[i][1] - L[i][1]); g.closePath(); g.fill(); }      // 점을 잇는 띠, w = 그 자리의 반 굵기
 function curve(a, n) { var P = [], i; for (i = 0; i <= n; i++) { var q = i / n, u = 1 - q; P.push([u * u * u * a[0] + 3 * u * u * q * a[2] + 3 * u * q * q * a[4] + q * q * q * a[6], u * u * u * a[1] + 3 * u * u * q * a[3] + 3 * u * q * q * a[5] + q * q * q * a[7]]); } return P; }      // 세 번 굽은 곡선의 점들
 function star(g, x, y, r, n) { g.moveTo(x + r, y); for (var i = 1; i < n * 2; i++) { var an = i * PI / n, rr = i % 2 ? r * 0.28 : r; g.lineTo(x + cos(an) * rr, y + sin(an) * rr); } g.closePath(); }
 function bolt1(g, x0, y0, x1, y1, n, amp, sd, w) { var dx = x1 - x0, dy = y1 - y0, L = Math.sqrt(dx * dx + dy * dy) || 1, nx = -dy / L, ny = dx / L, px = x0, py = y0, i; for (i = 1; i <= n; i++) { var q = i / n, o = i < n ? (hs(i, sd) - 0.5) * 2 * amp : 0, qx = x0 + dx * q + nx * o, qy = y0 + dy * q + ny * o; seg(g, px, py, qx, qy, w, 1); px = qx; py = qy; } }      // 들쭉날쭉한 번개 줄 (지금 path 에 더한다)
 function upx(w) { return [w.x * 16 + 8, w.y * 16 + 2]; }      // 맞은 이의 발밑 (그림 좌표)
-// 달린 길: 쓴 이 칸에서 c.tiles 를 잇는 꺾인 길 (그림 좌표). along 은 길의 비율 q 자리와 그때의 방향
-function route(c) { var P = [[c.o[0] * 16 + 8, c.o[1] * 16 + 4]], T = c.tiles || [], i; for (i = 0; i < T.length; i++) P.push([T[i][0] * 16 + 8, T[i][1] * 16 + 4]); if (P.length < 2) P.push([P[0][0] + cos(c.ang) * 48, P[0][1] + sin(c.ang) * 48]); return P; }
-function along(P, q) { var d = max(0, min(1, q)) * (P.length - 1), i = min(P.length - 2, Math.floor(d)), u = d - i, A = P[i], B = P[i + 1]; return [A[0] + (B[0] - A[0]) * u, A[1] + (B[1] - A[1]) * u, Math.atan2(B[1] - A[1], B[0] - A[0])]; }
 // 맞은 이들의 그림 좌표를 모은다
 function pts(V, to, dy) { var P = [], i; for (i = 0; i < to.length; i++) { var w = V.vu && V.vu[to[i]]; if (w) P.push([w.x * 16 + 8, w.y * 16 + (dy || 0)]); } return P; }
 
@@ -63,25 +58,5 @@ function elasti(sid, big) {
   });
 }
 elasti('w_elasti', false); elasti('w_elasti_x', true);
-
-// ───────── 대시 · 물 위 달리기 / 엄마 몰래 전력 질주: 물 위로 갈라지는 물살 ─────────
-var DH = { water: '#3a9ad8', wdk: '#1a5a9a', foam: '#e8f6ff', red: '#e8302a' };
-// 달린 길 양옆으로 흰 물보라 두 줄이 갈라져 솟고, 길 위에 붉은 잔상 줄 셋, 끝에서 미끄러지며 멈추는 큰 물보라
-X.kind('dash_wake', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var q = out(u01(f / 0.45)), a = fade(f, 0.75), P = p.P, H = along(P, q), i, n = 8, stop = u01((f - 0.42) / 0.45);
-  g.globalAlpha = a; [[DH.water, 1.25], [DH.foam, 1]].forEach(function (C) { g.fillStyle = C[0]; g.beginPath(); for (i = 0; i < n; i++) { var z = (i + 0.5) / n; if (z > q) break; var F = along(P, z), age = u01((f - z * 0.45) / 0.45), h = (8 + hs(i, 3) * 5) * (1 - age) * p.sz * C[1], nx = -sin(F[2]), ny = cos(F[2]); if (h < 1) continue; for (var s = -1; s <= 1; s += 2) { var bx = F[0] + nx * s * (10 + age * 6), by = F[1] + ny * s * (5 + age * 3); pk(g, [bx - 5 * C[1], by, bx - 3 + nx * s * 4, by - h, bx + nx * s * 2, by - h * 0.55, bx + 3 + nx * s * 5, by - h * 0.9, bx + 5 * C[1], by]); } } g.fill(); });      // 길 양옆으로 갈라져 솟는 흰 물보라 두 줄
-  g.globalAlpha = a * (1 - stop * 0.6); g.lineCap = 'round'; g.strokeStyle = DH.red; for (var k = -1; k <= 1; k++) { g.lineWidth = 2.4 - abs(k) * 0.6; g.beginPath(); for (i = 0; i <= 20; i++) { var z2 = i / 20 * q, R = along(P, z2), off = k * 5; g[i ? 'lineTo' : 'moveTo'](R[0] - sin(R[2]) * off, R[1] - 8 + cos(R[2]) * off * 0.6); } g.stroke(); } g.lineCap = 'butt';      // 길 위에 남는 붉은 잔상 줄 셋
-  if (stop > 0 && stop < 1) { var E = along(P, 1), R2 = (16 + 40 * out(stop)) * p.sz; g.globalAlpha = a * (1 - stop); [[DH.water, 1.15], [DH.foam, 1]].forEach(function (C) { g.fillStyle = C[0]; g.beginPath(); for (i = 0; i < 9; i++) { var an = PI + E[2] + (i - 4) * 0.28, r = R2 * C[1] * (0.7 + 0.3 * hs(i, 7)), ex = E[0] + cos(an) * r * 0.5, ey = E[1] - 6 + sin(an) * r * 0.3 - r * 0.5 * (1 - abs(i - 4) / 5); pk(g, [E[0] - 4, E[1], ex, ey, E[0] + 4, E[1]]); } g.fill(); }); }      // 끝에서 미끄러지며 멈추는 큰 물보라
-  g.globalAlpha = 1;
-} });
-function dash(sid, big) {
-  if (!DS.SKILLS[sid]) return;      // 달려 지나가는 기술이라 엔진 박자 그대로
-  reg(sid, big, 'dash', function (c) { c.o = [c.ux, c.uy]; c.dim(1.5).castPose(DH.water).sfx('zap'); }, function (c) {
-    c.fx('dash_wake', { x: c.o[0], y: c.o[1], P: route(c), sz: big ? 1.3 : 1.1, dur: 1.1 });
-    c.boom('water').shake(big ? 0.36 : 0.26).stop(0.05);
-    c.hits(function (x, y, k) { c.at(k * 0.05, function () { c.burst(x, y, [DH.foam, DH.water], 6, { spd: 60, up: 70, grav: 160, life: 0.5, size: 2 }); c.sfx('mar_splash'); }); }, 6);
-  });
-}
-dash('w_dash', false); dash('w_dash_x', true);
 
 })();

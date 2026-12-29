@@ -196,13 +196,6 @@ guest('dokja', ['#8fd0ff','#3a3a58','#ffffff','#c8f0ff'], 'runeTick', 'rise', 's
   ring(g,x,y+4,30*s*q,15*s*q,p.lean ? 8 : 12,2,c[1],0);
 }, true);
 // ── 법사 ──
-// 최종인. 불로 빚은 창이 날아가 꽂히고 불기둥이 선다.
-guest('jongin', ['#ff7a2a','#c8322c','#ffe45c','#ffb03a'], 'fireRoar', 'back', 'tile', function (g,p,f,x,y,s,c) {
-  var m = Math.sqrt(p.bx*p.bx+p.by*p.by) || 1, ax = -p.bx/m, ay = -p.by/m, q = u01(f*4.5), sx = x+p.bx*(1-q), sy = y+p.by*(1-q)-8, i;
-  if (q < 1) { for (i = 0; i < 7; i++) { var w = i < 2 ? 2 : i < 5 ? 4 : 3; R(g,sx-ax*i*4-w/2,sy-ay*i*4-w/2,w,w,i < 2 ? W : i%2 ? c[1] : c[3]); } return; }
-  for (i = -2; i <= 2; i++) { var h = max(2,rnd((34-abs(i)*9)*s*sin(u01((f-.22)*1.5)*PI)*(1+.2*sin(f*30+i)))); R(g,x+i*4-2,y+4-h,4,h,abs(i) > 1 ? c[2] : c[1]); R(g,x+i*4-1,y+6-h,2,max(1,h-5),c[3]); }
-  ring(g,x,y+4,18*s*ease(f),9*s*ease(f),8,2,c[1],0);
-});
 // 라이. 붉은 기운이 둘레를 덮고 모두가 무릎을 꿇는다.
 guest('rai', ['#e0342c','#5a1018','#ff9a8a','#ff5a6a'], 'dark', 'rise', 'self', function (g,p,f,x,y,s,c) {
   var q = ease(u01(f*2)), r = 44*s*q, n = p.lean ? 6 : 10, i;

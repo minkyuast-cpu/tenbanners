@@ -9,6 +9,9 @@ module.exports=async (page,shot,L)=>{
     let fields=0,duels=0,inherited=0;
     const counts=[];
     const correction={
+      jongin:['3.8','4.8'],
+      sauron:['2.4','3.1'],
+      luke:['1.2,1.2','1.5,1.5'],
       frieren:['0.624,0.624,0.624,0.624,1.497','0.548,0.548,0.548,0.548,0.548,0.548,1.865'],
       jeangrey:['3.6','4.5'],
       dooly:['2.2','2.9'],
@@ -87,6 +90,10 @@ module.exports=async (page,shot,L)=>{
         if(after&&!field){
           const M=D.ultMotion,actor=v.vu[u.id],victim=v.vu[target.id];
           const traces=[];
+          if(id==='luke')traces.push([actor,'attire']);
+          if(id==='mikasa'||id==='sauron')traces.push([actor,'attire'],[victim,'seam']);
+          if(id==='sauron'&&big)traces.push([victim,'snare']);
+          if(id==='aki'||id==='dash'||big&&(id==='shrek'||id==='ttochi'))traces.push([actor,'attire'],[victim,'snare']);
           if((id==='gildong'&&big)||['nick','ghost','hyungseok'].includes(id))traces.push([actor,'attire'],[victim,'snare']);
           if(id==='quicksilver'||id==='douner')traces.push([actor,'attire'],[victim,'seam']);
           if(id==='zenitsu'&&big)traces.push([victim,'snare']);
@@ -298,5 +305,5 @@ module.exports=async (page,shot,L)=>{
     return {fields,duels,inherited,errors:D.skfx.stat.err,counts};
   },roster);
   console.log('hits',result.counts.join(','));
-  L.assert(result.fields===520&&result.duels===1040&&result.inherited===976&&!result.errors,'들판 520회, 전당 양쪽 1040회와 계승 976회');
+  L.assert(result.fields===536&&result.duels===1072&&result.inherited===1008&&!result.errors,'들판 536회, 전당 양쪽 1072회와 계승 1008회');
 };

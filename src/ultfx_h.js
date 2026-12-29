@@ -20,7 +20,6 @@ function volt(g, P, w, core, rim, a) { [[3, rim, 0.25], [1.5, rim, 1], [0.7, cor
 function kn(V, el, r) { return V.calmN ? 0 : Math.floor(el * r); }
 function con(c) { if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c); c.a0 = c.ang; c.o = [c.ux, c.uy]; c.s0 = c.cx < c.ux - 0.01 ? -1 : 1; }
 function marks(c) { var Q = []; (c.ids || []).forEach(function (id) { var p = c.pos(id); if (p) Q.push([p[0], p[1], id]); }); return Q.length ? Q : (c.tiles || []).map(function (t) { return [t[0], t[1], null]; }); }      // 맞는 이들의 지금 자리
-function mid(Q, c) { var x = 0, y = 0; if (!Q.length) return [c.cx, c.cy]; Q.forEach(function (q) { x += q[0] / Q.length; y += q[1] / Q.length; }); return [x, y]; }
 function bits(c, x, y, C, n, o) { c.burst(x, y, C, n, o || { spd: 120, up: 60, grav: 160, life: 0.55, size: 2.1 }); }
 function reg(sid, id, big, o) { o.tier = big ? 5 : 4; o.guest = id; o.own = 1; X.reg(sid, o); }
 
@@ -108,12 +107,6 @@ var MK = { ink: '#1a1c26', body: '#343a4c', steel: '#dfe8f0', shade: '#8a9aac', 
 function cutter(g, a) {      // 마디가 진 긴 칼 한 자루. 끝이 (0, 0), 자루가 위
   g.globalAlpha = a; poly(g, MK.ink, [[0, 3], [-5.4, -9], [-5.4, -66], [5.4, -66], [5.4, -4]]); poly(g, MK.steel, [[0, 0], [-4, -9], [-4, -65], [4, -65], [4, -4]]); poly(g, MK.core, [[-4, -9], [-4, -65], [-1.6, -65], [-1.6, -5]]); g.strokeStyle = MK.shade; g.lineWidth = 1; g.beginPath(); for (var i = 1; i < 6; i++) { g.moveTo(-4, -6 - i * 10); g.lineTo(4, -11 - i * 10); } g.stroke(); g.fillStyle = MK.ink; g.fillRect(-7, -70, 14, 5); g.fillRect(-2.6, -86, 5.2, 17); g.fillStyle = MK.shade; g.fillRect(-1.4, -83, 2.8, 11);
 }
-X.kind('mika_pair', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 나란한 쌍칼이 곧장 떨어져 꽂힌다
-  var el = f * p.dur, q = min(1, el / 0.09), a = f > 0.7 ? (1 - f) / 0.3 : 1, h = (1 - q) * 120, i, w = p.follow ? U.follow(V, p) : [x, y]; x = w[0]; y = w[1] + 6; for (i = -1; i <= 1; i += 2) { g.save(); g.translate(x + i * p.gap, y - h); if (el < 0.24) { g.globalAlpha = 0.55 * (1 - el / 0.24); poly(g, MK.core, [[0, 0], [-3 * p.sz, -60 * p.sz], [0, -190], [3 * p.sz, -60 * p.sz]]); } g.scale(p.sz * i, p.sz); if (q >= 1 && !V.calmN) g.rotate(sin(el * 90) * 0.04 * max(0, 1 - (el - 0.09) * 6)); cutter(g, a); g.restore(); } g.globalAlpha = 1;
-} });
-X.kind('mika_scarf', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 길게 흐르는 붉은 목도리
-  var P = p.P, N = P.length - 1, el = f * p.dur, h = N * X.ease(min(1, el / p.go)), t = N * sg(f, 0.5, 1), a = f > 0.8 ? (1 - f) * 5 : 1, B = [], j, u, i, z; if (h - t < 0.5) return; for (j = 0; j <= 16; j++) { u = t + (h - t) * j / 16; i = min(N - 1, Math.floor(u)); z = u - i; B.push([P[i][0] + (P[i + 1][0] - P[i][0]) * z, P[i][1] + (P[i + 1][1] - P[i][1]) * z + (V.calmN ? 0 : sin(u * 0.8 - el * 12) * 3)]); } g.globalAlpha = a; g.fillStyle = MK.deep; band(g, B.map(function (q) { return [q[0], q[1] + 2.4]; }), function (q) { return p.w * (0.55 + 0.45 * sin(q * 9)); }); g.fill(); g.fillStyle = MK.red; band(g, B, function (q) { return p.w * (0.55 + 0.45 * sin(q * 9 + 0.7)); }); g.fill(); g.globalAlpha = 1;
-} });
 X.kind('mika_dive', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 거꾸로 내리꽂히는 사람: 두 칼은 곧게 아래로, 목도리는 위로
   var el = f * p.dur, q = sg(el, 0, p.go), a = f > 0.72 ? (1 - f) / 0.28 : 1, k = kn(V, el, 16), h, i; q *= q; h = (1 - q) * 170; g.save(); g.translate(x, y + 7 - h); g.scale(p.sz, p.sz); g.globalAlpha = a * 0.3 * (1 - sg(el, p.go, p.go + 0.2)); poly(g, MK.steel, [[-24, -30], [0, 6], [24, -30], [30, -210], [-30, -210]]);
   g.globalAlpha = a; [[MK.deep, 0], [MK.red, 1]].forEach(function (m) { for (i = -1; i <= 1; i += 2) poly(g, m[0], [[-2 * i, -66 + m[1]], [i * (12 + hs(k, 2) * 5) - m[1], -92], [i * (5 + hs(k + 1, 4) * 6), -116], [i * (16 + hs(k + 2, 6) * 6), -146 + m[1] * 5], [i * 8, -138], [i * -3, -112], [i * 2, -90]]); });
@@ -121,14 +114,9 @@ X.kind('mika_dive', { L: 1, draw: function (g, p, f, time, V, x, y) {      // �
   poly(g, MK.ink, [[-8, -70], [8, -70], [10, -84], [7, -98], [14, -112], [10, -128], [4, -126], [5, -112], [0, -100], [-3, -113], [-10, -124], [-14, -120], [-8, -108], [-8, -98], [-10, -84]]); poly(g, MK.body, [[-6, -72], [6, -72], [7, -84], [4, -96], [-5, -96], [-7, -84]]); disc(g, '#f0d0b8', 0, -62, 5.6, 6.4); poly(g, MK.ink, [[-7, -60], [-8, -70], [0, -73], [8, -70], [7, -60], [4, -66], [-4, -66]]); poly(g, MK.red, [[-8, -67], [8, -67], [9, -73], [-9, -73]]); g.restore(); g.globalAlpha = 1;
 } });
 function mika(sid, big) {
-  var B = big ? [0.28, 0.4, 0.52, 0.64, 1.14] : [0.3, 0.46, 0.62, 1.02], n = B.length - 1;
+  var B = big ? [0.28, 0.4, 0.52, 0.64, 1.14] : [0.3, 0.46, 0.62, 1.02];
   U.combo(sid, { beats: B, w: big ? [1, 1, 1, 1, 2] : [1, 1, 1, 1.7], k: big ? 1.41 : 1.4, desc: big ? '적 넷의 머리 위에서 쌍칼을 곧게 내리꽂는다. 다섯 번에 모두 더해 220%. 마지막에 표식으로 12초 동안 피해를 30% 더 받게 한다. 둘레 3칸 아군은 게이지 +30. 나는 자리를 옮긴다. 약점: 체력이 60%보다 낮은 아군이 셋 이상이면 세고 아무도 없으면 약하다.' : '적 넷의 머리 위에서 쌍칼을 곧게 내리꽂는다. 네 번에 모두 더해 170%. 마지막에 표식으로 10초 동안 피해를 25% 더 받게 한다. 둘레 3칸 아군은 게이지 +20. 약점: 체력이 60%보다 낮은 아군이 셋 이상이면 세고 아무도 없으면 약하다.' });
-  reg(sid, 'mikasa', big, {
-    cast: function (c) { con(c); var s = c.s0, Q = marks(c), M = mid(Q, c), o = c.o, P = trail([[o[0] - s * 1.6, o[1] + 0.2], [o[0], o[1] - 0.6], [(o[0] + M[0]) / 2, o[1] - 2.8], [M[0], M[1] - 4], [M[0] + s * 2.6, M[1] - 3], [M[0] + s * 4, M[1] - 4.4]].map(function (q) { return [q[0] * 16 + 8, q[1] * 16]; }), 6); c.dim(big ? 1.6 : 1.3).castPose(MK.red).sfx('swoosh'); c.fx('mika_scarf', { x: o[0], y: o[1], P: P, go: 0.4, w: big ? 6 : 4.4, dur: B[n] - 0.1 }); c.at(B[n] - 0.24, function () { c.sfx('fallWhistle').fx('mika_dive', { x: M[0], y: M[1], sz: big ? 1.3 : 0.92, go: 0.24, dur: big ? 0.9 : 0.72 }); }); },
-    beat: function (c, i, last) {
-      var Q = marks(c), M = mid(Q, c); if (!last) { c.sfx('slash').shake(0.14); Q.slice(0, 5).forEach(function (q, j) { if (j % (n < 4 || big ? 2 : 3) === i % 2 || Q.length < 3) c.fx('mika_pair', { x: q[0], y: q[1], tid: q[2], lx: q[0], ly: q[1], follow: 1, gap: 6, sz: big ? 0.68 : 0.6, dur: 0.36 }); c.burst(q[0], q[1] + 0.2, [MK.steel, MK.red], 2, { spd: 70, up: 50, life: 0.35, size: 1.8 }); }); return; }
-      c.boom('quakeHit').shake(big ? 0.45 : 0.3).stop(big ? 0.09 : 0.07).flash(MK.core, big ? 0.09 : 0.07).light(M[0], M[1], 44, MK.red, 0.6, 0.4); if (big) c.wash(MK.red, 0.08, 0.6); Q.slice(0, 5).forEach(function (q, j) { if (big) c.fx('mika_pair', { x: q[0], y: q[1], tid: q[2], lx: q[0], ly: q[1], follow: 1, gap: 7, sz: 0.62, d: 0.03 * j, dur: 0.6 }); c.fx('uf_slit', { x: q[0], y: q[1], tid: q[2], lx: q[0], ly: q[1], jx: 0, jy: -6, a: PI / 2, len: big ? 60 : 46, w: 2.8, core: MK.core, c: MK.red, dur: 0.3 }); bits(c, q[0], q[1], [MK.steel, MK.red, '#4a4038'], 4); }); c.fx('crack', { x: M[0], y: M[1] + 0.4, r: big ? 42 : 28, n: 9, c: MK.red, dur: 2.2 });
-    } });
+  // 내려꽂는 그림에 붉은 끈을 잇는 동작은 redstitch.js에서 실제 박자를 읽어 그린다.
 }
 
 // ───────── 타츠마키 · 땅을 뜯어 띄우고, 초록 힘으로 비튼다 / 벼랑 둘을 세워 손뼉 치듯 ─────────

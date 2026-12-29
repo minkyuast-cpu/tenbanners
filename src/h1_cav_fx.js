@@ -108,14 +108,6 @@ rider('iida', ['#7ac8f8','#3f6fd0','#e8ecf0','#ffffff','#bfe4ff'], 'zap', 'back'
   }
   if (f > .4 && f < .9) for (i = 0; i < 3; i++) R(g,x+p.dx*l-ox*(i-1)*3-1,y-14-(f-.6)*20-i*2,2,2,'#d8dde8');
 });
-// 대시. 다리가 흐릿한 동그라미가 되어 빨간 줄로 달려가고, 양옆으로 물보라가 튄다. 맞은 적 머리 위에 작은 별이 돈다.
-rider('dash', ['#c8322c','#8a1c1c','#e8b84a','#ff6a5a','#bfe4ff'], 'charge', 'hop', 'line', function (g,p,f,x,y,s,c) {
-  var L = min(94,p.reach), q = ease(u01(f*5)), l = L*q, ox = -p.dy, oy = p.dx, i, hx = x+p.dx*l, hy = y-4+p.dy*l;
-  for (i = 0; i < 6; i++) { var t = i/6; if (t > q) break; R(g,x+p.dx*l*t-2,y-4+p.dy*l*t-1,4,2,i%2 ? c[1] : c[3]); }
-  if (q < 1) { ring(g,hx,hy+4,5,2,p.lean ? 4 : 7,2,c[1],f*30); B(g,hx-3,hy-8,6,7,c[1]); R(g,hx-2,hy-11,4,3,c[3]); }
-  if (!p.lean) for (i = 0; i < 4; i++) { var t2 = u01(q-i*.15); if (t2 <= 0) continue; var wx = x+p.dx*L*t2, wy = y+2+p.dy*L*t2, side = i%2 ? 1 : -1, up = abs(sin(f*16+i))*5; R(g,wx+ox*side*6-1,wy+oy*side*6-up,2,2,c[5]); R(g,wx+ox*side*8,wy+oy*side*8-up*.6,1,1,W); }
-  if (f > .2) for (i = 0; i < 2; i++) { var a = f*12+i*PI; R(g,x+p.dx*L*.6+cos(a)*5-1,y-18+p.dy*L*.6+sin(a)*2,3,3,c[3]); }
-});
 // 제시. 모자를 흔들자 큰 음표가 차례로 뜨고, 말이 달린 길 위로 음표가 줄지어 따라온다. 음표에서 제시 쪽으로 점선.
 rider('jessie', ['#f2c84a','#c8322c','#f4f0e8','#fff6a0','#7a4a2c'], 'shout', 'hop', 'line', function (g,p,f,x,y,s,c) {
   var L = min(94,p.reach), q = ease(u01(f*5)), l = L*q, i, n = p.lean ? 3 : 5;

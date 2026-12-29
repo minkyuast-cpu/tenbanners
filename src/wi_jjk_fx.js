@@ -32,7 +32,6 @@ function stamp(g, rows, c, x, y, z, flip) {
 }
 var FIST = ['.0000000.','050505050','055555550','055555550','000000550','055550550','.0222220.','.0000000.'];
 var PAW = ['.0.0.0.','0503050','.0.0.0.','.00000.','0555550','0553550','.00000.'];
-var FOX = ['00.....00','010...010','011000110','011111110','013111310','.0144410.','..04440..','...000...'];
 var RAY = ['....0....','...010...','..01110..','.0114110.','011111110','.0011100.','...010...','...010...','....0....'];
 var DOG = ['00...00.','040.040.','04404440','04444340','04444440','.0444400','..0000..'];
 var HAND = ['.0.0.0.','0505050','0505050','0555550','0555550','.05550.','..000..'];
@@ -122,19 +121,7 @@ guest('denji', ['#ff8a3a','#5a5a68','#ffe45c','#e0342c'], 'whirl', 'back', 'line
   for (i = 0; i < n; i++) { var a = hs(i,rnd(f*9))*T, r = (6+hs(i+3,rnd(f*9))*12)*s; R(g,bx+cos(a)*r,by+sin(a)*r*.7,2,2,i%3 ? c[3] : c[4]); }
 });
 // ── 비병 ──
-// 미카사. 줄을 타고 날아들어 두 칼로 엇갈려 벤다.
-guest('mikasa', ['#e8eef8','#4a6b52','#e0443c','#ffffff'], 'slash', 'spin', 'multi', function (g,p,f,x,y,s,c) {
-  var d = (p.beat%4)*.07, q = u01((f-d)*5), i;
-  if (f < d+.35) dots(g,x+p.bx*.8,y+p.by*.8-10,x,y-8,5,1,c[1]);
-  if (q <= 0) return;
-  for (i = -3; i <= 3; i++) {
-    if (abs(i) > q*3.5) continue;
-    var w = abs(i) < 2 ? 3 : 2;
-    R(g,x+i*4*s-1,y-7+i*4*s-1,w,w,i ? c[1] : W); R(g,x+i*4*s-1,y-7-i*4*s-1,w,w,i ? c[1] : W);
-  }
-  R(g,x-8*s,y-18*s,4,2,c[3]); R(g,x-10*s,y-16*s,3,2,c[3]);
-  if (q >= 1 && f < d+.6) spark(g,x,y-7,rnd(4*s),W);
-});
+// 미카사의 두 칼과 끈은 redstitch.js에서 함께 그린다.
 // 히츠가야. 맞은 자리마다 얼음꽃이 핀다.
 guest('hitsugaya', ['#8fdcff','#2f6fa8','#f4f8ff','#d8f6ff'], 'iceBreak', 'rise', 'multi', function (g,p,f,x,y,s,c) {
   var d = (p.beat%4)*.06, q = ease(u01((f-d)*3)), r = 13*s*q, i, j;
@@ -189,14 +176,7 @@ guest('edward', ['#8fd0ff','#6a5a4a','#c8b090','#c8f0ff'], 'quakeHit', 'sink', '
 });
 // 엘빈의 돌격 신호와 칼은 fieldstandard.js에서 그린다.
 // ── 궁병 ──
-// 아키. 콩. 땅에서 큰 여우 머리가 솟아 덥석 문다.
-guest('aki', ['#f08a2a','#a8501c','#ffe45c','#ffb03a'], 'hook', 'sink', 'tile', function (g,p,f,x,y,s,c) {
-  var q = ease(u01(f*3)), z = s > 1 ? 4 : 3, bite = f > .4 && f < .56 ? 3 : 0, hy = y+8-22*q*s+bite, i;
-  R(g,x-14*s,y+5,rnd(28*s),3,'#1b162688');
-  stamp(g,FOX,c,x,hy,z);
-  for (i = -2; i <= 2; i++) R(g,x+i*z*1.6-1,hy+z*3.6+(bite ? 0 : 2),2,3,W);
-  if (bite) { R(g,x-16*s,y-8,5,2,W); R(g,x+12*s,y-8,5,2,W); R(g,x-1,y-26*s,2,5,W); }
-});
+// 아키의 손과 여우, 시곗바늘은 brasshour.js에서 이어 그린다.
 // ── 승려 ──
 // 네즈코. 분홍 불이 둘레에 번지고 걷어찬다.
 guest('nezuko', ['#ff7ab8','#c83a7a','#ffd0e8','#ff5a8a'], 'kick', 'hop', 'self', function (g,p,f,x,y,s,c) {

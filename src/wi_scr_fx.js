@@ -189,11 +189,4 @@ guest('snape', ['#d8f6ff','#16161e','#7ac45a','#ffffff'], 'slash', 'back', 'tile
   R(g,x+p.bx*.85-1,y+p.by*.85-14,2,8,c[2]); R(g,x+p.bx*.85-1,y+p.by*.85-16,2,2,c[1]);
   if (f > .5 && f < .75) spark(g,x,y-8,rnd(5*s),W);
 });
-// 사우론. 불타는 큰 눈이 뜨이고 눈길이 내리꽂힌다.
-guest('sauron', ['#ff8a2a','#3a1a14','#ffe45c','#ffb03a'], 'meteorHit', 'rise', 'tile', function (g,p,f,x,y,s,c) {
-  var q = ease(u01(f*3)), ey = y-40*s, e = ease(u01((f-.3)/.7)), i, z = s > 1 ? 4 : 3;
-  for (i = -2; i <= 2; i++) { var h = rnd((6-abs(i)*1.6)*z*q*(1+.15*sin(f*26+i))); R(g,x+i*z*2-z,ey-h,z*2,h*2,abs(i) > 1 ? c[2] : c[1]); }
-  R(g,x-z*3,ey-1,z*6,2,c[3]); R(g,x-1,ey-rnd(5*z*q*.7),2,rnd(10*z*q*.7)+1,K);
-  if (f > .3) { for (i = 0; i < 6; i++) R(g,x-1-(i%2),ey+6+i*(y-2-ey)/6,2+i%2,rnd((y-2-ey)/6)+1,i%2 ? c[1] : c[3]); ring(g,x,y+4,28*s*e,14*s*e,12,2,c[1],0); R(g,x-4,y+1,8,5,K); R(g,x-3,y+2,6,3,c[1]); }
-});
 })();
