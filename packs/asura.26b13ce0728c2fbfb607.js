@@ -3577,6 +3577,7 @@ R.wheel=function(cv,a,done){
 (function(D){
 'use strict';
 var P=D.bellNotice={chance:[0,80,70,60,50,40,30,20,10]};
+P.cost=function(n){return P.chance[n]?(n+1)*10000:0;};
 P.gold=function(rare,n){return (rare?3:2)+n;};
 P.name=function(rare){return (rare?'真':'')+'신년복주머니';};
 P.art=function(g,x,y,size,rare){
@@ -3617,7 +3618,7 @@ P.title=function(prev){
 function notice(){
   if(document.querySelector('.sr-pop:not(.ghost)'))return;
   var rows=P.chance.map(function(rate,n){
-    return '<tr><th scope="row">+'+n+'</th><td>'+(n?rate+'%':'수령')+'</td><td>'+P.gold(false,n)+'배</td><td>'+P.gold(true,n)+'배</td></tr>';
+    return '<tr><th scope="row">+'+n+'</th><td>'+(n?rate+'%':'수령')+'</td><td>'+(n?P.cost(n)/10000+'만':'무료')+'</td><td>'+P.gold(false,n)+'배</td><td>'+P.gold(true,n)+'배</td></tr>';
   }).join('');
   var o=D.ui.overlay('<header class="sr-head"><b>새해 레이드</b><button data-close aria-label="닫기">×</button></header>'+
     '<section class="sr-scroll"><div class="ny-dawn"><small>2027년 1월 1일 금요일</small><strong>새해 첫 종</strong><b>눈길 끝에 흰 양 한 마리가 서 있다.<br>첫 종이 울리자 눈밭에 금이 간다.</b></div>'+
@@ -3630,7 +3631,7 @@ function notice(){
     [false,true].map(function(rare){return '<div><canvas width="64" height="64"></canvas><span><b>'+P.name(rare)+'</b>'+(rare?'돌림판 1등':'1등 외 전투 참가자')+'</span><strong>사냥 골드 '+P.gold(rare,0)+'배</strong></div>';}).join('')+
     '<p>두 종류 모두 착용하면 <strong>최대 체력이 10%만</strong> 남아요. 첫 타격부터 처치까지 착용자가 살아 있어야 부대가 사냥으로 얻는 골드가 늘어요. 판매금, 우편, 임무와 세대 보상은 그대로예요.</p>'+
     '<p class="ny-risk"><b>복주머니 강화</b>성공할 때마다 사냥 골드 배율이 한 단계 올라요. 실패해도 복주머니는 남고 <strong>강화 단계만 +0</strong>이 돼요. 첫 강화부터 보호 부적을 쓸 수 없고 가호로 성공률이 오르지 않아요.</p></div>'+
-    '<table><caption>목표 단계별 성공 확률과 사냥 골드</caption><thead><tr><th>단계</th><th>성공률</th><th>일반</th><th>真</th></tr></thead><tbody>'+rows+'</tbody></table></div></section>','modal sr-pop ny-info');
+    '<table><caption>한 번에 드는 골드와 사냥 골드 배율</caption><thead><tr><th>단계</th><th>성공률</th><th>비용</th><th>일반</th><th>真</th></tr></thead><tbody>'+rows+'</tbody></table></div></section>','modal sr-pop ny-info');
   o.querySelectorAll('.ny-gifts canvas').forEach(function(cv,i){P.art(cv.getContext('2d'),0,0,64,i===1);});
   if(P.actions)P.actions(o);
 }
