@@ -2,7 +2,7 @@
 module.exports=async(page,shot,L,who,keyName,count,frames)=>{
   const summary=await page.evaluate(({who,keyName,count:beats})=>{
     const D=DS,M=D.ultMotion,X=D.skfx,cv=document.createElement('canvas'),v=new D.View(cv),g=cv.getContext('2d',{willReadFrequently:true});
-    const law=who==='law',cls=law?'mag':'sha';
+    const law=who==='law',ray=who==='kizaru',cls=ray?'mar':law?'mag':'sha';
     D.G.save=D.newSave('한울',cls);
     const before=JSON.stringify(D.G.save);
     let n=0;
@@ -23,7 +23,7 @@ module.exports=async(page,shot,L,who,keyName,count,frames)=>{
         m.units.forEach(o=>v.vu[o.id]=v.mkVu(o,true));m.drain();v.skClock();
         check(s.cast(),'시전');v.handle(m.drain());
         const c=v.skLast[u.id],a=c[keyName],w=v.vu[u.id],z=v.vu[foe.id],fx=v.skfx.filter(p=>p.a===a),times=M.beatTimes(c.S).map(t=>t+c.e.fall);
-        check(a.big===big&&fx.length===(mode==='off'?0:1)&&D.SKFX[key].motion&&M.solo[who]&&(who==='doom'?X.KINDS[D.WI_DOOM_FX.kinds.doom]&&D.WI_VFX.doom_doom:law?X.KINDS.partitionglass&&X.KINDS.wi_opn_law:X.KINDS.starfault),'전용 동작');
+        check(a.big===big&&fx.length===(mode==='off'?0:1)&&D.SKFX[key].motion&&M.solo[who]&&(who==='doom'?X.KINDS[D.WI_DOOM_FX.kinds.doom]&&D.WI_VFX.doom_doom:ray?X.KINDS.splitray:law?X.KINDS.partitionglass&&X.KINDS.wi_opn_law:X.KINDS.starfault),'전용 동작');
         function pixels(fn){
           g.clearRect(0,0,192,152);fn();
           check(g.getTransform().isIdentity&&g.globalAlpha===1,'그림 복구');
@@ -35,9 +35,9 @@ module.exports=async(page,shot,L,who,keyName,count,frames)=>{
         const first=draw(),hits=[];
         check(!!first===(mode!=='off'),'첫 장면');
         for(let i=1;i<=82;i++){
-          if(mode==='early'&&i===1||mode==='late'&&i===20)u.dead=true;
+          if(mode==='early'&&i===1||mode==='late'&&i===(ray?4:20))u.dead=true;
           if(mode==='move'&&i===1)m.moveTo(u,1,1);
-          if(mode==='away'&&i===(law?4:12))m.moveTo(foe,1,1);
+          if(mode==='away'&&i===(ray?1:law?4:12))m.moveTo(foe,1,1);
           const dt=mode==='batch'&&i===1?2.4:.05;
           m.t+=dt;m.seqTick(dt);const ev=m.drain();
           if(mode==='clean'&&ev.some(e=>e.last)){foe.st={};ev.push({t:'cleanse',id:foe.id});}
@@ -62,19 +62,36 @@ module.exports=async(page,shot,L,who,keyName,count,frames)=>{
             }
           }
         }
-        const cancel=mode==='early'||big&&!law&&(mode==='late'||who==='doom'&&mode==='move');
+        const cancel=mode==='early'||(ray||big&&!law)&&mode==='late'||big&&who==='doom'&&mode==='move';
         check(a.cut===cancel&&!v.skSeq[c.qid]&&!v.scenes.length&&!draw(),'종료');
-        check(hits.length===(cancel?mode==='late'?1:0:big?beats:1),'낙하 수 '+hits.length);
+        const total=big?beats:ray?9:1;
+        const partial=mode==='late'?(ray?times.filter(t=>t<=.15).length:1):0;
+        check(hits.length===(cancel?partial:total),'낙하 수 '+hits.length);
         const count=cancel?0:mode==='clean'||mode==='away'?4:5;
         // 아군 계승자는 시전 직후 보조 기술 '두 번째 낙석'으로 한 명의 기운을 7 더 깎는다.
-        const drain=law?(big?45:30):(big?55:40);
+        const drain=ray?0:law?(big?45:30):(big?55:40);
         if(!cancel)check(a.end.drain===(mode==='away'?4:5)*drain-(mode==='boss'?Math.ceil(drain/2):0)+(!enemy&&who==='madara'&&mode==='inherit'?7:0),'행동 게이지 감소 '+a.end.drain);
-        check(a.slow.length===(big||law?count-(mode==='immune'?1:0):0)&&a.mark.length===(!big&&law?0:count-(mode==='strong'?1:0)),'둔화와 표식 '+[a.slow.length,a.mark.length]);
+        check(a.slow.length===(big||law||ray?count-(mode==='immune'?1:0):0)&&a.mark.length===(!big&&(law||ray)?0:count-(mode==='strong'?1:0)),'둔화와 표식 '+[a.slow.length,a.mark.length]);
         for(const o of foes){
           const r=v.vu[o.id],snare=M.worn(v,r,'snare'),seam=M.worn(v,r,'seam');
           check(!!snare===a.slow.includes(o.id)&&!!seam===a.mark.includes(o.id),'대상별 상태');
-          if(snare)check(snare.full===(law?(big?12:9):8)*(o.role==='boss'?.5:1),'둔화 시간');
+          if(snare)check(snare.full===(ray&&big?10:law?(big?12:9):8)*(o.role==='boss'?.5:1),'둔화 시간');
           if(seam)check(seam.full===(big&&!law?10:8)*(o.role==='boss'?.5:1),'표식 시간');
+        }
+        if(ray){
+          check(!!M.worn(v,w)===!!a.mark.length,'검의 반사광');
+          if(big&&mode==='batch'){
+            const blade=(pose='',step=0)=>pixels(()=>{
+              const r=M.worn(v,w);if(r)M.dress(g,r,w,v,96,76,true,'',pose,step,3);
+            });
+            w.lunge=w.hit=null;
+            const idle=blade(),left=blade('',1),right=blade('',2);u.busy=0;u.gauge=100;m.attack(u,foe);v.handle(m.drain());
+            check(idle&&w.lunge,'검 평타');w.lunge.t=.5;
+            check(new Set([idle,left,right,blade('atk')]).size===4,'검의 궤적');
+            for(const o of foes.slice(1))delete o.st.mark;
+            foe.veil=true;check(M.worn(v,w),'은신 중 표식');foe.veil=false;
+            check(blade(),'마지막 표식도 검에 반사');
+          }
         }
         if(!cancel&&(z.snare||z.seam)){
           const paint=(step=0)=>pixels(()=>M.drawTraces(g,z,v,96,76,'','',step,3));
@@ -102,6 +119,7 @@ module.exports=async(page,shot,L,who,keyName,count,frames)=>{
             delete foe.st.mark;
           }
           check(!paint(),'해제');
+          if(ray&&big&&['batch','expire','win','reset'].includes(mode))check(!M.worn(v,w),'마지막 표식과 함께 거두기');
         }
         n++;
       }

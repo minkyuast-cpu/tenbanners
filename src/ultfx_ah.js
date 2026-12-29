@@ -5,22 +5,11 @@ var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
 var X = DS.skfx, U = DS.ultfx; if (!X || !U) return;
-var sin = Math.sin, cos = Math.cos, PI = Math.PI, max = Math.max, min = Math.min, hs = X.hs, W = '#ffffff', u01 = U.u01, out = U.out, frame = U.frame;
+var sin = Math.sin, cos = Math.cos, PI = Math.PI, max = Math.max, hs = X.hs, u01 = U.u01, out = U.out;
 function con(c) { if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c); }
 function last(B) { return B && B.length ? B[B.length - 1] : 0.3; }
 function al(g, v) { g.globalAlpha = v; }
-function fp(g, a, c) { g.fillStyle = c; g.beginPath(); g.moveTo(a[0], a[1]); for (var i = 2; i < a.length; i += 2) g.lineTo(a[i], a[i + 1]); g.fill(); }
-function tri(g, T, c) { g.fillStyle = c; g.beginPath(); for (var i = 0; i < T.length; i += 6) { g.moveTo(T[i], T[i + 1]); g.lineTo(T[i + 2], T[i + 3]); g.lineTo(T[i + 4], T[i + 5]); } g.fill(); }
-// 세 겹 (옅은 번짐 → 밝은 테 → 심지): path(m) 은 m 배 크기의 길을 만든다
-function three(g, a, core, rim, path) { al(g, a * 0.26); g.fillStyle = rim; path(1.18); g.fill(); al(g, a); path(1); g.fill(); g.fillStyle = core; path(0.84); g.fill(); }
-function pl(g, P, m, ox, oy) { m = m || 1; ox = ox || 0; oy = oy || 0; g.beginPath(); for (var i = 0; i < P.length; i++) g[i ? 'lineTo' : 'moveTo'](ox + (P[i][0] - ox) * m, oy + (P[i][1] - oy) * m); g.closePath(); }
-function band(g, P, w) { var n = P.length - 1, L = [], R = [], i, a, b, d, q; for (i = 0; i <= n; i++) { a = P[max(0, i - 1)]; b = P[min(n, i + 1)]; d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; q = w(i / n); L.push([P[i][0] - (b[1] - a[1]) / d * q, P[i][1] + (b[0] - a[0]) / d * q]); R.unshift([P[i][0] + (b[1] - a[1]) / d * q, P[i][1] - (b[0] - a[0]) / d * q]); } pl(g, L.concat(R)); }
 function dirOf(c) { return c.dx < -0.01 ? -1 : 1; }
-// 맞은 적들의 가운데 (없으면 기술의 가운데)
-function mid(c) { var q = [0, 0, 0]; c.hits(function (x, y) { q[0] += x; q[1] += y; q[2]++; }, 8); return q[2] ? [q[0] / q[2], q[1] / q[2]] : [c.cx, c.cy]; }
-// 별 모양의 터짐 (세모 n 개)
-function burstT(x, y, n, r0, r1, sq, ph) { var T = [], i, an; for (i = 0; i < n; i++) { an = i / n * PI * 2 + (ph || 0); var r = r1 * (i % 2 ? 0.7 : 1); T.push(x + cos(an - 0.14) * r0, y + sin(an - 0.14) * r0 * sq, x + cos(an) * r, y + sin(an) * r * sq, x + cos(an + 0.14) * r0, y + sin(an + 0.14) * r0 * sq); } return T; }
-
 function wait(sid, T) { var S = DS.SKILLS[sid]; if (S && !S.beats && !S.fall) U.combo(sid, { beats: [T], w: [1], k: 1 }); }
 // 짙은 윤곽의 덩어리 하나: path() 로 길을 만들고 칠한 뒤 테를 두른다
 function solid(g, a, fill, edge, lw, path) { path(); al(g, a); g.fillStyle = fill; g.fill(); g.strokeStyle = edge; g.lineWidth = lw; g.lineJoin = 'round'; g.stroke(); g.lineJoin = 'miter'; }
@@ -44,31 +33,8 @@ function redg(sid, big) {
 U.km.redg = 1.06; U.km.redgx = 1.1;
 redg('w_redg', false); redg('w_redg_x', true);
 
-// ───────── 캐시 랭 · 갑자기 커진다 ─────────
-//   작은 사람이 보랏빛 빛줄을 그리며 달리다가, 줄 끝에서 커진 운동화가 옆으로 크게 걷어찬다 (커지는 고리). 운동화
-var CS = { k: '#1a1028', p: '#c84aa8', l: '#ffb0e0', w: '#f4f4f8', s: '#8a8aa0', g: '#ffd24a' };
-X.kind('cassie_kick', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var L = p.len, h = p.hit, k = out(u01(f / (h * 0.7))), gr = u01((f - h * 0.55) / (h * 0.3)), sw = u01((f - h * 0.8) / (h * 0.3)), a = f < 0.75 ? 1 : (1 - f) / 0.25, d = Math.cos(p.a) < 0 ? -1 : 1, ex = x + Math.cos(p.a) * L * 0.5, ey = y + Math.sin(p.a) * L * 0.5, i, S = (0.3 + 1.0 * out(gr)) * p.sz;
-  al(g, a * (1 - gr)); g.strokeStyle = CS.p; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (ex - x) * k, y + (ey - y) * k); g.stroke(); g.fillStyle = CS.l; g.beginPath(); g.arc(x + (ex - x) * k, y - 6 + (ey - y) * k, 3, 0, PI * 2); g.fill();
-  for (i = 0; i < 3; i++) { var q = u01((f - h * 0.55 - i * 0.05) / 0.3); if (q <= 0 || q >= 1) continue; al(g, (1 - q) * a); g.strokeStyle = i % 2 ? CS.l : CS.p; g.lineWidth = 3; g.beginPath(); g.ellipse(ex, ey - 10, 10 + 40 * q, 6 + 26 * q, 0, 0, PI * 2); g.stroke(); }
-  if (gr > 0) { g.save(); g.translate(ex - d * 30 * S * (1 - sw) + d * 30 * S * sw, ey - 10); g.scale(d * S, S); g.rotate(-0.5 + 0.9 * out(sw));
-    solid(g, a, CS.w, CS.k, 2.4, function () { g.beginPath(); g.moveTo(-26, -12); g.lineTo(-6, -14); g.quadraticCurveTo(10, -12, 22, -4); g.quadraticCurveTo(30, 0, 28, 6); g.lineTo(-26, 6); g.closePath(); });
-    solid(g, a, CS.p, CS.k, 2, function () { g.beginPath(); g.moveTo(-26, 6); g.lineTo(28, 6); g.lineTo(27, 11); g.lineTo(-26, 11); g.closePath(); });
-    al(g, a); g.strokeStyle = CS.k; g.lineWidth = 1.4; g.beginPath(); for (i = 0; i < 4; i++) { g.moveTo(-4 + i * 5, -12); g.lineTo(2 + i * 5, -4); } g.stroke(); g.fillStyle = CS.p; g.fillRect(-24, -10, 10, 3); g.fillStyle = CS.k; g.fillRect(-26, -30, 14, 20);
-    g.restore(); }
-  al(g, 1);
-} });
-function cassie(sid, big) {
-  if (!DS.SKILLS[sid]) return; wait(sid, big ? 0.5 : 0.42);
-  var S = DS.SKILLS[sid], B = S.beats || [0.3], len = (S.len || 5) * 16;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'cassie', own: 1,
-    cast: function (c) { con(c); c.dim(B[0] + 0.6).castPose(CS.p).sfx('swoosh').light(c.ux, c.uy, 22, CS.l, 0.5, B[0]); c.fx('cassie_kick', { x: c.ux, y: c.uy, a: c.ang, len: len, sz: big ? 1.3 : 1.1, hit: B[0] / (B[0] + 0.45), dur: B[0] + 0.45 }); c.at(B[0] * 0.6, function () { c.sfx('swell'); }); },
-    beat: function (c) {
-      c.boom(big ? 'quakeHit' : 'slam').shake(big ? 0.45 : 0.3).stop(big ? 0.06 : 0.04).light(c.cx, c.cy, 44, CS.l, 0.6, 0.25); if (big) c.wash(CS.k, 0.08, 0.4);
-      c.hits(function (tx, ty) { c.burst(tx, ty - 0.3, [CS.p, CS.l, CS.w], c.lite ? 3 : 6, { spd: 80, up: 30, life: 0.4 }); }, 8);
-    } });
-}
-cassie('w_cassie', false); cassie('w_cassie_x', true);
+// 캐시 랭. 돌진 판정은 같은 순서에 두고 운동화와 여진은 treadshift.js에서 그린다.
+wait('w_cassie', 0.42); wait('w_cassie_x', 0.5);
 
 // 존 워커. 방패가 접히는 움직임은 cornerguard.js. 기본 시전 시간은 그대로 둔다.
 wait('w_walker', 0.4); wait('w_walker_x', 0.46);
@@ -126,32 +92,11 @@ function kate(sid, big) {
 U.km.kate = 1.16; U.km.katex = 1.24;
 kate('w_kate', false); kate('w_kate_x', true);
 
-// ───────── 옐레나 · 전기 침 ─────────
-//   손목에서 쏜 작은 침이 과녁에 꽂히면 푸른 전기가 지지직 감기고 굳힌다. 각성은 두 번째 침과 함께 크게 터지고 나는 자리를 옮긴다. 전기
-var YL = { k: '#0a1428', b: '#5ab0ff', w: '#f0faff', y: '#ffe08a', s: '#c8ccd8' };
-X.kind('yelena_sting', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var t = U.follow(V, p), h = p.hit, k = u01(f / h), b = u01((f - h) / (1 - h)), sx = x, sy = y - 12, cx = t[0], cy = t[1] - 10, i, j, fl = V.calmN ? 0 : Math.floor(time * 24), S = p.sz;
-  if (k < 1) { var px = sx + (cx - sx) * k, py = sy + (cy - sy) * k; al(g, 0.6); g.strokeStyle = YL.b; g.lineWidth = 1.4; g.beginPath(); g.moveTo(px - (cx - sx) * 0.15, py - (cy - sy) * 0.15); g.lineTo(px, py); g.stroke(); frame(g, px, py, Math.atan2(cy - sy, cx - sx), function () { fp(g, [-8, -1.6, 4, -1, 8, 0, 4, 1, -8, 1.6], YL.s); g.fillStyle = YL.b; g.fillRect(-8, -1.6, 3, 3.2); }); al(g, 1); return; }
-  var a = b < 0.6 ? 1 : (1 - b) / 0.4, R = 22 * S;
-  al(g, a * 0.25); g.fillStyle = YL.b; g.beginPath(); g.arc(cx, cy, R * 0.8, 0, PI * 2); g.fill();
-  g.beginPath(); for (i = 0; i < 6; i++) { var an = hs(i + fl, 3) * PI * 2; g.moveTo(cx, cy); for (j = 1; j <= 4; j++) g.lineTo(cx + cos(an + (hs(j + i + fl, 5) - 0.5) * 1.2) * R * j / 4, cy + sin(an + (hs(j * 2 + i, fl) - 0.5) * 1.2) * R * j / 4 * 0.8); }
-  al(g, a); g.strokeStyle = YL.b; g.lineWidth = 3; g.stroke(); g.strokeStyle = YL.w; g.lineWidth = 1.2; g.stroke();
-  if (b < 0.3) { tri(g, burstT(cx, cy, 8, 3, 14 * S * out(b / 0.3), 1, 0.2), YL.w); }
-  al(g, 1);
-} });
+// 옐레나의 단발과 두 발은 이대로 두고, 전기 침을 거두는 동작은 coilpin.js에서 그린다.
 function yelena(sid, big) {
   var S = DS.SKILLS[sid]; if (!S) return;
   if (!S.beats) U.combo(sid, big ? { beats: [0.36, 0.8], w: [0.4, 0.6], k: U.km.yelenax, desc: '찌릿한 침을 두 번 쏘아 5칸 안의 적 하나에게 모두 400%. 게이지를 70 깎고 10초 동안 느리게 한다. 나는 자리를 옮긴다. 약점: 둘레 3칸에 적이 한 명이면 세고 셋 이상이면 약하다.' }
     : { beats: [0.42], w: [1], k: 1 });
-  var B = S.beats || [0.3];
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'yelena', own: 1,
-    cast: function (c) { con(c); c.o = [c.ux, c.uy]; c.dim(last(B) + 0.6).castPose(YL.b).sfx('charge').light(c.ux, c.uy, 22, YL.b, 0.4, B[0]); var id = c.ids && c.ids[0], q = id != null ? c.pos(id) : null; c.fx('yelena_sting', { x: c.ux, y: c.uy, tid: id, lx: q ? q[0] : c.cx, ly: q ? q[1] : c.cy, sz: 1, hit: (B[0] - 0.02) / (B[0] + 0.45), dur: B[0] + 0.45, d: -0.0 }); },
-    beat: function (c, i, L) {
-      var o = c.o, id = c.ids && c.ids[0], q = id != null ? c.pos(id) : null, tx = q ? q[0] : c.cx, ty = q ? q[1] : c.cy;
-      if (!L) c.at(0.04, function () { var gap = B[i + 1] - B[i] - 0.04; c.fx('yelena_sting', { x: o[0], y: o[1], tid: id, lx: tx, ly: ty, sz: 1.6, hit: gap / (gap + 0.5), dur: gap + 0.5 }); });
-      c.boom(L ? 'thunder' : 'zap').shake(L ? (big ? 0.36 : 0.24) : 0.14).stop(L ? 0.05 : 0.02).light(tx, ty, 36, YL.b, 0.7, 0.25); if (L && big) c.wash(YL.k, 0.08, 0.4);
-      c.hits(function (x2, y2) { c.burst(x2, y2 - 0.4, [YL.b, YL.w, YL.y], c.lite ? 3 : 6, { spd: 70, up: 30, life: 0.4 }); }, 8);
-    } });
 }
 U.km.yelenax = 1.03;
 yelena('w_yelena', false); yelena('w_yelena_x', true);

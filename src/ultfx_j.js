@@ -97,42 +97,8 @@ function makima(sid, big) {
 }
 makima('w_makima', false); makima('w_makima_x', true);
 
-// ───────── 히소카 · 번지 껌 / 속임수 천: 카드와 껌 ─────────
-var HI = { pink: '#ff7ac8', deep: '#8a2a6a', card: '#f8f4ec', ink: '#2a2030', red: '#d8342c', hot: '#ffd0ec' };
-// 큰 카드 다섯 장: 손 위에서 부채로 펼쳐졌다가 한 장씩 적에게 날아간다
-X.kind('hisoka_fan', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, sp = out(u01(el / 0.18)), a = f > 0.85 ? (1 - f) / 0.15 : 1, i, n = p.to.length;
-  for (i = 0; i < 5; i++) {
-    var an = (i - 2) * 0.34 * sp, w = p.to[i % max(1, n)], fx = x + sin(an) * 18, fy = y - 22 - cos(an) * 18, q = out(u01((el - p.tq + 0.12 - i * 0.03) / 0.16)), tx = w ? w[0] * 16 + 8 : fx, ty = w ? w[1] * 16 - 6 : fy, px = fx + (tx - fx) * q, py = fy + (ty - fy) * q - sin(PI * q) * 14;
-    frame(g, px, py, an + q * (V.calmN ? 0 : 6), function () { g.globalAlpha = a * (q >= 1 ? 1 - u01((el - p.tq - 0.2) / 0.2) : 1); g.fillStyle = HI.ink; g.fillRect(-8.6, -12.6, 17.2, 25.2); g.fillStyle = HI.card; g.fillRect(-7.6, -11.6, 15.2, 23.2); g.fillStyle = i % 2 ? HI.ink : HI.red; g.beginPath(); g.moveTo(0, -6); g.lineTo(4.4, 0); g.lineTo(0, 6); g.lineTo(-4.4, 0); g.fill(); g.fillStyle = HI.pink; g.fillRect(-7.6, -11.6, 15.2, 1.6); g.fillRect(-7.6, 10, 15.2, 1.6); });
-  }
-  g.globalAlpha = 1;
-} });
-// 껌: 맞은 이들에게 붙은 굵은 분홍 띠가 가운데로 한꺼번에 오므라들어 한 덩어리로 부딪친다
-X.kind('hisoka_gum', { L: 1, draw: function (g, p, f, time, V) {
-  var a = f > 0.6 ? max(0, 1 - (f - 0.6) / 0.15) : 1, pull = out(u01((f - 0.3) / 0.2)), cx = p.cx * 16 + 8, cy = p.cy * 16 - 2, P = [], i;
-  for (i = 0; i < p.to.length; i++) { var w = V.vu && V.vu[p.to[i]]; if (w) P.push([w.x * 16 + 8, w.y * 16 - 4]); }
-  g.globalAlpha = a; g.lineCap = 'round';
-  [[HI.deep, 9], [HI.pink, 6], [HI.hot, 2]].forEach(function (C) { g.strokeStyle = C[0]; g.lineWidth = C[1] * (1 - pull * 0.4); g.beginPath(); P.forEach(function (q) { var mx = q[0] + (cx - q[0]) * pull * 0.75, my = q[1] + (cy - q[1]) * pull * 0.75; g.moveTo(mx, my); g.quadraticCurveTo((mx + cx) / 2, (my + cy) / 2 + 10 * (1 - pull), cx, cy); }); g.stroke(); });
-  g.lineCap = 'butt';
-  var b = (p.big ? 15 : 12) * (0.4 + pull * 0.6) * (f > 0.5 ? 1.4 - 1.4 * out(u01((f - 0.5) / 0.22)) : 1); if (b < 0.5) { g.globalAlpha = 1; return; }      // 부딪치면 터지듯 줄어든다
-  g.fillStyle = HI.deep; disc(g, cx, cy, b + 2, (b + 2) * 0.8); g.fill(); g.fillStyle = HI.pink; disc(g, cx, cy, b, b * 0.8); g.fill(); g.fillStyle = HI.hot; disc(g, cx - b * 0.3, cy - b * 0.3, b * 0.3, b * 0.2); g.fill();      // 한 덩어리
-  g.globalAlpha = 1;
-} });
-function hisoka(sid, big) {
-  if (!DS.SKILLS[sid]) return; var T = 0.34; wait(sid, T);
-  reg(sid, big, 'hisoka', function (c) {
-    var to = []; c.each(function (x, y) { to.push([x, y]); }, 8);      // 맞을 칸 (건 순간에는 맞을 이를 아직 모른다)
-    c.dim(T + 1.2).castPose(HI.pink).pose('back', 0.15, 3).sfx('swoosh');
-    c.fx('hisoka_fan', { x: c.ux, y: c.uy, to: to, tq: T, dur: T + 0.45 });
-  }, function (c) {
-    var to = [], sx = 0, sy = 0; c.hits(function (x, y, k, u) { if (u) { to.push(u.id); sx += x; sy += y; } }, 8); var n = max(1, to.length);
-    c.fx('hisoka_gum', { to: to, cx: sx / n, cy: sy / n, big: big, dur: big ? 1.1 : 0.95 });
-    c.at(0.45, function () { c.boom('whirl').shake(big ? 0.42 : 0.3).stop(0.06).light(sx / n, sy / n, 44, HI.pink, 0.7, 0.4); c.fx('shock', { x: sx / n, y: sy / n, r0: 6, r: big ? 48 : 38, w: 4, c: HI.pink, dust: HI.deep, dur: 0.45 }); c.burst(sx / n, sy / n - 0.4, [HI.pink, HI.deep, HI.card], big ? 16 : 10, { spd: 80, up: 50, life: 0.5, size: 3 }); });      // 한데 모여 부딪친다
-    if (big) c.at(0.2, function () { c.fx('shock', { x: sx / n, y: sy / n, r0: 60, r: 10, w: 4, c: HI.pink, dur: 0.3 }); });
-  });
-}
-hisoka('w_hisoka', false); hisoka('w_hisoka_x', true);
+// 패와 끈은 resinlace.js에서 그린다. 시한 폭발의 바탕이 되는 한 박자는 보존한다.
+wait('w_hisoka', 0.34); wait('w_hisoka_x', 0.34);
 
 // ───────── 마히토 · 무위전변 / 자폐원돈과: 꿰맨 큰 손 ─────────
 var MH = { skin: '#b8c8d8', seam: '#2a3646', blue: '#6ad8ff', dark: '#1a1e2a', soul: '#a8f0ff', shade: '#8a9cb0' };

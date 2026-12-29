@@ -3,7 +3,7 @@
 //   루피 = 늘어나는 팔의 주먹 비, 나루토 = 분신의 손목과 회오리(windspool.js), 손오공 = 여의봉과 구름,
 //   사이타마 = 오래 조용하다가 단 한 방, 올마이트 = 앞으로 터지는 큰 바람,
 //   죠타로 = 푸른 투사의 쉴 새 없는 작은 주먹, 네테로 = 하늘에서 내려오는 큰 손, 아카자 = 눈꽃 나침반에서 뻗는 곧은 주먹,
-//   이타도리 = 한 박자 늦게 한 번 더 닿는 주먹과 검은 번개, 가로우 = 물살과 바위의 주먹(riftflow.js)
+//   이타도리 = 한 박자 늦게 한 번 더 닿는 주먹과 검은 번개(snapback.js), 가로우 = 물살과 바위의 주먹(riftflow.js)
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
@@ -31,8 +31,6 @@ function ribbon(g, P, w0, w1) {
   g.beginPath(); g.moveTo(L[0][0], L[0][1]); for (i = 1; i < n; i++) g.lineTo(L[i][0], L[i][1]); for (i = n - 1; i >= 0; i--) g.lineTo(R[i][0], R[i][1]); g.closePath(); g.fill();
 }
 function band(g, P, w0, w1, dark, core, hi, a) { g.globalAlpha = a; g.fillStyle = dark; ribbon(g, P, w0 + 1.4, w1 + 1.4); g.fillStyle = core; ribbon(g, P, w0, w1); if (hi) { g.fillStyle = hi; ribbon(g, P, w0 * 0.3, w1 * 0.3); } }
-// 공용 늦은 터짐 표(wi_fx3 의 latecore · lateburst)는 이 사람들에게 얹지 않는다: 제 그림으로 그 순간을 그린다
-function ownLate(c) { var fx0 = c.fx; c.fx = function (k) { return /^wi3_late/.test(k) ? null : fx0.apply(c, arguments); }; }
 U.m.am = 1;      // 올마이트 각성: 두 번 나눠 때려도 옛 한 방과 같다 (tools/skdmg.js: 허수아비 1.01 · live 는 아래 줄)
 
 // ───────── 루피 · 고무고무 개틀링: 휘며 늘어나는 팔이 겹겹이 오가고, 막타는 큰 주먹이 찌그러졌다 튕긴다 (각성은 불붙은 주먹) ─────────
@@ -221,41 +219,4 @@ function akaza(sid, big) {
 U.m.ak = 1.26; U.m.akx = 1.2;      // 아카자: 네 번 나눠 때리면 방어에 네 번 깎인다. 옛 한 방과 같게 잰 배수 (tools/skdmg.js)
 akaza('w_akaza', false); akaza('w_akaza_x', true);
 
-// ───────── 이타도리 유지 · 주먹이 닿고 한 박자 늦게 주력이 한 번 더 울린다. 막타는 주먹에서 뻗는 검은 번개 (붉은 테), 몇 초 뒤 몸 안에서 터진다 ─────────
-var YJ = { red: '#d8342c', blue: '#6ac8ff', deep: '#1a3a8a', skin: '#f2d6b0', blk: '#120c18', spark: '#ff2a4a' };
-function bolt(g, L, w, sd, k) { var P = [], i, n = 7; for (i = 0; i <= n; i++) P.push([L * i / n, i && i < n ? (hs(i + k * 5, sd) - 0.5) * L * 0.2 : 0]); return P; }
-X.kind('yuji_hit', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var t = follow(V, p), s = p.s, k = out(f / 0.25), q = u01((f - 0.3) / 0.5), a = f < 0.7 ? 1 : (1 - f) / 0.3, fx = t[0] - s * (14 - 8 * k), i;
-  frame(g, fx, t[1] - 8, s < 0 ? PI : 0, function () { fist(g, p.blk ? 1.9 : 1.4, YJ.skin, '#5a2a1e', a * (1 - q * 0.8), p.blk ? 0 : YJ.blue); });
-  if (q > 0 && q < 1) { g.globalAlpha = (1 - q) * 0.85; g.fillStyle = YJ.blue; blob(g, t[0], t[1] - 8, 5 + q * 16, 4 + q * 12); g.fill(); g.globalAlpha = (1 - q); g.fillStyle = YJ.deep; blob(g, t[0], t[1] - 8, 3 + q * 13, 2.4 + q * 10); g.fill(); g.fillStyle = W; blob(g, t[0], t[1] - 8, 1 + q * 6, 1 + q * 4.6); g.fill(); }
-  if (p.blk) { var b = u01((f - 0.12) / 0.6), m = V.calmN ? 0 : Math.floor(f * 14);      // 한 박자 늦게 뻗는 검은 번개
-    if (b > 0 && b < 1) for (i = 0; i < (p.lean ? 3 : 5); i++) { var an = (s < 0 ? PI : 0) + (i - 2) * 0.6 + (hs(i, p.sd) - 0.5) * 0.3, L = (p.big ? 64 : 46) * out(b / 0.4) * (0.7 + hs(i + 4, p.sd) * 0.5);
-      frame(g, fx + s * 8, t[1] - 8, an, function () { var P = bolt(g, L, 3, p.sd + i, m); band(g, P, 6.4 * (1 - b * 0.5), 1, YJ.spark, YJ.blk, 0, 1 - b * b); }); } }
-  g.globalAlpha = 1;
-} });
-X.kind('yuji_doom', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var t = follow(V, p), e = out(f / 0.3), a = 1 - u01((f - 0.3) / 0.7), i;
-  g.globalAlpha = a * 0.6; g.fillStyle = p.big ? YJ.blk : YJ.deep; blob(g, t[0], t[1] - 8, 8 + e * 22, 6 + e * 17); g.fill();
-  for (i = 0; i < 6; i++) frame(g, t[0], t[1] - 8, i * PI / 3 + 0.3, function () { band(g, bolt(g, 10 + e * 22, 2, p.sd + i, 0), 2.6, 0.4, p.big ? YJ.spark : YJ.blue, p.big ? YJ.blk : W, 0, a); });
-  g.globalAlpha = 1;
-} });
-function yuji(sid, big) {
-  var S = DS.SKILLS[sid]; if (!S || !S.beats) return; var B = S.beats, n = B.length - 1, dm = (S.eff.filter(function (e) { return e.t === 'wDoom'; })[0] || {}).dur || 3;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'kenshiro', own: 1,
-    cast: function (c) { ownLate(c); cast0(c, YJ.blue, 'back', B[0], 4); c.sfx('swoosh'); },
-    beat: function (c, i, last) {
-      var T = tgt(c);
-      if (!c.calm) c.lunge(c.dx, c.dy);
-      c.fx('yuji_hit', { x: T.x, y: T.y, tid: T.id, lx: T.x, ly: T.y, s: c.s0, blk: last, big: big, lean: c.lite, dur: last ? 0.75 : 0.34 });
-      c.sfx('punch'); c.at(0.08, function () { c.sfx(last ? 'thunder' : 'qi').light(T.x, T.y, last ? 40 : 22, last ? YJ.spark : YJ.blue, last ? 0.8 : 0.45, 0.15); });      // 늦게 닿는 두 번째 울림
-      if (!last) return;
-      c.shake(big ? 0.4 : 0.28).stop(big ? 0.09 : 0.06); if (big) c.flash(YJ.blk, 0.08);
-      c.fx('shock', { x: T.x, y: T.y + 0.2, r0: 4, r: big ? 30 : 22, w: 3, c: YJ.spark, dur: 0.45 });
-      c.burst(T.x, T.y - 0.3, [YJ.blk, YJ.spark, W], big ? 12 : 8, { spd: 110, up: 20, life: 0.4, size: 2 });
-      c.at(dm, function () { c.fx('yuji_doom', { x: T.x, y: T.y, tid: T.id, lx: T.x, ly: T.y, big: big, dur: 0.6 }); c.boom('boom').shake(0.2); });
-    } });
-}
-yuji('w_kenshiro', false); yuji('w_kenshiro_x', true);
-
-// 가로우의 물살과 바위가 깨지는 순간은 riftflow.js에서 실제 타격에 맞춰 그린다.
 })();

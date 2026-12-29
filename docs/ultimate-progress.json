@@ -305,5 +305,13 @@
   {"id":"hippocrates","cls":"mon","version":"8.7.61"},
   {"id":"frieza","cls":"fly","version":"8.7.61"},
   {"id":"beida","cls":"sha","version":"8.7.61"},
-  {"id":"akaza","cls":"cle","version":"8.7.61"}
+  {"id":"akaza","cls":"cle","version":"8.7.61"},
+  {"id":"yelena","cls":"arc","version":"8.7.62"},
+  {"id":"cassie","cls":"cav","version":"8.7.62"},
+  {"id":"hisoka","cls":"sha","version":"8.7.62"},
+  {"id":"kenshiro","cls":"cle","version":"8.7.62"},
+  {"id":"endeavor","cls":"mag","version":"8.7.62"},
+  {"id":"hyunsu","cls":"pike","version":"8.7.62"},
+  {"id":"mihawk","cls":"inf","version":"8.7.62"},
+  {"id":"kizaru","cls":"mar","version":"8.7.62"}
 ]

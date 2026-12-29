@@ -9,7 +9,7 @@ var DS = globalThis.DS = globalThis.DS || {};
 var X = DS.skfx, H = DS.WI_FXH;
 if (!X || !X.reg || !H || !DS.H1) return;
 var R = H.rect, W = '#fffff1', K = '#1b1626', PI = Math.PI, TAU = PI * 2;
-var sin = Math.sin, cos = Math.cos, max = Math.max, rnd = Math.round, hs = X.hs, ease = X.ease;
+var sin = Math.sin, cos = Math.cos, max = Math.max, rnd = Math.round, ease = X.ease;
 function u01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
 // 테를 두른 네모. 밝은 바닥에서도 읽힌다.
 function B(g, x, y, w, h, col) { R(g, x-1, y-1, w+2, h+2, K); R(g, x, y, w, h, col); }
@@ -44,7 +44,7 @@ function dir(p) {
 // 각성 필살기 끝에 나오는 「끝동작」. 정하지 않으면 공용 모양이 장면을 덮는다. 앞의 연출과 이어지게 골랐다 (h1_cav_fx.js 와 같은 꼴).
 //   id: [움직임, 소품, 도감에 보일 짧은 말] · 짝과 말은 누구와도 겹치지 않는다 (node tools/endpairs.js).
 var OWN_END = {
-  kizaru: ['rain', 'sun', '햇살 구슬을 비처럼 쏟기'], sengoku: ['pulse', 'sun', '금빛 햇무리를 겹겹이 퍼뜨리기'],
+  sengoku: ['pulse', 'sun', '금빛 햇무리를 겹겹이 퍼뜨리기'],
   kisame: ['return', 'axe', '빼앗은 기운을 큰 날로 거두기'], attuma: ['burst', 'wave', '물살을 둥글게 터뜨리기'],
   blackmanta: ['pull', 'arrow', '작살 줄로 끌어당기기'], captainhook: ['burst', 'bomb', '뱃머리 대포를 한꺼번에 쏘기'],
   reiner: ['plant', 'tower', '갑옷 어깨를 성벽처럼 박기'],
@@ -98,18 +98,6 @@ function guest(id, cols, sound, pose, target, draw, soft) {
   });
 }
 
-// 키자루. 빛 구슬이 비스듬히 비처럼 내리꽂힌다. 박자마다 한 무더기, 셋째가 가장 굵다. 각성하면 마지막에 표식 고리.
-guest('kizaru', ['#ffe45c','#a88a2c','#fff6a0','#fff9c8'], 'zap', 'rise', 'tile', function (g,p,f,x,y,s,c) {
-  var b = p.beat || 0, n = p.lean ? 4 : 7, big = b >= 2 ? 1.5 : 1, i;
-  for (i = 0; i < n; i++) {
-    var d = i*.05, q = u01((f-d)*3.2), ox = (hs(i+b*13,7)-.5)*52*s, oy = (hs(i+b*13+5,7)-.5)*22*s;
-    if (q <= 0) continue;
-    var hx = x+ox-34*(1-q), hy = y+oy-6-56*(1-q);
-    if (q < 1) { dots(g, hx, hy, hx-10, hy-16, 4, 2, c[3]); B(g, hx-2*big, hy-2*big, 4*big, 4*big, c[1]); R(g, hx-1, hy-1, 2, 2, W); }
-    else if (f-d < .55) spark(g, x+ox, y+oy-6, rnd((3+2*big)*s), i%2 ? c[1] : W);
-  }
-  if (b >= 2 && f > .3 && f < .8) { ring(g, x, y-2, 26*s, 12*s, p.lean ? 8 : 14, 2, c[1], f*3); if (p.up) ring(g, x, y-2, 14, 7, 6, 2, '#ff8a3a', -f*4); }
-});
 
 // 센고쿠. 첫 박자: 합장한 몸이 금빛으로 부풀고 머리 뒤에 빛 고리. 둘째: 손바닥에서 금빛 고리가 겹겹이 날아가 적을 친다.
 guest('sengoku', ['#f2c84a','#a8801c','#fff1b6','#ffe27a'], 'holy', 'rise', function (i) { return i ? 'tile' : 'self'; }, function (g,p,f,x,y,s,c) {

@@ -141,22 +141,7 @@ X.kind('uf_slit', { L: 1, draw: function (g, p, f, time, V) {
 } });
 
 // ───────── 미호크 · 흑도 요루 ─────────
-var YO = { core: '#07060b', rim: '#7dffa8', pale: '#eafff0', deep: '#1c5a38', steel: '#c9d2e4', gold: '#ffd24a' };
-// 세워 든 흑도: 칼이 솟고, 기운이 칼로 빨려 든다
-X.kind('yoru_raise', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var up = out(f * 2.4), a = X.env(f, 0.06, 0.12), h = (p.big ? 46 : 34) * up, sw = f > 0.86 ? (f - 0.86) / 0.14 : 0, i, q, r, an;
-  if (!V.calmN) for (i = 0; i < 9; i++) { q = (f * 2.2 + i / 9) % 1; an = hs(i, p.sd) * PI * 2; r = (1 - q) * 34; g.globalAlpha = a * q * 0.9; g.fillStyle = i % 3 ? YO.rim : YO.pale; g.fillRect(x + cos(an) * r - 0.7, y - 20 + sin(an) * r * 0.8, 1.6, 1.6 + q * 3); }
-  frame(g, x - p.s * 3, y - 6, p.s * sw * 1.5, function () {
-    g.globalAlpha = a * 0.28; g.fillStyle = YO.rim; g.beginPath(); g.moveTo(-6, 0); g.quadraticCurveTo(-7, -h * 0.6, 3, -h - 8); g.quadraticCurveTo(9, -h * 0.5, 6, 0); g.fill();
-    g.globalAlpha = a; g.fillStyle = YO.rim; g.beginPath(); g.moveTo(-3.1, 0); g.quadraticCurveTo(-4.3, -h * 0.6, 1.6, -h - 3); g.quadraticCurveTo(4.9, -h * 0.5, 3.1, 0); g.fill();
-    g.fillStyle = YO.core; g.beginPath(); g.moveTo(-2.3, 0); g.quadraticCurveTo(-3.3, -h * 0.6, 1.4, -h - 0.5); g.quadraticCurveTo(3.8, -h * 0.5, 2.3, 0); g.fill();
-    g.fillStyle = YO.gold; g.fillRect(-7, -1, 14, 2.4); g.fillStyle = '#8a6420'; g.fillRect(-7, 0.6, 14, 0.8); g.fillStyle = YO.core; g.fillRect(-1.3, 1.4, 2.6, 7); g.fillStyle = YO.gold; g.fillRect(-1.6, 8, 3.2, 1.6);
-    q = u01((f - 0.45) / 0.35); if (q > 0 && q < 1) { g.globalAlpha = a * sin(PI * q); g.fillStyle = W; g.fillRect(-0.9, -h * q - 2, 1.8, 7); }
-  });
-  // 매의 눈
-  q = u01((f - 0.6) / 0.25); if (q > 0 && q < 1) { g.globalAlpha = sin(PI * q); g.fillStyle = YO.gold; r = 9 * sin(PI * q); g.fillRect(x + p.s * 2 - r, y - 9.5, r * 2, 1); g.fillRect(x + p.s * 2 - 0.5, y - 9 - r * 0.5, 1, r); }
-  g.globalAlpha = 1;
-} });
+var YO = { core: '#07060b', rim: '#7dffa8', pale: '#eafff0', deep: '#1c5a38' };
 // 밀고 나가는 검기: 쓴 이의 자리에서 맞은 이까지 검은 붓줄기, 그 앞머리에 겹겹의 초승달
 X.kind('yoru_wave', { L: 1, draw: function (g, p, f, time, V, x, y) {
   var t = follow(V, p), el = f * p.dur, dx = t[0] - x, dy = t[1] - y, D = max(8, dx * cos(p.a) + dy * sin(p.a)), sd = -dx * sin(p.a) + dy * cos(p.a);
@@ -199,42 +184,6 @@ function yoru(sid, big) {
     desc: '2칸 안의 적 하나를 검은 검기로 여덟 번 베며 밀고 나가고, 마지막 한 칼로 가른다. 모두 더해 430%. 뒤에 선 적까지 줄줄이 다섯 칸을 밀어내고 방어를 10초 동안 30% 낮추며 게이지를 30 깎는다. 뒤의 빙산도 같이 갈라진다. 약점: 보스나 정예 앞에서는 세고 보통 적 앞에서는 약하다.' });
   else X.def(sid, { beats: [0.32, 0.42, 0.52, 0.62, 0.9], eff: [0, 1, 2, 3].map(function (b) { return { t: 'dmg', m: U.m.s, b: b }; }).concat([{ t: 'knock', n: 1, row: 1, b: 1 }, { t: 'knock', n: 1, row: 1, b: 3 }, { t: 'dmg', m: U.m.l, b: 4 }, { t: 'buff', s: 'def', p: -25, dur: 8, b: 4 }]),
     desc: '2칸 안의 적 하나를 검은 검기로 네 번 베며 밀고 나가고, 큰 칼로 한 번 더 벤다. 모두 더해 340%. 두 칸 밀어내고 방어를 8초 동안 25% 낮춘다. 약점: 보스나 정예 앞에서는 세고 보통 적 앞에서는 약하다.' });
-  var B = S.beats, last0 = B.length - 1;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'mihawk', own: 1,
-    cast: function (c) {
-      if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c);
-      var s = c.dx < -0.01 ? -1 : 1; c.a0 = c.ang; c.o = [c.ux, c.uy]; c.t = null;
-      c.dim(B[last0] + 0.5).castPose(YO.rim).pose('back', B[0] + 0.06, big ? 6 : 4).sfx('swoosh');
-      c.fx('yoru_raise', { x: c.ux, y: c.uy, s: s, big: big, dur: B[0] + 0.04 });
-      c.light(c.ux, c.uy - 1, 30, YO.rim, 0.5, B[0]);
-      if (big) c.ring(c.ux, c.uy, 22, YO.rim, { inv: 1, dur: B[0] });
-      if (big) c.at(B[7] + 0.13, function () { c.pose('back', B[8] - B[7] - 0.1, 7).sfx('swoosh').fx('yoru_raise', { x: c.v ? c.v.x : c.ux, y: c.v ? c.v.y : c.uy, s: s, big: 1, dur: B[8] - B[7] - 0.12 }); });      // 숨을 고르고 한 번 더 치켜든다
-    },
-    beat: function (c, i, last) {
-      var id = c.ids && c.ids[0], p = id != null ? c.pos(id) : null, x = p ? p[0] : c.cx, y = p ? p[1] : c.cy, a = c.a0, f = i % 2 ? 1 : -1;
-      if (i === 0) {
-        if (!c.calm) c.lunge(cos(a), sin(a)).ghost(-cos(a) * 0.4, -sin(a) * 0.4, YO.rim, 0.35, 0.5);
-        c.sfx('slash').shake(big ? 0.2 : 0.1).stop(0.03);
-        c.fx('yoru_wave', { x: c.o[0], y: c.o[1], ox: 0, a: a, tid: id, lx: x, ly: y, r: big ? 24 : 17, big: big, lean: c.lite, dur: B[last0 - 1] - B[0] + 0.3 });
-        c.fx('uf_scar', { x: c.o[0] + cos(a) * 0.6, y: c.o[1] + 0.3 + sin(a) * 0.6, a: a, len: (big ? 8 : 5) * 16, w: big ? 2.6 : 1.8, c: YO.rim, c2: YO.pale, grow: B[last0] - B[0], dur: big ? 3.2 : 2.2 });
-        if (big) c.streak(10, a, YO.rim, B[last0 - 1] - B[0] + 0.2, 0.24);
-      }
-      if (!last) {      // 투다다다닥
-        c.sfx('yoruTick').light(x, y, 24, YO.rim, 0.5, 0.12); if (big && i) c.shake(0.12);
-        c.fx('uf_slit', { x: x, y: y, tid: id, lx: x, ly: y, jx: c.rnd(3), jy: c.rnd(4) - 3, a: a + f * (0.75 + hs(i, 3) * 0.55), len: big ? 44 : 32, w: big ? 2.6 : 2, core: YO.core, c: YO.rim, dur: 0.2 });
-        c.spray(x, y - 0.2, [YO.core, YO.rim, YO.pale, YO.deep], big ? 7 : 5, a, 0.7, { spd: 95, up: 14, life: 0.32, size: 2 });
-        return;
-      }
-      if (!c.calm) c.pose('back', 0.2, 5).lunge(cos(a), sin(a));
-      c.fx('yoru_final', { x: c.o[0], y: c.o[1], a: a, len: big ? 200 : 110, w: big ? 7.5 : 5, dur: big ? 0.75 : 0.5 });
-      if (big) c.fx('uf_slit', { x: x, y: y, tid: id, lx: x, ly: y, jx: 0, jy: -3, a: a + PI / 2, len: 58, w: 3.2, core: YO.core, c: YO.rim, dur: 0.3 });
-      c.boom('yoruCut').shake(big ? 0.45 : 0.24).stop(big ? 0.09 : 0.05).light(x, y, 44, YO.pale, 0.8, 0.35);
-      if (big) c.flash(YO.pale, 0.1).wash(YO.deep, 0.1, 0.9);
-      c.fx('crack', { x: x, y: y + 0.3, r: big ? 26 : 16, n: 6, c: YO.rim, dur: 2 });
-      c.spray(x, y - 0.2, [YO.core, YO.rim, YO.pale], big ? 16 : 8, a, 0.45, { spd: 150, up: 22, life: 0.5, size: 2 });
-      if (big) [1.6, 3.2, 4.8, 6.4].forEach(function (d, k) { c.at(0.14 + k * 0.05, function () {      // 한 박자 늦게, 칼자국을 따라 땅이 솟는다
-        var X1 = c.o[0] + cos(a) * d, Y1 = c.o[1] + sin(a) * d; c.burst(X1, Y1 + 0.2, ['#3b3448', '#6a6178', YO.rim], 5, { spd: 34, up: 62, life: 0.6, grav: 150, size: 2 }); if (k === 0) c.sfx('quakeHit').shake(0.2); }); });
-    } });
 }
 U.m = { s: 0.66, l: 1.42, xs: 0.415, xl: 2.35 };      // 나눠 때리면 방어에 여러 번 깎인다: 한 번에 때리던 값과 같게 잰 몫 (tools/skdmg.js)
 yoru('w_mihawk', false); yoru('w_mihawk_x', true);

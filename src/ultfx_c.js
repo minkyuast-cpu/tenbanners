@@ -98,60 +98,7 @@ function akainu(sid, big) {
 U.km.akainu = 1.06; U.km.akainux = 1.15;
 akainu('w_akainu', false); akainu('w_akainu_x', true);
 
-// ───────── 키자루 · 야사카니노 마가타마 / 아마노 무라쿠모 ─────────
-//   적들 사이를 꺾여 가는 빛, 화면을 가르는 빛줄. 빛
-var KI = { core: '#ffffff', rim: '#ffe86a', glow: '#fff6c0', hot: '#ffb020', deep: '#a8741a' };
-X.kind('kizaru_bolt', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 빛의 한 획: 맞은 이들 사이를 꺾여 지나가는 굵은 빛 띠 (앞머리는 굵고 꼬리는 식는다)
-  var P = p.pts.map(function (t) { return [t[0] * 16 + 8, t[1] * 16 + 2]; }), n = P.length - 1, q = out(f / 0.22) * n, a = f < 0.45 ? 1 : (1 - f) / 0.55, Q = [], i, k;
-  for (i = 0; i <= n && i <= q; i++) Q.push(P[i]);
-  k = q - Math.floor(q); if (Math.floor(q) < n) Q.push([P[Math.floor(q)][0] + (P[Math.floor(q) + 1][0] - P[Math.floor(q)][0]) * k, P[Math.floor(q)][1] + (P[Math.floor(q) + 1][1] - P[Math.floor(q)][1]) * k]);
-  if (Q.length < 2) return;
-  three(g, a, KI.core, KI.rim, function (m) { band(g, Q, function (t) { return (1 + p.w * (0.3 + 0.7 * t)) * m; }); });
-  var e = Q[Q.length - 1]; g.globalAlpha = a; g.fillStyle = KI.core; g.beginPath(); for (i = 0; i < 8; i++) { var an = i / 8 * PI * 2, rr = i % 2 ? 4 : p.w * 2.2; g[i ? 'lineTo' : 'moveTo'](e[0] + cos(an) * rr, e[1] + sin(an) * rr); } g.fill();
-  g.globalAlpha = 1;
-} });
-X.kind('kizaru_finger', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a = X.env(f, 0.1, 0.2), r = 3 + 3.5 * out(f * 2), i;
-  frame(g, x + p.s * 6, y - 14, V.calmN ? 0 : time * 2, function () {
-    g.globalAlpha = a * 0.35; g.fillStyle = KI.glow; g.beginPath(); g.arc(0, 0, r * 1.5, 0, PI * 2); g.fill();
-    g.globalAlpha = a; g.fillStyle = KI.rim; g.beginPath(); for (i = 0; i < 8; i++) { var an = i / 8 * PI * 2, rr = i % 2 ? r * 0.3 : r; g[i ? 'lineTo' : 'moveTo'](cos(an) * rr, sin(an) * rr); } g.closePath(); g.fill(); g.fillStyle = KI.core; g.fillRect(-1.2, -1.2, 2.4, 2.4);
-  });
-  g.globalAlpha = 1;
-} });
-X.kind('kizaru_blade', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var h0 = p.hit || 0.42, form = out(f / (h0 * 0.7)), dn = u01((f - h0 * 0.7) / (h0 * 0.3)), H = 70, yy = y - 18 - (1 - dn) * 60, a = f < h0 + 0.15 ? 1 : max(0, 1 - (f - h0 - 0.15) / 0.3), w = 7 * form;
-  frame(g, x, yy, 0, function () {
-    g.globalAlpha = a * 0.3; g.fillStyle = KI.glow; g.beginPath(); g.moveTo(0, 16); g.lineTo(-w * 2.6, -H * 0.3); g.lineTo(0, -H - 10); g.lineTo(w * 2.6, -H * 0.3); g.closePath(); g.fill();
-    g.globalAlpha = a; g.fillStyle = KI.rim; g.beginPath(); g.moveTo(0, 14); g.lineTo(-w, -H * 0.4); g.lineTo(-w * 0.8, -H); g.lineTo(w * 0.8, -H); g.lineTo(w, -H * 0.4); g.closePath(); g.fill();
-    g.fillStyle = KI.core; g.beginPath(); g.moveTo(0, 10); g.lineTo(-w * 0.4, -H * 0.4); g.lineTo(0, -H + 4); g.lineTo(w * 0.4, -H * 0.4); g.closePath(); g.fill();
-    g.fillStyle = KI.hot; g.fillRect(-w * 2, -H - 4, w * 4, 3); g.fillRect(-1.5, -H - 16, 3, 13);
-  });
-  if (dn >= 1) { var k = u01((f - h0) / 0.4); if (k < 1) { g.globalAlpha = (1 - k) * 0.8; g.strokeStyle = KI.rim; g.lineWidth = 3; g.beginPath(); g.ellipse(x, y + 2, 10 + k * 40, 4 + k * 16, 0, 0, PI * 2); g.stroke(); } }
-  g.globalAlpha = 1;
-} });
-function kizaru(sid, big) {
-  var S = DS.SKILLS[sid]; if (!S || !S.beats) return;
-  var B = S.beats;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'kizaru', own: 1,
-    cast: function (c) {
-      con(c); var s = c.dx < -0.01 ? -1 : 1; c.s0 = s;
-      c.dim(last(B) + 0.7).castPose(KI.rim).sfx('holy');
-      if (!c.calm) c.pose('rise', 0.25, big ? 5 : 3);
-      c.fx('kizaru_finger', { x: c.ux, y: c.uy, s: s, dur: last(B) + 0.5 }); c.light(c.ux, c.uy, 26, KI.rim, 0.5, 0.4);
-      if (big) c.fx('kizaru_blade', { x: c.cx, y: c.cy, hit: (last(B) + 0.02) / (last(B) + 1), dur: last(B) + 1 });
-    },
-    beat: function (c, i, isLast) {
-      var T = [[c.ux, c.uy - 0.5]], o = [c.ux, c.uy];
-      c.hits(function (tx, ty) { T.push([tx, ty]); }, 6);
-      if (isLast) T = [[o[0], o[1] - 0.5], [c.cx + c.dx * 6, c.cy + c.dy * 6 - 0.5]];
-      else { T = T.slice(0, 1).concat(T.slice(1).sort(function (a, b) { return (i % 2 ? -1 : 1) * (a[1] - b[1]); })); if (T.length < 3) T.push([c.cx + (i % 2 ? -1 : 1) * 1.2, c.cy - 1.2]); }
-      c.fx('kizaru_bolt', { x: c.cx, y: c.cy, pts: T, w: isLast ? (big ? 10 : 8) : 5, dur: isLast ? 0.7 : 0.5 });
-      c.sfx('zap').light(c.cx, c.cy, isLast ? 48 : 32, KI.rim, 0.7, 0.25).shake(isLast ? (big ? 0.36 : 0.22) : 0.12);
-      if (isLast) { c.stop(big ? 0.05 : 0.03); c.boom('holy'); if (big) c.flash(KI.glow, 0.08); c.fx('crack', { x: c.cx, y: c.cy + 0.3, r: big ? 30 : 22, n: 6, c: KI.rim, dur: 1.6 }); }
-      c.hits(function (tx, ty) { c.burst(tx, ty - 0.2, [KI.rim, KI.core, KI.hot], c.lite ? 2 : 5, { spd: 60, up: 30, life: 0.35 }); }, 8);
-    } });
-}
-kizaru('w_kizaru', false); kizaru('w_kizaru_x', true);
+// 키자루의 빛 구슬과 검은 splitray.js에서 타격마다 그린다.
 
 // ───────── 센고쿠 · 대불의 몸 / 불광의 손바닥 ─────────
 //   빛의 거인(머리 빛과 어깨만), 큰 금빛 손바닥. 금빛

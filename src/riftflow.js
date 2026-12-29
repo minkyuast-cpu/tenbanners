@@ -6,8 +6,9 @@ var sat=D.stellar.brush.sat,out=P.out,ramp=P.ramp,sin=Math.sin,cos=Math.cos,pi=M
 var ink='#0e1127',stone='#373b56',slate='#687596',chalk='#b9d2e1',foam='#f3ffff',
     sea='#1746b4',surf='#169bfa',aqua='#56fff3',abyss='#34166c',iris='#813aff',
     orchid='#ce8cff',pink='#ff6fb8';
-function read(c,events,i){
-  var v=c.V,a=c.rift,e=events[i],id=e.ids&&e.ids[0],w=v.vu[id],b={i:e.i,at:v.gclk,id:id};
+// 지연 피해가 있는 두 기술은 마지막 박자에서 같은 전투 예약을 추적한다.
+M.readDelayed=function(c,events,i,kind,burst){
+  var v=c.V,a=c.motionState,e=events[i],id=e.ids&&e.ids[0],b={i:e.i,at:v.gclk,id:id};
   a.taps.push(b);a.target=id;
   if(e.last)a.end=b;
   while(++i<events.length){
@@ -23,9 +24,13 @@ function read(c,events,i){
         if(m.v.id===id&&m.by.id===a.id){mark=m;break;}
       }
       a.mark=mark;
-      c.fx('riftLock',{a:a,ctx:c,mark:mark,dur:h.dur+1.36});
+      c.fx(kind,{a:a,ctx:c,mark:mark,burst:burst,dur:h.dur+1.36});
     }
   }
+  return b;
+};
+function read(c,events,i){
+  var v=c.V,a=c.rift,e=events[i],b=M.readDelayed(c,events,i,'riftLock',breakRock),w=v.vu[b.id];
   if(e.t!=='beat'||!w||w.gone||w.u.veil)return;
   if(b.hit)c.sfx('punch').shake(e.last?(a.big?.37:.26):.12);
   if(!e.last)return;
@@ -52,24 +57,27 @@ function read(c,events,i){
 D.riftFlow=function(v,e){
   var list=v.skfx||[];
   for(var i=0;i<list.length;i++){
-    var p=list[i];if(p.k!=='riftLock')continue;
+    var p=list[i];if(!p.burst||!p.mark)continue;
     var a=p.a,h=a.seed;
     if(e===h)return true;
     if(e.t!=='wiDoomEnd'||h.by!==e.by||h.id!==e.id||a.breakAt!=null)continue;
-    if(p.mark&&v.sim._wDmL&&v.sim._wDmL.indexOf(p.mark)>=0)continue;
-    var w=v.vu[h.id],c=p.ctx;
+    if(v.sim._wDmL&&v.sim._wDmL.indexOf(p.mark)>=0)continue;
+    var w=v.vu[h.id];
     if(!w||w.gone||w.u.veil||v.sim.result||a.cut){p.dur=p.t;return true;}
     a.breakAt=v.gclk;a.x=w.x*16+8;a.y=w.y*16+8;p.dur=p.t+1.06;
     if(!v.onScreen(w.x,w.y))return true;
-    c.boom('quakeHit');
-    if(!v.calmN){
-      c.shake(a.big?.42:.28).light(w.x,w.y,a.big?42:33,a.big?pink:aqua,.7,.43);
-      if(a.big)c.flash(orchid,.066);
-    }
+    p.burst(p.ctx,w,a);
     return true;
   }
   return false;
 };
+function breakRock(c,w,a){
+  c.boom('quakeHit');
+  if(!c.V.calmN){
+    c.shake(a.big?.42:.28).light(w.x,w.y,a.big?42:33,a.big?pink:aqua,.7,.43);
+    if(a.big)c.flash(orchid,.066);
+  }
+}
 // 주먹은 돌판 네 장을 겹치고 엄지를 비스듬히 접는다. 물이 차면 틈마다 빛이 새어 나온다.
 function fist(g,b,load,small){
   var low=b?abyss:sea,mid=b?iris:surf,light=b?orchid:aqua;

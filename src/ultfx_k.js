@@ -5,7 +5,7 @@ var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
 var X = DS.skfx, U = DS.ultfx; if (!X || !U) return;
-var sin = Math.sin, cos = Math.cos, PI = Math.PI, TAU = PI * 2, max = Math.max, hs = X.hs, W = '#ffffff', u01 = U.u01, out = U.out, frame = U.frame, env = X.env;
+var sin = Math.sin, cos = Math.cos, PI = Math.PI, TAU = PI * 2, hs = X.hs, u01 = U.u01, out = U.out, frame = U.frame, env = X.env;
 function pg(g, P) { g.beginPath(); for (var i = 0; i < P.length; i++) g.lineTo(P[i][0], P[i][1]); g.closePath(); }
 function dot(g, x, y, r, c, a) { g.globalAlpha = a; g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }
 function oval(g, x, y, rx, ry, c, a) { g.globalAlpha = a; g.fillStyle = c; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, TAU); g.fill(); }
@@ -45,47 +45,14 @@ X.kind('shoto_dome', { L: 1, draw: function (g, p, f, time, V, x, y) {      // �
   g.globalAlpha = 1;
 } });
 // ───────── 엔데버 · 제트 번 / 프로미넌스 번 ─────────
-//   보통: 몸을 웅크려 온몸이 불덩이가 되었다가, 주먹을 앞세운 사람 모양의 불이 줄을 따라 날아가 들이받고, 끝에서 하늘로 치솟아 해처럼 터진다. 각성: 더 오래 모으고 더 큰 불사람, 더 큰 해와 햇살
-var EN = { deep: '#8a1a08', red: '#ff4a1a', org: '#ffa02a', yel: '#ffe680' };
-var MAN = [[[-6, -6], [4, -7], [6, 0], [-2, 4], [-10, 2]], [[2, -6], [15, -4], [15, 0], [3, -1]], [[-3, -5], [-12, -10], [-13, -7], [-4, -2]], [[-8, 0], [-21, -3], [-23, 1], [-9, 5]], [[-6, 2], [-18, 6], [-19, 10], [-4, 6]]];
-function man(g, k, sw) {      // 주먹을 앞세워 날아가는 사람 (앞이 +x): 붉은 테 · 주황 몸 · 노란 속
-  [[1.15, EN.deep, 0.85], [1, EN.red, 1], [0.72, EN.org, 1], [0.42, EN.yel, 1]].forEach(function (L) {
-    g.save(); g.scale(k * L[0], k * L[0]); g.globalAlpha = L[2]; g.fillStyle = L[1]; MAN.forEach(function (P) { pg(g, P); g.fill(); });
-    g.beginPath(); g.arc(4, -10, 4.4, 0, TAU); g.moveTo(21, -2); g.arc(17, -2, 4, 0, TAU); g.fill(); g.restore(); });
-  for (var i = 0; i < 3; i++) frame(g, -12 * k, (i - 1) * 4 * k, -PI / 2 + sw * 0.15, function () { tongue(g, 16 * k * (1 - i * 0.12), 3 * k, i % 2 ? EN.red : EN.org, 0.9, sw * 3); });
-  g.globalAlpha = 1;
-}
-X.kind('en_man', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 웅크린 불덩이 → 날아가는 불사람 → 끝에서 하늘로
-  var el = f * p.dur, k = p.m ? 1.7 : 1.3, sw = V.calmN ? 0 : sin(time * 30), q, i;
-  if (el < p.t0) { q = out(el / p.t0); dot(g, x, y - 8, 9 * k * q, EN.deep, 0.7); for (i = 0; i < 10; i++) frame(g, x, y - 8, i * TAU / 10 + time * 3, function () { tongue(g, 12 * k * q, 3 * k, i % 2 ? EN.red : EN.org, 1, sw * 2); }); dot(g, x, y - 8, 6 * k * q, EN.yel, 1); g.globalAlpha = 1; return; }
-  var d = p.len * u01((el - p.t0) / (p.t1 - p.t0)), up = out(u01((el - p.t1) / (p.t2 - p.t1))), ex = x + cos(p.a) * d, ey = y - 8 + sin(p.a) * d;
-  if (el > p.t2) return;
-  frame(g, ex, ey - up * p.h, up > 0 ? -PI / 2 : p.a, function () { if (cos(p.a) < 0 && !up) g.scale(1, -1); man(g, k, sw); });
-} });
-X.kind('en_sun', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 하늘에서 터지는 해: 흰 속 · 노란 몸 · 돌아가는 햇살
-  var R = p.r * out(f * 4), a = f < 0.5 ? 1 : (1 - f) / 0.5, i, cy = y - 8 - p.h;
-  frame(g, x, cy, V.calmN ? 0 : f * 1.5, function () { g.globalAlpha = a; g.fillStyle = EN.org; g.beginPath();
-    for (i = 0; i < 24; i++) { var t = i * TAU / 24, r = i % 2 ? R * 1.05 : R * (1.5 + (i % 4 ? 0 : 0.35)); g.lineTo(cos(t) * r, sin(t) * r); } g.fill(); });
-  dot(g, x, cy, R * 0.9, EN.red, a * 0.5); dot(g, x, cy, R * 0.8, EN.yel, a); dot(g, x, cy, R * 0.5, W, a); g.globalAlpha = 1;
-} });
+// 마법 피해 보정 전에 원래 박자와 계수를 등록하고 불길은 sunbreaker.js에 맡긴다.
 function endeavor(sid, big) {
-  var T = big ? [0.5, 0.92, 1.3] : [0.32, 0.62, 0.95];
-  ult(sid, big, 'endeavor', { col: EN.org, pose: 'sink', snd: 'fireRoar',
-    combo: { beats: big ? [0.6, 0.7, 0.8, 0.9, 1.35] : [0.4, 0.5, 0.6, 1], w: big ? [1, 1, 1, 1, 2.2] : [1, 1, 1, 1.8], k: 1.52, push: big ? [4] : [3], desc: (DS.SKILLS[sid] || { desc: '' }).desc.replace(/(직선 \d칸)에/, big ? '$1을 다섯 번 쓸어 모두 더해' : '$1을 네 번 들이받아 모두 더해') },
-    cast: function (c, B, L) {
-      var len = c.tiles.length * 16; c.pose('sink', T[0], 4);
-      c.fx('en_man', { x: c.ux, y: c.uy, a: c.ang, len: len, t0: T[0], t1: T[1], t2: T[2], h: big ? 50 : 40, m: big ? 1 : 0, dur: T[2] + 0.05 });
-      c.fx('emit', { x: c.ux, y: c.uy, rate: 16, n: 2, dur: T[0], cols: [EN.yel, EN.org, EN.red], o: { spd: 20, up: 40, grav: -30, life: 0.5, size: 2 } });
-      c.at(T[0], function () { c.sfx('fireRoar').lunge(); c.fx('uf_scar', { x: c.ux, y: c.uy + 0.3, a: c.ang, len: len, w: 3, c: EN.red, c2: EN.yel, grow: T[1] - T[0], dur: 1.6 }); });
-    },
-    beat: function (c, i, last) {
-      c.hits(function (x, y) { c.burst(x, y - 0.3, [EN.yel, EN.org, EN.red], last ? 5 : 3, { spd: 50, up: 30, life: 0.45 }); }, 8);
-      if (!last) { c.sfx('emberPop').shake(0.14); return; }
-      var n = c.tiles.length, ex = c.ux + c.dx * n, ey = c.uy + c.dy * n;
-      c.fx('en_sun', { x: ex, y: ey, r: big ? 26 : 19, h: big ? 50 : 40, dur: big ? 1 : 0.8 });
-      c.boom('boom').shake(big ? 0.45 : 0.3).stop(big ? 0.08 : 0.05).flash(EN.yel, big ? 0.1 : 0.07).light(ex, ey - 2.5, big ? 80 : 60, EN.yel, 0.9, 0.6);
-      c.burst(ex, ey - 2.8, [W, EN.yel, EN.org], big ? 20 : 12, { spd: 90, up: 10, grav: 60, life: 0.7 });
-    } });
+  U.combo(sid, { beats: big ? [0.6, 0.7, 0.8, 0.9, 1.35] : [0.4, 0.5, 0.6, 1], w: big ? [1, 1, 1, 1, 2.2] : [1, 1, 1, 1.8], k: 1.52, push: big ? [4] : [3], desc: (DS.SKILLS[sid] || { desc: '' }).desc.replace(/(직선 \d칸)에/, big ? '$1을 다섯 번 쓸어 모두 더해' : '$1을 네 번 들이받아 모두 더해') });
+  X.reg(sid, { tier: big ? 5 : 4, guest: 'endeavor', own: 1,
+    motion: big ? '두 불줄기를 꼬아 흰 해로 터뜨리기' : '등 뒤로 불을 뿜어 불주먹 날리기',
+    cast: function (c) { DS.ultMotion.sunbreaker(c, big); },
+    cancel: function (c) { DS.ultMotion.cancelCast(c); }
+  });
 }
 endeavor('w_endeavor', false); endeavor('w_endeavor_x', true);
 

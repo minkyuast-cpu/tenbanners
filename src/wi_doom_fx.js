@@ -138,14 +138,7 @@ fxdef('wolvie', ['#eef2fa', '#8f9ab8', '#ffd23f'], ['#fff0c0', '#ff7a2a', '#ff3b
   g.globalAlpha = a0;
 });
 // ── 기병 ──
-// 캐시 랭. 커다란 장화가 줄을 따라 세 번 내려찍는다. 발밑으로 개미가 줄지어 간다.
-fxdef('cassie', ['#9a5fd8', '#5a3a9a', '#e8dcff'], ['#c07bff', '#7a3fd0', '#fff0ff'], 'quakeHit', 'hop', 'line', {}, function (g, p, f, x, y, c) {
-  var K = p.z, s = Math.min(2, Math.floor(f * 3)), ff = f * 3 - s, q = Math.min(1, ff * 2.2), l = p.reach * (s + 1) / 3, bx = x + p.dx * l, by = y + 5 + p.dy * l - (1 - q * q) * 36, i, a, r, toe = p.dx < 0 ? -9 : -5;
-  for (i = 0; i < 6; i++) { a = (i / 6 + f * 0.6) % 1; O(g, x + p.dx * p.reach * a + p.dy * sin(i * 2) * 3, y + 7 + p.dy * p.reach * a + p.dx * sin(i * 2) * 3, 2, 1, c[0], c[3]); }
-  if (q >= 1) { r = (ff - 0.45) * 34 * K + 6; ring(g, bx, by + 1, r, r * 0.4, 2, c[3], c[0]); }
-  O(g, bx - 5 * K, by - 20 * K, 9 * K, 16 * K, c[1], c[0]); O(g, bx + toe * K, by - 6 * K, 14 * K, 5 * K, c[2], c[0]);
-  R(g, bx + toe * K, by - 1, 14 * K, 1, c[0]); R(g, bx - 4 * K, by - 19 * K, 2, 11 * K, c[3]); R(g, bx - 5 * K, by - 10 * K, 9 * K, 2, c[3]); R(g, bx - 5 * K, by - 20 * K, 9 * K, 2, c[3]);
-});
+// 캐시 랭의 운동화는 treadshift.js에서 등록한다.
 // 쌍칼은 scissorstep.js에서 등록한다.
 // 존 워커. 모난 방패가 잔상을 끌며 줄을 밀고, 끝에서 쇳소리와 함께 불티가 튄다.
 function heater(g, x, y, s, c) {
@@ -297,16 +290,6 @@ fxdef('cyclops', ['#ff2a2a', '#8a0f1c', '#ffc0b0'], ['#ff4a3a', '#b0101c', '#fff
   for (i = 0; i < 6; i++) { a = i * T / 6 + f * 8; O(g, x + p.dx * l + cos(a) * r - 1, hy + p.dy * l + sin(a) * r - 1, 2, 2, i % 2 ? c[4] : c[1], c[2]); }
   if (!p.up) { O(g, x - 5, hy - 1, 10, 3, GOLD, c[0]); R(g, x - 3, hy, 6, 1, c[1]); }
   else spark(g, x, hy, 4, c[1]);
-});
-// 옐레나. 손목에서 푸른 전기 두 줄이 꽂히고, 맞은 자리에 전기가 우리처럼 튄다.
-fxdef('yelena', ['#59d8ff', '#1c4a9a', '#d8ff5a'], ['#a0f0ff', '#3a2ad0', '#ffffff'], 'thunder', 'back', 'one', {}, function (g, p, f, x, y, c) {
-  var K = p.z, q = Math.min(1, f * 3.2), sd = p.still ? 3 : Math.floor(f * 14), ex = x + p.fx0, ey = y - 7 + p.fy0, hx = ex + (x - ex) * q, hy = ey + (y - 7 - ey) * q, i, a;
-  if (f < 0.55) { bolt(g, ex - p.uy * 2, ey + p.ux * 2, hx - p.uy * 2, hy + p.ux * 2, 5, 4 * K, sd, c[2], c[1], 1.4); bolt(g, ex + p.uy * 2, ey - p.ux * 2, hx + p.uy * 2, hy - p.ux * 2, 5, 4 * K, sd + 9, c[2], c[4], 1.4); }
-  if (q >= 1) {
-    ring(g, x, y - 7, 11 * K, 9 * K, 1.2, c[1], c[2]);
-    for (i = 0; i < 4; i++) { a = i * T / 4 + sd; bolt(g, x + cos(a) * 3, y - 7 + sin(a) * 3, x + cos(a + 0.6) * 15 * K, y - 7 + sin(a + 0.6) * 12 * K, 3, 3, sd + i, c[2], i % 2 ? c[4] : c[1], 1.2); }
-    O(g, x - 3, y - 9, 2, 4, c[3], c[0]); O(g, x + 1, y - 9, 2, 4, c[3], c[0]);
-  }
 });
 // ── 신관 ──
 // 수 스톰. 맑은 방울이 부풀어 몸을 감싸고, 지켜 주는 이마다 작은 방울이 하나씩 씌워진다.

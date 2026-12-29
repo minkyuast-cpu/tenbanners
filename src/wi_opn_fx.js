@@ -72,16 +72,6 @@ function guest(id, cols, sound, pose, target, draw, soft) {
 }
 
 // ── 보병 ──
-// 미호크. 풀빛 테의 검은 칼바람이 초승달 꼴로 날아가 멀리까지 가른다.
-guest('mihawk', ['#58d67c','#16161e','#c9d2e4','#b6ff9a'], 'slash', 'back', 'tile', function (g,p,f,x,y,s,c) {
-  var m = Math.sqrt(p.bx*p.bx+p.by*p.by), ax = m ? -p.bx/m : p.dx, ay = m ? -p.by/m : p.dy, q = ease(u01(f*1.7)), l = -m+(m+44*s)*q, i;
-  for (i = 0; i < 8; i++) { var t = i/7*q; R(g,x+ax*(-m+(m+44*s)*t)-1,y+4+ay*(-m+(m+44*s)*t),3,1,c[2]); }
-  for (i = -5; i <= 5; i++) {
-    var e = i/5, d = l-e*e*9*s, w = e*15*s, xx = x+ax*d-ay*w, yy = y-6+ay*d+ax*w;
-    R(g,xx-2,yy-2,5,5,c[1]); R(g,xx-ax*2-1,yy-ay*2-1,3,3,c[2]);
-  }
-  if (q >= 1) spark(g,x+ax*l,y-6+ay*l,4,W);
-});
 // 트랭크스. 달려가며 칼로 여러 번 엇갈려 긋고, 끝에서 빛덩이를 터뜨린다.
 guest('trunks', ['#ffe45c','#3f4fa8','#c9d2e4','#fff6a0'], 'slash', 'back', 'line', function (g,p,f,x,y,s,c) {
   var L = min(64,p.reach), n = 5, i, j, hz = abs(p.dx) >= abs(p.dy);

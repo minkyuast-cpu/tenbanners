@@ -9,7 +9,7 @@ var DS = globalThis.DS = globalThis.DS || {};
 var X = DS.skfx, H = DS.WI_FXH;
 if (!X || !X.reg || !H || !DS.H1_IDS) return;
 var R = H.rect, W = '#fffff1', K = '#1b1626', PI = Math.PI, T = PI * 2;
-var sin = Math.sin, cos = Math.cos, abs = Math.abs, min = Math.min, max = Math.max, rnd = Math.round, hs = X.hs, ease = X.ease;
+var sin = Math.sin, cos = Math.cos, abs = Math.abs, max = Math.max, rnd = Math.round, hs = X.hs, ease = X.ease;
 function u01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
 // 테를 두른 네모. 밝은 바닥에서도 읽힌다.
 function B(g, x, y, w, h, col) { R(g, x-1, y-1, w+2, h+2, K); R(g, x, y, w, h, col); }
@@ -45,7 +45,7 @@ var FIST = ['.0000000.', '055555550', '055555550', '000000550', '055550550', '.0
 //   그 사람의 본 장면과 이어지게 골랐다. 짝과 말은 tools/endpairs.js 로 아무와도 겹치지 않는지 본다.
 var OWN_END = {
   wanda: ['orbit', 'stone', '떠오른 돌을 둘레로 돌리기'], jeangrey: ['rise', 'feather', '불새 깃털을 솟구치게 하기'],
-  endeavor: ['burst', 'sun', '온몸의 불을 해처럼 터뜨리기'], zatanna: ['float', 'card', '마술 카드를 띄워 흩날리기'],
+  zatanna: ['float', 'card', '마술 카드를 띄워 흩날리기'],
   saruman: ['pulse', 'ring', '목소리를 고리처럼 퍼뜨리기'], mcgonagall: ['cage', 'shield', '돌 기사의 방패로 에워싸기'],
   denken: ['sweep', 'fist', '주먹으로 회오리 걷어 내기'], mera: ['rain', 'wave', '굳은 물을 비처럼 쏟기'],
   jiraiya: ['drop', 'ball', '푸른 소용돌이 공 내리꽂기']
@@ -69,9 +69,9 @@ function guest(id, cols, sound, pose, target, draw, pre, at) {
     pre(g, p, f, x, y, p.up ? 1.3 : 1, p.up ? hot : ink);
     g.globalAlpha = 1;
   } });
-  function emit(c, x, y, up, i) {
+  function emit(c, x, y, up) {
     c.fx(name, { x: x, y: y, up: up, still: c.calm, lean: c.lite, dx: c.dx, dy: c.dy, bx: (c.ux-x)*16, by: (c.uy-y)*16,
-      reach: max(1, c.tiles.length)*16-2, beat: i, dur: up ? 1.07 : .87 });
+      dur: up ? 1.07 : .87 });
   }
   function cast(c, up) {
     c.dim(up ? 1.3 : .92).castPose(ink[1]).light(c.ux, c.uy, 29, ink[1], .55, .46);
@@ -83,7 +83,7 @@ function guest(id, cols, sound, pose, target, draw, pre, at) {
   }
   function beat(c, i, last, up) {
     var own = target === 'self' || target === 'line', x = own ? c.ux : c.cx, y = own ? c.uy : c.cy, col = up ? hot[1] : ink[1];
-    emit(c, x, y, up, i);
+    emit(c, x, y, up);
     c.light(x, y, up ? 43 : 32, col, .7, .55).boom(sound);
     if (last) c.shake(up ? .2 : .12).stop(up ? .05 : .025);
     c.hits(function (tx, ty) { c.burst(tx, ty-.3, [col, ink[3], W], up ? 7 : 4, { spd: 36, up: 20, life: .42 }); }, c.lite ? 4 : 8);
@@ -116,19 +116,6 @@ guest('jeangrey', ['#ff8ad0', '#7a2a5a', '#ffd0ec', '#ff9a3a', '#ffe45c'], 'boom
   R(g, x-6, y+5, 12, 1, '#1b162688');
   var hx = p.bx, hy = p.by-24; if (f < .5) { spark(g, hx-2, hy, 2, c[1]); spark(g, hx+3, hy-1, 2, W); }       // 시전한 사람의 관자놀이가 빛난다
 }, 't');
-// 엔데버. 등 뒤로 불을 뿜으며 곧게 날아가 줄을 태운다. 끝에서 불주먹이 터지고, 각성하면 하얀 불이 줄을 따라 한 번 더 되돌아온다.
-guest('endeavor', ['#ff6a1a', '#a8321a', '#ffd04a', '#fff0d0', '#ffb03a'], 'fireRoar', 'back', 'line', function (g,p,f,x,y,s,c) {
-  var L = min(p.up ? 124 : 94, p.reach), q = ease(u01(f*2.2)), l = L*q, n = p.lean ? 7 : 12, i, fade = 1-u01((f-.6)*2.5);
-  for (i = 0; i < n; i++) {
-    var t = i/n; if (t > q) break;
-    var px = x+p.dx*L*t, py = y-5+p.dy*L*t, h = max(2, rnd((5+7*hs(i,rnd(f*12)))*fade*s));
-    R(g, px-2, py-h, 4, h, c[1]); R(g, px-1, py-h+1, 2, max(1, h-2), c[3]);
-  }
-  var hx = x+p.dx*l, hy = y-7+p.dy*l;
-  if (f < .62) { disc(g, hx, hy, 8*s, c[2]); disc(g, hx, hy, 6.6*s, c[1]); disc(g, hx, hy, 3.6*s, c[3]); disc(g, hx, hy, 1.6*s, W); for (i = 1; i <= 3; i++) R(g, hx-p.dx*i*5-1, hy-p.dy*i*5-1+rnd(sin(f*30+i)*2), 3, 3, i%2 ? c[5] : c[1]); }
-  if (f > .42 && f < .7) { stamp(g, FIST, [K, '#e8b894', '#a87858', 0, 0, '#e8b894'], hx+p.dx*6, hy, 2, p.dx < 0); spark(g, hx+p.dx*10, hy, rnd(6*s), W); }
-  if (p.up && f > .55) { var r = L*(1-ease(u01((f-.55)*2.4))); for (i = 0; i < 6; i++) R(g, x+p.dx*(r+i*4)-1, y-7+p.dy*(r+i*4)-1, 3, 3, i%2 ? W : c[3]); }
-});
 // 자타나. 예고: 모자를 들어 인사하고 뒤집힌 물결 말풍선이 뜬다(글자는 없다). 본: 바닥에서 밧줄이 솟아 둘레를 감고, 각성하면 모자 그림자 아래서 비둘기 셋이 날아오른다.
 guest('zatanna', ['#c8a0ff', '#4a2a7a', '#e8d8ff', '#e0c8ff', '#c8a05a'], 'runeTick', 'rise', 'tile', function (g,p,f,x,y,s,c) {
   var n = p.lean ? 4 : 6, grow = ease(u01(f*3)), bend = ease(u01((f-.3)*3)), i, j;

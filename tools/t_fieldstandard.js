@@ -45,6 +45,11 @@ module.exports=async(page,shot,L)=>{
       const c=v.skLast[u.id],a=c.standard,fx=v.skfx.filter(p=>p.a===a),wear=o=>M.worn(v,v.vu[o.id],'splinter');
       check(c.id===id&&a.big===big&&D.SKFX[id].motion&&a.plan.length===(big?8:6),'동작과 박자');
       check(vertical?Math.sin(a.angle)===dx:Math.cos(a.angle)===dx,'방향');
+      const signals=fx.filter(p=>p.k==='marchSignal');
+      if(['full','calm','lite','low','off'].includes(mode)){
+        const count=mode==='calm'||mode==='off'?0:mode==='full'?(big?3:2):1;
+        check(signals.length===count,'신호탄 수');
+      }
       if(mode==='short')check(a.len===16,'한 칸');
       if(mode==='full')check(a.len===80,'다섯 칸');
       function ink(fn){
@@ -71,6 +76,7 @@ module.exports=async(page,shot,L)=>{
           if(e.t==='gauge'&&e.by===u.id&&e.v>0)gauge.push({id:e.id,n:e.v});
         }
         v.time=m.t;v.skClock();v.handle(ev);v.skFrame(dt);
+        if(mode==='full'&&i===23)check(!signals.some(p=>v.skfx.includes(p))&&v.skfx.some(p=>p.k==='marchLine'),'연기 먼저 걷힘');
         check(a.taps.length===hits.length&&a.taps.every((b,j)=>b.hits.join()===hits[j].join()),'사이 타격과 방패');
         if(!a.end)check(!foes.some(wear)&&!a.gifts.length,'아직 약화나 전달 없음');
         if(i===2&&start&&!a.cut&&mode!=='batch')check(render()&&(render()===start)===v.calmN,'신호탄');

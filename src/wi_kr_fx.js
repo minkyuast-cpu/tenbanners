@@ -165,15 +165,6 @@ guest('jinwoo', ['#8a7aff','#16161e','#c8b8ff','#b08aff'], 'dark', 'rise', 'self
     R(g,sx-3,sy,6,rnd(12*s*up)+2,c[2]); R(g,sx-2,sy-4,4,4,c[2]); R(g,sx-1,sy-3,1,1,c[1]); R(g,sx+1,sy-3,1,1,c[1]); R(g,sx+3,sy-8,1,rnd(10*s*up),c[3]);
   }
 });
-// 차현수. 팔이 날 선 날개로 펼쳐져 둘레를 벤다.
-guest('hyunsu', ['#b08ae8','#2a2040','#e0c8ff','#ff7ab8'], 'slash', 'spin', 'self', function (g,p,f,x,y,s,c) {
-  var d = p.dx < 0 ? -1 : 1, a = -2+d*T*1.1*ease(f), n = p.lean ? 4 : 6, i, j;
-  for (i = 0; i < n; i++) {
-    var b = a-d*i*.34, len = (30-i*3)*s;
-    for (j = 1; j <= 4; j++) { var w = 5-j; R(g,x+cos(b)*len*j/4-w/2,y-5+sin(b)*len*.55*j/4-w/2,w+1,w+1,j === 4 ? W : i%2 ? c[1] : c[2]); }
-  }
-  ring(g,x,y+4,30*s*ease(f),15*s*ease(f),p.lean ? 6 : 10,2,c[1],0);
-});
 // ── 궁병 ──
 // 희동이. 젖병과 딸랑이가 날아와 맞고, 깨문 자국이 남는다.
 guest('huidong', ['#ffe45c','#e8862a','#8fd0ff','#ff9db8'], 'punch', 'hop', 'multi', function (g,p,f,x,y,s,c) {

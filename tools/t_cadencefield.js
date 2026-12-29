@@ -9,6 +9,7 @@ module.exports=async (page,shot,L)=>{
     let fields=0,duels=0,inherited=0;
     const counts=[];
     const correction={
+      endeavor:['0.519,0.519,0.519,0.935','0.526,0.526,0.526,0.526,1.158'],
       jogo:['0.433,0.433,0.433,0.867','0.514,0.514,0.514,1.336'],
       wanda:['0.618,0.618,0.927','0.616,0.616,0.616,1.109'],
       yamamoto:['0.438,0.438,0.438,0.876','2.7'],
@@ -82,6 +83,11 @@ module.exports=async (page,shot,L)=>{
         if(after&&!field){
           const M=D.ultMotion,actor=v.vu[u.id],victim=v.vu[target.id];
           const traces=[];
+          if(id==='yelena'||id==='kizaru'||id==='cassie'&&big)traces.push([victim,'snare']);
+          if(big&&(id==='hisoka'||id==='kizaru'))traces.push([victim,'seam']);
+          if(big&&id==='kizaru')traces.push([actor,'attire']);
+          if(id==='endeavor')traces.push([victim,'cinder']);
+          if(id==='mihawk')traces.push([actor,'attire'],[victim,'splinter']);
           if(id==='frankenstein'){
             const summoned=v.vu[v.skLast[u.id].shoal.raised];
             check(summoned&&summoned.u.owner===u.id,'소환수');
@@ -269,5 +275,5 @@ module.exports=async (page,shot,L)=>{
     return {fields,duels,inherited,errors:D.skfx.stat.err,counts};
   },roster);
   console.log('hits',result.counts.join(','));
-  L.assert(result.fields===456&&result.duels===912&&result.inherited===848&&!result.errors,'들판 456회, 전당 양쪽 912회와 계승 848회');
+  L.assert(result.fields===472&&result.duels===944&&result.inherited===880&&!result.errors,'들판 472회, 전당 양쪽 944회와 계승 880회');
 };

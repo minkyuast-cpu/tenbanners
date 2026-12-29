@@ -291,14 +291,4 @@ guest('mahito', ['#8a9ab8','#3a3a58','#c8e8ff','#b8a8e8','#f2d6b0'], 'curse', 'b
   for (i = -1; i <= 1; i++) { var e = rnd((5+2*sin(f*20+i))*s); B(g,hx+p.dx*(4+e/2)-p.dy*i*4-1-(p.dx ? e/2 : 0),hy+p.dy*(4+e/2)+p.dx*i*4-1-(p.dy ? e/2 : 0),p.dx ? e : 2,p.dx ? 2 : e,c[5]); }
   for (i = 0; i < (p.lean ? 2 : 5); i++) { var u = (f+hs(i,5))%1; R(g,x+p.dx*l*hs(i+2,5)-1,y-10+p.dy*l*hs(i+2,5)-u*18,2,3,c[3]); R(g,x+p.dx*l*hs(i+2,5),y-12+p.dy*l*hs(i+2,5)-u*18,1,2,c[1]); }
 });
-// 히소카. 분홍 끈이 사방에 붙었다가 한꺼번에 당겨진다. 카드도 따라온다.
-guest('hisoka', ['#ff7ab8','#c85a9a','#ffe45c','#ff5a8a'], 'hook', 'back', 'self', function (g,p,f,x,y,s,c) {
-  var out = ease(u01(f*3)), back = ease(u01((f-.5)*2.4)), r = 44*s*out*(1-back*.75), n = p.lean ? 5 : 8, m = p.lean ? 3 : 5, i, j;
-  for (i = 0; i < n; i++) {
-    var a = i*T/n+.25, ex = x+cos(a)*r, ey = y-6+sin(a)*r*.55;
-    for (j = 1; j < m; j++) { var t = j/m, sag = sin(t*PI)*(back > 0 ? 0 : 4); R(g,x+(ex-x)*t-1,y-6+(ey-y+6)*t+sag-1,2,2,j%2 ? c[1] : c[3]); }
-    B(g,ex-2,ey-3,4,6,W); R(g,ex-1,ey-1,2,2,i%2 ? '#e0342c' : K);
-  }
-  if (back > 0 && f < .8) spark(g,x,y-6,rnd(5*s),c[1]);
-});
 })();

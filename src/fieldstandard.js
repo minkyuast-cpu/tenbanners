@@ -54,6 +54,12 @@ function read(c,ev,i){
       lane(a,c.e);
       if(!a.len||!c.on&&!c.tiles.some(function(t){return c.vis(t[0],t[1]);}))return;
       M.windup(c,'back',a.plan[0]*1.47,big?5:4);
+      // 신호탄은 각자 연기가 흩어질 때까지만 그린다. 붐비는 화면에서도 칼과 행렬의 두 자리를 남긴다.
+      if(!c.V.calmN){
+        var shots=M.compactCast(c.V)?1:big?3:2;
+        for(var i=0;i<shots&&c.V.skfx.length+2<X.CAP.fx&&c.sn+2<c.B.shapes;i++)
+          c.fx('marchSignal',{a:a,index:i,dur:1+i*.062});
+      }
       c.fx('marchLine',{a:a,dur:c.e.dur+.85});
       c.fx('marchBlade',{a:a,dur:c.e.dur+.93});
     },cancel:M.cancelCast
@@ -111,30 +117,31 @@ function blade(g,big,small,glint){
   if(glint>0)D.stellar.brush.spark(g,8+44*glint,-2-3*glint,5,snow,1);
 }
 // 빨강과 초록이 다른 높이에서 갈라진다. 연기 끝만 바람을 타고, 아래쪽은 천천히 흩어진다.
-function flares(g,a,t,small){
-  for(var i=0;i<(small?1:a.big?3:2);i++){
-    var start=t-i*.062;if(start<0)continue;
-    var k=sat(start/.39),n=small?7:13,u=1-ramp((start-.37)/.54);
-    if(u<=0)continue;
-    var red=i===1;
-    g.save();g.globalAlpha*=u;
-    for(var j=0;j<=n;j++){
-      var q=j/n*k,d=start-.39*q;
-      var x=a.x+a.s*((43-30*i)*q*q+sin(q*9+3*i)*d*4+8*d-5);
-      var y=a.y-10-q*(47-i*5)-5*sin(pi*q)-d*7,r=(1+3*d)*(2+sin(q*17));
-      g.save();g.globalAlpha*=.87-.43*d;
-      g.fillStyle=red?rust:jade;g.fillRect(Math.round(x-r),Math.round(y-r),2*r,2*r+1);
-      g.fillStyle=red?coral:leaf;g.fillRect(Math.round(x-.7*r),Math.round(y-r),1.5*r,1.46*r);
-      g.fillStyle=red?sun:lime;g.fillRect(Math.round(x-.3*r),Math.round(y-r),.9*r,.73*r);
-      g.restore();
-    }
-    if(k<1){
-      D.stellar.brush.spark(g,x,y,10,red?coral:leaf,1);
-      D.stellar.brush.spark(g,x,y,6,snow,1);
-    }
-    g.restore();
+X.kind('marchSignal',{L:0,draw:function(g,p,f,time,v){
+  var a=p.a,i=p.index,small=M.compactCast(v);
+  if(v.calmN||small&&i||!M.visibleCaster(v,a))return;
+  var t=v.gclk-a.at;
+  var start=t-i*.062;if(start<0)return;
+  var k=sat(start/.39),n=small?7:13,u=1-ramp((start-.37)/.54);
+  if(u<=0)return;
+  var red=i===1;
+  var alpha=g.globalAlpha*u;g.save();
+  for(var j=0;j<=n;j++){
+    var q=j/n*k,d=start-.39*q;
+    var x=a.x+a.s*((43-30*i)*q*q+sin(q*9+3*i)*d*4+8*d-5);
+    var y=a.y-10-q*(47-i*5)-5*sin(pi*q)-d*7,r=(1+3*d)*(2+sin(q*17));
+    g.globalAlpha=alpha*(.87-.43*d);
+    g.fillStyle=red?rust:jade;g.fillRect(Math.round(x-r),Math.round(y-r),2*r,2*r+1);
+    g.fillStyle=red?coral:leaf;g.fillRect(Math.round(x-.7*r),Math.round(y-r),1.5*r,1.46*r);
+    g.fillStyle=red?sun:lime;g.fillRect(Math.round(x-.3*r),Math.round(y-r),.9*r,.73*r);
   }
-}
+  if(k<1){
+    g.globalAlpha=alpha;
+    D.stellar.brush.spark(g,x,y,10,red?coral:leaf,1);
+    D.stellar.brush.spark(g,x,y,6,snow,1);
+  }
+  g.restore();
+}});
 // 적의 눈앞을 가리지 않도록 달리는 발자국과 깃창은 뒷겹에 놓는다.
 function rank(g,d,y,phase,big,small){
   var s=y>0?1:-1;
@@ -158,7 +165,6 @@ X.kind('marchLine',{L:0,draw:function(g,p,f,time,v){
   var t=v.gclk-a.at,small=M.compactCast(v),still=v.calmN;
   var n=a.taps.length,b=a.taps[n-1],age=a.end?v.gclk-a.end.at:0;
   if(age>.78||still&&a.end)return;
-  if(!still)flares(g,a,t,small);
   place(g,a.x,a.y+6,a.angle,1);
   g.globalAlpha*=1-ramp((age-.18)/.6);
   var q=still?1:sat(t/a.plan[a.plan.length-1]),d=a.len*q;
