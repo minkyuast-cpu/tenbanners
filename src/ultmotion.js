@@ -93,6 +93,18 @@ M.wearWhile=function(c,keep,draw,size,buff){
   var w=c.V.vu[c.u.id];
   if(w&&!w.gone&&c.motionState)w.attire={a:c.motionState,epoch:c.V.wearEpoch,keep:keep,draw:draw,size:size,buff:buff};
 };
+// 이 시전으로 남긴 약화가 한 사람에게라도 있으면 손발의 장비도 남는다.
+// 한 종류는 ID 배열, 여러 종류를 함께 묶는 기술은 {id,slot} 배열을 쓴다.
+M.wearLinked=function(c,targets,slot,draw){
+  if(!targets.length)return;
+  M.wearWhile(c,function(a,w,v){
+    for(var i=0;i<targets.length;i++){
+      var h=targets[i],z=v.vu[slot?h:h.id],r=z&&z[slot||h.slot];
+      if(r&&r.a===a&&!z.gone&&!z.u.dead&&r.keep(a,z))return true;
+    }
+    return false;
+  },draw);
+};
 function keepDodge(a,w,v){
   var b=a.guard;
   return b===w.u._wDg&&b.t>v.sim.t&&(b.n>0||!!(a.turn&&!v.calmN&&v.gclk-a.turn.at<.31));

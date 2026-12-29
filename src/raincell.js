@@ -10,6 +10,12 @@ function pos(v,id){
   var w=v.vu[id];
   if(w&&!w.gone&&!w.u.veil)return {id:id,x:w.x*16+8,y:w.y*16+8};
 }
+M.addChain=function(c,h,links){
+  var v=c.V;
+  // 젖은 적에서 아군에게 새는 갈래도 있다. 직전 도착점과 잇지 않고 두 끝을 함께 기억한다.
+  var from=pos(v,h.a),to=pos(v,h.b);
+  if(from&&to)links.push({from:from,to:to,wet:v.vu[h.b].u.side===c.u.side});
+};
 function read(c,ev,i){
   var a=c.cell,v=c.V,e=ev[i],b={at:v.gclk,links:[]},ids=e.ids||[];
   a.beats.push(b);
@@ -18,9 +24,7 @@ function read(c,ev,i){
     var h=ev[i];if(M.beatBoundary(h.t))break;
     if(h.t==='hit'&&h.by===a.id&&h.type!=='reflect'&&h.v>0&&ids.indexOf(h.id)>=0)b.hit=pos(v,h.id);
     if(h.t!=='chain'||h.id!==a.id)continue;
-    // 젖은 적에서 아군에게 새는 갈래도 있다. 직전 도착점과 잇지 않고 두 끝을 함께 기억한다.
-    var from=pos(v,h.a),to=pos(v,h.b);
-    if(from&&to)b.links.push({from:from,to:to,wet:v.vu[h.b].u.side===c.u.side});
+    M.addChain(c,h,b.links);
   }
   if(!b.hit&&!b.links.length)return;
   if(e.last)c.boom('thunderBig').shake(a.big?.26:.18).stop(.045);

@@ -126,14 +126,7 @@ guest('mando', ['#c9d2e4','#5a6478','#ffb03a','#ffffff'], 'whirl', 'spin', 'self
 // 프로도의 금반지와 검병은 lanternroad.js에서 함께 그린다.
 // ── 궁병 ──
 // 주디의 당근 펜과 녹음테이프는 voicecoil.js에서 그린다.
-// 캣우먼. 채찍이 휘감겨 딱 소리를 낸다.
-guest('catwoman', ['#c9d2e4','#22222c','#8fd0ff','#ffffff'], 'hook', 'back', 'multi', function (g,p,f,x,y,s,c) {
-  var d = (p.beat%4)*.07, q = u01((f-d)*4), m = Math.sqrt(p.bx*p.bx+p.by*p.by) || 1, ax = p.bx/m, ay = p.by/m, n = p.lean ? 6 : 9, i;
-  if (q <= 0) return;
-  for (i = 0; i < n && i <= q*n; i++) { var t = 1-i/n, w = sin(t*7+f*10)*5*s*t; B(g,x+ax*t*28*s-ay*w-1,y-7+ay*t*28*s+ax*w-1,2,2,'#4a3a2a'); }
-  if (q >= 1 && f < d+.6) { spark(g,x,y-7,rnd(5*s),W); R(g,x-7*s,y-13*s,2,2,c[3]); R(g,x+6*s,y-11*s,2,2,c[3]); }
-  if (q >= 1 && !p.lean) { B(g,x-2,y-22*s,4,4,c[3]); R(g,x-1,y-22*s,2,1,W); }
-});
+// 네 갈래 채찍과 아홉 톱니는 moonlash.js에서 그린다.
 // 닉. 발바닥 꼴 얼음과자가 빙글 돌며 날아가 터진다.
 guest('nick', ['#e0443c','#3f8a4a','#ffffff','#ff8a5a','#d8b070'], 'punch', 'back', 'tile', function (g,p,f,x,y,s,c) {
   var q = u01(f*3.4), px = x+p.bx*(1-q), py = y+p.by*(1-q)-8-sin(q*PI)*12, z = s > 1 ? 3 : 2, fl = rnd(f*16)%2, i;

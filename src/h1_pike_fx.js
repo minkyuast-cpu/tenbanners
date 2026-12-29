@@ -41,7 +41,6 @@ var OWN_END = {
   okoye: ['plant', 'ring', '창을 꽂고 금빛 고리 퍼뜨리기'], oberyn: ['rain', 'vial', '독방울을 흩뿌리기'],
   katakuri: ['drop', 'bowl', '떡메로 떡 치듯 내리찍기'], maul: ['wheel', 'moon', '붉은 반달 둘을 바퀴처럼 굴리기'],
   renji: ['relay', 'chain', '마디 칼을 적마다 이어 감기'], orm: ['rise', 'wave', '발밑에서 물기둥 솟구치기'],
-  endorsi: ['road', 'star', '달려간 길 끝에서 별 터뜨리기'],
   polnareff: ['rake', 'star', '칼끝 별빛으로 여러 번 찌르기'], nightking: ['drop', 'ice', '얼음 창을 내리꽂기']
 };
 function ownEnd() {
@@ -118,13 +117,6 @@ guest('orm', ['#5ac8e8','#1e3a6a','#c9d2e4','#8ae0f8','#2a5a9a'], 'water', 'hop'
     if (!p.lean && up > .6) { R(g,xx-7,yy-h+4,2,2,c[1]); R(g,xx+6,yy-h+6,2,2,c[1]); }
   }
   if (f < .3) { bar(g,x,y-20,x+p.dx*10,y-4+p.dy*10,2,c[3]); spark(g,x+p.dx*10,y-4,3,W); }
-});
-// 엔도르시 자하드. 푸른 신수를 두르고 쏜살같이 꿰뚫는다. 세 줄 바람자국 끝에서 별이 터진다.
-guest('endorsi', ['#8ac8f0','#4a3a8a','#e8c64a','#c8f0ff','#7a5ab8'], 'kick', 'back', 'line', function (g,p,f,x,y,s,c) {
-  var q = ease(u01(f*3.6)), L = min(84,p.reach), l = L*q, i, hx = x+p.dx*l, hy = y-6+p.dy*l;
-  for (i = -1; i <= 1; i++) { var o = i*4*s, st = l*(.2+abs(i)*.15); bar(g,x+p.dx*st-p.dy*o,y-6+p.dy*st+p.dx*o,hx-p.dy*o,hy+p.dx*o,i ? 1 : 2,i ? c[5] : c[1]); }
-  disc(g,hx,hy,5*s,c[1]); disc(g,hx,hy,3*s,W);
-  if (q >= 1 && f < .85) { var e = ease(u01((f-.28)*2.5)); spark(g,hx,hy,rnd((5+6*e)*s),c[3]); if (!p.lean) ring(g,hx,hy,12*e*s,6*e*s,8,2,c[1],0); }
 });
 // 폴나레프. 곁에 선 은빛 기사가 가는 칼로 한 적을 눈 깜짝할 새 다섯 번 찌른다.
 guest('polnareff', ['#d8dce8','#5a6078','#c8b8f0','#ffffff','#e8e8f0','#c8b8f0'], 'slash', 'back', 'tile', function (g,p,f,x,y,s,c) {

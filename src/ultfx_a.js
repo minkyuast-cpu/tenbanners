@@ -1,5 +1,5 @@
 // 명품 필살기 (a): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
-//   저마다 실루엣이 하나씩: 조로 = 세 칼 풍차, 샹크스 = 붉은 날개, 이치고 = 우뚝 선 송곳니, 사스케 = 번개,
+//   저마다 실루엣이 하나씩: 조로 = trefoil.js, 샹크스 = 붉은 날개, 이치고 = 우뚝 선 송곳니, 사스케 = 번개,
 //   힘멜 = 꽃밭과 빛의 검, 무사시 = 먹, 김유신 = 갈라지는 산
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
@@ -10,69 +10,14 @@ var sin = Math.sin, cos = Math.cos, PI = Math.PI, min = Math.min, hs = X.hs, u01
 function poly(g, a) { g.beginPath(); g.moveTo(a[0], a[1]); for (var i = 2; i < a.length; i += 2) g.lineTo(a[i], a[i + 1]); g.closePath(); g.fill(); }
 function lay(g, a, glow, rim, core, fn) { g.globalAlpha = a * 0.28; g.fillStyle = glow; fn(1.35); g.globalAlpha = a; g.fillStyle = rim; fn(1); g.fillStyle = core; fn(0.62); }      // 번짐 · 테 · 심지 세 겹. fn(굵기)
 function open(c) { if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c); c.a0 = c.ang; c.o = [c.ux, c.uy]; c.s = c.dx < -0.01 ? -1 : 1; c.t = null; return c; }
-function on(c, d, s) { return [c.o[0] + cos(c.a0) * d - sin(c.a0) * (s || 0), c.o[1] + sin(c.a0) * d + cos(c.a0) * (s || 0)]; }      // 앞으로 d칸, 옆으로 s칸
 
 // ───────── 조로 · 세 칼 ─────────
-var SO = ['#eef4ff', '#ff5a62', '#8f7bff'], SK = '#14121c';
-function fang(g, r, w) { g.beginPath(); g.moveTo(3, -w * 0.4); g.quadraticCurveTo(r * 0.55, -w * 2.1, r, r * 0.2); g.quadraticCurveTo(r * 0.5, w * 0.5, 3, w); g.closePath(); g.fill(); }
-// 자세: 두 손과 입, 칼 세 자루가 하나씩 뽑혀 부챗살로 선다
-X.kind('soro_draw', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var i, q, a = X.env(f, 0.05, 0.12), L = p.big ? 40 : 30;
-  for (i = 0; i < 3; i++) { q = out((f - i * 0.18) * 4); if (q <= 0) continue; frame(g, x + p.s * 2, y - 6 + i * 2, p.s > 0 ? [-0.95, -0.12, 0.7][i] : PI + [0.95, 0.12, -0.7][i], function () { lay(g, a, SO[i], SO[i], SK, function (m) { lens(g, 2, 2 + L * q, 2.6 * m, -3); g.fill(); }); g.globalAlpha = a * (1 - u01((f - i * 0.18 - 0.2) * 5)); g.fillStyle = W; g.fillRect(L * q - 4, -3, 7, 1.4); }); }
-  g.globalAlpha = 1;
-} });
-// 풍차: 세 칼날이 돌며 앞으로 굴러간다
-X.kind('soro_mill', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, a = X.env(f, 0.06, 0.16), d = p.len * X.ease(u01(f * 1.12)), rot = V.calmN ? f * 3 : el * 17, r = p.r * (0.7 + 0.3 * out(f * 4)), i, k;
-  frame(g, x + cos(p.a) * d, y - 3 + sin(p.a) * d, 0, function () {
-    g.globalAlpha = a * 0.22; g.fillStyle = SK; g.beginPath(); g.ellipse(0, 0, r * 1.02, r * 1.02, 0, 0, 7); g.fill();
-    for (i = 0; i < 3; i++) for (k = p.lean ? 0 : 2; k >= 0; k--) { g.save(); g.rotate(rot + i * PI * 2 / 3 - k * 0.3); if (k) { g.globalAlpha = a * (0.34 - k * 0.1); g.fillStyle = SO[i]; fang(g, r * (1 - k * 0.05), r * 0.17); } else lay(g, a, SO[i], SO[i], SK, function (m) { fang(g, r * (0.86 + 0.14 * m), r * 0.17 * m); }); g.restore(); }
-    g.globalAlpha = a; g.fillStyle = W; g.fillRect(-2, -2, 4, 4);
-  }); g.globalAlpha = 1;
-} });
-// 세모 베기: 세 칼자국이 귀퉁이에서 엇갈려 세모를 남기고, 바깥으로 갈라진다
-X.kind('soro_tri', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var i, q, w, r = p.r;
-  for (i = 0; i < 3; i++) { q = out((f - i * 0.07) * 7); if (q <= 0) continue; w = p.w * (f < 0.45 ? 1 : 1 - (f - 0.45) / 0.55); frame(g, x, y - 4, i * PI * 2 / 3 + PI, function () { g.translate(0, r * 0.52 + (f > 0.4 ? (f - 0.4) * 16 : 0)); lay(g, 1, SO[i], f < 0.14 ? W : SO[i], SK, function (m) { lens(g, -r * 1.45, r * (-1.45 + 2.9 * q), w * m); g.fill(); }); }); }
-  if (f < 0.4) { g.globalAlpha = 0.5 * (1 - f / 0.4); g.fillStyle = W; poly(g, [x, y - 4 - r, x + r * 0.87, y - 4 + r * 0.5, x - r * 0.87, y - 4 + r * 0.5]); }
-  g.globalAlpha = 1;
-} });
-// 삼천세계: 길 전체에 나란한 세 줄. 위, 가운데, 아래가 한 박자씩
-X.kind('soro_three', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  frame(g, x, y - 2, p.a, function () { for (var i = 0; i < 3; i++) { var q = (f - i * 0.07) / 0.1, w = p.w * (f < 0.42 ? 1 : 1 - (f - 0.42) / 0.58), j = [-1, 0, 1][i]; if (q <= 0) continue; g.save(); g.translate(0, j * 17); g.rotate(j * 0.09); lay(g, 1, SO[i], q < 1.6 ? W : SO[i], SK, function (m) { lens(g, -34, -34 + (p.len + 60) * out(q), w * m, j * 7); g.fill(); }); g.restore(); } });
-  g.globalAlpha = 1;
-} });
+// 실제 명중을 따라가는 칼날과 금이 간 갑옷은 trefoil.js에서 그린다.
 X.sound && X.sound('soroCut', function (tone, noise) { [0, 0.06, 0.12].forEach(function (d, i) { noise(0.06, 0.2, 4200 + i * 900, 0.9, d, 'highpass'); tone(700 - i * 120, 220, 0.1, 'triangle', 0.07, d); }); noise(0.3, 0.2, 500, 0.7, 0.14, 'lowpass'); }, 1.5);
 function soro(sid, big) {
-  var B = big ? [0.55, 0.69, 0.83, 0.97, 1.11, 1.62] : [0.4, 0.54, 0.68, 1.02], last0 = B.length - 1;
-  if (!U.combo(sid, big ? { beats: B, w: [1, 1, 1, 1, 1, 4.2], k: 1.265, push: [5], desc: '세 칼을 풍차처럼 돌리며 직선 4칸을 다섯 번 베고, 나란한 세 칼로 가르며 달린다. 모두 더해 340%. 방어를 10초 동안 25% 낮추고 한 칸 밀어낸다. 이번에는 길을 맞게 들었다. 약점: 싸움이 막 시작됐을 때는 약하고 40초에 걸쳐 점점 세진다.' }
-    : { beats: B, w: [1, 1, 1, 3], k: 1.195, desc: '칼 세 자루로 직선 4칸을 세 번 베고, 세모로 엇갈려 가르며 달린다. 모두 더해 270%. 방어를 8초 동안 20% 낮춘다. 입에 문 칼이 제일 아프다. 약점: 싸움이 막 시작됐을 때는 약하고 40초에 걸쳐 점점 세진다.' })) return;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'soro', own: 1,
-    cast: function (c) {
-      open(c).dim(B[last0] + 0.45).castPose(SO[1]).pose('sink', B[0], big ? 4 : 3).sfx('swoosh');
-      c.fx('soro_draw', { x: c.ux, y: c.uy, s: c.s, big: big, dur: B[0] + 0.05 });
-      [0.06, 0.16, 0.26].forEach(function (t, i) { c.at(t, function () { c.sfx('guard').light(c.ux, c.uy - 0.4, 18, SO[i], 0.5, 0.15); }); });
-      if (big) c.at(B[4] + 0.14, function () { c.pose('back', 0.32, 7).sfx('swoosh').fx('soro_draw', { x: c.o[0], y: c.o[1], s: c.s, big: 1, dur: 0.36 }); });
-    },
-    beat: function (c, i, last) {
-      var a = c.a0, m = on(c, 2.5), e = on(c, 4.4);
-      if (!i) {
-        c.sfx('whirl').shake(0.12).fx('soro_mill', { x: c.o[0], y: c.o[1], a: a, len: (big ? 4.4 : 3.6) * 16, r: big ? 36 : 25, lean: c.lite, dur: B[last0 - 1] - B[0] + 0.3 });
-        if (!c.calm) c.lunge(cos(a), sin(a)).ghost(cos(a) * 0.5, sin(a) * 0.5, SO[2], 0.35, 0.4);
-      }
-      if (!last) {
-        var q = on(c, 1 + i * (big ? 0.8 : 1.1)); c.sfx('slash').light(q[0], q[1], 26, SO[i % 3], 0.45, 0.12); if (big) c.shake(0.14);
-        c.hits(function (x, y, k) { c.fx('uf_slit', { x: x, y: y, tid: c.ids[k], lx: x, ly: y, jx: 0, jy: -2, a: a + 0.6 + i * PI / 3, len: 24, w: 1.8, core: SK, c: SO[i % 3], dur: 0.18 }); }, big ? 2 : 3);
-        c.spray(q[0], q[1], [W, SO[i % 3], '#8a7a58'], big ? 7 : 5, a + PI, 1.4, { spd: 70, up: 30, life: 0.35, size: 2 });
-        return;
-      }
-      if (!c.calm) c.pose('back', 0.2, 6).lunge(cos(a), sin(a));
-      if (big) c.fx('soro_three', { x: c.o[0], y: c.o[1], a: a, len: 100, w: 8, dur: 0.8 }), c.flash(W, 0.08).wash('#3a1830', 0.1, 0.9);
-      else c.fx('soro_tri', { x: m[0], y: m[1], r: 24, w: 4.4, dur: 0.62 });
-      c.boom('soroCut').shake(big ? 0.45 : 0.26).stop(big ? 0.09 : 0.06).light(m[0], m[1], 44, W, 0.7, 0.3);
-      (big ? [-1, 0, 1] : [0]).forEach(function (j, k) { var s = on(c, 0.8, j * 0.95); c.fx('uf_scar', { x: s[0], y: s[1] + 0.3, a: a + j * 0.09, len: (big ? 6 : 4) * 16, w: big ? 2 : 1.7, c: SO[k], c2: W, grow: 0.2, dur: big ? 2.8 : 2 }); });
-      c.spray(e[0], e[1], SO.concat(SK), big ? 18 : 10, a, 0.7, { spd: 140, up: 30, life: 0.5, size: 2 });
-    } });
+  var B = big ? [0.55, 0.69, 0.83, 0.97, 1.11, 1.62] : [0.4, 0.54, 0.68, 1.02];
+  U.combo(sid, big ? { beats: B, w: [1, 1, 1, 1, 1, 4.2], k: 1.265, push: [5], desc: '세 칼을 풍차처럼 돌리며 직선 4칸을 다섯 번 베고, 나란한 세 칼로 가르며 달린다. 모두 더해 340%. 방어를 10초 동안 25% 낮추고 한 칸 밀어낸다. 이번에는 길을 맞게 들었다. 약점: 싸움이 막 시작됐을 때는 약하고 40초에 걸쳐 점점 세진다.' }
+    : { beats: B, w: [1, 1, 1, 3], k: 1.195, desc: '칼 세 자루로 직선 4칸을 세 번 베고, 세모로 엇갈려 가르며 달린다. 모두 더해 270%. 방어를 8초 동안 20% 낮춘다. 입에 문 칼이 제일 아프다. 약점: 싸움이 막 시작됐을 때는 약하고 40초에 걸쳐 점점 세진다.' });
 }
 soro('w_soro', false); soro('w_soro_x', true);
 

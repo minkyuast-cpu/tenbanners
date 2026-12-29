@@ -9,12 +9,19 @@ module.exports = async function (page, shot, L) {
   // ① 걸린 것: 서른 명, 기본과 각성 모두 제 연출 (공용 연출은 guest 표시가 없다)
   var ids = await ev(function () { return DS.WI_PARODY_IDS.slice(0, 30); });      // 손님 영웅 목록의 앞 서른 명 (wi_parody · wi_parody2). 뒤에 붙는 묶음은 저마다 제 연출과 검사가 있다
   A(ids.length === 30, 'thirty guest heroes ' + ids.length);
+  // 시전 상태를 받아 두 겹으로 그리는 전용 연출도 실제로 등록한 이름으로 검사한다.
+  await ev(function () {
+    window.__guestKind = function (id) {
+      var key = { doraeng: 'foldcase', beida: 'jadeglass' }[id];
+      return DS.skfx.KINDS[key || 'wi_guest_' + id];
+    };
+  });
   var reg = await ev(function (ids) {
     var bad = [];
     ids.forEach(function (id) {
       [false, true].forEach(function (aw) {
         var sid = DS.wiUlt(id, aw), F = DS.SKFX[sid];
-        if (!F || F.guest !== id || F.tier !== (aw ? 5 : 4) || !DS.skfx.KINDS['wi_guest_' + id]) bad.push(sid);
+        if (!F || F.guest !== id || F.tier !== (aw ? 5 : 4) || !window.__guestKind(id)) bad.push(sid);
       });
     });
     DS.WI_DOOM_IDS.concat(DS.WI_DAWN_IDS).forEach(function (id) { var F = DS.SKFX[DS.wiUlt(id, false)]; if (F && F.guest && !F.own) bad.push('other:' + id); });
@@ -28,7 +35,7 @@ module.exports = async function (page, shot, L) {
     document.body.appendChild(cv);
     var err0 = X.stat.err;
     ids.forEach(function (id) {
-      var w = DS.WI[id], name = 'wi_guest_' + id, kind = X.KINDS[name], draw0 = kind.draw, row = { id: id };
+      var w = DS.WI[id], kind = window.__guestKind(id), draw0 = kind.draw, row = { id: id };
       [false, true].forEach(function (aw) {
         var sid = DS.wiUlt(id, aw), r = DS.skillSample(w.cls, w, sid), v = new DS.View(cv), fired = false, ok = false;
         var frames = 0, most = 0, now = 0, seen = 0, thrown = '';
@@ -73,13 +80,41 @@ module.exports = async function (page, shot, L) {
     var X = DS.skfx, g = document.createElement('canvas').getContext('2d'), fill = g.fillRect, n = 0, bad = [], top = 0, who = '';
     g.fillRect = function () { n++; return fill.apply(this, arguments); };
     ids.forEach(function (id) {
-      var kind = X.KINDS['wi_guest_' + id], empty = 0;
+      var kind = window.__guestKind(id), empty = 0;
+      // 전투 단위, 마지막 박자와 카메라가 필요한 그림은 첫 박자가 든 구경 표본으로 검사한다.
+      function sample(up) {
+        if (id !== 'doraeng' && id !== 'beida') return null;
+        var w = DS.WI[id], r = DS.skillSample(w.cls, w, DS.wiUlt(id, up)), v = new DS.View(document.createElement('canvas'));
+        v.setScene(r.sim, { rows: r.rows, theme: 'grass', seed: 61, pois: [], decor: [] });
+        v.W = 352; v.H = 288; v.k = 2; v.cam = {x:0, y:0}; v.onScreen = function(){return true;}; v.sfx = function(){};
+        v.trans = null; v.focus = null;
+        for (var i = 0; i < 60; i++) {
+          r.sim.update(1/30);
+          if (i === 12) r.cast();
+          v.frame(1/30, r.sim.drain());
+          var piece = v.skfx.find(function(p){ return X.KINDS[p.k] === kind && p.a && (p.a.beats || p.a.taps).length; });
+          if (piece) return { v:v, p:piece, at:v.gclk };
+        }
+        throw Error('첫 박자 ' + id);
+      }
+      var casts = [sample(false),sample(true)];
       [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) {
         [0, 1, 2, 3, 4, 5].forEach(function (m) {
           for (var f = 0; f <= 1.0001; f += .05) {
             var p = { x: 5, y: 4, up: m % 2 > 0, lean: m === 2 || m === 3, still: m > 3, dx: d[0], dy: d[1], ox: -d[0] * 48, oy: -d[1] * 48, reach: 78, beat: m, dur: .87 };
             n = 0;
-            try { kind.draw(g, p, f, f * .87, null, 88, 70); } catch (x) { bad.push(id + ':' + x.message); }
+            try {
+              var cast = casts[m%2];
+              if (cast) {
+                var v = cast.v, a = cast.p.a;
+                v.calmN = p.still; v.lite = p.lean; v.lowFx = false; v.fxK = 1;
+                v.gclk = cast.at + f * p.dur; a.s = d[0] || d[1];
+                g.save(); g.rotate(Math.atan2(d[1], d[0]));
+                kind.draw(g, Object.assign({},cast.p,p,{L:1}), f, f*p.dur, v, 88,70);
+                if (g.globalAlpha !== 1) bad.push(id+':alpha');
+                g.restore();
+              } else kind.draw(g, p, f, f * .87, null, 88, 70);
+            } catch (x) { bad.push(id + ':' + x.message); }
             if (n > top) { top = n; who = id; }
             if (!n && f > .4 && f < .6) empty++;
             if (g.globalAlpha !== 1) bad.push(id + ':alpha');
@@ -96,7 +131,7 @@ module.exports = async function (page, shot, L) {
   for (var i = 0; i < pick.length; i++) {
     var id = pick[i], aw = i % 2 === 1;
     await ev(function (a) {
-      var kind = DS.skfx.KINDS['wi_guest_' + a[0]];
+      var kind = window.__guestKind(a[0]);
       window.__gf = -1;
       if (!kind.draw0) { kind.draw0 = kind.draw; kind.draw = function (g, p, f) { window.__gf = f; return kind.draw0.apply(this, arguments); }; }
       DS.ui.closeAll(); DS.skillHall(a[0]);
@@ -111,9 +146,10 @@ module.exports = async function (page, shot, L) {
     await L.sleep(120);
     A(await ev(function (a) { return document.querySelector('.skill-room').dataset.skill === DS.wiUlt(a[0], a[1]); }, [id, aw]), 'skill hall shows ' + id + (aw ? ' awakened' : ''));
     await shot(id + (aw ? '_x' : ''));
-    await ev(function (a) { var kind = DS.skfx.KINDS['wi_guest_' + a]; if (kind.draw0) { kind.draw = kind.draw0; delete kind.draw0; } DS.ui.closeAll(); }, id);
+    await ev(function (a) { var kind = window.__guestKind(a); if (kind.draw0) { kind.draw = kind.draw0; delete kind.draw0; } DS.ui.closeAll(); }, id);
     await L.sleep(200);
   }
+  await ev(function () { delete window.__guestKind; });
   A(await ev(function () { return DS.skfx.stat.err; }) === 0, 'no effect errors');
   A(await ev(function () { return JSON.stringify([DS.G.save, localStorage]); }) === before, 'no save changes');
   console.log('PASS t_guestfx_a');

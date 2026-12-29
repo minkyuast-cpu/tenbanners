@@ -103,16 +103,6 @@ guest('rengoku', ['#ff7a2a','#c8322c','#ffe45c','#ffb03a'], 'fireRoar', 'back', 
   for (i = -2; i <= 2; i++) { var hh = max(2,rnd((30-abs(i)*8)*s*sin(u01(f*1.4)*PI)*(1+.2*sin(f*30+i)))); R(g,x+i*4-2,y+2-hh,4,hh,abs(i) > 1 ? c[2] : c[1]); R(g,x+i*4-1,y+4-hh,2,max(1,hh-5),c[3]); }
 });
 // ── 기병 ──
-// 젠이츠. 한 줄기 번개가 꺾이며 지나간다.
-guest('zenitsu', ['#ffe45c','#e8862a','#ffffff','#fff6a0'], 'thunderBig', 'back', 'line', function (g,p,f,x,y,s,c) {
-  var q = u01(f*4), L = min(84,p.reach), n = p.lean ? 7 : 11, w = f < .5 ? 5 : 3, i;
-  for (i = 0; i <= n && i <= q*n; i++) {
-    var l = L*i/n, k = (i%2 ? 5 : -5)*s*(i && i < n ? 1 : 0), xx = x+p.dx*l-p.dy*k, yy = y-6+p.dy*l+p.dx*k;
-    R(g,xx-w/2-1,yy-w/2-1,w+2,w+2,c[1]); R(g,xx-1,yy-1,w > 3 ? 3 : 2,w > 3 ? 3 : 2,W);
-    if (i%3 === 1 && !p.lean) R(g,xx-p.dy*9*(i%2 ? 1 : -1),yy-8+p.dx*9*(i%2 ? 1 : -1),2,4,c[1]);
-  }
-  if (q >= 1) spark(g,x+p.dx*L,y-6+p.dy*L,rnd(6*s),W);
-});
 // 요루이치. 번쩍하는 번개 뒤에 고양이 발자국이 남는다.
 guest('yoruichi', ['#fff6c0','#5a3a8a','#ffffff','#ffe45c','#4a3a5a'], 'zap', 'spin', 'multi', function (g,p,f,x,y,s,c) {
   var d = (p.beat%4)*.07, q = u01((f-d)*6), i;

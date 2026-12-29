@@ -38,13 +38,12 @@ var TOAD = ['..00...00..', '.0660.0660.', '05555555550', '05522222550', '0555555
 var DOVE = ['..44.....', '.4044....', '.44444444', '..44444..', '...4.4...'];
 var HAT = ['..000000..', '..000000..', '..000000..', '..011110..', '0000000000'];
 var KNIGHT = ['..555...', '.56665..', '..555..4', '.5555554', '5.5555.4', '..5555..', '..5..5..', '.55..55.'];
-var PHX = ['3.........3', '33.......33', '.331...133.', '..3311133..', '...31113...', '....111....', '...1.1.1...'];
 var FIST = ['.0000000.', '055555550', '055555550', '000000550', '055550550', '.0222220.'];
 
 // 각성 필살기의 끝동작 (cadence.js 의 움직임 · 소품 · 도감에 보일 말). 정해 두지 않으면 공용 반달과 번개가 장면을 덮는다.
 //   그 사람의 본 장면과 이어지게 골랐다. 짝과 말은 tools/endpairs.js 로 아무와도 겹치지 않는지 본다.
 var OWN_END = {
-  wanda: ['orbit', 'stone', '떠오른 돌을 둘레로 돌리기'], jeangrey: ['rise', 'feather', '불새 깃털을 솟구치게 하기'],
+  wanda: ['orbit', 'stone', '떠오른 돌을 둘레로 돌리기'],
   zatanna: ['float', 'card', '마술 카드를 띄워 흩날리기'],
   saruman: ['pulse', 'ring', '목소리를 고리처럼 퍼뜨리기'], mcgonagall: ['cage', 'shield', '돌 기사의 방패로 에워싸기'],
   denken: ['sweep', 'fist', '주먹으로 회오리 걷어 내기'], mera: ['rain', 'wave', '굳은 물을 비처럼 쏟기'],
@@ -97,25 +96,6 @@ function guest(id, cols, sound, pose, target, draw, pre, at) {
   });
 }
 
-// 진 그레이. 예고: 맞을 적이 분홍빛 테에 싸여 떠오른다. 본: 바닥에 내리꽂히며 흙먼지가 퍼지고, 각성하면 그 자리에서 불새가 날아오른다.
-guest('jeangrey', ['#ff8ad0', '#7a2a5a', '#ffd0ec', '#ff9a3a', '#ffe45c'], 'boom', 'rise', 'tile', function (g,p,f,x,y,s,c) {
-  var q = ease(u01(f*3)), i;
-  if (f < .2) for (i = 0; i < 4; i++) R(g, x-1+(i-1.5)*5, y-30+rnd(f*120), 2, 8, i%2 ? c[1] : W);
-  dust(g, x, y, (6+24*q)*s, p.lean ? 8 : 14, '#c8b090');
-  ring(g, x, y+4, (4+20*q)*s, (2+9*q)*s, p.lean ? 8 : 12, 2, c[1], 0);
-  for (i = 0; i < 5; i++) { var a = i*T/5+.3, l = 10*s*q; R(g, x+cos(a)*l-1, y+4+sin(a)*l*.45, 2, 1, K); R(g, x+cos(a)*l*.6-1, y+4+sin(a)*l*.27, 2, 1, K); }
-  if (p.up) {
-    var by = y-8-44*ease(u01((f-.12)*1.6));
-    if (f > .12) { stamp(g, PHX, [K, '#ff9a3a', 0, '#ffe45c'], x, by, 3); for (i = 1; i <= 4; i++) R(g, x-1+rnd(sin(f*20+i)*2), by+10+i*4, 3, 3, i%2 ? c[5] : c[1]); }
-  }
-}, function (g,p,f,x,y,s,c) {
-  var lift = rnd(10*ease(u01(f*1.6))), w = 12*s, h = 16*s, top = y-2-h-lift, i;
-  R(g, x-w, top, 5, 2, c[1]); R(g, x-w, top, 2, 5, c[1]); R(g, x+w-5, top, 5, 2, c[1]); R(g, x+w-2, top, 2, 5, c[1]);
-  R(g, x-w, top+h-2, 5, 2, c[1]); R(g, x-w, top+h-5, 2, 5, c[1]); R(g, x+w-5, top+h-2, 5, 2, c[1]); R(g, x+w-2, top+h-5, 2, 5, c[1]);
-  for (i = 0; i < 3; i++) R(g, x-8+i*8+rnd(sin(f*14+i)*2), top-6-i%2*3, 2, 2, c[3]);
-  R(g, x-6, y+5, 12, 1, '#1b162688');
-  var hx = p.bx, hy = p.by-24; if (f < .5) { spark(g, hx-2, hy, 2, c[1]); spark(g, hx+3, hy-1, 2, W); }       // 시전한 사람의 관자놀이가 빛난다
-}, 't');
 // 자타나. 예고: 모자를 들어 인사하고 뒤집힌 물결 말풍선이 뜬다(글자는 없다). 본: 바닥에서 밧줄이 솟아 둘레를 감고, 각성하면 모자 그림자 아래서 비둘기 셋이 날아오른다.
 guest('zatanna', ['#c8a0ff', '#4a2a7a', '#e8d8ff', '#e0c8ff', '#c8a05a'], 'runeTick', 'rise', 'tile', function (g,p,f,x,y,s,c) {
   var n = p.lean ? 4 : 6, grow = ease(u01(f*3)), bend = ease(u01((f-.3)*3)), i, j;

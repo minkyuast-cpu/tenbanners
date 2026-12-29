@@ -142,17 +142,7 @@ guest('crong', ['#7ac45a','#3f8a4a','#f2e08a','#b8ff6a'], 'quakeHit', 'hop', 'se
   ring(g,x,y+4,34*s*ease(f),17*s*ease(f),p.lean ? 8 : 12,2,c[3],0);
   if (f < .4) { B(g,x-9,y-22,5,5,c[1]); B(g,x+5,y-25,5,5,c[1]); R(g,x-8,y-21,2,2,W); R(g,x+6,y-24,2,2,W); }
 });
-// 둘리. 호이! 손끝의 별이 날아가 얼음 섞인 물이 쏟아진다.
-guest('dooly', ['#8fdcff','#2f6fa8','#ffe45c','#d8f6ff'], 'water', 'hop', 'tile', function (g,p,f,x,y,s,c) {
-  var q = ease(u01(f*2.4)), r = 30*s*q, n = p.lean ? 5 : 9, i;
-  ring(g,x,y+4,r,r*.5,12,2,c[1],0);
-  for (i = 0; i < n; i++) {
-    var u = (f*1.3+hs(i,7))%1, xx = x+(hs(i+3,7)-.5)*50*s, yy = y-46+u*50;
-    if (i%3) { R(g,xx-1,yy-3,2,6,c[1]); R(g,xx-1,yy+2,2,2,W); } else { B(g,xx-3,yy-3,6,6,c[4]); R(g,xx-2,yy-2,2,2,c[1]); }
-  }
-  for (i = 0; i < 6; i++) R(g,x-r*.8+i*r*.32,y+3+(i%2)*3,rnd(r*.2)+1,1,W);
-  if (f < .35) spark(g,x+p.bx*(1-u01(f*4)),y+p.by*(1-u01(f*4))-12,4,c[3]);
-});
+// 둘리의 빙하와 물살은 glacierfall.js에서 그린다.
 // ── 창병 ──
 // 성진우. 일어나라. 발밑의 그림자에서 병사들이 솟는다.
 guest('jinwoo', ['#8a7aff','#16161e','#c8b8ff','#b08aff'], 'dark', 'rise', 'self', function (g,p,f,x,y,s,c) {

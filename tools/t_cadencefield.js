@@ -9,6 +9,8 @@ module.exports=async (page,shot,L)=>{
     let fields=0,duels=0,inherited=0;
     const counts=[];
     const correction={
+      jeangrey:['3.6','4.5'],
+      dooly:['2.2','2.9'],
       inumaki:['0.536,0.536,1.072','0.53,0.53,1.588'],
       endeavor:['0.519,0.519,0.519,0.935','0.526,0.526,0.526,0.526,1.158'],
       jogo:['0.433,0.433,0.433,0.867','0.514,0.514,0.514,1.336'],
@@ -58,7 +60,7 @@ module.exports=async (page,shot,L)=>{
         const mana=D.skMpU(u,S),cost=m.skCost(u,S);
         check(m.cast(u,key,aim,!inherit),'시전');
         // 맨티스의 기본기는 첫 회복과 함께 자신을 포함한 동료의 행동력도 20 깎는다.
-        const lull=base==='w_mantis';
+        const lull=base==='w_mantis'||base==='w_huatuo';
         if(inherit)check(mana>0&&u.mp===999-mana&&u.gauge===100-cost-(lull?20:0)&&u.cd[key]>0&&S.asx===base,'계승 기술 비용');
         let seen=0,hits=0;
         for(let i=0;i<=38;i++){
@@ -84,6 +86,12 @@ module.exports=async (page,shot,L)=>{
         if(after&&!field){
           const M=D.ultMotion,actor=v.vu[u.id],victim=v.vu[target.id];
           const traces=[];
+          if(id==='zenitsu'&&big)traces.push([victim,'snare']);
+          if(id==='dooly')traces.push([actor,'attire'],[victim,'spray']);
+          if(id==='ribawi'||id==='catwoman'){
+            traces.push([actor,'attire']);
+            if(id==='ribawi'||big)traces.push([victim,'seam']);
+          }
           if(id==='makima')traces.push([victim,'smudge']);
           if(id==='inumaki'||id==='reed'){
             traces.push([victim,'snare']);
@@ -99,7 +107,7 @@ module.exports=async (page,shot,L)=>{
           if(big&&(id==='hisoka'||id==='kizaru'))traces.push([victim,'seam']);
           if(big&&id==='kizaru')traces.push([actor,'attire']);
           if(id==='endeavor')traces.push([victim,'cinder']);
-          if(id==='mihawk')traces.push([actor,'attire'],[victim,'splinter']);
+          if(id==='mihawk'||id==='soro'||id==='endorsi')traces.push([actor,'attire'],[victim,'splinter']);
           if(id==='frankenstein'){
             const summoned=v.vu[v.skLast[u.id].shoal.raised];
             check(summoned&&summoned.u.owner===u.id,'소환수');
@@ -248,8 +256,8 @@ module.exports=async (page,shot,L)=>{
           if(big&&(id==='tsunade'||id==='leorio'))traces.push([actor,'vow']);
           if(id==='unohana')traces.push([actor,'vow']);
           if(id==='tatsumaki'||id==='sera')traces.push([victim,'smudge']);
-          if(big&&id==='mantis')traces.push([actor,'plate']);
-          if(['elssa','kurt','fern','mantis'].includes(id))traces.push([victim,'snare']);
+          if(big&&(id==='mantis'||id==='huatuo'))traces.push([actor,'plate']);
+          if(['elssa','kurt','fern','mantis','huatuo','dooly','catwoman'].includes(id))traces.push([victim,'snare']);
           if(id==='flash'||big&&(id==='renji'||id==='fern'))traces.push([victim,'seam']);
           if(id==='donkey')traces.push([actor,'attire']);
           if(id==='madara'||big&&['law','legolas'].includes(id))traces.push([victim,'seam']);
@@ -287,5 +295,5 @@ module.exports=async (page,shot,L)=>{
     return {fields,duels,inherited,errors:D.skfx.stat.err,counts};
   },roster);
   console.log('hits',result.counts.join(','));
-  L.assert(result.fields===488&&result.duels===976&&result.inherited===912&&!result.errors,'들판 488회, 전당 양쪽 976회와 계승 912회');
+  L.assert(result.fields===504&&result.duels===1008&&result.inherited===944&&!result.errors,'들판 504회, 전당 양쪽 1008회와 계승 944회');
 };

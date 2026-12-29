@@ -40,4 +40,29 @@ M.bindVolley=function(c,key,big,read){
     s:c.dx<0?-1:1,tiles:c.tiles,times:M.beatTimes(c.S),pieces:c.S.tempo.pieces[0],
     taps:[],tags:Object.create(null),marks:[],power:mark&&mark.p});
 };
+M.readBreach=function(c,ev,i,plate,weapon){
+  var v=c.V,e=ev[i],a=c.motionState,b=M.readVolley(c,ev,i);
+  if(!b)return;
+  b.n=a.taps.length-1;
+  if(e.last){
+    // 막힌 끝 칸에서 대시가 짧아지거나 아예 없는 수도 있다. 뒤에 붙은 다른 공격의 약화는 건너뛴다.
+    while(++i<ev.length){
+      var h=ev[i];if(M.beatBoundary(h.t))break;
+      if(h.t==='leap'&&h.dash&&h.id===a.id)a.land={x:h.x*16+8,y:h.y*16+6};
+      if(h.t!=='buff'||h.s!=='def'||!e.ids||e.ids.indexOf(h.id)<0)continue;
+      var z=v.vu[h.id];if(!z||z.gone||z.u.side===c.u.side)continue;
+      M.claspLoss(c,z,ev,i,plate);
+      if(z.splinter&&z.splinter.a===a)a.broken.push(h.id);
+    }
+    M.wearLinked(c,a.broken,'splinter',weapon);
+  }
+  return b;
+};
+M.bindBreach=function(c,key,big,read){
+  var a=M.bindVolley(c,key,big,read),o=c.e.from||[c.ux,c.uy],z=a.tiles[a.tiles.length-1]||o;
+  var dx=z[0]-o[0],dy=z[1]-o[1],n=Math.hypot(dx,dy);
+  a.len=n*16;a.dx=n?dx/n:c.dx;a.dy=n?dy/n:c.dy;
+  a.angle=Math.atan2(a.dy,a.dx);a.s=a.dx<0?-1:1;a.broken=[];
+  return a;
+};
 })(DS);

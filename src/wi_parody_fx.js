@@ -85,20 +85,6 @@ guest('nupi', ['#ffd24a','#2f4fa8','#e8443c','#fff09a','#f2c79a'], 'quakeHit', '
   stamp(g,FIST,c,x+p.dx*9,y-7-56*(1-q)*(1-q),s > 1 ? 3 : 2);
   if (f > .32) stamp(g,HEART,c,x+p.dx*9+14*s,y-27-10*e,1);
 });
-// 조로. 칼 세 자루. 엇갈린 두 칼자국 위로 입에 문 칼이 곧게 지나간다.
-guest('soro', ['#58d67c','#1f6a3e','#e8e0c8','#b6ff9a'], 'slash', 'back', 'line', function (g,p,f,x,y,s,c) {
-  var L = min(78,p.reach)+6, n = p.lean ? 7 : 10, hz = abs(p.dx) >= abs(p.dy), seg = Math.ceil(L/(n-1))+1;
-  for (var k = 0; k < 3; k++) {
-    var q = u01((f-k*.13)*4.5), w0 = k === 2 ? 0 : (k ? 17 : -17)*s;
-    for (var i = 0; i < n && i <= q*(n-1); i++) {
-      var u = i/(n-1), l = u*L, w = w0*(1-2*u), th = 1+rnd(sin(u*PI)*(s > 1 ? 3 : 2));      // 가운데가 두꺼운 칼자국
-      var xx = x+p.dx*l-p.dy*w, yy = y-5+p.dy*l+p.dx*w;
-      if (hz) { R(g,xx-seg/2,yy-th/2-1,seg,th+2,k === 2 ? c[2] : c[1]); R(g,xx-seg/2,yy-th/2,seg,th,W); }
-      else { R(g,xx-th/2-1,yy-seg/2,th+2,seg,k === 2 ? c[2] : c[1]); R(g,xx-th/2,yy-seg/2,th,seg,W); }
-    }
-    if (q >= 1) spark(g,x+p.dx*L+p.dy*w0,y-5+p.dy*L-p.dx*w0,3,W);
-  }
-});
 // 상디. 불붙은 다리가 한 바퀴 돌고 불길이 꼬리처럼 따라간다. 각성하면 파란 불이다.
 guest('sanji', ['#ff7a2a','#b8281c','#ffe45c','#6ad8ff','#3a3a5a'], 'fireRoar', 'spin', 'self', function (g,p,f,x,y,s,c) {
   var d = p.dx < 0 ? -1 : 1, a = -1.2+d*T*1.2*ease(f), r = 21*s, n = p.lean ? 8 : 13, j;
@@ -122,16 +108,6 @@ guest('narutto', ['#e0342c','#4a1a4a','#e0342c','#ff5a8a'], 'dark', 'sink', 'til
   }
   if (f > .08) stamp(g,EYE,c,x,y-31*s,2);
   else R(g,x-10,y-31*s,20,2,c[1]);
-});
-// 리바이. 줄을 쏘아 날아든 뒤 두 칼이 팽이처럼 돈다.
-guest('ribawi', ['#cfe8dc','#2a5f3f','#f4f1e6','#9affc0','#4a8b5c'], 'whirl', 'spin', 'multi', function (g,p,f,x,y,s,c) {
-  var a = f*T*2.6+p.beat, r = 15*s, j;
-  if (f < .5) dots(g,x+p.bx*.85,y+p.by*.85-8,x,y-6,4,1,c[3]);
-  for (var k = 0; k < 2; k++) {
-    var b = a+k*PI;
-    if (!p.lean) for (j = 1; j <= 4; j++) R(g,x+cos(b-j*.3)*r-1,y-6+sin(b-j*.3)*r*.6-1,3,3,c[5]);
-    for (j = 1; j <= 5; j++) R(g,x+cos(b)*r*j/5-1,y-6+sin(b)*r*.6*j/5-1,3,3,j > 3 ? W : c[1]);
-  }
 });
 // 타쿠미. 미끄러지며 도는 바퀴 자국과 흰 연기. 짐칸의 두부는 흔들리지 않는다.
 guest('taku', ['#f7d250','#4a4a58','#f4f4ee','#fff6b0'], 'swoosh', 'back', 'line', function (g,p,f,x,y,s,c) {

@@ -1,13 +1,13 @@
 // 명품 필살기 (v): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
-//   이노스케 = 멧돼지 탈의 사람이 뛰어들고 남는 X 자 칼자국 여섯, 시노부 = 큰 나비 모양으로 모인 나비 떼와 바늘 찌르기,
+//   이노스케 = 멧돼지 탈의 사람이 뛰어들고 남는 X 자 칼자국 여섯, 시노부 = dewings.js,
 //   키사메 = 물기둥에서 솟구쳐 덮치는 큰 상어,
 //   지라이야 = 하늘에서 떨어지는 큰 두꺼비
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
 var X = DS.skfx, U = DS.ultfx; if (!X || !U) return;
-var sin = Math.sin, cos = Math.cos, PI = Math.PI, max = Math.max, hs = X.hs, W = '#ffffff', K = '#14121a';
-var u01 = U.u01, out = U.out, frame = U.frame, lens = U.lens;
+var sin = Math.sin, PI = Math.PI, max = Math.max, W = '#ffffff', K = '#14121a';
+var u01 = U.u01, out = U.out, frame = U.frame;
 // 둥근 덩이 (네 굽이 곡선)
 function blob(g, x, y, rx, ry) { g.beginPath(); g.moveTo(x + rx, y); g.quadraticCurveTo(x + rx, y + ry, x, y + ry); g.quadraticCurveTo(x - rx, y + ry, x - rx, y); g.quadraticCurveTo(x - rx, y - ry, x, y - ry); g.quadraticCurveTo(x + rx, y - ry, x + rx, y); g.closePath(); }
 function cast0(c, col, pose, t, amp) { if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c); c.a0 = c.ang; c.o = [c.ux, c.uy]; c.s0 = c.dx < -0.01 ? -1 : 1; c.dim(t + 0.6).castPose(col); if (!c.calm) c.pose(pose, t, amp); }
@@ -71,47 +71,6 @@ function inosuke(sid, big) {
     } });
 }
 inosuke('w_tanjiru', false); inosuke('w_tanjiru_x', true);
-
-// ───────── 코쵸 시노부 · 등꽃 아래로 나비가 솟아 (준비) 적 둘레를 휘돌다가 (몰아치기) 한순간 큰 나비 한 마리 모양으로 모이고 (숨) 바늘 같은 찌르기 하나가 그 가운데를 꿰뚫는다 (마지막) ─────────
-var SH = { wis: '#b88aff', wdk: '#3a1a6a', whi: '#f4ecff', bfly: '#c89cff', pink: '#ff9ad8', leaf: '#5aa84a', tip: '#f4f8ff' };
-function bfly(g, s, fl, rim, mid, hi) {      // 비스듬한 둥근 날개 넷의 나비: 테 · 날개빛 · 바깥쪽 밝은 무늬, 가운데 검은 몸과 더듬이
-  var k = 0.3 + 0.7 * Math.abs(cos(fl)), W4 = [[5.8, -3.6, 5.8, 3.6, -0.55], [3.9, 3.8, 3.6, 2.5, 0.6]];
-  g.save(); g.scale(k, 1);
-  [[rim, 1.25, 0], [mid, 1, 0], [hi, 0.42, 0.45]].forEach(function (L) { g.fillStyle = L[0]; W4.forEach(function (w) { [-1, 1].forEach(function (d) { g.beginPath(); g.ellipse(d * w[0] * s * (1 + L[2] * 0.3), w[1] * s, w[2] * s * L[1], w[3] * s * L[1], d * w[4], 0, PI * 2); g.fill(); }); }); });
-  g.restore(); g.fillStyle = rim; blob(g, 0, 0.6 * s, 1.1 * s, 5.4 * s); g.fill(); g.fillRect(-2.6 * s, -8.4 * s, 0.7 * s, 3.4 * s); g.fillRect(1.9 * s, -8.4 * s, 0.7 * s, 3.4 * s);
-}
-X.kind('shino_swarm', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a = X.env(f, 0.05, 0.12), i, n = p.lean ? 10 : p.n, gx = x + p.s * 14, gy = y - 26, G = out(u01((f - 0.5) / 0.22)), hit = u01((f - 0.76) / 0.14), sc = u01((f - 0.8) / 0.2), B = (p.big ? 3.4 : 3) * 1;
-  for (i = 0; i < (p.lean ? 4 : 7); i++) { var hx = x + (i - 3) * 20, hy = y - 74, len = 14 + hs(i + 6, p.sd) * 10, k;      // 위에서 늘어진 등꽃
-    g.globalAlpha = a; g.fillStyle = SH.leaf; g.fillRect(hx - 0.6, hy - 6, 1.2, 6); for (k = 0; k < 5; k++) { g.fillStyle = k % 2 ? SH.wis : SH.whi; blob(g, hx, hy + k * len / 5, 3.4 - k * 0.45, 2.6 - k * 0.3); g.fill(); } }
-  if (G > 0) { g.globalAlpha = a * G * (1 - sc) * 0.4; g.save(); g.translate(gx, gy); bfly(g, B, 0, SH.wdk, SH.wis, SH.pink); g.restore(); }      // 모여서 된 큰 나비의 그림자
-  for (i = 0; i < n; i++) {
-    var u = hs(i, p.sd), sz = 0.38 + hs(i + 1, p.sd) * 0.5, an = u * PI * 2 + f * (3 + u * 2), r = 22 + hs(i + 5, p.sd) * 26, e = out(u01(f / 0.2)),
-      sx = x + cos(an) * r * e + p.s * 16, sy = y - 12 + sin(an) * r * 0.55 * e, w = i % 4, wa = hs(i + 7, p.sd) * PI * 2, wr = Math.sqrt(hs(i + 9, p.sd)) * 0.85,      // 큰 나비의 날개 넷 안에 자리를 나눠 앉는다
-      tx = gx + ((w % 2 ? 1 : -1) * (w < 2 ? 5.4 : 3.6) + cos(wa) * wr * (w < 2 ? 5.2 : 3.4)) * B, ty = gy + ((w < 2 ? -3.6 : 3.4) + sin(wa) * wr * (w < 2 ? 4.6 : 3)) * B,
-      bx = sx + (tx - sx) * G, by = sy + (ty - sy) * G;
-    if (sc > 0) { bx += cos(an) * sc * 60; by += sin(an) * sc * 40 - sc * 20; }
-    g.globalAlpha = a * (1 - sc); g.save(); g.translate(bx, by); bfly(g, sz, V.calmN ? 0 : f * 26 + i, SH.wdk, i % 3 ? SH.bfly : SH.pink, SH.whi); g.restore();
-  }
-  if (hit > 0 && hit < 1) {      // 바늘 같은 찌르기 하나
-    var d = p.s, L0 = -100 + 230 * out(hit);
-    g.globalAlpha = (1 - hit * 0.6) * 0.45; g.fillStyle = SH.wis; g.save(); g.translate(gx - d * 90, gy); g.scale(d, 1); lens(g, 0, L0 + 100, 5); g.fill(); g.restore();
-    g.globalAlpha = 1 - hit * 0.5; g.save(); g.translate(gx - d * 90, gy); g.scale(d, 1); g.fillStyle = SH.wdk; g.fillRect(0, -1.2, L0 + 90, 2.4); g.fillStyle = SH.tip; g.fillRect(4, -0.5, L0 + 86, 1); poly(g, [[L0 + 90, -1.6], [L0 + 104, 0], [L0 + 90, 1.6]]); g.restore();
-    g.globalAlpha = (1 - hit); g.fillStyle = W; blob(g, gx, gy, 6 + hit * 20, 6 + hit * 20); g.fill();
-  }
-  g.globalAlpha = 1;
-} });
-function shinobu(sid, big) {
-  if (!DS.SKILLS[sid]) return;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'huatuo', own: 1,
-    cast: function (c) { cast0(c, SH.wis, 'sink', 0.3, 2); c.sfx('magic'); },
-    beat: function (c) {
-      c.fx('shino_swarm', { x: c.ux, y: c.uy, s: c.s0, n: big ? 30 : 24, big: big, lean: c.lite, dur: 1.8 });
-      c.boom('poison').light(c.ux, c.uy, big ? 40 : 32, SH.wis, 0.6, 0.4); c.wash(SH.wdk, 0.06, 0.6);
-      c.at(1.37, function () { c.sfx('crit').shake(big ? 0.3 : 0.22).stop(0.06).flash(SH.whi, 0.18); c.hits(function (x, y) { c.burst(x, y - 0.4, [SH.wis, SH.whi, SH.pink], 3, { spd: 30, up: 20, life: 0.6, size: 2 }); }, 6); });
-    } });
-}
-shinobu('w_huatuo', false); shinobu('w_huatuo_x', true);
 
 // ───────── 지라이야 · 땅에 손을 짚으면 그림자가 커지고, 하늘에서 큰 두꺼비가 떨어져 내려앉는다 (각성은 어깨의 두꺼비 둘이 함께 외친다) ─────────
 var JR = { toad: '#d8783a', tdk: '#4a2010', thi: '#f4b878', belly: '#f4e0b8', eye: '#ffe24a', wart: '#a8501a', smoke: '#f4f0e8' };

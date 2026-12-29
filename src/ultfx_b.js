@@ -1,5 +1,5 @@
 // 명품 필살기 (b): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
-//   번개 둘을 다르게: 젠이츠 = 크게 접힌 금빛 한 줄, 카카시 = 손에서 땅을 긁는 가는 실타래와 짐승의 턱
+//   번개 둘을 다르게: 젠이츠 = foldspark.js, 카카시 = 손에서 땅을 긁는 가는 실타래와 짐승의 턱
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
@@ -20,7 +20,6 @@ function volt(g, P, w, core, rim, a, taper) {      // 번개 세 겹
   g.globalAlpha = a * 0.25; g.fillStyle = rim; band(g, P, wf(3)); g.fill(); g.globalAlpha = a; band(g, P, wf(1.5)); g.fill(); g.fillStyle = core; band(g, P, wf(0.75)); g.fill();
 }
 function kn(V, el, r) { return V.calmN ? 0 : Math.floor(el * r); }
-function reach(c) { var m = 1; (c.tiles || []).forEach(function (t) { m = max(m, (t[0] - c.ux) * c.dx + (t[1] - c.uy) * c.dy); }); return m; }
 function con(c) { if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c); c.a0 = c.ang; c.o = [c.ux, c.uy]; }
 
 // ───────── 광개토대왕 · 말발굽마다 넓어지는 땅, 해 속의 세발까마귀 ─────────
@@ -40,46 +39,6 @@ function gwang(sid, big) {
 function minato(sid, big) {
   var B = big ? [0.24, 0.35, 0.46, 0.57, 1.2] : [0.24, 0.36, 0.48, 0.74];
   U.combo(sid, { beats: B, w: big ? [1, 1, 1, 1, 2.6] : [1, 1, 1, 1.8], k: big ? 1.34 : 1.31, desc: big ? '적 넷 사이를 노란 섬광으로 네 번 오가고, 나선 구슬로 한 번 더 친다. 모두 260%. 준 피해의 30%를 회복하고, 표식으로 10초 동안 피해를 25% 더 받게 한다. 눈을 깜빡이면 이미 뒤에 있다. 약점: 둘레 2칸에 아군이 없으면 세고 둘 이상이면 약하다.' : '표식 달린 칼을 던지고 적 넷 사이를 번쩍이며 옮겨 다닌다. 네 번 베어 모두 200%. 표식으로 8초 동안 피해를 20% 더 받게 한다. 약점: 둘레 2칸에 아군이 없으면 세고 둘 이상이면 약하다.' });
-}
-
-// ───────── 젠이츠 · 한 번 접힌 금빛 벼락. 소리는 칼을 넣은 뒤에 온다 ─────────
-var ZE = { core: '#fffce0', rim: '#ffcf1a', deep: '#f07a14', dark: '#3a2208' };
-X.kind('zen_fold', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 크게 접힌 한 줄 → 실금 → 터지는 벼락
-  var el = f * p.dur, L = p.len * out(el / 0.07), n = p.n, i, P = [], amp, w, a = 1, b = sg(el, p.go, p.go + 0.05), z;
-  if (el < 0.16) w = p.w * 0.7; else if (el < p.go) w = max(0.7, p.w * 0.7 * (1 - sg(el, 0.16, 0.26))); else { w = p.w * (1.25 - 0.25 * b); a = 1 - sg(el, p.go + 0.16, p.dur); w *= 0.4 + 0.6 * a; }
-  amp = el < 0.16 ? p.amp * 0.6 : el < p.go ? p.amp * 0.6 * (1 - sg(el, 0.16, 0.26)) : p.amp * (0.7 + 0.5 * b);
-  P.push([0, 0]); for (i = 1; i < n; i++) { z = i / n; P.push([L * (z + (i % 2 ? 0.07 : -0.07)), (i % 2 ? -1 : 1) * amp * (0.8 + 0.4 * hs(i, p.sd))]); } P.push([L, 0]);
-  U.frame(g, x, y - 4, p.a, function () {
-    if (el >= p.go) { g.globalAlpha = a * 0.9; for (i = 0; i < (p.lean ? 5 : 11); i++) { z = hs(i, p.sd + 4) * L; w = 5 + hs(i, 8) * 9; g.save(); g.translate(z, (hs(i, 5) - 0.5) * p.amp * 3.4 * (0.4 + 0.8 * sg(el, p.go, p.dur))); g.rotate(hs(i, 6) * 6 + el * 3); g.fillStyle = i % 3 ? ZE.rim : ZE.deep; pts(g, [[-w * 0.6, w * 0.5], [0, -w * 0.6], [w * 0.6, w * 0.5]]); g.fill(); g.restore(); } w = p.w * (1.25 - 0.25 * b) * (0.4 + 0.6 * a); }
-    [[2.7, ZE.deep, 0.28], [1.45, ZE.deep, 1], [1.12, ZE.rim, 1], [0.5, ZE.core, 1]].forEach(function (s) { g.globalAlpha = a * s[2]; g.fillStyle = s[1]; band(g, P, function (u) { return w * s[0] * (0.35 + 0.65 * sin(PI * min(1, 0.12 + u * 0.88))); }); g.fill(); });
-  }); g.globalAlpha = 1;
-} });
-X.kind('zen_dash', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 여섯 번 꺾어 달린 길: 곧은 화살꼴
-  var tx = p.x1 * 16 + 8, ty = p.y1 * 16 + 8, L = Math.hypot(tx - x, ty - y), h = out(f * 5), t = X.ease(sg(f, 0.35, 1)), w = p.w * (1 - t * 0.7);
-  U.frame(g, x, y - 4, Math.atan2(ty - y, tx - x), function () { [[2, ZE.deep, 0.35], [1, ZE.rim, 1], [0.45, ZE.core, 1]].forEach(function (s) { g.globalAlpha = s[2] * (1 - t * 0.7); g.fillStyle = s[1]; pts(g, [[L * t, 0], [L * h * 0.8, -w * s[0]], [L * h * 0.74, -w * s[0] * 1.9], [L * h, 0], [L * h * 0.74, w * s[0] * 1.9], [L * h * 0.8, w * s[0]]]); g.fill(); }); }); g.globalAlpha = 1;
-} });
-function zen(sid, big) {
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'zenitsu', own: 1,
-    cast: function (c) { con(c); c.dim(big ? 1.4 : 0.95).sfx('swoosh'); },
-    beat: function (c) {
-      var a = c.a0, L = reach(c), ex = c.o[0] + cos(a) * L, ey = c.o[1] + sin(a) * L, go = big ? 1.02 : 0.42, nx = -sin(a), ny = cos(a), i, Q;
-      function mid(x0, y0, x1, y1, w) { c.fx('zen_dash', { x: x0, y: y0, x1: x1, y1: y1, w: w, dur: 0.42 }); }
-      c.flash(ZE.core, 0.06).shake(0.14).stop(0.05).light(c.cx, c.cy, 36, ZE.rim, 0.7, 0.15).ghost(-cos(a) * L * 0.5, -sin(a) * L * 0.5, ZE.rim, 0.3, 0.6);
-      c.hits(function (x, y, j) { c.fx('uf_slit', { x: x, y: y, tid: c.ids[j], lx: x, ly: y, jx: 0, jy: -3, a: a + 0.12, len: 40, w: 1.6, core: W, c: ZE.rim, dur: 0.3 }); }, 4);
-      if (!big) c.fx('zen_fold', { x: c.o[0], y: c.o[1], a: a, len: L * 16 + 10, n: 4, w: 5.4, amp: 15, go: go, lean: c.lite, dur: 0.95 });
-      else {
-        Q = [[0, 0], [0.42, -1.5], [0.66, 1.5], [0.2, 1.1], [0.9, -1.2], [0.5, 1.7], [1, 0]].map(function (q) { return [c.o[0] + cos(a) * L * q[0] + nx * q[1], c.o[1] + sin(a) * L * q[0] + ny * q[1]]; });
-        for (i = 0; i < 6; i++) (function (i) { c.at(i * 0.085, function () { mid(Q[i][0], Q[i][1], Q[i + 1][0], Q[i + 1][1], 4.4); c.sfx('zap').burst(Q[i + 1][0], Q[i + 1][1], [ZE.rim, ZE.core], 4, { spd: 70, up: 10, life: 0.25, size: 1.8 }); }); })(i);
-        c.at(0.66, function () { c.fx('zen_fold', { x: c.o[0], y: c.o[1], a: a, len: L * 16 + 26, n: 5, w: 8.5, amp: 22, go: go - 0.66, lean: c.lite, dur: 0.95 }); });
-      }
-      c.at(go - 0.12, function () { c.sfx('guard'); });      // 칼집에 넣는 소리
-      c.at(go, function () {
-        c.boom('thunderBig').shake(big ? 0.45 : 0.3).stop(big ? 0.09 : 0.06).flash(ZE.core, big ? 0.1 : 0.08).light(c.o[0] + cos(a) * L * 0.6, c.o[1] + sin(a) * L * 0.6, 44, ZE.rim, 0.85, 0.35); if (big) c.wash(ZE.deep, 0.09, 0.6);
-        c.fx('uf_scar', { x: c.o[0], y: c.o[1] + 0.3, a: a, len: L * 16 + 12, w: big ? 3 : 2.2, c: ZE.rim, c2: ZE.core, grow: 0.06, dur: 2.6 });
-        for (i = 1; i <= 4; i++) c.burst(c.o[0] + cos(a) * L * i / 4, c.o[1] + sin(a) * L * i / 4, [ZE.rim, ZE.deep, '#4a3a2a'], big ? 7 : 5, { spd: 80, up: 60, grav: 150, life: 0.5, size: 2 });
-        c.fx('crack', { x: ex, y: ey + 0.3, r: big ? 32 : 22, n: 7, c: ZE.rim, dur: 2.2 });
-      });
-    } });
 }
 
 // ── 광선과 폭발 (베지터 · 토니가 저마다의 빛깔과 끝으로 쓴다) ──
@@ -228,6 +187,5 @@ X.kind('toni_core', { L: 1, draw: function (g, p, f, time, V, x, y) {      // �
 } });
 
 gwang('w_gwanggaeto', false); gwang('w_gwanggaeto_x', true); minato('w_minato', false); minato('w_minato_x', true);
-zen('w_zenitsu', false); zen('w_zenitsu_x', true);
 vege('w_vegeta', false); vege('w_vegeta_x', true); sup('w_superman', false); sup('w_superman_x', true); toni('w_toni', false); toni('w_toni_x', true);
 })();

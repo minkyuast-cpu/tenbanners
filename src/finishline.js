@@ -6,7 +6,17 @@ var out=P.out,ramp=P.ramp,sat=D.stellar.brush.sat,sin=Math.sin,cos=Math.cos,pi=M
 var ink='#1c1229',clay='#7f2031',track='#dc5032',pink='#ff9292',
     blood='#971432',red='#f02036',coral='#ff6352',white='#fffded',steel='#91c1e3',
     orange='#ff7a15',gold='#ffc729',sun='#fff994',sky='#83ffff';
-function read(c,events,i){
+// 직선 이동과 양옆 충격을 분리한다. 쓰러진 뒤 밀린 자리까지 걸린 둔화만 각자의 발에 남긴다.
+M.sprintPath=function(c,big,read){
+  var o=c.e.from||[c.ux,c.uy],tiles=c.tiles,first=tiles[0]||o,dx=first[0]-o[0],dy=first[1]-o[1];
+  if(!dx&&!dy)dx=c.u.face<0?-1:1;
+  var n=0;
+  while(n<tiles.length&&tiles[n][0]===o[0]+dx*(n+1)&&tiles[n][1]===o[1]+dy*(n+1))n++;
+  var x=o[0]*16+8,y=o[1]*16+8,len=n*16;
+  return M.bindCast(c,'sprint',read,{big:big,owner:c.u,x:x,y:y,dx:dx,dy:dy,angle:Math.atan2(dy,dx),
+    fx:x+dx*len,fy:y+dy*len,len:len,wide:n<tiles.length,span:c.e.dur,taps:[],tied:[],push:[]});
+};
+M.readSprint=function(c,events,i,lace){
   var v=c.V,a=c.sprint,e=events[i],ids=e.ids||[],tap={at:v.gclk,hits:[]};
   a.taps.push(tap);if(e.last)a.end=tap;
   while(++i<events.length){
@@ -28,6 +38,10 @@ function read(c,events,i){
       M.clasp(c,w,'st','slow',lace);a.tied.push(h.id);
     }
   }
+  return tap;
+};
+function read(c,events,i){
+  var v=c.V,a=c.sprint,e=events[i],tap=M.readSprint(c,events,i,lace);
   var b=a.big;
   if(!e.last){
     if(tap.hits.length&&(!b||a.taps.length%2))c.sfx('step').shake(.11);
@@ -47,16 +61,10 @@ function read(c,events,i){
     motion:big?'한 바퀴 돌아 끊은 결승 띠로 발목 묶기':'두 발을 번갈아 굴러 결승 띠 끊기',
     cast:function(c){
       D.WI_FXH.con(c);c.dim(c.e.dur+.55).castPose(red).sfx('leap');
-      var o=c.e.from||[c.ux,c.uy],tiles=c.tiles,first=tiles[0]||o,dx=first[0]-o[0],dy=first[1]-o[1];
-      if(!dx&&!dy)dx=c.u.face<0?-1:1;
-      var n=0;
-      while(n<tiles.length&&tiles[n][0]===o[0]+dx*(n+1)&&tiles[n][1]===o[1]+dy*(n+1))n++;
-      var x=o[0]*16+8,y=o[1]*16+8,len=n*16;
-      var a=M.bindCast(c,'sprint',read,{big:big,owner:c.u,x:x,y:y,dx:dx,dy:dy,angle:Math.atan2(dy,dx),
-        fx:x+dx*len,fy:y+dy*len,len:len,wide:n<tiles.length,span:c.e.dur,lap:big?c.e.dur*.53:0,
-        rx:dy?32:40,ry:dy?24:17,bend:dy?0:15,taps:[],tied:[],push:[]});
+      var a=M.sprintPath(c,big,read);
+      a.lap=big?c.e.dur*.53:0;a.rx=a.dy?32:40;a.ry=a.dy?24:17;a.bend=a.dy?0:15;
       M.windup(c,'back',big?a.lap:.18,4);
-      if(!c.on&&!tiles.some(function(t){return c.vis(t[0],t[1]);}))return;
+      if(!c.on&&!c.tiles.some(function(t){return c.vis(t[0],t[1]);}))return;
       c.light(c.ux,c.uy,35,gold,.48,.4);
       c.fx('sprintLanes',{a:a,dur:a.span+1.27});
       c.fx('sprintFinish',{a:a,dur:a.span+.96});

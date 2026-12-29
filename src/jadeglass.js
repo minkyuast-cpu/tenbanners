@@ -177,6 +177,24 @@ var mask=[
   '....0230340',
   '....0120230'
 ];
+// 가면 한쪽의 고정 무늬를 한 번만 새긴다. 턱과 눈, 흩어지는 조각은 매 박자 따로 움직인다.
+var faces=[];
+function face(crest){
+  var key=crest?1:0;
+  if(faces[key])return faces[key];
+  var cv=document.createElement('canvas');
+  cv.width=11;cv.height=mask.length;
+  var g=cv.getContext('2d');
+  for(var j=0;j<mask.length;j++){
+    var row=mask[j];
+    for(var k=0;k<row.length;k++)if(row[k]!=='.')box(g,palette[row[k]],k,j,1,1);
+  }
+  if(crest){
+    box(g,jade,5,3,3,1);box(g,gold,6,3,3,1);
+    box(g,bronze,8,4,3,2);box(g,gold,9,3,2,4);box(g,ruby,10,4,1,2);
+  }
+  faces[key]=cv;return cv;
+}
 function skull(g,x,y,big,t,small,fit){
   var rise=out(t/.36),fade=ramp((t-.82)/.52),z=(big?2.74:2.27)*(.52+.48*rise);
   var gap=round(2*sin(pi*ramp((t-.19)/.45)));
@@ -200,25 +218,18 @@ function skull(g,x,y,big,t,small,fit){
     box(g,jade,-5,6+gap,5,2);box(g,green,-3,8+gap,3,1);
     box(g,ice,-4,6+gap,1,1);box(g,ice,-2,6+gap,1,1);
     box(g,big?gold:bone,-5,4,1,3);
-    for(var j=0;j<mask.length;j++){
-      var row=mask[j],breaks=fade*20-j-1;
-      if(breaks>3)continue;
-      if(breaks>0){
-        box(g,j%2?ice:lime,-7-sin(j)*6+breaks,j-10-breaks*3,2,1);continue;
-      }
-      for(var k=0,b;k<row.length;k=b){
-        for(b=k+1;b<row.length&&row[k]===row[b];b++){}
-        if(row[k]!=='.')box(g,palette[row[k]],k-11,j-10,b-k+.14,1.14);
-      }
+    var first=Math.max(0,Math.min(mask.length,Math.ceil(fade*20-1))),h=mask.length-first;
+    if(h){
+      g.imageSmoothingEnabled=false;
+      g.drawImage(face(big&&fade<.12),0,first,11,h,-11,first-10,11,h);
+    }
+    for(var j=Math.max(0,first-4);j<first;j++){
+      var breaks=fade*20-j-1;
+      if(breaks<=3)box(g,j%2?ice:lime,-7-sin(j)*6+breaks,j-10-breaks*3,2,1);
     }
     if(fade<.42){
       box(g,jade,-7,-2,4,1);box(g,green,-6,-1,1,2);
       box(g,big?gold:lime,-6,-1,2,1);box(g,bone,-5,-1,1,1);
-      if(big&&fade<.12){
-        box(g,jade,-6,-7,3,1);box(g,gold,-5,-7,3,1);
-        box(g,bronze,-3,-6,3,2);box(g,gold,-2,-7,2,4);
-        box(g,ruby,-1,-6,1,2);
-      }
     }
     g.restore();
   }

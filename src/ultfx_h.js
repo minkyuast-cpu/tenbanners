@@ -1,5 +1,5 @@
 // 명품 필살기 (h): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
-//   리바이 = 바퀴처럼 도는 소용돌이, 미카사 = 곧게 내리꽂히는 쌍칼. 타츠마키 = 떠오른 바위
+//   리바이 동작은 cablewheel.js, 미카사 = 곧게 내리꽂히는 쌍칼. 타츠마키 = 떠오른 바위
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
@@ -97,33 +97,10 @@ function ulq(sid, big) {
     } });
 }
 
-// ───────── 리바이 · 줄을 타고 바퀴처럼 돌며 벤다 / 더 큰 소용돌이, 먼지 한 톨 없이 ─────────
-var RB = { ink: '#1c2a28', cloak: '#4a7a5c', steel: '#cfdbe2', rim: '#8fb0ba', core: '#ffffff' };
-X.kind('riba_wire', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 두 줄: 끝의 갈고리가 박히고 팽팽해진다
-  var tx = p.x1 * 16 + 8, ty = p.y1 * 16, o = out(f * 5), a = f > 0.7 ? (1 - f) / 0.3 : 1, i, ex, ey, s; g.globalAlpha = a; for (i = -1; i <= 1; i += 2) { ex = x + (tx - x) * o; ey = y - 6 + (ty + i * 9 - y + 6) * o; s = (1 - o) * 12 * i; [[RB.ink, 2.2], [RB.steel, 1]].forEach(function (m) { g.strokeStyle = m[0]; g.lineWidth = m[1]; g.beginPath(); g.moveTo(x, y - 6 + i * 2); g.quadraticCurveTo((x + ex) / 2, (y + ey) / 2 + s, ex, ey); g.stroke(); }); poly(g, RB.steel, [[ex + 5 * p.s, ey], [ex - 3 * p.s, ey - 4], [ex - p.s, ey], [ex - 3 * p.s, ey + 4]]); } g.globalAlpha = 1;
-} });
-function wheel(g, r, n, a, lean) {      // 휜 칼날이 돌아가며 이어진 바퀴
-  var i; g.globalAlpha = a * 0.16; disc(g, RB.rim, 0, 0, r * 1.08); for (i = 0; i < n; i++) { g.save(); g.rotate(i * PI * 2 / n); [[RB.ink, 1.08, 1], [RB.rim, 1, 1], [RB.core, 0.93, 1]].forEach(function (m, z) { if (lean && z === 1) return; g.globalAlpha = a * m[2]; g.fillStyle = m[0]; g.beginPath(); g.moveTo(r * 0.2, 0); g.quadraticCurveTo(r * 0.75, -r * 0.62 * m[1], r * m[1], r * 0.34); g.quadraticCurveTo(r * (z === 2 ? 0.76 : 0.6), -r * 0.24, r * 0.2, 0); g.fill(); }); g.restore(); } g.globalAlpha = a; disc(g, RB.ink, 0, 0, r * 0.27); g.fillStyle = RB.cloak; for (i = 0; i < 3; i++) { g.save(); g.rotate(i * 2.1); pts(g, [[0, -r * 0.1], [r * 0.36, -r * 0.2], [r * 0.24, r * 0.06], [0, r * 0.12]]); g.fill(); g.restore(); }
-}
-X.kind('riba_wheel', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 맞은 이들 사이를 굴러가는 칼 바퀴와 그 뒤의 은빛 길
-  var P = p.P, N = P.length - 1, el = f * p.dur, h = N * min(1, el / p.go), a = f > 0.85 ? (1 - f) / 0.15 : 1, i = min(N - 1, Math.floor(h)), z = h - i, bx = P[i][0] + (P[i + 1][0] - P[i][0]) * z, by = P[i][1] + (P[i + 1][1] - P[i][1]) * z, t = Math.floor(max(0, h - N * 0.45)), T = P.slice(t, i + 1).concat([[bx, by]]); if (T.length > 1) { g.fillStyle = RB.ink; g.globalAlpha = a * 0.7; band(g, T, function (u) { return 7 * u; }); g.fill(); g.fillStyle = RB.steel; g.globalAlpha = a; band(g, T, function (u) { return 3.4 * u; }); g.fill(); } g.save(); g.translate(bx, by); g.scale(1, 0.86); g.rotate(V.calmN ? 0.5 : p.s * el * 27); if (p.s < 0) g.scale(1, -1); wheel(g, p.r, p.lean ? 4 : 5, a, p.lean); g.restore(); g.globalAlpha = 1;
-} });
-X.kind('riba_gyre', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 한자리에서 크게 도는 나선. 끝에 활짝 벌어지며 흩어진다
-  var el = f * p.dur, o = out(f * 5), x1 = sg(f, 0.55, 1), a = 1 - x1, r = p.r * o * (1 + x1 * 0.35), k = V.calmN ? 0.4 : p.s * (el * 19 - x1 * 2), i, j, n = p.lean ? 3 : 4, P, b; g.save(); g.translate(x, y - 2); g.scale(p.s, 0.72); g.rotate(k * p.s); for (i = 0; i < n; i++) { P = []; for (j = 0; j <= 9; j++) { b = i * PI * 2 / n + j * 0.27; P.push([cos(b) * r * (0.16 + 0.84 * j / 9), sin(b) * r * (0.16 + 0.84 * j / 9)]); } [[RB.ink, 0.15, 0.95], [RB.rim, 0.105, 1], [RB.core, 0.055, 1]].forEach(function (m) { g.globalAlpha = a * m[2]; g.fillStyle = m[0]; band(g, P, function (u) { return r * m[1] * sin(PI * min(1, 0.06 + u * 0.94)) * (1 - x1 * 0.6); }); g.fill(); }); } g.restore(); g.globalAlpha = 1;
-} });
-X.kind('riba_clean', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 다 쓸고 간 자리의 맑은 반짝임
-  var a = sin(PI * f), i, X1, Y1, r; for (i = 0; i < 5; i++) { X1 = x + (hs(i, p.sd) - 0.5) * 90; Y1 = y + (hs(i, p.sd + 3) - 0.5) * 50 - f * 5; r = (4 + hs(i, 7) * 5) * a; g.globalAlpha = a; poly(g, RB.core, [[X1 - r, Y1], [X1 - r * 0.2, Y1 - r * 0.2], [X1, Y1 - r * 1.5], [X1 + r * 0.2, Y1 - r * 0.2], [X1 + r, Y1], [X1 + r * 0.2, Y1 + r * 0.2], [X1, Y1 + r * 1.5], [X1 - r * 0.2, Y1 + r * 0.2]]); } g.globalAlpha = 1;
-} });
-function route(c, Q, lift) { var s = c.s0, R = [[c.o[0], c.o[1]]], P; Q.sort(function (a, b) { return (a[0] - b[0]) * s || a[1] - b[1]; }).slice(0, 5).forEach(function (q, i) { R.push([q[0] - s * 0.3, q[1] + (i % 2 ? -lift : lift)]); }); P = R[R.length - 1]; R.push([P[0] + s * 1.4, P[1] - 1.4]); return trail(R.map(function (q) { return [q[0] * 16 + 8, q[1] * 16 + 2]; }), 7); }
+// 리바이의 타격 배분과 위력은 유지한다.
 function riba(sid, big) {
-  var B = big ? [0.28, 0.39, 0.5, 0.61, 1.12] : [0.3, 0.44, 0.58, 0.98], n = B.length - 1;
+  var B = big ? [0.28, 0.39, 0.5, 0.61, 1.12] : [0.3, 0.44, 0.58, 0.98];
   U.combo(sid, { beats: B, w: big ? [1, 1, 1, 1, 2] : [1, 1, 1, 1.7], k: big ? 1.366 : 1.345, desc: big ? '줄을 타고 바퀴처럼 돌며 적 넷을 다섯 번 벤다. 모두 더해 240%. 마지막에 표식으로 10초 동안 피해를 25% 더 받게 하고 게이지를 30 깎는다. 나는 깨끗한 자리로 옮긴다. 약점: 둘레 3칸에 적이 한 명이면 세고 셋 이상이면 약하다.' : '줄을 타고 바퀴처럼 돌며 적 넷을 네 번 벤다. 모두 더해 190%. 마지막에 표식으로 8초 동안 피해를 20% 더 받게 한다. 나는 깨끗한 자리로 옮긴다. 약점: 둘레 3칸에 적이 한 명이면 세고 셋 이상이면 약하다.' });
-  reg(sid, 'ribawi', big, {
-    cast: function (c) { con(c); var s = c.s0, Q = marks(c), M = mid(Q, c); c.dim(big ? 1.5 : 1.2).castPose(RB.steel).sfx('swoosh'); c.fx('riba_wire', { x: c.o[0], y: c.o[1], x1: M[0] + s * 3.4, y1: M[1] - 3, s: s, dur: 0.5 }); c.at(0.16, function () { c.sfx('whirl').ghost(-s * 1.2, 0.6, RB.steel, 0.35, 0.5).fx('riba_wheel', { x: c.o[0], y: c.o[1], P: route(c, Q, 0.5), go: B[n - 1] - 0.1, s: s, r: big ? 27 : 23, lean: c.lite, dur: B[n - 1] + 0.06 }); }); if (big) c.at(0.3, function () { c.fx('riba_wheel', { x: c.o[0], y: c.o[1], P: route(c, Q, -0.8), go: B[n - 1] - 0.2, s: -s, r: 21, lean: 1, dur: B[n - 1] - 0.04 }); }); c.at(B[n] - 0.26, function () { c.sfx('whirl').fx('riba_gyre', { x: M[0], y: M[1], r: big ? 66 : 44, s: s, lean: c.lite, dur: big ? 0.92 : 0.7 }); }); },
-    beat: function (c, i, last) {
-      var Q = marks(c), M = mid(Q, c); Q.slice(0, 5).forEach(function (q, j) { c.fx('uf_slit', { x: q[0], y: q[1], tid: q[2], lx: q[0], ly: q[1], jx: 0, jy: -3, a: i * 1.15 + j * 0.8, len: last ? 46 : 30, w: last ? 3 : 2, core: RB.core, c: RB.rim, dur: last ? 0.34 : 0.2 }); c.burst(q[0], q[1], [RB.core, RB.steel], last ? 5 : 2, { spd: 100, up: 20, life: 0.3, size: 1.8 }); }); if (!last) { c.sfx('slash').shake(0.1); return; }
-      c.boom('slash').shake(big ? 0.45 : 0.3).stop(big ? 0.09 : 0.07).flash(RB.core, big ? 0.09 : 0.07).light(M[0], M[1], 44, RB.steel, 0.7, 0.4); c.fx('uf_scar', { x: M[0] - 2.4, y: M[1] + 0.9, a: -0.35, len: big ? 96 : 76, w: big ? 2.6 : 2, c: RB.ink, c2: RB.steel, grow: 0.12, dur: 2.2 }); if (big) { c.wash(RB.steel, 0.08, 0.5); c.fx('uf_scar', { x: M[0] - 2.4, y: M[1] - 0.9, a: 0.35, len: 96, w: 2.6, c: RB.ink, c2: RB.steel, grow: 0.12, dur: 2.2 }); } c.at(0.5, function () { c.sfx('guard').fx('riba_clean', { x: M[0], y: M[1], dur: 0.6 }); });
-    } });
 }
 
 // ───────── 미카사 · 곧게 내리꽂히는 쌍칼과 붉은 목도리 ─────────

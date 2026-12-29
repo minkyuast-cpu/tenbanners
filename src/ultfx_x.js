@@ -1,6 +1,6 @@
 // 명품 필살기 (x): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
 //   여덟 명의 한 장면: 큰 거미줄(피토) · 거울 창(로키는 mirrorgate.js) · 엇갈린 두 칼(scissorstep.js) · 번개 바퀴(플래시는 voltaic.js)
-//   · 채찍과 발톱(캣우먼) · 광선총과 둥근 배(한 솔로) · 쇠 창 한 바퀴(만달로리안) · 제트팩 비행(보바 펫).
+//   · 채찍과 톱니(moonlash.js) · 광선총과 둥근 배(한 솔로) · 쇠 창 한 바퀴(만달로리안) · 제트팩 비행(보바 펫).
 //   가슴 문양, 로고, 글자는 그리지 않는다.
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
@@ -72,37 +72,6 @@ wait('w_rokki', 0.34); wait('w_rokki_x', 0.34);
 
 // 시전 시각은 그대로 두고 그림만 bellows에서 맡는다.
 wait('w_joker', 0.34); wait('w_joker_x', 0.34);
-
-// ───────── 캣우먼 · 채찍 네 번 / 아홉 목숨: 채찍과 발톱 ─────────
-var CW = { blk: '#14101c', sheen: '#8a6ab8', crack: '#fff0a8', claw: '#e8d8ff', pur: '#5a3a8a' };
-// 긴 채찍이 쓴 이에서 적에게로 휘감겨 뻗고, 끝에서 딱 소리와 함께 튄다
-X.kind('cat_whip', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var i, a = fade(f, 0.7);
-  g.lineCap = 'round';
-  for (i = 0; i < p.to.length; i++) { var w = V.vu && V.vu[p.to[i]]; if (!w) continue; var q = out(u01((f - i * 0.12) / 0.16)), tx = w.x * 16 + 8, ty = w.y * 16 - 8, sx = x + 4, sy = y - 14, s = i % 2 ? 1 : -1, mx = (sx + tx) / 2 + s * 40, my = min(sy, ty) - 40, ex = sx + (tx - sx) * q, ey = sy + (ty - sy) * q; if (q <= 0) continue;
-    g.globalAlpha = a; [[CW.blk, 5], [CW.sheen, 2]].forEach(function (C) { g.strokeStyle = C[0]; g.lineWidth = C[1]; g.beginPath(); g.moveTo(sx, sy); g.quadraticCurveTo(sx + (mx - sx) * q, sy + (my - sy) * q, ex, ey); g.stroke(); });
-    if (q >= 1) { var z = u01((f - i * 0.12 - 0.16) / 0.15); if (z < 1) { g.globalAlpha = a * (1 - z); g.fillStyle = CW.crack; g.beginPath(); for (var j = 0; j < 6; j++) { var an = j / 6 * PI * 2; seg(g, tx, ty, tx + cos(an) * (6 + 12 * z), ty + sin(an) * (6 + 12 * z), 2, 1); } g.fill(); } } }      // 딱
-  g.lineCap = 'butt'; g.globalAlpha = 1;
-} });
-// 발톱 자국 셋 (마지막): 적들 위로 크게 그어진다. 각성은 고양이 귀 그림자가 함께 선다
-X.kind('cat_claw', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var q = out(u01(f / 0.16)), a = fade(f, 0.5), Lc = p.sz, i;
-  g.globalAlpha = a;
-  for (i = -1; i <= 1; i++) { var ox = x + i * 12, x0 = ox - Lc * 0.45, y0 = y - 10 - Lc * 0.5, x1 = x0 + (Lc * 0.9) * q, y1 = y0 + Lc * q;
-    g.fillStyle = CW.pur; frame(g, (x0 + x1) / 2, (y0 + y1) / 2, Math.atan2(y1 - y0, x1 - x0), function () { var l = Math.sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0)) / 2; U.lens(g, -l, l, 7); g.fill(); g.fillStyle = CW.claw; U.lens(g, -l, l, 3.4); g.fill(); }); }
-  if (p.ears) { var e = out(u01(f / 0.2)); g.globalAlpha = a * 0.9; g.fillStyle = CW.blk; poly(g, [p.ux - 26 * e, p.uy - 20, p.ux - 18 * e, p.uy - 56 * e, p.ux - 4 * e, p.uy - 30 * e, p.ux + 4 * e, p.uy - 30 * e, p.ux + 18 * e, p.uy - 56 * e, p.ux + 26 * e, p.uy - 20]); g.fillStyle = CW.crack; disc(g, p.ux - 8 * e, p.uy - 24, 3, 1.6); g.fill(); disc(g, p.ux + 8 * e, p.uy - 24, 3, 1.6); g.fill(); }      // 귀와 두 눈
-  g.globalAlpha = 1;
-} });
-function catwoman(sid, big) {
-  if (!DS.SKILLS[sid]) return; var T = 0.3;      // 여럿을 치는 기술이라 틈을 두면 live 가 0.95 로 떨어진다: 엔진 박자 그대로
-  reg(sid, big, 'catwoman', function (c) { c.dim(T + 1.2).castPose(CW.sheen).pose('back', T, 3).sfx('swoosh'); }, function (c) {
-    var to = [], sx = 0, sy = 0; c.hits(function (x, y, k, u) { if (u) { to.push(u.id); sx += x; sy += y; } }, 6); var n = max(1, to.length);
-    c.fx('cat_whip', { x: c.ux, y: c.uy, to: to, dur: 1.0 });
-    to.forEach(function (id, i) { c.at(i * 0.12 + 0.14, function () { c.sfx('hf_whip').shake(0.14); }); });
-    c.at(0.62, function () { c.boom('slash').shake(big ? 0.38 : 0.28).stop(0.06); c.fx('cat_claw', { x: sx / n, y: sy / n, ux: c.ux * 16 + 8, uy: c.uy * 16 + 4, sz: big ? 80 : 66, ears: big, dur: 0.7 }); });
-  });
-}
-catwoman('w_catwoman', false); catwoman('w_catwoman_x', true);
 
 // ───────── 한 솔로 · 먼저 쏜다 / 밀레니엄 팔콘: 광선총과 둥근 배 ─────────
 var HS = { red: '#ff3a2a', core: '#fff0e8', gun: '#2a2a30', hull: '#c8c4bc', shade: '#7a766e', glow: '#8ac8ff' };

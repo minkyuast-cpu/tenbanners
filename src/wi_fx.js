@@ -783,31 +783,6 @@ piece('nightingale', ['#ffd880', '#c8903a', '#fff6d8', '#ffe8a0', '#5a554c', '#f
 });
 HV.nightingale = { cast: function (c, gr) { rise(c, '#ffd880', gr); put(c, 'nightingale', 0, c.ux, c.uy, gr, { dur: 1.7, sf: .5 }); },
   beat: function (c, i, l, gr) { allyGlow(c, '#ffd880', '#f0f0f4', 'heal', gr); c.hits(function (x, y, k) { if (abs(x - c.ux) + abs(y - c.uy) > .5) put(c, 'nightingale', 1, x, y, gr, { dur: 1.2, d: .2 + k * .07, sf: .6 }); }, c.lite ? 2 : 5); } };
-// 시노부. 보랏빛 나비 떼가 돌며 퍼지고 등꽃 송이가 늘어진다. 맞은 적 머리 위에 나비가 한 마리씩 앉는다.
-function fly(g, x, y, open, c) {
-  if (open) { Bx(g, x - 4, y - 3, 3, 3, c[1]); Bx(g, x + 2, y - 3, 3, 3, c[1]); Bx(g, x - 3, y + 1, 2, 2, c[3]); Bx(g, x + 2, y + 1, 2, 2, c[3]); rect(g, x - 3, y - 2, 1, 1, c[5]); rect(g, x + 3, y - 2, 1, 1, c[5]); }
-  else { Bx(g, x - 1, y - 4, 2, 6, c[1]); rect(g, x, y - 3, 1, 2, c[5]); }
-  rect(g, x, y - 3, 1, 6, K);
-}
-piece('huatuo', ['#b890e8', '#5a3a8a', '#9fe8d8', '#d8b0ff', '#f0c8f0', '#e8f8f0'], function (g, p, f, x, y, s, c, A) {
-  var i, j, t = f * p.dur;
-  if (p.m) {
-    var u = ease(sg(f, 0, .3)); fly(g, x + rnd(8 * (1 - u)), y - 15 - rnd(10 * (1 - u)), (t * 5 | 0) % 2, c);
-    if (u >= 1) for (i = 0; i < 2; i++) { var k = (t * 1.2 + i * .5) % 1; g.globalAlpha = A * (1 - k); rect(g, x - 3 + i * 6, y - 9 + 10 * k, 1, 2, c[1]); }
-    g.globalAlpha = A;
-    return;
-  }
-  for (i = 0; i < (p.lean ? 2 : 4); i++) {      // 늘어진 등꽃 송이
-    var wx = rnd(x + (i - 1.5) * 15), wy = y - 46 + rnd(12 * ease(sg(f, i * .05, .4 + i * .05)));
-    rect(g, wx, wy - 4, 1, 4, c[2]);
-    for (j = 0; j < 5; j++) { var w = j < 2 ? 4 : 5 - j, o2 = (j % 2) - (w >> 1); rect(g, wx + o2 - 1, wy + j * 3 - 1, w + 2, 4, K); rect(g, wx + o2, wy + j * 3, w, 2, j % 2 ? c[5] : c[1]); rect(g, wx + o2, wy + j * 3, 1, 1, c[6]); }
-  }
-  if (f < .18) odots(g, x - 12, y + 2, x - 12 + 26 * sg(f, 0, .1), y + 2 - 16 * sg(f, 0, .1), 7, 1, c[6]);
-  var n = p.lean ? 4 : 7, r0 = ease(sg(f, 0, .6));
-  for (i = 0; i < n; i++) { var a = i * T2 / n + t * 2.2, r = (6 + 30 * r0) * s * (.6 + .4 * hs(i, 3)); fly(g, x + cos(a) * r, y - 8 + sin(a) * r * .55 - 4 * sin(t * 5 + i), ((t * 10 | 0) + i) % 2, c); }
-});
-HV.huatuo = { cast: function (c, gr) { rise(c, '#b8d070', gr); },
-  beat: function (c, i, l, gr) { put(c, 'huatuo', 0, c.ux, c.uy, gr, { dur: 1.5, sf: .5 }); c.fx('stain', { x: c.ux, y: c.uy, r: 32, c: '#6a5a8a', dur: 1.6 }); impact(c, c.ux, c.uy, '#b890e8', '#5a3a8a', 40, 'holy', gr); c.hits(function (x, y, k) { put(c, 'huatuo', 1, x, y, gr, { dur: 1.2, d: .2 + k * .06, sf: .6 }); }, c.lite ? 2 : 5); } };
 // ── 법사 ──
 // 세종대왕. 두루마리가 펼쳐지고, 글자를 새긴 네모 활자가 하나씩 떨어져 땅에 글자를 찍는다.
 function glyphRuns(g, G, x, y, zx, zy, col) {      // 5×5 글자: 이어진 가로줄은 한 번에
