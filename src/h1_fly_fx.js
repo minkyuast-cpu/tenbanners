@@ -10,7 +10,7 @@ var DS = globalThis.DS = globalThis.DS || {};
 var X = DS.skfx, H = DS.WI_FXH;
 if (!X || !X.reg || !H || !DS.WI || !DS.WI.storm) return;
 var R = H.rect, W = '#fffff1', K = '#1b1626', PI = Math.PI, T = PI * 2;
-var sin = Math.sin, cos = Math.cos, abs = Math.abs, min = Math.min, max = Math.max, rnd = Math.round, hs = X.hs, ease = X.ease;
+var sin = Math.sin, cos = Math.cos, abs = Math.abs, max = Math.max, rnd = Math.round, hs = X.hs, ease = X.ease;
 function u01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
 // 테를 두른 네모. 밝은 바닥에서도 읽힌다
 function B(g, x, y, w, h, col) { R(g, x - 1, y - 1, w + 2, h + 2, K); R(g, x, y, w, h, col); }
@@ -34,7 +34,6 @@ var NOTE = ['.00000', '044440', '033340', '044440', '044440', '000000'];      //
 var SPEAR = ['.1.', '141', '141', '010', '010', '010', '010', '030'];
 var DOVE = ['...44..', '..4444.', '4444404', '.44444.', '..4.4..'];
 var CARD = ['0000', '0110', '0140', '0110', '0000'];
-var HAND = ['.4.4.4.', '.4.4.4.', '4444444', '4444444', '.44444.', '..444..'];
 var WING = ['1.......', '11......', '111...1.', '1111.11.', '11111111', '.1111111', '..111111', '...1111.'];
 
 // 각성 필살기의 끝동작 (cadence.js 의 D.awakeScore). 정해 주지 않으면 공용 모양(반달 · 번개)이 장면을 덮고, 다른 위인과 겹친다.
@@ -45,7 +44,7 @@ var OWN_END = {
   kara: ['sweep', 'feather', '망토 바람으로 쓸어 내기'], marco: ['float', 'flame', '푸른 불꽃을 띄워 올리기'],
   tatsumaki: ['orbit', 'leaf', '회오리로 다 띄워 돌리기'],
   hange: ['road', 'letter', '지나간 자리에 관찰 쪽지 남기기'], kaitokid: ['relay', 'card', '카드를 적마다 차례로 꽂기'],
-  gohan: ['sweep', 'sun', '빛줄기로 길게 쓸기'], ulquiorra: ['drop', 'spear', '초록 번개 창을 내리꽂기']
+  ulquiorra: ['drop', 'spear', '초록 번개 창을 내리꽂기']
 };
 function ownEnd() {
   var S = DS.awakeScore, k; if (!S) return;
@@ -213,20 +212,6 @@ X.kind('h1fly_kid_p', { L: 1, draw: function (g, p, f, time, view, x, y) {
   for (var i = 0; i < 6; i++) { var a = i * T / 6 + .5; disc(g, x + cos(a) * 9 * e, y - 6 + sin(a) * 6 * e, rnd(3 + e * 3), i % 2 ? '#f4f4f0' : '#d8d8d4'); }
   g.globalAlpha = 1;
 } });
-
-// 9. 손오반. 두 손을 이마 위로 모은 노란 빛을 내리며 직선으로 두 번 쏜다. 지나간 땅에 주황 불씨 (각성: 하늘빛 줄기와 등 뒤에 겹친 손 하나)
-hero('gohan', ['#f2e05a', '#6a4a9a', '#ff8a3a', '#9fe8ff', '#fff6c8'], { snd: 'fireRoar', pose: 'back', at: 'line', castDur: .5, k: .9,
-  cast: function (g, p, f, x, y, s, c) {
-    var q = ease(u01(f * 2.2)), r = rnd(2 + q * 5);
-    disc(g, x, y - 26, r + 1, c[2]); disc(g, x, y - 26, r, p.up ? c[1] : c[5]); R(g, x - 1, y - 27, 2, 2, W);
-    if (p.up && f > .3) { g.globalAlpha *= .5; stamp(g, HAND, c, x - 10, y - 18, 2); g.globalAlpha /= .5; }
-  },
-  draw: function (g, p, f, x, y, s, c) {
-    var L = min(112, p.reach), q = u01(f * 5), w = rnd((p.beat ? 6 : 7) * s), o = p.beat ? 2 : -2, i;
-    var x0 = x + p.dx * 6 - p.dy * o, y0 = y - 6 + p.dy * 6 + p.dx * o, x1 = x0 + p.dx * L * q, y1 = y0 + p.dy * L * q;
-    if (f < .55) { bar(g, x0, y0, x1, y1, w + 2, c[2], 16); bar(g, x0, y0, x1, y1, w, c[1], 16); bar(g, x0, y0, x1, y1, max(1, w - 4), W, 16); disc(g, x1, y1, w, W); }
-    if (f > .3) for (i = 0; i < (p.lean ? 4 : 7); i++) { var t = (i + .5) / 7, ex = x + p.dx * L * t, ey = y + 4 + p.dy * L * t - rnd(u01(f - .3) * 6 + hs(i, p.sd) * 3); R(g, ex - 1, ey, 2, 2, c[3]); }
-  } });
 
 // 10. 우르키오라. 박쥐 날개를 펴고 솟았다가 곧게 내리꽂히며 손끝의 초록 빛을 터뜨린다. 몸에 금이 한 번 갔다가 메워진다 (각성: 초록 번개 창)
 hero('ulquiorra', ['#4ad86a', '#16161e', '#c8ffd8', '#9affb0', '#2a8a4a'], { snd: 'dark', pose: 'hop', at: 'tile', castDur: .45,

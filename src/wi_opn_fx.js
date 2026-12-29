@@ -94,17 +94,6 @@ guest('himmel', ['#7ad0ff','#3f6fd0','#ffe98a','#c8f0ff','#7a4a2c'], 'holy', 'ri
   stamp(g,SWORD,c,x,y-30-8*q,s > 1 ? 3 : 2);
 });
 // ── 기병 ──
-// 미나토. 겨눈 자리마다 세 갈래 칼이 꽂히고 노란 번쩍임이 지나간다.
-guest('minato', ['#ffe45c','#3f6fd0','#f4f0e8','#fff6c0'], 'zap', 'back', 'multi', function (g,p,f,x,y,s,c) {
-  var m = Math.sqrt(p.bx*p.bx+p.by*p.by) || 1, ax = p.bx/m, ay = p.by/m, d = (p.beat%4)*.07, q = u01((f-d)*6), i;
-  R(g,x-1,y-12,2,10,c[3]); R(g,x-4,y-9,2,5,c[3]); R(g,x+2,y-9,2,5,c[3]); R(g,x-4,y-5,8,2,K); R(g,x-1,y-2,2,5,c[2]);
-  if (!p.lean) ring(g,x,y+4,9*s,4.5*s,6,1,c[1],f*4);
-  if (q > 0 && f < d+.5) for (i = 0; i < 6; i++) {
-    var t = i/5, k = (i%2 ? 4 : -4)*s;
-    R(g,x+ax*30*s*(1-t)*(1-q*.4)-ay*k-1,y-6+ay*30*s*(1-t)*(1-q*.4)+ax*k-1,3,3,i === 5 ? W : c[1]);
-  }
-  if (q >= 1 && f < d+.6) spark(g,x,y-7,rnd(5*s),W);
-});
 // 마이트 가이. 날아 차기가 긴 꼬리를 끌며 지나간다. 각성하면 붉은 김이다.
 guest('maitogai', ['#58d67c','#1f4a2a','#ffe98a','#ff4a3a'], 'kick', 'hop', 'line', function (g,p,f,x,y,s,c) {
   var q = ease(u01(f*1.5)), L = min(94,p.reach), l = L*q, n = p.lean ? 6 : 10, i;

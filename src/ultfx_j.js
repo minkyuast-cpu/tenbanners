@@ -5,13 +5,12 @@ var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
 var X = DS.skfx, U = DS.ultfx; if (!X || !U) return;
-var sin = Math.sin, cos = Math.cos, PI = Math.PI, max = Math.max, min = Math.min, W = '#ffffff', u01 = U.u01, out = U.out, frame = U.frame;
+var sin = Math.sin, cos = Math.cos, PI = Math.PI, max = Math.max, min = Math.min, u01 = U.u01, out = U.out, frame = U.frame;
 function reg(sid, big, guest, cast, beat, mark) { if (DS.SKILLS[sid]) X.reg(sid, { tier: big ? 5 : 4, guest: guest, own: 1, cast: function (c) { if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c); cast(c); }, beat: beat, mark: mark }); }
 function tgt(c) { var id = c.ids && c.ids[0], p = id != null ? c.pos(id) : null; return { id: id, x: p ? p[0] : c.cx, y: p ? p[1] : c.cy }; }
 function disc(g, x, y, rx, ry, keep) { if (!keep) g.beginPath(); for (var i = 0; i < 20; i++) { var a = i / 20 * PI * 2; g[i ? 'lineTo' : 'moveTo'](x + cos(a) * rx, y + sin(a) * ry); } g.closePath(); }
 function hoop(g, x, y, rx, ry, t) { disc(g, x, y, rx, ry); disc(g, x, y, max(0.1, rx - t), max(0.1, ry - t * ry / rx), 1); g.fill('evenodd'); }
 function seg(g, x0, y0, x1, y1, w, keep) { var dx = x1 - x0, dy = y1 - y0, L = Math.sqrt(dx * dx + dy * dy) || 1, nx = -dy / L * w / 2, ny = dx / L * w / 2; if (!keep) g.beginPath(); g.moveTo(x0 + nx, y0 + ny); g.lineTo(x1 + nx, y1 + ny); g.lineTo(x1 - nx, y1 - ny); g.lineTo(x0 - nx, y0 - ny); g.closePath(); if (!keep) g.fill(); }      // 굵은 곧은 줄 (keep: 지금 path 에 보태기만 한다. 같은 빛깔은 path 하나로 칠해 한 프레임 40개를 넘지 않게)
-function poly(g, P) { g.beginPath(); g.moveTo(P[0], P[1]); for (var i = 2; i < P.length; i += 2) g.lineTo(P[i], P[i + 1]); g.closePath(); g.fill(); }
 function wait(sid, T) { X.def(sid, { beats: [T] }); }      // 한 방 그대로, 준비 동작의 틈만 둔다 (skdmg live 로 잰다)
 
 // ───────── 돈키호테 도플라밍고 · 새장 / 오색실: 실 ─────────
@@ -55,47 +54,10 @@ function sauron(sid, big) {
 }
 sauron('w_sauron', false); sauron('w_sauron_x', true);
 
-// ───────── 마키마 · 빵 / 이건 명령이야: 손가락 총 ─────────
-var MK = { red: '#e8243a', dark: '#2a0a10', skin: '#f2d6b0', shade: '#c89a7a', suit: '#1a1a24', cuff: '#f4f0e8', gold: '#f2c84a', dirt: '#5a4632' };
 // 둥근 끝의 굵은 줄들: 밑칠(굵게, 어둡게) 뒤에 살빛을 얹는다. 빛깔마다 path 하나
 function limb(g, P, w, c0, c1) { g.lineCap = 'round'; g.lineJoin = 'round'; [[c0, w + 2.6], [c1, w]].forEach(function (C) { g.strokeStyle = C[0]; g.lineWidth = C[1]; g.beginPath(); P.forEach(function (q) { g.moveTo(q[0], q[1]); for (var i = 2; i < q.length; i += 2) g.lineTo(q[i], q[i + 1]); }); g.stroke(); }); g.lineCap = 'butt'; g.lineJoin = 'miter'; }
-// 손가락 총의 옆모습: 소매, 주먹, 접힌 세 손가락, 세운 엄지, 앞으로 뻗은 집게손가락. 쏘면 손이 튀어 오른다
-X.kind('makima_hand', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a = X.env(f, 0.08, 0.22), e = out(f * 4), kick = f > p.tq ? out((f - p.tq) / 0.08) * (1 - u01((f - p.tq - 0.1) / 0.35)) : 0, S = (p.big ? 1.9 : 1.6) * e;
-  frame(g, x + cos(p.a) * 26 * S, y - 12 + sin(p.a) * 26 * S, p.a - kick * 0.35 * p.s, function () {
-    g.scale(S, S * p.s); g.globalAlpha = a;
-    g.fillStyle = MK.dark; poly(g, [-44, -8, -15, -9, -15, 9, -44, 8]); g.fillStyle = MK.suit; poly(g, [-43, -6.6, -16, -7.6, -16, 7.6, -43, 6.6]); g.fillStyle = MK.cuff; poly(g, [-19, -8, -14, -8.4, -14, 8.4, -19, 8]);      // 소매와 흰 소맷부리
-    limb(g, [[-6, 0, 2, 0], [2, -6, 30, -5], [-4, -6, -1, -12, 3, -15], [4, -1.5, 6, 1], [4, 3.5, 6, 6], [3, 8, 4.5, 10]], 5.4, MK.dark, MK.skin);      // 주먹 · 집게 · 엄지 · 접힌 세 손가락
-    g.fillStyle = MK.skin; disc(g, -4, 1, 9, 9); g.fill(); g.fillStyle = MK.shade; disc(g, -3, 5, 6, 3); g.fill();
-    if (kick > 0) { g.globalAlpha = a * (1 - kick * 0.5); g.fillStyle = MK.red; disc(g, 34, -5, 7 * kick, 7 * kick); g.fill(); g.fillStyle = W; disc(g, 34, -5, 3 * kick, 3 * kick); g.fill(); }
-  });
-  g.globalAlpha = 1;
-} });
-// 보이지 않는 발: 희미한 발바닥 그림자가 내려와 밟으면 땅이 사발처럼 꺼진다
-X.kind('makima_press', { L: 1, draw: function (g, p, f, time, V) {
-  var t = U.follow(V, p), x = t[0], y = t[1] + 4, R = p.big ? 46 : 38, d = out(u01(f / 0.16)), e = out(u01((f - 0.12) / 0.2)), a = f > 0.65 ? (1 - f) / 0.35 : 1, i;
-  if (f < 0.3) { g.globalAlpha = (1 - f / 0.3) * 0.35; g.fillStyle = MK.cuff; var fy = y - 70 * (1 - d) - 10; disc(g, x - 4, fy, R * 0.55, R * 0.24); g.fill(); disc(g, x + R * 0.5, fy - 2, R * 0.38, R * 0.2); g.fill(); }      // 발바닥 (뒤꿈치와 앞발)
-  g.globalAlpha = a * 0.55; g.fillStyle = MK.dirt; disc(g, x, y, R * e * 1.15, R * e * 0.46); g.fill();      // 밀려난 흙 둔덕
-  g.globalAlpha = a * 0.9; g.fillStyle = MK.dark; disc(g, x, y + 1, R * e, R * e * 0.38); g.fill();      // 사발
-  g.globalAlpha = a; g.fillStyle = '#000000'; disc(g, x, y + 3, R * e * 0.62, R * e * 0.22); g.fill();
-  g.fillStyle = MK.red; g.beginPath(); for (i = 0; i < 8; i++) { var an = i / 8 * PI * 2 + 0.3; seg(g, x + cos(an) * R * e * 0.9, y + 1 + sin(an) * R * e * 0.34, x + cos(an) * R * e * 1.35, y + 1 + sin(an) * R * e * 0.52, 1.6, 1); } g.fill();      // 사발 둘레의 금
-  g.globalAlpha = 1;
-} });
-function makima(sid, big) {
-  if (!DS.SKILLS[sid]) return; var T = 0.3; wait(sid, T);
-  reg(sid, big, 'makima', function (c) {
-    c.dim(T + 1.1).castPose(MK.red).sfx('dark');
-    c.fx('makima_hand', { x: c.ux, y: c.uy, s: c.dx < -0.01 ? -1 : 1, a: c.dx < -0.01 ? c.ang + PI : c.ang, big: big, tq: T / (T + 0.7), dur: T + 0.7 });
-  }, function (c) {
-    var t = tgt(c);
-    c.boom('boom').shake(big ? 0.44 : 0.32).stop(big ? 0.09 : 0.06).light(t.x, t.y, 44, MK.red, 0.7, 0.35);
-    c.fx('beam', { x0: c.ux, y0: c.uy - 0.8, x1: t.x, y1: t.y - 0.4, w: 2.2, c: MK.red, c2: W, dur: 0.16 });
-    c.at(0.06, function () { c.fx('makima_press', { x: t.x, y: t.y, tid: t.id, lx: t.x, ly: t.y, big: big, dur: big ? 1.1 : 0.95 }); });
-    c.at(0.12, function () { c.sfx('quakeHit').shake(big ? 0.4 : 0.3); c.burst(t.x, t.y + 0.2, [MK.dirt, MK.dark, MK.red], big ? 16 : 10, { spd: 70, up: 60, grav: 160, life: 0.6, size: 3 }); });
-    if (big) { c.fx('beam', { x0: c.ux, y0: c.uy - 0.3, x1: t.x, y1: t.y - 0.2, w: 2.6, c: MK.dark, c2: MK.gold, dur: 0.8 }); c.wash(MK.dark, 0.1, 0.7); }      // 목줄 같은 사슬 빛
-  });
-}
-makima('w_makima', false); makima('w_makima_x', true);
+// crimpglove.js에서 실제 명중에 맞춘다. 공격 판정은 한 번이다.
+wait('w_makima',0.3);wait('w_makima_x',0.3);
 
 // 패와 끈은 resinlace.js에서 그린다. 시한 폭발의 바탕이 되는 한 박자는 보존한다.
 wait('w_hisoka', 0.34); wait('w_hisoka_x', 0.34);

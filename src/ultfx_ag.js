@@ -1,22 +1,9 @@
 // 명품 필살기 (ag): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
-//   얼굴과 몸을 크게 그대로 그리지 않고 물건 · 그림자 · 동작으로 알아보게 한다 (원작 그림을 옮기지 않는다):
-//   로켓의 시계 장치(clockbomb.js) · 떠오르는 큰 바위와 은빛 구슬(cradlerock.js) · 갈라지는 화살(splitflight.js)
-//   · 도는 봉과 노란 깃털(로빈) · 해 아래 큰 눈송이(올라프).
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
 var X = DS.skfx, U = DS.ultfx; if (!X || !U) return;
-var sin = Math.sin, cos = Math.cos, PI = Math.PI, max = Math.max, min = Math.min, abs = Math.abs, hs = X.hs, W = '#ffffff', u01 = U.u01, out = U.out, frame = U.frame;
-function reg(sid, big, guest, cast, beat) { if (DS.SKILLS[sid]) X.reg(sid, { tier: big ? 5 : 4, guest: guest, own: 1, cast: function (c) { if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c); cast(c); }, beat: beat }); }
-function poly(g, P, keep) { if (!keep) g.beginPath(); g.moveTo(P[0], P[1]); for (var i = 2; i < P.length; i += 2) g.lineTo(P[i], P[i + 1]); g.closePath(); if (!keep) g.fill(); }
-// 둥근 끝의 굵은 줄: 어두운 테 위에 밝은 몸 (빛깔마다 path 하나)
-function line2(g, P, w, c0, c1) { g.lineCap = 'round'; g.lineJoin = 'round'; [[c0, w + 2.6], [c1, w]].forEach(function (C) { if (!C[0]) return; g.strokeStyle = C[0]; g.lineWidth = C[1]; g.beginPath(); P.forEach(function (q) { g.moveTo(q[0], q[1]); for (var i = 2; i < q.length; i += 2) g.lineTo(q[i], q[i + 1]); }); g.stroke(); }); g.lineCap = 'butt'; g.lineJoin = 'miter'; }
 function wait(sid, T) { X.def(sid, { beats: [T] }); }      // 한 방 그대로, 준비 동작의 틈만 둔다 (skdmg live 로 잰다)
-function fade(f, a) { return f > a ? max(0, (1 - f) / (1 - a)) : 1; }
-function col(g, c, a) { g.fillStyle = c; poly(g, a); }
-function at(g, x, y, r, s, fn) { g.save(); g.translate(x, y); g.rotate(r); if (s.length) g.scale(s[0], s[1]); else g.scale(s, s); fn(); g.restore(); }
-function upx(w) { return [w.x * 16 + 8, w.y * 16 + 2]; }      // 맞은 이의 발밑 (그림 좌표)
-
 
 // 양쪽 울림포는 windlass.js에서 그린다. 기존 준비 시간은 유지한다.
 wait('w_chewie', .3); wait('w_chewie_x', .3);
@@ -26,30 +13,8 @@ wait('w_chewie', .3); wait('w_chewie_x', .3);
 // 연사와 갈라지는 화살은 splitflight.js에서 그린다.
 wait('w_greenarrow', .32); wait('w_greenarrow_x', .32);
 
-// ───────── 로빈 · 긴 봉 찌르기 / 이럴 수가: 도는 봉, 꿰뚫는 찌르기, 노란 깃털 ─────────
-var RB = { staff: '#3a3a40', sdk: '#141418', shine: '#d8dce4', cape: '#18181c', lining: '#ffd23a', ldk: '#d8a81a', red: '#d8282a' };
-// 봉: 도는 동안에는 잔상 원 → 줄 전체를 꿰뚫는 굵은 찌르기 → 끝에 노란 깃털이 흩날린다
-X.kind('robin_staff', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var sp = u01(f / 0.5), th = out(u01((f - 0.5) / 0.08)), a = fade(f, 0.82), R = 44 * p.sz, an = V.calmN ? 0.4 : sp * PI * 6, i, fe = u01((f - 0.58) / 0.42);
-  if (sp < 1) { g.globalAlpha = a * 0.6; g.lineCap = 'round'; [[RB.shine, 9], [RB.lining, 3]].forEach(function (C) { g.strokeStyle = C[0]; g.lineWidth = C[1]; g.beginPath(); g.ellipse(x, y - 14, R, R * 0.85, 0, an - 2.4, an); g.stroke(); g.beginPath(); g.ellipse(x, y - 14, R, R * 0.85, 0, an + PI - 2.4, an + PI); g.stroke(); }); g.lineCap = 'butt'; }      // 도는 봉의 잔상 원
-  else { var e0 = 16 + (p.len + 12 - 16) * th, wv = 1 + 0.6 * (1 - u01((f - 0.58) / 0.2)); g.globalAlpha = a; at(g, x, y - 14, p.a, 1, function () {
-    g.globalAlpha = a * 0.35; col(g, RB.lining, [0, -10 * wv, e0, -3, e0 + 10, 0, e0, 3, 0, 10 * wv]); g.globalAlpha = a;      // 찌르기의 빛줄기
-    col(g, RB.sdk, [-18, -5.4, e0, -5.4, e0 + 6, 0, e0, 5.4, -18, 5.4]); col(g, RB.staff, [-18, -3.8, e0, -3.8, e0 + 4.4, 0, e0, 3.8, -18, 3.8]); g.fillStyle = RB.shine; g.beginPath(); for (i = 1; i < 6; i++) g.rect(-18 + (e0 + 18) * i / 6 - 1.2, -5.6, 2.4, 11.2); g.fill(); col(g, RB.red, [-4, -6, 4, -6, 4, 6, -4, 6]); }); }      // 줄 전체를 꿰뚫는 굵은 봉
-  if (fe > 0 && fe < 1) { var ex = x + cos(p.a) * p.len, ey = y - 14 + sin(p.a) * p.len; g.globalAlpha = 1 - fe; [[RB.ldk, 1.2], [RB.lining, 1]].forEach(function (C) { g.fillStyle = C[0]; g.beginPath(); for (i = 0; i < 12; i++) { var b2 = i / 12 * PI * 2 + hs(i, 3), r = 8 + out(fe) * (30 + hs(i, 5) * 24), fx = ex - cos(p.a) * hs(i, 7) * p.len * 0.6 + cos(b2) * r, fy = ey - sin(p.a) * hs(i, 7) * p.len * 0.6 + sin(b2) * r * 0.6 + fe * fe * 20, rot = b2 + fe * 4 * (i % 2 ? 1 : -1), L = 7 * C[1], w = 2.4 * C[1]; g.moveTo(fx - cos(rot) * L, fy - sin(rot) * L); g.quadraticCurveTo(fx - sin(rot) * w, fy + cos(rot) * w, fx + cos(rot) * L, fy + sin(rot) * L); g.quadraticCurveTo(fx + sin(rot) * w, fy - cos(rot) * w, fx - cos(rot) * L, fy - sin(rot) * L); g.closePath(); } g.fill(); }); }      // 흩날리는 노란 깃털 열둘
-  g.globalAlpha = 1;
-} });
-function robin(sid, big) {
-  if (!DS.SKILLS[sid]) return; var T = 0.3; wait(sid, T);
-  reg(sid, big, 'robin', function (c) {
-    c.dim(T + 1.3).castPose(RB.lining).pose('rise', T, 3).sfx('leap');
-    c.fx('robin_staff', { x: c.ux, y: c.uy, a: c.ang, len: c.tiles.length * 16, sz: big ? 1.2 : 1, dur: T + 1.0 });
-    c.at(0.1, function () { c.sfx('whirl'); });
-  }, function (c) {
-    var L = c.tiles.length * 16;
-    c.at(0.36, function () { c.boom('pike_thrust').shake(big ? 0.4 : 0.3).stop(big ? 0.07 : 0.05); c.hits(function (x, y, k) { c.at(k * 0.03, function () { c.burst(x, y - 0.5, [RB.lining, RB.red, RB.shine], 6, { spd: 70, up: 30, life: 0.4, size: 2 }); c.fx('shock', { x: x, y: y, r0: 2, r: 20, w: 3, c: RB.lining, dust: RB.sdk, dur: 0.3 }); }); }, 6); c.fx('uf_scar', { x: c.ux + cos(c.ang) * 0.6, y: c.uy + 0.3 + sin(c.ang) * 0.6, a: c.ang, len: L, w: 3, c: RB.lining, c2: W, grow: 0.1, dur: 1.2 }); });
-  });
-}
-robin('w_robin', false); robin('w_robin_x', true);
+// 늘어나는 봉은 ratchetstaff.js에서 그린다.
+wait('w_robin', .3); wait('w_robin_x', .3);
 
 // 전기 침의 그림은 coilstrike.js, 한 박자 설정은 그대로 둔다.
 wait('w_widow', .3); wait('w_widow_x', .3);

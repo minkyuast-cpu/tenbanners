@@ -9,6 +9,7 @@ module.exports=async (page,shot,L)=>{
     let fields=0,duels=0,inherited=0;
     const counts=[];
     const correction={
+      inumaki:['0.536,0.536,1.072','0.53,0.53,1.588'],
       endeavor:['0.519,0.519,0.519,0.935','0.526,0.526,0.526,0.526,1.158'],
       jogo:['0.433,0.433,0.433,0.867','0.514,0.514,0.514,1.336'],
       wanda:['0.618,0.618,0.927','0.616,0.616,0.616,1.109'],
@@ -83,6 +84,17 @@ module.exports=async (page,shot,L)=>{
         if(after&&!field){
           const M=D.ultMotion,actor=v.vu[u.id],victim=v.vu[target.id];
           const traces=[];
+          if(id==='makima')traces.push([victim,'smudge']);
+          if(id==='inumaki'||id==='reed'){
+            traces.push([victim,'snare']);
+            if(big)traces.push([victim,'seam']);
+            if(id==='reed')traces.push([actor,'attire']);
+          }
+          if(id==='doraeng'&&big)traces.push([actor,'vow']);
+          if(id==='tanjiro'&&big)traces.push([actor,'attire'],[victim,'cinder']);
+          if(id==='gohan')traces.push([actor,'splinter'],[victim,'cinder']);
+          if(id==='minato')traces.push([victim,'seam']);
+          if(id==='robin')traces.push([victim,'splinter']);
           if(id==='yelena'||id==='kizaru'||id==='cassie'&&big)traces.push([victim,'snare']);
           if(big&&(id==='hisoka'||id==='kizaru'))traces.push([victim,'seam']);
           if(big&&id==='kizaru')traces.push([actor,'attire']);
@@ -275,5 +287,5 @@ module.exports=async (page,shot,L)=>{
     return {fields,duels,inherited,errors:D.skfx.stat.err,counts};
   },roster);
   console.log('hits',result.counts.join(','));
-  L.assert(result.fields===472&&result.duels===944&&result.inherited===880&&!result.errors,'들판 472회, 전당 양쪽 944회와 계승 880회');
+  L.assert(result.fields===488&&result.duels===976&&result.inherited===912&&!result.errors,'들판 488회, 전당 양쪽 976회와 계승 912회');
 };

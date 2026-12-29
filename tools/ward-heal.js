@@ -3,7 +3,7 @@
 module.exports=async(page,L,hero)=>{
   const report=await page.evaluate(hero=>{
     const kit=hero==='leorio',dew=hero==='tsunade',ray=hero==='unohana',lotus=hero==='dukchun',beacon=hero==='byunggu',pace=hero==='recoverygirl',radio=hero==='profx',shell=hero==='anya';
-    const rock=hero==='grogu',both=ray||lotus||rock;
+    const fold=hero==='doraeng',rock=hero==='grogu',both=ray||lotus||rock;
     const gift=pace||radio||shell,effect=pace?'quick':radio?'atk':shell?'def':'shd',slot=pace?'pace':radio?'rally':shell?'plate':'vow';
     const D=DS,M=D.ultMotion,cv=document.createElement('canvas'),g=cv.getContext('2d',{willReadFrequently:true});
     const save=D.newSave('봄','mon'),before=JSON.stringify(save),views=[new D.View(cv),new D.View(cv)];
@@ -92,7 +92,7 @@ module.exports=async(page,L,hero)=>{
         check(JSON.stringify(taps)===JSON.stringify(a.beats),'회복량과 게이지, 정화');
         if(i===2&&first)check((frame()===first)===v.calmN&&(!v.calmN||!v.shake),'첫 회복 동작');
         if(a.cut)check(!frame()&&!a.end&&!v.scenes.length&&!v.ultDim&&!v.vu[u.id].cast&&!!gear(pal)===ward,'중단과 이미 받은 가호');
-        if(big&&mode==='full'&&i===(kit?24:shell?26:gift?40:beacon||dew?38:36)){
+        if(big&&mode==='full'&&i===(fold?17:kit?24:shell?26:gift?40:beacon||dew?38:36)){
           const p=v.scenes[0],old=p.t;
           const shower=t=>paint(()=>{p.t=p.before+p.span*t;M.draw(v,g,0);p.t=old;});
           const q=shower(.37);check(q&&q!==shower(.68),'아군에게 닿는 끝동작');
@@ -100,14 +100,14 @@ module.exports=async(page,L,hero)=>{
           u.dead=true;check(!shower(.37)&&!frame()&&gear(pal),'이미 받은 가호');u.dead=false;
         }
       }
-      check(a.cut===(mode==='cancel'||(beacon||radio||ray||dew||rock)&&big&&mode==='move')&&taps.length===(a.cut?1:kit?2:dew?(big?8:4):ray?(big?6:3):lotus||rock?(big?4:2):shell?(big?3:2):gift?(big?5:3):beacon?(big?5:2):big?4:3),'실제 회복 횟수');
+      check(a.cut===(mode==='cancel'||(beacon||radio||ray||dew||rock)&&big&&mode==='move')&&taps.length===(a.cut?1:fold?(big?3:2):kit?2:dew?(big?8:4):ray?(big?6:3):lotus||rock?(big?4:2):shell?(big?3:2):gift?(big?5:3):beacon?(big?5:2):big?4:3),'실제 회복 횟수');
       if(mode==='full'&&(beacon||both)){
         const got=taps.map(t=>t.heal.find(h=>h.id===pal.id).n);
         if(big)check(taps[0].gauge.length>0&&taps.slice(1).every(t=>!t.gauge.length),'첫 박자 행동 게이지');
         else if(lotus)check(got[1]>got[0]&&taps.every(t=>!t.gauge.length),'두 번째에 더 큰 회복');
         else check(got[0]>got[1]&&taps.every(t=>!t.gauge.length),'위급할 때 첫 회복이 큼');
       }
-      if(mode==='full'&&(kit||dew)){
+      if(mode==='full'&&(kit||dew||fold)){
         const timing=M.beatTimes(c.S);
         check(taps.every((b,i)=>b.at>=timing[i]-.001&&b.at<timing[i]+.051),'회복 박자의 실제 시각');
         check(taps[0].gauge.length&&taps.slice(1).every(b=>!b.gauge.length),'처음만 게이지 회복');
@@ -123,7 +123,7 @@ module.exports=async(page,L,hero)=>{
         check(a.party.length===team.length&&team.every(o=>gear(o)),'건강한 아군까지 발에 바퀴');
       }else if(mode==='full'){
         // 도감의 두 번째 환자는 네 번째 회복에 다 낫는다. 다섯 번째에는 첫 환자만 비춘다.
-        const expected=dew?(big?'22221110':'2221'):beacon&&big?'22221':'2'.repeat(taps.length);
+        const expected=fold&&big?'221':dew?(big?'22221110':'2221'):beacon&&big?'22221':'2'.repeat(taps.length);
         check(taps.map(b=>b.heal.length).join('')===expected&&a.party.length===(ward?3:0),'회복과 가호 대상');
         if(beacon&&big)check(team[2].hp===team[2].mhp&&taps[4].heal[0].id===pal.id,'완쾌한 동료에게 남은 치료를 그리지 않음');
       }
@@ -161,6 +161,6 @@ module.exports=async(page,L,hero)=>{
     }
     return [count,D.skfx.stat.err,before===JSON.stringify(save)];
   },hero);
-  const total=hero==='seolhwa'||hero==='tsunade'||hero==='leorio'?76:92;
+  const total=hero==='seolhwa'||hero==='tsunade'||hero==='leorio'||hero==='doraeng'?76:92;
   L.assert(report.join()===total+',0,true',hero+' 회복, 가호, 전당과 저장 '+report);
 };

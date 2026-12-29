@@ -207,13 +207,6 @@ guest('aki', ['#f08a2a','#a8501c','#ffe45c','#ffb03a'], 'hook', 'sink', 'tile', 
   for (i = -2; i <= 2; i++) R(g,x+i*z*1.6-1,hy+z*3.6+(bite ? 0 : 2),2,3,W);
   if (bite) { R(g,x-16*s,y-8,5,2,W); R(g,x+12*s,y-8,5,2,W); R(g,x-1,y-26*s,2,5,W); }
 });
-// 이누마키. 말 한마디가 보랏빛 고리로 퍼져 닿는다.
-guest('inumaki', ['#b08ae8','#5a3a8a','#f4f0e8','#ff9ad8'], 'shout', 'back', 'multi', function (g,p,f,x,y,s,c) {
-  var d = (p.beat%4)*.05, i;
-  var k = ((f-d)*2)%1, z = s > 1 ? 2 : 1.5, sy = y-24*s;
-  if (f > d && k < .9) ring(g,x,y-7,(16-13*k)*s,(16-13*k)*s,p.lean ? 5 : 8,2,c[1],0);
-  if (f > d+.2) { B(g,x-3*z,sy-3*z,6*z,6*z,c[1]); R(g,x-2*z,sy-2*z,4*z,4*z,c[3]); R(g,x-z,sy-z,2*z,2*z,c[2]); R(g,x-2*z,sy+3*z,z,2*z,W); R(g,x+z,sy+3*z,z,2*z,W); }      // 입가의 무늬: 눈 하나와 송곳니 둘
-});
 // ── 승려 ──
 // 네즈코. 분홍 불이 둘레에 번지고 걷어찬다.
 guest('nezuko', ['#ff7ab8','#c83a7a','#ffd0e8','#ff5a8a'], 'kick', 'hop', 'self', function (g,p,f,x,y,s,c) {
@@ -275,14 +268,6 @@ guest('rukia', ['#d8f6ff','#6ab0e8','#ffffff','#ffffff'], 'iceBreak', 'rise', 't
   if (f > .5 && !p.lean) for (i = 0; i < 4; i++) spark(g,x+(i-1.5)*13*s,y-20-i%2*14-rnd((f-.5)*20),2,W);
 });
 // ── 사교 ──
-// 마키마. 빵. 겨눈 자리가 보이지 않는 힘에 죄어든다.
-guest('makima', ['#e0443c','#3a3a48','#ffe45c','#ff8a5a'], 'ward', 'back', 'tile', function (g,p,f,x,y,s,c) {
-  var m = Math.sqrt(p.bx*p.bx+p.by*p.by) || 1, k = u01(f*8), i, j;
-  if (f < .2) dots(g,x+p.bx*(1-k),y+p.by*(1-k)-8,x+p.bx*(1-k)*.7,y+p.by*(1-k)*.7-8,3,2,W);
-  for (i = 0; i < 3; i++) { var t = ((f-.1)*1.6+i/3)%1, r = (26-22*t)*s; if (f > .1) ring(g,x,y-7,r,r*.8,p.lean ? 6 : 10,t > .7 ? 3 : 2,i === 1 ? c[3] : c[1],i+f*2); }
-  if (f > .1) for (j = 0; j < 6; j++) { var a = j*T/6+f*2; R(g,x+cos(a)*30*s-2,y-7+sin(a)*20*s-1,4,3,c[2]); R(g,x+cos(a)*30*s-1,y-7+sin(a)*20*s,2,1,'#9a9aa4'); }
-  if (f > .45 && f < .7) spark(g,x,y-7,rnd(6*s),W);
-});
 // 마히토. 길게 늘어난 손이 지나가며 닿는 것의 꼴을 바꾼다.
 guest('mahito', ['#8a9ab8','#3a3a58','#c8e8ff','#b8a8e8','#f2d6b0'], 'curse', 'back', 'line', function (g,p,f,x,y,s,c) {
   var q = ease(u01(f*1.5)), L = min(84,p.reach), l = L*q, n = p.lean ? 5 : 9, i, hx = x+p.dx*l, hy = y-7+p.dy*l;

@@ -1,17 +1,16 @@
 // 명품 필살기 (a): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
-//   저마다 실루엣이 하나씩: 조로 = 세 칼 풍차, 샹크스 = 붉은 날개, 이치고 = 우뚝 선 송곳니, 사스케 = 번개, 탄지로 = 물띠와 불띠,
+//   저마다 실루엣이 하나씩: 조로 = 세 칼 풍차, 샹크스 = 붉은 날개, 이치고 = 우뚝 선 송곳니, 사스케 = 번개,
 //   힘멜 = 꽃밭과 빛의 검, 무사시 = 먹, 김유신 = 갈라지는 산
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
 var X = DS.skfx, U = DS.ultfx; if (!X || !U) return;
-var sin = Math.sin, cos = Math.cos, PI = Math.PI, max = Math.max, min = Math.min, hs = X.hs, u01 = U.u01, out = U.out, frame = U.frame, lens = U.lens, W = '#ffffff';
+var sin = Math.sin, cos = Math.cos, PI = Math.PI, min = Math.min, hs = X.hs, u01 = U.u01, out = U.out, frame = U.frame, lens = U.lens, W = '#ffffff';
 // ── 함께 쓰는 붓 ──
 function poly(g, a) { g.beginPath(); g.moveTo(a[0], a[1]); for (var i = 2; i < a.length; i += 2) g.lineTo(a[i], a[i + 1]); g.closePath(); g.fill(); }
 function lay(g, a, glow, rim, core, fn) { g.globalAlpha = a * 0.28; g.fillStyle = glow; fn(1.35); g.globalAlpha = a; g.fillStyle = rim; fn(1); g.fillStyle = core; fn(0.62); }      // 번짐 · 테 · 심지 세 겹. fn(굵기)
 function open(c) { if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c); c.a0 = c.ang; c.o = [c.ux, c.uy]; c.s = c.dx < -0.01 ? -1 : 1; c.t = null; return c; }
 function on(c, d, s) { return [c.o[0] + cos(c.a0) * d - sin(c.a0) * (s || 0), c.o[1] + sin(c.a0) * d + cos(c.a0) * (s || 0)]; }      // 앞으로 d칸, 옆으로 s칸
-function tgt(c) { var id = c.ids && c.ids[0], p = id != null ? c.pos(id) : null; return { id: id, x: p ? p[0] : c.cx, y: p ? p[1] : c.cy }; }
 
 // ───────── 조로 · 세 칼 ─────────
 var SO = ['#eef4ff', '#ff5a62', '#8f7bff'], SK = '#14121c';
@@ -193,54 +192,6 @@ X.kind('sasuke_beast', { L: 1, draw: function (g, p, f, time, V) {
   g.restore(); g.globalAlpha = 1;
 } });
 X.sound && X.sound('sasukeBirds', function (tone, noise) { for (var i = 0; i < 6; i++) { tone(1500 + (i % 3) * 260, 1900 - (i % 2) * 500, 0.03, 'square', 0.03, i * 0.035); noise(0.03, 0.12, 4200, 1.2, i * 0.035, 'bandpass'); } }, 1.4);
-
-// ───────── 탄지로 · 흐르는 띠 ─────────
-var TA = [{ deep: '#123a78', rim: '#2f86e0', mid: '#8fd4ff', pale: '#f4fcff' }, { deep: '#7a1408', rim: '#ff5a1e', mid: '#ffb63c', pale: '#fff3c4' }];
-// 쓴 이의 칼끝에서 나와 맞은 이를 휘감는 띠. 물이면 앞머리에 물마루, 불이면 용머리
-X.kind('tanjiro_band', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var t = U.follow(V, p), el = f * p.dur, C = TA[p.b], N = p.lean ? 20 : 34, cx = x - t[0], cy = y - t[1], ai = Math.atan2(cy / 0.6, cx), R = p.r, i, q, pts = [], a = f < 0.82 ? 1 : (1 - f) / 0.18;
-  var s1 = el < 0.15 ? el * 2 : min(1, 0.3 + (el - 0.15) / 0.4 * 0.7), s0 = u01((el - (p.b ? 0.5 : 0.42)) / (p.b ? 0.75 : 0.55)), fl = V.calmN ? 0 : el * 14;
-  function at(v) { var u, r, an; if (v < 0.3) { u = v / 0.3; return [cx + (cos(ai) * R - cx) * u, cy + (sin(ai) * R * 0.6 - cy) * u - sin(u * PI) * 13]; } u = (v - 0.3) / 0.7; an = ai + p.sp * u * PI * 2 * p.turn; r = R * (1 - 0.18 * u); if (p.b) return [sin(an - ai + 0.0001) * r * 1.25 * p.sp + cos(ai) * R * (1 - u01(u * 6)), sin((an - ai) * 2) * r * 0.5 + sin(ai) * R * 0.6 * (1 - u01(u * 6)) - u * 8]; return [cos(an) * r, sin(an) * r * 0.6 - u * 10]; }
-  if (s1 - s0 < 0.02) return;
-  for (i = 0; i <= N; i++) { q = s0 + (s1 - s0) * i / N; var A = at(q), B = at(q + 0.01), nx = A[1] - B[1], ny = B[0] - A[0], l = Math.sqrt(nx * nx + ny * ny) || 1, w = p.w * Math.pow(sin(PI * (0.04 + 0.8 * i / N)), 0.7) * (1 + 0.12 * sin(i * 0.9 - fl)); pts.push([A[0], A[1], nx / l * w, ny / l * w]); }
-  function band(u, v, z) { g.beginPath(); for (i = 0; i <= N; i++) g.lineTo(pts[i][0] + pts[i][2] * u * (z && i % 2 ? 1.15 + 0.65 * hs(i + Math.floor(fl), p.sd) : 1), pts[i][1] + pts[i][3] * u * (z && i % 2 ? 1.15 + 0.65 * hs(i + Math.floor(fl), p.sd) : 1)); for (i = N; i >= 0; i--) g.lineTo(pts[i][0] + pts[i][2] * v, pts[i][1] + pts[i][3] * v); g.closePath(); g.fill(); }
-  g.save(); g.translate(t[0], t[1] - 2);
-  g.globalAlpha = a * 0.3; g.fillStyle = C.rim; band(1.5, -1.5); g.globalAlpha = a; g.fillStyle = p.b ? C.mid : C.pale; band(1.12, -1.1, p.b); g.fillStyle = C.deep; band(0.92, -0.95); g.fillStyle = C.rim; band(0.78, -0.55); g.fillStyle = C.mid; band(0.5, 0.18); band(-0.1, -0.3); g.fillStyle = C.pale; band(0.8, 0.66);
-  var h = pts[N], hb = pts[N - 2], an = Math.atan2(h[1] - hb[1], h[0] - hb[0]);
-  g.save(); g.translate(h[0], h[1]); g.rotate(an);
-  if (p.b) { g.scale(0.62, 0.62 * (cos(an) < 0 ? -1 : 1)); g.fillStyle = C.deep; g.save(); g.scale(1.14, 1.2); BEAST.forEach(function (b) { poly(g, b); }); g.restore(); g.fillStyle = C.rim; BEAST.forEach(function (b) { poly(g, b); }); g.fillStyle = C.mid; g.save(); g.scale(0.7, 0.62); BEAST.forEach(function (b) { poly(g, b); }); g.restore(); g.fillStyle = W; g.fillRect(7, -10, 5, 3); }
-  else for (i = 0; i < 5; i++) { q = -1.2 + i * 0.6; g.fillStyle = i % 2 ? C.mid : C.pale; g.beginPath(); g.arc(cos(q) * 5, sin(q) * p.w * 1.1, 4.6 - Math.abs(i - 2) * 0.7, 0, 7); g.fill(); }
-  g.restore(); g.restore(); g.globalAlpha = 1;
-} });
-// 마무리: 물은 솟구치는 물마루, 불은 내리꽂는 해의 칼
-X.kind('tanjiro_crest', { L: 1, draw: function (g, p, f, time, V) {
-  var t = U.follow(V, p), C = TA[p.b], a = f < 0.5 ? 1 : (1 - f) * 2, q = out(f * 4), H = p.h * q, i;
-  g.save(); g.translate(t[0], t[1] + 6);
-  if (p.b) { g.rotate(p.s * 0.5); lay(g, a, C.rim, f < 0.12 ? W : C.mid, C.rim, function (m) { g.beginPath(); g.moveTo(0, 6); g.quadraticCurveTo(-13 * m, -H * 0.4, -3, -H); g.quadraticCurveTo(16 * m, -H * 0.55, 0, 6); g.closePath(); g.fill(); }); g.fillStyle = W; g.globalAlpha = a * (1 - f); poly(g, [0, 2, -1.6, -H * 0.5, 0, -H * 0.9, 2, -H * 0.5]); }
-  else for (i = 0; i < 5; i++) { var z = (i - 2) * 12, h = H * (1 - Math.abs(i - 2) * 0.24), d = z < 0 ? -1 : 1; lay(g, a, C.rim, C.pale, i % 2 ? C.mid : C.rim, function (m) { g.beginPath(); g.moveTo(z * 0.5 - 6 * m, 2); g.quadraticCurveTo(z - 7 * m, -h * 0.75, z + d * (8 + 8 * m), -h * (0.72 + 0.28 * m)); g.quadraticCurveTo(z + d * 3 + 5 * m, -h * 0.62, z * 0.5 + 7 * m, 2); g.closePath(); g.fill(); }); }
-  g.restore(); g.globalAlpha = 1;
-} });
-function tanjiro(sid, big) {
-  var C = TA[big ? 1 : 0], cols = [C.rim, C.mid, C.pale];
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'tanjiro', own: 1,
-    cast: function (c) {
-      var t = tgt(open(c)); c.dim(big ? 1.6 : 1.3).castPose(C.rim).pose('back', 0.14, 5).sfx(big ? 'fireRoar' : 'water');
-      c.fx('tanjiro_band', { x: c.ux, y: c.uy, tid: c.tid, lx: t.x, ly: t.y, b: big ? 1 : 0, r: big ? 36 : 27, w: big ? 9 : 7.5, turn: big ? 1 : 1.35, sp: c.s, lean: c.lite, dur: big ? 1.35 : 1.0 });
-      c.light(c.ux, c.uy, 34, C.rim, 0.5, 0.3); if (big) c.fx('sigil', { x: t.x, y: t.y + 0.3, r: 30, sides: 0, c: C.rim, c2: C.mid, dur: 1.2 });
-    },
-    beat: function (c, i, last) {
-      var t = tgt(c), a = c.a0 + (i % 2 ? 2 : -0.7);
-      if (!i && !c.calm) c.lunge(cos(c.a0), sin(c.a0)).ghost(-cos(c.a0) * 0.3, -sin(c.a0) * 0.3, C.rim, 0.3, 0.4);
-      c.sfx('slash').light(t.x, t.y, 34, C.mid, 0.6, 0.2).shake(big ? 0.2 : 0.14); c.spray(t.x, t.y - 0.2, cols, big ? 12 : 9, a, 1.2, { spd: 90, up: 40, life: 0.5, grav: big ? 0 : 160, size: 2 });
-      c.fx('uf_slit', { x: t.x, y: t.y, tid: t.id, lx: t.x, ly: t.y, jx: 0, jy: -2, a: a, len: 36, w: 2.2, core: C.deep, c: C.pale, dur: 0.22 });
-      if (!last) return;
-      c.fx('tanjiro_crest', { x: t.x, y: t.y, tid: t.id, lx: t.x, ly: t.y, b: big ? 1 : 0, s: c.s, h: big ? 74 : 46, dur: big ? 0.8 : 0.65 });
-      c.boom(big ? 'boom' : 'water').shake(big ? 0.42 : 0.26).stop(big ? 0.08 : 0.05).ring(t.x, t.y + 0.2, big ? 50 : 36, C.mid, { dur: 0.45, w: 3 });
-      c.fx('stain', { x: t.x, y: t.y + 0.3, r: big ? 28 : 22, c: big ? '#2a0c06' : '#17508c', c2: C.mid, dur: 2.4 });
-      if (big) { c.flash(C.pale, 0.09).wash(C.deep, 0.1, 0.8); c.fx('crack', { x: t.x, y: t.y + 0.3, r: 28, n: 7, c: C.rim, dur: 2.4 }); c.fx('emit', { x: t.x, y: t.y, rate: 10, n: 2, dur: 0.8, cols: cols, o: { spd: 24, up: 60, life: 0.7, size: 2 }, sp: 1.4 }); }
-    } });
-}
-tanjiro('w_tanjiro', false); tanjiro('w_tanjiro_x', true);
 
 // 불칼은 emberguard.js에서 그린다. 여기서 정한 박자를 뒤에서 빠르기에 맞게 나눈다.
 function rengoku(sid, big) {

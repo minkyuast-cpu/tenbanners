@@ -325,20 +325,6 @@ fxdef('peggy', ['#d8322c', '#2a3a6a', '#ffd23f'], ['#ff4a5a', '#3a2a6a', '#ffb0d
   stamp(g, HAT, c, x, y - 24 - 14 * (1 - q) - Math.abs(sin(f * 9)) * 3 * (1 - f), 2);
 });
 // ── 법사 ──
-// 리드 리처즈. 파란 팔이 길게 늘어나 닿고, 그 자리를 세 겹으로 감아 조인다.
-fxdef('reed', ['#4f8fe8', '#1f3f8a', '#f2c8a0'], ['#6ab8ff', '#2a2ad0', '#fff0d0'], 'swoosh', 'back', 'tile', { mark: 1 }, function (g, p, f, x, y, c) {
-  var K = p.z, i, t, q, rx, xx, yy, ax, ay, j;
-  if (p.sign) {
-    q = E(f); ax = x + p.fx0; ay = y - 7 + p.fy0;
-    for (i = 1; i <= 7; i++) { t = i / 7 * q; xx = x + p.fx0 * (1 - t); yy = y - 7 + p.fy0 * (1 - t) + sin(t * 9 + f * 10) * 3 * (1 - t); line(g, ax, ay, xx, yy, 3, c[1], c[2]); ax = xx; ay = yy; }
-    O(g, xx - 3, yy - 3, 6, 6, c[3], c[0]); R(g, xx - p.ux * 5 - 1, yy - p.uy * 5 - 3, 2, 2, c[3]); R(g, xx - p.ux * 5 - 1, yy - p.uy * 5 + 1, 2, 2, c[3]);
-    return;
-  }
-  line(g, x + p.fx0 * 0.8, y - 7 + p.fy0 * 0.8, x + p.ux * 14, y - 7 + p.uy * 14, 3, c[1], c[2]);
-  rx = (24 - 13 * E(Math.min(1, f * 2.2))) * K;
-  for (j = 0; j < 3; j++) { ring(g, x, y + 3 - j * 7, rx, rx * 0.4, 3, c[1], c[2]); ring(g, x, y + 2 - j * 7, rx, rx * 0.4, 1, c[4], null, f * 5 + j, f * 5 + j + 1.2); }
-  O(g, x - 3, y - 21, 6, 6, c[3], c[0]); R(g, x - 3, y - 21, 6, 2, c[4]);
-});
 // 매그니토. 쇳조각들이 떠올라 자주빛 자기장을 따라 돌다가 사방으로 날아간다.
 fxdef('magneto', ['#d85ad8', '#7a2ab0', '#b8c2d4'], ['#ff6ab0', '#c82a5a', '#d8e0f0'], 'thunder', 'rise', 'self', {}, function (g, p, f, x, y, c, a0) {
   var K = p.z, n = p.lean ? 6 : 10, lift = E(Math.min(1, f * 2)), out = f > 0.6 ? (f - 0.6) / 0.4 : 0, i, a, r, xx, yy, v, w, h;

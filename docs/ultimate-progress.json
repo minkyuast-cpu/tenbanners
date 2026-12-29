@@ -313,5 +313,13 @@
   {"id":"endeavor","cls":"mag","version":"8.7.62"},
   {"id":"hyunsu","cls":"pike","version":"8.7.62"},
   {"id":"mihawk","cls":"inf","version":"8.7.62"},
-  {"id":"kizaru","cls":"mar","version":"8.7.62"}
+  {"id":"kizaru","cls":"mar","version":"8.7.62"},
+  {"id":"makima","cls":"sha","version":"8.7.63"},
+  {"id":"inumaki","cls":"arc","version":"8.7.63"},
+  {"id":"doraeng","cls":"mon","version":"8.7.63"},
+  {"id":"tanjiro","cls":"inf","version":"8.7.63"},
+  {"id":"gohan","cls":"fly","version":"8.7.63"},
+  {"id":"minato","cls":"cav","version":"8.7.63"},
+  {"id":"robin","cls":"pike","version":"8.7.63"},
+  {"id":"reed","cls":"mag","version":"8.7.63"}
 ]

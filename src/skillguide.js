@@ -231,9 +231,10 @@ DS.skillPair = function (id, other, awakened) {
     var v=p.view, cv=v.cv;
     if (v.W!==cv.clientWidth || v.H!==cv.clientHeight) v.resize();
     // 짧은 폰에서는 원래의 인물 크기를 지키고, 긴 화면만 기술 위에 여백을 둔다.
-    var span=Math.min(122,Math.max(104,v.H*.72));
+    // 미나토의 마지막 이동은 일곱째 줄까지 닿는다. 처음부터 착지할 발밑까지 담는다.
+    var span=p.longStep?128:Math.min(122,Math.max(104,v.H*.72));
     v.k0=v.kb=v.k=Math.min(v.W/176,v.H/span);
-    v.cam.x=(176-v.W/v.k)/2; v.cam.y=(124-v.H/v.k)/2;
+    v.cam.x=(176-v.W/v.k)/2; v.cam.y=((p.longStep?136:124)-v.H/v.k)/2;
     var events=p.sample.sim.drain();
     p.read(events);
     v.frame(dt,events);
@@ -278,7 +279,7 @@ DS.skillPair = function (id, other, awakened) {
       var label=v.float;
       v.float=function(x,y,t,c,opt){return opt && opt.num ? label.call(this,x,y,t,c,Object.assign({},opt,{s:1,pk:1.15,big:false})) : {};};
       if(i) v.sfx=function(){};
-      return {view:v,sample:sample,fired:false,read:playResult(sample,cell.dataset.move,cell.querySelector('small'))};
+      return {view:v,sample:sample,longStep:w.id==='minato',fired:false,read:playResult(sample,cell.dataset.move,cell.querySelector('small'))};
     });
     if (window.ResizeObserver) {
       obs=new ResizeObserver(function(){ actors.forEach(function(p){ draw(p,0); }); });

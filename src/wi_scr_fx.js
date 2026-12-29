@@ -114,13 +114,7 @@ guest('incredible', ['#ff6a4a','#22222c','#f2a03a','#ffb03a','#e0443c'], 'quakeH
   if (f < .6) { stamp(g,FIST,c,x-11*s,y-6-40*(1-q)*(1-q),2); stamp(g,FIST,c,x+11*s,y-6-40*(1-q)*(1-q),2); }
 });
 // ── 창병 ──
-// 로빈. 긴 봉이 곧게 뻗는다. 붉고 노랗고 푸른 빛이 따라간다.
-guest('robin', ['#ffe45c','#3f8a4a','#e0443c','#fff6a0'], 'slash', 'back', 'line', function (g,p,f,x,y,s,c) {
-  var q = ease(u01(f*2)), L = min(84,p.reach), l = L*q, n = p.lean ? 8 : 12, i;
-  for (i = 0; i < n; i++) { var t = i/n; R(g,x+p.dx*l*t-1,y-7+p.dy*l*t-1,3,3,'#c9d2e4'); }
-  for (i = 0; i < 6; i++) { var w = (i%2 ? 5 : -5)*s, t2 = (i+.5)/6; R(g,x+p.dx*l*t2-p.dy*w-1,y-7+p.dy*l*t2+p.dx*w-1,3,2,[c[3],c[1],c[2]][i%3]); }
-  B(g,x+p.dx*l-2,y-9+p.dy*l,4,4,W); if (q >= 1 && f < .7) spark(g,x+p.dx*(l+4),y-7+p.dy*(l+4),rnd(5*s),c[1]);
-});
+// 길이를 바꾸는 봉과 풀린 팔 보호대는 ratchetstaff.js에서 그린다.
 // 만달로리안. 쇠 창을 한 바퀴 돌린다. 등의 불꽃이 잠깐 켜진다.
 guest('mando', ['#c9d2e4','#5a6478','#ffb03a','#ffffff'], 'whirl', 'spin', 'self', function (g,p,f,x,y,s,c) {
   var d = p.dx < 0 ? -1 : 1, a = -1.6+d*T*1.2*ease(f), r = 28*s, n = p.lean ? 8 : 13, i;

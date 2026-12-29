@@ -133,18 +133,6 @@ piece('caesar', function (g, p, f, x, y, s, t) {
     if (e < 1) spark(g, wx, wy, rnd(6 * (1 - e)), W);
   }
 }, .45);
-// 탄지로. 물결 꼴 칼자국이 휘돈다 (각성하면 불꽃). 마지막 칼은 한 바퀴.
-piece('tanjiro', function (g, p, f, x, y, s, t) {
-  var q = ease(seg(t, 0, .18)), sw = p.last ? T2 : 3.3, r = (p.last ? 15 : 12) * s, n = p.lean ? 12 : 22, out = seg(t, .26, p.dur), m = Math.floor(n * q), i, pass;
-  for (pass = 0; pass < 3; pass++) for (i = 0; i <= m; i++) {
-    var k = i / n, a = p.a + sw * k, w = 2 + 3 * sin(k * PI), xx = x + cos(a) * r, yy = y - 4 + sin(a) * r * .62;
-    al(g, 1 - out);
-    if (pass === 0) R(g, xx - w / 2 - 1, yy - w / 2 - 1, w + 2, w + 2, K);
-    else if (pass === 1) R(g, xx - w / 2, yy - w / 2, w, w, p.c);
-    else { R(g, xx - cos(a) * 2 - 1, yy - sin(a) * 1.2 - 1, 2, 2, p.c2); if (i % 3 === 1) { var o = 3 + 2 * sin(t * 20 + i); R(g, xx + cos(a) * o - 1, yy + sin(a) * o * .62 - (p.hot ? 3 : 1), 2, p.hot ? 4 : 2, W); } }
-  }
-  if (q >= 1 && t < .3) { var ae = p.a + sw; al(g, 1 - seg(t, .18, .3)); spark(g, x + cos(ae) * r, y - 4 + sin(ae) * r * .62, rnd(5 * s), W); }
-}, .4);
 // 존 스노우. 눈보라가 휘몰고 흰 늑대의 얼굴이 떠오른다.
 var WOLF = ['1.....1', '11...11', '1111111', '1111111', '1311131', '.11111.', '..121..', '...1...'];
 piece('jonsnow', function (g, p, f, x, y, s, t) {
@@ -550,7 +538,6 @@ var V = {
   gyebaek: { cast: function (c, gr) { rise(c, '#c8503a', gr); c.pose('sink', 0.3, 3); }, beat: function (c, i, l, gr) { put(c, 'gyebaek', c.ux, c.uy, gr, 1.0, { c: gr ? '#e8603a' : '#c8503a' }); c.at(0.14, function () { c.fx('arc', { x: c.ux, y: c.uy, r: 18, a0: 0, sw: 6.28, w: 4, c: '#c8503a', c2: WHITE, dur: 0.4 }); impact(c, c.ux, c.uy, '#c8503a', '#c8a050', 34, 'whirl', gr); }); } },
   liubei: { cast: function (c, gr) { rise(c, '#7ad08a', gr); put(c, 'liubei', c.ux, c.uy, gr, 1.8, { c: gr ? '#4ab06a' : '#3a8a4a' }); }, beat: function (c, i, l, gr) { allyGlow(c, '#7ad08a', '#f0d070', 'heal', gr); } },
   caesar: { cast: function (c, gr) { rise(c, '#c8202a', gr); c.pose('back', 0.3, 3); }, beat: function (c, i, l, gr) { put(c, 'caesar', c.ux, c.uy, gr, 1.1, { len: LEN(c), c: gr ? '#e0342c' : '#c8202a' }); c.ghost(-c.dx, -c.dy, '#c8202a', 0.3, 0.5); lineHit(c, '#e8c060', '#c8202a', 'charge', gr); } },
-  tanjiro: { cast: function (c, gr) { rise(c, gr ? '#ff8a3a' : '#4aa8e8', gr); c.pose('back', 0.16, 3); }, beat: function (c, i, l, gr) { var A = gr ? '#ff8a3a' : '#4aa8e8'; c.lunge(c.dx, c.dy); put(c, 'tanjiro', c.cx, c.cy, gr, l ? 0.7 : 0.5, { a: c.ang - 1.7 + i * 2.1, last: l, hot: gr, c: A, c2: gr ? '#ffe45c' : '#bfe8ff' }); c.spray(c.cx, c.cy, [A, WHITE], 4, c.ang, 0.8, { spd: 40, life: 0.3 }); c.light(c.cx, c.cy, 26, A, 0.6, 0.2).shake(0.18).boom(i ? 'slash' : 'water'); if (l) impact(c, c.cx, c.cy, A, WHITE, 26, 'slash', gr); } },
   jonsnow: { cast: function (c, gr) { rise(c, '#c8e8ff', gr); }, beat: function (c, i, l, gr) { if (!l) { put(c, 'jonsnow', c.ux, c.uy, gr, 1.1); c.burst(c.ux, c.uy - 0.4, ['#e8f4ff', WHITE, '#9ac8e8'], 10, { spd: 50, life: 0.6 }); c.light(c.ux, c.uy, 30, '#c8e8ff', 0.6, 0.3).boom('frost'); } else { c.hits(function (x, y, k) { c.fx('spike', { x: x, y: y, h: gr ? 19 : 15, w: 6, lean: k % 2 ? 2 : -2, c: [WHITE, '#bfe8ff', '#5a8ab8'], dur: 1.0, d: k * 0.03 }); }, 6); c.fx('stain', { x: c.ux, y: c.uy, r: 30, c: '#c8e0f0', dur: 1.6 }); impact(c, c.ux, c.uy, '#c8e8ff', '#5a7aa8', 40, 'frost', gr); } } },
   gwakjaeu: { cast: function (c, gr) { rise(c, '#e8303a', gr); }, beat: function (c, i, l, gr) { put(c, 'gwakjaeu', c.ux, c.uy, gr, 0.95, { c: gr ? '#ff4a3a' : '#e0303a' }); for (var k = 0; k < 3; k++) c.ghost((k - 1) * 0.7, (k % 2) * 0.3, '#e8303a', 0.5, 0.4); c.at(0.12, function () { impact(c, c.ux, c.uy, '#e8303a', '#f0e0a0', 28, 'slash', gr); }); } },
   lubu: { cast: function (c, gr) { rise(c, '#e85a2a', gr); c.pose('back', 0.3, 3); }, beat: function (c, i, l, gr) { put(c, 'lubu', c.ux, c.uy, gr, 1.0, { len: LEN(c), c: gr ? '#ff5a2a' : '#c8402a' }); c.ghost(-c.dx, -c.dy, '#e85a2a', 0.3, 0.5); lineHit(c, '#e85a2a', GOLD, 'charge', gr); } },
@@ -585,7 +572,7 @@ var V = {
 };
 for (var k in V) V0[k] = V[k];
 DS.WI2_IDS.forEach(function (id) {
-  if (id === 'hippocrates' || id === 'williamtell' || id === 'link' || id === 'daenerys' || id === 'frankenstein') return;      // 전용 그림에서 실제 타격에 맞춰 그린다.
+  if (id === 'hippocrates' || id === 'williamtell' || id === 'link' || id === 'daenerys' || id === 'frankenstein' || id === 'tanjiro') return;      // 전용 그림에서 실제 타격에 맞춰 그린다.
   var w = DS.WI[id]; if (!w) return;
   ['', '_x'].forEach(function (sfx) {
     var sid = 'w_' + id + sfx, S = DS.SKILLS[sid]; if (!S) return;

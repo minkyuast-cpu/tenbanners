@@ -17,7 +17,6 @@ function band(g, P, w) {      // 굵기가 변하는 띠. w(i / n) = 그 자리�
 }
 function bf(g, C, P, w) { g.fillStyle = C; band(g, P, w); }
 function pk(g, K, C, P, w) { pts(g, P); g.lineJoin = 'round'; g.lineWidth = w || 2.6; g.strokeStyle = K; g.stroke(); g.fillStyle = C; g.fill(); }      // 테두리가 있는 다각형
-function dk(g, K, C, x, y, a, b, w) { ell(g, x, y, a, b == null ? a : b); g.lineWidth = w || 2.6; g.strokeStyle = K; g.stroke(); g.fillStyle = C; g.fill(); }
 function lim(g, K, C, P, w) { bf(g, K, P, w + 1.4); disc(g, K, P[P.length - 1][0], P[P.length - 1][1], w + 1.4); bf(g, C, P, w); disc(g, C, P[P.length - 1][0], P[P.length - 1][1], w); }      // 팔다리
 // 역광 그림자: 모양들을 먼저 빛나는 테로, 다음에 어둡게 채운다. S = [['p', 점들] · ['d', x, y, a, b] · ['l', 점들, 굵기]]
 function sil(g, S, C, R, w) { [0,1].forEach(function (z) { S.forEach(function (s) { if (s[0] === 'l') { lim(g, z ? C : R, z ? C : R, s[1], s[2] + (z ? -1.4 : w)); return; } if (s[0] === 'p') pts(g, s[1]); else ell(g, s[1], s[2], s[3], s[4] == null ? s[3] : s[4]); g.lineJoin = 'round'; if (!z) { g.lineWidth = w * 2; g.strokeStyle = R; g.stroke(); } g.fillStyle = z ? C : R; g.fill(); }); }); }
@@ -25,7 +24,6 @@ function kn(V, el, r) { return V.calmN ? 0 : Math.floor(el * r); }
 function put(g, x, y, sx, sy, r, fn) { g.save(); g.translate(x, y); g.scale(sx, sy); if (r) g.rotate(r); try { fn(); } finally { g.restore(); } g.globalAlpha = 1; }
 function con(c) { if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c); c.a0 = c.ang; c.o = [c.ux, c.uy]; c.s0 = Math.abs(c.cx - c.ux) > 0.01 ? (c.cx < c.ux ? -1 : 1) : c.u && c.u.face < 0 ? -1 : 1; }
 function marks(c) { var Q = []; (c.ids || []).forEach(function (id) { var p = c.pos(id); if (p) Q.push([p[0], p[1], id]); }); return Q.length ? Q : (c.tiles || []).map(function (t) { return [t[0], t[1], null]; }); }      // 맞는 이들의 지금 자리
-function mid(Q, c) { var x = 0, y = 0; if (!Q.length) return [c.cx, c.cy]; Q.forEach(function (q) { x += q[0] / Q.length; y += q[1] / Q.length; }); return [x, y]; }
 function bits(c, x, y, C, n, o) { c.burst(x, y, C, n, o || { spd: 120, up: 60, grav: 160, life: 0.55, size: 2.1 }); }
 function reg(sid, id, big, o) { o.tier = big ? 5 : 4; o.guest = id; o.own = 1; X.reg(sid, o); }
 function puffs(g, L) { g.beginPath(); L.forEach(function (q) { g.moveTo(q[0] + q[2], q[1]); g.arc(q[0], q[1], max(0, q[2]), 0, PI * 2); }); g.fill(); }      // 뭉게구름 한 덩어리
@@ -68,29 +66,16 @@ function akih(sid, big) {
     } });
 }
 
-// ───────── 이누마키 토게 · 확성기로 한마디 하면, 소리가 굳어 적을 붙든다 / 부풀어 오르다 터진다 ─────────
-var IN = { ink: '#1c1c2c', horn: '#f0f0f4', shade: '#a8b0c4', red: '#d83a4c', wave: '#b888ff', pale: '#f0e4ff', deep: '#5c38a8', cream: '#fff0d8' };
-X.kind('in_horn', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 손잡이를 쥔 확성기. 소리가 나갈 때마다 나팔이 떨린다
-  var el = f * p.dur, a = min(1, f * 9) * min(1, (1 - f) * 7), q = 0, in0; p.ts.forEach(function (t) { if (el > t - 0.02) q = max(q, 1 - (el - t) / 0.2); }); in0 = X.ease(sg(el, p.ts[p.ts.length - 1] - 0.34, p.ts[p.ts.length - 1] - 0.06)) * (el < p.ts[p.ts.length - 1] ? 1 : 0); put(g, x, y - 22, p.s * p.sz * (1 - in0 * 0.12), p.sz * (1 + in0 * 0.1), -0.12 + p.b + (V.calmN ? 0 : sin(el * 90) * 0.05 * max(0, q)), function () { g.globalAlpha = a; pk(g, IN.ink, IN.shade, [[-8,6],[0,6],[-4,26],[-13,25]], 2.6); pk(g, IN.ink, IN.red, [[-26,-8],[-12,-9],[-12,9],[-26,8]], 2.6); pk(g, IN.ink, IN.horn, [[-13,-8],[6,-10],[30,-26 - q * 4],[30,26 + q * 4],[6,10],[-13,8]], 3); poly(g, IN.shade, [[-13,2],[6,3],[29,10],[29,24 + q * 4],[6,9],[-13,7]]); pk(g, IN.ink, IN.red, [[29,-28 - q * 4],[35,-28 - q * 4],[35,28 + q * 4],[29,28 + q * 4]], 2.6); g.globalAlpha = a; dk(g, IN.ink, IN.deep, 35,0,5,27 + q * 4,2.2); disc(g, IN.ink, 36,0,2.6,11); }); g.globalAlpha = 1;
-} });
-X.kind('in_wave', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 뾰족한 이빨이 돋은 소리 물결이 부채꼴로 나아간다
-  var i, j, u, r, a, P, sp = 0.62; U.frame(g, x, y - 22, p.a, function () { for (i = 0; i < p.n; i++) { u = f * 1.5 - i * 0.12; if (u <= 0 || u >= 1) continue; r = 22 + u * p.r; a = min(1, (1 - u) * 2.4); [[IN.ink, 5.4],[i % 2 ? IN.wave : IN.pale, 3.4]].forEach(function (m) { P = []; for (j = 0; j <= 16; j++) { var b = -sp + j / 16 * sp * 2, d = r * (j % 2 ? 1.07 : 0.97); P.push([cos(b) * d, sin(b) * d]); } g.globalAlpha = a; bf(g, m[0], P, function (v) { return m[1] * (0.4 + 0.6 * sin(PI * v)) * (1 - u * 0.3); }); }); } }); g.globalAlpha = 1;
-} });
-X.kind('in_hold', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 소리가 굳어 생긴 고리와 쐐기 넷이 적을 붙들고 떤다
-  var q = U.follow(V, p), el = f * p.dur, o = out(f * 7), a = min(1, (1 - f) * 7), i, j = V.calmN ? 0 : sin(el * 80) * 0.8, k = V.calmN ? 0.4 : el * 2; x = q[0] + j; y = q[1] - 5; g.globalAlpha = a * 0.22; disc(g, IN.wave, x, y, 16,18); g.globalAlpha = a; [[IN.ink, 5],[IN.wave, 3],[IN.pale, 1]].forEach(function (m) { g.strokeStyle = m[0]; g.lineWidth = m[1]; ell(g, x, y - 7,15 * (2 - o), 5.4 * (2 - o)); g.stroke(); ell(g, x, y + 7,15 * (2 - o), 5.4 * (2 - o)); g.stroke(); }); for (i = 0; i < 4; i++) { var b = i * PI / 2 + PI / 4 + k * 0.1, d = 17 + (1 - o) * 30; U.frame(g, x + cos(b) * d, y + sin(b) * d, b + PI, function () { g.globalAlpha = a; pk(g, IN.ink, IN.pale, [[6,0],[-3,-3.6],[-1,0],[-3,3.6]], 1.6); }); } g.globalAlpha = 1;
-} });
-X.kind('in_pop', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 소리가 안에서 부풀어 올라 탱탱해지다가 터진다
-  var q = U.follow(V, p), el = f * p.dur, u = sg(el, 0, p.go), t = sg(el, p.go, p.dur), i, b, r, k = V.calmN ? 0 : sin(el * 70) * u * 1.4; x = q[0]; y = q[1] - 6; if (!t) { r = 8 + p.r * 0.62 * u * u + k; g.globalAlpha = 0.6; disc(g, IN.deep, x, y, r + 3, r + 2); g.globalAlpha = 0.5; disc(g, IN.wave, x, y, r, r * 0.96); g.globalAlpha = 0.9; g.strokeStyle = IN.pale; g.lineWidth = 2; g.beginPath(); for (i = 0; i < 4; i++) { b = i * PI / 2 + 0.6; g.moveTo(x + cos(b) * r * 0.3, y + sin(b) * r * 0.3); g.lineTo(x + cos(b + 0.24) * r * 0.62, y + sin(b + 0.24) * r * 0.62); g.lineTo(x + cos(b) * r * 0.94, y + sin(b) * r * 0.94); } g.stroke(); disc(g, W, x - r * 0.4, y - r * 0.44, r * 0.18, r * 0.12); g.globalAlpha = 1; return; } var o = out(t * 2.6), a = 1 - t; [[IN.ink, 1.12,1],[IN.wave, 1,1],[IN.pale, 0.66,1],[W, 0.34,1]].forEach(function (m) { g.globalAlpha = a * m[2]; g.fillStyle = m[0]; g.beginPath(); for (i = 0; i < 20; i++) { b = i * PI / 10 + 0.1; r = p.r * o * m[1] * (i % 2 ? 0.52 : 0.95 + hs(i, p.sd) * 0.4); g[i ? 'lineTo' : 'moveTo'](x + cos(b) * r, y + sin(b) * r * 0.86); } g.closePath(); g.fill(); }); for (i = 0; i < 7; i++) { b = i * 0.9 + 0.2; g.globalAlpha = a; g.strokeStyle = IN.wave; g.lineWidth = 3 * a; g.beginPath(); g.arc(x + cos(b) * p.r * (0.6 + o * 0.7), y + sin(b) * p.r * (0.5 + o * 0.6), 5, b - 1, b + 1.4); g.stroke(); } g.globalAlpha = 1;
-} });
+// 확성기 그림은 reedhorn.js에 둔다.
 function inuk(sid, big) {
-  var B = big ? [0.4,0.58,1.18] : [0.4,0.6,1.0], n = B.length - 1;
+  var B = big ? [0.4,0.58,1.18] : [0.4,0.6,1.0];
   U.combo(sid, { beats: B, w: big ? [1,1,3] : [1,1,2], k: big ? 1.24 : 1.3, desc: big ? '확성기로 두 번 붙들고, 한마디로 터뜨린다. 적 넷에게 모두 더해 220%. 마지막에 8초 동안 느리게 하고 한 칸 밀어내며 표식을 건다. 약점: 멀리서 쏘면 세고 적이 붙으면 약하다.' : '확성기에 대고 한마디 한다. 굳은 소리가 적 넷을 붙들고 세 번 울려 모두 더해 170%. 마지막에 6초 동안 느리게 하고 한 칸 밀어낸다. 말한 대로 된다. 약점: 멀리서 쏘면 세고 적이 붙으면 약하다.' });
+  // ultfx_end가 이 등록을 보고 기존 피해 배율을 보정한다.
   reg(sid, 'inumaki', big, {
-    cast: function (c) { con(c); var o = c.o, s = c.s0, M = mid(marks(c), c), b = Math.atan2(M[1] - o[1] + 1.4, Math.abs(M[0] - o[0]) + 0.1); c.ib = max(-0.4, min(0.4, b)); c.dim(big ? 1.7 : 1.4).castPose(IN.wave).sfx('charge').fx('in_horn', { x: o[0] - s * 0.3, y: o[1] - 0.4, s: s, b: c.ib, ts: B, sz: big ? 0.94 : 0.84, dur: B[n] + 0.5 }); if (big) c.at(B[1] + 0.14, function () { marks(c).slice(0,5).forEach(function (q) { c.fx('in_pop', { x: q[0], y: q[1], tid: q[2], lx: q[0], ly: q[1], r: 35, go: B[n] - B[1] - 0.14, dur: B[n] - B[1] - 0.14 + 0.62 }); }); }); },
-    beat: function (c, i, last) {
-      var Q = marks(c), M = mid(Q, c), o = c.o, s = c.s0, a = s > 0 ? c.ib : PI - c.ib; c.sfx('shout').shake(last ? 0.2 : 0.12).fx('in_wave', { x: o[0] + s * 2.4, y: o[1], a: a, n: last ? 6 : 4, r: last ? (big ? 120 : 96) : 76, dur: last ? 0.7 : 0.5 }); Q.slice(0,5).forEach(function (q) { if (!i) c.fx('in_hold', { x: q[0], y: q[1], tid: q[2], lx: q[0], ly: q[1], dur: big ? B[1] + 0.2 - B[0] : B[n] - B[0] + 0.3 }); c.burst(q[0], q[1] - 0.3, [IN.wave, IN.pale], last ? 5 : 3, { spd: last ? 130 : 70, up: 30, life: 0.4, size: 2 }); }); if (!last) return;
-      c.boom(big ? 'boom' : 'shout').shake(big ? 0.45 : 0.28).stop(big ? 0.09 : 0.06).flash(IN.pale, big ? 0.1 : 0.06).light(M[0], M[1], 44, IN.wave, 0.8,0.5); if (big) { c.wash(IN.deep, 0.1,0.8); c.fx('crack', { x: M[0], y: M[1] + 0.3, r: 42, n: 10, c: IN.wave, dur: 2.3 }); } else Q.slice(0,5).forEach(function (q) { c.fx('uf_slit', { x: q[0], y: q[1], tid: q[2], lx: q[0], ly: q[1], jx: 0, jy: -5, a: a + PI / 2, len: 40, w: 3.4, core: W, c: IN.wave, dur: 0.3 }); });
-    } });
+    motion: big ? '겹나팔을 펼쳐 여섯째 울림에 깨뜨리기' : '풀무를 세 번 눌러 발목에 감기',
+    cast: function (c) { DS.reedHornCast(c, big); },
+    cancel: function (c) { DS.ultMotion.cancelCast(c); }
+  });
 }
 
 // 원래 쓰던 회전 그림자만 남겼다. 금바늘 뒤에서 같은 축으로 돈다.

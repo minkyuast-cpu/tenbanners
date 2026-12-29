@@ -62,15 +62,16 @@ module.exports=async(page,L,hero,state,kind,timing)=>{
       const first=art();check(!!first===(mode!=='off'),'준비');
       f.veil=true;check(!art(),'숨은 적');f.veil=false;
       u.veil=true;check(!art(),'숨은 시전자');u.veil=false;
+      const moveAt=span<.6?Math.max(1,Math.floor(span*10)):12;
       let jump,drain=0,debuff=false,taps=[],blinks=0;
       for(let i=1;i<=60;i++){
         const dt=mode==='batch'&&i===1?1.2:.05;
         if(mode==='cancel'&&i===1||mode==='late'&&i===Math.ceil(span/.05))u.dead=true;
         if(mode==='lost'&&i===(span<.1?1:3))f.dead=true;
-        if(mode==='follow'&&i===(span<.1?1:12)){
+        if(mode==='follow'&&i===moveAt){
           m.moveTo(f,x+side,y);w.x=w.tx=f.x;w.y=w.ty=f.y;
         }
-        if(mode==='shift'&&i===(span<.1?1:12)){
+        if(mode==='shift'&&i===moveAt){
           m.moveTo(u,x,y-1);actor.x=actor.tx=u.x;actor.y=actor.ty=u.y;
         }
         m.t+=dt;m.seqTick(dt);v.time=m.t;v.skClock();

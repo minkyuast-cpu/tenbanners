@@ -1,6 +1,6 @@
 // 명품 필살기 (ae): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
-//   맡은 아홉 명: 앤트맨 · 아쿠아맨 · 버키 · 네이머 · 슈리 · 나이트크롤러 · 수 스톰 · 리드 리처즈 · 고스트.
-//   얼굴을 크게 그리지 않고 물건 · 그림자 · 동작으로: 개미 떼와 큰 장화, 삼지창과 물고기 떼, 쇠팔, 물기둥, 보랏빛 대포, 연기 구름, 힘의 방울, 늘어나는 팔, 흔들리는 잔상. 문양과 로고는 없다.
+//   맡은 여덟 명: 앤트맨 · 아쿠아맨 · 버키 · 네이머 · 슈리 · 나이트크롤러 · 수 스톰 · 고스트.
+//   얼굴을 크게 그리지 않고 물건 · 그림자 · 동작으로: 개미 떼와 큰 장화, 삼지창과 물고기 떼, 쇠팔, 물기둥, 보랏빛 대포, 연기 구름, 힘의 방울, 흔들리는 잔상. 문양과 로고는 없다.
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
@@ -103,31 +103,6 @@ function kurt(sid, big) {
 }
 U.km.kurt = 1.12; U.km.kurtx = 1.18;
 kurt('w_kurt', false); kurt('w_kurt_x', true);
-
-// ───────── 리드 리처즈 · 늘어나는 팔 ─────────
-//   푸른 소매의 팔이 고무처럼 굽이치며 늘어나 과녁 둘레를 둘둘 감고, 엔진이 떨어뜨리는 순간(0.4초) 꽉 조인다. 각성은 두 팔이 감는다. 팔
-var RD = { b: '#2a5ac8', d: '#0e1e4a', l: '#8ab0ff', k: '#1a1a24', w: '#f0f4ff', s: '#e8b890' };
-X.kind('reed_arm', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var h = p.hit, go = out(u01(f / (h * 0.6))), wr = u01((f - h * 0.6) / (h * 0.4)), sq = f > h ? 1 - 0.25 * sin(PI * u01((f - h) / 0.2)) : 1, a = f < h + 0.3 ? 1 : max(0, 1 - (f - h - 0.3) / 0.25), i, P = [], n = 24, dx = p.tx - x, dy = p.ty - 10 - (y - 14), D = Math.hypot(dx, dy) || 1, nx = -dy / D, ny = dx / D, R = 26 * sq;
-  for (i = 0; i <= 14; i++) { var s = i / 14 * go; P.push([x + dx * s + nx * sin(s * 9 + p.ph) * 10 * (1 - s * 0.5), y - 14 + dy * s + ny * sin(s * 9 + p.ph) * 10 * (1 - s * 0.5)]); }
-  if (wr > 0) for (i = 1; i <= n * wr; i++) { var an = p.ph + i / n * PI * 4.4, rr = R * (1 - i / n * 0.25); P.push([p.tx + cos(an) * rr, p.ty - 8 + sin(an) * rr * 0.42 - i * 0.6]); }
-  if (P.length < 2) return;
-  g.lineCap = 'round'; g.lineJoin = 'round'; [[RD.d, 8.6], [RD.b, 6], [RD.l, 1.4]].forEach(function (C, j) { al(g, a); g.strokeStyle = C[0]; g.lineWidth = C[1]; g.beginPath(); P.forEach(function (v, k) { g[k ? 'lineTo' : 'moveTo'](v[0] - (j === 2 ? 1.5 : 0), v[1] - (j === 2 ? 1.5 : 0)); }); g.stroke(); }); g.lineCap = 'butt'; g.lineJoin = 'miter';
-  var e = P[P.length - 1]; al(g, a); g.fillStyle = RD.k; g.beginPath(); g.arc(e[0], e[1], 4.6, 0, PI * 2); g.fill(); g.fillStyle = '#3a3a44'; g.beginPath(); g.arc(e[0], e[1], 3.4, 0, PI * 2); g.fill();
-  if (f > h && f < h + 0.3) { var q = u01((f - h) / 0.3); al(g, 1 - q); g.strokeStyle = RD.w; g.lineWidth = 2; g.beginPath(); g.ellipse(p.tx, p.ty - 6, (R + 10) * (1 - q * 0.4), (R + 10) * 0.42 * (1 - q * 0.4), 0, 0, PI * 2); g.stroke(); }
-  al(g, 1);
-} });
-function reed(sid, big) {      // 엔진이 0.4초 뒤에 떨어뜨린다 (fall): 그 순간에 팔이 조인다
-  var S = DS.SKILLS[sid]; if (!S) return;
-  var T0 = S.fall ? S.fall.delay : 0.3;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'reed', own: 1,
-    cast: function (c) { var D = T0 + 0.6; con(c); c.dim(D).castPose(RD.l).sfx('whirl').light(c.cx, c.cy, 30, RD.l, 0.4, T0); [0, 1].forEach(function (j) { if (j && !big) return; c.fx('reed_arm', { x: c.ux, y: c.uy, tx: c.cx * 16 + 8, ty: c.cy * 16 + 4, ph: j * PI, hit: T0 / D, dur: D }); }); },
-    beat: function (c) {
-      c.boom('slam').shake(big ? 0.36 : 0.24).stop(big ? 0.06 : 0.04).light(c.cx, c.cy, 40, RD.l, 0.6, 0.3); if (big) c.wash(RD.d, 0.08, 0.5);
-      c.hits(function (tx, ty) { c.burst(tx, ty - 0.3, [RD.l, RD.w, RD.b], c.lite ? 3 : 5, { spd: 50, up: 30, life: 0.45 }); }, 8);
-    } });
-}
-reed('w_reed', false); reed('w_reed_x', true);
 
 // ───────── 고스트 · 몸째로 지나간다 ─────────
 //   몸은 그리지 않는다: 줄을 따라 가로로 잘린 띠들이 푸름 · 붉음으로 어긋나며 지직거리고, 적마다 흰 육각 조각이 튀고, 끝에 띠가 맞춰지며 흰 줄이 번쩍. 빼앗은 기운은 흰 빛으로 돌아온다. 깜빡임
