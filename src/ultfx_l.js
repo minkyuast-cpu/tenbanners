@@ -5,63 +5,13 @@ var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
 var X = DS.skfx, U = DS.ultfx; if (!X || !U) return;
-var sin = Math.sin, cos = Math.cos, PI = Math.PI, max = Math.max, min = Math.min, hs = X.hs, W = '#ffffff', u01 = U.u01, out = U.out;
 function con(c) { if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c); }
-function last(B) { return B && B.length ? B[B.length - 1] : 0.3; }
-function al(g, v) { g.globalAlpha = v; }
-// 세모 여럿을 길 하나로 (T = [x0,y0,x1,y1,x2,y2, …])
-function tri(g, T, c) { g.fillStyle = c; g.beginPath(); for (var i = 0; i < T.length; i += 6) { g.moveTo(T[i], T[i + 1]); g.lineTo(T[i + 2], T[i + 3]); g.lineTo(T[i + 4], T[i + 5]); } g.fill(); }
-// 세 겹 (옅은 번짐 → 밝은 테 → 어두운 심지): path(m) 은 m 배 크기의 길을 만든다
-function three(g, a, core, rim, path) { al(g, a * 0.26); g.fillStyle = rim; path(1.18); g.fill(); al(g, a); path(1); g.fill(); g.fillStyle = core; path(0.84); g.fill(); }
-// 점 목록 P 를 (ox, oy) 를 가운데로 m 배 해서 길로
-function pl(g, P, m, ox, oy) { m = m || 1; ox = ox || 0; oy = oy || 0; g.beginPath(); for (var i = 0; i < P.length; i++) g[i ? 'lineTo' : 'moveTo'](ox + (P[i][0] - ox) * m, oy + (P[i][1] - oy) * m); g.closePath(); }
-function dirOf(c) { return c.dx < -0.01 ? -1 : 1; }
 
-// ───────── 가프 · 사랑의 주먹 / 은하 충격 ─────────
-//   위에서 내리꽂히는 커다란 주먹(소매와 손가락 마디). 각성은 두 번째 주먹에 땅이 한 번 접혔다 펴지고 별이 돈다. 주먹
-var GP = { s: '#f0c090', d: '#7a4a2a', l: '#fff0d8', c: '#f4f4ee', b: '#2f4fa8', y: '#ffd84a', n: '#141a3a' };
-function gfist(g, a) {      // 옆에서 본 주먹: 손목이 원점, 앞(+x)이 손가락 마디
-  three(g, a, '#c8b8a0', GP.c, function (m) { pl(g, [[-46, -12], [-4, -14], [-4, 14], [-46, 12]], m, -25, 0); });
-  al(g, a); g.fillStyle = GP.b; g.fillRect(-12, -15, 7, 30);
-  three(g, a, GP.s, GP.d, function (m) { g.beginPath(); g.moveTo(-4, -13 * m); g.quadraticCurveTo(14 * m, -19 * m, 24 * m, -12 * m); g.quadraticCurveTo(30 * m, 0, 24 * m, 13 * m); g.quadraticCurveTo(10 * m, 17 * m, -4, 12 * m); g.closePath(); });
-  al(g, a); g.strokeStyle = GP.d; g.lineWidth = 1.6; g.beginPath(); for (var i = 0; i < 3; i++) { g.moveTo(15, -9 + i * 7); g.lineTo(26, -8 + i * 7.5); } g.moveTo(2, 8); g.quadraticCurveTo(12, 4, 20, 9); g.stroke();
-  g.fillStyle = GP.l; g.fillRect(18, -12, 5, 2); g.fillRect(22, -5, 4, 2);
-}
-X.kind('nupi_fist', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var h = p.hit, k = u01(f / h), e = k * k, b = u01((f - h) / (1 - h)), a = b < 0.5 ? min(1, f / 0.08) : (1 - b) * 2, d = p.dr, S = p.big ? 1.35 : 1.15, i;
-  var fx = x + d * (-40 + 40 * e), fy = y - 10 - 52 * (1 - e) + 5 * sin(PI * min(1, b * 6)), an = Math.atan2(52, d * 40);
-  g.save(); g.translate(fx, fy); g.rotate(an); g.scale(S, S * d);
-  if (k < 1) { al(g, 0.5); g.strokeStyle = GP.c; g.lineWidth = 2; g.beginPath(); for (i = 0; i < 4; i++) { g.moveTo(-50 - i * 3, -10 + i * 7); g.lineTo(-50 - 40 * (1 - k) - 20, -10 + i * 7); } g.stroke(); }
-  gfist(g, a); g.restore(); al(g, 1);
-} });
-X.kind('nupi_shock', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 맞은 자리: 짓눌리는 땅과 튀는 흙, 은하면 접혔다 펴지는 땅과 도는 별
-  var R = p.r, q = out(f / 0.5), a = f < 0.5 ? 1 : (1 - f) * 2, i, an, T = [];
-  if (p.big) {
-    var fold = sin(PI * u01(f / 0.7)) * 18;
-    al(g, a * 0.55); g.fillStyle = GP.n; g.beginPath(); g.ellipse(x, y + 4 - fold * 0.4, R * q, R * 0.42 * q, 0, 0, PI * 2); g.fill();
-    al(g, a); g.strokeStyle = '#8a6a4a'; g.lineWidth = 6; g.beginPath(); g.ellipse(x, y + 4 - fold, R * q * 0.8, R * 0.34 * q, 0, PI, PI * 2); g.stroke();
-    for (i = 0; i < (p.lean ? 14 : 28); i++) { an = i * 2.4 + f * 5; var r = R * q * (0.2 + 0.8 * (i / 28)); al(g, a * (i % 3 ? 0.7 : 1)); g.fillStyle = i % 4 ? GP.y : W; g.fillRect(x + cos(an) * r, y + 4 - fold * 0.4 + sin(an) * r * 0.42, i % 5 ? 2 : 3, i % 5 ? 2 : 3); }
-  }
-  for (i = 0; i < 12; i++) { an = i / 12 * PI * 2; var r0 = R * 0.3 * q, r1 = R * (0.6 + 0.4 * hs(i, p.sd)) * q; T.push(x + cos(an - 0.12) * r0, y + 2 + sin(an - 0.12) * r0 * 0.45, x + cos(an) * r1, y + 2 + sin(an) * r1 * 0.45, x + cos(an + 0.12) * r0, y + 2 + sin(an + 0.12) * r0 * 0.45); }
-  al(g, a * 0.9); tri(g, T, GP.l);
-  al(g, a * 0.6); g.fillStyle = '#6a4a2a'; g.beginPath(); g.ellipse(x, y + 4, R * 0.36 * q, R * 0.15 * q, 0, 0, PI * 2); g.fill();
-  al(g, 1);
-} });
+// 큰 주먹과 접히는 땅은 starpress.js가 그린다. 박자와 배율은 그대로 둔다.
 function nupi(sid, big) {
   var S = DS.SKILLS[sid]; if (!S) return;
   if (!S.beats) U.combo(sid, big ? { beats: [0.36, 0.9], w: [0.4, 0.6], k: U.km.nupix, desc: '주먹을 두 번 내리꽂아 둘레 2칸 적에게 모두 270%. 두 칸 밀어내고 6초 동안 느리게 한다. 땅이 한 번 접혔다 펴진다. 약점: 쉰 살부터 세고 서른 살 아래면 약하다.' }
     : { beats: [0.4], w: [1], k: 1 });
-  var B = S.beats || [0.3];
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'nupi', own: 1,
-    cast: function (c) { con(c); c.o = [c.ux, c.uy, dirOf(c)]; c.dim(last(B) + 0.6).castPose(GP.y).sfx('swell').light(c.ux, c.uy, 26, GP.y, 0.5, B[0]); if (!c.calm) c.pose('back', B[0] - 0.04, 5); c.fx('nupi_fist', { x: c.ux, y: c.uy, dr: c.o[2], big: big, hit: B[0] / (B[0] + 0.3), dur: B[0] + 0.3 }); },
-    beat: function (c, i, L) {
-      var o = c.o, gal = big && L;
-      if (!L) c.at(0.05, function () { var gap = B[i + 1] - B[i] - 0.05; c.fx('nupi_fist', { x: o[0], y: o[1], dr: -o[2], big: big, hit: gap / (gap + 0.3), dur: gap + 0.3 }); });
-      c.fx('nupi_shock', { x: o[0], y: o[1], r: gal ? 60 : 42, big: gal, lean: c.lite, dur: gal ? 1.1 : 0.7 });
-      c.boom(gal ? 'thunderBig' : 'slam').shake(L ? (big ? 0.5 : 0.34) : 0.2).stop(L ? 0.06 : 0.03).light(o[0], o[1], 44, GP.l, 0.7, 0.3); if (!c.calm) c.lunge(c.dx, c.dy);
-      if (L) c.fx('crack', { x: o[0], y: o[1] + 0.3, r: big ? 36 : 26, n: 8, c: GP.d, dur: 1.8 }); if (gal) c.wash(GP.n, 0.1, 0.8);
-      c.hits(function (tx, ty) { c.burst(tx, ty - 0.2, [GP.l, GP.y, '#8a6a4a'], c.lite ? 3 : 6, { spd: 60, up: 50, life: 0.5, grav: 150 }); }, 8);
-    } });
 }
 U.km.nupix = 1.06;
 nupi('w_nupi', false); nupi('w_nupi_x', true);

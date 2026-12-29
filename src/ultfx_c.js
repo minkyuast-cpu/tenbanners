@@ -5,18 +5,14 @@ var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
 var X = DS.skfx, U = DS.ultfx; if (!X || !U) return;
-var sin = Math.sin, cos = Math.cos, PI = Math.PI, max = Math.max, min = Math.min, hs = X.hs, u01 = U.u01, out = U.out, frame = U.frame;
+var sin = Math.sin, cos = Math.cos, PI = Math.PI, min = Math.min, hs = X.hs, u01 = U.u01, out = U.out, frame = U.frame;
 function con(c) { if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c); }
-function last(B) { return B && B.length ? B[B.length - 1] : 0.3; }
-// 함께 쓰는 붓: 울퉁불퉁한 덩이(blob) · 점 목록으로 채운 다각형(fp)
-function blob(g, r, w, sd, k) { var i, n = 9, an, rr; g.beginPath(); for (i = 0; i <= n; i++) { an = i / n * PI * 2; rr = r * (0.82 + 0.3 * hs(i % n + k, sd)); g[i ? 'lineTo' : 'moveTo'](cos(an) * rr * w, sin(an) * rr); } g.closePath(); }
+// 함께 쓰는 붓: 점 목록으로 채운 다각형(fp)
 function fp(g, a, c) { g.fillStyle = c; g.beginPath(); g.moveTo(a[0], a[1]); for (var i = 2; i < a.length; i += 2) g.lineTo(a[i], a[i + 1]); g.fill(); }
 // 세 겹으로 칠한다 (옅은 번짐 → 밝은 테 → 어두운 심지): path(m) 은 m 배 크기의 길을 만든다
 function three(g, a, core, rim, path) { g.globalAlpha = a * 0.26; g.fillStyle = rim; path(1.18); g.fill(); g.globalAlpha = a; path(1); g.fill(); g.fillStyle = core; path(0.84); g.fill(); }
 function al(g, v) { g.globalAlpha = v; }
 function pl(g, P, m) { m = m || 1; g.beginPath(); for (var i = 0; i < P.length; i++) g[i ? 'lineTo' : 'moveTo'](P[i][0] * m, P[i][1] * m); g.closePath(); }
-// 굵기가 변하는 띠: 점들 P 를 따라 w(i/n) 의 반폭으로
-function band(g, P, w) { var n = P.length - 1, L = [], R = [], i, a, b, d, q; for (i = 0; i <= n; i++) { a = P[max(0, i - 1)]; b = P[min(n, i + 1)]; d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; q = w(i / n); L.push([P[i][0] - (b[1] - a[1]) / d * q, P[i][1] + (b[0] - a[0]) / d * q]); R.unshift([P[i][0] + (b[1] - a[1]) / d * q, P[i][1] - (b[0] - a[0]) / d * q]); } pl(g, L.concat(R)); }
 
 // 포구의 불꽃, 맞은 칸의 물보라, 공격을 올려 받은 동료의 깃발을 따로 잇는다.
 [false,true].forEach(function(big){
@@ -76,7 +72,6 @@ function guanyu(sid, big) {
 U.km.guanyu = 1.06; U.km.guanyux = 1.1;
 guanyu('w_guanyu', false); guanyu('w_guanyu_x', true);
 
-function tri(g, T, c) { g.fillStyle = c; g.beginPath(); for (var i = 0; i < T.length; i += 6) { g.moveTo(T[i], T[i + 1]); g.lineTo(T[i + 2], T[i + 3]); g.lineTo(T[i + 4], T[i + 5]); } g.fill(); }
 // ───────── 성진우 · 일어나라 / 임금의 땅 ─────────
 //   엇갈린 단검. 옮겨 간 자리에 옅은 그림자 웅덩이가 번지고, 투구 쓴 기사들이 차례로 일어나 한꺼번에 내달려 벤다
 var JW = { k: '#0c0814', d: '#3a2468', v: '#9a6aff', e: '#efe4ff' };
@@ -139,65 +134,10 @@ U.km.byakuya = 1.05; U.km.byakuyax = 1.075;
 byakuya('w_byakuya', false); byakuya('w_byakuya_x', true);
 
 // ───────── 카이도 · 뇌명팔괘 / 승룡 화염팔괘 ─────────
-//   검푸른 가시 쇠몽둥이와 궤적을 채우는 검은 번개. 마지막은 불의 용머리가 몽둥이를 감고 떨어진다
-var KD = { k: '#141a28', m: '#3a4a66', e: '#b4ccff', b: '#9a7aff', w: '#f0eaff', f: '#ff6a1a', y: '#ffe08a', n: '#07050e' };
-var KH = [[-0.36, -0.05], [-0.15, -0.1], [0.15, -0.15], [0.32, -0.17], [0.39, -0.09], [0.41, 0]]; KH = KH.concat(KH.slice(0, 5).reverse().map(function (v) { return [v[0], -v[1]]; }));
-function club(g, L, a, fire, fl) {      // 손잡이가 원점, 앞이 +x. 몸은 쇠빛 그대로, 불은 테에만
-  var i, s, x, h, d = 0.04 * L;
-  al(g, a); g.fillStyle = KD.k; g.fillRect(-4, -d, 0.32 * L, 2 * d);
-  g.save(); g.translate(0.62 * L, 0);
-  var T = [], Q = [];
-  for (i = 0; i < 10; i++) { s = i % 2 ? 1 : -1; x = (-0.26 + (i >> 1) * 0.14) * L; h = (0.06 + (x / L + 0.36) * 0.17) * L * s; T.push(x - d, h, x, h + 0.1 * L * s, x + d, h); Q.push(x - d / 2, h, x, h + 0.06 * L * s, x + d / 2, h); }
-  tri(g, T, fire ? KD.f : KD.e); tri(g, Q, KD.k);
-  three(g, a, KD.k, KD.e, function (m) { pl(g, KH, L * m); });
-  g.fillStyle = KD.m; g.fillRect(-0.3 * L, -0.07 * L, d, 0.14 * L); g.fillRect(0.1 * L, -0.13 * L, d, 0.26 * L);
-  if (fire) { g.strokeStyle = KD.f; g.lineWidth = 2.6; pl(g, KH, L * 1.1); g.stroke(); T = []; for (i = 0; i < 6; i++) { x = (i * 0.1 - 0.2) * L; s = i % 2 ? 1 : -1; h = (0.1 + i * 0.016) * L * s; T.push(x - d, h, x - 2 * d, h + (0.1 + 0.08 * hs(i + fl, 3)) * L * s, x + d, h); } tri(g, T, KD.f); }
-  g.restore();
-}
-function bolt(g, P, a, c) { pl(g, P); g.lineTo(P[0][0], P[0][1]); al(g, a * 0.55); g.strokeStyle = c; g.lineWidth = 6; g.stroke(); al(g, a); g.strokeStyle = KD.n; g.lineWidth = 2.6; g.stroke(); }
-X.kind('kaido_swing', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a0 = p.a - p.s * 2.2, an = a0 + p.s * 4 * out(f / 0.3), R = p.r, a = f < 0.45 ? 1 : (1 - f) / 0.55, P = [], i, j, b, Q, c1 = p.fire ? KD.f : KD.b, fl = V.calmN ? 0 : Math.floor(time * 20);
-  for (i = 0; i < 30; i++) { j = i < 15 ? i : 29 - i; b = an - (an - a0) * j / 14; j = i < 15 ? 1.06 : 0.28 + 0.5 * j / 14; P.push([cos(b) * R * j, sin(b) * R * j * 0.8]); }
-  g.save(); g.translate(x, y - 6);
-  three(g, a * 0.6, '#1c1238', c1, function (m) { pl(g, P, m); });
-  for (i = 0; i < (p.lean ? 2 : 5); i++) { b = an - (an - a0) * (0.08 + 0.19 * i); Q = []; for (j = 0; j < 6; j++) Q.push([cos(b + (hs(j + i * 7 + fl, p.sd) - 0.5) * 0.3) * R * (0.3 + j * 0.15), sin(b + (hs(j + i * 3 + fl, 5) - 0.5) * 0.3) * R * (0.24 + j * 0.12)]); bolt(g, Q.concat(Q.slice(1, 5).reverse()), a, c1); }
-  if (f < 0.55) { g.scale(1, 0.8); g.rotate(an); club(g, R, 1, p.fire, fl); }
-  g.restore(); al(g, 1);
-} });
-var FDH = [[0, -8], [10, -11], [22, -7], [32, -3], [24, 0], [34, 6], [20, 8], [6, 9], [0, 7]];      // 불의 용머리 (앞이 +x)
-X.kind('kaido_smash', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var L = p.r, dn = u01(f / 0.2), a = f < 0.6 ? 1 : (1 - f) / 0.4, i, q, k, c1 = p.fire ? KD.f : KD.b, P = [], fl = V.calmN ? 0 : Math.floor(time * 14);
-  g.save(); g.translate(x, y); g.scale(p.s, 1); g.translate(-0.55 * L, -0.3 * L); g.rotate(-2.4 + 2.9 * dn * dn);
-  club(g, L, a * (1 - u01((f - 0.3) / 0.2)), p.fire, fl);
-  if (p.fire && f < 0.5) {
-    for (i = 0; i <= 12; i++) { q = i / 12; P.push([q * L, sin(q * 7.5 - fl) * 0.17 * L * (0.3 + 0.7 * q)]); }
-    k = (1 - u01((f - 0.3) / 0.2)) * a;
-    three(g, k * 0.85, KD.y, KD.f, function (m) { band(g, P, function (t) { return (1 + 0.07 * L * t) * m; }); });
-    g.translate(L - 4, P[12][1]); g.rotate(0.4); g.scale(L / 70, L / 70);
-    three(g, k, KD.y, KD.f, function (m) { pl(g, FDH, m); }); fp(g, [4, -8, -14, -20 + 4 * hs(fl, 2), -2, -4], KD.f); g.fillStyle = KD.n; g.fillRect(14, -6, 4, 2.4);
-  }
-  g.restore(); P = [];
-  if (dn < 1) return;
-  q = u01((f - 0.2) / 0.45); k = a * (1 - q);
-  for (i = 0; i <= 8; i++) P.push([x + (i % 8 ? (hs(i, p.sd + fl) - 0.5) * 26 : 0), y - 130 + i * 16]);
-  three(g, k, KD.n, c1, function (m) { band(g, P, function (t) { return (2 + 6 * t) * m * (1 - q * 0.5); }); });
-  if (q < 0.6) bolt(g, [P[3], [P[3][0] + 18, P[3][1] + 12], [P[3][0] + 24, P[3][1] + 34], [P[3][0] + 18, P[3][1] + 12]], k, c1);
-  for (i = 0; i < 3; i++) { k = u01((f - 0.2 - i * 0.09) / 0.5); if (k <= 0 || k >= 1) continue; al(g, a * (1 - k)); g.strokeStyle = i ? c1 : KD.w; g.lineWidth = 4 - i; g.beginPath(); g.ellipse(x, y + 3, 10 + k * L * 0.6, 4 + k * L * 0.28, 0, 0, PI * 2); g.stroke(); }
-  al(g, 1);
-} });
 function kaido(sid, big) {
   var S = DS.SKILLS[sid]; if (!S) return;
   if (!S.beats) U.combo(sid, big ? { beats: [0.4, 0.62, 1.0], w: [0.26, 0.26, 0.48], k: U.km.kaidox, desc: '불붙은 쇠몽둥이를 두 번 휘두르고 내리찍어 둘레 2칸 적에게 모두 290%. 두 칸 밀어내고 게이지를 45 깎는다. 둘레 3칸 아군은 게이지 +25.' }
     : { beats: [0.42, 0.82], w: [0.42, 0.58], k: U.km.kaido, desc: '쇠몽둥이를 휘두르고 번개처럼 내리찍어 둘레 2칸 적에게 모두 220%. 두 칸 밀어내고 게이지를 30 깎는다.' });
-  var B = S.beats || [0.3];
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'kaido', own: 1,
-    cast: function (c) { con(c); c.o = [c.ux, c.uy, c.ang, c.dx < -0.01 ? -1 : 1]; c.dim(last(B) + 0.6).castPose(KD.b).sfx('zap').light(c.ux, c.uy, 30, KD.b, 0.5, B[0]); if (!c.calm) c.pose('back', B[0] - 0.04, big ? 6 : 4); },
-    beat: function (c, i, L) {
-      var o = c.o;
-      if (!L) { c.fx('kaido_swing', { x: o[0], y: o[1], a: o[2], s: i % 2 ? -o[3] : o[3], r: big ? 74 : 64, fire: big, lean: c.lite, dur: 0.5 }); c.sfx('zap').shake(0.16); }
-      else { c.fx('kaido_smash', { x: o[0], y: o[1], s: o[3], r: big ? 116 : 100, fire: big, dur: big ? 1 : 0.85 }); c.boom('thunderBig').shake(big ? 0.5 : 0.32).stop(big ? 0.07 : 0.04).light(o[0], o[1], 48, KD.w, 0.8, 0.35); c.fx('crack', { x: o[0], y: o[1] + 0.3, r: big ? 30 : 22, n: 7, c: KD.b, dur: 1.8 }); if (big) c.flash(KD.w, 0.08).wash('#3a2a5a', 0.08, 0.7); }
-      c.hits(function (tx, ty) { c.burst(tx, ty - 0.3, [KD.b, KD.w, big ? KD.f : KD.m], c.lite ? 3 : 6, { spd: 60, up: 30, life: 0.4 }); }, 8);
-    } });
 }
 U.km.kaido = 1.06; U.km.kaidox = 1.1;
 kaido('w_kaido', false); kaido('w_kaido_x', true);

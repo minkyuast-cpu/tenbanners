@@ -39,7 +39,6 @@ function stamp(g, rows, c, x, y, z, flip) {
     }
   }
 }
-var SNAKE = ['..000..','.03330.','0335330','0333330','.03330.','..0.0..'];
 var FAN = ['...0.0.0...','..030303..','.03030303.','0303030303','.0333333.','...0330...','....00....'];
 var SCALE = ['0000000000000','0.....3.....0','0.....3.....0','0.....3.....0','33....3....33','.33...3...33.','......3......','.....333.....'];
 var SWORD = ['.0.','010','010','010','010','010','222','.2.'];
@@ -50,7 +49,7 @@ var LOTUS = ['..4..','.414.','41414','.111.'];
 
 // 각성 끝동작: 정해 두지 않으면 공용 모양(파랑 · 노랑 반달)이 장면을 덮는다. 그 사람의 연출과 이어지는 움직임과 소품을 고른다 (짝 겹침은 tools/endpairs.js)
 var OWN_END = {
-  orochimaru: ['pull', 'blade', '입에서 꺼낸 칼로 끌어당기기'], doflamingo: ['cage', 'feather', '실 새장에 분홍 깃털 흩날리기'],
+  doflamingo: ['cage', 'feather', '실 새장에 분홍 깃털 흩날리기'],
   chrollo: ['pages', 'letter', '훔친 책장을 넘기고 탁 덮기'], douma: ['sweep', 'ice', '부채로 얼음 가루를 쓸어내기'],
   palpatine: ['sky', 'bolt', '하늘 가득 푸른 번개 내리기'], bellatrix: ['burst', 'star', '깔깔 웃으며 저주 불꽃 터뜨리기'],
   raven: ['eclipse', 'wing', '검은 날개로 빛을 가리기'], aura: ['beacon', 'lamp', '천칭의 혼불을 높이 들기'],
@@ -97,24 +96,6 @@ function guest(id, cols, sound, pose, target, draw, len, pre) {
   });
 }
 
-// 오로치마루. 맞는 순간 소매에서 뱀 네 마리가 앞으로 쭉 뻗어 적을 문다. 잠깐 꿈틀대다 되감겨 돌아온다.
-//   떠난 자리에 하얀 허물의 테가 남았다가 흩어진다. 각성하면 뱀이 여덟.
-guest('orochimaru', ['#d8c8ff','#3a2052','#f2d25c','#f4eeff','#ece6e0'], 'swoosh', 'sink', 'line', function (g,p,f,x,y,s,c) {
-  var out = ease(u01(f*5.5)), back = u01((f-.62)*2.6), L = min(84,p.reach)*out*(1-back), n = p.up ? 8 : 4, i, j, nx = -p.dy, ny = p.dx;
-  var seg = max(3, rnd(L/(p.lean ? 5 : 2.6)));
-  for (j = 0; j < n; j++) {
-    var off = (j-(n-1)/2)*(p.up ? 3 : 5)*s, hx = x, hy = y-9;
-    for (i = 0; i <= seg; i++) {
-      var t = i/seg, w = sin(t*9+f*16+j*1.7)*3.2*s*t, px = x+p.dx*L*t+nx*(off*t+w), py = y-9+p.dy*L*t+ny*(off*t+w);
-      R(g, px-1, py-1, 3, 3, K); R(g, px-.5, py-.5, 2, 2, (i/3|0)%2 ? c[1] : c[2]); hx = px; hy = py;
-    }
-    if (L > 4) { B(g, hx-2, hy-2, 4, 3, c[1]); R(g, hx+(p.dx < 0 ? -1 : 1), hy-1, 1, 1, c[3]); if (f > .1 && f < .62 && (rnd(f*12)+j)%3 === 0) R(g, hx+p.dx*3-1, hy+1, 3, 1, '#d84a4a'); }
-  }
-  // 허물: 사람 꼴의 하얀 테만 남기고 흩어진다 (속은 비운다)
-  var a = 1-u01((f-.5)*2.2), kx = x-p.dx*5, ky = y-14;
-  if (a > 0) { g.globalAlpha *= a; ring(g, kx, ky, 4*s, 4*s, 9, 1, c[5]); dots(g, kx-4, ky+4, kx-5, ky+14, 6, 1, c[5]); dots(g, kx+4, ky+4, kx+5, ky+14, 6, 1, c[5]); g.globalAlpha /= a; }
-  else for (i = 0; i < 6; i++) R(g, kx-6+i*2.4, ky+10-(f-.95)*60-i%2*3, 1, 2, c[5]);
-}, 1.3);
 // 도우마. 금빛 부채를 부치는 순간 하늘빛 얼음 가루가 둘레로 확 퍼진다. 얼음 연꽃 잎이 피었다 지고, 분홍 알갱이가 나에게 흘러 든다.
 //   각성하면 곁에 얼음 인형이 하나 서서 같이 부친다.
 guest('douma', ['#a8e0f0','#3a5a7a','#e8c64a','#e4f6ff','#f0a8d8','#ffffff','#b8902c'], 'iceBreak', 'spin', 'self', function (g,p,f,x,y,s,c) {

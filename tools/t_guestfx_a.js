@@ -12,7 +12,7 @@ module.exports = async function (page, shot, L) {
   // 시전 상태를 받아 두 겹으로 그리는 전용 연출도 실제로 등록한 이름으로 검사한다.
   await ev(function () {
     window.__guestKind = function (id) {
-      var key = { doraeng: 'foldcase', beida: 'jadeglass', skat: 'stride', hunk: 'faultarm', pito: 'silkcast' }[id];
+      var key = { doraeng: 'foldcase', beida: 'jadeglass', skat: 'stride', hunk: 'faultarm', pito: 'silkcast', nupi: 'starpress', toni: 'fluxcradle', gonan: 'snapdial', jjangi: 'skyknot' }[id];
       return DS.skfx.KINDS[key || 'wi_guest_' + id];
     };
   });
@@ -92,7 +92,11 @@ module.exports = async function (page, shot, L) {
           r.sim.update(1/30);
           if (i === 12) r.cast();
           v.frame(1/30, r.sim.drain());
-          var piece = v.skfx.find(function(p){ return X.KINDS[p.k] === kind && p.a && (p.a.beats || p.a.taps).length; });
+          var piece = v.skfx.find(function(p){
+            if (X.KINDS[p.k] !== kind || !p.a) return false;
+            // 손목 침과 공은 한 번 닿고 끝나므로 그 순간을 따로 기록한다.
+            return id === 'gonan' ? !!p.a.end : (p.a.beats || p.a.taps).length > 0;
+          });
           if (piece) return { v:v, p:piece, at:v.gclk };
         }
         throw Error('첫 박자 ' + id);
@@ -116,7 +120,11 @@ module.exports = async function (page, shot, L) {
               } else kind.draw(g, p, f, f * .87, null, 88, 70);
             } catch (x) { bad.push(id + ':' + x.message); }
             if (n > top) { top = n; who = id; }
-            if (!n && f > .4 && f < .6) empty++;
+            // 움직임 줄이기에서는 명중 직후 0.34초만 손목시계나 공이 보인다.
+            // 네 방향의 모든 표본에서 표시와 소멸을 함께 검사한다.
+            if (id === 'gonan' && p.still) {
+              if (!!n !== (v.gclk - a.end.at < .34)) bad.push(id + ':still@' + f);
+            } else if (!n && f > .4 && f < .6) empty++;
             if (g.globalAlpha !== 1) bad.push(id + ':alpha');
           }
         });

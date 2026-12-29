@@ -213,48 +213,6 @@ function sejong(sid, big) {
 }
 sejong('w_sejong', false); sejong('w_sejong_x', true);
 
-// ───────── 후시구로 메구미 · 감합암예정 / 후루베 유라유라 ─────────
-//   보통: 흰 개와 검은 개가 뛰쳐나와 문다. 각성: 바퀴가 덜컥 돈 뒤 거인이 팔의 칼로 내리벤다
-var MG = { sh: '#0a0812', deep: '#2a2240', rim: '#8a7cc8', wolf: '#f4f2ff', gold: '#e8c878' };
-X.kind('megumi_pool', { L: 0, draw: function (g, p, f, time, V, x, y) {      // 번지는 그림자 웅덩이와 일렁이는 손
-  var R = p.r * out(f * p.dur / 0.3), a = f < 0.8 ? 1 : (1 - f) / 0.2, i, q;
-  oval(g, x, y + 4, R, R * 0.42, MG.sh, a * 0.9);
-  g.globalAlpha = 1;
-} });
-function wolf(g, a, col, ph) {      // 뛰는 개의 실루엣 (앞이 +x)
-  g.globalAlpha = a; g.fillStyle = col; g.beginPath(); g.ellipse(0, 0, 8, 3.6, -0.15, 0, TAU); g.fill();
-  g.beginPath(); g.moveTo(5, -3); g.lineTo(11, -5); g.lineTo(15, -3.5); g.lineTo(11, -1); g.lineTo(6, 1); g.fill();
-  g.beginPath(); g.moveTo(-7, -1); g.quadraticCurveTo(-13, -6, -15, -3); g.lineTo(-7, 1); g.fill();
-  g.strokeStyle = col; g.lineWidth = 1.6; g.beginPath(); g.moveTo(-5, 2); g.lineTo(-8 - ph * 3, 6); g.moveTo(5, 2); g.lineTo(9 + ph * 3, 5); g.stroke();
-}
-X.kind('megumi_dog', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 웅덩이에서 솟아 포물선을 그리며 문다
-  var q = out(f * 1.6), h = 30 * sin(PI * q), a = f < 0.75 ? 1 : (1 - f) / 0.25;
-  frame(g, x + p.s * (-18 + 36 * q), y - 4 - h, p.s * (q < 0.5 ? -0.5 : 0.5) * (1 - abs(q - 0.5) * 2) , function () { g.scale(p.s, 1); wolf(g, a * 0.6, MG.rim, 0); g.scale(0.92, 0.85); wolf(g, a, p.c, V.calmN ? 0 : sin(time * 30)); dot(g, 11, -4, 0.8, p.c === MG.sh ? MG.gold : MG.deep, a); });
-  g.globalAlpha = 1;
-} });
-X.kind('megumi_giant', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 먹빛 거인. 내리베고 0.5초 서 있다가 무너진다
-  var el = f * p.dur, fall = u01((el - p.ts - 0.6) / 0.35), H = 68 * out(el / 0.25) * (1 - fall * 0.7), a = 1 - fall, sl = out(u01((el - p.ts) / 0.1)), nk = u01((el - p.tn) / 0.08), an = -2.3 + 2.8 * sl, i;
-  function body() { g.beginPath(); g.moveTo(-10, 8); g.lineTo(-12, -H * 0.4); g.quadraticCurveTo(-26, -H * 0.62, -20, -H * 0.72); g.quadraticCurveTo(-12, -H * 0.8, -4, -H * 0.76); g.lineTo(-3, -H * 0.82); g.lineTo(3, -H * 0.82); g.lineTo(4, -H * 0.76); g.quadraticCurveTo(12, -H * 0.8, 20, -H * 0.72); g.quadraticCurveTo(26, -H * 0.62, 12, -H * 0.4); g.lineTo(10, 8); g.closePath(); g.ellipse(0, -H * 0.89, 5.5, 7, 0, 0, TAU); }
-  frame(g, x + p.s * 22, y + 4, 0, function () {
-    g.scale(-p.s, 1); g.globalAlpha = a * 0.9; g.fillStyle = '#100c18'; g.strokeStyle = '#b8a8ff'; g.lineWidth = 2; body(); g.stroke(); g.fill();
-    g.fillStyle = '#d8ccff'; [-1, 1].forEach(function (d) { g.beginPath(); g.moveTo(0, -H * 0.96); g.quadraticCurveTo(d * 11, -H * 1.04, d * 14, -H * 0.88); g.lineTo(d * 2, -H * 0.86); g.closePath(); g.fill(); });
-    frame(g, 19, -H * 0.68, an, function () { g.fillStyle = '#100c18'; g.strokeStyle = '#b8a8ff'; g.beginPath(); g.moveTo(0, -5); g.lineTo(16, -3.5); g.lineTo(16, 3.5); g.lineTo(0, 5); g.closePath(); g.stroke(); g.fill(); g.fillStyle = '#e4e8f4'; U.lens(g, 12, 58, 3.4); g.fill(); g.fillStyle = '#100c18'; U.lens(g, 14, 54, 1.2); g.fill(); });
-    if (sl > 0 && sl < 1) { g.globalAlpha = (1 - sl) * 0.9; g.strokeStyle = '#eef2ff'; g.lineWidth = 5; g.beginPath(); g.arc(19, -H * 0.68, 52, -2.3, an); g.stroke(); }
-    g.translate(0, -H - 14); g.globalAlpha = a; g.strokeStyle = MG.gold; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, 9, 0, TAU); g.stroke(); g.lineWidth = 1.6; g.beginPath();
-    for (i = 0; i < 8; i++) { var t = (nk + (nk > 0 && nk < 1 ? sin(nk * PI) * 0.25 : 0)) * PI / 4 + i * PI / 4; g.moveTo(cos(t) * 3, sin(t) * 3); g.lineTo(cos(t) * 13, sin(t) * 13); } g.stroke();
-  });
-  g.globalAlpha = 1;
-} });
-function megumi(sid, big) {
-  ult(sid, big, 'megumi', { col: MG.rim, pose: 'sink', snd: 'dark',
-    mark: function (c, e) { c.fx('megumi_pool', { x: c.cx, y: c.cy, r: big ? 44 : 34, lean: c.lite, dur: e.dur + (big ? 1 : 0.55) }); if (big) { c.fx('megumi_giant', { x: c.cx, y: c.cy, s: c.s, tn: e.dur - 0.22, ts: e.dur - 0.06, dur: e.dur + 0.95 }); c.at(e.dur - 0.22, function () { c.sfx('shieldSlam'); }); } },
-    beat: function (c, i, last, T) {
-      var x = c.cx, y = c.cy;
-      if (!big) { c.fx('megumi_dog', { x: x, y: y, s: c.s, c: MG.wolf, dur: 0.6 }); c.fx('megumi_dog', { x: x, y: y + 0.4, s: -c.s, c: MG.sh, d: 0.08, dur: 0.6 }); c.boom('dark').at(0.2, function () { c.sfx('kick').shake(0.2); }); }
-      else { c.boom('quakeHit').shake(0.45).stop(0.08).flash(MG.rim, 0.06); c.fx('crack', { x: x, y: y + 0.3, r: 44, n: 8, c: MG.gold, dur: 2.2 }); c.fx('shock', { x: x, y: y, r: 56, c: MG.rim, c2: MG.sh, w: 3, dur: 0.6 }); }
-      c.light(x, y, 44, MG.rim, 0.7, 0.4).burst(x, y - 0.3, [MG.sh, MG.rim, MG.wolf], big ? 18 : 10, { spd: 60, up: 40, life: 0.6 });
-    } });
-}
-megumi('w_megumi', false); megumi('w_megumi_x', true);
+// 그림자 연못은 nightford.js에서 판정을 따라 그린다.
 
 })();

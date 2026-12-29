@@ -152,16 +152,6 @@ guest('koby', ['#8fd0ff','#2f4fa8','#ffffff','#c8f0ff','#f2d6b0'], 'punch', 'bac
   stamp(g,FIST,c,fx,fy,s > 1 ? 3 : 2);
 });
 // ── 창병 ──
-// 카이도. 징 박힌 쇠몽둥이가 한 바퀴 돌고 번개가 갈라진다.
-guest('kaido', ['#b08ae8','#3a2a5a','#ffe45c','#ff7a5a'], 'thunderBig', 'back', 'self', function (g,p,f,x,y,s,c) {
-  var d = p.dx < 0 ? -1 : 1, a = -2.2+d*T*1.05*ease(f), r = 26*s, n = p.lean ? 6 : 10, i, j;
-  for (i = n; i >= 1; i--) { var b = a-d*i*.2; R(g,x+cos(b)*r-1,y-4+sin(b)*r*.55-1,3,3,i < 3 ? W : c[1]); }
-  for (j = 2; j <= 6; j++) { var xx = x+cos(a)*r*j/6, yy = y-6+sin(a)*r*.55*j/6; R(g,xx-3,yy-3,6,6,K); R(g,xx-2,yy-2,4,4,'#5a5468'); if (j%2) R(g,xx-1,yy-4,2,2,c[4]); }
-  for (i = 0; i < 3; i++) {
-    var za = a+(i-1)*.7, zx = x+cos(za)*r, zy = y-6+sin(za)*r*.55;
-    for (j = 0; j < 4; j++) R(g,zx+cos(za)*j*5*s+((j+rnd(f*10))%2 ? 2 : -2),zy+sin(za)*j*3*s-j*2,2,3,j%2 ? c[3] : W);
-  }
-});
 // 슈타르크. 큰 도끼를 내리찍으면 땅이 앞으로 길게 갈라진다.
 guest('stark', ['#ffb03a','#7a3a2a','#ffe98a','#ffe45c','#7a4a2c'], 'quakeHit', 'hop', 'line', function (g,p,f,x,y,s,c) {
   var k = u01(f*4), q = ease(u01((f-.2)/.5)), L = min(80,p.reach), n = p.lean ? 8 : 12, i;

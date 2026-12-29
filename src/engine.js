@@ -1271,7 +1271,7 @@ var traceWi = Object.create(null);
  'frankenstein', 'namor', 'leorio', 'daenerys', 'chahaein', 'khun', 'bam', 'sera', 'renji', 'mantis', 'elssa', 'fern', 'kurt', 'flash', 'junghyuk', 'grogu', 'hermione', 'woody', 'mustang', 'tsuyu', 'hippocrates', 'akaza', 'frieza', 'beida', 'jogo', 'kenshiro', 'cassie', 'hisoka', 'kizaru', 'endeavor', 'hyunsu', 'gohan', 'doraeng', 'tanjiro', 'minato', 'robin', 'reed', 'huatuo', 'dooly', 'soro', 'jeangrey', 'zenitsu', 'ribawi', 'catwoman', 'endorsi',
  'gildong', 'tanjiru', 'douner', 'quicksilver', 'frieren', 'nick', 'ghost', 'hyungseok',
  'sauron', 'jongin', 'luke', 'mikasa', 'shrek', 'dash', 'ttochi', 'aki', 'mahito', 'ulquiorra', 'mando', 'skat', 'hansolo', 'hunk', 'tigress', 'dumbledore',
- 'krillin', 'todo', 'nostradamus', 'jiraiya', 'pito', 'mbaku', 'johnny'].forEach(function (id) { traceWi[id] = true; });
+ 'megumi', 'orochimaru', 'toni', 'jjangi', 'kaido', 'nezuko', 'krillin', 'todo', 'nostradamus', 'jiraiya', 'pito', 'mbaku', 'johnny'].forEach(function (id) { traceWi[id] = true; });
 P.seqBeat = function (Q, part) {
   var u = Q.u, S = SK[Q.sk], i = Q.bi, tiles = Q.tiles, vs, more = part && part.more;
   if (more) Q.sub=(Q.sub||0)+1;

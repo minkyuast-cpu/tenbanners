@@ -33,7 +33,6 @@ function stamp(g, rows, c, x, y, z, flip) {
 var FIST = ['.0000000.','050505050','055555550','055555550','000000550','055550550','.0222220.','.0000000.'];
 var PAW = ['.0.0.0.','0503050','.0.0.0.','.00000.','0555550','0553550','.00000.'];
 var RAY = ['....0....','...010...','..01110..','.0114110.','011111110','.0011100.','...010...','...010...','....0....'];
-var DOG = ['00...00.','040.040.','04404440','04444340','04444440','.0444400','..0000..'];
 
 
 // id, [으뜸, 어두운, 곁, 각성한 으뜸, 그 사람만의 빛깔...], 소리, 몸짓, 겨눔(self 제자리 · line 앞으로 · tile 맞는 자리 · multi 맞는 칸마다), 그리기
@@ -168,15 +167,6 @@ guest('edward', ['#8fd0ff','#6a5a4a','#c8b090','#c8f0ff'], 'quakeHit', 'sink', '
 // ── 궁병 ──
 // 아키의 손과 여우, 시곗바늘은 brasshour.js에서 이어 그린다.
 // ── 승려 ──
-// 네즈코. 분홍 불이 둘레에 번지고 걷어찬다.
-guest('nezuko', ['#ff7ab8','#c83a7a','#ffd0e8','#ff5a8a'], 'kick', 'hop', 'self', function (g,p,f,x,y,s,c) {
-  var q = ease(u01(f*2)), r = 28*s*q, n = p.lean ? 6 : 10, i, d = p.dx < 0 ? -1 : 1;
-  for (i = 0; i < n; i++) {
-    var a = i*T/n+.3, h = max(3,rnd((8+4*sin(f*28+i*2))*s)), xx = x+cos(a)*r, yy = y+4+sin(a)*r*.5;
-    R(g,xx-2,yy-h,4,h,c[1]); R(g,xx-1,yy-h+2,2,max(1,h-3),c[3]); R(g,xx-2,yy-2,4,2,c[2]);
-  }
-  for (i = 0; i < 7; i++) { var b = -2.4+i*.5+f*4; R(g,x+d*cos(b)*14*s-1,y-8+sin(b)*10*s-1,3,3,i > 4 ? W : c[1]); }
-});
 // 요르. 긴 바늘이 세 방향에서 한 점으로 꽂히고 붉은 꽃잎이 진다.
 guest('yor', ['#f2c84a','#22222c','#e0342c','#ffe98a'], 'slash', 'spin', 'multi', function (g,p,f,x,y,s,c) {
   var d = (p.beat%3)*.08, q = u01((f-d)*5), i, j;
@@ -208,14 +198,6 @@ guest('anya', ['#ff9db8','#c85a8a','#ffe45c','#ffc8dc','#d8b070'], 'holy', 'hop'
   for (i = 0; i < (p.lean ? 2 : 4); i++) { var a = i*T/4+f*3; spark(g,x+cos(a)*26*s,y-18+sin(a)*12*s,rnd(3*s),c[3]); }
 }, true);
 // ── 법사 ──
-// 메구미. 그림자가 바닥에 고이고 그 속에서 개가 솟는다.
-guest('megumi', ['#7a8ad8','#16161e','#f4f0e8','#a8b8ff','#e0342c'], 'dark', 'sink', 'tile', function (g,p,f,x,y,s,c) {
-  var q = ease(u01(f*2.6)), r = 30*s*q, i, up = ease(u01((f-.2)*2.4));
-  for (i = -2; i <= 2; i++) { var w = rnd(r*Math.sqrt(1-i*i/6.5)); R(g,x-w,y+3+i*3,w*2,3,c[2]); }
-  ring(g,x,y+4,r,r*.5,p.lean ? 8 : 12,2,c[1],f*2);
-  for (i = 0; i < (p.lean ? 3 : 6); i++) { var a = i*T/6+.4, h = rnd((8+6*sin(f*14+i))*s*q); R(g,x+cos(a)*r*.8-1,y+3+sin(a)*r*.4-h,2,h,c[2]); }
-  stamp(g,DOG,[K,c[1],c[2],c[5],W],x-9*s,y+8-20*up,s > 1 ? 3 : 2); stamp(g,DOG,[K,c[1],c[2],c[5],c[2]],x+9*s,y+10-18*up,s > 1 ? 3 : 2,true);
-});
 // 루키아. 바닥에 둥근 달이 그려지고 그 위로 얼음 기둥이 하늘까지 선다.
 guest('rukia', ['#d8f6ff','#6ab0e8','#ffffff','#ffffff'], 'iceBreak', 'rise', 'tile', function (g,p,f,x,y,s,c) {
   var q = ease(u01(f*3)), r = 22*s*q, h = rnd(70*s*ease(u01((f-.2)*2.6))), i;

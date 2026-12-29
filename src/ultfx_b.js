@@ -140,52 +140,6 @@ function sup(sid, big) {
     } });
 }
 
-// ───────── 토니 스타크 · 겨눔 육각형과 손바닥 광선 / 작은 유도탄 떼와 큰 빛줄기 ─────────
-var TN = { red: '#b41c24', deep: '#4c0c14', gold: '#ffc84a', C: ['#f6ffff', '#7ae6ff', '#2c9ce0'] };
-function hex(g, r, a0) { g.beginPath(); for (var i = 0; i < 6; i++) g[i ? 'lineTo' : 'moveTo'](cos(a0 + i * PI / 3) * r, sin(a0 + i * PI / 3) * r); g.closePath(); }
-X.kind('toni_aim', { L: 0, draw: function (g, p, f, time, V, x, y) {      // 바깥에서 조여드는 겨눔 육각형
-  var o = X.ease(sg(f, 0, 0.7)), i, r = p.r * (2 - o); g.save(); g.translate(x, y); g.scale(1, 0.62); g.strokeStyle = TN.C[1]; g.globalAlpha = min(1, f * 6) * (f > 0.9 ? (1 - f) * 10 : 1); g.lineWidth = 2; hex(g, r, o * 1.05); g.stroke(); g.lineWidth = 1.2; hex(g, r * 0.62, -o * 1.05); g.stroke(); g.fillStyle = TN.gold; for (i = 0; i < 4; i++) { g.save(); g.rotate(i * PI / 2); pts(g, [[r * 1.05, 0], [r * 1.35, -5], [r * 1.35, 5]]); g.fill(); g.restore(); } g.restore(); g.globalAlpha = 1;
-} });
-X.kind('toni_hand', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 활짝 편 붉은 갑옷 손과 손바닥 불빛
-  var a = min(1, f * 8) * (f > 0.85 ? (1 - f) / 0.15 : 1), el = f * p.dur, rc = p.rec ? p.rec.reduce(function (m, t) { return el > t ? max(m, 1 - (el - t) / 0.12) : m; }, 0) : 0, i, s = cos(p.a) < -0.01 ? -1 : 1; U.frame(g, x, y - 6, p.a, function () { g.scale(p.sz, p.sz * s); g.translate(-rc * 5, 0); g.globalAlpha = a; g.fillStyle = TN.gold; pts(g, [[-34, -9], [-8, -13], [-2, -16], [-2, 15], [-8, 12], [-34, 8]]); g.fill(); g.fillStyle = TN.red; pts(g, [[-34, -7], [-12, -10], [-12, 9], [-34, 6]]); g.fill(); g.fillStyle = TN.deep; pts(g, [[-9, -11], [-3, -14], [-3, 13], [-9, 10]]); g.fill();
-    for (i = 0; i < 4; i++) { g.save(); g.translate(-4, -11.5 + i * 6.6); g.rotate(-0.78 + i * 0.3); g.fillStyle = TN.gold; g.fillRect(0, -3, 21 - (i === 3 ? 4 : 0), 6); g.fillStyle = TN.red; g.fillRect(1, -1.9, 8, 3.8); g.fillRect(11, -1.9, 7 - (i === 3 ? 3 : 0), 3.8); g.restore(); } g.save(); g.translate(-6, 11); g.rotate(1); g.fillStyle = TN.gold; g.fillRect(0, -3.4, 15, 6.8); g.fillStyle = TN.red; g.fillRect(1.5, -2, 11, 4); g.restore();
-    g.fillStyle = TN.C[1]; ell(g, 0, 1, 5, 8); g.fill(); g.fillStyle = TN.C[0]; ell(g, 1, 1, 3.2, 5.6); g.fill(); g.globalAlpha = a * 0.3; g.fillStyle = TN.C[1]; ell(g, 2, 1, 12, 15); g.fill(); }); g.globalAlpha = 1;
-} });
-X.kind('toni_ray', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 곧고 또렷한 빛줄기를 따라 육각 고리가 날아간다
-  var el = f * p.dur, tx = p.x1 * 16 + 8, ty = p.y1 * 16 + 4, L = Math.hypot(tx - x, ty - y + 6), a = f > 0.6 ? (1 - f) / 0.4 : 1, h = L * out(el / 0.07), i, q, w = p.w * (0.25 + 0.75 * a), C = TN.C;
-  U.frame(g, x, y - 6, Math.atan2(ty - y + 6, tx - x), function () { [[2, C[2], 0.28], [1.15, C[1], 1], [0.62, C[0], 1]].forEach(function (m) { g.globalAlpha = a * m[2]; g.fillStyle = m[1]; pts(g, [[0, -w * m[0]], [h, -w * m[0]], [h + w * m[0], 0], [h, w * m[0]], [0, w * m[0]]]); g.fill(); }); for (i = 0; i < p.n; i++) { q = V.calmN ? (i + 0.5) / p.n : u01(f * 1.5 - i * 0.13); if (!q || q >= 1) continue; g.save(); g.translate(h * q, 0); g.scale(0.42, 1); g.globalAlpha = a; g.strokeStyle = C[0]; g.lineWidth = 2; hex(g, w * 2 + 5, PI / 6); g.stroke(); g.restore(); } }); g.globalAlpha = 1;
-} });
-X.kind('toni_pop', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 육각으로 퍼지는 폭발과 튀어 오르는 육각 조각
-  var o = out(f * 3), a = f > 0.4 ? (1 - f) / 0.6 : 1, i, b, d, C = TN.C; g.save(); g.translate(x, y - p.r * 0.2); g.scale(1, 0.8); [[1.25, C[2], 0.3], [1, C[1], 0.95], [0.68 - f * 0.3, C[0], 1]].forEach(function (m, z) { g.globalAlpha = a * m[2]; g.fillStyle = m[1]; hex(g, p.r * o * m[0], PI / 6 + z * 0.1 + f * 0.5); g.fill(); }); g.strokeStyle = TN.gold; g.lineWidth = 3 * (1 - f) + 0.3; g.globalAlpha = a; hex(g, p.r * (0.9 + o * 0.75), PI / 6 - f * 0.4); g.stroke();
-  for (i = 0; i < p.n; i++) { b = i / p.n * PI * 2 + 0.3; d = p.r * (0.7 + o * (0.7 + hs(i, p.sd) * 0.6)); g.save(); g.translate(cos(b) * d, sin(b) * d - sin(PI * f) * 16); g.fillStyle = i % 2 ? C[1] : TN.gold; hex(g, 4.6 * (1 - f * 0.6), f * 5 + i); g.fill(); g.restore(); } g.restore(); g.globalAlpha = 1;
-} });
-X.kind('toni_dart', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 어깨에서 떠올라 휘어 내려가는 작은 유도탄
-  var tx = p.x1 * 16 + 8, ty = p.y1 * 16 + 4, P = [], i, q; function at(q) { var m = 1 - q; return [m * m * x + 2 * m * q * p.mx + q * q * tx, m * m * (y - 14) + 2 * m * q * p.my + q * q * ty]; } for (i = 0; i <= 5; i++) P.push(at(max(0, f - i * 0.07))); if (f < 0.04) return; g.globalAlpha = 0.6; g.fillStyle = '#ffb060'; band(g, P, function (u) { return 3 * (1 - u); }); g.fill(); g.globalAlpha = 1; q = Math.atan2(P[0][1] - P[1][1], P[0][0] - P[1][0]); U.frame(g, P[0][0], P[0][1], q, function () { g.fillStyle = TN.gold; pts(g, [[8, 0], [2, -3.2], [-6, -3.2], [-9, -5], [-9, 5], [-6, 3.2], [2, 3.2]]); g.fill(); g.fillStyle = TN.red; g.fillRect(-5, -1.8, 7, 3.6); });
-} });
-function toni(sid, big) {
-  var C = TN.C;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'toni', own: 1,
-    cast: function (c) { con(c); c.dim(big ? 1.7 : 1).castPose(C[1]).sfx('charge'); },
-    mark: function (c, e) {
-      var T = e.dur, a = Math.atan2(c.cy - c.o[1], c.cx - c.o[0]), i; c.am = a; c.fx('toni_aim', { x: c.cx, y: c.cy, r: big ? 34 : 26, dur: T + 0.08 }); if (!big) { c.fx('toni_hand', { x: c.o[0] + cos(a) * 1.1, y: c.o[1] + sin(a) * 1.1, a: a, sz: 1, rec: [T, T + 0.15, T + 0.3, T + 0.58], dur: T + 0.95 }); return; }
-      for (i = 0; i < (c.lite ? 5 : 8); i++) (function (i) { var b = i * 2.4, r = 0.8 + (i % 3) * 0.7, px = c.cx + cos(b) * r, py = c.cy + sin(b) * r * 0.8, d = T - 0.3 + i * 0.045; c.at(d, function () { c.fx('toni_dart', { x: c.o[0], y: c.o[1], x1: px, y1: py, mx: (c.o[0] * 0.55 + px * 0.45) * 16 + 8 + ((i % 4) - 1.5) * 26 * -sin(a), my: min(c.o[1], py) * 16 - 46 - (i % 3) * 18, dur: 0.32 }); if (i % 3 === 0) c.sfx('swoosh'); }); c.at(d + 0.31, function () { c.fx('toni_pop', { x: px, y: py, r: 13, n: 3, dur: 0.36 }); c.burst(px, py, ['#ffb060', TN.gold, '#4a4038'], 4, { spd: 80, up: 40, grav: 150, life: 0.4, size: 2 }); if (i % 2 === 0) c.sfx('boom').shake(0.12); }); })(i);
-    },
-    beat: function (c) {
-      var x = c.cx, y = c.cy, a = c.am == null ? c.a0 : c.am, hx = c.o[0] + cos(a) * 1.2, hy = c.o[1] + sin(a) * 1.2, f = big ? 0.72 : 0.58;
-      if (!big) [0, 0.15, 0.3].forEach(function (t, i) { c.at(t, function () { c.sfx('thunder').shake(0.14).fx('toni_ray', { x: hx, y: hy, x1: x + (i - 1) * 0.7, y1: y + (i % 2 ? -0.5 : 0.3), w: 3.4, n: 2, dur: 0.2 }); c.fx('toni_pop', { x: x + (i - 1) * 0.7, y: y + (i % 2 ? -0.5 : 0.3), r: 17, n: 3, dur: 0.35 }); }); });
-      else { c.boom('boom').shake(0.25).stop(0.05).light(x, y, 40, '#ffb060', 0.7, 0.4); c.at(f - 0.24, function () { c.sfx('charge').fx('toni_core', { x: c.o[0] + cos(a) * 0.7, y: c.o[1] + sin(a) * 0.7, a: a, dur: 0.95 }); }); }
-      if (!big) c.stop(0.04).light(x, y, 34, C[1], 0.7, 0.4);
-      c.at(f, function () {
-        c.boom('thunder').shake(big ? 0.45 : 0.3).stop(big ? 0.09 : 0.06).flash(C[0], big ? 0.1 : 0.07).light(x, y, 44, C[1], 0.8, 0.5).streak(big ? 12 : 6, a, C[1], 0.4, 0.25); if (big) c.wash(C[1], 0.1, 0.7);
-        c.fx('toni_ray', { x: big ? c.o[0] + cos(a) * 0.7 : hx, y: big ? c.o[1] + sin(a) * 0.7 : hy, x1: x, y1: y, w: big ? 14 : 7, n: big ? 5 : 3, dur: big ? 0.75 : 0.42 }); c.fx('uf_scar', { x: hx, y: hy + 0.3, a: a, len: Math.hypot(x - hx, y - hy) * 16, w: big ? 3.4 : 2, c: C[2], c2: C[1], grow: 0.06, dur: 2.4 });
-        c.at(0.08, function () { c.boom('boom').fx('toni_pop', { x: x, y: y, r: big ? 46 : 31, n: big ? 10 : 6, dur: big ? 0.8 : 0.6 }); c.fx('crack', { x: x, y: y + 0.3, r: big ? 42 : 28, n: big ? 11 : 8, c: C[1], dur: 2.4 }); boomBits(c, x, y, [C[0], C[1]], big ? 22 : 14); });
-      });
-    } });
-}
-X.kind('toni_core', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 빛줄기의 입구: 세 도막 고리가 돌며 조인다
-  var el = f * p.dur, o = out(el / 0.22), a = min(1, f * 8) * (f > 0.75 ? (1 - f) * 4 : 1), i, r = 40 - 18 * o, k = V.calmN ? 0 : el * 5; U.frame(g, x, y - 6, p.a, function () { g.scale(0.5, 1); [[TN.deep, 9], [TN.gold, 6], [TN.C[1], 2.2]].forEach(function (m) { g.strokeStyle = m[0]; g.lineWidth = m[1]; g.globalAlpha = a; for (i = 0; i < 3; i++) { g.beginPath(); g.arc(0, 0, r, k + i * PI * 2 / 3, k + i * PI * 2 / 3 + 1.6); g.stroke(); } }); g.fillStyle = TN.C[1]; g.globalAlpha = a * 0.35; ell(g, 0, 0, r * o, r * o); g.fill(); g.globalAlpha = a; g.fillStyle = TN.C[0]; ell(g, 0, 0, 12 * o, 12 * o); g.fill(); }); g.globalAlpha = 1;
-} });
-
 gwang('w_gwanggaeto', false); gwang('w_gwanggaeto_x', true); minato('w_minato', false); minato('w_minato_x', true);
-vege('w_vegeta', false); vege('w_vegeta_x', true); sup('w_superman', false); sup('w_superman_x', true); toni('w_toni', false); toni('w_toni_x', true);
+vege('w_vegeta', false); vege('w_vegeta_x', true); sup('w_superman', false); sup('w_superman_x', true);
 })();

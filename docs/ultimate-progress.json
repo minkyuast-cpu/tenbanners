@@ -361,5 +361,13 @@
   {"id":"pito","cls":"cle","version":"8.7.68"},
   {"id":"maitogai","cls":"cav","version":"8.7.68"},
   {"id":"mbaku","cls":"pike","version":"8.7.68"},
-  {"id":"johnny","cls":"fly","version":"8.7.68"}
+  {"id":"johnny","cls":"fly","version":"8.7.68"},
+  {"id":"nupi","cls":"mar","version":"8.7.69"},
+  {"id":"toni","cls":"fly","version":"8.7.69"},
+  {"id":"gonan","cls":"arc","version":"8.7.69"},
+  {"id":"megumi","cls":"mag","version":"8.7.69"},
+  {"id":"jjangi","cls":"cav","version":"8.7.69"},
+  {"id":"kaido","cls":"pike","version":"8.7.69"},
+  {"id":"nezuko","cls":"cle","version":"8.7.69"},
+  {"id":"orochimaru","cls":"sha","version":"8.7.69"}
 ]

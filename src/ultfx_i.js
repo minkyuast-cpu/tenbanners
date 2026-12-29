@@ -37,41 +37,10 @@ function sanji(sid, big) {
 }
 sanji('w_sanji', false); sanji('w_sanji_x', true);
 
-// ───────── 네즈코 · 뿌린 피가 방울방울 터지며 휘는 분홍 불길이 이어 붙고, 마지막에 화면 가운데서 큰 불꽃 한 송이 (각성은 더 크고 더 많이) ─────────
-var NZ = { pk: '#ff5aa8', hot: '#ffd0ec', deep: '#7a1450', drop: '#e8346a' };
-function tongue(g, h, w, bend) { g.beginPath(); g.moveTo(-w, 0); g.quadraticCurveTo(-w * 1.6 - bend * 0.3, -h * 0.5, bend, -h); g.quadraticCurveTo(bend * 0.2, -h * 0.5, w * 0.9 + bend * 0.7, -h * 0.74); g.quadraticCurveTo(w * 0.5, -h * 0.4, w * 1.1, -h * 0.2); g.quadraticCurveTo(w * 1.2, -h * 0.05, w, 0); g.quadraticCurveTo(0, w * 0.6, -w, 0); g.closePath(); g.fill(); }      // 휘고 끝이 갈라지는 불혀
-function flare(g, h, w, bend, a) { g.globalAlpha = a; g.fillStyle = NZ.deep; g.save(); g.scale(1.22, 1.12); tongue(g, h, w, bend); g.restore(); g.fillStyle = NZ.pk; tongue(g, h, w, bend); g.fillStyle = NZ.hot; g.save(); g.scale(0.5, 0.6); tongue(g, h, w, bend); g.restore(); }
-X.kind('nezuko_chain', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var i, n = p.lean ? 5 : p.n, t0, q, an, r, fx, fy, h, wob = V.calmN ? 0 : f * 16;
-  for (i = 0; i < n; i++) {
-    t0 = i / n * 0.6; q = (f - t0) / 0.38; an = p.a + PI + i * 2.39; r = 10 + i / n * p.r; fx = x + cos(an) * r; fy = y + 2 + sin(an) * r * 0.55;
-    if (q < 0) continue;
-    if (q < 0.25) { g.globalAlpha = 1; g.fillStyle = NZ.drop; blob(g, fx, fy - 4 - (0.25 - q) * 20, 2.2, 2.8); g.fill(); continue; }      // 떨어지는 피 한 방울
-    if (q > 1) continue; h = (p.big ? 22 : 17) * sin(PI * u01((q - 0.25) / 0.75)) + 4;
-    g.save(); g.translate(fx, fy); flare(g, h * 1.2, h * 0.24, sin(wob + i) * h * 0.5, 1 - u01((q - 0.75) / 0.25)); g.save(); g.rotate(-0.5); flare(g, h * 0.6, h * 0.22, -h * 0.1, 0.8 * (1 - q)); g.restore(); g.save(); g.rotate(0.55); flare(g, h * 0.55, h * 0.2, h * 0.12, 0.8 * (1 - q)); g.restore(); g.restore();
-  }
-  g.globalAlpha = 1;
-} });
-X.kind('nezuko_rose', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var e = out(f / 0.3), a = f < 0.55 ? 1 : 1 - (f - 0.55) / 0.45, H = (p.big ? 44 : 34) * e, i, n = p.lean ? 6 : 9;
-  g.save(); g.translate(x + p.s * 14, y - 10);
-  for (i = 0; i < n; i++) { g.save(); g.rotate(i * PI * 2 / n + f * 1.5); g.scale(1, 0.85); flare(g, H, H * 0.3, H * 0.18, a); g.restore(); }
-  g.globalAlpha = a; g.fillStyle = NZ.hot; blob(g, 0, 0, H * 0.22, H * 0.2); g.fill(); g.fillStyle = W; blob(g, 0, 0, H * 0.1, H * 0.09); g.fill();
-  g.restore(); g.globalAlpha = 1;
-} });
+// 발끝에서 번지는 분홍 꽃불은 roseheel.js에서 실제 두 타와 여섯 타에 맞춰 그린다.
 function nezuko(sid, big) {
   var S = DS.SKILLS[sid]; if (!S) return;
   U.combo(sid, { beats: [0.4, 0.8], w: [0.4, 0.6], k: big ? U.mi.nzx : U.mi.nz, desc: S.desc.replace('뿌리고 걷어차 둘레 2칸 적에게 기공', '뿌려 꽃처럼 터뜨리고 걷어차 둘레 2칸 적에게 두 번 모두 기공').replace('둘레 2칸 적에게 기공 260%', '분홍 불꽃이 터지고 걷어차 둘레 2칸 적에게 모두 기공 260%') });
-  var B = DS.SKILLS[sid].beats || [0];
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'nezuko', own: 1,
-    cast: function (c) { cast0(c, NZ.pk, 'sink', B[0], 3); c.sfx('fire'); c.fx('nezuko_chain', { x: c.ux, y: c.uy, a: c.a0, r: big ? 40 : 30, n: big ? 10 : 7, big: big, lean: c.lite, dur: B[1] + 0.1 }); },
-    beat: function (c, i, last) {
-      c.hits(function (x, y) { c.burst(x, y - 0.4, [NZ.pk, NZ.hot, W], last ? 5 : 3, { spd: 60, up: 26, life: 0.4, size: 2 }); }, 6);
-      if (!last) { c.boom('fire').shake(0.16).light(c.o[0], c.o[1], 30, NZ.pk, 0.6, 0.2); return; }
-      if (!c.calm) c.pose('hop', 0.25, 5).lunge(c.dx, c.dy);
-      c.fx('nezuko_rose', { x: c.o[0], y: c.o[1], s: c.s0, big: big, lean: c.lite, dur: big ? 0.8 : 0.65 });
-      c.boom('fireRoar').shake(big ? 0.38 : 0.26).stop(big ? 0.07 : 0.05).light(c.o[0], c.o[1], big ? 42 : 34, NZ.pk, 0.8, 0.3);
-    } });
 }
 nezuko('w_nezuko', false); nezuko('w_nezuko_x', true);
 
