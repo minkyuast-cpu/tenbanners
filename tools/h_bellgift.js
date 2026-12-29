@@ -1,4 +1,4 @@
-// 두 복주머니의 귀속, 파괴, 장착과 사냥 골드를 실제 장비·전투 함수로 확인한다.
+// 두 복주머니의 귀속, 강화 초기화, 장착과 사냥 골드를 실제 장비·전투 함수로 확인한다.
 'use strict';
 const A=require('node:assert/strict'),D=require('./load')(),gift=D.bellGift;
 function start(rare,cls='inf'){
@@ -24,7 +24,19 @@ for(const rare of [false,true]){
     A.equal(D.enhance(s,{id:item,prot:true},()=>{throw Error('부적');}),null);A.equal(JSON.stringify(s),before);
     const trial=JSON.parse(before);
     const loss=D.enhance(trial,{id:item},()=>rate/100);
-    A(!loss.ok&&!loss.kept&&!trial.gear[item]&&!trial.lock[item]);
+    A(!loss.ok&&loss.kept&&!loss.prot);A.equal(loss.to.id,id);
+    A.equal(trial.gear[id],1);A.equal(trial.lock[id],1);
+    A.equal(trial.gold,s.gold-D.enhCost(g));A.equal(trial.items.prot,10);
+    A.equal(loss.to.pouch,rare?3:2);A.equal(D.enhRate(loss.to),80);
+    A.deepEqual(trial.gh[id],s.gh[item]);
+    if(n){A(!trial.gear[item]&&!trial.lock[item]&&!trial.gh[item]);}
+    const dressed=JSON.parse(before);
+    const wearer=dressed.chars[dressed.hero];
+    A(D.equip(dressed,wearer,item));
+    const reset=D.enhance(dressed,{ch:dressed.hero,sl:'a'},()=>rate/100);
+    A(reset.kept&&!reset.ok&&!dressed.gear[id]);A.equal(wearer.a,id);
+    A.equal(dressed.lock[id],1);A.equal(D.cmdSpec(wearer,true).fx.huntGold,rare?3:2);
+    A.equal(D.enhance(dressed,{ch:dressed.hero,sl:'a'},()=>.79).to.id,id+'+1');
     A(!gift.grant(trial,rare)&&!gift.grant(trial,!rare));
     const win=D.enhance(s,{id:item},()=>rate/100-.00001);
     A(win.ok&&win.to);item=win.to.id;A.equal(s.lock[item],1);A.equal(s.items.prot,10);
@@ -41,7 +53,8 @@ for(const rare of [false,true]){
     A(D.gearFits(cls,D.gear(id)));A(D.equip(s,ch,id));
     A.equal(D.charStats(ch).hp,Math.max(1,Math.round(hp/10)),cls);
     const loss=D.enhance(s,{ch:s.hero,sl:'a'},()=>.999);
-    A(!loss.ok&&!ch.a&&!s.gear[id]);A(!gift.grant(s,rare));
+    A(!loss.ok&&loss.kept&&ch.a===id&&!s.gear[id]);A(!gift.grant(s,rare));
+    A.equal(D.charStats(ch).hp,Math.max(1,Math.round(hp/10)));D.unequip(s,ch,'a');A.equal(s.gear[id],1);
     A.equal(D.charStats(ch).hp,hp);
   }
 }
@@ -65,4 +78,4 @@ for(const rare of [false,true])for(const mode of ['zone','scn'])for(const change
 const R=D.sunRaid,d=R.bell.day,go=R.first+d*R.day+R.intro;
 const rows=['hero','zero','lobby'].map((id,i)=>({id,d,hero:{},dmg:i?0:R.maxHp(d),late:i?0:120000,joined:go-20,at:i===2?go-1:go+190000}));
 const a=R.cleared(rows,true);A.equal(a.winner.id,'hero');A.equal(a.list.map(x=>x.id).join(','),'hero,zero');
-console.log('PASS 첫 종 · 두 등급 × 열 병과, 8단계 경계, 영구 파괴, 전투 참가와 대기실 구분, 사냥 20조건');
+console.log('PASS 첫 종 · 두 등급 × 열 병과, 8단계 경계, 실패 후 원래 등급 +0, 전투 참가와 대기실 구분, 사냥 20조건');

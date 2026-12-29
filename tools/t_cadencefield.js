@@ -195,6 +195,11 @@ module.exports=async (page,shot,L)=>{
           if(id==='attuma'&&big||id==='buggy')traces.push([victim,'snare']);
           if(id==='dukchun'||id==='hooni')traces.push([actor,'vow']);
           if(id==='hooni')traces.push([actor,'attire']);
+          if(id==='gamora')traces.push([victim,'splinter']);
+          if(id==='schweitzer')traces.push([actor,'linkage']);
+          if(id==='palpatine')traces.push([victim,'smudge']);
+          if(id==='nelson')traces.push([victim,'snare']);
+          if(id==='yoruichi'||id==='nelson'&&big)traces.push([victim,'seam']);
           for(const [who,slot] of traces)check(!!M.worn(v,who,slot),'남은 효과 '+slot);
           for(const who of [actor,victim]){
             const pen=cv.getContext('2d');
@@ -222,5 +227,5 @@ module.exports=async (page,shot,L)=>{
     return {fields,duels,inherited,errors:D.skfx.stat.err,counts};
   },roster);
   console.log('hits',result.counts.join(','));
-  L.assert(result.fields===342&&result.duels===684&&result.inherited===620&&!result.errors,'들판 342회, 전당 양쪽 684회와 계승 620회');
+  L.assert(result.fields===356&&result.duels===712&&result.inherited===648&&!result.errors,'들판 356회, 전당 양쪽 712회와 계승 648회');
 };

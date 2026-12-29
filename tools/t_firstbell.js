@@ -25,6 +25,30 @@ module.exports=async(p,shot,L)=>{
     return el.scrollWidth<=el.clientWidth+1&&el.scrollHeight<=el.clientHeight+1&&cv.clientWidth>0&&cv.clientHeight>0;
   }),'조작부와 전장 크기');
   await L.sleep(400);await shot('intro');await fit();
+  const art=await ev(async()=>{
+    const D=DS,A=D.sunRaid.bell.art;
+    await new Promise(resolve=>{if(D.blWhen(['winterbell'],resolve))resolve();});
+    const src=D.blImg('winterbell'),cv=document.createElement('canvas');
+    cv.width=cv.height=360;
+    const g=cv.getContext('2d',{willReadFrequently:true});
+    function frame(phase,elapsed,t,calm){
+      g.clearRect(0,0,360,360);g.save();g.translate(180,265);
+      A.boss(g,31,t,phase,elapsed,t%1,t%1,t%1,Math.sin(t),calm,0);
+      if(g.globalAlpha!==1||g.getTransform().e!==180)throw Error('관절 좌표 복원');
+      g.restore();
+      const d=g.getImageData(0,0,360,360).data;
+      let n=0,col=new Set(),hash=0;
+      for(let i=3;i<d.length;i+=4)if(d[i]>50){
+        n++;col.add((d[i-3]<<16)|(d[i-2]<<8)|d[i-1]);hash=(hash*31+d[i-2]+i)|0;
+      }
+      if(n<3700||col.size<320)throw Error('원화 누락 '+[phase,elapsed,n,col.size]);
+      return hash;
+    }
+    const states=[frame(1,0,0),frame(1,0,.7),frame(3,0,.7),frame(4,490,.3),frame(4,997,.4),frame(4,2500,.4)];
+    return src.width===src.height&&src.width>=600&&new Set(states).size===states.length&&
+      frame(1,0,0,true)===frame(1,0,.7,true)&&frame(4,500,0,true)===frame(4,2300,.64,true);
+  });
+  A(art,'방울과 앞발, 눈, 마지막 막 전환과 동작 줄이기');
   await go(10);await p.tap('[data-light]');await go(930);
   A(await ev(()=>view.peers.length===2&&view.u.dmg>0&&view.fight.pack().hits.length),'직접 평타, 연습 동료 둘');
   await go(3100);await fit();await shot('charge');

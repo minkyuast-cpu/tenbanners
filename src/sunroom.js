@@ -247,6 +247,7 @@ function practice(parent,champ){
 // 새해의 입장과 수령은 첫 토벌의 내역과 따로 읽고 쓴다.
 // 이 창이 열린 채 개방 시각을 지나도 다시 시작할 필요가 없다.
 D.bellNotice.actions=function(o){
+  R.bell.art.warm();
   var footer=document.createElement('footer'),busy=false,first=R.first+R.bell.day*R.day-R.lobby;
   footer.innerHTML='<small></small><button class="btn gold wide" data-belljoin></button>';
   o.querySelector('.sheet').appendChild(footer);
@@ -314,7 +315,7 @@ function play(net,s,rows,drill){
     '<div class="sr-talk"><div role="log"></div><form><input maxlength="44" placeholder="대기실에 한마디" aria-label="채팅" autocomplete="off"><button>전송</button><button type="button" data-warmup>연습</button></form></div>'+
     '<div class="sr-fight" hidden><div class="sr-alert"></div><div class="sr-hud"></div>'+
     '<div class="sr-keys"></div></div>',drill?'sr-room sr-drill':'sr-room');
-  if(course)o.classList.add('bell-room');
+  if(course){o.classList.add('bell-room');B.art.warm();}
   var $=function(q){return o.querySelector(q);},cv=$('canvas'),board=R.field(cv),chat=$('input'),log=$('[role=log]');
   var u=Object.assign({},drill?drill.me:net.me),st=R.stats(u.hero),seen=Object.create(null),sum=0,roster=[],note=null;
   if(course)u.course=course;

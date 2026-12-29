@@ -384,7 +384,7 @@ function build(id) {
         g.pouch = X.pouch + en;
         engAdd(f, 'huntGold', g.pouch);
         g.special.push('모든 병과 · 사냥 골드 ' + g.pouch + '배 · 첫 타격부터 처치까지 착용자가 살아 있어야 한다');
-        g.special.push('최대 +8 · 첫 강화부터 부적 불가 · 실패 시 영구 파괴');
+        g.special.push('최대 +8 · 첫 강화부터 부적 불가 · 실패하면 장비는 남고 강화만 +0');
       }
       else if (k === 'ult') { f.ult = X.ult; g.special.push('장착 중 필살기 교체 · ' + DS.SKILLS[X.ult].name); }
       else if (k === 'skill') { f.skills = [X.skill]; var skn = DS.SKILLS[X.skill].name, skc = skn.charCodeAt(skn.length - 1); g.special.push('기술 「' + skn + '」' + (skc >= 0xAC00 && skc <= 0xD7A3 && (skc - 0xAC00) % 28 ? '을' : '를') + ' 쓸 수 있다'); }      // 받침에 맞춘 조사
@@ -1144,8 +1144,8 @@ DS.enhance = function (save, ref, rnd) {
   var ch = ref && ref.ch ? save.chars[ref.ch] : null, id = ch ? ch[ref.sl === 'a' ? 'a' : 'w'] : ref && ref.id, r = save.gh && id && own(save.gh, id) ? save.gh[id] : null;
   var res = enh0.apply(this, arguments);
   if (res && r) {
-    if (res.ok && res.to && !own(save.gh, res.to.id)) save.gh[res.to.id] = JSON.parse(JSON.stringify(r));
-    else if (res.ok && res.to && r.hl && save.gh[res.to.id] && typeof save.gh[res.to.id] === 'object' && !save.gh[res.to.id].hl) save.gh[res.to.id].hl = JSON.parse(JSON.stringify(r.hl));      // 4.2.0
+    if (res.to && !own(save.gh, res.to.id)) save.gh[res.to.id] = JSON.parse(JSON.stringify(r));
+    else if (res.to && r.hl && save.gh[res.to.id] && typeof save.gh[res.to.id] === 'object' && !save.gh[res.to.id].hl) save.gh[res.to.id].hl = JSON.parse(JSON.stringify(r.hl));      // 4.2.0
     if (!held(save, id)) delete save.gh[id];
   }
   return res;
@@ -1543,7 +1543,7 @@ function detail(id, redraw) {
       return;
     }
     if (e.target.closest('[data-loot-enh]')) {      // r4 forge: 강화 창은 ui.js 의 것. 성공하면 이 창이 강화한 무기를 따라간다
-      U.A('tap'); DS.forgeOpen({ id: id }, { done: function (res, ref) { if (ref && ref.id && s.gear[ref.id] > 0) id = ref.id; else if (res.ok && res.to && s.gear[res.to.id] > 0 && !(s.gear[id] > 0)) id = res.to.id; }, close: again });
+      U.A('tap'); DS.forgeOpen({ id: id }, { done: function (res, ref) { if (ref && ref.id && s.gear[ref.id] > 0) id = ref.id; else if (res.to && s.gear[res.to.id] > 0 && !(s.gear[id] > 0)) id = res.to.id; }, close: again });
       return;
     }
     if (e.target.closest('[data-asura-watch]')) { DS.asura.preview(g.core===DS.asura.trueId); return; }

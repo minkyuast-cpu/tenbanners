@@ -30,34 +30,13 @@ function mid(Q, c) { var x = 0, y = 0; if (!Q.length) return [c.cx, c.cy]; Q.for
 function pals(c, n) { var V = c.V, Q = [], id, w; for (id in V.vu) { w = V.vu[id]; if (Q.length < n && w.u && !w.u.dead && !(w.dying >= 0) && c.u && w.u.side === c.u.side && c.vis(w.x, w.y)) Q.push([w.x, w.y, id]); } return Q; }      // 화면의 우리 편
 function bits(c, x, y, C, n, o) { c.burst(x, y, C, n, o || { spd: 120, up: 60, grav: 160, life: 0.55, size: 2.1 }); }
 function reg(sid, id, big, o) { o.tier = big ? 5 : 4; o.guest = id; o.own = 1; X.reg(sid, o); }
-function volt(g, P, w, core, rim, a) { [[3, rim, 0.25],[1.5, rim, 1],[0.7, core, 1]].forEach(function (m) { g.globalAlpha = a * m[2]; g.fillStyle = m[1]; band(g, P, function (q) { return w * m[0] * (1 - q * 0.8); }); }); }
-function zig(x0, y0, x1, y1, n, amp, sd, k) { var P = [], i, d = Math.hypot(x1 - x0, y1 - y0) || 1, j; for (i = 0; i <= n; i++) { j = i && i < n ? ((i % 2 ? 1 : -1) * (0.45 + hs(i + k * 13, sd) * 0.55)) * amp : 0; P.push([x0 + (x1 - x0) * i / n - (y1 - y0) / d * j, y0 + (y1 - y0) * i / n + (x1 - x0) / d * j]); } return P; }
 function puffs(g, L) { g.beginPath(); L.forEach(function (q) { g.moveTo(q[0] + q[2], q[1]); g.arc(q[0], q[1], max(0, q[2]), 0, PI * 2); }); g.fill(); }      // 뭉게구름 한 덩어리
 
 
-// ───────── 시호인 요루이치 · 검은 고양이 그림자가 번개가 되어 튄다 / 등 뒤에서 울리는 천둥북, 큰 고양이의 발톱 ─────────
-var YR = { ink: '#160c22', cat: '#241438', rim: '#c89cff', pale: '#f4ecff', bolt: '#a860ff', gold: '#ffc860', red: '#c03858' };
-function cat(g, z, C, R, w) {      // 뛰는 고양이의 그림자 (앞이 +x). z = 다리를 모으고 펴는 0 … 1
-  sil(g, [['p', [[-24,-8],[-14,-15],[4,-14],[16,-18],[22,-10],[14,-3],[-4,-3],[-20,0]]],['d', 25,-18,8.4,7.4],['p', [[18,-21],[18,-32],[25,-25]]],['p', [[26,-25],[32,-32],[32.6,-20]]],['l', [[14,-8],[20 + z * 12,-2 + z * 2],[22 + z * 22,2 - z * 3]], 2.8],['l', [[10,-6],[14 + z * 9,2],[16 + z * 18,5]], 2.6],['l', [[-18,-6],[-22 - z * 10,1],[-20 - z * 24,4]], 3],['l', [[-14,-5],[-14 - z * 10,3],[-12 - z * 20,8]], 2.8],['l', [[-22,-9],[-34,-16 - z * 6],[-40,-28 + z * 8],[-50,-26 + z * 10]], 2.1]], C, R, w);
-}
-X.kind('yr_leap', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 번개 길 위를 건너뛰는 고양이. 지난 자리에 잔상이 남는다
-  var tx = p.x1 * 16 + 8, ty = p.y1 * 16 + 4, u = out(min(1, f * 1.7)), a = min(1, (1 - f) * 4), s = tx < x ? -1 : 1, k = kn(V, f * p.dur, 22), i, d = Math.hypot(tx - x, ty - y); volt(g, zig(x, y - 6, x + (tx - x) * u, y - 6 + (ty - y) * u, max(3, Math.round(d / 13)), 8, p.sd, k), 2.4, YR.pale, YR.bolt, a); for (i = p.lean ? 0 : 2; i >= 0; i--) { var v = max(0, u - i * 0.2); put(g, x + (tx - x) * v, y + 6 + (ty - y) * v - sin(PI * v) * 20, s * p.sz, p.sz, (v - 0.5) * 0.5, function () { g.globalAlpha = a * (i ? 0.4 / i : 1); cat(g, sin(PI * v), i ? YR.bolt : YR.cat, YR.rim, 1.5); if (!i) { disc(g, YR.gold, 28,-19,1.6,2); } }); } g.globalAlpha = 1;
-} });
-X.kind('yr_drum', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 둥글게 늘어선 천둥북. 하나씩 켜지다 한꺼번에 울린다
-  var el = f * p.dur, a = min(1, f * 6) * min(1, (1 - f) * 5), n = p.n, i, k = kn(V, el, 16), al = sg(el, p.go, p.go + 0.05) * (1 - sg(el, p.go + 0.1, p.go + 0.4)), P = []; for (i = 0; i <= 24; i++) { var c = PI * 0.92 + i / 24 * PI * 1.16; P.push([x + cos(c) * p.r, y - 26 + sin(c) * p.r * 0.94]); } g.globalAlpha = a * 0.85; bf(g, YR.bolt, P, 2.6); bf(g, YR.pale, P, 1); for (i = 0; i < n; i++) { var b = PI * 0.97 + (i / (n - 1)) * PI * 1.06, on = max(al, el > p.go * i / n ? 1 - sg(el, p.go * i / n, p.go * i / n + 0.26) : 0), X1 = x + cos(b) * p.r, Y1 = y - 26 + sin(b) * p.r * 0.94, z = 1 + on * 0.24; put(g, X1, Y1, z, z, 0, function () { g.globalAlpha = a; dk(g, YR.ink, YR.red, 0,0,14,14,3); dk(g, YR.ink, on > 0.2 ? YR.pale : '#e0c8a0', 0,0,10.4,10.4,2); for (var j = 0; j < 3; j++) { g.save(); g.rotate(j * PI * 2 / 3 + 0.4 + (V.calmN ? 0 : el * 2)); g.fillStyle = on > 0.2 ? YR.bolt : YR.ink; g.beginPath(); g.arc(0,-4.4,3.4,0, PI * 2); g.fill(); pts(g, [[2.4,-7],[8,-3],[3,-2]]); g.fill(); g.restore(); } }); if (on > 0.3) for (var z2 = 0; z2 < 2; z2++) { var d = b + (z2 - 0.5) * 0.7; volt(g, zig(X1, Y1, X1 + cos(d) * 34, Y1 + sin(d) * 34,4,5, i + z2, k), 1.2, W, YR.bolt, a * on); } } g.globalAlpha = 1;
-} });
-X.kind('yr_claw', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 큰 고양이 그림자가 덮치고, 번개 발톱 세 줄이 남는다
-  var el = f * p.dur, u = X.ease(sg(el, 0, p.go)), c = out(sg(el, p.go - 0.04, p.go + 0.1)), a = min(1, f * 9), t = sg(el, p.go + 0.08, p.go + 0.3), i, s = p.s, k = kn(V, el, 18); if (t < 1) put(g, x - s * (70 - u * 74), y - 24 - (1 - u) * 40 + u * 22, s * p.sz, p.sz, 0.42 * u, function () { g.globalAlpha = a * (1 - t); cat(g, 0.5 + u * 0.5, YR.cat, YR.rim, 1.1); poly(g, YR.gold, [[25,-20],[30,-19],[26,-17.4]]); }); if (c) { a = 1 - sg(f, 0.7,1); for (i = -1; i <= 1; i++) U.frame(g, x + i * 17 * s, y - 6, s > 0 ? 1.05 : PI - 1.05, function () { var L = p.r; g.globalAlpha = a; [[YR.ink, 9],[YR.bolt, 6.4],[YR.pale, 2.8]].forEach(function (m) { g.fillStyle = m[0]; U.lens(g, -L, -L + L * 2 * c, m[1] * (1 - sg(f, 0.5,1) * 0.6), 9); g.fill(); }); }); if (!p.lean) for (i = 0; i < 4; i++) volt(g, zig(x, y, x + cos(i * 1.6 + 0.5) * p.r * 0.95, y + sin(i * 1.6 + 0.5) * p.r * 0.6,5,8, i, k), 1.4, W, YR.bolt, a); } g.globalAlpha = 1;
-} });
+// 여기서는 연타 수와 계수만 정한다. 고양이 그림자와 천둥북은 pawstorm.js에서 실제 박자를 읽는다.
 function yoru(sid, big) {
-  var B = big ? [0.28,0.41,0.54,0.67,1.22] : [0.28,0.42,0.56,0.98], n = B.length - 1;
+  var B = big ? [0.28,0.41,0.54,0.67,1.22] : [0.28,0.42,0.56,0.98];
   U.combo(sid, { beats: B, w: big ? [1,1,1,1,2.1] : [1,1,1,1.7], k: big ? 1.22 : 1.2, desc: big ? '번개를 두르고 적 넷 사이를 네 번 건너뛴 뒤, 천둥북이 한꺼번에 울린다. 모두 더해 260%. 준 피해의 30%를 회복하고, 마지막에 표식으로 10초 동안 피해를 25% 더 받게 한다. 약점: 싸움에서 처음 쓸 때 세고 그다음부터는 약하다.' : '번개를 두르고 적 넷 사이를 번쩍이며 네 번 할퀸다. 모두 더해 200%. 마지막에 표식으로 8초 동안 피해를 20% 더 받게 한다. 약점: 싸움에서 처음 쓸 때 세고 그다음부터는 약하다.' });
-  reg(sid, 'yoruichi', big, {
-    cast: function (c) { con(c); var o = c.o; c.yp = [o[0], o[1]]; c.dim(big ? 1.6 : 1.3).castPose(YR.bolt).sfx('zap'); if (big) c.fx('yr_drum', { x: o[0], y: o[1], r: 58, n: 8, go: B[n], dur: B[n] + 0.55 }); c.at(B[n] - 0.24, function () { var M = mid(marks(c), c); c.sfx('leap').fx('yr_claw', { x: M[0], y: M[1], s: c.s0, sz: big ? 1.45 : 1.12, r: big ? 58 : 42, go: 0.24, lean: c.lite, dur: big ? 0.95 : 0.8 }); }); },
-    beat: function (c, i, last) {
-      var Q = marks(c), M = mid(Q, c); if (!last) { var q = Q[i % Q.length] || M; c.sfx('zap').shake(0.12).light(q[0], q[1], 30, YR.bolt, 0.7,0.2).fx('yr_leap', { x: c.yp[0], y: c.yp[1], x1: q[0], y1: q[1], sz: 0.86, lean: c.lite, dur: 0.34 }); c.yp = [q[0], q[1]]; Q.slice(0,5).forEach(function (w, j) { c.fx('uf_slit', { x: w[0], y: w[1], tid: w[2], lx: w[0], ly: w[1], jx: 0, jy: -4, a: 0.9 - i * 0.7 + j * 0.3, len: 28, w: 2.4, core: W, c: YR.bolt, dur: 0.18 }); }); c.burst(q[0], q[1],[YR.pale, YR.bolt], 4, { spd: 110, up: 20, life: 0.3, size: 1.8 }); return; }
-      c.boom('thunderBig').shake(big ? 0.45 : 0.3).stop(big ? 0.09 : 0.07).flash(YR.pale, big ? 0.1 : 0.07).light(M[0], M[1], 44, YR.bolt, 0.85,0.5); if (big) c.wash(YR.bolt, 0.1,0.8); c.fx('crack', { x: M[0], y: M[1] + 0.3, r: big ? 44 : 30, n: 9, c: YR.bolt, dur: 2.3 }); Q.slice(0,5).forEach(function (q) { bits(c, q[0], q[1],[YR.pale, YR.bolt, YR.ink], 4); });
-    } });
 }
 
 // 박자와 수치는 여기 두고 짚 인형과 망치는 strawbell.js에서 그린다.

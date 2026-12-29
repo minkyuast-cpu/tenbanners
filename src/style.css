@@ -12512,10 +12512,17 @@ html body #app#app .ov.bell-room>.sheet::after{inset:0}
 .ny-info .ny-dawn{text-align:center;padding:14px 8px 19px;background:radial-gradient(ellipse at 50% 110%,#c46247,transparent 60%),linear-gradient(#13293c,#286078);color:#fff9e5}
 .ny-info .ny-dawn strong{display:block;font-size:26px;margin:3px 0 8px;color:#fff4cb}
 .ny-info .ny-dawn small{color:#aff4ef;letter-spacing:1px}
-.ny-info .ny-times,.ny-info .ny-gifts{display:flex;align-items:center;justify-content:space-evenly;text-align:center;color:#c6e9ea;font-size:13px}
-.ny-info .ny-times b,.ny-info .ny-gifts b{display:block;font-size:16px;color:#ffdc99}
-.ny-info .ny-gifts{background:#08162794;border-radius:8px;padding:8px 2px}
-.ny-info .ny-gifts canvas{width:43%;height:auto;image-rendering:pixelated}
+.ny-info .ny-times{display:flex;align-items:center;justify-content:space-evenly;text-align:center;color:#c6e9ea;font-size:13px}
+.ny-info .ny-times b{display:block;font-size:16px;color:#ffdc99}
+.ny-info .ny-gifts{margin-top:16px;background:#08162794;border-radius:8px;padding:12px}
+.ny-info .sr-details .ny-gifts h3{margin:0 0 4px}
+.ny-info .ny-gifts small{color:#bcd9e7}
+.ny-info .ny-gifts>div{display:flex;align-items:center;gap:6px;padding:9px 0;border-bottom:1px solid #395164;color:#bcd9e7;font-size:12px}
+.ny-info .ny-gifts span{flex:1}
+.ny-info .ny-gifts b{display:block;color:#ffdc99;font-size:14px}
+.ny-info .ny-gifts canvas{width:36px;height:36px;image-rendering:pixelated}
+.ny-info .ny-gifts>div strong{font-size:13px;white-space:nowrap}
+.ny-info .ny-gifts .ny-risk b{margin-bottom:4px}
 .ny-info .sr-details h3{font-size:17px;color:#9de6db;margin:15px 0 6px}
 .ny-info .sr-details p{margin:8px 0;line-height:1.65}
 .ny-info .sr-details .ny-risk{background:#42202e;color:#ffcab3;border-left:3px solid #ff835d;padding:9px 11px}

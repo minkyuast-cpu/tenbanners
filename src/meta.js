@@ -188,12 +188,24 @@ DS.enhance = function (save, ref, rnd) {
   var safe = DS.enhSafe && DS.enhSafe(g), prot = !!ref.prot && !safe && save.items && save.items.prot > 0;
   var rate = DS.enhTable(g)[g.enh + 1];
   save.gold -= cost; if (prot) save.items.prot--;      // 7.0.1 (주인의 말): 바른 부적은 성공해도 사라진다
-  var ok = (rnd || Math.random)() * 100 < rate, nid = g.base + '+' + (g.enh + 1);
+  var ok = (rnd || Math.random)() * 100 < rate;
   if (!ok && (safe || prot)) return { ok: false, kept: true, prot: prot, from: g, to: null, rate: rate, cost: cost };      // 안전 구간·닳지 않는 장비·부적: 골드만 들고 그대로
-  if (ch) { ch[sl] = ok ? nid : null; if (save.lock && save.lock[id] && !(save.gear[id] > 0)) { delete save.lock[id]; if (ok) save.lock[nid] = 1; } }      // 실패하면 부서져 사라진다
-  else { save.gear[id]--; if (!save.gear[id]) delete save.gear[id]; if (ok) save.gear[nid] = (save.gear[nid] || 0) + 1;
-    if (save.lock && save.lock[id] && !save.gear[id]) { delete save.lock[id]; if (ok) save.lock[nid] = 1; } }      // 잠금은 강화한 물건을 따라간다 (실패해 부서지면 기록만 지운다)
-  return { ok: ok, from: g, to: ok ? DS.gear(nid) : null, prot: prot, rate: rate, cost: cost };
+  // 복주머니는 실패해도 같은 등급의 +0이 남는다. 가방과 착용 칸, 잠금 모두 같은 식별자를 따라간다.
+  var nid = ok ? g.base + '+' + (g.enh + 1) : g.pouch ? g.base : null;
+  if (nid !== id) {
+    if (ch) ch[sl] = nid;
+    else {
+      if (!--save.gear[id]) delete save.gear[id];
+      if (nid) save.gear[nid] = (save.gear[nid] || 0) + 1;
+    }
+    if (save.lock && save.lock[id] && !(save.gear[id] > 0)) {
+      delete save.lock[id];
+      if (nid) save.lock[nid] = 1;
+    }
+  }
+  var res = { ok: ok, from: g, to: nid ? DS.gear(nid) : null, prot: prot, rate: rate, cost: cost };
+  if (!ok && nid) res.kept = true;
+  return res;
 };
 // 캐릭터 능력치 (장비 포함). 2.1.0: 장비 수치는 그 깃발 줄의 레벨(= 든 사람의 개인 레벨)과 병과로 (DS.gearAt)
 DS.charStats = function (ch) {

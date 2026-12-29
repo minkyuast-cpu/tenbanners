@@ -159,7 +159,7 @@ M.issueSword=function(c,event,draw){
 var fasten={wet:'spray',def:'splinter',slow:'snare',atk:'smudge',mark:'seam',burn:'cinder',poison:'toxin'};
 var layers=Object.keys(fasten).map(function(k){return fasten[k];});
 // 동료에게 나눠 준 보호막은 맞을 때마다 얇아진다. 처음 받은 양과 같은 보호막인지 따로 기억한다.
-layers.push('vow','rally','plate','pace');
+layers.push('vow','rally','plate','pace','linkage');
 // 아군에게 나눈 장비는 자신의 기술로 입은 옷과 별개다. 공격과 방어도 따로 거둔다.
 function hasGift(a,w,v,r){return w.u.buffs[r.key]===r.buff&&r.buff.p>0&&r.buff.t>0;}
 M.bestow=function(c,events,i,key,draw){

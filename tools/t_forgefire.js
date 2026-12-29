@@ -47,4 +47,19 @@ module.exports = async function (page,shot,L) {
   await go('sword.A+15',true,true);
   await ev(()=>DS.ui.closeAll());await L.sleep(2300);
   A(await ev(()=>window.calls===6&&!!DS.Save.load().gear['sword.A+16']&&!document.querySelector('.ov.enhov')),'도중 닫은 뒤에도 저장과 시도 수 유지');
+  // 강화 연출을 건너뛰어도 복주머니의 등급과 잠금, 초기화된 단계가 저장에 남는다.
+  const pouch=await ev(()=>{
+    const s=DS.G.save,k=DS.bellGift.trueId;
+    DS.bellGift.grant(s,true);
+    window.chance=0;
+    let item=k;
+    for(let n=0;n<3;n++)item=DS.enhance(s,{id:item}).to.id;
+    return item;
+  });
+  await go(pouch,false,true);
+  await ev(()=>DS.ui.closeAll());await L.sleep(2300);
+  A(await ev(()=>{
+    const k=DS.bellGift.trueId;
+    return window.calls===10&&[DS.G.save,DS.Save.load()].every(s=>s.gear[k]===1&&s.lock[k]&&!s.gear[k+'+3']&&DS.bellGift.has(s,true));
+  }),'복주머니 실패 연출 도중 닫아도 같은 등급 한 벌이 +0으로 남는다');
 };

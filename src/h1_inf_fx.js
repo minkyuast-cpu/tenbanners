@@ -197,15 +197,4 @@ hero('boromir', ['#f6d880', '#7a2a2a', '#ece2c8', '#fff0b0', '#9a9aa4'], 'shout'
     g.globalAlpha /= al;
   }
 });
-
-// 가모라. 그림자처럼 미끄러져 와 접힌 칼이 철컥 펼쳐지고 엇갈려 두 번 벤다. 각성하면 적의 등 뒤로 지나가며 한 번 더 둥글게 벤다.
-hero('gamora', ['#7ad88a', '#1a4a2a', '#e8ecf4', '#f4f8ff', '#c83a6a'], 'slash', 'back', 'tile', 1.1, function (g, p, f, x, y, s, c) {
-  var q = u01(f * 6), i, n = p.lean ? 3 : 6, L = 20 * s;
-  for (i = 0; i < n; i++) { var t = i / n, sx = x + p.bx * (1 - t * q), sy = y - 8 + p.by * (1 - t * q); R(g, sx - 4, sy, 8, 1, c[2]); R(g, sx - 2, sy + 3, 6, 1, c[1]); }
-  var k1 = ease(u01((f - .05) * 6)), k2 = ease(u01((f - .17) * 6));
-  if (k1 > 0) { thick(g, x - L / 2, y - 7 - L / 2, x - L / 2 + L * k1, y - 7 - L / 2 + L * k1, 2, c[3], K); }
-  if (k2 > 0) { thick(g, x + L / 2, y - 7 - L / 2, x + L / 2 - L * k2, y - 7 - L / 2 + L * k2, 2, c[3], K); }
-  if (k2 >= 1 && f < .7) { spark(g, x, y - 7, rnd(6 * s), W); R(g, x - 1, y - 8, 3, 3, c[5]); }
-  if (s > 1 && f > .35) { var e = ease(u01((f - .35) * 4)); arc(g, x, y - 7, 15, 9, .4, .4 + 4.2 * e, 16, 3, K); arc(g, x, y - 7, 15, 9, .4, .4 + 4.2 * e, 16, 2, c[5]); }
-});
 })();

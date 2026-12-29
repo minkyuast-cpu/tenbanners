@@ -49,13 +49,14 @@ function notice(){
     '<div class="sr-details"><div class="ny-times"><span>대기실<b>21:30</b></span><span>개전<b>22:00</b></span><span>종료<b>22:30</b></span></div>'+
     '<p>한국 시각 기준이에요. 단수 제한 없이 전당에 등록한 챔프로 참가하세요. 쓰러져도 <strong>5분 뒤</strong> 다시 들어올 수 있고, 기여도는 이어져요. 토벌에 실패하면 다음 날 같은 시간에 다시 열려요.</p>'+
     '<h3>눈길을 건너는 법</h3><p>돌진은 옆으로 피하고, 종이 울리면 바닥의 예고를 살피세요. 푸른 등불 안에서 눈보라를 견딘 뒤 운석이 떨어지기 전에 빠져나오세요. 붉은 매듭은 공격으로 풀 수 있어요.</p>'+
-    '<h3>토벌에 성공하면</h3><div class="ny-gifts"><canvas width="128" height="64"></canvas><div>전투 참가자 전원<b>신년복주머니</b>기여도 비례 추첨 1등<b>真신년복주머니</b></div></div>'+
-    '<p>전당이나 모험가 현황에서 이 공지를 다시 열어 보상을 받으세요. 전투에 들어온 동료는 피해를 주지 못했어도 받아요. 대기실에만 있으면 받을 수 없어요. 돌림판 1등은 <strong>真 한 벌만</strong> 받아요.</p>'+
-    '<h3>탐욕의 대가</h3><p>모든 병과가 입는 갑옷이에요. 착용하면 <strong>최대 체력이 10%만</strong> 남고, <strong>사냥으로 얻는 골드만</strong> 늘어나요. 첫 타격부터 처치까지 착용자가 살아 있어야 부대에 적용돼요. 판매금, 우편, 임무와 세대 보상에는 적용되지 않아요.</p>'+
-    '<p class="ny-risk">강화 성공률은 가호와 관계없이 고정돼요. 첫 강화부터 보호 부적을 쓸 수 없어요. 한 번이라도 실패하면 복주머니가 파괴되고 다시 받을 수 없어요.</p>'+
+    '<h3>토벌 보상 · 신년복주머니</h3><p>전투에 한 번이라도 참가하면 피해를 주지 못해도 갑옷 한 벌을 받아요. 대기실에만 있으면 받을 수 없어요.</p>'+
+    '<p>토벌에 성공하면 전당이나 모험가 현황에서 이 공지를 다시 열어 받으세요. 기여도에 따라 돌림판 당첨 확률이 달라져요. 1등은 <strong>真 한 벌만</strong> 받아요.</p>'+
+    '<div class="ny-gifts"><h3>신년복주머니 장비 설명</h3><small>갑옷 · 모든 병과 착용 가능</small>'+
+    [false,true].map(function(rare){return '<div><canvas width="64" height="64"></canvas><span><b>'+P.name(rare)+'</b>'+(rare?'돌림판 1등':'1등 외 전투 참가자')+'</span><strong>사냥 골드 '+P.gold(rare,0)+'배</strong></div>';}).join('')+
+    '<p>두 종류 모두 착용하면 <strong>최대 체력이 10%만</strong> 남아요. 첫 타격부터 처치까지 착용자가 살아 있어야 부대가 사냥으로 얻는 골드가 늘어요. 판매금, 우편, 임무와 세대 보상은 그대로예요.</p>'+
+    '<p class="ny-risk"><b>복주머니 강화</b>성공할 때마다 사냥 골드 배율이 한 단계 올라요. 실패해도 복주머니는 남고 <strong>강화 단계만 +0</strong>이 돼요. 첫 강화부터 보호 부적을 쓸 수 없고 가호로 성공률이 오르지 않아요.</p></div>'+
     '<table><caption>목표 단계별 성공 확률과 사냥 골드</caption><thead><tr><th>단계</th><th>성공률</th><th>일반</th><th>真</th></tr></thead><tbody>'+rows+'</tbody></table></div></section>','modal sr-pop ny-info');
-  var g=o.querySelector('canvas').getContext('2d');
-  P.art(g,0,0,64,false);P.art(g,64,0,64,true);
+  o.querySelectorAll('.ny-gifts canvas').forEach(function(cv,i){P.art(cv.getContext('2d'),0,0,64,i===1);});
   if(P.actions)P.actions(o);
 }
 document.addEventListener('click',function(e){if(e.target.closest('[data-bellnotice]'))notice();});

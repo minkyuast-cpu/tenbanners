@@ -1,5 +1,5 @@
 // 명품 필살기 (l): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
-//   그림을 맡은 여덟 명: 아오키지 · 가프 · 후지토라 · 토도 · 조자룡 · 장비 · 슈타르크 · 렌지. 저마다 다른 실루엣(얼음덩이, 주먹, 운석, 손뼉, 창끝, 다리와 북, 도끼, 뼈 뱀)이 산다.
+//   그림을 맡은 일곱 명: 아오키지 · 가프 · 토도 · 조자룡 · 장비 · 슈타르크 · 렌지. 저마다 다른 실루엣(얼음덩이, 주먹, 손뼉, 창끝, 다리와 북, 도끼, 뼈 뱀)이 산다.
 //   엔진의 세기는 그대로 두고, 이미 박자가 있으면 그 박자에 그림을 맞춘다. 한 방을 나눌 때만 U.combo 로 박자를 만든다 (tools/skdmg.js 로 0.97~1.05배).
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
@@ -68,51 +68,6 @@ function nupi(sid, big) {
 }
 U.km.nupix = 1.06;
 nupi('w_nupi', false); nupi('w_nupi_x', true);
-
-// ───────── 후지토라 · 운석 떨구기 / 중력의 칼 ─────────
-//   엔진의 세 박자에 운석 셋이 비스듬히 떨어지고, 땅이 보랏빛 중력에 짓눌린다. 각성은 마지막에 지팡이 칼이 그 땅을 가른다. 중력
-var FJ = { k: '#2a1a10', r: '#ff7a2a', y: '#ffd88a', v: '#6a3ab8', p: '#c8a8ff', n: '#140a24' };
-X.kind('nelson_meteor', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var tf = 0.2 / p.dur, k = u01(f / tf), b = u01((f - tf) / (1 - tf)), S = p.big ? 2.2 : 1.4, d = p.dr, i, P = [];
-  if (k < 1) {
-    var mx = x - d * 60 * (1 - k), my = y - 8 - 80 * (1 - k);
-    for (i = 0; i <= 6; i++) P.push([mx - d * 9 * i * S * 1.3, my - 15 * i * S * 1.3]);
-    three(g, 0.9, FJ.y, FJ.r, function (m) { band(g, P, function (t) { return (13 - 11 * t) * S * m; }); });
-    g.save(); g.translate(mx, my); g.scale(S, S); three(g, 1, FJ.k, FJ.r, function (m) { blob(g, 14 * m, p.sd, 0); }); al(g, 1); g.fillStyle = '#5a3a24'; g.fillRect(-6, -4, 5, 4); g.fillRect(3, 3, 4, 3); g.restore();
-  } else {
-    var q = out(b * 2.2), a = 1 - b;
-    al(g, a * 0.5); g.fillStyle = FJ.n; g.beginPath(); g.ellipse(x, y + 4, 20 * S, 8 * S, 0, 0, PI * 2); g.fill();
-    al(g, a * (1 - q)); g.fillStyle = FJ.y; g.beginPath(); g.ellipse(x, y, 30 * S * q, 20 * S * q, 0, 0, PI * 2); g.fill();
-    g.save(); g.translate(x, y + 2); g.scale(S * (1 + b * 0.2) * 0.8, S * 0.4); al(g, a * 0.8); g.fillStyle = FJ.k; blob(g, 12, p.sd, 3); g.fill(); g.strokeStyle = FJ.r; g.lineWidth = 2; g.stroke(); g.restore();
-  }
-  al(g, 1);
-} });
-X.kind('nelson_press', { L: 0, draw: function (g, p, f, time, V, x, y) {      // 옅은 보랏빛 중력: 테가 가운데로 빨려 들고 땅이 눌린다 (1초 안에 걷는다)
-  var R = p.r, a = X.env(f, 0.08, 0.3) * 0.55, i, k;
-  al(g, a * 0.5); g.fillStyle = FJ.v; g.beginPath(); g.ellipse(x, y + 4, R, R * 0.42, 0, 0, PI * 2); g.fill();
-  g.strokeStyle = FJ.p; g.lineWidth = 2;
-  for (i = 0; i < 3; i++) { k = 1 - ((f * 2.4 + i / 3) % 1); al(g, a * (1 - k * 0.6)); g.beginPath(); g.ellipse(x, y + 4, R * k, R * 0.42 * k, 0, 0, PI * 2); g.stroke(); }
-  al(g, a); g.beginPath(); for (i = 0; i < 8; i++) { var an = i / 8 * PI * 2, r = R * (1 - ((f * 2 + i * 0.13) % 1) * 0.7); g.moveTo(x + cos(an) * r, y + 4 + sin(an) * r * 0.42); g.lineTo(x + cos(an) * (r - 10), y + 4 + sin(an) * (r - 10) * 0.42); } g.stroke();
-  al(g, 1);
-} });
-X.kind('nelson_cut', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 지팡이 칼의 한 줄: 가늘고 길게, 보랏빛 테
-  var k = out(f / 0.2), a = f < 0.35 ? 1 : (1 - f) / 0.65;
-  frame(g, x, y - 10, p.a, function () { three(g, a, W, FJ.v, function (m) { U.lens(g, -110 * k, 110 * k, 5 * m); }); al(g, a * 0.6); g.fillStyle = FJ.n; g.beginPath(); g.ellipse(0, 0, 100 * k, 1.4, 0, 0, PI * 2); g.fill(); });
-  al(g, 1);
-} });
-function nelson(sid, big) {
-  var S = DS.SKILLS[sid]; if (!S) return;
-  var B = S.beats || [0, 0.25, 0.5];
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'nelson', own: 1,
-    cast: function (c) { con(c); c.d = dirOf(c); c.dim(last(B) + 0.9).castPose(FJ.p).sfx('fallWhistle').light(c.cx, c.cy, 40, FJ.v, 0.5, last(B) + 0.3); c.fx('nelson_press', { x: c.cx, y: c.cy, r: big ? 46 : 38, dur: last(B) + 0.45 }); },
-    beat: function (c, i, L) {
-      var ox = (i - 1) * 14, oy = i % 2 ? -5 : 4;
-      c.fx('nelson_meteor', { x: c.cx + ox / 16, y: c.cy + oy / 16, dr: i % 2 ? -c.d : c.d, big: big && L, lean: c.lite, dur: 0.75 });
-      c.at(0.19, function () { c.boom('meteorHit').shake(L ? (big ? 0.42 : 0.3) : 0.18).light(c.cx, c.cy, 40, FJ.r, 0.6, 0.25); c.hits(function (tx, ty) { c.burst(tx, ty - 0.2, [FJ.r, FJ.y, FJ.k], c.lite ? 3 : 5, { spd: 60, up: 50, life: 0.5, grav: 160 }); }, 8); });
-      if (L) { c.fx('crack', { x: c.cx, y: c.cy + 0.3, r: big ? 34 : 26, n: 8, c: FJ.v, dur: 1.8 }); if (big) c.at(0.3, function () { c.fx('nelson_cut', { x: c.cx, y: c.cy, a: -0.3 * c.d, dur: 0.6 }); c.sfx('slash').stop(0.05).wash(FJ.n, 0.1, 0.6); }); }
-    } });
-}
-nelson('w_nelson', false); nelson('w_nelson_x', true);
 
 // ───────── 토도 아오이 · 부기우기 / 흑섬 ─────────
 //   크게 마주치는 두 손바닥, 자리를 바꾸는 두 줄기, 그리고 주먹. 각성의 마지막은 검은 불꽃이 붉은 테를 두르고 튄다. 손뼉

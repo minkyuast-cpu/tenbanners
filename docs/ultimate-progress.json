@@ -248,5 +248,12 @@
   {"id":"chrollo","cls":"sha","version":"8.7.50"},
   {"id":"beru","cls":"fly","version":"8.7.50"},
   {"id":"beast","cls":"cle","version":"8.7.50"},
-  {"id":"denken","cls":"mag","version":"8.7.50"}
+  {"id":"denken","cls":"mag","version":"8.7.50"},
+  {"id":"gamora","cls":"inf","version":"8.7.51"},
+  {"id":"polnareff","cls":"pike","version":"8.7.51"},
+  {"id":"link","cls":"arc","version":"8.7.51"},
+  {"id":"schweitzer","cls":"mon","version":"8.7.51"},
+  {"id":"yoruichi","cls":"cav","version":"8.7.51"},
+  {"id":"nelson","cls":"mar","version":"8.7.51"},
+  {"id":"palpatine","cls":"sha","version":"8.7.51"}
 ]

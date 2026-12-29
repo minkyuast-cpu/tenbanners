@@ -1,4 +1,4 @@
-// 새해 첫 종 · 일반과 真 중 한 벌만. 파괴돼도 획득 기록은 남긴다.
+// 새해 첫 종 · 일반과 真 중 한 벌만. 강화 단계와 무관하게 획득 기록을 확인한다.
 (function(D){
 'use strict';
 var P=D.bellNotice,keys=['pouch','truepouch'];
