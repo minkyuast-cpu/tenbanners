@@ -316,7 +316,7 @@ var NOTE = ['.00000', '044440', '033340', '044440', '044440', '000000'];      //
 var SPEAR = ['.1.', '141', '141', '010', '010', '010', '010', '030'];
 var DOVE = ['...44..', '..4444.', '4444404', '.44444.', '..4.4..'];
 var CARD = ['0000', '0110', '0140', '0110', '0000'];
-var WING = ['1.......', '11......', '111...1.', '1111.11.', '11111111', '.1111111', '..111111', '...1111.'];
+
 
 
 
@@ -325,8 +325,7 @@ var OWN_END = {
   carol: ['rise', 'star', '별빛 주먹으로 솟구치기'], storm: ['orbit', 'kite', '바람을 둘러 하늘로 띄우기'],
   kara: ['sweep', 'feather', '망토 바람으로 쓸어 내기'], marco: ['float', 'flame', '푸른 불꽃을 띄워 올리기'],
   tatsumaki: ['orbit', 'leaf', '회오리로 다 띄워 돌리기'],
-  hange: ['road', 'letter', '지나간 자리에 관찰 쪽지 남기기'], kaitokid: ['relay', 'card', '카드를 적마다 차례로 꽂기'],
-  ulquiorra: ['drop', 'spear', '초록 번개 창을 내리꽂기']
+  hange: ['road', 'letter', '지나간 자리에 관찰 쪽지 남기기'], kaitokid: ['relay', 'card', '카드를 적마다 차례로 꽂기']
 };
 function ownEnd() {
   var S = DS.awakeScore, k; if (!S) return;
@@ -495,35 +494,6 @@ X.kind('h1fly_kid_p', { L: 1, draw: function (g, p, f, time, view, x, y) {
   g.globalAlpha = 1;
 } });
 
-
-hero('ulquiorra', ['#4ad86a', '#16161e', '#c8ffd8', '#9affb0', '#2a8a4a'], { snd: 'dark', pose: 'hop', at: 'tile', castDur: .45,
-  cast: function (g, p, f, x, y, s, c) {
-    var q = ease(u01(f * 2.6)), z = q > .5 ? 2 : 1;
-    stamp(g, WING, [K, '#16161e', K, K, '#3a3a48'], x - 9, y - 10, z, false); stamp(g, WING, [K, '#16161e', K, K, '#3a3a48'], x + 9, y - 10, z, true);
-    disc(g, x + 4, y - 16, rnd(1 + q * 2), c[1]);
-  },
-  draw: function (g, p, f, x, y, s, c) {
-    var q = u01(f * 6), e = ease(u01((f - .1) / .6)), i;
-    if (!p.up) {
-      if (f < .1) { bar(g, x, y - 34, x, y - 6, 3, c[1], 6); bar(g, x, y - 34, x, y - 6, 1, W, 6); }
-      {
-        disc(g, x, y - 6, rnd((7 - e * 5) * s) + 1, c[1]); R(g, x - 1, y - 7, 3, 3, W);
-        ring(g, x, y + 3, 24 * s * e, 11 * s * e, p.lean ? 10 : 14, 2, c[1], 0);
-        for (i = 0; i < 4; i++) { var a = i * T / 4 + .8; bar(g, x, y + 3, x + cos(a) * 9 * s * e, y + 3 + sin(a) * 4 * s * e, 1, K, 4); }
-      }
-    } else {
-      if (f < .5) stamp(g, SPEAR, [K, c[1], K, c[5], c[3]], x - 2, y - 14, 2);
-      if (f < .08) bar(g, x - 30, y - 40, x - 2, y - 14, 2, c[3], 8);
-      { for (i = 0; i < (p.lean ? 3 : 5); i++) { var h = rnd(5 + hs(i, p.sd) * 6); R(g, x - 10 + i * 5, y + 2 - h - rnd(sin(f * 20 + i) * 1.5), 2, h, i % 2 ? c[1] : c[5]); } ring(g, x, y + 3, 26 * e, 12 * e, 14, 2, c[1], 0); zig(g, x, y - 10, x + 8, y + 2, 3, 3, 1, c[3], p.sd); }
-    }
-  },
-  after: function (c, i, last, up) { if (last && !c.calm) c.fx('h1fly_ulq_k', { x: c.ux, y: c.uy, dur: .5, d: .45 }); } });
-
-X.kind('h1fly_ulq_k', { L: 1, draw: function (g, p, f, time, view, x, y) {
-  g.globalAlpha = f < .5 ? 1 : (1 - f) * 2;
-  bar(g, x - 2, y - 14, x + 1, y - 9, 1, '#fffff1', 4); bar(g, x + 1, y - 9, x - 1, y - 5, 1, '#fffff1', 3); bar(g, x + 1, y - 9, x + 4, y - 7, 1, '#c8ffd8', 2);
-  g.globalAlpha = 1;
-} });
 })();
 
 
@@ -923,7 +893,6 @@ var DOG = ['..0....0', '.00...00.', '0110..011', '01110001.', '.0111110.', '.011
 var DOG2 = ['........', '0.......', '00....00', '0110001.', '.0111110', '.011111.', '.01.01..'];
 var CASS = ['0000000000', '0222222220', '0244444420', '0231441320', '0244444420', '0222222220', '0000000000'];      // 스타로드의 카세트
 var NOTE = ['..00', '..01', '..0.', '000.', '000.'];
-var SAUCER = ['....00000000....', '..002222222200..', '.02222111122220.', '0222221111222220', '0222222222222200', '.022222222222000', '..0000000000.0.0'];      // 위에서 본 납작한 배의 그림자
 var BOMB = ['..30', '.0..', '0000', '0110', '0110', '0000'];
 var SCROLL = ['000000', '043440', '044440', '043340', '044440', '043440', '044440', '000000'];
 var MEAT = ['.0...', '0400.', '.0110', '..011', '...0.'];
@@ -961,23 +930,6 @@ D.dog = function (g, p, f, x, y) { stamp(g, f > .25 ? DOG : DOG2, [K, '#2a2a30']
 D.tracer = function (g, p, f, x, y) {
   var d = to(p), q = ease(u01(f * 2.4)), L = Math.sqrt(d[0] * d[0] + d[1] * d[1]) || 1, ax = d[0] / L, ay = d[1] / L, a = q * L, b = max(0, a - 22), i;
   for (i = b; i <= a; i += 2) R(g, x + ax * i - 1, y - 6 + ay * i - 1, i > a - 4 ? 3 : 2, i > a - 4 ? 3 : 2, i > a - 4 ? W : p.c);
-};
-
-D.smoke = function (g, p, f, x, y) {
-  var n = p.lean ? 3 : 5, i;
-  for (i = 0; i < n; i++) { var t = u01(f * 1.3 - i * .08), s = 1 + rnd(t * 3); if (t <= 0 || t >= 1) continue;
-    R(g, x + sin(t * 6 + i) * 3 - s / 2 + (p.ox2 || 0), y - 8 - t * 22 - i * 2, s + 1, s + 1, i % 2 ? '#c8c4bc' : '#e8e4dc'); }
-};
-
-D.gauge = function (g, p, f, x, y) {
-  var q = u01(f * 2.5), w = 16, cut = rnd(w * (p.kk || .5) * q);
-  B(g, x - w / 2, y - 22, w, 2, '#3a6aa8'); R(g, x + w / 2 - cut, y - 22, cut, 2, W); if (q < 1) R(g, x + w / 2 - cut - 1, y - 24, 1, 6, W);
-};
-
-D.saucer = function (g, p, f, x, y) {
-  var d = to(p), q = ease(f), xx = x - d[0] * .6 + d[0] * 1.8 * q, yy = y - 34 - d[1] * .3 + d[1] * 1.2 * q;
-  g.globalAlpha *= .55; stamp(g, SAUCER, ['#14141c', '#2a2a36', '#3a3a48'], xx, yy, 2, d[0] < 0); g.globalAlpha /= .55;
-  if (!p.lean) { R(g, xx - (d[0] < 0 ? -18 : 18), yy + 2, 2, 2, '#7ad0ff'); }
 };
 
 D.sniff = function (g, p, f, x, y) { for (var i = 0; i < 3; i++) { var t = u01(f * 1.6 - i * .15); if (t <= 0 || t >= 1) continue; var yy = y - 26 - i * 4 - t * 6, xx = x + p.side * (6 + t * 6); R(g, xx, yy, 2, 1, '#e8e0cc'); R(g, xx + 2, yy - 1, 2, 1, '#e8e0cc'); R(g, xx + 4, yy, 2, 1, '#e8e0cc'); } };
@@ -1082,7 +1034,7 @@ function aim(c) { return [c.cx, c.cy]; }
 
 
 var OWN_END = {
-  riza: ['bounce', 'coin', '튀어 떨어지는 탄피'], hansolo: ['road', 'bolt', '곧게 그은 빨간 광선'],
+  riza: ['bounce', 'coin', '튀어 떨어지는 탄피'],
   sasha: ['send', 'feather', '깃 달린 화살 나눠 쏘기'], quill: ['pulse', 'star', '노래 박자마다 별 터뜨리기'],
   rocket: ['drop', 'bomb', '높이 던진 폭탄 떨구기'], greenarrow: ['split', 'arrow', '갈라져 꽂히는 꼼수 화살'],
   akai: ['drop', 'arrow', '아득한 곳에서 꽂히는 한 발'], kamo: ['return', 'vial', '흩어진 피를 다시 불러오기'],
@@ -1111,19 +1063,6 @@ FX.riza = {
   }
 };
 
-FX.hansolo = {
-  cast: function (c, up) { open(c, '#ff5a4a', up, 'back', 2); },
-  beat: function (c, i, last, up) {
-    var t = aim(c);
-    c.fx('beam', { x0: c.ux + c.dx * .3, y0: c.uy - .1, x1: t[0], y1: t[1] - .1, w: up ? 4 : 3, c: '#ff5a4a', c2: '#ffd0c8', dur: .22 });
-    hit(c, t[0], t[1], ['#ff5a4a', '#ffd0c8', W], 7, 'zap', up);
-    c.shake(up ? .18 : .1).stop(.03);
-    put0(c, 'scorch', { x: t[0], y: t[1], r: 4, c: '#ff5a4a', dur: 1.4 });
-    put(c, 'gauge', { x: t[0], y: t[1], kk: up ? .7 : .5, dur: 1.0, fz: .8 });
-    c.at(.25, function (c) { put(c, 'smoke', { x: c.ux + c.dx * .7, y: c.uy, dur: 1.1, fz: .4 }); });
-    if (up) put(c, 'saucer', { x: c.ux, y: c.uy, x1: t[0], y1: t[1], dur: 1.2, fz: .45 });
-  }
-};
 
 FX.sasha = {
   cast: function (c, up) { open(c, '#7ac45a', up, 'back', 3); put(c, 'sniff', { x: c.ux, y: c.uy, side: c.dx < 0 ? -1 : 1, dur: .7, fz: .3 }); },
@@ -1263,14 +1202,13 @@ function stamp(g, rows, c, x, y, z, flip) {
 function disc(g, x, y, r, col) {
   for (var i = -3; i < 3; i++) { var h = r/3, m = (i+.5)*h, w = rnd(Math.sqrt(max(0, r*r-m*m))); if (w > 0) R(g, x-w, y+rnd(i*h), w*2, Math.ceil(h), col); }
 }
-var PAW = ['..4.4.4..','.04040400','011111110','011111110','011111110','.0111110.','..00000..'];
 var AXE = ['.000..','04440.','044440','04440.','.000..','..3...','..3...','..3...'];
 
 
 
 var OWN_END = {
   sakura: ['furrow', 'fist', '주먹으로 땅을 갈라 금 내기'], neji: ['orbit', 'shield', '회천으로 둘레를 감싸 막기'],
-  tigress: ['rake', 'stone', '앞발로 바위를 쪼개 긁기'], shifu: ['bounce', 'leaf', '나뭇잎처럼 가볍게 튀어 차기'],
+  shifu: ['bounce', 'leaf', '나뭇잎처럼 가볍게 튀어 차기'],
   tien: ['split', 'sun', '넷으로 나뉘어 해처럼 빛 쏘기'], widow: ['sweep', 'bolt', '다리를 휘둘러 전기로 쓰러뜨리기'],
   ran: ['cross', 'shoe', '두 발차기를 엇갈려 차기'], garou: ['return', 'fist', '흘려보낸 주먹을 되돌려 꽂기'],
   daewi: ['flood', 'shield', '물벽을 세워 동료 지키기'], gyomei: ['wheel', 'chain', '쇠사슬을 바퀴처럼 돌려 치기']
@@ -1313,22 +1251,6 @@ function guest(id, cols, sound, pose, target, draw, soft) {
       beat: function (c, i, last) { beat(c, i, last, up); } });
   });
 }
-
-
-guest('tigress', ['#ffb040','#7a1a28','#e8873a','#ffe0a0','#2a1e16'], 'punch', 'back', 'tile', function (g,p,f,x,y,s,c) {
-  var i, q = u01(f*5);
-  if (p.beat < 2) {
-    var sg = p.beat ? 1 : -1;
-    for (i = 0; i < 3; i++) { var o = (i-1)*4*s; dots(g, x-10*s*sg+o, y-16*s, x-10*s*sg+o+20*s*sg*q, y-16*s+18*s*q, 7, 2, i === 1 ? W : c[1]); }
-    if (q >= 1 && f < .5) spark(g, x, y-7, rnd(5*s), c[1]);
-    return;
-  }
-  if (f > .7) return;
-  var h = rnd(22*s*q), w = 2;
-  for (i = 0; i < h; i += 2) { var zx = x + ((i/2) % 2 ? 1.5 : -1.5)*s; R(g, zx-w, y-18*s+i, w*2+1, 2, K); R(g, zx-1, y-18*s+i, 2, 2, c[3]); }
-  if (q < 1) stamp(g, PAW, c, x, y-26*s+10*s*q, rnd(1.3*s));
-  if (q >= 1 && f < .6) { for (i = 0; i < 4; i++) B(g, x+(i-1.5)*9*s, y+2-6*sin(f*PI*2)*(i%2+1), 2, 2, c[2]); }
-});
 
 
 guest('shifu', ['#e8f0ff','#5a2a1e','#c8a060','#ffffff','#b8562a'], 'kick', 'hop', 'tile', function (g,p,f,x,y,s,c) {

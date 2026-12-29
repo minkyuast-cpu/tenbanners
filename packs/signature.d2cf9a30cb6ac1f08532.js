@@ -679,7 +679,7 @@ set('mystique','split','moon','둘로 갈라지는 달');
 set('ghost','furrow','moon','반달 자국 찍고 사라지기');
 set('dio','roll','gear','커다란 톱니 굴리기');
 set('madara','rain','star','세 별을 잇달아 떨어뜨리기');
-set('mahito','rake','chain','세 줄 사슬 뻗기');
+
 set('sooyoung','return','flame','불길을 손으로 거두기');
 set('frank','split','ring','두 쪽으로 고리 열기');
 set('agwi','upper','card','밑에서 튕겨 올린 패');
@@ -696,7 +696,6 @@ set('ondal','return','stone','되돌아오는 산돌');
 set('donquixote','wheel','spear','풍차처럼 창 돌리기');
 set('dalma','return','moon','달빛으로 길 되짚기');
 set('taku','return','wave','물살을 타고 돌아오기');
-set('skat','split','stone','양옆으로 바위 밀기');
 set('jjangi','return','star','별빛으로 물러나기');
 set('dpool','visit','axe','도끼로 한 명씩 찍기');
 set('walker','road','shield','달린 길에 방패 놓기');
