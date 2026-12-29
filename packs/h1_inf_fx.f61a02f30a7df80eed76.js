@@ -133,19 +133,6 @@ hero('sasuke', ['#5ab0ff', '#1a3a8a', '#d02030', '#b89ae0', '#d8dce6'], 'zap', '
 });
 
 
-hero('luke', ['#5aff6a', '#1a6a2a', '#e8ffe8', '#c8fff0', '#c8f0ff'], 'slash', 'back', 'line', 0.9, function (g, p, f, x, y, s, c) {
-  var L = min(s > 1 ? 96 : 80, p.reach), q = ease(u01(f * 4)), hz = abs(p.dx) >= abs(p.dy), off = p.beat ? 3 : -3, i;
-  var x0 = x + p.dx * 6 + (hz ? 0 : off), y0 = y - 6 + p.dy * 6 + (hz ? off : 0);
-  if (p.beat) { x0 += p.dx * (L - 6); y0 += p.dy * (L - 6); }
-  var sx = p.beat ? -p.dx : p.dx, sy = p.beat ? -p.dy : p.dy, x1 = x0 + sx * (L - 6) * q, y1 = y0 + sy * (L - 6) * q, a = f < .65 ? 1 : (1 - f) / .35;
-  g.globalAlpha *= a;
-  thick(g, x0, y0, x1, y1, 5, c[2], null); thick(g, x0, y0, x1, y1, 3, c[1], null); thick(g, x0, y0, x1, y1, 1, W, null);
-  g.globalAlpha /= a;
-  if (q < 1) spark(g, x1, y1, rnd(4 * s), c[3]);
-  if (s > 1 && p.beat === 0) for (i = 0; i < 3; i++) { var k = u01(f * 1.8 - i * .25); if (k > 0 && k < 1) ring(g, x + p.bx, y - 4 + p.by, 10 + 30 * k, 6 + 14 * k, p.lean ? 10 : 18, 1, c[5], i); }
-});
-
-
 hero('boromir', ['#f6d880', '#7a2a2a', '#ece2c8', '#fff0b0', '#9a9aa4'], 'shout', 'rise', 'self', 1.5, function (g, p, f, x, y, s, c) {
   var i, m = s > 1 ? 4 : 3;
   thick(g, x - 10, y - 8, x - 10, y + 6, 1, c[5], K); R(g, x - 13, y - 4, 7, 1, c[5]);
@@ -270,14 +257,6 @@ rider('iida', ['#7ac8f8','#3f6fd0','#e8ecf0','#ffffff','#bfe4ff'], 'zap', 'back'
     R(g,sx+p.dx*l-1,sy+p.dy*l-1,3,3,W);
   }
   if (f > .4 && f < .9) for (i = 0; i < 3; i++) R(g,x+p.dx*l-ox*(i-1)*3-1,y-14-(f-.6)*20-i*2,2,2,'#d8dde8');
-});
-
-rider('dash', ['#c8322c','#8a1c1c','#e8b84a','#ff6a5a','#bfe4ff'], 'charge', 'hop', 'line', function (g,p,f,x,y,s,c) {
-  var L = min(94,p.reach), q = ease(u01(f*5)), l = L*q, ox = -p.dy, oy = p.dx, i, hx = x+p.dx*l, hy = y-4+p.dy*l;
-  for (i = 0; i < 6; i++) { var t = i/6; if (t > q) break; R(g,x+p.dx*l*t-2,y-4+p.dy*l*t-1,4,2,i%2 ? c[1] : c[3]); }
-  if (q < 1) { ring(g,hx,hy+4,5,2,p.lean ? 4 : 7,2,c[1],f*30); B(g,hx-3,hy-8,6,7,c[1]); R(g,hx-2,hy-11,4,3,c[3]); }
-  if (!p.lean) for (i = 0; i < 4; i++) { var t2 = u01(q-i*.15); if (t2 <= 0) continue; var wx = x+p.dx*L*t2, wy = y+2+p.dy*L*t2, side = i%2 ? 1 : -1, up = abs(sin(f*16+i))*5; R(g,wx+ox*side*6-1,wy+oy*side*6-up,2,2,c[5]); R(g,wx+ox*side*8,wy+oy*side*8-up*.6,1,1,W); }
-  if (f > .2) for (i = 0; i < 2; i++) { var a = f*12+i*PI; R(g,x+p.dx*L*.6+cos(a)*5-1,y-18+p.dy*L*.6+sin(a)*2,3,3,c[3]); }
 });
 
 rider('jessie', ['#f2c84a','#c8322c','#f4f0e8','#fff6a0','#7a4a2c'], 'shout', 'hop', 'line', function (g,p,f,x,y,s,c) {

@@ -3536,7 +3536,6 @@ function stamp(g, rows, c, x, y, z, flip) {
 }
 var FIST = ['.0000000.','050505050','055555550','055555550','000000550','055550550','.0222220.','.0000000.'];
 var PAW = ['.0.0.0.','0503050','.0.0.0.','.00000.','0555550','0553550','.00000.'];
-var FOX = ['00.....00','010...010','011000110','011111110','013111310','.0144410.','..04440..','...000...'];
 var RAY = ['....0....','...010...','..01110..','.0114110.','011111110','.0011100.','...010...','...010...','....0....'];
 var DOG = ['00...00.','040.040.','04404440','04444340','04444440','.0444400','..0000..'];
 var HAND = ['.0.0.0.','0505050','0505050','0555550','0555550','.05550.','..000..'];
@@ -3627,18 +3626,6 @@ guest('denji', ['#ff8a3a','#5a5a68','#ffe45c','#e0342c'], 'whirl', 'back', 'line
 });
 
 
-guest('mikasa', ['#e8eef8','#4a6b52','#e0443c','#ffffff'], 'slash', 'spin', 'multi', function (g,p,f,x,y,s,c) {
-  var d = (p.beat%4)*.07, q = u01((f-d)*5), i;
-  if (f < d+.35) dots(g,x+p.bx*.8,y+p.by*.8-10,x,y-8,5,1,c[1]);
-  if (q <= 0) return;
-  for (i = -3; i <= 3; i++) {
-    if (abs(i) > q*3.5) continue;
-    var w = abs(i) < 2 ? 3 : 2;
-    R(g,x+i*4*s-1,y-7+i*4*s-1,w,w,i ? c[1] : W); R(g,x+i*4*s-1,y-7-i*4*s-1,w,w,i ? c[1] : W);
-  }
-  R(g,x-8*s,y-18*s,4,2,c[3]); R(g,x-10*s,y-16*s,3,2,c[3]);
-  if (q >= 1 && f < d+.6) spark(g,x,y-7,rnd(4*s),W);
-});
 
 guest('hitsugaya', ['#8fdcff','#2f6fa8','#f4f8ff','#d8f6ff'], 'iceBreak', 'rise', 'multi', function (g,p,f,x,y,s,c) {
   var d = (p.beat%4)*.06, q = ease(u01((f-d)*3)), r = 13*s*q, i, j;
@@ -3694,13 +3681,6 @@ guest('edward', ['#8fd0ff','#6a5a4a','#c8b090','#c8f0ff'], 'quakeHit', 'sink', '
 
 
 
-guest('aki', ['#f08a2a','#a8501c','#ffe45c','#ffb03a'], 'hook', 'sink', 'tile', function (g,p,f,x,y,s,c) {
-  var q = ease(u01(f*3)), z = s > 1 ? 4 : 3, bite = f > .4 && f < .56 ? 3 : 0, hy = y+8-22*q*s+bite, i;
-  R(g,x-14*s,y+5,rnd(28*s),3,'#1b162688');
-  stamp(g,FOX,c,x,hy,z);
-  for (i = -2; i <= 2; i++) R(g,x+i*z*1.6-1,hy+z*3.6+(bite ? 0 : 2),2,3,W);
-  if (bite) { R(g,x-16*s,y-8,5,2,W); R(g,x+12*s,y-8,5,2,W); R(g,x-1,y-26*s,2,5,W); }
-});
 
 
 guest('nezuko', ['#ff7ab8','#c83a7a','#ffd0e8','#ff5a8a'], 'kick', 'hop', 'self', function (g,p,f,x,y,s,c) {
@@ -3971,13 +3951,6 @@ guest('dokja', ['#8fd0ff','#3a3a58','#ffffff','#c8f0ff'], 'runeTick', 'rise', 's
 }, true);
 
 
-guest('jongin', ['#ff7a2a','#c8322c','#ffe45c','#ffb03a'], 'fireRoar', 'back', 'tile', function (g,p,f,x,y,s,c) {
-  var m = Math.sqrt(p.bx*p.bx+p.by*p.by) || 1, ax = -p.bx/m, ay = -p.by/m, q = u01(f*4.5), sx = x+p.bx*(1-q), sy = y+p.by*(1-q)-8, i;
-  if (q < 1) { for (i = 0; i < 7; i++) { var w = i < 2 ? 2 : i < 5 ? 4 : 3; R(g,sx-ax*i*4-w/2,sy-ay*i*4-w/2,w,w,i < 2 ? W : i%2 ? c[1] : c[3]); } return; }
-  for (i = -2; i <= 2; i++) { var h = max(2,rnd((34-abs(i)*9)*s*sin(u01((f-.22)*1.5)*PI)*(1+.2*sin(f*30+i)))); R(g,x+i*4-2,y+4-h,4,h,abs(i) > 1 ? c[2] : c[1]); R(g,x+i*4-1,y+6-h,2,max(1,h-5),c[3]); }
-  ring(g,x,y+4,18*s*ease(f),9*s*ease(f),8,2,c[1],0);
-});
-
 guest('rai', ['#e0342c','#5a1018','#ff9a8a','#ff5a6a'], 'dark', 'rise', 'self', function (g,p,f,x,y,s,c) {
   var q = ease(u01(f*2)), r = 44*s*q, n = p.lean ? 6 : 10, i;
   ring(g,x,y+4,r,r*.5,p.lean ? 10 : 16,2,c[1],0); ring(g,x,y+4,r*.66,r*.33,10,2,c[2],.3);
@@ -4184,13 +4157,6 @@ guest('snape', ['#d8f6ff','#16161e','#7ac45a','#ffffff'], 'slash', 'back', 'tile
   }
   R(g,x+p.bx*.85-1,y+p.by*.85-14,2,8,c[2]); R(g,x+p.bx*.85-1,y+p.by*.85-16,2,2,c[1]);
   if (f > .5 && f < .75) spark(g,x,y-8,rnd(5*s),W);
-});
-
-guest('sauron', ['#ff8a2a','#3a1a14','#ffe45c','#ffb03a'], 'meteorHit', 'rise', 'tile', function (g,p,f,x,y,s,c) {
-  var q = ease(u01(f*3)), ey = y-40*s, e = ease(u01((f-.3)/.7)), i, z = s > 1 ? 4 : 3;
-  for (i = -2; i <= 2; i++) { var h = rnd((6-abs(i)*1.6)*z*q*(1+.15*sin(f*26+i))); R(g,x+i*z*2-z,ey-h,z*2,h*2,abs(i) > 1 ? c[2] : c[1]); }
-  R(g,x-z*3,ey-1,z*6,2,c[3]); R(g,x-1,ey-rnd(5*z*q*.7),2,rnd(10*z*q*.7)+1,K);
-  if (f > .3) { for (i = 0; i < 6; i++) R(g,x-1-(i%2),ey+6+i*(y-2-ey)/6,2+i%2,rnd((y-2-ey)/6)+1,i%2 ? c[1] : c[3]); ring(g,x,y+4,28*s*e,14*s*e,12,2,c[1],0); R(g,x-4,y+1,8,5,K); R(g,x-3,y+2,6,3,c[1]); }
 });
 })();
 
