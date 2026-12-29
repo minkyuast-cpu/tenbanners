@@ -341,17 +341,6 @@ fxdef('yelena', ['#59d8ff', '#1c4a9a', '#d8ff5a'], ['#a0f0ff', '#3a2ad0', '#ffff
   }
 });
 // ── 승려 ──
-// 샹치. 금빛 고리 열 개가 푸른 빛을 끌며 몸 둘레를 돌다가 한꺼번에 밖으로 날아간다.
-fxdef('shangchi', ['#ffd23f', '#3fa8ff', '#a8741c'], ['#fff08a', '#7de8ff', '#d89a2a'], 'whirl', 'spin', 'self', {}, function (g, p, f, x, y, c) {
-  var K = p.z, n = p.lean ? 6 : 10, s = 3.6 * K, i, a, r, xx, yy, out = f > 0.55 ? (f - 0.55) / 0.45 : 0;
-  r = (13 + 9 * E(Math.min(1, f * 1.4)) + out * 34) * K;
-  for (i = 0; i < n; i++) {
-    a = i * T / n + f * (7 - out * 4); xx = x + cos(a) * r; yy = y - 6 + sin(a) * r * 0.5 - (1 - out) * sin(f * 10 + i) * 2;
-    R(g, x + cos(a - 0.2) * r - 1, y - 6 + sin(a - 0.2) * r * 0.5 - 1, 3, 3, c[2]);
-    ring(g, xx, yy, s, s * 0.85, 1.7, c[1], c[0]);
-    R(g, xx - s * 0.7, yy - s * 0.7, 2, 1, c[4]);
-  }
-});
 // 나이트크롤러. 떠난 자리, 지나간 자리, 닿은 자리마다 짙은 남빛 연기가 펑 하고 핀다.
 fxdef('kurt', ['#3a2f8a', '#1c1848', '#8a7aff'], ['#5a2fb0', '#2a1458', '#d08aff'], 'dark', 'sink', 'multi', { cast: 1, end: 1 }, function (g, p, f, x, y, c) {
   var K = p.z, n = p.lean ? 3 : 5, r = (3 + f * 12) * K, s = Math.max(2, (6 - f * 3) * K), i, a, xx, yy;
@@ -437,19 +426,6 @@ fxdef('sentry', ['#ffd23f', '#e8862a', '#fff3b0'], ['#fff08a', '#ffb02a', '#ffff
   blob(g, x, y - 7, r + 1.5, r + 1.5, c[2]); blob(g, x, y - 7, r, r, c[1]); blob(g, x, y - 7, r * 0.5, r * 0.5, c[4]);
 });
 // ── 사교 ──
-// 닥터 둠. 쇠가면이 먼저 내려다보고, 초록 번개가 하늘에서 내리꽂힌다.
-var IRON = ['.0000000.', '033333330', '033333330', '031131130', '033333330', '033030330', '030303030', '.0333330.', '..00000..'];
-fxdef('doom', ['#4dff6a', '#0f6a2a', '#aab4c4'], ['#a8ff5a', '#1a8a1a', '#e8eef8'], 'thunderBig', 'rise', 'tile', { mark: 1 }, function (g, p, f, x, y, c) {
-  var K = p.z, sd = p.still ? 2 : Math.floor(f * 12), j, r;
-  if (p.sign) {
-    ring(g, x, y + 4, 22 * K, 9 * K, 1.6, c[1], c[2]);
-    stamp(g, IRON, c, x, y - 34 * K + 4 * sin(f * 3.14), 2);
-    return;
-  }
-  r = (8 + f * 24) * K; ring(g, x, y + 4, r, r * 0.42, 2.2, c[1], c[2]);
-  for (j = -1; j <= 1; j++) if ((sd + j + 3) % 3) bolt(g, x + j * 15 * K + (hs(j, sd) - 0.5) * 10, y - 80, x + j * 11 * K, y + 3, 6, 6, sd * 3 + j, c[2], j ? c[1] : c[4], j ? 1.6 : 2.2);
-  for (j = -1; j <= 1; j++) spark(g, x + j * 11 * K, y + 2, 3, c[1]);
-});
 // 미스틱. 파란 비늘이 물결처럼 뒤집히며 상대의 몸을 훑고, 노란 눈이 번쩍인 뒤 한 번 긋는다.
 fxdef('mystique', ['#3f7fe8', '#1c3566', '#ffd23f'], ['#5aa8ff', '#c8322c', '#fff36a'], 'dark', 'back', 'one', { ghost: 'at' }, function (g, p, f, x, y, c) {
   var K = p.z, s = 3 * K, i, j, ph, w, q;

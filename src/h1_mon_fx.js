@@ -11,8 +11,6 @@ if (!X || !X.reg || !H || !DS.H1) return;
 var R = H.rect, W = '#fffff1', K = '#1b1626', PI = Math.PI, T = PI * 2;
 var sin = Math.sin, cos = Math.cos, abs = Math.abs, min = Math.min, max = Math.max, rnd = Math.round, hs = X.hs, ease = X.ease;
 function u01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
-// 테를 두른 네모. 밝은 바닥에서도 읽힌다.
-function B(g, x, y, w, h, col) { R(g, x-1, y-1, w+2, h+2, K); R(g, x, y, w, h, col); }
 function spark(g, x, y, r, col) { R(g, x-r, y, r*2+1, 1, col); R(g, x, y-r, 1, r*2+1, col); R(g, x-1, y-1, 3, 3, W); }
 function ring(g, x, y, rx, ry, n, w, col, ph) {
   for (var i = 0; i < n; i++) { var a = i*T/n + (ph || 0); R(g, x+cos(a)*rx-w/2, y+sin(a)*ry-w/2, w, w, col); }
@@ -48,7 +46,7 @@ var OWN_END = {
   heiter: ['float', 'feather', '흰 깃털을 띄워 내려앉히기'], recoverygirl: ['visit', 'heart', '동료를 찾아가 볼에 쪽'],
   shoko: ['pulse', 'vial', '고치는 빛을 겹겹이 퍼뜨리기'], mantis: ['sky', 'moon', '잠의 달을 하늘에 띄우기'],
   tamayo: ['sweep', 'vial', '약 향기로 쓸어 덮기'], seolhwa: ['toss', 'vial', '약병을 높이 던져 깨뜨리기'],
-  byunggu: ['beacon', 'sun', '흰 빛 기둥으로 공격대 비추기'], galadriel: ['sky', 'star', '별빛 병을 하늘로 들어 올리기'],
+  byunggu: ['beacon', 'sun', '흰 빛 기둥으로 공격대 비추기'],
   dende: ['visit', 'leaf', '동료를 찾아가 두 손 얹기'], josuke: ['return', 'heart', '고친 힘을 되돌려 주기']
 };
 function ownEnd() {
@@ -147,15 +145,6 @@ guest('byunggu', ['#f8f4c0','#8a8a96','#ffffff','#fffbe0','#4a4e58'], 'holy', 'r
   if (fade > 0) { var w = rnd(6*s*fade)+1; R(g,x-w/2-1,y+4-h,w+2,h,c[1]); R(g,x-w/2+1,y+4-h,max(1,w-2),h,c[3]); R(g,x-1,y+4-h,2,h,W); }
   if (f > .3) { var e = ease(u01((f-.3)*2)); ring(g,x,y+3,40*e*s,18*e*s,p.lean ? 12 : 20,3,c[1],0); ring(g,x,y+3,37*e*s,16.5*e*s,p.lean ? 12 : 20,1,W,.15); }
   for (i = 0; i < (p.lean ? 3 : 6); i++) { var a = i*T/6+f*2, r = 12*s+i*2; R(g,x+cos(a)*r,y-10+sin(a)*r*.4-f*16,2,2,c[3]); }
-});
-// 갈라드리엘. 작은 병의 별빛이 커져 화면을 잠깐 밝히고, 별 하나(각성 둘)가 아군 머리 위를 돈다.
-guest('galadriel', ['#b0e0ff','#5a7ab0','#ffffff','#e0f4ff','#f4dc8a'], 'holy', 'rise', function (g,p,f,x,y,s,c) {
-  var q = ease(u01(f*2.2)), r = rnd((2+4.4*q)*s), cy = y-22, i, n = p.lean ? 6 : 10;
-  disc(g,x+5,cy,r+2,c[1]); disc(g,x+5,cy,r,c[3]); disc(g,x+5,cy,max(1,r-3),W);
-  for (i = 0; i < 8; i++) { var a = i*T/8+f*.8, L = (i%2 ? 8 : 15)*q*s; R(g,x+5+cos(a)*(r+2),cy+sin(a)*(r+2),1,1,c[3]); if (L > 2) { var m; for (m = 0; m < 3; m++) R(g,x+5+cos(a)*(r+3+L*m/3),cy+sin(a)*(r+3+L*m/3),1,1,m ? c[1] : W); } }
-  var stars = s > 1 ? 2 : 1;
-  for (i = 0; i < stars; i++) { var a = f*7+i*PI; if (f > .4) spark(g,x+cos(a)*14*s,y-30+sin(a)*4,3,c[5]); }
-  for (i = 0; i < n; i++) { var t = u01((f-.45)*2-hs(i,6)*.4); if (t > 0 && t < 1) R(g,x+(hs(i,8)-.5)*64*s,y-24+t*28,1,2,i%2 ? c[3] : W); }
 });
 // 덴데. 내민 두 손바닥에서 노란 빛이 번지고, 빛이 둘레를 한 바퀴 훑는다. 끝에 붉게 반짝(공격 오름).
 guest('dende', ['#f8f0a0','#3f8a3a','#6ac45a','#fff8c8','#ff6a5a'], 'heal', 'rise', function (g,p,f,x,y,s,c) {

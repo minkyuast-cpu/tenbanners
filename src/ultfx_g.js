@@ -34,10 +34,11 @@ function hand(g, x, y, r, s, flip) {      // 손톱 긴 손. 손가락이 +x 로
   [[YU.dark, 1.5], [YU.body, 0]].forEach(function (C) { var o = C[1], i; g.fillStyle = C[0]; g.beginPath(); g.ellipse(2, 0, 9 + o, 8 + o, 0, 0, 7); g.fill(); for (i = 0; i < 4; i++) { var y0 = -6 + i * 4.2, L = 24 - Math.abs(i - 1.4) * 4; poly(g, [6, y0 - 2 - o, 16, y0 * 1.35 - 2.6 - o, L + 4 + o * 2, y0 * 1.25 + 5, 14, y0 * 1.35 + 1.8 + o, 6, y0 + 2 + o]); } poly(g, [-2, 6, 4, 14 + o, 14 + o * 2, 18, 8, 9, 4, 5]); });
   g.fillStyle = YU.shade; poly(g, [-4, 3, 6, 5, 4, 8, -3, 7]); g.restore();
 }
-// 리카: 긴 머리, 눈 없는 얼굴에 웃는 이. 두 손의 자리는 때에 따라 (p.mode)
+// 리카: 긴 머리, 눈 없는 얼굴에 웃는 이. 두 손의 자리는 실제 박자에 맞춘다.
 X.kind('yuta_rika', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, up = out(el * 3), a = min(1, el * 6) * (1 - u01((el - p.fin) * 3.4)), k = V.calmN ? 0 : sin(el * 5) * 1.5, z = p.big ? 0.94 : 0.84, i, H = [[-34, -44, -2.2], [34, -44, -0.95]], s;
-  function mv(h, A, q) { q = X.ease(u01(q)); H[h] = [H[h][0] + (A[0] - H[h][0]) * q, H[h][1] + (A[1] - H[h][1]) * q, H[h][2] + (A[2] - H[h][2]) * q]; }
+  if (!DS.ultMotion.visibleCaster(V, p.a)) return;
+  var el = f * p.dur, up = V.calmN ? 1 : out(el * 3), a = min(1, el * 6) * (1 - u01((el - p.fin) * 3.4)), k = V.calmN ? 0 : sin(el * 5) * 1.5, z = p.big ? 0.94 : 0.84, i, H = [[-34, -44, -2.2], [34, -44, -0.95]], s;
+  function mv(h, A, q) { if (V.calmN) return; q = X.ease(u01(q)); H[h] = [H[h][0] + (A[0] - H[h][0]) * q, H[h][1] + (A[1] - H[h][1]) * q, H[h][2] + (A[2] - H[h][2]) * q]; }
   if (p.big) { mv(0, [-17, -80, -0.5], el * 4); mv(1, [17, -80, -2.65], el * 4); mv(0, [-52, 6, 2.6], (el - p.hit + 0.12) * 8); mv(1, [52, 6, 0.5], (el - p.hit + 0.12) * 8); }
   else { mv(0, [-46, 12, 0.9], (el - p.b[0] + 0.12) * 8); mv(1, [46, 12, 2.2], (el - p.b[1] + 0.12) * 8); mv(0, [-26, -62, -2], (el - p.b[0] - 0.12) * 6); mv(1, [26, -62, -1.1], (el - p.b[1] - 0.08) * 6); mv(0, [-30, 24, 1.8], (el - p.hit + 0.1) * 10); mv(1, [30, 24, 1.3], (el - p.hit + 0.1) * 10); }
   g.save(); g.translate(x, y - 14 + 14 * (1 - up)); g.scale(z, z * up);
@@ -51,31 +52,20 @@ X.kind('yuta_rika', { L: 1, draw: function (g, p, f, time, V, x, y) {
 } });
 // 순애: 두 손 사이에 모이는 힘. 터질 때는 검은 가시 테를 두른 분홍 꽃처럼 벌어진다
 X.kind('yuta_love', { L: 1, draw: function (g, p, f, time, V, x, y) {
+  if (!DS.ultMotion.visibleCaster(V, p.a)) return;
   var el = f * p.dur, q = u01(el / p.hit), b = el - p.hit, i, z, k = V.calmN ? 0 : el * 3, r, n = 18;
-  if (b < 0) { r = 4 + 15 * q; var cy = y - 92 + 84 * Math.pow(u01((el - p.hit + 0.14) / 0.14), 2);
-    for (i = 0; i < 8; i++) { z = (el * 1.6 + i / 8) % 1; var an = i * 0.8 + el * 2, d = (1 - z) * 48; g.globalAlpha = z * 0.8; g.fillStyle = i % 2 ? YU.hot : YU.rim; frame(g, x + cos(an) * d, cy + sin(an) * d, an, function () { lens(g, -2, 12 * (1 - z) + 3, 1.6); g.fill(); }); }
+  if (b < 0) { r = 4 + 15 * q; var cy = V.calmN ? y - 73 : y - 92 + 84 * Math.pow(u01((el - p.hit + 0.14) / 0.14), 2);
+    if (!DS.ultMotion.compactCast(V)) for (i = 0; i < 8; i++) { z = (el * 1.6 + i / 8) % 1; var an = i * 0.8 + el * 2, d = (1 - z) * 48; g.globalAlpha = z * 0.8; g.fillStyle = i % 2 ? YU.hot : YU.rim; frame(g, x + cos(an) * d, cy + sin(an) * d, an, function () { lens(g, -2, 12 * (1 - z) + 3, 1.6); g.fill(); }); }
     [[YU.rim, 1.5, 0.35], [YU.dark, 1.14, 1], [YU.hot, 0.95, 1], [W, 0.55, 1]].forEach(function (C) { g.globalAlpha = C[2]; g.fillStyle = C[0]; g.beginPath(); for (i = 0; i < n * 2; i++) { z = i / n * PI + k; var R = r * C[1] * (C[0] === YU.dark && i % 2 ? 1.35 : 1); g.lineTo(x + cos(z) * R, cy + sin(z) * R); } g.closePath(); g.fill(); }); }
-  else { var e = out(b * 2.8), a = 1 - u01((b - 0.22) * 2.8); r = 16 + 44 * e; g.save(); g.translate(x, y + 2); g.scale(1, 0.72);
+  else { var e = V.calmN ? 1 : out(b * 2.8), a = 1 - u01((b - 0.22) * 2.8); r = 16 + 44 * e; g.save(); g.translate(x, y + 2); g.scale(1, 0.72);
     [[YU.dark, 1.14, 0], [YU.rim, 1, 0.1], [YU.hot, 0.8, 0.2], [W, 0.45 * (1 - e * 0.6), 0]].forEach(function (C, j) { g.globalAlpha = a * (j ? 0.62 : 0.9); g.fillStyle = C[0]; g.beginPath(); for (i = 0; i <= 80; i++) { z = i / 80 * PI * 2; var R = r * C[1] * (0.8 + 0.28 * Math.abs(cos(z * 4 + C[2]))); g.lineTo(cos(z) * R, sin(z) * R); } if (j < 3) for (i = 80; i >= 0; i--) { z = i / 80 * PI * 2; R = r * C[1] * (0.8 + 0.28 * Math.abs(cos(z * 4 + C[2]))) * (0.86 * e); g.lineTo(cos(z) * R, sin(z) * R); } g.fill(); }); g.restore(); }
   g.globalAlpha = 1;
 } });
+// 피해 배분은 그대로 유지하고 채널 도중의 타격과 보호구는 opalguard.js에서 처리한다.
 function yuta(sid, big) {
-  var B = big ? [0.5, 0.7, 0.9, 1.55] : [0.5, 0.72, 1.12], last0 = B.length - 1;
-  if (!U.combo(sid, big ? { beats: B, w: [1, 1, 1, 4], k: 1.24, desc: '리카와 힘을 다 모은다. 모이는 힘이 둘레 2칸 적을 세 번 할퀴고, 한꺼번에 터진다. 모두 더해 260%, 두 칸 밀어낸다. 7초 동안 나를 노리게 하고 공격의 140%만큼 보호막 (12초). 둘레 3칸 아군은 게이지 +25. 약점: 체력이 60%보다 낮은 아군이 셋 이상이면 세고, 아무도 다치지 않았으면 약하다.' }
-    : { beats: B, w: [1, 1, 2.2], k: 1.18, desc: '등 뒤에서 커다란 리카가 한 손씩 후려치고 두 손으로 내려찍는다. 둘레 2칸 적에게 모두 더해 200%, 두 칸 밀어낸다. 6초 동안 나를 노리게 하고 공격의 100%만큼 보호막을 두른다 (10초). 약점: 체력이 60%보다 낮은 아군이 셋 이상이면 세고, 아무도 다치지 않았으면 약하다.' })) return;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'yuta', own: 1,
-    cast: function (c) {
-      open(c).dim(B[last0] + 0.5).castPose(YU.rim).pose('rise', B[0], 3).sfx('dark').light(c.ux, c.uy - 2, 44, YU.rim, 0.5, B[0]); c.ring(c.ux, c.uy, 40, YU.rim, { inv: 1, dur: B[0] });
-      c.fx('yuta_rika', { x: c.ux, y: c.uy, big: big, b: B, hit: B[last0], fin: B[last0] + 0.25, dur: B[last0] + 0.6 });
-      if (big) c.fx('yuta_love', { x: c.ux, y: c.uy, hit: B[last0], dur: B[last0] + 0.65 });
-    },
-    beat: function (c, i, last) {
-      var x = c.ux, y = c.uy, cols = [YU.rim, YU.hot, YU.dark, W];
-      if (!last) { c.sfx(big ? 'dark' : 'quakeHit').shake(0.2); if (!big) { var s = i ? 1 : -1; c.fx('crack', { x: x + s * 2.4, y: y + 0.3, r: 16, n: 6, c: YU.rim, dur: 1.4 }); c.ring(x + s * 2.4, y + 0.2, 22, YU.hot, { dur: 0.35 }); } else c.ring(x, y, 44, i % 2 ? YU.hot : YU.rim, { inv: 1, dur: 0.3, w: 2 }); chips(c, cols, 3); return; }
-      bang(c, big, big ? 'shanksHaki' : 'quakeHit', x, y, YU.hot, cols, -PI / 2, 3); if (big) c.wash(YU.dark, 0.1, 1).sfx('yoruCut');
-      c.fx('shock', { x: x, y: y + 0.2, r0: 8, r: big ? 60 : 46, w: 5, c: YU.hot, dust: YU.rim, dur: 0.5 }); c.fx('crack', { x: x, y: y + 0.3, r: big ? 34 : 28, n: 9, c: YU.rim, dur: 2.2 });
-      c.at(0.3, function () { c.ring(x, y, 24, YU.hot, { dur: 0.5, rise: 8 }).sfx('shield'); });
-    } });
+  var B = big ? [0.5, 0.7, 0.9, 1.55] : [0.5, 0.72, 1.12];
+  U.combo(sid, big ? { beats: B, w: [1, 1, 1, 4], k: 1.24, desc: '리카와 힘을 다 모은다. 모이는 힘이 둘레 2칸 적을 세 번 할퀴고, 한꺼번에 터진다. 모두 더해 260%, 두 칸 밀어낸다. 7초 동안 나를 노리게 하고 공격의 140%만큼 보호막 (12초). 둘레 3칸 아군은 게이지 +25. 약점: 체력이 60%보다 낮은 아군이 셋 이상이면 세고, 아무도 다치지 않았으면 약하다.' }
+    : { beats: B, w: [1, 1, 2.2], k: 1.18, desc: '등 뒤에서 커다란 리카가 한 손씩 후려치고 두 손으로 내려찍는다. 둘레 2칸 적에게 모두 더해 200%, 두 칸 밀어낸다. 6초 동안 나를 노리게 하고 공격의 100%만큼 보호막을 두른다 (10초). 약점: 체력이 60%보다 낮은 아군이 셋 이상이면 세고, 아무도 다치지 않았으면 약하다.' });
 }
 yuta('w_yuta', false); yuta('w_yuta_x', true);
 

@@ -9,6 +9,7 @@ module.exports=async (page,shot,L)=>{
     let fields=0,duels=0,inherited=0;
     const counts=[];
     const correction={
+      yamamoto:['0.438,0.438,0.438,0.876','2.7'],
       mcgonagall:['2.2','2.9'],
       magneto:['0.586,0.586,0.939','0.599,0.599,0.599,1.079'],
       tinker:['0.617,0.617,0.802','0.772,0.772,1.004'],
@@ -200,6 +201,12 @@ module.exports=async (page,shot,L)=>{
           if(id==='palpatine')traces.push([victim,'smudge']);
           if(id==='nelson')traces.push([victim,'snare']);
           if(id==='yoruichi'||id==='nelson'&&big)traces.push([victim,'seam']);
+          if(id==='yuta')traces.push([actor,'attire'],[actor,'vow']);
+          if(id==='galadriel')traces.push([actor,'prism']);
+          if(id==='yamamoto')traces.push([victim,'splinter']);
+          if(id==='doom'||id==='boba'&&big)traces.push([victim,'seam']);
+          if(id==='akua')traces.push([victim,'spray']);
+          if(big&&['doom','akua','shangchi'].includes(id))traces.push([victim,'snare']);
           for(const [who,slot] of traces)check(!!M.worn(v,who,slot),'남은 효과 '+slot);
           for(const who of [actor,victim]){
             const pen=cv.getContext('2d');
@@ -227,5 +234,5 @@ module.exports=async (page,shot,L)=>{
     return {fields,duels,inherited,errors:D.skfx.stat.err,counts};
   },roster);
   console.log('hits',result.counts.join(','));
-  L.assert(result.fields===356&&result.duels===712&&result.inherited===648&&!result.errors,'들판 356회, 전당 양쪽 712회와 계승 648회');
+  L.assert(result.fields===370&&result.duels===740&&result.inherited===676&&!result.errors,'들판 370회, 전당 양쪽 740회와 계승 676회');
 };

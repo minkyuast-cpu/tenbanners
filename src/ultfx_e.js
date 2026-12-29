@@ -140,50 +140,40 @@ harry('w_harry', false); harry('w_harry_x', true);
 //   보통: 불의 고리와 불기둥. 각성: 불길이 칼로 빨려 든 고요, 하얗게 사라지는 한 획
 var YM = { core: '#7a1608', red: '#e8401c', org: '#ff9a2a', yel: '#ffe27a', ash: '#d8d0c4', white: '#fff6e0', dark: '#2a2420' };
 X.kind('yama_ring', { L: 1, draw: function (g, p, f, time, V, x, y) {      // m 0 퍼지는 불의 고리 · 1 불기둥의 성 · 2 화면을 채웠다가 칼끝으로 빨려 드는 불길
-  var el = f * p.dur, a = p.m > 1 ? 1 : env(f, 0.03, 0.38), k = V.calmN ? 0 : time * 14, gr = out(el / 0.25), q = p.m > 1 ? u01((el - p.t1) / (p.t2 - p.t1)) : 0, e = q * q, bx = x + (p.s || 1) * 4, by = y - 34;
+  if (!DS.ultMotion.visibleCaster(V, p.a)) return;
+  if (V.calmN) f = 0.38;
+  var el = f * p.dur, a = p.m > 1 ? 1 : env(f, 0.03, 0.38), k = V.calmN ? 0 : time * 14, gr = out(el / 0.25), q = p.m > 1 ? u01((el - p.t1) / (p.t2 - p.t1)) : 0, e = q * q, bx = x + (p.s || 1) * 7, by = y - 50;
   if (q >= 1) return;
   ringOf(x, y + 4, p.m ? p.r * (1 - e * 0.85) : 10 + p.r * out(f * 1.4), p.n, function (px, py, i) {
     var h = p.m > 1 ? (34 + hs(i, 5) * 30) * gr * (1 - e) : p.m ? p.h * out(f * 3) * (0.85 + hs(i, 9) * 0.3) : (12 + hs(i, p.sd) * 10) * (1 - f * 0.6), m = p.m > 1 ? 2.2 : p.m ? 1.8 : 1, sw = sin(k + i * 1.7) * (1 + m);
-    frame(g, px + (bx - px) * e, py + (by - py) * e, 0, function () { tongue(g, h * 1.2, 5 * m, YM.core, a * 0.5, sw); tongue(g, h, 3.8 * m, YM.red, a, sw); tongue(g, h * 0.65, 2.4 * m, p.m ? YM.org : YM.yel, a, sw * 0.6); if (p.m) tongue(g, h * 0.4, 2.6, YM.white, a, 0); });
+    if (p.m && py > y && abs(px - x) < 15) h *= 0.47;
+    frame(g, px + (bx - px) * e, py + (by - py) * e, (px - x) * (p.m > 1 ? -0.013 * q : 0.004), function () { tongue(g, h * 1.2, 5 * m, YM.core, a * 0.5, sw); tongue(g, h, 3.8 * m, YM.red, a, sw); tongue(g, h * 0.65, 2.4 * m, p.m ? YM.org : YM.yel, a, sw * 0.6); if (p.m) tongue(g, h * 0.4, 2.6, YM.white, a, 0); });
   });
-  if (p.m > 1) frame(g, x, y + 4, 0, function () { var h = 76 * gr * (1 - e); tongue(g, h * 1.15, 24, YM.core, 0.55, sin(k) * 5); tongue(g, h, 18, YM.red, 1, sin(k) * 5); tongue(g, h * 0.6, 9, YM.yel, 1, 0); });
+  if (p.m > 1) frame(g, x + (bx - x) * e, y + 4 - 54 * e, 0, function () { var h = 76 * gr * (1 - e); tongue(g, h * 1.15, 24, YM.core, 0.55, sin(k) * 5); tongue(g, h, 18, YM.red, 1, sin(k) * 5); tongue(g, h * 0.6, 9, YM.yel, 1, 0); });
   g.globalAlpha = 1;
 } });
 X.kind('yama_stroke', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 하얗게 사라지는 한 획
+  if (!DS.ultMotion.visibleCaster(V, p.a)) return;
+  if (V.calmN) f = 0.2;
   var L = p.len, d = out(f / 0.14), w = f < 0.14 ? 1 : p.w * out((f - 0.14) / 0.14) * (f < 0.45 ? 1 : 1 - (f - 0.45) / 0.55), i;
   frame(g, x, y - 6, 0, function () {
     var x0 = -L * p.s, x1 = x0 + 2 * L * p.s * d, m = (x0 + x1) / 2, h = (x1 - x0) / 2;
     g.globalAlpha = 0.3 * (f < 0.6 ? 1 : (1 - f) / 0.4); g.fillStyle = YM.ash; U.lens(g, m - h * 1.04, m + h * 1.04, w * 2.6); g.fill();
     g.globalAlpha = f < 0.7 ? 1 : (1 - f) / 0.3; g.fillStyle = W; U.lens(g, m - h, m + h, max(0.6, w)); g.fill();
-    if (f > 0.45) for (i = 0; i < 16; i++) dot(g, (hs(i, 4) * 2 - 1) * L, -(f - 0.45) * 30 * hs(i, 2), 1, W, (1 - f) * 1.6);
+    if (!p.lean && f > 0.45) for (i = 0; i < 16; i++) dot(g, (hs(i, 4) * 2 - 1) * L, -(f - 0.45) * 30 * hs(i, 2), 1, W, (1 - f) * 1.6);
   });
   g.globalAlpha = 1;
 } });
 function yama(sid, big) {
-  ult(sid, big, 'yamamoto', { col: big ? YM.yel : YM.red, pose: 'sink', snd: 'fireRoar',
+  ult(sid, big, 'yamamoto', { motion: big ? '불을 칼에 담아 하얗게 가르기' : '지팡이에서 칼을 뽑아 불기둥 세우기',
+    cancel: function (c) { DS.ultMotion.ashSteel.cancel(c); },
+    col: big ? YM.yel : YM.red, pose: 'sink', snd: 'fireRoar',
     combo: big ? { beats: [1.2], w: [1], k: 1,
       desc: '불길이 칼로 빨려 들고, 칼이 지나간 자리가 하얗게 사라진다. 둘레 3칸 적에게 마법 270%. 두 칸 밀어내고 방어를 10초 동안 30% 낮추며 게이지를 30 깎는다. 약점: 쉰 살부터 세고 서른 살 아래면 약하다.' }
       : { beats: [0.42, 0.6, 0.78, 1.15], w: [1, 1, 1, 2], k: 1.53, push: [1, 3],
       desc: '칼을 뽑자 불의 고리가 세 번 퍼지고 불기둥이 선다. 둘레 3칸 적에게 모두 더해 마법 200%, 두 칸 밀어내고 방어를 8초 동안 25% 낮춘다. 약점: 쉰 살부터 세고 서른 살 아래면 약하다.' },
-    cast: function (c, B, L) {
-      if (big) {      // 불길 → 빨려 듦 → 고요
-        c.fx('yama_ring', { x: c.ux, y: c.uy, m: 2, s: c.s, r: 52, n: c.lite ? 9 : 15, t1: 0.5, t2: 0.85, dur: 0.86 });
-        c.wash(YM.red, 0.1, 0.5).shake(0.2);
-        c.at(0.5, function () { c.sfx('dark').fx('spike', { x: c.ux + c.s * 0.3, y: c.uy, h: 30, w: 3, c: [W, YM.yel, YM.org], dur: B[L] - 0.4 }); });
-        c.at(0.88, function () { c.dim(0.5).wash(YM.dark, 0.1, 0.4); });
-      } else { c.fx('spike', { x: c.ux + c.s * 0.3, y: c.uy, h: 26, w: 3, c: [YM.yel, YM.org, YM.red], dur: B[0] + 0.05 }); c.fx('stain', { x: c.ux, y: c.uy + 0.3, r: 44, c: '#3a1408', dur: B[L] + 2 }); }
-    },
-    beat: function (c, i, last) {
-      var x = c.ux, y = c.uy;
-      if (!last) { c.fx('yama_ring', { x: x, y: y, r: 24 + i * 8, n: c.lite ? 10 : 16, sd: i, dur: 0.6 }); c.sfx('fireRoar'); c.shake(0.12).light(x, y, 40, YM.org, 0.55, 0.2); return; }
-      if (big) {
-        c.fx('yama_stroke', { x: x + c.s * 1.5, y: y, s: c.s, len: 120, w: 7, lean: c.lite, dur: 0.9 }); c.sfx('slash');
-        c.at(0.14, function () { c.boom('quakeHit').shake(0.42).stop(0.08).flash(W, 0.08).light(x + c.s * 2, y, 60, W, 0.8, 0.4); c.fx('crack', { x: x, y: y + 0.3, r: 46, n: 9, c: YM.ash, dur: 2.6 }); c.fx('stain', { x: x, y: y + 0.3, r: 54, c: '#5a5048', dur: 2.6 }); c.burst(x, y, [YM.ash, '#a89a8a', W], 20, { spd: 40, up: 50, grav: 30, life: 1.1 }); });
-        return;
-      }
-      c.boom('fireRoar').shake(0.3).stop(0.05).light(x, y, 50, YM.org, 0.85, 0.45);
-      c.fx('yama_ring', { x: x, y: y, m: 1, r: 40, n: c.lite ? 6 : 9, h: 44, dur: 0.95 }); c.wash(YM.red, 0.08, 0.8).burst(x, y, [YM.yel, YM.org, YM.red], 16, { spd: 40, up: 50, grav: -20, life: 0.8 });
-    } });
+    cast: function (c) { DS.ultMotion.ashSteel.cast(c, big); },
+    beat: function (c, i, last) { DS.ultMotion.ashSteel.beat(c, i, last); } });
 }
 yama('w_yamamoto', false); yama('w_yamamoto_x', true);
 

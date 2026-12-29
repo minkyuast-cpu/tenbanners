@@ -12,8 +12,6 @@ function tgt(c) { var id = c.ids && c.ids[0], p = id != null ? c.pos(id) : null;
 function disc(g, x, y, rx, ry, keep) { if (!keep) g.beginPath(); g.moveTo(x + rx, y); g.ellipse(x, y, max(0.1, rx), max(0.1, ry), 0, 0, PI * 2); }
 function poly(g, P, keep) { if (!keep) g.beginPath(); g.moveTo(P[0], P[1]); for (var i = 2; i < P.length; i += 2) g.lineTo(P[i], P[i + 1]); g.closePath(); if (!keep) g.fill(); }
 function seg(g, x0, y0, x1, y1, w, keep) { var dx = x1 - x0, dy = y1 - y0, L = Math.sqrt(dx * dx + dy * dy) || 1, nx = -dy / L * w / 2, ny = dx / L * w / 2; if (!keep) g.beginPath(); g.moveTo(x0 + nx, y0 + ny); g.lineTo(x1 + nx, y1 + ny); g.lineTo(x1 - nx, y1 - ny); g.lineTo(x0 - nx, y0 - ny); g.closePath(); if (!keep) g.fill(); }
-// 둥근 끝의 굵은 줄: 어두운 테 위에 밝은 몸 (빛깔마다 path 하나)
-function line2(g, P, w, c0, c1) { g.lineCap = 'round'; g.lineJoin = 'round'; [[c0, w + 2.6], [c1, w]].forEach(function (C) { if (!C[0]) return; g.strokeStyle = C[0]; g.lineWidth = C[1]; g.beginPath(); P.forEach(function (q) { g.moveTo(q[0], q[1]); for (var i = 2; i < q.length; i += 2) g.lineTo(q[i], q[i + 1]); }); g.stroke(); }); g.lineCap = 'butt'; g.lineJoin = 'miter'; }
 function wait(sid, T) { X.def(sid, { beats: [T] }); }      // 한 방 그대로, 준비 동작의 틈만 둔다 (skdmg live 로 잰다)
 function fade(f, a) { return f > a ? max(0, (1 - f) / (1 - a)) : 1; }
 // 실루엣 붓: 점을 이어 칠한다 (keep 이면 지금 path 에 보태기만). 같은 빛깔은 path 하나로
@@ -287,7 +285,7 @@ function mando(sid, big) {
 mando('w_mando', false); mando('w_mando_x', true);
 
 // ───────── 보바 펫 · 제트팩 사냥 / 손목 로켓: 비스듬히 나는 사냥꾼 ─────────
-var BB = { armor: '#5a6a48', adk: '#2a3220', light: '#8a9a6a', visor: '#0a0a10', red: '#a8301e', cape: '#5a3a24', flame: '#ffb03a', hot: '#fff0b0', shot: '#ff6a2a', smoke: '#c8c4bc', sdk: '#6a665e' };
+var BB = { armor: '#5a6a48', adk: '#2a3220', light: '#8a9a6a', visor: '#0a0a10', red: '#a8301e', cape: '#5a3a24', flame: '#ffb03a', hot: '#fff0b0' };
 // 옆모습 (+x 를 본다, 원점 = 허리): 뒤로 뻗은 두 다리, 등의 제트팩과 위의 로켓 머리, 펄럭이는 짧은 망토, 앞으로 뻗어 쏘는 팔, 옆에서 본 투구
 function bobaFig(g, k, fl) {
   col(g, BB.flame, [-12, 2, -18, 2, -16 - 4, 4 + 22 * fl, -16 + 4, 4 + 22 * fl]); col(g, BB.hot, [-13.6, 2, -16.4, 2, -15, 2 + 13 * fl]);      // 불
@@ -299,33 +297,5 @@ function bobaFig(g, k, fl) {
   col(g, BB.adk, [-4, -20, -6, -30, -1, -36, 7, -35, 10, -28, 9, -20]); col(g, BB.armor, [-3, -21, -5, -29, -1, -34, 6, -33, 9, -27, 8, -21]);      // 투구
   col(g, BB.visor, [2, -29, 10, -29, 10, -26, 7, -26, 7, -21, 5, -21, 5, -26, 2, -26]); g.fillStyle = BB.adk; g.fillRect(-4, -44, 1.4, 12);      // 눈가리개와 거리재개
 }
-X.kind('boba_fly', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var q = X.ease(u01(f / 0.85)), px = x + cos(p.a) * p.len * q, py = y + 6 - sin(q * PI) * 10 + sin(p.a) * p.len * q, a = min(1, f * 8) * fade(f, 0.88), S = p.sz, fl = V.calmN ? 1 : 0.8 + 0.4 * hs(Math.floor(time * 30), 3), k = V.calmN ? 0 : sin(time * 18) * 3;
-  g.globalAlpha = a * 0.3; ball(g, '#000', px, y + 6 + sin(p.a) * p.len * q, 14 * S, 4 * S);
-  g.globalAlpha = a; at(g, px, py, -0.3 * p.s, [S * p.s, S], function () { bobaFig(g, k, fl); });
-  g.globalAlpha = 1;
-} });
-// 손목 로켓 (각성의 마지막): 굵은 연기 꼬리를 끌고 날아가 크게 터진다
-X.kind('boba_rocket', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var q = out(u01(f / 0.35)), ex = x + cos(p.a) * p.len * q, ey = y + sin(p.a) * p.len * q, a = fade(f, 0.55), i, b = u01((f - 0.35) / 0.5);
-  [[BB.sdk, 1.25, 0.5], [BB.smoke, 1, 0.75]].forEach(function (C) { g.globalAlpha = a * C[2]; g.fillStyle = C[0]; g.beginPath(); for (i = 0; i < 10; i++) { var z = i / 10 * q, sx = x + cos(p.a) * p.len * z, sy = y + sin(p.a) * p.len * z - i * 1.4 - b * 10; disc(g, sx, sy, (3 + i * 0.9 + b * 4) * C[1], (3 + i * 0.9 + b * 4) * C[1], 1); } g.fill(); });      // 연기 꼬리
-  if (q < 1) { g.globalAlpha = 1; at(g, ex, ey, p.a, 1, function () { col(g, BB.red, [-7, -2.4, 5, -2.4, 9, 0, 5, 2.4, -7, 2.4]); col(g, BB.flame, [-7, -2, -14, 0, -7, 2]); }); }
-  if (b > 0) { var R = p.sz * out(b), ba = 1 - u01((b - 0.4) / 0.6); g.globalAlpha = ba * 0.7; g.fillStyle = BB.sdk; g.beginPath(); for (i = 0; i < 8; i++) { var an = i / 8 * PI * 2; disc(g, ex + cos(an) * R * 0.7, ey - 10 + sin(an) * R * 0.45 - b * 14, R * 0.4, R * 0.36, 1); } g.fill();      // 연기
-    g.globalAlpha = ba; g.fillStyle = BB.flame; g.beginPath(); star(g, ex, ey - 8, R * 0.9, 9); g.fill(); ball(g, BB.hot, ex, ey - 8, R * 0.45, R * 0.4); }      // 불꽃
-  g.globalAlpha = 1;
-} });
-function boba(sid, big) {
-  if (!DS.SKILLS[sid]) return; var B = DS.SKILLS[sid].beats;
-  reg(sid, big, 'boba', function (c) {
-    c.o = [c.ux, c.uy]; c.dim(B[2] + 1.0).castPose(BB.flame).pose('rise', B[0], 3).sfx('hf_fire');
-    c.fx('boba_fly', { x: c.ux, y: c.uy, a: c.ang, s: c.dx < -0.01 ? -1 : 1, len: c.tiles.length * 16, sz: big ? 1.4 : 1.25, dur: B[2] + 0.5 });
-  }, function (c, i) {
-    var last = i === B.length - 1, L = c.tiles.length, z = (B[i] + 0.1) / (B[2] + 0.5) / 0.85, fx0 = c.o[0] + cos(c.ang) * L * z, fy0 = c.o[1] - 0.9 + sin(c.ang) * L * z;
-    c.hits(function (x, y, k) { if (k < 4) c.fx('beam', { x0: fx0, y0: fy0, x1: x, y1: y - 0.3, w: last ? 2.4 : 1.8, c: BB.shot, c2: BB.hot, dur: 0.14 }); c.burst(x, y - 0.3, [BB.shot, BB.hot, BB.adk], 3, { spd: 50, up: 30, life: 0.35, size: 2 }); }, 6);
-    c.sfx('hf_laser').shake(last ? 0.3 : 0.16).stop(last ? 0.05 : 0.02);
-    if (last && big) { var ex = c.o[0] + cos(c.ang) * L * 0.9, ey = c.o[1] + sin(c.ang) * L * 0.9; c.fx('boba_rocket', { x: fx0, y: fy0, a: Math.atan2(ey - fy0, ex - fx0), len: Math.sqrt((ex - fx0) * (ex - fx0) + (ey - fy0) * (ey - fy0)) * 16, sz: 58, dur: 1.1 }); c.at(0.38, function () { c.boom('boom').shake(0.46).stop(0.09).light(ex, ey, 56, BB.flame, 0.85, 0.45); c.fx('shock', { x: ex, y: ey, r0: 6, r: 58, w: 5, c: BB.flame, dust: BB.sdk, dur: 0.5 }); c.burst(ex, ey - 0.5, [BB.flame, BB.hot, BB.red, BB.sdk], 18, { spd: 90, up: 70, grav: 140, life: 0.7, size: 3 }); c.fx('crack', { x: ex, y: ey + 0.2, r: 32, n: 8, c: BB.red, dur: 2 }); }); }
-    else if (last) c.fx('crack', { x: c.o[0] + cos(c.ang) * L * 0.6, y: c.o[1] + sin(c.ang) * L * 0.6 + 0.2, r: 26, n: 7, c: BB.shot, dur: 1.6 });
-  });
-}
-boba('w_boba', false); boba('w_boba_x', true);
+DS.WI_FXH.flightBody = bobaFig;      // 비행과 연사, 각성 표식은 jetwake.js
 })();

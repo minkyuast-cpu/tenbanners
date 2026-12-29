@@ -354,19 +354,6 @@ guest('ppopa', ['#f5cf3f','#8a5a2c','#8fe8ff','#fff07a','#e0a050','#58d67c'], 'p
     R(g,ux-1,uy-1,3,3,c[3]); R(g,ux,uy,1,1,W);
   }
 });
-// 아쿠아맨. 물고기 떼가 물결을 타고 몰려가고 맨 앞에 세 갈래 창이 선다.
-guest('akua', ['#f0a02a','#2f7a5a','#7ad8ff','#ffd24a','#f2c84a'], 'water', 'back', 'line', function (g,p,f,x,y,s,c) {
-  var q = ease(u01(f*1.5)), L = min(80,p.reach), n = p.lean ? 5 : 8, i, l, w, xx, yy;
-  for (i = 0; i < 10; i++) { l = L*q*i/9; R(g,x+p.dx*l-1,y+4+p.dy*l+rnd(sin(i*1.1+f*14)*2),3,2,i%2 ? c[3] : W); }
-  for (i = 0; i < n; i++) {
-    l = L*q-8-i*8; if (l < 0) continue;
-    w = sin(i*1.3+f*14)*6*s; xx = x+p.dx*l-p.dy*w; yy = y-6+p.dy*l+p.dx*w;
-    R(g,xx-p.dx*4-1,yy-p.dy*4-2,2,4,c[1]); B(g,xx-2,yy-1,4,3,i%2 ? c[3] : c[1]); R(g,xx+p.dx,yy-1,1,1,K);
-  }
-  xx = x+p.dx*L*q; yy = y-6+p.dy*L*q;
-  for (i = 1; i <= 5; i++) R(g,xx-p.dx*i*3-1,yy-p.dy*i*3-1,2,2,c[5]);
-  for (i = -1; i <= 1; i++) { R(g,xx-p.dy*i*4-1,yy+p.dx*i*4-1,2,2,c[5]); B(g,xx+p.dx*4-p.dy*i*4-1,yy+p.dy*4+p.dx*i*4-1,2,2,i ? c[5] : W); }
-});
 // 코난. 시계 뚜껑의 겨눔 표가 조여들고 바늘이 날아가 꽂힌다. 맞으면 잠든다.
 guest('gonan', ['#e0443c','#2f4fa8','#f4f0e8','#ff8a5a'], 'arrow', 'back', 'tile', function (g,p,f,x,y,s,c) {
   var q = u01(f*3.4), r = rnd((17-10*q)*s), cy = y-6, i;

@@ -44,7 +44,7 @@ var WING = ['1.......', '11......', '111...1.', '1111.11.', '11111111', '.111111
 var OWN_END = {
   carol: ['rise', 'star', '별빛 주먹으로 솟구치기'], storm: ['orbit', 'kite', '바람을 둘러 하늘로 띄우기'],
   kara: ['sweep', 'feather', '망토 바람으로 쓸어 내기'], marco: ['float', 'flame', '푸른 불꽃을 띄워 올리기'],
-  boba: ['plant', 'bomb', '발밑에 폭탄 심고 떠오르기'], tatsumaki: ['orbit', 'leaf', '회오리로 다 띄워 돌리기'],
+  tatsumaki: ['orbit', 'leaf', '회오리로 다 띄워 돌리기'],
   hange: ['road', 'letter', '지나간 자리에 관찰 쪽지 남기기'], kaitokid: ['relay', 'card', '카드를 적마다 차례로 꽂기'],
   gohan: ['sweep', 'sun', '빛줄기로 길게 쓸기'], ulquiorra: ['drop', 'spear', '초록 번개 창을 내리꽂기']
 };
@@ -193,24 +193,6 @@ hero('marco', ['#4ad8ff', '#1f6fb8', '#f2e05a', '#8ae8ff', '#2f9ad8'], { snd: 'h
       if (t > 0 && t < 1) { R(g, hx - 1, hy - 3, 3, 7, c[5]); R(g, hx - 3, hy - 1, 7, 3, c[5]); R(g, hx, hy, 1, 1, W); }
     }
     if (p.up && f > .2) { var py = y - 30 - u01((f - .2) * 2) * 10; stamp(g, PHOENIX, c, x + sin(f * 5) * 12, py, 2); if (!p.lean) for (var k = 0; k < 3; k++) R(g, x + sin(f * 5 - k * .3) * 12 - 1, py + 10 + k * 4, 2, 2, c[3]); }
-  } });
-
-// 5. 보바 펫. 제트팩이 켜지고 낮게 날며 블래스터를 세 번 쏜다. 주황 빛줄기가 직선을 따라 달린다 (각성: 마지막에 손목 로켓)
-hero('boba', ['#ff9a3a', '#5a7a4a', '#c8322c', '#ffc87a', '#8a8a94'], { snd: 'arrow', pose: 'back', at: 'line', castDur: .5, k: .8,
-  cast: function (g, p, f, x, y, s, c) {
-    for (var i = 0; i < 2; i++) { var xx = x - 7 + i * 4, h = rnd(5 + hs(i, f * 20 | 0) * 4); R(g, xx, y + 1, 2, h, c[1]); R(g, xx, y + 1, 2, 2, W); }
-    for (i = 0; i < 3; i++) { var t = u01(f * 2 - i * .2); disc(g, x - 6 - t * 8, y + 8 + t * 4, rnd(2 + t * 3), '#9a9aa488'); }
-  },
-  draw: function (g, p, f, x, y, s, c) {
-    var L = min(140, p.reach), q = u01(f * 4), o = (p.beat % 3 - 1) * 3, hx = p.dx * L * q, hy = p.dy * L * q, ox = -p.dy * o, oy = p.dx * o - 6;
-    if (q > 0) { bar(g, x + ox + hx - p.dx * 14, y + oy + hy - p.dy * 14, x + ox + hx, y + oy + hy, 3, c[1], 6); bar(g, x + ox + hx - p.dx * 10, y + oy + hy - p.dy * 10, x + ox + hx, y + oy + hy, 1, W, 5); }
-    if (q >= 1 && f < .55) spark(g, x + ox + hx, y + oy + hy, rnd(5 * s), c[3]);
-    if (f < .2) { R(g, x + ox - 2, y + oy - 2, 5, 5, c[3]); }
-    if (p.up && p.beat === 2 && f > .3) {
-      var t = u01((f - .3) * 3), rx = x + p.dx * L * t, ry = y - 10 - sin(t * PI) * 12 + p.dy * L * t;
-      B(g, rx - 2, ry - 1, 4, 3, c[5]); R(g, rx - p.dx * 4 - 1, ry - p.dy * 4, 2, 2, c[1]);
-      if (t >= 1) { B(g, rx - 2, ry - 12, 5, 5, c[2]); R(g, rx - 1, ry - 11, 3, 3, W); }
-    }
   } });
 
 // 6. 타츠마키. 손가락 하나를 든다. 적 넷이 초록 빛에 감싸여 떠올랐다가 비틀리고 떨어진다 (각성: 초록 회오리)

@@ -14,12 +14,8 @@ function tri(g, T, c) { g.fillStyle = c; g.beginPath(); for (var i = 0; i < T.le
 // 세 겹 (옅은 번짐 → 밝은 테 → 심지): path(m) 은 m 배 크기의 길을 만든다
 function three(g, a, core, rim, path) { al(g, a * 0.26); g.fillStyle = rim; path(1.18); g.fill(); al(g, a); path(1); g.fill(); g.fillStyle = core; path(0.84); g.fill(); }
 function pl(g, P, m, ox, oy) { m = m || 1; ox = ox || 0; oy = oy || 0; g.beginPath(); for (var i = 0; i < P.length; i++) g[i ? 'lineTo' : 'moveTo'](ox + (P[i][0] - ox) * m, oy + (P[i][1] - oy) * m); g.closePath(); }
-function band(g, P, w) { var n = P.length - 1, L = [], R = [], i, a, b, d, q; for (i = 0; i <= n; i++) { a = P[max(0, i - 1)]; b = P[min(n, i + 1)]; d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; q = w(i / n); L.push([P[i][0] - (b[1] - a[1]) / d * q, P[i][1] + (b[0] - a[0]) / d * q]); R.unshift([P[i][0] + (b[1] - a[1]) / d * q, P[i][1] - (b[0] - a[0]) / d * q]); } pl(g, L.concat(R)); }
 function blob(g, r, sd, k) { var i, n = 9, an, rr; g.beginPath(); for (i = 0; i <= n; i++) { an = i / n * PI * 2; rr = r * (0.8 + 0.32 * hs(i % n + k, sd)); g[i ? 'lineTo' : 'moveTo'](cos(an) * rr, sin(an) * rr); } g.closePath(); }
-// 맞은 적들의 가운데 (없으면 기술의 가운데)
-function mid(c) { var q = [0, 0, 0]; c.hits(function (x, y) { q[0] += x; q[1] += y; q[2]++; }, 8); return q[2] ? [q[0] / q[2], q[1] / q[2]] : [c.cx, c.cy]; }
 
-function limb(g, P, w, c0, c1) { g.lineCap = 'round'; g.lineJoin = 'round'; [[c0, w + 2.8], [c1, w]].forEach(function (C) { g.strokeStyle = C[0]; g.lineWidth = C[1]; g.beginPath(); P.forEach(function (q) { g.moveTo(q[0], q[1]); for (var i = 2; i < q.length; i += 2) g.lineTo(q[i], q[i + 1]); }); g.stroke(); }); g.lineCap = 'butt'; g.lineJoin = 'miter'; }
 // 한 방은 그대로, 준비 동작의 틈만 둔다 (설명도 그대로)
 function wait(sid, T) { var S = DS.SKILLS[sid]; if (S && !S.beats && !S.fall) U.combo(sid, { beats: [T], w: [1], k: 1 }); }
 
@@ -66,50 +62,11 @@ function skat(sid, big) {
 skat('w_skat', false); skat('w_skat_x', true);
 
 // ───────── 아쿠아맨 · 삼지창과 물고기 떼 ─────────
-//   큰 금빛 삼지창 하나가 내질러지고 은빛 물고기 떼가 뒤따른다. 각성의 마지막은 화면 높이의 파도가 말리며 줄을 덮친다 (거품). 물
-var AQ = { g: '#ffd24a', d: '#7a5418', b: '#2a8ad8', l: '#a8e8ff', w: '#f0fbff', k: '#0a3a6a', o: '#ff9a3a' };
-function trident(g, a) {      // 큰 삼지창 하나 (앞이 +x · 원점은 손잡이): 짙은 테 · 금빛 · 흰 빛줄
-  g.lineJoin = 'round'; al(g, a); g.fillStyle = AQ.k; g.fillRect(-34, -3, 60, 6); g.fillStyle = AQ.d; g.fillRect(-33, -2, 58, 4); g.fillStyle = AQ.g; g.fillRect(-33, -1.6, 58, 1.4);
-  g.beginPath(); g.moveTo(22, -12); g.quadraticCurveTo(30, -12, 32, -6); g.lineTo(46, -7); g.lineTo(38, -3); g.lineTo(54, 0); g.lineTo(38, 3); g.lineTo(46, 7); g.lineTo(32, 6); g.quadraticCurveTo(30, 12, 22, 12); g.quadraticCurveTo(26, 6, 24, 0); g.quadraticCurveTo(26, -6, 22, -12); g.closePath();
-  g.fillStyle = AQ.g; g.fill(); g.strokeStyle = AQ.k; g.lineWidth = 1.8; g.stroke(); g.fillStyle = W; g.fillRect(34, -1, 14, 1.2); g.fillRect(26, -9, 4, 1.2); g.fillRect(26, 8, 4, 1.2); g.lineJoin = 'miter';
-}
-function fish(g, a, c) { fp(g, [6, 0, 0, -3, -6, 0, -10, -3, -10, 3, -6, 0, 0, 3], c); }
-function foam(g, P, r) { g.beginPath(); P.forEach(function (v, i) { var rr = r * (0.7 + 0.5 * hs(i, 5)); g.moveTo(v[0] + rr, v[1]); g.arc(v[0], v[1], rr, 0, PI * 2); }); g.fill(); }
-X.kind('akua_thrust', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var L = p.len, k = out(u01(f / 0.25)), a = f < 0.6 ? 1 : (1 - f) / 0.4, i, n = p.lean ? 8 : 16, ph = V.calmN ? 0 : time * 6;
-  frame(g, x, y - 8, p.a, function () {
-    for (i = 0; i < n; i++) { var s = u01(f * 1.6 - i * 0.03), px = L * 1.05 * out(s) - 10, py = sin(s * 6 + i * 0.9 + ph) * 14 * (0.4 + (i % 3) * 0.3); if (s <= 0 || s >= 1) continue; g.save(); g.translate(px, py); g.scale(1.1, 1.1); al(g, a * (1 - s * 0.6)); fish(g, 1, i % 4 ? AQ.l : AQ.o); g.restore(); }
-    g.save(); g.translate(-10 + 40 * k, 0); g.scale(p.sz, p.sz * (cos(p.a) < 0 ? -1 : 1)); trident(g, a); g.restore();
-  });
-  al(g, 1);
-} });
-X.kind('akua_wave', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 화면 높이의 말리는 파도: 쓴 이에서 줄 끝으로 달려가며 물마루가 앞으로 말려 떨어진다 · 거품
-  var d = p.dr, L = p.len, tr = out(u01(f / 0.6)), H = 60 * sin(PI * min(1, u01(f / 0.75) * 0.5 + 0.12)), cr = u01((f - 0.45) / 0.35), a = f < 0.8 ? 1 : (1 - f) / 0.2, bx = x + d * (L * tr - 10), i, ph = time * 8;
-  g.save(); g.translate(bx, y + 8); g.scale(d, 1);
-  var lipX = 30 + 16 * cr, lipY = -H * (0.86 - 0.42 * cr);
-  g.beginPath(); g.moveTo(-70, 0); g.quadraticCurveTo(-30, -H * 0.15, -8, -H * 0.8); g.quadraticCurveTo(0, -H * 1.02, 14, -H * 0.95); g.quadraticCurveTo(lipX + 12, -H * 0.9, lipX, lipY); g.quadraticCurveTo(lipX - 8, lipY + 10, lipX - 16, lipY + 4); g.quadraticCurveTo(lipX - 10, lipY - 6, lipX - 22, lipY - 2); g.quadraticCurveTo(0, -H * 0.5, 12, 0); g.closePath();
-  al(g, a); g.fillStyle = AQ.b; g.fill(); g.strokeStyle = AQ.k; g.lineWidth = 2.6; g.stroke();
-  g.beginPath(); g.moveTo(-40, -4); g.quadraticCurveTo(-16, -H * 0.3, -4, -H * 0.72); g.quadraticCurveTo(2, -H * 0.4, 4, -4); g.closePath(); g.fillStyle = AQ.k; al(g, a * 0.5); g.fill();
-  al(g, a); g.strokeStyle = AQ.l; g.lineWidth = 2; g.beginPath(); g.moveTo(-50, -6); g.quadraticCurveTo(-22, -H * 0.2, -10, -H * 0.62); g.moveTo(-60, -2); g.quadraticCurveTo(-34, -H * 0.1, -22, -H * 0.4); g.stroke();
-  var P = []; for (i = 0; i < 7; i++) { var u = i / 6; P.push([-8 + (lipX - (-8)) * u + sin(i + ph) * 1.5, -H * (0.82 + 0.16 * sin(PI * u)) + (lipY + H * 0.92) * u * u]); }
-  for (i = 0; i < 6; i++) P.push([-60 + i * 14 + sin(i * 2 + ph) * 2, -1]);
-  if (cr > 0) for (i = 0; i < 5; i++) P.push([lipX - 4 + i * 5 * cr, lipY + 10 + i * 6 * cr]);
-  g.fillStyle = AQ.w; foam(g, P, 4.2); g.restore(); al(g, 1);
-} });
+// 기술 수치는 여기서 만들고, 창과 파도는 shoalfork.js에서 그린다.
 function akua(sid, big) {
   var S = DS.SKILLS[sid]; if (!S) return;
   if (!S.beats) U.combo(sid, big ? { beats: [0.3, 0.52, 0.9], w: [0.26, 0.26, 0.48], k: U.km.akuax, desc: '삼지창을 두 번 내지르고 큰 물마루로 덮쳐 직선 5칸에 모두 320%, 14초 동안 젖게 하고 7초 동안 느리게 하며 두 칸 밀어낸다. 약점: 물가에서 세고 모래 위에서 가장 약하다.' }
     : { beats: [0.3, 0.6], w: [0.45, 0.55], k: U.km.akua, desc: '삼지창을 내지르고 물고기 떼를 불러 직선 5칸에 모두 250%, 10초 동안 젖게 하고 한 칸 밀어낸다. 약점: 물가에서 세고 모래 위에서 가장 약하다.' });
-  var B = S.beats || [0.3], len = (S.len || 5) * 16;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'akua', own: 1,
-    cast: function (c) { con(c); c.o = [c.ux, c.uy, c.ang]; c.dim(last(B) + 0.6).castPose(AQ.l).sfx('water').light(c.ux, c.uy, 24, AQ.l, 0.5, B[0]); if (!c.calm) c.pose('back', B[0] - 0.04, 4); },
-    beat: function (c, i, L) {
-      var o = c.o, fin = big && L;
-      if (!fin) { c.fx('akua_thrust', { x: o[0], y: o[1], a: o[2] + (i % 2 ? 0.04 : -0.04), len: len, sz: big ? 1.7 : 1.5, lean: c.lite, dur: 0.7 }); if (!c.calm) c.lunge(c.dx, c.dy); c.sfx(L ? 'water' : 'swoosh'); }
-      else { c.fx('akua_wave', { x: o[0], y: o[1], dr: Math.cos(o[2]) < 0 ? -1 : 1, len: len + 8, dur: 1.2 }); c.boom('water').stop(0.06).wash(AQ.k, 0.1, 0.7); }
-      c.shake(L ? (big ? 0.4 : 0.26) : 0.14).light(c.cx, c.cy, 40, AQ.l, 0.6, 0.25);
-      c.hits(function (tx, ty) { c.burst(tx, ty - 0.3, [AQ.l, AQ.w, AQ.b], c.lite ? 3 : 6, { spd: 60, up: 50, life: 0.5, grav: 150 }); }, 8);
-    } });
 }
 U.km.akua = 1.06; U.km.akuax = 1.1;
 akua('w_akua', false); akua('w_akua_x', true);
@@ -154,17 +111,18 @@ bucky('w_bucky', false); bucky('w_bucky_x', true);
 
 // ───────── 네이머 · 물기둥 ─────────
 //   발밑에서 도는 큰 소용돌이가 솟아 물기둥이 되었다가 무너져 둘레를 덮친다 (끝이 말리는 물결과 거품). 물
+function foam(g, P, r) { g.beginPath(); P.forEach(function (v, i) { var rr = r * (0.7 + 0.5 * hs(i, 5)); g.moveTo(v[0] + rr, v[1]); g.arc(v[0], v[1], rr, 0, PI * 2); }); g.fill(); }
 var NM = { b: '#2a8ad8', d: '#0a3a6a', l: '#a8e8ff', w: '#f0fbff', g: '#3ac8a0' };
 X.kind('namor_vortex', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 발밑에서 도는 큰 소용돌이 → 솟아 기둥이 되고 → (p.c 에) 무너져 덮친다
   var A = p.a1, C = p.c, sp = V.calmN ? 0 : time * 7, R = p.r, i, j, a = f < 0.88 ? 1 : (1 - f) / 0.12, rise = out(u01((f - A) / (C - A - 0.05))), cr = u01((f - C) / (1 - C)), H = 86 * rise * (1 - cr);
   var q = out(u01(f / A));
   g.save(); g.translate(x, y + 6); g.scale(1, 0.42);
-  for (j = 0; j < 3; j++) { g.beginPath(); for (i = 0; i <= 20; i++) { var t = i / 20, an = sp + j * PI * 2 / 3 + t * 4.4, r = R * q * (1 - cr * 0.3) * (0.12 + 0.88 * t); g[i ? 'lineTo' : 'moveTo'](cos(an) * r, sin(an) * r); } al(g, a); g.strokeStyle = AQ.k; g.lineWidth = 9; g.stroke(); g.strokeStyle = j % 2 ? NM.b : NM.g; g.lineWidth = 6; g.stroke(); g.strokeStyle = NM.w; g.lineWidth = 1.4; g.stroke(); }
+  for (j = 0; j < 3; j++) { g.beginPath(); for (i = 0; i <= 20; i++) { var t = i / 20, an = sp + j * PI * 2 / 3 + t * 4.4, r = R * q * (1 - cr * 0.3) * (0.12 + 0.88 * t); g[i ? 'lineTo' : 'moveTo'](cos(an) * r, sin(an) * r); } al(g, a); g.strokeStyle = NM.d; g.lineWidth = 9; g.stroke(); g.strokeStyle = j % 2 ? NM.b : NM.g; g.lineWidth = 6; g.stroke(); g.strokeStyle = NM.w; g.lineWidth = 1.4; g.stroke(); }
   g.restore();
   if (H > 2) {
     var n = 8, Lp = [], Rp = [];
     for (i = 0; i <= n; i++) { var t2 = i / n, w = (R * 0.32) * (1 - t2 * 0.55) + 3 * sin(t2 * 9 + sp); Lp.push([x - w + sin(t2 * 5 + sp) * 3, y + 4 - H * t2]); Rp.unshift([x + w + sin(t2 * 5 + sp) * 3, y + 4 - H * t2]); }
-    pl(g, Lp.concat(Rp)); al(g, a); g.fillStyle = NM.b; g.fill(); g.strokeStyle = AQ.k; g.lineWidth = 2.4; g.stroke();
+    pl(g, Lp.concat(Rp)); al(g, a); g.fillStyle = NM.b; g.fill(); g.strokeStyle = NM.d; g.lineWidth = 2.4; g.stroke();
     g.strokeStyle = NM.l; g.lineWidth = 2; g.beginPath(); for (i = 0; i < 4; i++) { var o = ((sp * 0.15 + i / 4) % 1); g.moveTo(x - R * 0.28 * (1 - o * 0.5), y + 4 - H * o); g.quadraticCurveTo(x, y + 4 - H * o - 6, x + R * 0.28 * (1 - o * 0.5), y + 4 - H * o - 10); } g.stroke();
     g.fillStyle = NM.w; foam(g, [[x - 6, y + 4 - H], [x + 2, y - H], [x + 8, y + 4 - H], [x - 2, y + 8 - H]], 4);
   }

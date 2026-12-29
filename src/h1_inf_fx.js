@@ -44,17 +44,15 @@ function stamp(g, rows, c, x, y, z, flip) {
   }
 }
 var CUP = ['04440', '04440', '.000.'];
-var HAND = ['.0.0.0...', '0404040..', '04040400.', '044444040', '044444440', '.0444440.', '..04440..'];
 var HORN = ['0000.......', '04440000...', '.044444400.', '..00444444.', '....000440.', '.......000.'].map(function (r) { return (r + '...........').slice(0, 11); });
 
-var FACE = ['..0000000..', '.044444440.', '04444444440', '04404440440', '04444444440', '04444444440', '.044444440.', '..0444440..', '..04...40..', '..0.....0..'];
 
 // 각성 필살기의 끝동작 (cadence.js 의 움직임 · 소품 · 도감에 보일 말). 정해 두지 않으면 공용 모양이 장면을 덮는다.
 //   저마다 자기 연출의 끝을 잇는다: 샹크스는 패기의 고리, 사스케는 내리꽂는 번개, 요리이치는 해의 고리, 유타는 반지와 솟는 손 …
 //   짝과 말은 아무와도 겹치지 않는다 (node tools/endpairs.js).
 var OWN_END = {
   shanks: ['burst', 'ring', '패기를 고리로 터뜨리기'], sasuke: ['rain', 'bolt', '하늘의 번개를 끌어내리기'],
-  yoriichi: ['orbit', 'sun', '해를 그리며 한 바퀴 돌기'], yuta: ['rise', 'ring', '반지 끝에서 하얀 손 솟기'],
+  yoriichi: ['orbit', 'sun', '해를 그리며 한 바퀴 돌기'],
   chahaein: ['sweep', 'flower', '꽃잎 길로 쓸어 가기'], luke: ['return', 'blade', '빛 칼을 되돌려 긋기'],
   boromir: ['burst', 'bell', '뿔나팔 소리를 겹겹이 퍼뜨리기'], brienne: ['plant', 'shield', '방패를 박고 버티기'],
   gamora: ['scissor', 'moon', '두 칼빛을 엇갈려 죄기'], puss: ['toss', 'feather', '모자 깃털을 날리며 인사']
@@ -133,19 +131,6 @@ hero('sasuke', ['#5ab0ff', '#1a3a8a', '#d02030', '#b89ae0', '#d8dce6'], 'zap', '
     arc(g, x, y - 6, 13 * s, 9 * s, -2.4, a, p.lean ? 10 : 18, 3, K); arc(g, x, y - 6, 13 * s, 9 * s, -2.4, a, p.lean ? 10 : 18, 2, c[5]);
     if (f > .15) sharingan(g, x, y - 24 - 2 * sin(f * 6), s > 1 ? 5 : 4, 1, f * 6);
   }
-});
-
-// 옷코츠 유타. 땅에서 하얀 손 둘이 솟아 둘레를 감쌌다가 바깥으로 쓸어 낸다. 각성하면 커다란 하얀 머리 그림자가 뒤에 서고 하얀 빛이 퍼진다.
-hero('yuta', ['#b8a0ff', '#3a2a5a', '#e8e4ec', '#9aa0ff', '#5a4a6a'], 'dark', 'rise', 'self', 1.4, function (g, p, f, x, y, s, c) {
-  var up = ease(u01(f * 5)), out = ease(u01((f - .2) * 3)), i, wh = [K, c[1], c[2], c[3], '#ece8f0'];
-  if (s > 1 && f > .1) { var fa = ease(u01((f - .1) * 3)); stamp(g, FACE, [K, c[1], c[2], c[3], '#ece8f0'], x, y - 22 - 12 * fa, 2); }
-  for (i = -1; i <= 1; i += 2) {
-    var hx = x + i * (9 + 16 * out) * s, hy = y + 2 - 16 * up + 4 * out, arm = rnd(14 * up);
-    R(g, hx - 3, hy + 6, 6, arm, K); R(g, hx - 2, hy + 6, 4, arm, '#ece8f0'); R(g, hx - 2, hy + 6 + arm, 4, 1, c[5]);
-    stamp(g, HAND, wh, hx, hy, 2, i < 0);
-  }
-  if (f > .2) { ring(g, x, y + 3, (14 + 24 * out) * s, (7 + 12 * out) * s, p.lean ? 12 : 22, 2, c[1], 0); ring(g, x, y + 3, (10 + 18 * out) * s, (5 + 9 * out) * s, p.lean ? 8 : 12, 1, c[5], .5); }
-  if (s > 1 && f > .45) for (i = 0; i < (p.lean ? 4 : 8); i++) { var a = i * T / 8, k = (f - .45) * 2; R(g, x + cos(a) * 40 * k - 1, y - 4 + sin(a) * 20 * k - 1, 3, 3, W); }
 });
 
 // 차해인. 칼끝으로 작은 원을 그리고 한 바퀴 돌며 미끄러진다. 지나간 자리에 은빛 리본과 연분홍 꽃잎. 각성하면 끝에서 뛰어올라 칼을 땅에 꽂는다.

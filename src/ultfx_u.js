@@ -33,7 +33,6 @@ thing('w_thing', false); thing('w_thing_x', true);
 var TN = { g: '#e8b83a', d: '#5a3a0a', l: '#fff0a8', m: '#b8862a', p: '#6a3a9a', v: '#b88aff', a: '#6a625a', A: '#9a8a78' }, GEM = ['#ff3a3a', '#ff9a2a', '#ffe03a', '#3aff7a', '#3a8aff', '#c83aff'];
 // 둥근 끝의 굵은 줄: 짙은 밑칠 위에 금빛을 얹는다 (빛깔마다 path 하나)
 function limb(g, P, w, c0, c1) { g.lineCap = 'round'; g.lineJoin = 'round'; [[c0, w + 2.8], [c1, w]].forEach(function (C) { g.strokeStyle = C[0]; g.lineWidth = C[1]; g.beginPath(); P.forEach(function (q) { g.moveTo(q[0], q[1]); for (var i = 2; i < q.length; i += 2) g.lineTo(q[i], q[i + 1]); }); g.stroke(); }); g.lineCap = 'butt'; g.lineJoin = 'miter'; }
-function lerpP(A, B, s) { return A.map(function (v, i) { return v + (B[i] - v) * s; }); }
 X.kind('tanosu_hand', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 손등이 이쪽을 향한 금빛 장갑의 정면: 펴 있다가 → 주먹을 쥐고 (힘을 모은다) → p.hit 에 활짝 펴며 손가락 끝마다 빛이 튄다
   var h = p.hit, a = f < h + 0.28 ? min(1, f / 0.1) : u01(1 - (f - h - 0.28) / 0.2), cl = f < h ? out(u01((f - h * 0.15) / (h * 0.55))) : 1 - out(u01((f - h) / 0.06)), S = (p.big ? 1.25 : 1.05) * (0.85 + 0.15 * out(u01(f / 0.2))), i, F = [[-9, 17], [-3, 21], [3, 20], [9, 16]], P = [], tips = [];
   g.save(); g.translate(x + 10, y - 20 - 4 * cl); g.scale(S, S); g.rotate(sin(time * 40) * 0.02 * cl);
@@ -103,18 +102,6 @@ X.kind('doom_mask', { L: 1, draw: function (g, p, f, time, V, x, y) {
   }
   al(g, 1);
 } });
-function doom(sid, big) {      // 엔진이 0.6초 뒤에 떨어뜨린다 (fall): 그 순간에 번개가 닿는다
-  var S = DS.SKILLS[sid]; if (!S) return;
-  var T0 = S.fall ? S.fall.delay : 0.3;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'doom', own: 1,
-    cast: function (c) { var D = T0 + 0.6; con(c); c.dim(D).castPose(DM.g).sfx('chant').light(c.cx, c.cy, 34, DM.g, 0.5, T0); if (!c.calm) c.pose('rise', 0.3, 3); c.fx('doom_mask', { x: c.cx, y: c.cy, big: big, hit: T0 / D, dur: D }); },
-    beat: function (c) {
-      c.boom('thunder').shake(big ? 0.42 : 0.28).stop(big ? 0.06 : 0.04).light(c.cx, c.cy, 46, DM.g, 0.8, 0.3); c.fx('crack', { x: c.cx, y: c.cy + 0.3, r: big ? 30 : 22, n: 7, c: DM.G, dur: 1.6 }); if (big) c.wash(DM.h, 0.1, 0.6);
-      c.hits(function (tx, ty) { c.burst(tx, ty - 0.3, [DM.g, W, DM.G], c.lite ? 3 : 6, { spd: 60, up: 40, life: 0.45 }); }, 8);
-    } });
-}
-doom('w_doom', false); doom('w_doom_x', true);
-
 // ───────── 사이클롭스 · 안경 올리기 / 맨눈 ─────────
 //   눈가의 붉은 띠가 빛나고, 굵은 붉은 눈빛이 줄을 밀어낸다. 빛 둘레로 붉은 고리가 겹겹이 밀려 나간다. 각성은 더 굵고 마지막에 땅을 긁는다. 눈빛
 var CY = { r: '#ff2a3a', R: '#8a0a14', p: '#ffd0d4', y: '#ffe8a0' };

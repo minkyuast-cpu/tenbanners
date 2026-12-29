@@ -48,7 +48,7 @@ var OWN_END = {
   endeavor: ['burst', 'sun', '온몸의 불을 해처럼 터뜨리기'], zatanna: ['float', 'card', '마술 카드를 띄워 흩날리기'],
   saruman: ['pulse', 'ring', '목소리를 고리처럼 퍼뜨리기'], mcgonagall: ['cage', 'shield', '돌 기사의 방패로 에워싸기'],
   denken: ['sweep', 'fist', '주먹으로 회오리 걷어 내기'], mera: ['rain', 'wave', '굳은 물을 비처럼 쏟기'],
-  yamamoto: ['cage', 'flame', '불의 성벽으로 둘러싸기'], jiraiya: ['drop', 'ball', '푸른 소용돌이 공 내리꽂기']
+  jiraiya: ['drop', 'ball', '푸른 소용돌이 공 내리꽂기']
 };
 function ownEnd() {
   var S = DS.awakeScore, k; if (!S) return;
@@ -205,20 +205,6 @@ guest('denken', ['#9ad0e8', '#3a5a6a', '#5a8aa0', '#d8f6ff', '#7ac45a', '#e4ccb4
   }
   for (i = 0; i < (p.lean ? 3 : 5); i++) { var b = f*14+i*1.3, h = (6+i*6)*s*grow; R(g, x+cos(b)*(8+i*2)*s-1, y+2-h, 3, 2, c[5]); }
   if (p.up && f > .55) { var k = ease(u01((f-.55)*4)); stamp(g, FIST, [K, 0, '#a87858', 0, 0, c[6]], x-p.dx*(14-10*k), y-8, 3, p.dx < 0); if (k >= 1) spark(g, x, y-8, rnd(6*s), W); }
-});
-// 야마모토 겐류사이. 지팡이에서 칼이 나오고 불의 고리가 둘레로 번진다. 각성하면 불이 한순간에 칼 안으로 사라지고 바닥이 말라 갈라진다.
-guest('yamamoto', ['#ff6a1a', '#8a1a1a', '#ffd04a', '#ff9a3a', '#c8a080', '#3a2a2a'], 'fireRoar', 'sink', 'self', function (g,p,f,x,y,s,c) {
-  var q = ease(u01(f*2.2)), r = (10+34*q)*s, n = p.lean ? 8 : 14, i, gone = p.up && f > .56;
-  if (f < .22) { R(g, x+5, y-24+rnd(f*20), 2, 16, W); R(g, x+4, y-25+rnd(f*20), 4, 2, c[1]); }      // 지팡이 껍질이 타고 칼날이 드러난다
-  if (!gone) for (i = 0; i < n; i++) {
-    var a = i*T/n+f*1.5, xx = x+cos(a)*r, yy = y+4+sin(a)*r*.48, h = max(3, rnd((10+5*sin(f*24+i*1.7))*s*(1-u01((f-.75)*4))));
-    R(g, xx-2, yy-h, 5, h, i%2 ? c[1] : c[2]); R(g, xx-1, yy-h+2, 3, max(1, h-4), c[3]);
-  }
-  if (gone) {
-    var k = ease(u01((f-.56)*3));
-    for (i = 0; i < 7; i++) { var b = i*T/7+.3, l = 30*s*k; R(g, x+cos(b)*l*.4-1, y+4+sin(b)*l*.19, 3, 1, c[5]); R(g, x+cos(b)*l*.75-1, y+4+sin(b)*l*.35, 2, 1, c[5]); R(g, x+cos(b)*l-1, y+4+sin(b)*l*.47, 3, 1, c[5]); }
-    R(g, x+5, y-26, 2, 20, c[6]); R(g, x+4, y-26, 1, 20, c[1]);
-  }
 });
 // 지라이야. 예고: 연기와 함께 맞을 자리 위로 집채만 한 두꺼비가 떨어져 온다. 본: 두꺼비가 깔아뭉개고 고개를 꾸벅한다. 각성하면 푸른 소용돌이 공이 함께 꽂힌다.
 guest('jiraiya', ['#c8702a', '#6a3a1a', '#ffe45c', '#5aa8ff', '#c8702a', '#ffe45c', '#d8f6ff'], 'quakeHit', 'rise', 'tile', function (g,p,f,x,y,s,c) {

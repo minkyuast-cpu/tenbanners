@@ -255,5 +255,12 @@
   {"id":"schweitzer","cls":"mon","version":"8.7.51"},
   {"id":"yoruichi","cls":"cav","version":"8.7.51"},
   {"id":"nelson","cls":"mar","version":"8.7.51"},
-  {"id":"palpatine","cls":"sha","version":"8.7.51"}
+  {"id":"palpatine","cls":"sha","version":"8.7.51"},
+  {"id":"yuta","cls":"inf","version":"8.7.52"},
+  {"id":"galadriel","cls":"mon","version":"8.7.52"},
+  {"id":"boba","cls":"fly","version":"8.7.52"},
+  {"id":"shangchi","cls":"cle","version":"8.7.52"},
+  {"id":"yamamoto","cls":"mag","version":"8.7.52"},
+  {"id":"doom","cls":"sha","version":"8.7.52"},
+  {"id":"akua","cls":"pike","version":"8.7.52"}
 ]
