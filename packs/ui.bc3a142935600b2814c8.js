@@ -227,8 +227,11 @@ function enhPv(g, own, done) {
     var a = withChange(ch, o1), b = withChange(ch, o2), k = mainKey(ch);
     if (arm) h += row('방어', a.def, b.def) + row('마방', a.res, b.res) + row('HP', a.hp, b.hp);
     else { h += row(SNAME[k], a[k], b[k]); h += row('치명타', Math.round(a.crit * 100), Math.round(b.crit * 100), '%'); }
-  } else if (arm) h += row('방어, 마방', Math.round((g.ad || 0) * 100), Math.round((nx.ad || 0) * 100), '%') + row('방어구 HP', Math.round((g.ad || 0) * 100), Math.round((nx.ad || 0) * 100), '%');
-  else h += row('공격, 마공', Math.round(g.amp * 100), Math.round(nx.amp * 100), '%') + row('치명타', Math.round(g.crit * 100), Math.round(nx.crit * 100), '%');
+  } else if (arm) {
+    var prev = Math.round((g.ad || 0) * 100), next = Math.round((nx.ad || 0) * 100);
+    h += row('방어, 마방', prev, next, '%');
+    if (!g.pouch) h += row('방어구 HP', prev, next, '%');
+  } else h += row('공격, 마공', Math.round(g.amp * 100), Math.round(nx.amp * 100), '%') + row('치명타', Math.round(g.crit * 100), Math.round(nx.crit * 100), '%');
   return h + '</div>' + DS.temperHtml(done ? nx : g, ch, false) + (done ? '' : DS.temperHtml(g, ch, true));
 }
 function enhNextGain(g, own) {      // 「다음 +2 (공격 75→81)」

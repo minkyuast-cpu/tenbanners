@@ -3681,6 +3681,9 @@ var P=D.bellNotice={chance:[0,80,70,60,50,40,30,20,10]};
 P.cost=function(n){return P.chance[n]?(n+1)*10000:0;};
 P.gold=function(rare,n){return (rare?3:2)+n;};
 P.name=function(rare){return (rare?'真':'')+'신년복주머니';};
+P.huntRule='첫 타격부터 처치까지 착용자가 살아 있어야 해요.';
+P.enhRule='최대 +'+(P.chance.length-1)+' · 첫 강화부터 보호 부적 불가 · 실패하면 강화 단계만 +0';
+P.hpLoss=function(g){return '−'+Math.round((1-g.fx.hpm)*100)+'%';};
 P.art=function(g,x,y,size,rare){
   g.save();g.translate(x,y);g.scale(size/32,size/32);
   var ink='#180f27',deep=rare?'#203467':'#711d3b',red=rare?'#21679a':'#c43746',silk=rare?'#53b7cd':'#fc6950',light='#ffdb87';
@@ -3716,6 +3719,19 @@ P.title=function(prev){
   b.innerHTML='<canvas width="64" height="64"></canvas><span><b>양의 해 · 새해 첫 종</b><small>1월 1일 밤 10시 · 신년복주머니</small></span><i>레이드 안내 〉</i>';
   prev.before(b);P.art(b.firstChild.getContext('2d'),0,0,64,false);
 };
+
+P.options=function(g,preview){
+  return '<div class="pouch-opts"><div class="pouch-label">착용 옵션</div>'+
+    '<div class="pouch-gain">부대 사냥 골드 <strong>'+g.pouch+'배</strong></div>'+
+    '<div class="pouch-loss">착용자 최대 HP <strong>'+P.hpLoss(g)+' <span>('+Math.round(g.fx.hpm*100)+'%만 남음)</span></strong></div>'+
+    (preview?'':'<div class="pouch-rule">'+P.huntRule+'<br>모든 병과 착용 · 토벌 전용 · 판매 및 제물 불가<br>'+P.enhRule+'</div>')+'</div>';
+};
+function armor(rare){
+  var g=D.gear(rare?D.bellGift.trueId:D.bellGift.id);
+  return '<article class="ny-armor"><div class="ny-item"><canvas width="64" height="64" aria-hidden="true"></canvas>'+
+    '<div><b>'+g.name+' +0</b><small>전설 갑옷 · 모든 병과</small></div>'+
+    '<span>'+(rare?'돌림판 1등':'1등 외 참가자')+'</span></div>'+P.options(g,true)+'</article>';
+}
 function notice(){
   if(document.querySelector('.sr-pop:not(.ghost)'))return;
   var rows=P.chance.map(function(rate,n){
@@ -3728,10 +3744,9 @@ function notice(){
     '<h3>눈길을 건너는 법</h3><p>돌진은 옆으로 피하고, 종이 울리면 바닥의 예고를 살피세요. 푸른 등불 안에서 눈보라를 견딘 뒤 운석이 떨어지기 전에 빠져나오세요. 붉은 매듭은 공격으로 풀 수 있어요.</p>'+
     '<h3>토벌 보상 · 신년복주머니</h3><p>전투에 한 번이라도 참가하면 피해를 주지 못해도 갑옷 한 벌을 받아요. 대기실에만 있으면 받을 수 없어요.</p>'+
     '<p>토벌에 성공하면 전당이나 모험가 현황에서 이 공지를 다시 열어 받으세요. 기여도에 따라 돌림판 당첨 확률이 달라져요. 1등은 <strong>真 한 벌만</strong> 받아요.</p>'+
-    '<div class="ny-gifts"><h3>신년복주머니 장비 설명</h3><small>갑옷 · 모든 병과 착용 가능</small>'+
-    [false,true].map(function(rare){return '<div><canvas width="64" height="64"></canvas><span><b>'+P.name(rare)+'</b>'+(rare?'돌림판 1등':'1등 외 전투 참가자')+'</span><strong>사냥 골드 '+P.gold(rare,0)+'배</strong></div>';}).join('')+
-    '<p>두 종류 모두 착용하면 <strong>최대 체력이 10%만</strong> 남아요. 첫 타격부터 처치까지 착용자가 살아 있어야 부대가 사냥으로 얻는 골드가 늘어요. 판매금, 우편, 임무와 세대 보상은 그대로예요.</p>'+
-    '<p class="ny-risk"><b>복주머니 강화</b>성공할 때마다 사냥 골드 배율이 한 단계 올라요. 실패해도 복주머니는 남고 <strong>강화 단계만 +0</strong>이 돼요. 첫 강화부터 보호 부적을 쓸 수 없고 가호로 성공률이 오르지 않아요.</p></div>'+
+    '<div class="ny-gifts"><h3>신년복주머니 장비 설명</h3>'+armor(false)+armor(true)+
+    '<p><b>사냥 골드 적용 조건</b><br>'+P.huntRule+' 사냥으로 얻는 골드만 늘고 판매금, 우편, 임무와 세대 보상은 그대로예요.</p>'+
+    '<p class="ny-risk"><b>복주머니 강화</b><br>성공할 때마다 사냥 골드 배율이 한 단계 올라요. 최대 HP 감소는 그대로예요. 실패해도 복주머니는 남고 <strong>강화 단계만 +0</strong>이 돼요. 첫 강화부터 보호 부적을 쓸 수 없고 가호로 성공률이 오르지 않아요.</p></div>'+
     '<table><caption>한 번에 드는 골드와 사냥 골드 배율</caption><thead><tr><th>단계</th><th>성공률</th><th>비용</th><th>일반</th><th>真</th></tr></thead><tbody>'+rows+'</tbody></table></div></section>','modal sr-pop ny-info');
   o.querySelectorAll('.ny-gifts canvas').forEach(function(cv,i){P.art(cv.getContext('2d'),0,0,64,i===1);});
   if(P.actions)P.actions(o);
