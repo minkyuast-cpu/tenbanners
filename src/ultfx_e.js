@@ -1,5 +1,5 @@
 // 명품 필살기 (e): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
-//   고죠 · 세종 · 메구미 · 프리렌 · 야마모토 · 죠고 · 해리. 사람마다 한 장면을 따로 그린다.
+//   세종 · 메구미 · 프리렌 · 야마모토 · 죠고 · 해리. 사람마다 한 장면을 따로 그린다.
 //   예고 낙하(fall) · 특별 효과(wx) · 회복만 하는 기술은 엔진 값을 그대로 두고 그림만, 한 방짜리는 U.combo 로 박자를 나눈다 (skdmg 로 전과 같게 잰다).
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
@@ -8,8 +8,6 @@ var X = DS.skfx, U = DS.ultfx; if (!X || !U) return;
 var sin = Math.sin, cos = Math.cos, PI = Math.PI, TAU = PI * 2, max = Math.max, hs = X.hs, W = '#ffffff', u01 = U.u01, out = U.out, frame = U.frame, env = X.env;
 function abs(v) { return v < 0 ? -v : v; }
 function dot(g, x, y, r, c, a) { g.globalAlpha = a; g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }
-function oval(g, x, y, rx, ry, c, a) { g.globalAlpha = a; g.fillStyle = c; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, TAU); g.fill(); }
-function dist(ax, ay, bx, by) { return Math.sqrt((bx - ax) * (bx - ax) + (by - ay) * (by - ay)); }
 // 불꽃 한 혀 (아래가 뿌리) · 둘레에 납작한 고리로 늘어놓기
 function tongue(g, h, w, col, a, sw) { g.globalAlpha = a; g.fillStyle = col; g.beginPath(); g.moveTo(-w, 0); g.quadraticCurveTo(-w * 0.9, -h * 0.55, sw, -h); g.quadraticCurveTo(w * 0.9, -h * 0.55, w, 0); g.closePath(); g.fill(); }
 function ringOf(x, y, r, n, fn) { for (var i = 0; i < n; i++) { var t = i * TAU / n; fn(x + cos(t) * r, y + sin(t) * r * 0.45, i); } }
@@ -108,53 +106,6 @@ function jogo(sid, big) {
     beat: function (c, i, last) { DS.ultMotion.erupt(c, big, last); } });
 }
 jogo('w_jogo', false); jogo('w_jogo_x', true);
-
-// ───────── 고죠 사토루 · 허식 자 / 무량공처 ─────────
-//   보통: 맞닿은 파랑과 빨강이 지운다. 각성: 별의 영역 위로 앞을 통째로 지우는 보랏빛
-var GJ = { blue: '#4aa0ff', red: '#ff3a4a', pur: '#b04aff', deep: '#3a0a6a', pale: '#f0e0ff', sky: '#bfe8ff', void: '#05030c' };
-function hole(g, x, y, R, a) { dot(g, x, y, R * 1.5, GJ.pur, a * 0.3); dot(g, x, y, R * 1.08, GJ.pale, a); dot(g, x, y, R, GJ.pur, a); dot(g, x, y, R * 0.78, GJ.void, a); }
-function orb(g, x, y, r, col, a) { dot(g, x, y, r * 1.9, col, a * 0.3); dot(g, x, y, r, col, a); dot(g, x, y, r * 0.45, W, a); }
-X.kind('gojo_purple', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 두 구슬이 맞닿아 날아간다 (예고 동안)
-  var el = f * p.dur, sep = u01(1 - (el - 0.15) / 0.3), m = u01((el - 0.3) / 0.15), go = u01((el - p.t0) / (p.t1 - p.t0)), e = go * go * (3 - 2 * go), tx = p.lx * 16 + 8, ty = p.ly * 16 + 4, s = p.s, ox = x + s * 6, oy = y - 12, R = 3 + 5 * m, j;
-  if (el > p.t1) return;
-  if (m < 1) { orb(g, ox - s * 10 * sep, oy - 6 * sep, 3.6, GJ.blue, u01(el / 0.15)); orb(g, ox + s * 10 * sep, oy + 6 * sep, 3.6, GJ.red, u01(el / 0.15)); }
-  if (m > 0) {
-    if (go > 0) for (j = 3; j > 0; j--) orb(g, ox + (tx - ox) * max(0, e - j * 0.08), oy + (ty - oy) * max(0, e - j * 0.08), R * (1 - j * 0.2), GJ.deep, m * 0.35);
-    orb(g, ox + (tx - ox) * e, oy + (ty - oy) * e, R * (1 + go * 0.6), GJ.pur, m); dot(g, ox + (tx - ox) * e, oy + (ty - oy) * e, R * 2.2, GJ.pale, m * 0.15);
-  }
-  g.globalAlpha = 1;
-} });
-X.kind('gojo_erase', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 지우는 구: 보라 테 안이 검게 비고, 줄며 사라진다
-  var R = p.r * (0.45 + 0.55 * out(f * 4)) * (f < 0.55 ? 1 : 1 - (f - 0.55) / 0.45), a = f < 0.7 ? 1 : (1 - f) / 0.3;
-  hole(g, x, y - 6, R, a); g.globalAlpha = 1;
-} });
-X.kind('gojo_wipe', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 보랏빛 구가 맞은 자리를 지나 앞을 통째로 지우며 나간다 (뒤에 검게 빈 띠)
-  var d = p.len * out(f * 1.3), R = p.r * (f < 0.7 ? 1 : 1 - (f - 0.7) / 0.3), a = f < 0.75 ? 1 : (1 - f) / 0.25;
-  frame(g, x, y - 6, p.a, function () {
-    g.globalAlpha = a * 0.55; g.fillStyle = GJ.void; g.fillRect(-p.back, -R * 0.8, d + p.back, R * 1.6); g.globalAlpha = a * 0.5; g.fillStyle = GJ.pur; g.fillRect(-p.back, -R * 0.86, d + p.back, 1.4); g.fillRect(-p.back, R * 0.8, d + p.back, 1.4);
-    hole(g, d, 0, R, a);
-  });
-  g.globalAlpha = 1;
-} });
-X.kind('gojo_void', { L: 0, draw: function (g, p, f, time, V, x, y) {      // 사람들 아래에 깔리는 영역: 검은 바닥에 별, 보랏빛 테
-  var R = p.r * out(f * p.dur / 0.35), a = f < 0.82 ? 1 : (1 - f) / 0.18, i, sx, sy, k = V.calmN ? 0 : time;
-  oval(g, x, y + 4, R, R * 0.5, GJ.void, a * 0.78); g.globalAlpha = a * 0.7; g.strokeStyle = GJ.pur; g.lineWidth = 2; g.stroke(); g.strokeStyle = GJ.sky; g.lineWidth = 0.7; g.beginPath(); g.ellipse(x, y + 4, R * 0.94, R * 0.47, 0, 0, TAU); g.stroke();
-  for (i = 0; i < (p.lean ? 16 : 34); i++) { sx = hs(i, 3) * TAU; sy = hs(i, 7) * 0.85 * R; g.globalAlpha = a * (0.4 + 0.6 * abs(sin(k * 3 + i))); g.fillStyle = i % 4 ? W : GJ.sky; g.fillRect(x + cos(sx) * sy, y + 4 + sin(sx) * sy * 0.5, i % 5 ? 1 : 2, i % 5 ? 1 : 2); }
-  g.globalAlpha = 1;
-} });
-function gojo(sid, big) {
-  ult(sid, big, 'merlin', { col: big ? GJ.sky : GJ.pur, pose: big ? 'rise' : 'back',
-    cast: function (c, B) { if (big) { c.fx('gojo_void', { x: c.ux + c.s * 1.5, y: c.uy, r: 84, lean: c.lite, dur: B[0] + 1.2 }); c.wash(GJ.deep, 0.1, B[0] + 0.8); } },
-    mark: function (c, e) { c.fx('gojo_purple', { x: c.ux, y: c.uy, s: c.s, lx: c.cx, ly: c.cy, t0: e.dur - 0.32, t1: e.dur, dur: e.dur + 0.02 }); },
-    beat: function (c, i, last, T) {
-      var x = T.x, y = T.y, a = Math.atan2(y - c.uy, x - c.ux);
-      c.boom(big ? 'holy' : 'thunderBig').shake(big ? 0.42 : 0.3).stop(big ? 0.09 : 0.06).light(x, y, 50, big ? GJ.pale : GJ.pur, 0.9, 0.45);
-      if (big) { var D = dist(c.ux, c.uy, x, y) * 16; c.flash(GJ.pale, 0.08).wash(GJ.deep, 0.1, 0.8).fx('gojo_wipe', { x: x, y: y, a: a, r: 26, len: 150, back: D, dur: 0.9 }); c.fx('uf_scar', { x: c.ux, y: c.uy + 0.3, a: a, len: D + 160, w: 6, c: GJ.pur, c2: GJ.pale, grow: 0.4, dur: 2.4 }); c.spray(x, y - 0.3, [GJ.pur, GJ.pale, GJ.void], 16, a, 0.4, { spd: 150, up: 20, life: 0.6, size: 2 }); }
-      else { c.fx('gojo_erase', { x: x, y: y, r: 22, dur: 0.6 }); c.fx('uf_scar', { x: c.ux, y: c.uy + 0.3, a: a, len: dist(c.ux, c.uy, x, y) * 16 + 20, w: 3, c: GJ.pur, c2: GJ.pale, grow: 0.1, dur: 2 }); c.wash(GJ.deep, 0.08, 0.6).spray(x, y - 0.3, [GJ.pur, GJ.pale, GJ.deep], 12, a, 0.6, { spd: 130, up: 20, life: 0.5, size: 2 }); }
-    },
-    chain: function (c, a, b) { c.fx('beam', { x0: a[0], y0: a[1], x1: b[0], y1: b[1], w: 3, c: GJ.sky, c2: W, dur: 0.3 }); c.ring(b[0], b[1], 14, GJ.sky, { dur: 0.3 }); } });
-}
-gojo('w_merlin', false); gojo('w_merlin_x', true);
 
 // ───────── 세종대왕 · 훈민정음 / 집현전의 밤 ─────────
 // 글자가 찍히는 시각은 다음 타격이 실제로 들어오는 때다. 이동으로 집중이 깨지면 종이도 거둔다.

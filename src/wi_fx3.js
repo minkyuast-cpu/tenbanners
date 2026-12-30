@@ -8,7 +8,7 @@ var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
 var X = DS.skfx, H = DS.WI_FXH, V0 = DS.WI_VFX; if (!X || !X.reg || !H || !V0 || !DS.WI3_IDS) return;
-var GOLD = '#ffd870', WHITE = '#ffffff', rect = H.rect, con = H.con, rise = H.rise, impact = H.impact, allyGlow = H.allyGlow, oneHit = H.oneHit;
+var GOLD = '#ffd870', WHITE = '#ffffff', rect = H.rect, con = H.con, rise = H.rise, impact = H.impact, allyGlow = H.allyGlow;
 // ── 그림 도구 ──
 //   p.up 각성(크기 1.3배 · 으뜸 빛깔만 바뀐다. 조각 수는 그대로) · p.still 움직임 줄이기(한 장면에 멈춘다) · p.lean 가볍게(속 알갱이를 줄인다)
 var K = '#1b1626', W = '#fffff1', PI = Math.PI, T2 = PI * 2, sin = Math.sin, cos = Math.cos, abs = Math.abs, min = Math.min, max = Math.max, rnd = Math.round, hs = X.hs, ease = X.ease;
@@ -47,9 +47,9 @@ function sweep(c, A, B2, snd, gr, fn) {
   c.hits(function (x, y) { c.ring(x, y, 8, A, { w: 2, dur: 0.3 }); }, c.lite ? 2 : 4);
   c.light(c.cx, c.cy, 34, A, 0.7, 0.35).shake(gr ? 0.32 : 0.24).flash(A, 0.07).boom(snd || 'charge');
 }
-// 주먹과 손바닥 (여러 사람이 쓴다). SKIN 은 살빛 주먹의 빛깔 차례
+// 주먹과 손바닥 (여러 사람이 쓴다)
 var FIST = ['.0000000.', '050505050', '055555550', '055555550', '000000550', '055550550', '.0222220.', '.0000000.'];
-var HAND = ['.0.0.0.', '0505050', '0505050', '0555550', '0555550', '.05550.', '..000..'], SKIN = [K, K, '#b88860', K, W, '#f0c8a0'];
+var HAND = ['.0.0.0.', '0505050', '0505050', '0555550', '0555550', '.05550.', '..000..'];
 // 둘레 r 칸 안의 내 편 (나도). fn(x, y, 차례)
 function allies(c, r, fn, mx) {
   var V = c.V, u = c.u, id, w, n = 0; if (!u) return;
@@ -328,27 +328,6 @@ piece('longarrow', 1, function (g, p, f, x, y, s) {
   if (q >= 1) { k = u01((f - 0.25) / 0.35); ring(g, x + p.tx, y - 8 + p.ty, (14 - 9 * k) * s, (14 - 9 * k) * s, p.lean ? 6 : 10, 2, p.up ? '#ff5a4a' : '#c8302e', f * 7); if (f < 0.55) spark(g, x + p.tx, y - 8 + p.ty, rnd(5 * s), W); }
 }, [0.02, 0.3, 0.6]);
 // ── 궁병 · 승려 · 신관 ──
-// 이소룡: 발밑에서 물결이 번지고 물방울이 튄다
-piece('ripple', 0, function (g, p, f, x, y, s) {
-  var n = p.lean ? 8 : 14, blue = p.up ? '#bfe8ff' : '#6ab8e8', i;
-  for (i = 0; i < 3; i++) { var k = (f * 1.6 + i / 3) % 1, r = (6 + 26 * k) * s; ring(g, x, y + 5, r, r * 0.5, n, 2, k > 0.7 ? '#2f6fa8' : blue, i); }
-  for (i = 0; i < (p.lean ? 3 : 6); i++) { var u = (f * 1.3 + hs(i, 4)) % 1, a = i * T2 / 6; rect(g, x + cos(a) * 13 * s - 1, y + 3 + sin(a) * 6 * s - sin(u * PI) * 12 * s, 2, 3, W); }
-}, [0.1, 0.3, 0.5]);
-// 이소룡: 발이 호를 그리며 꽂힌다 (박자마다 다른 쪽에서)
-piece('kick', 1, function (g, p, f, x, y, s) {
-  var b = p.beat % 4, a0 = [-2.5, -0.6, 2.6, 0.5][b], sw = (b % 2 ? 1 : -1) * 2.4, q = ease(u01(f / 0.4)), R = 13 * s, n = p.lean ? 5 : 9, i, o, a, hx, hy;
-  for (o = 0; o < 2; o++) for (i = 0; i <= n; i++) { var t = i / n * q, z = i > n - 3 ? 4 : 2; a = a0 + sw * t; if (!o) rect(g, x + cos(a) * R - z / 2 - 1, y - 7 + sin(a) * R * 0.8 - z / 2 - 1, z + 2, z + 2, K); else rect(g, x + cos(a) * R - z / 2, y - 7 + sin(a) * R * 0.8 - z / 2, z, z, i === n ? W : p.up ? '#fff0a0' : '#f0c830'); }
-  a = a0 + sw * q; hx = x + cos(a) * R * 0.8; hy = y - 7 + sin(a) * R * 0.64;
-  B(g, hx - 3, hy - 2, 6, 4, '#1a1a22'); rect(g, hx - 3, hy + 1, 6, 1, W);
-  if (q >= 1 && f < 0.75) spark(g, x, y - 7, 4, W);
-}, [0.02, 0.3, 0.4]);
-// 이소룡: 한 치 앞에서 멈춘 주먹. 힘이 몸을 뚫고 뒤로 퍼진다
-piece('inch', 1, function (g, p, f, x, y, s) {
-  var z = s > 1 ? 3 : 2, k = u01(f / 0.07), fx = x - p.dx * (13 - 5 * k), fy = y - 7 - p.dy * (13 - 5 * k), a0 = Math.atan2(p.dy, p.dx), i, j;
-  for (j = 0; j < 3; j++) { var u = u01((f - 0.07 - j * 0.1) / 0.5); if (u <= 0 || u >= 1) continue; var r = (6 + 32 * u) * s; for (i = -4; i <= 4; i++) { var a = a0 + i * 0.2; rect(g, x + cos(a) * r - 2, y - 7 + sin(a) * r * 0.8 - 2, 4, 4, '#2f6fa8'); rect(g, x + cos(a) * r - 1, y - 7 + sin(a) * r * 0.8 - 1, 2, 2, j % 2 ? '#bfe8ff' : W); } }
-  stamp(g, FIST, SKIN, fx, fy, z, p.dx < 0);
-  if (f > 0.05 && f < 0.3) spark(g, x - p.dx * 3, y - 7 - p.dy * 3, rnd(6 * s), '#f0c830');
-}, [0.02, 0.3, 0.3]);
 // 네테로: 두 손이 모이고 둘레로 금빛이 퍼진다
 piece('pray', 1, function (g, p, f, x, y, s) {
   var k = ease(u01(f / 0.16)), gap = rnd(10 * (1 - k)), py = y - 24 - 4 * s, gold = p.up ? '#fff0a8' : '#f0d070', c = [K, K, K, K, W, gold], i;
@@ -554,7 +533,6 @@ var V = {
   lancelot: { cast: function (c, gr) { rise(c, '#c8ccd6', gr); c.pose('back', 0.3, 3); }, beat: function (c, i, l, gr) { put(c, 'spear', c.ux, c.uy, gr, 0.7, far(c)); c.ghost(-c.dx, -c.dy, '#3a2a5a', 0.3, 0.5); sweep(c, '#e2e8f0', '#8a5ad8', 'charge', gr); c.hits(function (x, y) { put(c, 'pin', x, y, gr, 1.5); }, c.lite ? 2 : 4); c.streak(gr ? 8 : 6, c.ang, '#8a5ad8', 0.5, 0.25); } },
   spartacus: { cast: function (c, gr) { rise(c, '#ffe45c', gr); c.pose('sink', 0.25, 3); put(c, 'titanbolt', c.ux, c.uy, gr, 0.6); }, beat: function (c, i, l, gr) { put(c, 'twinblade', c.ux, c.uy, gr, 0.7); impact(c, c.ux, c.uy, '#c8ccd6', '#8a5a3a', 38, 'whirl', gr); bless(c, 3, '#f0d070', '#c8a050', 'shout', gr); } },
   yangmanchun: { cast: function (c, gr) { rise(c, '#e2c058', gr); c.pose('back', 0.24, 2); put(c, 'rampart', c.ux, c.uy, gr, 1.1); }, beat: function (c, i, l, gr) { put(c, 'longarrow', c.ux, c.uy, gr, 0.9, to(c)); c.at(0.2, function () { impact(c, c.cx, c.cy, '#e2c058', '#9a2a2a', 26, 'arrow', gr); c.fx('sigil', { x: c.cx, y: c.cy, r: 12, sides: 0, c: '#c8302e', dur: 1.0 }); }); } },
-  brucelee: { cast: function (c, gr) { rise(c, '#f0c830', gr); put(c, 'ripple', c.ux, c.uy, gr, 1.2); c.float(c.ux, c.uy - 1, '아뵤!', '#f0c830', { life: 0.8 }); }, beat: function (c, i, l, gr) { c.lunge(c.dx, c.dy); if (!l) { put(c, 'kick', c.cx, c.cy, gr, 0.3, { beat: i }); c.burst(c.cx, c.cy - 0.2, ['#f0c830', WHITE], 3, { spd: 40, life: 0.2 }); c.shake(0.1).boom('punch'); } else { put(c, 'inch', c.cx, c.cy, gr, 0.7); c.fx('shock', { x: c.cx, y: c.cy, r: 18, c: '#f0c830', c2: WHITE, w: 2, dur: 0.3, inward: 1 }); impact(c, c.cx, c.cy, '#f0c830', '#141216', 32, 'punch', gr); } } },
   ali: { cast: function (c, gr) { rise(c, '#f0d070', gr); }, beat: function (c, i, l, gr) { if (!i) { put(c, 'pray', c.ux, c.uy, gr, 0.7); c.fx('dome', { x: c.ux, y: c.uy, r: 16, c: '#f0ece2', a: 0.35, dur: 1.0 }); c.boom('shieldUp'); return; } c.lunge(c.dx, c.dy); if (!l) { put(c, 'palm', c.cx, c.cy, gr, 0.5, { beat: i }); c.burst(c.cx, c.cy - 0.2, ['#f0d070', WHITE], 4, { spd: 40, life: 0.25 }); c.shake(0.14).boom('punch'); } else { put(c, 'bigfist', c.cx, c.cy, gr, 0.6); impact(c, c.cx, c.cy, '#f0d070', '#c8302e', 30, 'punch', gr); } } },
   leejema: { cast: function (c, gr) { rise(c, '#e8dcc8', gr); c.fx('book', { x: c.ux, y: c.uy, hgt: 16, c: '#2a3a6a', dur: 1.0 }); put(c, 'yaktang', c.ux, c.uy, gr, 1.4); }, beat: function (c, i, l, gr) { c.fx('sigil', { x: c.ux, y: c.uy, r: 28, sides: 4, c: '#7ad08a', dur: 1.0 }); allyGlow(c, '#e8dcc8', '#7ad08a', 'heal', gr); c.hits(function (x, y, k) { c.burst(x, y - 0.5, [C4[k % 4], WHITE], 2, { up: 24, grav: -8, spd: 8, life: 0.7 }); }, 8); } },
   simcheong: { cast: function (c, gr) { rise(c, '#f8c8d4', gr); c.fx('stain', { x: c.ux, y: c.uy, r: 18, c: '#4a8ac8', dur: 1.2 }); put(c, 'lotus', c.ux, c.uy, gr, 1.6); }, beat: function (c, i, l, gr) { c.fx('column', { x: c.ux, y: c.uy, w: 10, h: 50, c: '#f8c8d4', a: 0.6, dur: 0.8 }); allyGlow(c, '#f8c8d4', '#5a9a4a', 'heal', gr); c.hits(function (x, y) { c.burst(x, y - 0.5, ['#f8a8c0', '#ffd8e4'], 2, { up: 20, grav: -6, spd: 10, life: 0.7 }); }, 8); } },
@@ -569,6 +547,7 @@ var V = {
 };
 for (var k in V) V0[k] = V[k];
 DS.WI3_IDS.forEach(function (id) {
+  if (id === 'brucelee') return;      // 물레와 반격은 tideguard.js에서 그린다.
   if (id === 'phantom') return;      // 가시 채찍과 누각은 thornvault.js에서 그린다.
   if (id === 'kenshiro') return;      // snapback.js에서 뒤늦은 충격까지 함께 그린다.
   if (id === 'choibaedal') return;      // pressurefist.js에서 실제 타격에 맞춰 그린다.

@@ -9,6 +9,10 @@ module.exports=async (page,shot,L)=>{
     let fields=0,duels=0,inherited=0;
     const counts=[];
     const correction={
+      merlin:['3.6','4.5'],
+      luffy:['0.6,0.6,0.6,0.6,0.6','0.75,0.75,0.75,0.75,0.75'],
+      brucelee:['0.5,0.5,0.5,0.5,1.4','0.6,0.6,0.6,0.6,1.8'],
+      jotaro:['1.6','2.1'],
       sentry:['3.8','2.093,3.139'],
       tanosu:['2','1.154,1.732'],
       elasti:['1.6','2.1'],
@@ -120,6 +124,9 @@ module.exports=async (page,shot,L)=>{
         if(after&&!field){
           const M=D.ultMotion,actor=v.vu[u.id],victim=v.vu[target.id];
           const traces=[];
+          if(id==='jotaro')traces.push([victim,'snare']);
+          if(id==='brucelee')traces.push([actor,'attire']);
+          if(big&&id==='luffy')traces.push([victim,'cinder']);
           if(id==='superman')traces.push([actor,'attire'],[victim,'cinder']);
           if(id==='elasti')traces.push([actor,'attire'],[victim,'snare']);
           if(big&&['superman','tanosu','dio'].includes(id))traces.push([victim,'seam']);
@@ -350,5 +357,5 @@ module.exports=async (page,shot,L)=>{
     return {fields,duels,inherited,errors:D.skfx.stat.err,counts};
   },roster);
   console.log('hits',result.counts.join(','));
-  L.assert(result.fields===614&&result.duels===1228&&result.inherited===1164&&!result.errors,'들판 614회, 전당 양쪽 1228회와 계승 1164회');
+  L.assert(result.fields===622&&result.duels===1244&&result.inherited===1180&&!result.errors,'들판 622회, 전당 양쪽 1244회와 계승 1180회');
 };

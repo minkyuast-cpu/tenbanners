@@ -384,5 +384,9 @@
   {"id":"superman","cls":"fly","version":"8.7.71"},
   {"id":"harry","cls":"mag","version":"8.7.71"},
   {"id":"dio","cls":"sha","version":"8.7.71"},
-  {"id":"allmight","cls":"cle","version":"8.7.71"}
+  {"id":"allmight","cls":"cle","version":"8.7.71"},
+  {"id":"merlin","cls":"mag","version":"8.7.72"},
+  {"id":"luffy","cls":"cle","version":"8.7.72"},
+  {"id":"brucelee","cls":"cle","version":"8.7.72"},
+  {"id":"jotaro","cls":"cle","version":"8.7.72"}
 ]

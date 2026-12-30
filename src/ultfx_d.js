@@ -1,81 +1,12 @@
 // 명품 필살기 (d): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
-//   주먹 열 사람. 주먹의 크기, 수, 방향, 멈춤이 저마다 다르다:
-//   루피 = 늘어나는 팔의 주먹 비, 나루토 = 분신의 손목과 회오리(windspool.js), 손오공 = 여의봉과 구름,
-//   사이타마 = 오래 조용하다가 단 한 방, 올마이트 = 앞으로 터지는 큰 바람,
-//   죠타로 = 푸른 투사의 쉴 새 없는 작은 주먹, 네테로 = 하늘에서 내려오는 큰 손, 아카자 = 눈꽃 나침반에서 뻗는 곧은 주먹,
-//   이타도리 = 한 박자 늦게 한 번 더 닿는 주먹과 검은 번개(snapback.js), 가로우 = 물살과 바위의 주먹(riftflow.js)
+// 늘어나는 팔과 푸른 연타는 kilnrush.js와 escapement.js에서 맡는다.
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
 var X = DS.skfx, U = DS.ultfx; if (!X || !U) return;
-var sin = Math.sin, cos = Math.cos, PI = Math.PI, max = Math.max, hs = X.hs, W = '#ffffff', K = '#14121a';
-var u01 = U.u01, out = U.out, frame = U.frame, follow = U.follow, lens = U.lens;
-// 앞(+x)을 향한 주먹 하나: 번짐 · 테 · 살, 손가락 마디 셋
-function fistPath(g, s) { g.beginPath(); g.moveTo(-5 * s, -5 * s); g.lineTo(3 * s, -6 * s); g.quadraticCurveTo(7.5 * s, -6 * s, 7.5 * s, -1.5 * s); g.lineTo(7.5 * s, 2.5 * s); g.quadraticCurveTo(7.5 * s, 6 * s, 3 * s, 6 * s); g.lineTo(-5 * s, 5 * s); g.closePath(); }
-function fist(g, s, core, rim, a, glow) {
-  if (glow) { g.globalAlpha = a * 0.3; g.fillStyle = glow; g.save(); g.scale(1.45, 1.45); fistPath(g, s); g.fill(); g.restore(); }
-  g.globalAlpha = a; g.fillStyle = rim; g.save(); g.scale(1.16, 1.16); fistPath(g, s); g.fill(); g.restore();
-  g.fillStyle = core; fistPath(g, s); g.fill();
-  g.fillStyle = rim; g.fillRect(4.5 * s, -3 * s, 3 * s, 0.7 * s); g.fillRect(4.5 * s, 0, 3 * s, 0.7 * s); g.fillRect(4.5 * s, 3 * s, 3 * s, 0.7 * s);
-}
-// 둥근 덩이 (네 굽이 곡선)
-function blob(g, x, y, rx, ry) { g.beginPath(); g.moveTo(x + rx, y); g.quadraticCurveTo(x + rx, y + ry, x, y + ry); g.quadraticCurveTo(x - rx, y + ry, x - rx, y); g.quadraticCurveTo(x - rx, y - ry, x, y - ry); g.quadraticCurveTo(x + rx, y - ry, x + rx, y); g.closePath(); }
-// 쓴 이에서 맞은 이까지: 틀의 각도와 거리
-function aim(V, p, x, y) { var t = follow(V, p), dx = t[0] - x, dy = t[1] - y - 2; return { a: Math.atan2(dy, dx), D: max(10, Math.sqrt(dx * dx + dy * dy)), t: t }; }
-function cast0(c, col, pose, t, amp) { if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c); c.a0 = c.ang; c.o = [c.ux, c.uy]; c.s0 = c.dx < -0.01 ? -1 : 1; c.dim(t + 0.6).castPose(col); if (!c.calm) c.pose(pose, t, amp); }
+var W = '#ffffff';
+function cast0(c, col, pose, t, amp) { if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c); c.o = [c.ux, c.uy]; c.dim(t + 0.6).castPose(col); if (!c.calm) c.pose(pose, t, amp); }
 function tgt(c) { var id = c.ids && c.ids[0], p = id != null ? c.pos(id) : null; return { id: id, x: p ? p[0] : c.cx, y: p ? p[1] : c.cy }; }
-// 굵은 띠: 점들을 따라 두께가 w0 → w1 로 바뀌는 매끈한 띠. 어두운 테 · 몸빛 · 밝은 심의 세 겹 (ribbon 은 한 겹)
-function ribbon(g, P, w0, w1) {
-  var n = P.length, L = [], R = [], i, a, b, dx, dy, m, w;
-  for (i = 0; i < n; i++) { a = P[i ? i - 1 : 0]; b = P[i < n - 1 ? i + 1 : n - 1]; dx = b[0] - a[0]; dy = b[1] - a[1]; m = Math.sqrt(dx * dx + dy * dy) || 1; w = w0 + (w1 - w0) * i / (n - 1 || 1); L.push([P[i][0] - dy / m * w, P[i][1] + dx / m * w]); R.push([P[i][0] + dy / m * w, P[i][1] - dx / m * w]); }
-  g.beginPath(); g.moveTo(L[0][0], L[0][1]); for (i = 1; i < n; i++) g.lineTo(L[i][0], L[i][1]); for (i = n - 1; i >= 0; i--) g.lineTo(R[i][0], R[i][1]); g.closePath(); g.fill();
-}
-function band(g, P, w0, w1, dark, core, hi, a) { g.globalAlpha = a; g.fillStyle = dark; ribbon(g, P, w0 + 1.4, w1 + 1.4); g.fillStyle = core; ribbon(g, P, w0, w1); if (hi) { g.fillStyle = hi; ribbon(g, P, w0 * 0.3, w1 * 0.3); } }
-U.m.am = 1;      // 올마이트 각성: 두 번 나눠 때려도 옛 한 방과 같다 (tools/skdmg.js: 허수아비 1.01 · live 는 아래 줄)
-
-// ───────── 루피 · 고무고무 개틀링: 휘며 늘어나는 팔이 겹겹이 오가고, 막타는 큰 주먹이 찌그러졌다 튕긴다 (각성은 불붙은 주먹) ─────────
-var LF = { skin: '#f6bd92', rim: '#5a2a1e', hi: '#ffe2c8', red: '#d8402f', fire: '#ff8a2a', hot: '#ffe27a' };
-function arm(L, bend, k) { var P = [], i, t; for (i = 0; i <= 6; i++) { t = i / 6; P.push([L * t, bend * sin(PI * t) + k * t * (1 - t) * 4]); } return P; }
-X.kind('luffy_gat', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var A = aim(V, p, x, y), n = p.lean ? 4 : p.n, a = X.env(f, 0.05, 0.15), i, q, e, z, L;
-  frame(g, x, y - 6, A.a, function () {
-    for (i = 0; i < n; i++) {
-      q = (f * p.rate + hs(i, p.sd)) % 1; e = V.calmN ? 0.8 : sin(PI * q); z = (hs(i + 9, p.sd) - 0.5) * 22 * e; L = 6 + (A.D + 4) * e;
-      band(g, arm(L, z, i % 2 ? 1 : -1), 2.4, 3, LF.rim, LF.skin, 0, a * 0.9);
-      g.save(); g.translate(L, z * 0.15); fist(g, 0.95, LF.skin, LF.rim, a); g.restore();
-    }
-  });
-  g.globalAlpha = 1;
-} });
-X.kind('luffy_big', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var A = aim(V, p, x, y), e = f < 0.3 ? out(f / 0.3) : 1 - u01((f - 0.62) / 0.38), L = 4 + (A.D - 2) * e, a = X.env(f, 0.02, 0.2), s = p.big ? 3 : 2.3, k, sq = u01((f - 0.3) / 0.22), sx = 1 - 0.3 * sin(PI * sq), sy = 1 + 0.28 * sin(PI * sq);
-  frame(g, x, y - 6, A.a, function () {
-    band(g, arm(L, (V.calmN ? 0 : sin(f * 9)) * 6, 0), 4.2, 5.4, LF.rim, LF.skin, LF.hi, a);
-    g.globalAlpha = a; g.fillStyle = LF.red; blob(g, 2, 0, 5, 6.6); g.fill();
-    g.translate(L, 0);
-    if (p.big) for (k = 0; k < 5; k++) { g.globalAlpha = a * (0.9 - k * 0.15); g.fillStyle = k % 2 ? LF.fire : LF.hot; g.save(); g.rotate((hs(k, p.sd) - 0.5) * 0.8 + PI); lens(g, 6, 32 + k * 7 + (V.calmN ? 0 : sin(f * 40 + k) * 3), 7 - k * 0.8); g.fill(); g.restore(); }
-    g.scale(sx, sy); fist(g, s, p.big ? '#ffb070' : LF.skin, LF.rim, a, p.big ? LF.fire : W);
-  });
-  g.globalAlpha = 1;
-} });
-function luffy(sid, big) {
-  var S = DS.SKILLS[sid]; if (!S || !S.beats) return; var B = S.beats, n = B.length - 1;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'luffy', own: 1,
-    cast: function (c) { cast0(c, LF.red, 'back', B[0] + 0.05, big ? 5 : 3); c.sfx('swoosh'); },
-    beat: function (c, i, last) {
-      var T = tgt(c);
-      if (i === 0) c.fx('luffy_gat', { x: c.o[0], y: c.o[1], tid: T.id, lx: T.x, ly: T.y, n: big ? 9 : 7, rate: big ? 7 : 6, lean: c.lite, dur: B[n] - B[0] + 0.02 });
-      if (!last) { c.sfx('punch').light(T.x, T.y, 20, LF.skin, 0.4, 0.1); c.burst(T.x, T.y - 0.3, [LF.skin, W, LF.red], 3, { spd: 60, up: 12, life: 0.25, size: 2 }); if (!c.calm) c.lunge(c.dx, c.dy); return; }
-      if (!c.calm) c.pose('back', 0.16, 6).lunge(c.dx, c.dy);
-      c.fx('luffy_big', { x: c.o[0], y: c.o[1], tid: T.id, lx: T.x, ly: T.y, big: big, dur: big ? 0.6 : 0.45 });
-      c.boom(big ? 'fireRoar' : 'punch').shake(big ? 0.4 : 0.24).stop(big ? 0.08 : 0.05).light(T.x, T.y, big ? 42 : 32, big ? LF.fire : W, 0.75, 0.3);
-      c.fx('shock', { x: T.x, y: T.y + 0.2, r0: 4, r: big ? 26 : 18, w: 3, c: big ? LF.fire : W, dur: 0.5 });
-      c.spray(T.x, T.y - 0.2, big ? [LF.fire, LF.hot, K] : [W, LF.skin], big ? 14 : 8, c.ang, 0.5, { spd: 140, up: 20, life: 0.45, size: 2 });
-      if (big) c.fx('stain', { x: T.x, y: T.y + 0.2, r: 14, c: '#3a2018', dur: 2 });
-    } });
-}
-luffy('w_luffy', false); luffy('w_luffy_x', true);
-
 // 여의봉은 여덟 타, 각성은 스물네 타씩 세 바퀴. 분신이 나온 자리는 마지막 사건에서 읽는다.
 [false,true].forEach(function(big){
   X.reg(DS.wiUlt('sunwukong',big),{tier:big?5:4,guest:'sunwukong',own:1,
@@ -117,38 +48,6 @@ function allmight(sid, big) {
   else U.combo(sid, { beats: [0.6], w: [1], desc: S.desc });
 }
 allmight('w_allmight', false); allmight('w_allmight_x', true);
-// ───────── 쿠죠 죠타로 · 곁에 선 큰 푸른 투사가 부채꼴로 쉴 새 없이 주먹을 뻗는다 (각성은 시간이 멈춰 주먹이 허공에 선 뒤 한꺼번에) ─────────
-var JT = { st: '#8a7aff', deep: '#1a1450', skin: '#e0d8ff', hot: '#ffe27a', grey: '#a8b0c8', trail: '#b8a8ff' };
-X.kind('jotaro_stand', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a = X.env(f, 0.08, 0.18), up = out(f / 0.18), s = p.s, ox = x - s * 9, oy = y - 6 - 6 * up, k = p.big ? 1 : 0.85, stop = p.big && f < 0.55, tint = stop ? JT.grey : JT.st, i, q, d, an, fx, fy, n = p.lean ? 5 : p.n;
-  g.save(); g.translate(ox, oy); g.scale(s * k, k);
-  function body(m) { g.beginPath(); g.moveTo(-15 * m, -15); g.quadraticCurveTo(0, -21, 15 * m, -15); g.quadraticCurveTo(10 * m, -2, 6.5 * m, 9); g.lineTo(-6.5 * m, 9); g.quadraticCurveTo(-10 * m, -2, -15 * m, -15); g.closePath(); g.fill(); }
-  g.globalAlpha = a * 0.9; g.fillStyle = JT.deep; body(1.12); blob(g, -14, -15, 5.4, 5); g.fill(); blob(g, 14, -15, 5.4, 5); g.fill(); blob(g, 0, -27, 6.4, 6.8); g.fill();      // 어깨 · 허리 · 머리 (그늘)
-  g.fillStyle = tint; body(1); blob(g, -14, -15, 4.2, 3.8); g.fill(); blob(g, 14, -15, 4.2, 3.8); g.fill(); blob(g, 0, -27, 5, 5.4); g.fill();
-  g.fillStyle = JT.deep; [-4, 0, 4].forEach(function (h) { g.beginPath(); g.moveTo(h - 2.4, -31); g.lineTo(h, -37); g.lineTo(h + 2.4, -31); g.fill(); });      // 뻗친 머리
-  g.fillRect(-7, 6, 14, 1.6); g.fillStyle = JT.hot; g.fillRect(-3.6, -28, 2.6, 1.4); g.fillRect(1.2, -28, 2.6, 1.4);
-  g.restore();
-  for (i = 0; i < n; i++) {      // 사방으로 엇갈려 쏟아지는 주먹: 앞(z 큼)은 크고 진하게, 뒤는 작고 흐리게. 거리 · 각도 · 높이가 제각각
-    var z = hs(i + 21, p.sd), sz = 0.6 + z * 0.75, rr = p.rch * (0.55 + hs(i + 4, p.sd) * 0.6), oyy = (hs(i + 13, p.sd) - 0.5) * 18;
-    an = p.a + (hs(i + 3, p.sd) - 0.5) * 1.5; q = stop ? 0.45 + hs(i, p.sd) * 0.25 : (f * p.rate * (0.8 + z * 0.5) + hs(i, p.sd)) % 1;
-    d = 8 + (p.big && f >= 0.55 ? out((f - 0.55) / 0.12) : sin(PI * q)) * rr;
-    fx = ox + s * 10 + cos(an) * d; fy = oy - 12 + oyy + sin(an) * d * 0.8;
-    frame(g, ox + s * 10, oy - 12 + oyy, Math.atan2(fy - oy + 12 - oyy, fx - ox - s * 10), function () { g.globalAlpha = a * (0.15 + z * 0.3); g.fillStyle = stop ? JT.grey : JT.trail; lens(g, d * 0.3, d, 1.6 + z * 2.4); g.fill(); g.translate(d, 0); fist(g, sz, stop ? '#d8dce8' : JT.skin, JT.deep, a * (0.35 + z * 0.65)); });
-  }
-  g.globalAlpha = 1;
-} });
-function jotaro(sid, big) {
-  if (!DS.SKILLS[sid]) return;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'jotaro', own: 1,
-    cast: function (c) { cast0(c, JT.st, 'back', 0.3, big ? 4 : 3); c.sfx('swoosh'); if (big) { c.wash(JT.grey, 0.1, 0.8); c.ring(c.ux, c.uy, 26, JT.grey, { inv: 1, dur: 0.4 }); c.sfx('freeze'); } },
-    beat: function (c) {
-      var hit = function (x, y) { c.burst(x, y - 0.4, [JT.skin, W, JT.st], 2, { spd: 60, up: 10, life: 0.2, size: 2 }); }, D = Math.min(80, Math.max(30, c.dist * 16 + 10));
-      c.fx('jotaro_stand', { x: c.o[0], y: c.o[1], a: c.a0, s: c.s0, big: big, rch: D, n: big ? 14 : 11, rate: 7, lean: c.lite, dur: big ? 1.3 : 1 });
-      if (!big) [0.12, 0.26, 0.4, 0.54, 0.68].forEach(function (d, j) { c.at(d, function () { c.sfx('punch'); c.hits(hit, 5); if (j === 4) c.shake(0.2); }); });
-      c.at(big ? 0.72 : 0.78, function () { c.boom('punch').shake(big ? 0.42 : 0.24).stop(big ? 0.08 : 0.05); if (big) c.flash(W, 0.08); c.hits(function (x, y) { hit(x, y); c.fx('shock', { x: x, y: y + 0.2, r0: 3, r: big ? 22 : 15, w: 3, c: JT.st, dur: 0.4 }); c.light(x, y, 26, JT.st, 0.65, 0.2); }, 5); });
-    } });
-}
-jotaro('w_jotaro', false); jotaro('w_jotaro_x', true);
 
 // 손바닥을 펼친 뒤 마지막 주먹은 마지막 판정에서만 내려온다. 그림은 palmwind.js.
 function netero(sid,big){

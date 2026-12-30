@@ -112,7 +112,6 @@ var V = {
   huatuo: { cast: function (c, gr) { rise(c, '#b8d070', gr); }, beat: function (c, i, l, gr) { c.fx('cloud', { x: c.ux, y: c.uy, hgt: 0, w: 36, c: '#d0e0a0', dur: 1.4 }); c.fx('stain', { x: c.ux, y: c.uy, r: 32, c: '#8aa060', dur: 1.6 }); impact(c, c.ux, c.uy, '#b8d070', '#6a5a3a', 40, 'holy', gr); } },
   sejong: { cast: function (c, gr) { rise(c, GOLD, gr); c.fx('book', { x: c.ux, y: c.uy, hgt: 18, c: '#c0303a', dur: 1.0 }); for (var k = 0; k < (gr ? 7 : 5); k++) c.fx('wi_glyph', { x: c.cx + c.rnd(1.6), y: c.cy + c.rnd(1.4), gi: k, h: 50, c: k % 2 ? GOLD : WHITE, dur: 0.9, d: k * 0.04 }); }, beat: function (c, i, l, gr) { impact(c, c.cx, c.cy, GOLD, '#c0303a', 36, 'runeTick', gr); c.fx('sigil', { x: c.cx, y: c.cy, r: 26, sides: 4, c: GOLD, dur: 1.0 }); } },
   zhuge: { cast: function (c, gr) { rise(c, '#ff8a3a', gr); c.pose('back', 0.24, 2); }, beat: function (c, i, l, gr) { c.fx('cone', { x: c.ux, y: c.uy, a: c.ang, spread: 0.5, len: 70, c: '#9fd8e0', c2: WHITE, dur: 0.5 }); lineHit(c, '#ff8a3a', '#ffd060', 'fireRoar', gr, function (x, y) { c.shape({ k: 'flame', x: x, y: y, dur: 0.4, c: '#ff8a3a' }); }); } },
-  merlin: { cast: function (c, gr) { rise(c, '#c8e8ff', gr); }, mark: function (c, e, gr) { c.fx('sigil', { x: c.cx, y: c.cy, r: 18, sides: 0, c: '#b080ff', dur: e.dur + 0.2 }); c.fx('orb', { x: c.ux, y: c.uy, x1: c.cx, y1: c.cy, h: 10, s: gr ? 2.6 : 2, c: '#a060f0', dur: e.dur }); }, beat: function (c, i, l, gr) { c.fx('crack', { x: c.cx, y: c.cy, r: 16, n: 6, c: '#b080ff', dur: 1.4 }); impact(c, c.cx, c.cy, '#b080ff', '#5a3a8a', 32, 'thunderBig', gr); } },
   dracula: { cast: function (c, gr) { rise(c, '#a8202a', gr); }, beat: function (c, i, l, gr) { c.fx('wi_bat', { x: c.ux, y: c.uy, n: gr ? 10 : 7, r: 30, dur: 1.0 }); c.fx('stain', { x: c.ux, y: c.uy, r: 30, c: '#4a0a14', dur: 1.6 }); impact(c, c.ux, c.uy, '#a8202a', '#1a1620', 40, 'dark', gr); } },
   faust: { cast: function (c, gr) { rise(c, '#c8303a', gr); }, beat: function (c, i, l, gr) { c.fx('sigil', { x: c.cx, y: c.cy, r: 28, sides: 5, skip: 2, c: '#c8303a', dur: 1.2 }); c.fx('stain', { x: c.cx, y: c.cy, r: 26, c: '#5a1a2a', dur: 1.6 }); impact(c, c.cx, c.cy, '#c8303a', '#7a4ac0', 36, 'curse', gr); } },
   nostra: { cast: function (c, gr) { rise(c, '#c8b8ff', gr); }, mark: function (c, e) { c.fx('sigil', { x: c.cx, y: c.cy, r: 26, sides: 6, skip: 2, c: '#c8b8ff', dur: e.dur + 0.2 }); for (var k = 0; k < 3; k++) c.fx('column', { x: c.cx + (k - 1) * 0.9, y: c.cy + (k % 2 ? 0.5 : -0.4), w: 12, h: 70, c: '#1a1424', a: 0.75, dur: e.dur + 0.3 }); }, beat: function (c, i, l, gr) { c.fx('stain', { x: c.cx, y: c.cy, r: 30, c: '#1a1424', dur: 1.4 }); impact(c, c.cx, c.cy, '#6a4a9a', '#1a1424', 40, 'curse', gr); } }
@@ -838,37 +837,6 @@ piece('zhugeliang', ['#ff8a3a', '#c8322c', '#ffd060', '#ffb03a', '#f4f0e8', '#c8
 });
 HV.zhugeliang = { cast: function (c, gr) { rise(c, '#ff8a3a', gr); c.pose('back', 0.24, 2); put(c, 'zhugeliang', 0, c.ux, c.uy, gr, { dur: .9, sf: .45 }); },
   beat: function (c, i, l, gr) { c.fx('cone', { x: c.ux, y: c.uy, a: c.ang, spread: 0.5, len: 70, c: '#9fd8e0', c2: WHITE, dur: 0.5 }); put(c, 'zhugeliang', 1, c.ux, c.uy, gr, { dur: 1.0, sf: .45 }); lineHit(c, '#ff8a3a', '#ffd060', 'fireRoar', gr, function (x, y) { c.shape({ k: 'flame', x: x, y: y, dur: 0.4, c: '#ff8a3a' }); }); } };
-// 고죠. 푸른 구슬과 붉은 구슬이 맞붙어 보랏빛 구슬이 되고, 땅을 파며 날아가 닿은 자리를 삼킨다.
-piece('merlin', ['#b080ff', '#5a3a8a', '#f0e0ff', '#d0a0ff', '#4a9aff', '#ff4a4a', '#2a1a3a'], function (g, p, f, x, y, s, c, A) {
-  var i, tl = Math.sqrt(p.tx * p.tx + p.ty * p.ty) || 1, vx = p.tx / tl, vy = p.ty / tl, t = f * p.dur;
-  if (p.m === 1) {      // 삼켜지는 자리
-    var R = rnd(15 * s * (1 - ease(sg(f, 0, .3)))), k = sg(f, .3, 1), cy = y - 3;
-    if (R > 1) { odisc(g, x, cy, R, c[1]); disc(g, x, cy, R * .62, c[7]); disc(g, x, cy, R * .25, WHITE); }
-    for (i = 0; i < (p.lean ? 5 : 8); i++) { var a = i * T2 / 8 + .2, rr = f < .3 ? 26 * (1 - sg(f, 0, .3)) + 6 : 6 + 28 * ease(k); g.globalAlpha = A * (f < .3 ? 1 : 1 - k); Bx(g, x + cos(a) * rr - 1, cy + sin(a) * rr * .7 - 1, 3, 3, i % 2 ? c[1] : c[2]); }
-    if (k > 0) { g.globalAlpha = A * (1 - k); ringD(g, x, y + 5, 8 + 24 * ease(k), 4 + 12 * ease(k), 14, 2, c[3], 0); }
-    g.globalAlpha = A;
-    return;
-  }
-  if (p.m === 2) {      // 파인 길
-    var n = max(4, rnd(tl / 5)), m = n * sg(f, 0, .12), px, py;
-    for (i = 1; i <= m; i++) { px = x + p.tx * i / n; py = y + 5 + p.ty * i / n; rect(g, px - 3, py - 2, 6, 4, c[2]); }
-    for (i = 1; i <= m; i++) { px = x + p.tx * i / n; py = y + 5 + p.ty * i / n; rect(g, px - 2, py - 1, 4, 2, K); if (f < .4 && i % 2) rect(g, px - 1, py - 1, 2, 1, c[1]); }
-    return;
-  }
-  var a1 = ease(sg(f, 0, .42)), gro = sg(f, .42, .6), go = sg(f, .6, 1), ox = x + vx * 9, oy = y - 6 + vy * 9, sx = ox + (p.tx - vx * 9) * go * go, sy = oy + (p.ty - vy * 9 + 3) * go * go;
-  if (a1 < 1) {
-    for (i = -1; i <= 1; i += 2) { var bx = ox - vy * i * 11 * (1 - a1), by = oy + vx * i * 11 * (1 - a1) - 2; ringD(g, bx, by, 6, 6, 4, 1, i < 0 ? c[5] : c[6], t * 8 * i); odisc(g, bx, by, 3, i < 0 ? c[5] : c[6]); rect(g, bx - 1, by - 1, 2, 2, WHITE); }
-    return;
-  }
-  var R2 = rnd((3 + 4 * gro) * s);
-  for (i = 1; i <= 3; i++) if (go > i * .1) { g.globalAlpha = A * (.5 - i * .12); disc(g, sx - vx * i * 9 * go, sy - vy * i * 9 * go, max(1, R2 - i), c[1]); }
-  g.globalAlpha = A;
-  odisc(g, sx, sy, R2, c[1]); disc(g, sx - 1, sy - 1, max(1, R2 - 3), c[3]);
-  for (i = 0; i < 4; i++) { var a2 = t * 20 + i * PI / 2; rect(g, sx + cos(a2) * (R2 + 3) - 1, sy + sin(a2) * (R2 + 3) - 1, 2, 2, i % 2 ? c[5] : c[6]); }
-});
-HV.merlin = { cast: function (c, gr) { rise(c, '#c8e8ff', gr); },
-  mark: function (c, e, gr) { c.fx('sigil', { x: c.cx, y: c.cy, r: 18, sides: 0, c: '#b080ff', dur: e.dur + 0.2 }); put(c, 'merlin', 2, c.ux, c.uy, gr, { dur: 1.6, d: c.calm ? 0 : e.dur * 0.6, sf: .3, L: 0 }); put(c, 'merlin', 0, c.ux, c.uy, gr, { dur: e.dur, sf: .55, ein: .03, eout: .02 }); },
-  beat: function (c, i, l, gr) { c.fx('crack', { x: c.cx, y: c.cy, r: 16, n: 6, c: '#b080ff', dur: 1.4 }); put(c, 'merlin', 1, c.cx, c.cy, gr, { dur: 1.0, sf: .12, ein: .02 }); impact(c, c.cx, c.cy, '#b080ff', '#5a3a8a', 32, 'thunderBig', gr); } };
 // ── 사교 ──
 // 드라큘라. 붉은 달이 떠오르고 박쥐 날개 같은 망토가 펼쳐진다. 물린 적에게서 핏방울이 주인에게 돌아온다.
 piece('dracula', ['#a8202a', '#4a0a14', '#ff6a6a', '#d83040', '#1a1620', '#e05060', '#7a1420'], function (g, p, f, x, y, s, c, A) {

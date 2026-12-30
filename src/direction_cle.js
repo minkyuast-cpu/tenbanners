@@ -96,7 +96,7 @@ A.register('cle',{
   g.save();g.translate(p.x,p.y);g.lineJoin='round';g.lineCap='round';
   switch(p.mode){
   case 'relay':
-    st=v===1||v===5?long:v===3||v===4?short:triple;
+    st=v===5?long:v===3||v===4?short:triple;
     g.rotate(A);
     for(i=0;i<st.length;i++){
       d=t-st[i];e=i===st.length-1;
@@ -116,10 +116,10 @@ A.register('cle',{
         else poly(H,L,o,-9,0,-5,-3,-5,-7,0,-5,4,-8,5,-3,9,0,5,3,5,7,0,5,-4,8,-5,3);
         if(aw)D.glow(g,0,0,12,'#ff6234',o*.8*q);g.restore();
       }else{
-        ribbon(0,s*4,x*.46,b,x,y,2,-s*(v===1?14:8),o*.86);
+        ribbon(0,s*4,x*.46,b,x,y,2,-s*8,o*.86);
         if(v===0&&!i){for(j=-1;j<=1;j+=2)poly(H,L,o,x-8,y,x+6,y+j*(11-8*q),x-4,y+j*4);}
         else mitt(x,y,-s*(1-q)*.75,(e?1.05:.72)*(aw?1.26:1),v===0&&i===1,o);
-        if(v===2||aw&&v===1)for(j=-1;j<=1;j++)ribbon(x+6,y+j*3,x-3,y+j*6,x-13,y+s*8+j*7,0,s*4,o);
+        if(v===2)for(j=-1;j<=1;j++)ribbon(x+6,y+j*3,x-3,y+j*6,x-13,y+s*8+j*7,0,s*4,o);
       }
       if(aw&&e)ribbon(x-22,0,x-8,-17*k,x+9,0,0,20*k,.9*(1-k));
     }
@@ -161,7 +161,7 @@ A.register('cle',{
   case 'heel':
     g.rotate(A);b=phase(kicks);i=Math.floor(b);q=b-i;s=i%2?1:-1;
     for(j=0;j<(aw?3:2);j++){
-      a=j*2*P/(aw?3:2)+h*(v?4:-4);
+      a=j*2*P/(aw?3:2)+h*4;
       ribbon(0,0,-19*C(a),-17*S(a),-9*C(a+1),-9*S(a+1),5,-3,.75*(1-z));
     }
     if(i<4){
@@ -172,8 +172,7 @@ A.register('cle',{
       }
     }else{
       x=R-10+q*q*q*10+out*6;
-      if(v){D.line(g,x-28,0,x,0,3,H,1-z);D.line(g,x-27,-1,x,-1,1,L,1-z);D.spark(g,x,0,3+5*q,L,1-z);}
-      else mitt(x,0,0,.82+.46*q,false,1-z);
+      D.line(g,x-28,0,x,0,3,H,1-z);D.line(g,x-27,-1,x,-1,1,L,1-z);D.spark(g,x,0,3+5*q,L,1-z);
       for(j=-1;j<=1;j+=2)ribbon(x,0,x+4,12*j*q,x-14,16*j*q,7,2*j,.82);
     }
     break;
@@ -308,7 +307,6 @@ A.register('cle',{
           if(aw||v===2)poly(H,L,.83,-12,-6,-5,0,-12,6,-10,0);
           if(v===2&&aw)ribbon(-17,-8,-6,11,8,8,0,-14,.9);
         }
-        if(!v&&aw){D.line(g,0,0,1,-11,1,L,.94);D.line(g,0,0,-6,3,1,L,.94);}
         g.restore();
       }
     }

@@ -364,12 +364,10 @@ piece('blast', function (g, p, f, x, y, s, t) {
   }
 }, .3);
 // ── 승려 ──
-// 주먹 하나 (사명대사의 주먹 · 루피의 늘어나는 팔). R = 뻗는 길이, arm = 팔을 그린다, big = 마지막 큰 주먹
 var FIST = ['.0000000.', '050505050', '055555550', '055555550', '000000550', '055550550', '.0222220.', '.0000000.'];
 piece('fist', function (g, p, f, x, y, s, t) {
   var q = ease(seg(t, 0, .08)), back = seg(t, .2, p.dur), l = p.R * q * (1 - back * .6), fx = x + p.dx * l, fy = y - 5 + p.dy * l, z = (p.big ? 2.3 : 1.6) * s, c = [K, 0, p.c2, 0, W, p.c];
   al(g, 1 - back);
-  if (p.arm) { lnO(g, x + p.dx * 5, y - 5 + p.dy * 5, fx - p.dx * 5, fy - p.dy * 5, 3, p.c); if (p.hot) for (var i = 0; i < 3; i++) R(g, x + p.dx * l * (i + 1) / 4, y - 9 + p.dy * l * (i + 1) / 4 - ((t * 30 + i * 3) % 6), 2, 2, W); }
   stamp(g, FIST, c, fx, fy, z, p.dx < 0);
   if (q >= 1 && t < .3) { al(g, 1 - seg(t, .08, .3)); spark(g, fx + p.dx * 8 * s, fy + p.dy * 8 * s, rnd((p.big ? 10 : 6) * s), W); if (p.big) ringD(g, fx + p.dx * 8 * s, fy + p.dy * 8 * s, 6 + 14 * seg(t, .08, .3), 6 + 14 * seg(t, .08, .3), 10, 2, p.c, 0); }
 }, .22);
@@ -558,7 +556,6 @@ var V = {
   choemuseon: { cast: function (c, gr) { rise(c, '#ff8a3a', gr); }, mark: function (c, e, gr) { c.fx('sigil', { x: c.cx, y: c.cy, r: 24, sides: 0, c: '#ff8a3a', dur: e.dur + 0.6 }); put(c, 'cannon', c.ux + c.dx * 0.9, c.uy + c.dy * 0.9, gr, e.dur + 0.5); for (var k = 0; k < 6; k++) c.fx('orb', { x: c.ux + c.dx * 1.4, y: c.uy + c.dy * 1.4 - 0.6, x1: c.cx + c.rnd(1.6), y1: c.cy + c.rnd(1.6), h: 34, head: 'ember', s: 1, c: '#ff8a3a', dur: e.dur - 0.1 - (k % 3) * 0.16, d: 0.1 + (k % 3) * 0.16 }); },
     beat: function (c, i, l, gr) { var bx = c.cx + c.rnd(1.2), by = c.cy + c.rnd(1.2); put(c, 'blast', l ? c.cx : bx, l ? c.cy : by, gr, 0.75, { big: l ? 1 : 0 }); c.burst(bx, by, ['#ff8a3a', '#ffd060', WHITE], 8, { spd: 44, life: 0.35 }); c.light(c.cx, c.cy, 30, '#ff8a3a', 0.6, 0.25).boom('emberPop'); if (l) impact(c, c.cx, c.cy, '#ff8a3a', '#ffd060', 38, 'fireRoar', gr); } },
   samyeong: { cast: function (c, gr) { rise(c, '#e8d8a0', gr); }, beat: function (c, i, l, gr) { var a = c.ang + i * 2.1 + 0.4; c.lunge(Math.cos(a), Math.sin(a)); put(c, 'fist', c.ux, c.uy, gr, 0.5, { dx: Math.cos(a), dy: Math.sin(a) * 0.7, R: 15, big: l ? 1 : 0, c: gr ? '#ffd870' : '#e8b888', c2: '#8a5a3a' }); c.burst(c.ux + Math.cos(a), c.uy + Math.sin(a) * 0.7 - 0.2, ['#e8d8a0', WHITE], 5, { spd: 40, life: 0.25 }); c.shake(0.16).boom('punch'); if (l) { put(c, 'beads', c.ux, c.uy, gr, 1.3, { c: gr ? '#e08a3a' : '#b87a3a' }); impact(c, c.ux, c.uy, '#e8d8a0', '#a8302a', 30, 'chant', gr); } } },
-  luffy: { cast: function (c, gr) { rise(c, '#e8b888', gr); }, beat: function (c, i, l, gr) { var j = l ? 0 : (i % 2 ? 0.3 : -0.3), tx = (c.cx - c.ux) - c.dy * j, ty = (c.cy - c.uy) + c.dx * j, d = Math.sqrt(tx * tx + ty * ty) || 1; c.lunge(c.dx, c.dy); put(c, 'fist', c.ux, c.uy, gr, l ? 0.6 : 0.36, { dx: tx / d, dy: ty / d, R: Math.max(8, d * 16 - 8), arm: 1, big: l ? 1 : 0, hot: gr ? 1 : 0, c: gr ? '#ff8a6a' : '#e8b888', c2: gr ? '#c8402a' : '#a8703a', x1: c.cx, y1: c.cy }); c.burst(c.cx, c.cy - 0.2, [gr ? '#ff8a3a' : '#e8b888', WHITE], 3, { spd: 40, life: 0.2 }); c.shake(0.14).boom('punch'); if (l) impact(c, c.cx, c.cy, gr ? '#ff8a3a' : '#c8282e', '#e8c050', 28, 'quakeHit', gr); } },
   naruto: { cast: function (c, gr) { rise(c, '#ffa040', gr); }, beat: function (c, i, l, gr) { if (!i) { put(c, 'poof', c.ux, c.uy, gr, 0.8); put(c, 'rasen', c.ux, c.uy, gr, 0.85, { T: 0.3, d: 0.6, c: gr ? '#ffb03a' : '#7ac8ff' }); c.burst(c.ux, c.uy - 0.3, ['#ffa040', WHITE], 10, { spd: 50, life: 0.4 }); c.boom('swoosh'); } else impact(c, c.ux, c.uy, '#7ac8ff', '#ffa040', 38, 'whirl', gr); } },
   janggeum: { cast: function (c, gr) { rise(c, '#f0c890', gr); put(c, 'soban', c.ux, c.uy, gr, 1.7); },
     beat: function (c, i, l, gr) { c.hits(function (x, y, k) { if (Math.abs(x - c.ux) + Math.abs(y - c.uy) > 0.3) put(c, 'bowl', x, y, gr, 1.4, { d: 0.1 + k * 0.05 }); c.burst(x, y - 0.4, ['#f0c890', '#e8dcc8', WHITE], 3, { up: 30, grav: -10, spd: 8, life: 0.6 }); }, c.lite ? 5 : 10); c.fx('shock', { x: c.ux, y: c.uy, r: gr ? 60 : 46, c: '#f0c890', c2: '#e8dcc8', w: 2, dur: 0.6 }); c.light(c.ux, c.uy, 36, '#f0c890', 0.7, 0.5).flash('#f0c890', 0.06).wash('#f0c890', gr ? 0.08 : 0.06, 0.7).boom('heal'); } },
@@ -572,7 +569,7 @@ var V = {
 };
 for (var k in V) V0[k] = V[k];
 DS.WI2_IDS.forEach(function (id) {
-  if (id === 'hippocrates' || id === 'williamtell' || id === 'link' || id === 'daenerys' || id === 'frankenstein' || id === 'tanjiro') return;      // 전용 그림에서 실제 타격에 맞춰 그린다.
+  if (id === 'hippocrates' || id === 'williamtell' || id === 'link' || id === 'daenerys' || id === 'frankenstein' || id === 'tanjiro' || id === 'luffy') return;      // 전용 그림에서 실제 타격에 맞춰 그린다.
   var w = DS.WI[id]; if (!w) return;
   ['', '_x'].forEach(function (sfx) {
     var sid = 'w_' + id + sfx, S = DS.SKILLS[sid]; if (!S) return;

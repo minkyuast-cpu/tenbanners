@@ -162,18 +162,6 @@ guest('usopp', ['#7ad84a','#2f6a2c','#ffe98a','#ff8a3a'], 'arrow', 'back', 'mult
   B(g,x-5,y+5-h*.5,4,2,c[1]); B(g,x+2,y+5-h*.75,4,2,c[1]);
   spark(g,x,y+3-h,rnd(3*s),c[1]); R(g,x-1,y+2-h,3,3,c[3]);
 });
-// ── 승려 ──
-// 풀무와 구름추는 stormbellows.js에서 그린다.
-// 죠타로. 푸른 주먹이 수없이 꽂힌다.
-guest('jotaro', ['#8a7aff','#3a2a8a','#ffe45c','#c8b8ff'], 'punch', 'back', 'multi', function (g,p,f,x,y,s,c) {
-  var n = p.lean ? 3 : 6, i;
-  for (i = 0; i < n; i++) {
-    var ph = (f*5+i/n+p.beat*.13)%1, a = hs(i+rnd(f*5-.5+i/n)*3,p.beat+2)*T, r = (11-ph*8)*s, fx = x+cos(a)*r, fy = y-7+sin(a)*r*.7;
-    if (ph < .7) { B(g,fx-2,fy-2,5,4,c[1]); R(g,fx-2,fy-2,5,1,c[3]); }
-    else { R(g,fx-3,fy,7,1,W); R(g,fx,fy-3,1,7,W); }
-  }
-  if (!p.lean) { R(g,x-9*s,y-18*s,2,2,c[3]); R(g,x+8*s,y-15*s,2,2,c[3]); }
-});
 // ── 신관 ──
 // 킹. 쿵, 쿵, 쿵. 심장 소리가 고리로 퍼지고 가운데로 맥박 줄이 지나간다.
 guest('king', ['#ffb03a','#3a3a48','#e0443c','#ffe45c'], 'shout', 'sink', 'self', function (g,p,f,x,y,s,c) {

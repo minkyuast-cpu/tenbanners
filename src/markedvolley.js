@@ -38,6 +38,15 @@ M.readVolley=function(c,ev,i,brake,flag,dtype,drain){
   }
   return b;
 };
+// 밀리는 동안에는 실제 몸을 따라간다. 새 이동이나 두 번째 밀침이 시작되면 첫 착지점에 자국을 남긴다.
+// push는 발밑, 명중과 방패는 가슴 높이를 기록한다.
+M.pushPoint=function(w,p,contact){
+  if(!p)return contact;
+  var x=p.x+p.dx,y=p.y+p.dy;
+  if(w.skid&&Math.abs(w.tx*16+8-x)<.01&&Math.abs(w.ty*16+14-y)<.01)
+    return {x:w.x*16+8,y:w.y*16+6};
+  return {x:x,y:y-8};
+};
 M.bindVolley=function(c,key,big,read){
   var mark=c.S.eff.find(function(h){return h.s==='mark';}),f=c.e.from||[c.ux,c.uy];
   return M.bindCast(c,key,read,{source:c.v,big:big,x:f[0]*16+8,y:f[1]*16+6,

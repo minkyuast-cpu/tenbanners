@@ -1,7 +1,7 @@
 // 390×844에서 도감을 연 뒤 844×390으로 눕힌다. 두 방향 모두 화면 배치와 멈춘 지점, 실제 터치를 확인한다.
 'use strict';
 module.exports=async(page,shot,L)=>{
-  const roster=require('./afterstroke-roster').filter(o=>o.after);
+  const roster=require('../docs/ultimate-progress.json');
   await L.newGame(page,{cls:'cav',hero:'drogo'});await L.closeAll(page);
   // 창을 여는 동안의 확대와 글꼴 로딩이 끝난 뒤에만 실제 배치를 비교한다.
   const settled=()=>page.evaluate(async()=>{
@@ -54,5 +54,5 @@ module.exports=async(page,shot,L)=>{
     await page.evaluate(()=>DS.ui.closeAll());
     await L.sleep(300);
   }
-  L.assert(roster.length===283&&await page.evaluate(()=>!DS.skfx.stat.err),'이백여든세 명 회전과 터치');
+  L.assert(roster.length===390&&await page.evaluate(()=>!DS.skfx.stat.err),'삼백아흔 명 회전과 터치');
 };

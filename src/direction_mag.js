@@ -89,10 +89,10 @@ A.register('mag', {
   if(m==='fusion') {
     at(p.x,p.y,p.a);
     q=S(h); k=S((q-.25)/.75); b=o;
-    x=d*k*k-6*sin(pi*q)+7*o; n=v===0?2:3;
+    x=d*k*k-6*sin(pi*q)+7*o; n=3;
     for(i=0;i<n;i++) {
       a=tau*i/n+5*q; r=(1-k)*13+(aw?15:6)*sin(pi*b);
-      X=x+r*cos(a); Y=r*sin(a); c=v===0?(i?'#ee304b':'#2f99ff'):H;
+      X=x+r*cos(a); Y=r*sin(a); c=H;
       bend(0,0,x*.7-r*sin(a),2*Y,X,Y,3,c,.78*(1-o));
       bead(X,Y,3+sin(pi*b),c,.96); bead(X-1,Y-1,1.5,L,1);
     }
@@ -101,16 +101,13 @@ A.register('mag', {
       poly(H,.98,-32,-4,-14,-2,-20,-8,-4,-4,6,0,-7,5,-24,6,-13,2);
       poly(L,1,-19,0,-6,-2,-12,-5,5,0,-12,5,-6,2);
       if(aw) for(s=-1;s<=1;s+=2) bend(-22,10*s,-5,11*s,5,0,2,W,.88);
-    } else if(v===3&&aw&&h>.68) {
+    } else if(aw&&h>.68) {
       poly(H,.95,-14,-5,-6,-6,-4,-9,4,-8,7,-3,6,6,1,8,-8,5,-14,5);
       for(i=-2;i<=1;i++) line(0,i*3+1,5-abs(i),i*3+1,2,L,.96);
       poly(L,1,-4,2,0,0,5,4,0,6,-6,5); line(-9,-4,-9,4,2,L,.9);
-    } else if(v===3) {
+    } else {
       g.rotate(-p.a);
       for(i=0;i<5;i++) { y=6-5*i; r=5+2*i+3*o; bend(-r,y-3,4*cos(i+32*t),y+6,r,y-6,2+i*.4,i%2?H:L,.88); }
-    } else {
-      bead(0,0,2+6*k,H,k); D.spark(g,0,0,3+6*k,L,k);
-      if(aw) for(s=-1;s<=1;s+=2) poly(W,b,0,0,4,3*s,10,(9+13*b)*s,1,4*s);
     }
     g.restore(); g.restore(); return;
   }
