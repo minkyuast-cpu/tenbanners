@@ -499,7 +499,6 @@ set('hitsugaya','relay','ice','지나간 자리마다 서리 꽂기');
 set('pororo','bounce','ice','얼음 조각 통통 튀기기');
 set('douner','visit','gear','한 칸씩 튕겨 가는 톱니');
 set('beru','send','leaf','바람에 잎사귀 실어 보내기');
-set('superman','drop','shield','하늘에서 방패로 찍기');
 set('buzz','wheel','star','회전하는 세 별 착륙');
 set('tinker','relay','star','발자국마다 별 심기');
 
@@ -589,13 +588,11 @@ set('saita','drop','fist','위에서 한 주먹 내리꽂기');
 set('shangchi','orbit','ring','양손에 고리 휘감기');
 set('beast','visit','flower','적 사이에 꽃 흩뿌리기');
 set('kurt','relay','moon','착지마다 반달 터뜨리기');
-set('allmight','upper','star','별까지 올려 치기');
 set('jotaro','relay','fist','주먹 발자국 남기기');
 set('rocklee','relay','flower','착지한 곳마다 꽃 펼치기');
 set('yor','visit','spear','이리저리 건너뛰며 찌르기');
 set('hyungseok','visit','fist','주먹으로 표적 건너뛰기');
 set('tailung','rise','book','땅에서 솟는 비법서');
-set('elasti','send','fist','여러 방향으로 주먹 뻗기');
 
 
 set('heojun','pages','book','약책을 펴 약초 날리기');
@@ -636,13 +633,11 @@ set('gandalf','plant','star','지팡이 끝에서 별 터뜨리기');
 set('youngu','upper','ship','물 위로 배 들어 올리기');
 set('elssa','gate','ice','얼음 성문 닫기');
 set('magneto','pull','gear','사방의 쇠붙이 끌어당기기');
-set('sentry','drop','sun','한낮의 해 내리꽂기');
 set('law','cross','ring','두 고리 자리 바꾸기');
 set('shoto','cross','ice','교차하는 얼음 칼날');
 set('rukia','bloom','ice','얼음꽃 펼치기');
 set('rai','plant','bolt','땅을 두드리는 벼락');
 set('gangrim','pull','letter','흩어진 종이 한곳에 모으기');
-set('harry','upper','feather','깃털을 하늘로 띄우기');
 set('dumbledore','bloom','lamp','등불을 펼쳐 어둠 걷기');
 
 
@@ -653,11 +648,9 @@ set('gumiho','orbit','flame','두 불꽃으로 원 그리기');
 set('medusa','road','stone','지나간 자리마다 돌 세우기');
 set('jekyll','clap','vial','두 약병 맞부딪치기');
 set('muyeong','eclipse','sun','해를 삼켜 빛 거두기');
-set('tanosu','clap','ring','두 고리 하나로 합치기');
 set('doom','plant','moon','땅을 울리는 반달');
 set('mystique','split','moon','둘로 갈라지는 달');
 set('ghost','furrow','moon','반달 자국 찍고 사라지기');
-set('dio','roll','gear','커다란 톱니 굴리기');
 set('madara','rain','star','세 별을 잇달아 떨어뜨리기');
 
 set('sooyoung','return','flame','불길을 손으로 거두기');

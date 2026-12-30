@@ -646,9 +646,7 @@ var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
 var X = DS.skfx, U = DS.ultfx; if (!X || !U) return;
-var sin = Math.sin, cos = Math.cos, PI = Math.PI, max = Math.max, min = Math.min, hs = X.hs, W = '#ffffff', u01 = U.u01, out = U.out, frame = U.frame;
-function con(c) { if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c); }
-function last(B) { return B && B.length ? B[B.length - 1] : 0.3; }
+var sin = Math.sin, cos = Math.cos, PI = Math.PI, max = Math.max, hs = X.hs, W = '#ffffff', u01 = U.u01, out = U.out;
 function al(g, v) { g.globalAlpha = v; }
 function fp(g, a, c) { g.fillStyle = c; g.beginPath(); g.moveTo(a[0], a[1]); for (var i = 2; i < a.length; i += 2) g.lineTo(a[i], a[i + 1]); g.fill(); }
 function tri(g, T, c) { g.fillStyle = c; g.beginPath(); for (var i = 0; i < T.length; i += 6) { g.moveTo(T[i], T[i + 1]); g.lineTo(T[i + 2], T[i + 3]); g.lineTo(T[i + 4], T[i + 5]); } g.fill(); }
@@ -670,51 +668,10 @@ thing('w_thing', false); thing('w_thing_x', true);
 
 
 
-var TN = { g: '#e8b83a', d: '#5a3a0a', l: '#fff0a8', m: '#b8862a', p: '#6a3a9a', v: '#b88aff', a: '#6a625a', A: '#9a8a78' }, GEM = ['#ff3a3a', '#ff9a2a', '#ffe03a', '#3aff7a', '#3a8aff', '#c83aff'];
-
-function limb(g, P, w, c0, c1) { g.lineCap = 'round'; g.lineJoin = 'round'; [[c0, w + 2.8], [c1, w]].forEach(function (C) { g.strokeStyle = C[0]; g.lineWidth = C[1]; g.beginPath(); P.forEach(function (q) { g.moveTo(q[0], q[1]); for (var i = 2; i < q.length; i += 2) g.lineTo(q[i], q[i + 1]); }); g.stroke(); }); g.lineCap = 'butt'; g.lineJoin = 'miter'; }
-X.kind('tanosu_hand', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 손등이 이쪽을 향한 금빛 장갑의 정면: 펴 있다가 → 주먹을 쥐고 (힘을 모은다) → p.hit 에 활짝 펴며 손가락 끝마다 빛이 튄다
-  var h = p.hit, a = f < h + 0.28 ? min(1, f / 0.1) : u01(1 - (f - h - 0.28) / 0.2), cl = f < h ? out(u01((f - h * 0.15) / (h * 0.55))) : 1 - out(u01((f - h) / 0.06)), S = (p.big ? 1.25 : 1.05) * (0.85 + 0.15 * out(u01(f / 0.2))), i, F = [[-9, 17], [-3, 21], [3, 20], [9, 16]], P = [], tips = [];
-  g.save(); g.translate(x + 10, y - 20 - 4 * cl); g.scale(S, S); g.rotate(sin(time * 40) * 0.02 * cl);
-  al(g, a); fp(g, [-10, 8, 10, 8, 12, 22, -12, 22], TN.d); fp(g, [-8.6, 9.4, 8.6, 9.4, 10.4, 20.6, -10.4, 20.6], TN.m); fp(g, [-10, 8, 10, 8, 10.6, 11, -10.6, 11], TN.g);
-  F.forEach(function (q) { var bx = q[0], ex = bx * (1 + 0.15 * (1 - cl)), ey = -12 - q[1] * (1 - cl) - 2 * cl, mx = bx * (1 + 0.08 * (1 - cl)), my = -12 - q[1] * 0.55 * (1 - cl) - 7 * cl; P.push([bx, -10, mx, my, ex + (cl > 0.5 ? 0 : 0), cl > 0.5 ? -4 : ey]); tips.push([ex, cl > 0.5 ? -4 : ey]); });
-  var th = [-11, 0, -16 - 6 * (1 - cl) + 10 * cl, -6 - 6 * (1 - cl), -20 * (1 - cl) - 4 * cl, -14 * (1 - cl) - 4 * cl]; P.push(th); tips.push([th[4], th[5]]);
-  g.fillStyle = TN.d; g.beginPath(); g.ellipse(0, -2, 13.4, 12, 0, 0, PI * 2); g.fill(); g.fillStyle = TN.g; g.beginPath(); g.ellipse(0, -2, 12, 10.6, 0, 0, PI * 2); g.fill();
-  limb(g, P, 5, TN.d, TN.g);
-  g.fillStyle = TN.l; for (i = 0; i < 4; i++) g.fillRect(F[i][0] - 0.7, -10 - (1 - cl) * F[i][1] * 0.5, 1.4, 4 + 3 * (1 - cl)); g.fillRect(-8, -8, 6, 1.4);
-  for (i = 0; i < 4; i++) { g.fillStyle = GEM[i]; g.beginPath(); g.arc(F[i][0], -10, 1.6, 0, PI * 2); g.fill(); } g.fillStyle = GEM[4]; g.beginPath(); g.arc(-10, -1, 1.6, 0, PI * 2); g.fill();
-  g.fillStyle = TN.d; g.beginPath(); g.arc(0, 0, 4, 0, PI * 2); g.fill(); g.fillStyle = GEM[5]; g.beginPath(); g.arc(0, 0, 3, 0, PI * 2); g.fill(); g.fillStyle = W; g.fillRect(-1.2, -1.6, 1.3, 1.3);
-  if (f >= h && f < h + 0.3) { var q = u01((f - h) / 0.3); al(g, 1 - q); tips.forEach(function (t2, j) { tri(g, burstT(t2[0], t2[1], 8, 1, 4 + 9 * q, 1, j), j === 2 ? W : TN.l); }); g.strokeStyle = TN.l; g.lineWidth = 1.2; g.beginPath(); g.arc(tips[2][0], tips[2][1], 3 + 26 * q, 0, PI * 2); g.stroke(); }
-  g.restore(); al(g, 1);
-} });
-X.kind('tanosu_ash', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 적의 가장자리부터 재가 바람에 날려 흩어진다 (오른쪽 위로)
-  var n = p.lean ? 8 : 16, i;
-  (p.pts || []).forEach(function (o, k) {
-    var T = [];
-    for (i = 0; i < n; i++) { var st = 0.05 + (i / n) * 0.45, s = u01((f - st) / 0.5); if (s <= 0 || s >= 1) continue; var side = i % 2 ? 1 : -1, ex = o[0] + side * (7 - 5 * (i / n)), ey = o[1] - 4 - 18 * hs(i + k * 5, 7), wx = ex + s * (26 + 30 * hs(i, k + 2)) + sin(s * 7 + i) * 4, wy = ey - s * (14 + 16 * hs(i + 3, k)), z = 1.6 + 1.6 * hs(i + 9, k); T.push(wx, wy - z, wx + z, wy + z * 0.4, wx - z * 0.8, wy + z * 0.6); }
-    al(g, 0.9 * (1 - f * 0.6)); tri(g, T, k % 2 ? TN.a : TN.A);
-  });
-  al(g, 1);
-} });
-X.kind('tanosu_ring', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 튕긴 소리가 퍼지는 한 줄 테 (각성은 보랏빛)
-  var R = p.r, q = out(f), a = 1 - f;
-  al(g, a); g.strokeStyle = p.big ? TN.v : TN.l; g.lineWidth = 2.4; g.beginPath(); g.ellipse(x, y + 2, R * q, R * 0.45 * q, 0, 0, PI * 2); g.stroke(); al(g, 1);
-} });
 function tanosu(sid, big) {
   var S = DS.SKILLS[sid]; if (!S) return;
   if (!S.beats) U.combo(sid, big ? { beats: [0.4, 0.86], w: [0.4, 0.6], k: U.km.tanosux, desc: '보석 장갑으로 손가락을 두 번 튕겨 둘레 3칸 적에게 마법 모두 260%, 게이지를 55 깎는다. 표식으로 8초 동안 피해를 20% 더 받게 한다. 약점: 둘레 3칸에 적이 넷 이상이면 세고 하나뿐이면 약하다.' }
     : { beats: [0.42], w: [1], k: 1 });
-  var B = S.beats || [0.3];
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'tanosu', own: 1,
-    cast: function (c) { con(c); c.dim(last(B) + 0.9).castPose(TN.g).sfx('charge').light(c.ux, c.uy - 1.5, 30, TN.g, 0.6, B[0]); if (!c.calm) c.pose('rise', B[0], 3); c.fx('tanosu_hand', { x: c.ux, y: c.uy, big: big, hit: B[0] / (B[0] + 0.5), dur: B[0] + 0.5 }); },
-    beat: function (c, i, L) {
-      var P = [], fin = big && L;
-      c.hits(function (tx, ty) { P.push([tx * 16 + 8, ty * 16 + 4]); }, 8);
-      if (!L) c.at(0.04, function () { var gap = B[i + 1] - B[i] - 0.04; c.fx('tanosu_hand', { x: c.ux, y: c.uy, big: big, hit: gap / (gap + 0.5), dur: gap + 0.5 }); });
-      c.sfx('star').stop(0.08).fx('tanosu_ring', { x: c.ux, y: c.uy, r: big ? 66 : 56, big: fin, dur: 0.6 });
-      if (L) { c.wash(fin ? '#3a2a4a' : '#5a5a5a', 0.18, 1.1); c.at(0.25, function () { c.fx('tanosu_ash', { x: c.ux, y: c.uy, pts: P, lean: c.lite, dur: 1.3 }); c.sfx('wind'); }); }
-      c.shake(fin ? 0.3 : 0.16).light(c.ux, c.uy, 50, fin ? TN.v : TN.l, 0.5, 0.25);
-    } });
 }
 U.km.tanosux = 1.11;
 tanosu('w_tanosu', false); tanosu('w_tanosu_x', true);
@@ -762,41 +719,10 @@ gambit('w_gambit', false); gambit('w_gambit_x', true);
 
 
 
-var SN = { g: '#ffd24a', o: '#ff9a2a', w: '#fffbe8', d: '#8a5a0a', b: '#5ab0ff' };
-X.kind('sentry_sun', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 등 뒤의 해: 둥근 원판 · 톱니 햇살 · 천천히 돈다
-  var up = out(u01(f / 0.35)), a = f < 0.75 ? 0.85 : (1 - f) / 0.25 * 0.85, R = (p.big ? 20 : 16) * up, cy = y - 30;
-  al(g, a); tri(g, burstT(x, cy, 16, R * 0.9, R * 1.7, 1, time * 0.8), SN.o);
-  three(g, a, SN.w, SN.g, function (m) { g.beginPath(); g.arc(x, cy, R * m, 0, PI * 2); });
-  al(g, 1);
-} });
-X.kind('sentry_punch', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 금빛 빛줄기를 끄는 주먹 → 과녁에서 해처럼 터진다
-  var t = U.follow(V, p), k = out(u01(f / 0.25)), b = u01((f - 0.25) / 0.75), a = b < 0.5 ? 1 : (1 - b) * 2, S = p.sz, dx = t[0] - x, dy = t[1] - 8 - (y - 12), an = Math.atan2(dy, dx), D = Math.hypot(dx, dy);
-  frame(g, x, y - 12, an, function () {
-    three(g, a * 0.8, SN.w, SN.g, function (m) { g.beginPath(); g.moveTo(0, -3 * m); g.lineTo(D * k, -10 * S * m); g.lineTo(D * k, 10 * S * m); g.lineTo(0, 3 * m); g.closePath(); });
-    if (b < 0.3) { g.translate(D * k, 0); g.scale(S, S); three(g, 1, SN.w, SN.g, function (m) { g.beginPath(); g.moveTo(-6, -9 * m); g.quadraticCurveTo(10 * m, -12 * m, 13 * m, 0); g.quadraticCurveTo(10 * m, 12 * m, -6, 9 * m); g.closePath(); }); al(g, 1); g.strokeStyle = SN.d; g.lineWidth = 1.2; g.beginPath(); for (var i = 0; i < 3; i++) { g.moveTo(4, -6 + i * 5); g.lineTo(11, -5 + i * 5); } g.stroke(); }
-  });
-  if (b > 0) { var q = out(b / 0.4); al(g, a * 0.25); g.fillStyle = SN.g; g.beginPath(); g.arc(t[0], t[1] - 8, 22 * S * q, 0, PI * 2); g.fill(); al(g, a); tri(g, burstT(t[0], t[1] - 8, 16, 6 * S, 30 * S * q, 1, 0), SN.w); g.strokeStyle = SN.o; g.lineWidth = 3; g.beginPath(); g.arc(t[0], t[1] - 8, 28 * S * q, 0, PI * 2); g.stroke(); }
-  al(g, 1);
-} });
-X.kind('sentry_suns', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 작은 해 여럿이 돌며 과녁으로 모인다
-  var t = U.follow(V, p), k = out(u01(f / 0.55)), a = f < 0.6 ? 1 : (1 - f) / 0.4, n = p.lean ? 5 : 9, i;
-  for (i = 0; i < n; i++) { var an = i / n * PI * 2 + f * 6, r = 70 * (1 - k) + 4, sx = t[0] + cos(an) * r, sy = t[1] - 8 + sin(an) * r * 0.6; al(g, a); tri(g, burstT(sx, sy, 8, 3, 9, 1, time), SN.o); g.fillStyle = SN.w; g.beginPath(); g.arc(sx, sy, 4, 0, PI * 2); g.fill(); }
-  al(g, 1);
-} });
 function sentry(sid, big) {
   var S = DS.SKILLS[sid]; if (!S) return;
   if (!S.beats) U.combo(sid, big ? { beats: [0.36, 0.72], w: [0.4, 0.6], k: U.km.sentryx, desc: '금빛 주먹을 날리고 작은 해 여럿을 모아 터뜨려 4칸 안의 적 하나에게 마법 모두 480%. 세 칸 밀어내고 게이지를 40 깎는다. 약점: 열 번에 네 번은 훨씬 세고, 나머지는 조금 약하다.' }
     : { beats: [0.42], w: [1], k: 1 });
-  var B = S.beats || [0.3];
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'sentry', own: 1,
-    cast: function (c) { con(c); c.o = [c.ux, c.uy]; c.dim(last(B) + 0.7).castPose(SN.g).sfx('holy').light(c.ux, c.uy - 2, 40, SN.g, 0.6, B[0]); if (!c.calm) c.pose('rise', B[0], 4); c.fx('sentry_sun', { x: c.ux, y: c.uy, big: big, dur: last(B) + 0.5 }); },
-    beat: function (c, i, L) {
-      var o = c.o, id = c.ids && c.ids[0], q = id != null ? c.pos(id) : null, tx = q ? q[0] : c.cx, ty = q ? q[1] : c.cy, fin = big && L;
-      if (!fin) { c.fx('sentry_punch', { x: o[0], y: o[1], tid: id, lx: tx, ly: ty, sz: big ? 1.2 : 1.05, dur: 0.7 }); if (!c.calm) c.lunge(c.dx, c.dy); }
-      else { c.fx('sentry_suns', { x: tx, y: ty, tid: id, lx: tx, ly: ty, lean: c.lite, dur: 0.5 }); c.fx('sentry_punch', { x: tx, y: ty - 2.5, tid: id, lx: tx, ly: ty, sz: 1.4, dur: 0.9 }); c.wash(SN.d, 0.1, 0.6); }
-      c.boom(L ? 'thunderBig' : 'punch').shake(L ? (big ? 0.5 : 0.34) : 0.2).stop(L ? 0.07 : 0.03).light(tx, ty, 50, SN.w, 0.8, 0.3);
-      c.hits(function (x2, y2) { c.burst(x2, y2 - 0.4, [SN.g, SN.w, SN.o], c.lite ? 3 : 7, { spd: 80, up: 40, life: 0.45 }); }, 8);
-    } });
 }
 U.km.sentryx = 1.09;
 sentry('w_sentry', false); sentry('w_sentry_x', true);

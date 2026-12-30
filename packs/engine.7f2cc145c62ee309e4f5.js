@@ -1272,7 +1272,7 @@ var traceWi = Object.create(null);
  'gildong', 'tanjiru', 'douner', 'quicksilver', 'frieren', 'nick', 'ghost', 'hyungseok',
  'sauron', 'jongin', 'luke', 'mikasa', 'shrek', 'dash', 'ttochi', 'aki', 'mahito', 'ulquiorra', 'mando', 'skat', 'hansolo', 'hunk', 'tigress', 'dumbledore',
  'megumi', 'orochimaru', 'toni', 'jjangi', 'kaido', 'nezuko', 'krillin', 'todo', 'nostradamus', 'jiraiya', 'pito', 'mbaku', 'johnny',
- 'phantom', 'cyclops', 'mori', 'toru', 'vegeta', 'narutto', 'huidong', 'po'].forEach(function (id) { traceWi[id] = true; });
+ 'phantom', 'cyclops', 'mori', 'toru', 'vegeta', 'narutto', 'huidong', 'po', 'sentry', 'elasti', 'harry', 'dio'].forEach(function (id) { traceWi[id] = true; });
 P.seqBeat = function (Q, part) {
   var u = Q.u, S = SK[Q.sk], i = Q.bi, tiles = Q.tiles, vs, more = part && part.more;
   if (more) Q.sub=(Q.sub||0)+1;
