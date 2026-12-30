@@ -41,7 +41,7 @@ function minato(sid, big) {
   U.combo(sid, { beats: B, w: big ? [1, 1, 1, 1, 2.6] : [1, 1, 1, 1.8], k: big ? 1.34 : 1.31, desc: big ? '적 넷 사이를 노란 섬광으로 네 번 오가고, 나선 구슬로 한 번 더 친다. 모두 260%. 준 피해의 30%를 회복하고, 표식으로 10초 동안 피해를 25% 더 받게 한다. 눈을 깜빡이면 이미 뒤에 있다. 약점: 둘레 2칸에 아군이 없으면 세고 둘 이상이면 약하다.' : '표식 달린 칼을 던지고 적 넷 사이를 번쩍이며 옮겨 다닌다. 네 번 베어 모두 200%. 표식으로 8초 동안 피해를 20% 더 받게 한다. 약점: 둘레 2칸에 아군이 없으면 세고 둘 이상이면 약하다.' });
 }
 
-// ── 광선과 폭발 (베지터 · 토니가 저마다의 빛깔과 끝으로 쓴다) ──
+// ── 광선과 폭발 (빛구슬은 sparkcore.js에서 실제 발사 시각에 그린다) ──
 X.kind('ub_orb', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 손바닥에서 부풀어 날아가는 빛구슬
   var C = p.C, tx = p.x1 * 16 + 8, ty = p.y1 * 16 + 4, q = X.ease(sg(f, p.hold, 1)), r = p.r * (0.25 + 0.75 * out(f / max(0.01, p.hold))), k = kn(V, f * p.dur, 18), i, b, px = x + p.ox + (tx - x - p.ox) * q, py = y + p.oy + (ty - y - p.oy) * q;
   g.globalAlpha = 0.28; g.fillStyle = C[2]; ell(g, px, py, r * 1.6, r * 1.6); g.fill(); g.globalAlpha = 1; g.fillStyle = C[1]; ell(g, px, py, r * 1.12, r * 1.12); g.fill(); g.fillStyle = C[0]; ell(g, px, py, r * 0.8, r * 0.8); g.fill();
@@ -58,7 +58,7 @@ X.kind('ub_dome', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 땅�
 } });
 
 // ───────── 베지터 · 손바닥의 큰 빛구슬 / 두 손을 벌렸다 모은 금빛 물결 ─────────
-var VG = { a: ['#f4fbff', '#6cb8ff', '#2a5cff'], b: ['#fffbe0', '#ffcf38', '#ff9018'] };
+DS.ultfx.coreColors = { a: ['#f4fbff', '#6cb8ff', '#2a5cff'], b: ['#fffbe0', '#ffcf38', '#ff9018'] };
 X.kind('vege_flash', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 끝으로 갈수록 넓어지는 금빛 물결과 앞으로 밀려가는 고리
   var el = f * p.dur, tx = p.x1 * 16 + 8, ty = p.y1 * 16 + 4, L = Math.hypot(tx - x, ty - y + 5) + 52, a = f > 0.74 ? (1 - f) / 0.26 : 1, k = kn(V, el, 20), i, q, C = p.C, w = p.w * (0.35 + 0.65 * X.ease(sg(el, p.go - 0.16, p.go))) * (f > 0.74 ? 0.3 + 0.7 * a : 1), h = L * out(el / 0.12);
   U.frame(g, x, y - 5, Math.atan2(ty - y + 5, tx - x), function () {
@@ -67,27 +67,6 @@ X.kind('vege_flash', { L: 1, draw: function (g, p, f, time, V, x, y) {      // �
     g.globalAlpha = a; g.fillStyle = C[1]; ell(g, 0, 0, w * 0.6, w * 0.75); g.fill(); g.fillStyle = C[0]; ell(g, 0, 0, w * 0.42, w * 0.52); g.fill();
   }); g.globalAlpha = 1;
 } });
-function vege(sid, big) {
-  var C = big ? VG.b : VG.a;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'vegeta', own: 1,
-    cast: function (c) { con(c); c.dim(big ? 1.6 : 1).castPose(C[1]).sfx('charge'); },
-    mark: function (c, e) {
-      var T = e.dur, a = Math.atan2(c.cy - c.o[1], c.cx - c.o[0]), i;
-      if (!big) c.fx('ub_orb', { x: c.o[0], y: c.o[1], x1: c.cx, y1: c.cy, ox: cos(a) * 14, oy: sin(a) * 14 - 8, r: 12, hold: 0.6, C: C, lean: c.lite, dur: T });
-      else for (i = -1; i <= 1; i += 2) c.fx('ub_orb', { x: c.o[0], y: c.o[1], x1: c.o[0] + cos(a) * 0.6, y1: c.o[1] + sin(a) * 0.6 - 0.5, ox: -sin(a) * i * 17 - cos(a) * 3, oy: cos(a) * i * 17 - 6, r: 8, hold: 0.62, C: C, lean: c.lite, dur: T });
-      c.light(c.o[0], c.o[1], 34, C[1], 0.7, T);
-    },
-    beat: function (c) {
-      var x = c.cx, y = c.cy, a = Math.atan2(y - c.o[1], x - c.o[0]);
-      if (!big) {
-        c.boom('boom').shake(0.3).stop(0.07).flash(C[0], 0.08).light(x, y, 36, C[1], 0.75, 0.4).fx('ub_dome', { x: x, y: y, r: 42, C: C, cross: 1, dur: 0.75 }); boomBits(c, x, y, C, 16); c.fx('crack', { x: x, y: y + 0.3, r: 34, n: 9, c: C[1], dur: 2 });
-        c.at(0.32, function () { c.sfx('boom').shake(0.16).fx('ub_dome', { x: x, y: y, r: 24, C: C, dur: 0.5 }); boomBits(c, x, y, C, 8); }); return;
-      }
-      c.fx('vege_flash', { x: c.o[0] + cos(a) * 0.6, y: c.o[1] + sin(a) * 0.6, x1: x, y1: y, w: 19, go: 0.62, C: C, dur: 1.05 }); c.boom('thunder').shake(0.25).stop(0.05).light(x, y, 44, C[1], 0.8, 0.9).streak(12, a, C[1], 0.5, 0.25);
-      [0.18, 0.36].forEach(function (t, i) { c.at(t, function () { c.shake(0.16).sfx('boom').fx('gohan_burst', { x: x + (i ? 1 : -1) * 1.1, y: y + (i ? 1 : -0.6), h: 42, C: C, dur: 0.4 }); boomBits(c, x, y, C, 6); }); });
-      c.at(0.72, function () { c.boom('boom').shake(0.45).stop(0.09).flash(C[0], 0.1).wash(C[1], 0.1, 0.8); c.fx('ub_dome', { x: x, y: y, r: 50, C: C, jag: 1, dur: 0.9 }); boomBits(c, x, y, C, 24); c.fx('crack', { x: x, y: y + 0.3, r: 46, n: 12, c: C[1], dur: 2.6 }); c.fx('uf_scar', { x: c.o[0] + cos(a), y: c.o[1] + sin(a) + 0.3, a: a, len: Math.hypot(x - c.o[0], y - c.o[1]) * 16, w: 4, c: C[2], c2: C[0], grow: 0.1, dur: 2.6 }); });
-    } });
-}
 function boomBits(c, x, y, C, n) { c.burst(x, y, [C[0], C[1], '#4a4038'], n, { spd: 120, up: 70, grav: 160, life: 0.6, size: 2.2 }); }
 
 X.kind('gohan_burst', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 지나간 자리에서 차례로 솟는 불꽃 갈기
@@ -141,5 +120,5 @@ function sup(sid, big) {
 }
 
 gwang('w_gwanggaeto', false); gwang('w_gwanggaeto_x', true); minato('w_minato', false); minato('w_minato_x', true);
-vege('w_vegeta', false); vege('w_vegeta_x', true); sup('w_superman', false); sup('w_superman_x', true);
+sup('w_superman', false); sup('w_superman_x', true);
 })();

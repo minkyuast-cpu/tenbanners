@@ -106,18 +106,6 @@ guest('buggy', ['#e0443c','#3f8fd8','#f4f0e8','#ff8a5a','#e8862a'], 'swoosh', 's
   }
 });
 // ── 비병 ──
-// 베지터. 빛덩이가 날아와 터진다. 각성하면 금빛이다.
-guest('vegeta', ['#8fd0ff','#2f4fa8','#ffffff','#ffe45c'], 'meteorHit', 'back', 'tile', function (g,p,f,x,y,s,c) {
-  var q = u01(f*3.4), sx = x+p.bx*.7, sy = y+p.by*.7-34, bx = sx+(x-sx)*q, by = sy+(y-6-sy)*q, t = ease(u01((f-.3)/.7)), i;
-  if (q < 1) {
-    for (i = 1; i <= 5; i++) R(g,bx+(sx-x)*i*.05-1,by+(sy-y+6)*i*.05-1,3,3,i%2 ? c[1] : W);
-    disc(g,bx,by,rnd(8*s),c[1]); disc(g,bx,by,rnd(5*s),W);
-  } else {
-    var r = 30*s*t; ring(g,x,y+3,r,r*.5,14,2,c[1],0); ring(g,x,y+3,r*.6,r*.3,8,2,W,.3);
-    disc(g,x,y-6,rnd(11*s*(1-t*.5)),c[1]); disc(g,x,y-6,rnd(7*s*(1-t)),W);
-    R(g,x-1,y-6-rnd(30*s*(1-t)),2,rnd(60*s*(1-t))+1,W); R(g,x-rnd(26*s*(1-t)),y-7,rnd(52*s*(1-t))+1,2,W);
-  }
-});
 // 오차코. 띄워 둔 돌이 한꺼번에 떨어진다. 손끝 다섯 개가 닿으면 풀린다.
 guest('ochako', ['#ff9db8','#6a6a74','#c8ccd8','#ffc8dc'], 'quakeHit', 'rise', 'tile', function (g,p,f,x,y,s,c) {
   var n = p.lean ? 4 : 6, i;

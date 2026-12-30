@@ -121,13 +121,7 @@ guest('incredible', ['#ff6a4a','#22222c','#f2a03a','#ffb03a','#e0443c'], 'quakeH
 // 네 갈래 채찍과 아홉 톱니는 moonlash.js에서 그린다.
 // 닉의 얼음과자와 동전은 sherbet.js에서 그린다.
 // ── 승려 ──
-// 포. 새끼손가락을 편다. 금빛 물결이 아주 멀리까지 번진다.
-guest('po', ['#ffe45c','#c8a04a','#ffffff','#fff6a0','#f4f0e8'], 'quakeHit', 'sink', 'tile', function (g,p,f,x,y,s,c) {
-  var e = ease(u01((f-.2)/.8)), n = p.lean ? 10 : 16, i, j;
-  if (f < .3) { B(g,x-4,y-12,8,7,c[5]); R(g,x-4,y-12,8,2,K); B(g,x+3,y-18,2,6,c[5]); spark(g,x+4,y-20,2,c[1]); }
-  for (j = 0; j < 3; j++) { var k = u01(e*1.3-j*.15), r = 60*s*k; if (k > 0 && k < 1) ring(g,x,y+2,r,r*.5,n,j ? 2 : 3,j === 1 ? W : c[1],j); }
-  if (f > .2 && f < .55) { R(g,x-1,y-40,2,40,W); R(g,x-22*s,y-6,rnd(44*s),2,W); }
-});
+// 손가락과 복숭아꽃은 peachchime.js에서 그린다.
 // 타이렁의 급소와 두루마리는 scrollclaw.js에서 그린다.
 // 엘라스티걸. 길게 늘어난 팔이 휘어 가서 한 대씩 친다.
 guest('elasti', ['#e0443c','#22222c','#f2a03a','#ff8a5a'], 'punch', 'back', 'multi', function (g,p,f,x,y,s,c) {

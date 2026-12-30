@@ -7,8 +7,8 @@ var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
 var X = DS.skfx, U = DS.ultfx; if (!X || !U) return;
-var sin = Math.sin, cos = Math.cos, PI = Math.PI, hs = X.hs, W = '#ffffff';
-var u01 = U.u01, out = U.out, frame = U.frame, follow = U.follow, lens = U.lens;
+var sin = Math.sin, cos = Math.cos, PI = Math.PI, hs = X.hs;
+var u01 = U.u01, out = U.out, frame = U.frame, follow = U.follow;
 // 앞(+x)을 향한 주먹 하나: 번짐 · 테 · 살, 손가락 마디 셋
 function fistPath(g, s) { g.beginPath(); g.moveTo(-5 * s, -5 * s); g.lineTo(3 * s, -6 * s); g.quadraticCurveTo(7.5 * s, -6 * s, 7.5 * s, -1.5 * s); g.lineTo(7.5 * s, 2.5 * s); g.quadraticCurveTo(7.5 * s, 6 * s, 3 * s, 6 * s); g.lineTo(-5 * s, 5 * s); g.closePath(); }
 function fist(g, s, core, rim, a, glow) {
@@ -53,33 +53,11 @@ function dragonHead(g, s, a) {      // 앞(+x)을 보는 용의 머리: 벌린 �
   g.fillStyle = MO.red; blob(g, 1.5 * s, -4.6 * s, 1.5 * s, 1.2 * s); g.fill();
   g.fillStyle = MO.sky; g.beginPath(); g.moveTo(-4 * s, -6 * s); g.quadraticCurveTo(-10 * s, -14 * s, -16 * s, -13 * s); g.quadraticCurveTo(-10 * s, -10 * s, -7 * s, -5 * s); g.closePath(); g.fill();
 }
-X.kind('mori_arc', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var e = out(f / 0.3), a = f < 0.5 ? 1 : (1 - f) / 0.5, R = p.down ? 40 : (p.big ? 64 : 54), a0 = -1.3, sw = 2.6 * e, i, P = [], q, an, tail = p.big ? 0.95 : 0.8;
-  frame(g, x, y - (p.down ? 20 : 6), p.down ? PI / 2 : p.a, function () {
-    g.translate(p.down ? -R * 0.5 : R * 0.15, 0);
-    for (i = 0; i <= 14; i++) { q = i / 14; an = a0 + sw * (1 - tail + tail * q); P.push([cos(an) * R, sin(an) * R * 0.75]); }
-    band(g, P, 0.6, p.big ? 9 : 7.5, MO.deep, p.big ? MO.bl : MO.sky, MO.w, a);      // 굵어지며 앞으로 나가는 궤적
-    if (p.big) { an = a0 + sw; g.save(); g.translate(cos(an) * R, sin(an) * R * 0.75); g.rotate(an + PI / 2); dragonHead(g, 1.5, a); g.restore(); }
-  });
-  g.globalAlpha = 1;
-} });
+U.dragonHead=dragonHead;      // 뒤꿈치에서 솟아오르는 바람은 skyheel.js에서 그린다.
 function mori(sid, big) {
   var S = DS.SKILLS[sid]; if (!S) return;
   if (big) U.combo(sid, { beats: [0.42, 0.95], w: [0.45, 0.55], k: U.mi.mox, desc: '2칸 안의 적 하나를 뒤돌려 차고, 솟아올라 하늘에서 한 번 더 내려찍어 모두 기공 460%. 세 칸 밀어내고 게이지를 40 깎는다. 약점: 보스나 정예 앞에서는 세고 보통 적 앞에서는 약하다.' });
   else U.combo(sid, { beats: [0.42], w: [1], desc: S.desc });
-  var B = DS.SKILLS[sid].beats || [0];
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'mori', own: 1,
-    cast: function (c) { cast0(c, MO.bl, 'spin', B[0], 4); c.sfx('swoosh'); },
-    beat: function (c, i, last) {
-      var T = tgt(c), down = big && i === 1;
-      if (!c.calm) c.lunge(c.dx, c.dy).ghost(-c.dx * 0.4, -c.dy * 0.4, MO.bl, 0.25, 0.4);
-      c.fx('mori_arc', { x: down ? T.x : c.o[0], y: down ? T.y : c.o[1], a: c.a0, big: big && !down, down: down, dur: 0.55 });
-      if (big && !last) { c.sfx('kick').shake(0.24).light(T.x, T.y, 30, MO.w, 0.6, 0.2); c.at(0.2, function () { if (!c.calm) c.pose('hop', B[1] - B[0] - 0.2, 7); }); return; }
-      c.boom('kick').shake(big ? 0.44 : 0.3).stop(big ? 0.08 : 0.06).light(T.x, T.y, big ? 44 : 34, MO.w, 0.8, 0.3);
-      c.fx('shock', { x: T.x, y: T.y + 0.2, r0: 4, r: big ? 36 : 26, w: 3, c: MO.bl, dur: 0.45 });
-      c.spray(T.x, T.y - 0.2, [MO.w, MO.bl, MO.cloud], big ? 14 : 9, down ? PI / 2 : c.ang, 0.5, { spd: 150, up: 16, life: 0.45, size: 2 });
-      if (down) c.fx('crack', { x: T.x, y: T.y + 0.3, r: 28, n: 7, c: MO.bl, dur: 2 });
-    } });
 }
 mori('w_mori', false); mori('w_mori_x', true);
 
@@ -89,41 +67,10 @@ function shangchi(sid, big) {
   U.combo(sid, { beats: [0.55, 0.95], w: [0.45, 0.55], k: big ? U.mi.scx : U.mi.sc, desc: S.desc.replace('휘둘러 둘레 2칸 적에게 기공', '돌리다 사방으로 던졌다 되받아 둘레 2칸 적에게 두 번 모두 기공').replace('둘레 2칸 적에게 기공 260%', '고리가 두 번 지나가 둘레 2칸 적에게 모두 기공 260%') });
 }
 shangchi('w_shangchi', false); shangchi('w_shangchi_x', true);
-// ───────── 포 · 도톰한 팬더 앞발이 적의 손가락을 잡고 새끼손가락을 편다. 금빛 물결 세 겹이 땅을 타고 번지고 복숭아 꽃잎이 돈다 ─────────
-var PO = { gold: '#ffd24a', pale: '#fff4c8', deep: '#8a5a14', pk: '#ff9ac0', pkd: '#c84a7a', blk: '#1e1c24', pad: '#5a4a52', padh: '#8a7480' };
-function paw(g, s, lift) {      // 앞에서 본 팬더의 앞발: 검은 털, 큰 발바닥 살 하나와 둥근 살 다섯
-  g.fillStyle = W; blob(g, 0, 0, 11.6 * s, 10.6 * s); g.fill(); g.fillStyle = PO.blk; blob(g, 0, 0, 10.6 * s, 9.6 * s); g.fill();
-  g.fillStyle = PO.pad; blob(g, 0, 2.4 * s, 5.6 * s, 4.2 * s); g.fill(); g.fillStyle = PO.padh; blob(g, -1.4 * s, 1.4 * s, 2 * s, 1.3 * s); g.fill();
-  [[-7, -3.4], [-4, -6.8], [0, -8], [4, -6.8], [7.4, -3.4 - lift * 5]].forEach(function (q, i) { g.fillStyle = PO.pad; blob(g, q[0] * s, q[1] * s, 2.1 * s, 2 * s); g.fill(); g.fillStyle = PO.padh; blob(g, (q[0] - 0.5) * s, (q[1] - 0.6) * s, 0.8 * s, 0.7 * s); g.fill(); });
-}
-X.kind('po_grip', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var t = follow(V, p), a = X.env(f, 0.1, 0.15), lift = u01((f - 0.55) / 0.3);
-  g.globalAlpha = a; g.save(); g.translate(t[0] - p.s * 14, t[1] - 14); paw(g, 1, lift); g.restore();
-  if (lift >= 1) { g.fillStyle = PO.gold; blob(g, t[0] - p.s * 14 + 7.4 * p.s, t[1] - 30, 2.4, 2.4); g.fill(); }
-  g.globalAlpha = 1;
-} });
-X.kind('po_wave', { L: 0, draw: function (g, p, f, time, V, x, y) {
-  var i, k, an, r, e, P;
-  for (i = 0; i < 3; i++) {      // 테만 있는 금빛 물결 세 겹
-    e = u01((f - i * 0.1) / 0.7); if (e <= 0 || e >= 1) continue; r = (p.big ? 120 : 90) * out(e); P = [];
-    for (k = 0; k <= 18; k++) P.push([x + cos(k * PI / 9) * r, y + 2 + sin(k * PI / 9) * r * 0.42]);
-    band(g, P, 2.6 * (1 - e) + 0.8, 2.6 * (1 - e) + 0.8, PO.deep, PO.gold, PO.pale, 1 - e);
-  }
-  for (i = 0; i < (p.lean ? 5 : p.n); i++) { an = hs(i, p.sd) * PI * 2 + f * 4; r = (p.big ? 90 : 70) * out(f / 0.6) * (0.3 + hs(i + 7, p.sd) * 0.7); frame(g, x + cos(an) * r, y - 6 + sin(an) * r * 0.42 - f * 14, an * 2, function () { g.globalAlpha = 1 - f; g.fillStyle = PO.pkd; lens(g, -5.6, 5.6, 3); g.fill(); g.fillStyle = PO.pk; lens(g, -4.6, 4.6, 2.2); g.fill(); }); }
-  g.globalAlpha = 1;
-} });
+// 손끝에서 퍼지는 세 겹 물결은 peachchime.js에서 그린다.
 function po(sid, big) {
   var S = DS.SKILLS[sid]; if (!S) return;
   U.combo(sid, { beats: [big ? 0.8 : 0.65], w: [1], k: big ? U.mi.pox : U.mi.po, desc: S.desc });
-  var B = DS.SKILLS[sid].beats || [0];
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'po', own: 1,
-    cast: function (c) { cast0(c, PO.gold, 'sink', B[0], 2); c.fx('po_grip', { x: c.cx, y: c.cy, lx: c.cx, ly: c.cy, s: c.s0, dur: B[0] + 0.1 }); },
-    beat: function (c) {
-      var T = tgt(c);
-      c.fx('po_wave', { x: T.x, y: T.y, big: big, n: big ? 14 : 9, lean: c.lite, dur: big ? 1.1 : 0.85 });
-      c.boom('holy').shake(big ? 0.4 : 0.28).stop(big ? 0.08 : 0.06).light(T.x, T.y, big ? 44 : 36, PO.gold, 0.8, 0.35);
-      c.burst(T.x, T.y - 0.3, [PO.gold, PO.pale, PO.pk], big ? 12 : 8, { spd: 90, up: 30, life: 0.5, size: 2 });
-    } });
 }
 po('w_po', false); po('w_po_x', true);
 

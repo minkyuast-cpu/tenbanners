@@ -1,31 +1,13 @@
 // 명품 필살기 (ak): 틀과 붓은 ultfx.js, 만드는 법은 docs/ULTFX.md
-//   이름난 이들의 얼굴과 몸은 그리지 않는다. 물건과 그림자와 장면으로: 훈이 = 쇠 발과 날아가는 두 주먹, 도우너 = 나는 바이올린과 시간 굴, 크롱 = 꼬리와 발자국, 희동이 = 젖병과 공갈 젖꼭지, 또치 = 긴 다리와 서커스 천막,
+//   이름난 이들의 얼굴과 몸은 그리지 않는다. 물건과 그림자와 장면으로: 훈이 = 쇠 발과 날아가는 두 주먹, 도우너 = 나는 바이올린과 시간 굴, 크롱 = 꼬리와 발자국, 희동이 = toysplash.js, 또치 = 긴 다리와 서커스 천막,
 //   차현수 = 날 선 날개 하나, 박형석 = mirrorfist.js, 한수영 = 펜과 검은 불꽃(quill.js), 한대위 = 물을 뿜는 해태 석상, 영희 = 무궁화와 달고나
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
 var X = DS.skfx, U = DS.ultfx; if (!X || !U) return;
-var sin = Math.sin, cos = Math.cos, PI = Math.PI, max = Math.max, min = Math.min, u01 = U.u01, out = U.out, frame = U.frame, lens = U.lens, W = '#ffffff';
-// ── 함께 쓰는 붓 ──
-function poly(g, a) { g.beginPath(); g.moveTo(a[0], a[1]); for (var i = 2; i < a.length; i += 2) g.lineTo(a[i], a[i + 1]); g.closePath(); g.fill(); }
-function col(g, c, a) { g.fillStyle = c; poly(g, a); }
-function box(g, c, x, y, w, h) { g.fillStyle = c; g.fillRect(x, y, w, h); }
 function ball(g, c, x, y, r, r2) { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, r, r2 || r, 0, 0, 7); g.fill(); }
-function ring(g, x, y, r, r2, w) { g.beginPath(); g.ellipse(x, y, r, r2, 0, 0, 6.2832); g.moveTo(x + r - w, y); g.ellipse(x, y, max(0.1, r - w), max(0.1, r2 - w), 0, 0, -6.2832, true); g.fill(); }
 function at(g, x, y, r, s, fn) { g.save(); g.translate(x, y); g.rotate(r); if (s.length) g.scale(s[0], s[1]); else g.scale(s, s); fn(); g.restore(); }
-function star(g, x, y, r) { at(g, x, y, 0, 1, function () { lens(g, -r, r, r * 0.26); g.fill(); g.rotate(PI / 2); lens(g, -r, r, r * 0.26); g.fill(); }); }
-function band(g, P, w) {      // 점을 잇는 띠. w(0~1) = 그 자리의 반 굵기
-  var n = P.length - 1, i, A, B, d, q, L = []; if (n < 1) return; g.beginPath();
-  for (i = 0; i <= n; i++) { A = P[max(0, i - 1)]; B = P[min(n, i + 1)]; d = Math.sqrt((B[0] - A[0]) * (B[0] - A[0]) + (B[1] - A[1]) * (B[1] - A[1])) || 1; q = w(i / n); L.push([(B[1] - A[1]) / d * q, -(B[0] - A[0]) / d * q]); g.lineTo(P[i][0] + L[i][0], P[i][1] + L[i][1]); }
-  for (i = n; i >= 0; i--) g.lineTo(P[i][0] - L[i][0], P[i][1] - L[i][1]); g.closePath(); g.fill();
-}
-function open(c) { if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c); var q = c.tiles && c.tiles[0], x = q ? q[0] - c.ux : 0, y = q ? q[1] - c.uy : 0; c.a0 = c.ang; c.o = [c.ux, c.uy]; if (c.S.tg === 'dir' && x * x + y * y > 0.2) c.a0 = Math.abs(x) >= Math.abs(y) ? (x < 0 ? PI : 0) : (y < 0 ? -PI / 2 : PI / 2); c.s = cos(c.a0) < -0.01 ? -1 : 1; return c; }
-function chips(c, cols, n) { c.hits(function (x, y) { c.burst(x, y - 0.2, cols, n || 4, { spd: 50, up: 38, life: 0.45, size: 2 }); }, 4); }
-function reg(id, big, o) { o.tier = big ? 5 : 4; o.guest = id; o.own = 1; X.reg('w_' + id + (big ? '_x' : ''), o); }
 function both(fn) { fn(false); fn(true); }
-
-// 여럿을 치는 기술: 맞을 이마다 차례로. fn(자리, 차례, 유닛 번호)
-function many(c, t0, gap, fn) { var ids = c.ids || []; c.hits(function (x, y, i) { c.at(t0 + i * gap, function () { var q = c.pos(ids[i]) || [x, y]; fn(q, i, ids[i]); }); }, 5); }
 
 // ───────── 훈이 · 쇠 발과 날아가는 두 주먹 ─────────
 both(function (big) {
@@ -38,25 +20,6 @@ both(function (big) {
 both(function (big) {
   var B = big ? [0.36, 0.56, 0.76, 1.34] : [0.36, 0.82];
   if (!U.combo('w_crong' + (big ? '_x' : ''), big ? { beats: B, w: [1, 1, 1, 3.2], k: 1.18, desc: '쿵, 쿵, 쿵 발을 구르고 꼬리를 한 바퀴 크게 휘두른다. 둘레 2칸 적에게 모두 더해 290%, 두 칸 밀어낸다. 내 공격이 12초 동안 35% 오른다.' } : { beats: B, w: [1, 1.5], k: 1.08, desc: '꼬리를 두 번 휘둘러 둘레 2칸 적에게 모두 더해 220%, 한 칸 밀어낸다. 신이 나서 내 공격이 10초 동안 25% 오른다.' })) return;
-});
-
-// ───────── 희동이 · 젖병과 공갈 젖꼭지 ─────────
-var HD = { milk: '#fffaf0', glass: '#dff2ff', blue: '#5cb0ff', deep: '#2a4f8c', skin: '#ffc48c', pink: '#ff86a8', red: '#ff4a4a', yellow: '#ffd640', orange: '#ff9a34', green: '#5ccf80', ink: '#2c2a40', pale: '#fff4c8' };
-function toy(g, k) {      // 0 젖병 1 오리 2 딸랑이 3 블록 4 줄무늬 공
-  if (!k) { [[HD.ink, 1.4], [HD.glass, 0]].forEach(function (C) { var o = C[1]; box(g, C[0], -7.4 - o, -8 - o, 14.8 + o * 2, 25 + o * 2); }); box(g, HD.milk, -6.4, -1, 12.8, 17); for (var i = 0; i < 3; i++) box(g, HD.blue, 1, 1 + i * 5, 5, 1.2); box(g, HD.ink, -9, -13, 18, 6.4); box(g, HD.blue, -8, -12, 16, 4.4); g.fillStyle = HD.ink; g.beginPath(); g.moveTo(-6, -12); g.quadraticCurveTo(-5, -18, -3.4, -19); g.quadraticCurveTo(-3.6, -26, 0, -26); g.quadraticCurveTo(3.6, -26, 3.4, -19); g.quadraticCurveTo(5, -18, 6, -12); g.fill(); g.fillStyle = HD.skin; g.beginPath(); g.moveTo(-4.8, -12.6); g.quadraticCurveTo(-4, -17, -2.2, -18.4); g.quadraticCurveTo(-2.6, -24.8, 0, -24.8); g.quadraticCurveTo(2.6, -24.8, 2.2, -18.4); g.quadraticCurveTo(4, -17, 4.8, -12.6); g.fill(); return; }
-  if (k === 1) { ball(g, HD.ink, 0, 4, 14.4, 10.4); ball(g, HD.ink, 7, -7, 8.8); ball(g, HD.yellow, 0, 4, 13, 9); ball(g, HD.yellow, 7, -7, 7.4); col(g, HD.orange, [13, -9, 21, -6, 13, -3]); ball(g, HD.ink, 9, -9, 1.3); ball(g, HD.orange, -3, 3, 6, 3.6); return; }
-  if (k === 2) { box(g, HD.ink, -2.4, 0, 4.8, 20); box(g, HD.pink, -1.4, 0, 2.8, 19); ball(g, HD.ink, 0, -6, 11.4); ball(g, HD.pink, 0, -6, 10); box(g, W, -10, -8, 20, 3.6); ball(g, HD.ink, 0, 21, 4); ball(g, HD.yellow, 0, 21, 2.8); return; }
-  if (k === 3) { box(g, HD.ink, -11, -11, 22, 22); box(g, HD.green, -9.6, -9.6, 19.2, 19.2); box(g, HD.pale, -6.4, -6.4, 12.8, 12.8); g.fillStyle = HD.red; star(g, 0, 0, 8); return; }
-  ball(g, HD.ink, 0, 0, 12.4); ball(g, W, 0, 0, 11); g.fillStyle = HD.red; for (i = 0; i < 3; i++) { g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, 11, i * PI * 2 / 3, i * PI * 2 / 3 + PI / 3); g.fill(); } ball(g, HD.blue, 0, 0, 3);
-}
-X.kind('hui_toss', { L: 1, draw: function (g, p, f, time, V, x, y) { var el = f * p.dur, q = u01(el / p.go), F = U.follow(V, p), b = max(0, el - p.go), a = 1 - u01((el - p.dur + 0.18) * 5.5), X1, Y1, i; if (q < 1) { X1 = x + (F[0] - x) * q; Y1 = y - 8 + (F[1] - 8 - y + 8) * q - 58 * sin(PI * q); } else { X1 = F[0] + p.bn * 30 * b; Y1 = F[1] - 8 - 62 * b + 190 * b * b; } for (i = 1; i < 4 && q < 1; i++) { var v = max(0, q - i * 0.07); g.globalAlpha = 0.5 - i * 0.12; ball(g, HD.milk, x + (F[0] - x) * v, y - 8 + (F[1] - y) * v - 58 * sin(PI * v), 6 - i); } at(g, X1, Y1, V.calmN ? 0.4 : p.bn * el * 13, p.sz, function () { g.globalAlpha = a; toy(g, p.toy); }); if (b > 0 && b < 0.5) { at(g, F[0], F[1] - 4, 0, 0.7 + 0.3 * out(b * 6), function () { g.globalAlpha = 1 - b * 2; [-1, 1].forEach(function (s) { for (i = 0; i < 6; i++) { var z = s * PI / 2 + (i - 2.5) * 0.36; at(g, cos(z) * 13, sin(z) * 11, z, 1, function () { box(g, HD.red, -3, -2.6, 6, 5.2); box(g, W, -2, -1.7, 4, 3.4); }); } }); }); } g.globalAlpha = 1; } });
-// 으앙: 커다란 공갈 젖꼭지가 퐁 빠져 날아가고, 눈물 두 줄기가 분수처럼 솟으며 뜨거운 울음이 겹겹이 번진다
-X.kind('hui_cry', { L: 1, draw: function (g, p, f, time, V, x, y) { var el = f * p.dur, a = min(1, el * 9) * (1 - u01((el - p.dur + 0.3) * 3.6)), i, j, b = el - 0.3, tm = V.calmN ? 0.3 : el, q = u01(b / 0.5); if (b > 0) { for (i = 0; i < 5; i++) { var u = (b * 1.5 - i * 0.2); if (u <= 0 || u >= 1) continue; var R = 14 + 80 * u; g.globalAlpha = a * (1 - u) * 0.9; g.fillStyle = [HD.red, HD.orange, HD.yellow][i % 3]; g.beginPath(); for (j = 0; j <= 48; j++) { var z = j / 48 * PI * 2, r = R + (j % 2 ? 3 : -2) * (1 + u); g.lineTo(x + cos(z) * r, y - 6 + sin(z) * r * 0.66); } for (j = 48; j >= 0; j--) { z = j / 48 * PI * 2; r = R - 7 * (1 - u * 0.5) + (j % 2 ? 3 : -2) * (1 + u); g.lineTo(x + cos(z) * r, y - 6 + sin(z) * r * 0.66); } g.fill(); } [-1, 1].forEach(function (s) { var P = [], m = out(b * 3); for (i = 0; i <= 14; i++) { var t = i / 14 * m; P.push([x + s * (6 + 52 * t), y - 14 - 62 * sin(PI * t * 0.92) + 10 * t]); } [[HD.deep, 7.4], [HD.blue, 5.8], [HD.glass, 2.2]].forEach(function (C) { g.globalAlpha = a * 0.92; g.fillStyle = C[0]; band(g, P, function (v) { return C[1] * (0.35 + 0.65 * v) * (0.86 + 0.14 * sin(v * 20 - tm * 26)); }); }); }); } var o = b < 0 ? 1 + 0.14 * sin(el * 40) : 1; at(g, x + p.s * 50 * q, y - 14 - (b > 0 ? 96 * sin(PI * 0.62 * q) : 0), V.calmN ? 0 : p.s * 7 * q, 1.35 * o, function () { g.globalAlpha = a * (1 - u01((b - 0.5) * 3)); g.fillStyle = HD.ink; ring(g, 0, -14, 9.6, 9.6, 5); g.fillStyle = HD.yellow; ring(g, 0, -14, 8.6, 8.6, 3); ball(g, HD.ink, 0, 0, 17.4, 9.4); ball(g, HD.blue, 0, 0, 16, 8); ball(g, HD.glass, -5, -2.6, 6, 2.2); ball(g, HD.ink, 0, 11, 7, 8.4); ball(g, HD.skin, 0, 11, 5.8, 7.2); }); g.globalAlpha = 1; } });
-both(function (big) {
-  reg('huidong', big, {
-    cast: function (c) { open(c).dim(big ? 1.7 : 1.2).castPose(HD.pink).sfx('ready').light(c.ux, c.uy, 34, HD.pale, 0.45, 0.4); },
-    beat: function (c) { var ids = c.ids || [], cols = big ? [HD.orange, HD.yellow, HD.blue] : [HD.milk, HD.pink, HD.yellow], t0 = big ? 0.42 : 0.04; chips(c, cols, 3); c.sfx('swoosh').shake(0.12); c.pose('shake', big ? 0.9 : 0.2, 2); if (big) { c.fx('hui_cry', { x: c.o[0], y: c.o[1], s: c.s, dur: 1.55 }); c.at(0.3, function () { c.boom('shout').shake(0.42).stop(0.07).flash(HD.pale, 0.08).light(c.o[0], c.o[1], 44, HD.orange, 0.7, 0.6); c.wash(HD.red, 0.08, 0.9); }); [0.55, 0.8, 1.05].forEach(function (t) { c.at(t, function () { c.boom('shout').shake(0.2); }); }); } c.hits(function (x, y, i) { c.at(t0 + i * 0.1, function () { c.sfx('swoosh'); var q = c.pos(ids[i]) || [x, y]; c.fx('hui_toss', { x: c.o[0], y: c.o[1], tid: ids[i], lx: q[0], ly: q[1], toy: i % 5, bn: i % 2 ? 1 : -1, sz: big ? 1 : 1.05, go: 0.3, dur: 0.85 }); }); }, 5); many(c, t0 + 0.3, 0.1, function (q, i) { c.boom(i % 2 ? 'hit' : 'punch').shake(0.16).burst(q[0], q[1] - 0.3, cols, 6, { spd: 60, up: 40, life: 0.5, grav: 90, size: 2 }); if (!i && !big) c.stop(0.05); }); }
-  });
 });
 
 // ───────── 또치 · 긴 다리와 서커스 천막 ─────────

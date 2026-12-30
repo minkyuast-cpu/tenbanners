@@ -5,30 +5,7 @@ var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
 var X = DS.skfx, U = DS.ultfx; if (!X || !U) return;
-var sin = Math.sin, cos = Math.cos, PI = Math.PI, TAU = PI * 2, hs = X.hs, u01 = U.u01, out = U.out, frame = U.frame, env = X.env;
-function oval(g, x, y, rx, ry, c, a) { g.globalAlpha = a; g.fillStyle = c; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, TAU); g.fill(); }
-// 마법진: 두 겹 고리와 돌아가는 눈금 (sq 는 납작한 정도)
-function ring(g, r, col, a, rot, n, sq) {
-  g.globalAlpha = a; g.strokeStyle = col; g.lineWidth = 1.4; g.beginPath(); g.ellipse(0, 0, r, r * sq, 0, 0, TAU); g.stroke();
-  g.lineWidth = 0.8; g.beginPath(); g.ellipse(0, 0, r * 0.72, r * 0.72 * sq, 0, 0, TAU); g.stroke();
-  g.fillStyle = col; for (var i = 0; i < n; i++) { var t = rot + i * TAU / n; g.fillRect(cos(t) * r * 0.86 - 1, sin(t) * r * 0.86 * sq - 1, 2, 2); }
-}
-function tgt(c) { var id = c.ids && c.ids[0], p = id != null ? c.pos(id) : null; return { id: id, x: p ? p[0] : c.cx, y: p ? p[1] : c.cy }; }
-// 한 필살기를 단다: o = { col, pose, snd, combo, cast(c, B, L), mark, chain, beat(c, i, last, T, B, L) }. 준비 · 어둠 · 빛은 여기서 같이
-function ult(sid, big, who, o) {
-  var S = DS.SKILLS[sid]; if (!S) return;
-  if (o.combo) U.combo(sid, o.combo);
-  var B = S.beats || [S.fall ? S.fall.delay : 0.45], L = B.length - 1;
-  X.reg(sid, { tier: big ? 5 : 4, guest: who, own: 1, mark: o.mark, chain: o.chain,
-    cast: function (c) {
-      if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c);
-      c.s = c.dx < -0.01 ? -1 : 1; c.a0 = c.ang;
-      c.dim(B[L] + 0.7).castPose(o.col).pose(o.pose || 'back', B[0], big ? 5 : 3).sfx(o.snd || 'chant').light(c.ux, c.uy - 1, big ? 38 : 28, o.col, 0.55, B[0]);
-      if (o.cast) o.cast(c, B, L);
-    },
-    beat: function (c, i, last) { o.beat(c, i, last, tgt(c), B, L); } });
-}
-
+var sin = Math.sin, cos = Math.cos, PI = Math.PI, hs = X.hs, u01 = U.u01, out = U.out, frame = U.frame;
 // ───────── 토도로키 쇼토 · 천공 빙벽 / 팽랭열파 ─────────
 //   보통: 오른발로 밟자 얼음 금이 땅을 달리고, 맞은 자리에 반은 얼음 가시 반은 불길인 벽이 솟는다. 각성: 얼린 공기가 둥근 얼음 지붕이 되었다가 불로 터진다
 var SH = { ice: '#a8e4ff', pale: '#effbff', deep: '#3a7ac8', red: '#e8401c', org: '#ff9a2a', yel: '#ffe27a', core: '#7a1608' };
@@ -75,41 +52,6 @@ function wanda(sid, big) {
   });
 }
 wanda('w_wanda', false); wanda('w_wanda_x', true);
-// ───────── 닥터 스트레인지 · 포털 열기 / 천사백만 가지 수 ─────────
-//   보통: 겨눈 자리에 주황 불티가 돌아가는 둥근 문이 서서 열리고, 박자에 불티를 쏟아 내며 닫힌다. 각성: 땅에 겹겹이 돌아가는 만다라 무늬가 깔리고 그 위로 문이 열린다
-var TR = { org: '#ff9a2a', yel: '#ffd86a', red: '#e0541a', in: '#3a1a08' };
-X.kind('toru_portal', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 서 있는 불티의 문: 열리고 → 빨리 돌며 쏟고 → 닫힌다
-  var el = f * p.dur, op = out(el / p.tb) * (f < 0.75 ? 1 : (1 - f) / 0.25), R = p.r * op, cy = y - p.r - 2, k = (V.calmN ? 1 : 4) * el + (el > p.tb ? (el - p.tb) * 8 : 0), n = p.lean ? 16 : 28, i;
-  if (R < 1) return; oval(g, x, cy, R * 0.55, R, TR.in, 0.35);
-  for (var w = 0; w < 2; w++) { g.globalAlpha = op; g.strokeStyle = w ? TR.yel : TR.red; g.lineWidth = w ? 1.2 : 2.6; g.beginPath();
-    for (i = 0; i < n; i++) { var t = i * TAU / n + k * (w ? 1 : -0.7), t2 = t + 0.16; g.moveTo(x + cos(t) * R * 0.55, cy + sin(t) * R); g.lineTo(x + cos(t2) * R * 0.62, cy + sin(t2) * R * 1.08); } g.stroke(); }
-  g.globalAlpha = 1;
-} });
-X.kind('toru_mandala', { L: 0, draw: function (g, p, f, time, V, x, y) {      // 겹겹이 서로 반대로 도는 땅의 만다라
-  var a = env(f, 0.2, 0.3), q = out(f * 3), k = V.calmN ? 0 : time, R = p.r * q;
-  frame(g, x, y, 0, function () {
-    ring(g, R, TR.org, a, k, 12, 0.45); ring(g, R * 0.62, TR.yel, a, -k * 1.6, 8, 0.45); ring(g, R * 1.3, TR.red, a * 0.7, k * 0.6, 16, 0.45);
-    g.globalAlpha = a; g.strokeStyle = TR.yel; g.lineWidth = 1; g.beginPath();
-    for (var s = 0; s < 2; s++) for (var i = 0; i <= 4; i++) { var t = i * PI / 2 + s * PI / 4 - k * 0.8; g[i ? 'lineTo' : 'moveTo'](cos(t) * R * 0.85, sin(t) * R * 0.38); }
-    g.stroke();
-  });
-  g.globalAlpha = 1;
-} });
-function toru(sid, big) {
-  ult(sid, big, 'toru', { col: TR.org, pose: 'shake', snd: 'runeTick',
-    mark: function (c, e) {
-      c.fx('toru_portal', { x: c.cx, y: c.cy, r: big ? 22 : 18, tb: e.dur, lean: c.lite, dur: e.dur + 0.7 });
-      if (big) c.fx('toru_mandala', { x: c.cx, y: c.cy + 0.2, r: 34, dur: e.dur + 1 });
-      c.fx('emit', { x: c.ux, y: c.uy, rate: 14, n: 1, dur: e.dur, cols: [TR.yel, TR.org], o: { spd: 20, up: 20, life: 0.4, size: 1.4 } });
-    },
-    beat: function (c) {
-      var x = c.cx, y = c.cy; c.boom('magic').shake(big ? 0.36 : 0.24).stop(big ? 0.07 : 0.04).light(x, y - 1, 56, TR.org, 0.8, 0.5);
-      c.burst(x, y - 1.2, [TR.yel, TR.org, TR.red], big ? 22 : 14, { spd: 80, up: 20, life: 0.5 });
-      c.fx('shock', { x: x, y: y, r: big ? 52 : 40, c: TR.org, c2: TR.yel, w: 2, dur: 0.45 });
-      if (big) c.flash(TR.yel, 0.07);
-    } });
-}
-toru('w_toru', false); toru('w_toru_x', true);
 
 // 불새의 날갯짓과 불의 고리는 wickowl.js에서 두 타격과 다섯 타격을 따라간다.
 // 저승 포박의 밧줄과 대문은 nethercord.js에서 두 타격 시각에 맞춘다.

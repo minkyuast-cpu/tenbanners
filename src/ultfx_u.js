@@ -101,36 +101,11 @@ X.kind('doom_mask', { L: 1, draw: function (g, p, f, time, V, x, y) {
   }
   al(g, 1);
 } });
-// ───────── 사이클롭스 · 안경 올리기 / 맨눈 ─────────
-//   눈가의 붉은 띠가 빛나고, 굵은 붉은 눈빛이 줄을 밀어낸다. 빛 둘레로 붉은 고리가 겹겹이 밀려 나간다. 각성은 더 굵고 마지막에 땅을 긁는다. 눈빛
-var CY = { r: '#ff2a3a', R: '#8a0a14', p: '#ffd0d4', y: '#ffe8a0' };
-X.kind('cyclops_beam', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var Lb = p.len + 16, k = out(u01(f / 0.12)), a = f < 0.6 ? 1 : (1 - f) / 0.4, w = (p.big ? 11 : 8) * (1 - f * 0.4), i, fl = V.calmN ? 0 : time * 14;
-  frame(g, x, y - 14, p.a, function () {
-    three(g, a, CY.p, CY.r, function (m) { g.beginPath(); g.moveTo(0, -3 * m); g.lineTo(Lb * k, -w * m); g.lineTo(Lb * k + w * m, 0); g.lineTo(Lb * k, w * m); g.lineTo(0, 3 * m); g.closePath(); });
-    al(g, a); g.fillStyle = W; g.fillRect(0, -1.2, Lb * k, 2.4);
-    g.strokeStyle = CY.r; g.lineWidth = 2.4; for (i = 0; i < 4; i++) { var s = ((fl * 0.08 + i / 4) % 1) * Lb * k; al(g, a * (1 - s / (Lb + 1))); g.beginPath(); g.ellipse(s, 0, 4, w * 1.6, 0, 0, PI * 2); g.stroke(); }
-    al(g, a); tri(g, burstT(Lb * k, 0, 10, 4, w * 2.4, 1, fl), CY.y);
-  });
-  al(g, 1);
-} });
-X.kind('cyclops_visor', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 눈가의 붉은 띠가 빛난다
-  var a = f < 0.7 ? min(1, f / 0.15) : (1 - f) / 0.3, w = 16 + 8 * sin(PI * u01(f / 0.5));
-  al(g, a * 0.4); g.fillStyle = CY.r; g.beginPath(); g.ellipse(x, y - 14, w, 6, 0, 0, PI * 2); g.fill(); al(g, a); g.fillStyle = CY.r; g.fillRect(x - 8, y - 15.5, 16, 3); g.fillStyle = W; g.fillRect(x - 5, y - 14.6, 10, 1.2); al(g, 1);
-} });
+// 눈빛과 안경, 갑옷이 갈라진 자리는 garnetrail에서 그린다.
 function cyclops(sid, big) {
   var S = DS.SKILLS[sid]; if (!S) return;
   if (!S.beats) U.combo(sid, big ? { beats: [0.3, 0.5, 0.86], w: [0.25, 0.25, 0.5], k: U.km.cyclopsx, desc: '안경을 벗고 굵은 눈빛을 세 번 쏘아 직선 6칸에 모두 340%. 두 칸 밀어내고 방어를 10초 동안 25% 낮춘다. 약점: 체력이 90% 이상이면 세고 절반 아래면 약하다.' }
     : { beats: [0.3, 0.6], w: [0.45, 0.55], k: U.km.cyclops, desc: '안경을 올려 눈빛을 두 번 쏘아 직선 6칸에 모두 270%. 두 칸 밀어낸다. 눈을 깜빡일 수가 없다. 약점: 체력이 90% 이상이면 세고 절반 아래면 약하다.' });
-  var B = S.beats || [0.3], len = (S.len || 6) * 16;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'cyclops', own: 1,
-    cast: function (c) { con(c); c.o = [c.ux, c.uy, c.ang]; c.dim(last(B) + 0.6).castPose(CY.r).sfx('charge'); c.fx('cyclops_visor', { x: c.ux, y: c.uy, dur: last(B) + 0.4 }); if (!c.calm) c.pose('back', B[0] - 0.04, 3); },
-    beat: function (c, i, L) {
-      var o = c.o;
-      c.fx('cyclops_beam', { x: o[0], y: o[1], a: o[2], len: len, big: big && L, dur: L ? 0.7 : 0.42 });
-      c.sfx(L ? 'thunder' : 'zap').shake(L ? (big ? 0.38 : 0.26) : 0.14).light(c.cx, c.cy, 40, CY.r, 0.7, 0.25); if (L && big) { c.stop(0.06).wash(CY.R, 0.08, 0.5); c.fx('crack', { x: c.cx, y: c.cy + 0.3, r: 26, n: 7, c: CY.R, dur: 1.6 }); }
-      c.hits(function (tx, ty) { c.spray(tx, ty - 0.4, [CY.r, CY.p, CY.y], c.lite ? 3 : 6, o[2], 0.7, { spd: 110, up: 15, life: 0.4, size: 2 }); }, 8);
-    } });
 }
 U.km.cyclops = 1.05; U.km.cyclopsx = 1.06;
 cyclops('w_cyclops', false); cyclops('w_cyclops_x', true);

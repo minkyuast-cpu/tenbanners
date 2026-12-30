@@ -536,31 +536,6 @@ piece('cuts', 1, function (g, p, f, x, y, s) {
     if (k < 1) spark(g, x1, y1, 3, W);
   }
 }, [0.01, 0.3, 0.4]);
-// 무잔: 가시 돋친 검은 채찍이 사방으로 뻗어 휘감는다
-piece('whips', 1, function (g, p, f, x, y, s) {
-  var ext = ease(u01(f / 0.18)) * (1 - 0.8 * u01((f - 0.7) / 0.3)), nw = p.lean ? 5 : 8, n = p.lean ? 7 : 11, k, i, o;
-  for (o = 0; o < 2; o++) for (k = 0; k < nw; k++) {
-    var a = k * T2 / nw + 0.3, bend = sin(f * 11 + k * 2) * 0.5, R = (44 + (k % 2) * 6) * s * ext, px = x, py = y - 6;
-    for (i = 1; i <= n; i++) {
-      var t = i / n, aa = a + bend * t * (k % 2 ? 1 : -1), z = t > 0.8 ? 2 : 3;
-      px = x + cos(aa) * R * t; py = y - 6 + sin(aa) * R * t * 0.6;
-      if (!o) { rect(g, px - z / 2 - 1, py - z / 2 - 1, z + 2, z + 2, '#0e0a14'); if (i % 3 === 0) { rect(g, px - sin(aa) * 4 - 1, py + cos(aa) * 3 - 1, 2, 2, '#0e0a14'); rect(g, px + sin(aa) * 4 - 1, py - cos(aa) * 3 - 1, 2, 2, '#0e0a14'); } }
-      else rect(g, px - z / 2, py - z / 2, z, z, i === n ? W : i % 2 ? (p.up ? '#ff5a4a' : '#a8202a') : '#3a1420');
-    }
-  }
-}, [0.02, 0.2, 0.4]);
-// 무잔: 격자 무늬의 천장이 통째로 떨어져 부서진다
-piece('ceiling', 1, function (g, p, f, x, y, s) {
-  var F = 0.37 / p.dur, k = u01(f / F), q = k * k, top = y - 8 - (1 - q) * 96, hw = rnd(34 * s), hh = rnd(9 * s), br = u01((f - F) / (1 - F)), i, j, A = g.globalAlpha;      // 0.37초에 떨어진다 (둘째 박자에 맞춘다)
-  g.globalAlpha = A * (0.12 + 0.3 * k); disc(g, x, y + 5, (14 + 20 * k) * s, K); g.globalAlpha = A;
-  for (j = -1; j <= 1; j++) {      // 세 쪽으로 갈라진다
-    var ox = j * (hw * 2 / 3) + j * br * 8, oy = br * br * (10 + abs(j) * 4), w = rnd(hw * 2 / 3) - 1, lx = x + ox - w / 2, ty = top + oy;
-    B(g, lx, ty, w, hh * 2, '#7a5434'); rect(g, lx + 1, ty + 1, w - 2, hh * 2 - 2, p.up ? '#fff4d8' : '#e8dcc0');
-    for (i = 1; i < 3; i++) rect(g, lx + rnd(w * i / 3), ty, 1, hh * 2, '#7a5434'); rect(g, lx, ty + hh, w, 1, '#7a5434'); rect(g, lx, ty + hh * 2, w, 2, '#3a2a1a');
-  }
-  if (br > 0 && br < 0.8) for (i = 0; i < (p.lean ? 4 : 8); i++) { var a = i * T2 / 8, r = (16 + 30 * br) * s, z = rnd(6 - br * 4); rect(g, x + cos(a) * r - z / 2, y + 3 + sin(a) * r * 0.45 - br * 6 - z / 2, z, z, i % 2 ? '#d8c8a0' : '#b8a884'); }
-  if (br > 0 && br < 0.25) { rect(g, x - hw - 6, y - 4, 6, 2, W); rect(g, x + hw, y - 4, 6, 2, W); }
-}, [0.04, 0.3, 0.5]);
 // ── 위인마다 ──
 var V = {
   arthur: { cast: function (c, gr) { rise(c, '#f6e6a0', gr); put(c, 'excal', c.ux, c.uy, gr, 1.1); }, beat: function (c, i, l, gr) { put(c, 'lightcut', c.ux, c.uy, gr, 0.5, far(c)); sweep(c, '#f6e6a0', '#3a5aa8', i ? 'holy' : 'slash', gr); if (l) bless(c, gr ? 3 : 2, '#f6e6a0', '#3a5aa8', 'shieldUp', gr); } },
@@ -590,11 +565,11 @@ var V = {
   gandalf: { cast: function (c, gr) { rise(c, '#fffff0', gr); c.pose('sink', 0.3, 3); }, beat: function (c, i, l, gr) { put(c, 'staff', c.ux, c.uy, gr, 1.3); c.fx('crack', { x: c.ux, y: c.uy, r: 26, n: 8, c: '#fffff0', dur: 1.4 }); impact(c, c.ux, c.uy, '#fffff0', '#8a8a92', 42, 'holy', gr); bless(c, 2, '#fffff0', '#8a8a92', 'shieldUp', gr); c.float(c.ux, c.uy - 1.2, '지나갈 수 없다!', WHITE, { life: 1.0 }); } },
   gumiho: { cast: function (c, gr) { rise(c, '#f0a0b8', gr); put(c, 'ninetails', c.ux, c.uy, gr, 1.2); }, beat: function (c, i, l, gr) { put(c, 'bead', c.ux, c.uy, gr, 1.1); c.hits(function (x, y, k) { c.at(k * 0.05, function () { c.line(x, y, c.ux, c.uy - 1.4, '#f0a0b8', { dur: 0.3, w: 1 }); }); }, c.lite ? 3 : 6); impact(c, c.ux, c.uy, '#f0a0b8', '#c8302e', 38, 'dark', gr); } },
   medusa: { cast: function (c, gr) { rise(c, '#ff9db8', gr); c.pose('back', 0.2, 2); }, beat: function (c, i, l, gr) { put(c, 'heartbeam', c.ux, c.uy, gr, 0.8, far(c)); sweep(c, '#ff9db8', '#a8a294', 'curse', gr); c.hits(function (x, y) { put(c, 'stone', x, y, gr, 3.0); }, c.lite ? 3 : 5); } },
-  jekyll: { cast: function (c, gr) { rise(c, '#c8303a', gr); c.pose('sink', 0.3, 3); }, beat: function (c, i, l, gr) { if (!i) { put(c, 'finger', c.ux, c.uy, gr, 0.7); c.burst(c.ux, c.uy - 0.5, ['#c8303a', '#1a1420'], 10, { up: 30, spd: 20, life: 0.5 }); c.ghost(0, 0, '#1a1420', 0.4, 0.5); c.boom('dark'); } else { put(c, 'cuts', c.ux, c.uy, gr, 0.6); c.fx('arc', { x: c.ux, y: c.uy, r: 16, a0: 0, sw: 6.28, w: 4, c: '#1a1420', c2: '#c8303a', dur: 0.35 }); impact(c, c.ux, c.uy, '#c8303a', '#1a1420', 30, 'slash', gr); } } },
-  phantom: { cast: function (c, gr) { rise(c, '#f4f0ea', gr); }, beat: function (c, i, l, gr) { if (!i) { put(c, 'whips', c.ux, c.uy, gr, 0.9); c.hits(function (x, y) { c.line(c.ux, c.uy, x, y, '#1a1420', { dur: 0.3, w: 1 }); }, 4); c.fx('shock', { x: c.ux, y: c.uy, r: 50, c: '#a8202a', c2: '#1a1420', w: 2, dur: 0.5 }); c.light(c.ux, c.uy, 30, '#a8202a', 0.5, 0.4).boom('dark'); c.at(0.53, function () { put(c, 'ceiling', c.ux, c.uy, gr, 0.8); }); } else { impact(c, c.ux, c.uy, '#8a7a6a', '#a8202a', 42, 'quakeHit', gr); c.fx('crack', { x: c.ux, y: c.uy, r: 28, n: 8, c: '#e8dcc0', dur: 1.4 }); } } }
+  jekyll: { cast: function (c, gr) { rise(c, '#c8303a', gr); c.pose('sink', 0.3, 3); }, beat: function (c, i, l, gr) { if (!i) { put(c, 'finger', c.ux, c.uy, gr, 0.7); c.burst(c.ux, c.uy - 0.5, ['#c8303a', '#1a1420'], 10, { up: 30, spd: 20, life: 0.5 }); c.ghost(0, 0, '#1a1420', 0.4, 0.5); c.boom('dark'); } else { put(c, 'cuts', c.ux, c.uy, gr, 0.6); c.fx('arc', { x: c.ux, y: c.uy, r: 16, a0: 0, sw: 6.28, w: 4, c: '#1a1420', c2: '#c8303a', dur: 0.35 }); impact(c, c.ux, c.uy, '#c8303a', '#1a1420', 30, 'slash', gr); } } }
 };
 for (var k in V) V0[k] = V[k];
 DS.WI3_IDS.forEach(function (id) {
+  if (id === 'phantom') return;      // 가시 채찍과 누각은 thornvault.js에서 그린다.
   if (id === 'kenshiro') return;      // snapback.js에서 뒤늦은 충격까지 함께 그린다.
   if (id === 'choibaedal') return;      // pressurefist.js에서 실제 타격에 맞춰 그린다.
   if (id === 'hook') return;       // 연기 뱀과 쇠몽둥이는 draftcoil.js에서 그린다.

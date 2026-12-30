@@ -1,7 +1,7 @@
 // 여러 칸을 겨눈 화살과 등대, 마디 칼. 실제 박자와 상태만 함께 읽고 그림과 소리는 따로 만든다.
 (function(D){
 'use strict';
-var M=D.ultMotion;
+var M=D.ultMotion,sin=Math.sin,pi=Math.PI,sat=D.stellar.brush.sat;
 // 칸에 쏜 화살이라 도중에 빈 칸이 생겨도 뒤쪽 촉의 색과 모양은 바뀌지 않는다.
 function index(a,w){
   for(var i=0;i<a.tiles.length;i++){
@@ -39,6 +39,32 @@ M.bindVolley=function(c,key,big,read){
   return M.bindCast(c,key,read,{source:c.v,big:big,x:f[0]*16+8,y:f[1]*16+6,
     s:c.dx<0?-1:1,tiles:c.tiles,times:M.beatTimes(c.S),pieces:c.S.tempo.pieces[0],
     taps:[],tags:Object.create(null),marks:[],power:mark&&mark.p});
+};
+M.firingPose=function(w,v,pose,step){
+  if(v.calmN)return {walk:0,jab:0,hit:0,t:0};
+  return {walk:step===1?1:step===2?-1:0,jab:w.lunge?sin(pi*sat(w.lunge.t)):pose==='atk'?1:0,
+    hit:w.hit?sin(pi*sat(w.hit.t)):pose==='hit'?1:0,t:v.gclk};
+};
+// 화상과 표식은 풀리는 시간이 다를 수 있다. 둘 중 하나가 남은 동안 손에 열기를 남긴다.
+M.readScorch=function(c,ev,i,sight,slag,sleeve){
+  var a=c.motionState,e=ev[i],v=c.V,b=M.readVolley(c,ev,i,null,sight);
+  if(!b)return;
+  if(e.last){
+    // 별개의 두 상태다. 보호막이 피해를 다 받아도 실제로 남은 화상이나 표식은 붙인다.
+    for(var j=0;j<a.marks.length;j++){
+      var id=a.marks[j].id,z=v.vu[id];z.seam.full=z.u.st.mark.t;
+      a.links.push({id:id,slot:'seam'});
+    }
+    while(++i<ev.length){
+      var h=ev[i];if(M.beatBoundary(h.t))break;
+      if(h.t!=='status'||h.s!=='burn'||!e.ids||e.ids.indexOf(h.id)<0)continue;
+      var w=v.vu[h.id];if(!w||w.gone||w.u.side===c.u.side)continue;
+      var st=M.activeStatus(c,w,ev,i,a.heat);if(!st)continue;
+      M.clasp(c,w,'st','burn',slag);w.cinder.full=st.t;a.links.push({id:h.id,slot:'cinder'});
+    }
+    M.wearLinked(c,a.links,null,sleeve);
+  }
+  return b;
 };
 M.readBreach=function(c,ev,i,plate,weapon){
   var v=c.V,e=ev[i],a=c.motionState,b=M.readVolley(c,ev,i);

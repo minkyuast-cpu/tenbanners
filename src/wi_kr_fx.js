@@ -38,7 +38,7 @@ var BOWL = ['.3.3.3...','..3.3.3..','000000000','044444440','.0444440.','..00000
 var CARD = ['00000','01110','01310','01110','00000'];
 var CROWN = ['3...3...3','33.333.33','333333333','.3333333.'];
 
-// id, [으뜸, 어두운, 곁, 각성한 으뜸, 그 사람만의 빛깔...], 소리, 몸짓, 겨눔(self 제자리 · line 앞으로 · tile 맞는 자리 · multi 맞는 칸마다), 그리기
+// id, [으뜸, 어두운, 곁, 각성한 으뜸, 그 사람만의 빛깔...], 소리, 몸짓, 겨눔(self 제자리 · line 앞으로 · tile 맞는 자리), 그리기
 function guest(id, cols, sound, pose, target, draw, soft) {
   var ink = [K, cols[0], cols[1], cols[2], W].concat(cols.slice(4)), hot = ink.slice(), name = 'wi_kr_' + id;
   hot[1] = cols[3];
@@ -47,18 +47,17 @@ function guest(id, cols, sound, pose, target, draw, soft) {
     draw(g, p, p.still ? .48 : f, x, y, p.up ? 1.3 : 1, p.up ? hot : ink);
     g.globalAlpha = 1;
   } });
-  function emit(c, x, y, up, i) {
-    c.fx(name, { x: x, y: y, up: up, still: c.calm, lean: c.lite, dx: c.dx, dy: c.dy, bx: (c.ux-x)*16, by: (c.uy-y)*16,
-      reach: max(1, c.tiles.length)*16-2, beat: i, dur: up ? 1.07 : .87 });
+  function emit(c, x, y, up) {
+    c.fx(name, { x: x, y: y, up: up, still: c.calm, lean: c.lite, dx: c.dx, dy: c.dy,
+      reach: max(1, c.tiles.length)*16-2, dur: up ? 1.07 : .87 });
   }
   function cast(c, up) {
     c.dim(up ? 1.3 : .92).castPose(ink[1]).light(c.ux, c.uy, 29, ink[1], .55, .46);
     if (!c.calm) c.pose(pose, .36, up ? 5 : 3);
   }
-  function beat(c, i, last, up) {
+  function beat(c, last, up) {
     var own = target === 'self' || target === 'line', x = own ? c.ux : c.cx, y = own ? c.uy : c.cy, col = up ? hot[1] : ink[1];
-    if (target === 'multi' && c.tiles.length) c.each(function (tx, ty, j) { emit(c, tx, ty, up, i+j); }, 5);
-    else emit(c, x, y, up, i);
+    emit(c, x, y, up);
     c.light(x, y, up ? 43 : 32, col, .7, .55).boom(sound);
     if (last && !soft) c.shake(up ? .26 : .15).stop(up ? .05 : .025);
     if (up && last) c.wash(col, .07, .5);
@@ -69,7 +68,7 @@ function guest(id, cols, sound, pose, target, draw, soft) {
     if (!DS.SKILLS[sid]) return;
     X.reg(sid, { tier: up ? 5 : 4, guest: id,
       cast: function (c) { H.con(c); cast(c, up); },
-      beat: function (c, i, last) { beat(c, i, last, up); } });
+      beat: function (c, i, last) { beat(c, last, up); } });
   });
 }
 
@@ -142,14 +141,6 @@ guest('jinwoo', ['#8a7aff','#16161e','#c8b8ff','#b08aff'], 'dark', 'rise', 'self
   }
 });
 // ── 궁병 ──
-// 희동이. 젖병과 딸랑이가 날아와 맞고, 깨문 자국이 남는다.
-guest('huidong', ['#ffe45c','#e8862a','#8fd0ff','#ff9db8'], 'punch', 'hop', 'multi', function (g,p,f,x,y,s,c) {
-  var m = Math.sqrt(p.bx*p.bx+p.by*p.by) || 1, ax = p.bx/m, ay = p.by/m-.8, d = (p.beat%5)*.05, q = u01((f-d)*4.5), i;
-  if (q <= 0) return;
-  if (q < 1) { var bx = x+ax*30*(1-q), by = y-8+ay*30*(1-q); if (p.beat%2) { B(g,bx-2,by-4,4,7,W); R(g,bx-1,by-6,2,2,c[1]); R(g,bx-2,by-1,4,1,c[3]); } else { B(g,bx-3,by-3,6,6,c[1]); R(g,bx-1,by+3,2,4,c[2]); } return; }
-  for (i = 0; i < 6; i++) { var a = i*T/6+.5; R(g,x+cos(a)*6*s-1,y-8+sin(a)*5*s-1,2,2,W); }
-  if (f < d+.6) spark(g,x,y-8,rnd(4*s),c[1]);
-});
 // 고니. 화투 한 장이 돌면서 곧게 날아간다.
 guest('goni', ['#e0443c','#22222c','#ffe45c','#ff8a5a'], 'swoosh', 'back', 'line', function (g,p,f,x,y,s,c) {
   var q = ease(u01(f*1.5)), L = min(94,p.reach), l = L*q, cx = x+p.dx*l, cy = y-7+p.dy*l, z = s > 1 ? 3 : 2, flip = rnd(f*18)%2, i;
@@ -158,13 +149,6 @@ guest('goni', ['#e0443c','#22222c','#ffe45c','#ff8a5a'], 'swoosh', 'back', 'line
   if (!p.lean) for (i = 0; i < 3; i++) { var u = (f*2+i/3)%1; R(g,x+p.dx*l*(.2+i*.25)-2,y-4+p.dy*l*(.2+i*.25)+u*10,4,3,i%2 ? c[1] : W); }
 });
 // ── 승려 ──
-// 진모리. 뒤돌려 차기 한 방. 바람이 초승달 꼴로 감긴다.
-guest('mori', ['#6ac4ff','#27447a','#ffffff','#ffe45c'], 'kick', 'spin', 'tile', function (g,p,f,x,y,s,c) {
-  var m = Math.sqrt(p.bx*p.bx+p.by*p.by), ax = m ? -p.bx/m : p.dx, a0 = Math.atan2(m ? -p.by : p.dy, m ? -p.bx : p.dx), sw = ease(u01(f*3))*4.4, n = p.lean ? 8 : 13, i;
-  for (i = 0; i < n; i++) { var t = i/(n-1), a = a0+2.2-sw*t, r = (14+6*sin(t*PI))*s, w = rnd(sin(t*PI)*3)+2; R(g,x+cos(a)*r-w/2,y-7+sin(a)*r*.8-w/2,w,w,t > .7 ? W : c[1]); }
-  var e = ease(u01((f-.25)/.75)); ring(g,x,y+4,26*s*e,13*s*e,10,2,c[1],0);
-  for (i = 0; i < 3; i++) R(g,x+ax*(14+i*9)*s*e-1,y-7-i*3,3,2,W);
-});
 // 또치. 긴 다리로 걷어차고 깃털이 흩날린다.
 guest('ttochi', ['#f2a03a','#8a5a3c','#ffffff','#ffc86a'], 'kick', 'hop', 'self', function (g,p,f,x,y,s,c) {
   var d = p.dx < 0 ? -1 : 1, a = -2.2+d*T*.9*ease(u01(f*1.6)), r = 26*s, n = p.lean ? 5 : 9, i;

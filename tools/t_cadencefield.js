@@ -9,6 +9,14 @@ module.exports=async (page,shot,L)=>{
     let fields=0,duels=0,inherited=0;
     const counts=[];
     const correction={
+      phantom:['0.8,1.4','1,1.8'],
+      cyclops:['1.276,1.559','0.901,0.901,1.802'],
+      mori:['3.6','2.132,2.606'],
+      toru:['2.2','2.9'],
+      vegeta:['2.2','2.9'],
+      narutto:['3','3.8'],
+      huidong:['1.6','2'],
+      po:['3.6','4.6'],
       nupi:['2.1','1.145,1.717'],
       toni:['2.2','2.9'],
       gonan:['3.2','4'],
@@ -105,13 +113,16 @@ module.exports=async (page,shot,L)=>{
         if(after&&!field){
           const M=D.ultMotion,actor=v.vu[u.id],victim=v.vu[target.id];
           const traces=[];
-          if(['mahito','hansolo','dumbledore','jiraiya','pito','gonan','megumi','jjangi','orochimaru'].includes(id)||big&&['hunk','todo','nupi','nezuko'].includes(id))traces.push([actor,'attire'],[victim,'snare']);
-          if(id==='krillin'&&big)traces.push([actor,'attire'],[victim,'splinter']);
+          if(['phantom','toru','mahito','hansolo','dumbledore','jiraiya','pito','gonan','megumi','jjangi','orochimaru'].includes(id)||big&&['hunk','todo','nupi','nezuko'].includes(id))traces.push([actor,'attire'],[victim,'snare']);
+          if((id==='krillin'||id==='cyclops')&&big||id==='phantom')traces.push([actor,'attire'],[victim,'splinter']);
           if(id==='nostradamus')traces.push([actor,'attire'],[victim,'seam']);
           if(id==='nostradamus'&&big)traces.push([victim,'splinter']);
           if(id==='maitogai')traces.push([actor,'attire'],[victim,big?'snare':'seam']);
-          if(id==='toni'&&big)traces.push([victim,'seam']);
-          if(id==='toni'||id==='johnny'||id==='ulquiorra'&&big)traces.push([actor,'attire'],[victim,'cinder']);
+          if(id==='narutto'&&big)traces.push([victim,'snare']);
+          if(id==='huidong')traces.push([actor,'attire'],[victim,'seam']);
+          if(id==='huidong'&&big)traces.push([victim,'cinder']);
+          if((id==='toni'||id==='vegeta')&&big)traces.push([victim,'seam']);
+          if(id==='toni'||id==='vegeta'||id==='narutto'||id==='johnny'||id==='ulquiorra'&&big)traces.push([actor,'attire'],[victim,'cinder']);
           if(id==='skat')traces.push([actor,'attire'],[victim,big?'snare':'seam']);
           if(id==='luke')traces.push([actor,'attire']);
           if(id==='mikasa'||id==='sauron')traces.push([actor,'attire'],[victim,'seam']);
@@ -328,5 +339,5 @@ module.exports=async (page,shot,L)=>{
     return {fields,duels,inherited,errors:D.skfx.stat.err,counts};
   },roster);
   console.log('hits',result.counts.join(','));
-  L.assert(result.fields===584&&result.duels===1168&&result.inherited===1104&&!result.errors,'들판 584회, 전당 양쪽 1168회와 계승 1104회');
+  L.assert(result.fields===600&&result.duels===1200&&result.inherited===1136&&!result.errors,'들판 600회, 전당 양쪽 1200회와 계승 1136회');
 };

@@ -6,7 +6,7 @@ var DS = globalThis.DS = globalThis.DS || {};
 'use strict';
 var X = DS.skfx, H = DS.WI_FXH, V = DS.WI_VFX, VX = DS.VX || {};
 if (!X || !H || !V || !DS.WI_DOOM_IDS) return;
-var R = H.rect, W = '#fffff1', D = '#201531', GOLD = '#f2c84a', STEEL = '#68738e', T = Math.PI * 2, sin = Math.sin, cos = Math.cos, E = X.ease, hs = X.hs;
+var R = H.rect, W = '#fffff1', D = '#201531', STEEL = '#68738e', T = Math.PI * 2, sin = Math.sin, cos = Math.cos, E = X.ease, hs = X.hs;
 var seen = {};      // 시험이 읽는다: 그 사람의 그림이 실제로 그려진 횟수
 DS.WI_DOOM_FX = { seen: seen, kinds: {} };
 // ── 그리는 도구 ──
@@ -277,18 +277,6 @@ fxdef('kate', ['#a86aff', '#e8423a', '#ffd23f'], ['#d08aff', '#ff5a4a', '#fff36a
     a = i * T / 6 + k; r = (4 + t * 15) * K;
     O(g, x + cos(a) * r - 1, y - 6 + sin(a) * r * 0.6 + (k === 2 ? t * t * 14 : -sin(t * 3.14) * 4) - 1, 2, 2, k === 3 ? c[1 + i % 3] : i % 2 ? hc : c[4], c[0]);
   }
-});
-// 사이클롭스. 눈높이에서 붉은 빛줄기가 곧게 뻗는다. 각성하면 안경 없이 더 굵게 쏟아진다.
-fxdef('cyclops', ['#ff2a2a', '#8a0f1c', '#ffc0b0'], ['#ff4a3a', '#b0101c', '#fff0e0'], 'fireRoar', 'back', 'line', {}, function (g, p, f, x, y, c) {
-  var K = p.up ? 1.6 : 1, q = E(Math.min(1, f * 3)), l = p.reach * q + 6, fl = f > 0.7 ? (1 - f) / 0.3 : 1, w = Math.max(1, (7 + sin(f * 40)) * K * fl), hy = y - 11, i, t, a, r = 5 + 3 * K;
-  beam(g, x, hy, p.dx, p.dy, 5, l, w + 4, c[2]); beam(g, x, hy, p.dx, p.dy, 5, l, w, c[1]); beam(g, x, hy, p.dx, p.dy, 5, l, Math.max(1, w - 4), c[3]);
-  for (i = 0; i < 4; i++) {
-    t = 5 + ((f * 3 + i / 4) % 1) * (l - 5);
-    R(g, x + p.dx * t - p.dy * (w / 2 + 3) - 1, hy + p.dy * t + p.dx * (w / 2 + 3) - 1, 3, 2, c[3]); R(g, x + p.dx * t + p.dy * (w / 2 + 3) - 1, hy + p.dy * t - p.dx * (w / 2 + 3) - 1, 3, 2, c[3]);
-  }
-  for (i = 0; i < 6; i++) { a = i * T / 6 + f * 8; O(g, x + p.dx * l + cos(a) * r - 1, hy + p.dy * l + sin(a) * r - 1, 2, 2, i % 2 ? c[4] : c[1], c[2]); }
-  if (!p.up) { O(g, x - 5, hy - 1, 10, 3, GOLD, c[0]); R(g, x - 3, hy, 6, 1, c[1]); }
-  else spark(g, x, hy, 4, c[1]);
 });
 // ── 신관 ──
 // 수 스톰. 맑은 방울이 부풀어 몸을 감싸고, 지켜 주는 이마다 작은 방울이 하나씩 씌워진다.

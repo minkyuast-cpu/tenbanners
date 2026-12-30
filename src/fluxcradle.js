@@ -6,23 +6,8 @@ var ramp=P.ramp,out=P.out,sat=D.stellar.brush.sat,pi=Math.PI,sin=Math.sin,cos=Ma
 var ink='#130f25',iron='#363556',steel='#8591ad',wine='#75152b',red='#d42c31',coral='#ff7351';
 var brass='#c66b21',gold='#ffca3a',hot='#fff2a2',navy='#132875',blue='#156be2',ice='#2deaff',pale='#bdffff',white='#fffff6';
 function read(c,ev,i){
-  var a=c.flux,e=ev[i],v=c.V,b=M.readVolley(c,ev,i,null,sight);
+  var a=c.flux,e=ev[i],v=c.V,b=M.readScorch(c,ev,i,sight,slag,sleeve);
   if(!b)return;
-  if(e.last){
-    // 별개의 두 상태다. 보호막이 피해를 다 받아도 실제로 남은 화상이나 표식은 붙인다.
-    for(var j=0;j<a.marks.length;j++){
-      var id=a.marks[j].id,z=v.vu[id];z.seam.full=z.u.st.mark.t;
-      a.links.push({id:id,slot:'seam'});
-    }
-    while(++i<ev.length){
-      var h=ev[i];if(M.beatBoundary(h.t))break;
-      if(h.t!=='status'||h.s!=='burn'||!e.ids||e.ids.indexOf(h.id)<0)continue;
-      var w=v.vu[h.id];if(!w||w.gone||w.u.side===c.u.side)continue;
-      var st=M.activeStatus(c,w,ev,i,a.heat);if(!st)continue;
-      M.clasp(c,w,'st','burn',slag);w.cinder.full=st.t;a.links.push({id:h.id,slot:'cinder'});
-    }
-    M.wearLinked(c,a.links,null,sleeve);
-  }
   if(!M.visibleCaster(v,a))return;
   if(!b.hits.length){if(b.blocks.length)c.sfx('guard');return;}
   var x=a.x/16-.5,y=a.y/16-.5;
@@ -100,13 +85,8 @@ function palm(g,k,open,weak,small){
   oval(g,4,0,3+2*k,4+3*k,weak?coral:ice);oval(g,5,0,2+k,3+2*k,white);
   if(!small)glint(g,5,0,.37+.54*k,pale);
 }
-function move(w,v,pose,step){
-  if(v.calmN)return {walk:0,jab:0,hit:0,t:0};
-  return {walk:step===1?1:step===2?-1:0,jab:w.lunge?sin(pi*sat(w.lunge.t)):pose==='atk'?1:0,
-    hit:w.hit?sin(pi*sat(w.hit.t)):pose==='hit'?1:0,t:v.gclk};
-}
 function sleeve(g,a,w,v,front,name,pose,step){
-  var m=move(w,v,pose,step),h=M.wrist(a,name,v.calmN?'':pose),small=M.compact(v);
+  var m=M.firingPose(w,v,pose,step),h=M.wrist(a,name,v.calmN?'':pose),small=M.compact(v);
   if(!front){
     if(!a.big)return;
     place(g,-4-1.4*m.jab,-6+m.walk+m.hit,-2.44+.2*m.walk+.72*m.jab-.54*m.hit,.43*h.z);
@@ -120,7 +100,7 @@ function sleeve(g,a,w,v,front,name,pose,step){
   g.restore();
 }
 function slag(g,a,w,v,front,name,pose,step){
-  var m=move(w,v,pose,step),f=sin(16*m.t);
+  var m=M.firingPose(w,v,pose,step),f=sin(16*m.t);
   place(g,-3-m.jab+.8*m.walk,-1+m.hit,.18*m.walk-.33*m.jab+.42*m.hit,.46+.13*m.hit);
   g.globalAlpha*=ramp(4*w.u.st.burn.t/w.cinder.full);
   poly(g,ink,[-9,-4,5,-4,9,0,5,4,-9,3]);
@@ -130,7 +110,7 @@ function slag(g,a,w,v,front,name,pose,step){
   box(g,white,-4,-2,7,2);g.restore();
 }
 function sight(g,a,w,v,front,name,pose,step){
-  var m=move(w,v,pose,step);
+  var m=M.firingPose(w,v,pose,step);
   place(g,5+.68*m.walk+m.jab,-7+.9*m.hit,.17*m.walk+.56*m.jab-.38*m.hit,.52+.15*m.hit);
   g.globalAlpha*=ramp(4*w.u.st.mark.t/w.seam.full);
   for(var s=-1;s<=1;s+=2){

@@ -5,63 +5,16 @@ var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
 var X = DS.skfx, U = DS.ultfx; if (!X || !U) return;
-var sin = Math.sin, cos = Math.cos, PI = Math.PI, max = Math.max, min = Math.min, hs = X.hs, W = '#ffffff', u01 = U.u01, out = U.out, frame = U.frame;
-// 공용: 등록 · 맞은 이의 자리 · 둥근 판(점을 이어 만든 다각형) · 새
+var sin = Math.sin, cos = Math.cos, PI = Math.PI, max = Math.max, hs = X.hs, W = '#ffffff', u01 = U.u01, out = U.out, frame = U.frame;
+// 공용: 등록 · 둥근 판(점을 이어 만든 다각형)
 function reg(sid, big, guest, cast, beat, mark) { if (DS.SKILLS[sid]) X.reg(sid, { tier: big ? 5 : 4, guest: guest, own: 1, cast: function (c) { if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c); cast(c); }, beat: beat, mark: mark }); }
-function tgt(c) { var id = c.ids && c.ids[0], p = id != null ? c.pos(id) : null; return { id: id, x: p ? p[0] : c.cx, y: p ? p[1] : c.cy }; }
 function disc(g, x, y, rx, ry, keep) { if (!keep) g.beginPath(); for (var i = 0; i < 20; i++) { var a = i / 20 * PI * 2; g[i ? 'lineTo' : 'moveTo'](x + cos(a) * rx, y + sin(a) * ry); } g.closePath(); }
 function hoop(g, x, y, rx, ry, t) { disc(g, x, y, rx, ry); disc(g, x, y, max(0.1, rx - t), max(0.1, ry - t * ry / rx), 1); g.fill('evenodd'); }      // 둥근 테
-function bird(g, x, y, s, k) {      // 날개를 퍼덕이는 새 한 마리 (k: 날갯짓 0~1)
-  var w = s * (0.3 + 0.7 * k); g.beginPath(); g.moveTo(x - s, y - w); g.quadraticCurveTo(x - s * 0.3, y - w * 0.2, x, y + s * 0.2); g.quadraticCurveTo(x + s * 0.3, y - w * 0.2, x + s, y - w); g.quadraticCurveTo(x + s * 0.2, y + s * 0.3, x, y + s * 0.6); g.quadraticCurveTo(x - s * 0.2, y + s * 0.3, x - s, y - w); g.fill();
-}
 
-// ───────── 우치하 이타치 · 아마테라스 / 츠쿠요미: 검은 불 ─────────
-var IT = { core: '#07050a', rim: '#9a2a54', hot: '#ff4a5a', glow: '#3a0f2a', moon: '#c8202c' };
-// 까마귀가 흩어지고 붉은 눈이 한 번 빛난다
-X.kind('narutto_crow', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a = X.env(f, 0.05, 0.25), i, q, an, r, n = p.lean ? 5 : 9;
-  for (i = 0; i < n; i++) { q = u01(f * 1.6 - i * 0.04); an = hs(i, p.sd) * PI * 2 + q * (p.big ? 3 : 2); r = 6 + q * (p.big ? 46 : 34); var bx = x + cos(an) * r, by = y - 12 + sin(an) * r * 0.55 - q * 10, bs = 5 + hs(i + 9, p.sd) * 2.4, fk = V.calmN ? 0.6 : (sin(time * 22 + i) + 1) / 2; g.globalAlpha = a * (1 - q * 0.6); g.fillStyle = IT.rim; bird(g, bx, by - 0.8, bs + 0.9, fk); g.fillStyle = IT.core; bird(g, bx, by, bs, fk); }
-  q = u01((f - 0.35) / 0.4); if (p.eye && q > 0 && q < 1) { g.globalAlpha = sin(PI * q); g.fillStyle = IT.hot; disc(g, x + p.s * 2, y - 10, 2.2, 1.2); g.fill(); g.fillStyle = IT.core; g.fillRect(x + p.s * 2 - 0.5, y - 10.6, 1, 1.2); g.globalAlpha *= 0.4; g.fillStyle = IT.hot; g.fillRect(x + p.s * 2 - 9 * q, y - 10.2, 18 * q, 0.6); }
-  g.globalAlpha = 1;
-} });
-// 검은 불: 맞은 이를 따라가며 타오르는 큰 불꽃. 어두운 심지, 붉은 테, 옅은 번짐
-X.kind('narutto_fire', { L: 1, draw: function (g, p, f, time, V) {
-  var t = U.follow(V, p), up = out(f * 7), a = f > 0.75 ? (1 - f) / 0.25 : 1, H = p.h * up, w = p.w, k = V.calmN ? 0 : time * 9, i, n = 12, P = [];
-  for (i = 0; i <= n; i++) { var s = i / n, pk = i % 2 ? 0.42 : 1, hh = H * pk * (0.35 + 0.65 * sin(PI * s)) * (0.8 + 0.3 * sin(k + i * 1.7 + hs(i, p.sd) * 6)); P.push([(s - 0.5) * w * 2 + sin(k * 0.8 + i) * 1.2 * pk, -hh]); }
-  function fl(m, dy) { g.beginPath(); g.moveTo(-w * m, dy); for (i = 0; i <= n; i++) g.lineTo(P[i][0] * m, P[i][1] * m + dy); g.lineTo(w * m, dy); g.quadraticCurveTo(0, dy + 4 * m, -w * m, dy); g.closePath(); g.fill(); }
-  frame(g, t[0], t[1] + 5, 0, function () {
-    g.globalAlpha = a * 0.3; g.fillStyle = IT.glow; fl(1.3, 1); g.globalAlpha = a * 0.95; g.fillStyle = IT.rim; fl(1, 0);
-    g.globalAlpha = a * (f < 0.3 ? 0.95 : 0.95 - (f - 0.3) * 0.7); g.fillStyle = IT.core; fl(0.8, 0.4);      // 심지가 점점 옅어져 맞은 이가 비친다
-    for (i = 0; i < 6; i++) { var q = (f * 3 + hs(i, p.sd)) % 1; g.globalAlpha = a * (1 - q); g.fillStyle = i % 2 ? IT.hot : IT.core; g.fillRect((hs(i + 3, p.sd) - 0.5) * w * 1.6, -H * (0.6 + q * 0.7), 1.6, 2.4); }
-  });
-  g.globalAlpha = 1;
-} });
-// 붉은 달 (츠쿠요미): 하늘이 어두워지고 붉은 달이 떠오른다
-X.kind('narutto_moon', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a = X.env(f, 0.15, 0.25), r = p.r * out(f * 3);
-  g.globalAlpha = a * 0.25; g.fillStyle = IT.glow; disc(g, x, y, r * 1.5, r * 1.5); g.fill();
-  g.globalAlpha = a; g.fillStyle = IT.moon; disc(g, x, y, r, r); g.fill(); g.fillStyle = IT.core; g.globalAlpha = a * 0.35; disc(g, x + r * 0.3, y - r * 0.2, r * 0.75, r * 0.7); g.fill(); g.globalAlpha = 1;
-} });
+// 검은 불과 달은 emberfall.js에서 그린다. 박자는 ulttempo.js가 나눈다.
+X.def('w_narutto', { beats: [0.46] });
+X.def('w_narutto_x', { beats: [0.62] });
 X.sound && X.sound('nar_fire', function (tone, noise) { noise(0.38, 0.22, 380, 0.6, 0, 'lowpass'); tone(110, 55, 0.36, 'sawtooth', 0.08); }, 1.5);
-function itachi(sid, big) {
-  if (!DS.SKILLS[sid]) return; var T = big ? 0.62 : 0.46;
-  X.def(sid, { beats: [T] });      // 한 방 그대로, 눈이 빛날 틈만 둔다
-  reg(sid, big, 'narutto', function (c) {
-    var s = c.dx < -0.01 ? -1 : 1;
-    c.dim(T + 1.2).castPose(IT.rim).pose('sink', T, big ? 5 : 3).sfx('dark');
-    c.fx('narutto_crow', { x: c.ux, y: c.uy, s: s, big: big, eye: 1, lean: c.lite, dur: T + 0.5 });
-    if (big) { c.fx('narutto_moon', { x: (c.ux + c.cx) / 2, y: min(c.uy, c.cy) - 2.2, r: 20, dur: T + 1.7 }); c.wash(IT.glow, 0.08, T + 1.4); }
-    c.light(c.ux, c.uy - 0.6, 24, IT.hot, 0.45, T);
-  }, function (c) {
-    var t = tgt(c);
-    c.fx('narutto_fire', { x: t.x, y: t.y, tid: t.id, lx: t.x, ly: t.y, h: big ? 40 : 30, w: big ? 11 : 9, dur: big ? 1.5 : 1.3 });
-    c.boom('nar_fire').shake(big ? 0.3 : 0.18).light(t.x, t.y - 0.5, 36, IT.hot, 0.6, 0.6);
-    c.fx('stain', { x: t.x, y: t.y + 0.3, r: big ? 20 : 14, a: 0.6, c: IT.core, c2: IT.rim, dur: 2.6 });
-    c.spray(t.x, t.y - 0.4, [IT.core, IT.rim, IT.hot], big ? 14 : 9, -PI / 2, 1.2, { spd: 60, up: 30, life: 0.7, size: 2 });
-    if (big) { c.ring(t.x, t.y, 26, IT.moon, { inv: 1, dur: 0.5 }); c.fx('narutto_crow', { x: t.x, y: t.y, s: 1, big: 1, lean: c.lite, dur: 1.1 }); c.flash(IT.moon, 0.08); }
-  });
-}
-itachi('w_narutto', false); itachi('w_narutto_x', true);
 
 // 마다라의 두 낙하와 표식은 starfault.js에서 함께 그린다.
 
