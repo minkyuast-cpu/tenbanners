@@ -112,7 +112,6 @@ var V = {
   huatuo: { cast: function (c, gr) { rise(c, '#b8d070', gr); }, beat: function (c, i, l, gr) { c.fx('cloud', { x: c.ux, y: c.uy, hgt: 0, w: 36, c: '#d0e0a0', dur: 1.4 }); c.fx('stain', { x: c.ux, y: c.uy, r: 32, c: '#8aa060', dur: 1.6 }); impact(c, c.ux, c.uy, '#b8d070', '#6a5a3a', 40, 'holy', gr); } },
   sejong: { cast: function (c, gr) { rise(c, GOLD, gr); c.fx('book', { x: c.ux, y: c.uy, hgt: 18, c: '#c0303a', dur: 1.0 }); for (var k = 0; k < (gr ? 7 : 5); k++) c.fx('wi_glyph', { x: c.cx + c.rnd(1.6), y: c.cy + c.rnd(1.4), gi: k, h: 50, c: k % 2 ? GOLD : WHITE, dur: 0.9, d: k * 0.04 }); }, beat: function (c, i, l, gr) { impact(c, c.cx, c.cy, GOLD, '#c0303a', 36, 'runeTick', gr); c.fx('sigil', { x: c.cx, y: c.cy, r: 26, sides: 4, c: GOLD, dur: 1.0 }); } },
   zhuge: { cast: function (c, gr) { rise(c, '#ff8a3a', gr); c.pose('back', 0.24, 2); }, beat: function (c, i, l, gr) { c.fx('cone', { x: c.ux, y: c.uy, a: c.ang, spread: 0.5, len: 70, c: '#9fd8e0', c2: WHITE, dur: 0.5 }); lineHit(c, '#ff8a3a', '#ffd060', 'fireRoar', gr, function (x, y) { c.shape({ k: 'flame', x: x, y: y, dur: 0.4, c: '#ff8a3a' }); }); } },
-  merlin: { cast: function (c, gr) { rise(c, '#c8e8ff', gr); }, mark: function (c, e, gr) { c.fx('sigil', { x: c.cx, y: c.cy, r: 18, sides: 0, c: '#b080ff', dur: e.dur + 0.2 }); c.fx('orb', { x: c.ux, y: c.uy, x1: c.cx, y1: c.cy, h: 10, s: gr ? 2.6 : 2, c: '#a060f0', dur: e.dur }); }, beat: function (c, i, l, gr) { c.fx('crack', { x: c.cx, y: c.cy, r: 16, n: 6, c: '#b080ff', dur: 1.4 }); impact(c, c.cx, c.cy, '#b080ff', '#5a3a8a', 32, 'thunderBig', gr); } },
   dracula: { cast: function (c, gr) { rise(c, '#a8202a', gr); }, beat: function (c, i, l, gr) { c.fx('wi_bat', { x: c.ux, y: c.uy, n: gr ? 10 : 7, r: 30, dur: 1.0 }); c.fx('stain', { x: c.ux, y: c.uy, r: 30, c: '#4a0a14', dur: 1.6 }); impact(c, c.ux, c.uy, '#a8202a', '#1a1620', 40, 'dark', gr); } },
   faust: { cast: function (c, gr) { rise(c, '#c8303a', gr); }, beat: function (c, i, l, gr) { c.fx('sigil', { x: c.cx, y: c.cy, r: 28, sides: 5, skip: 2, c: '#c8303a', dur: 1.2 }); c.fx('stain', { x: c.cx, y: c.cy, r: 26, c: '#5a1a2a', dur: 1.6 }); impact(c, c.cx, c.cy, '#c8303a', '#7a4ac0', 36, 'curse', gr); } },
   nostra: { cast: function (c, gr) { rise(c, '#c8b8ff', gr); }, mark: function (c, e) { c.fx('sigil', { x: c.cx, y: c.cy, r: 26, sides: 6, skip: 2, c: '#c8b8ff', dur: e.dur + 0.2 }); for (var k = 0; k < 3; k++) c.fx('column', { x: c.cx + (k - 1) * 0.9, y: c.cy + (k % 2 ? 0.5 : -0.4), w: 12, h: 70, c: '#1a1424', a: 0.75, dur: e.dur + 0.3 }); }, beat: function (c, i, l, gr) { c.fx('stain', { x: c.cx, y: c.cy, r: 30, c: '#1a1424', dur: 1.4 }); impact(c, c.cx, c.cy, '#6a4a9a', '#1a1424', 40, 'curse', gr); } }
@@ -839,37 +838,6 @@ piece('zhugeliang', ['#ff8a3a', '#c8322c', '#ffd060', '#ffb03a', '#f4f0e8', '#c8
 HV.zhugeliang = { cast: function (c, gr) { rise(c, '#ff8a3a', gr); c.pose('back', 0.24, 2); put(c, 'zhugeliang', 0, c.ux, c.uy, gr, { dur: .9, sf: .45 }); },
   beat: function (c, i, l, gr) { c.fx('cone', { x: c.ux, y: c.uy, a: c.ang, spread: 0.5, len: 70, c: '#9fd8e0', c2: WHITE, dur: 0.5 }); put(c, 'zhugeliang', 1, c.ux, c.uy, gr, { dur: 1.0, sf: .45 }); lineHit(c, '#ff8a3a', '#ffd060', 'fireRoar', gr, function (x, y) { c.shape({ k: 'flame', x: x, y: y, dur: 0.4, c: '#ff8a3a' }); }); } };
 
-piece('merlin', ['#b080ff', '#5a3a8a', '#f0e0ff', '#d0a0ff', '#4a9aff', '#ff4a4a', '#2a1a3a'], function (g, p, f, x, y, s, c, A) {
-  var i, tl = Math.sqrt(p.tx * p.tx + p.ty * p.ty) || 1, vx = p.tx / tl, vy = p.ty / tl, t = f * p.dur;
-  if (p.m === 1) {      // 삼켜지는 자리
-    var R = rnd(15 * s * (1 - ease(sg(f, 0, .3)))), k = sg(f, .3, 1), cy = y - 3;
-    if (R > 1) { odisc(g, x, cy, R, c[1]); disc(g, x, cy, R * .62, c[7]); disc(g, x, cy, R * .25, WHITE); }
-    for (i = 0; i < (p.lean ? 5 : 8); i++) { var a = i * T2 / 8 + .2, rr = f < .3 ? 26 * (1 - sg(f, 0, .3)) + 6 : 6 + 28 * ease(k); g.globalAlpha = A * (f < .3 ? 1 : 1 - k); Bx(g, x + cos(a) * rr - 1, cy + sin(a) * rr * .7 - 1, 3, 3, i % 2 ? c[1] : c[2]); }
-    if (k > 0) { g.globalAlpha = A * (1 - k); ringD(g, x, y + 5, 8 + 24 * ease(k), 4 + 12 * ease(k), 14, 2, c[3], 0); }
-    g.globalAlpha = A;
-    return;
-  }
-  if (p.m === 2) {      // 파인 길
-    var n = max(4, rnd(tl / 5)), m = n * sg(f, 0, .12), px, py;
-    for (i = 1; i <= m; i++) { px = x + p.tx * i / n; py = y + 5 + p.ty * i / n; rect(g, px - 3, py - 2, 6, 4, c[2]); }
-    for (i = 1; i <= m; i++) { px = x + p.tx * i / n; py = y + 5 + p.ty * i / n; rect(g, px - 2, py - 1, 4, 2, K); if (f < .4 && i % 2) rect(g, px - 1, py - 1, 2, 1, c[1]); }
-    return;
-  }
-  var a1 = ease(sg(f, 0, .42)), gro = sg(f, .42, .6), go = sg(f, .6, 1), ox = x + vx * 9, oy = y - 6 + vy * 9, sx = ox + (p.tx - vx * 9) * go * go, sy = oy + (p.ty - vy * 9 + 3) * go * go;
-  if (a1 < 1) {
-    for (i = -1; i <= 1; i += 2) { var bx = ox - vy * i * 11 * (1 - a1), by = oy + vx * i * 11 * (1 - a1) - 2; ringD(g, bx, by, 6, 6, 4, 1, i < 0 ? c[5] : c[6], t * 8 * i); odisc(g, bx, by, 3, i < 0 ? c[5] : c[6]); rect(g, bx - 1, by - 1, 2, 2, WHITE); }
-    return;
-  }
-  var R2 = rnd((3 + 4 * gro) * s);
-  for (i = 1; i <= 3; i++) if (go > i * .1) { g.globalAlpha = A * (.5 - i * .12); disc(g, sx - vx * i * 9 * go, sy - vy * i * 9 * go, max(1, R2 - i), c[1]); }
-  g.globalAlpha = A;
-  odisc(g, sx, sy, R2, c[1]); disc(g, sx - 1, sy - 1, max(1, R2 - 3), c[3]);
-  for (i = 0; i < 4; i++) { var a2 = t * 20 + i * PI / 2; rect(g, sx + cos(a2) * (R2 + 3) - 1, sy + sin(a2) * (R2 + 3) - 1, 2, 2, i % 2 ? c[5] : c[6]); }
-});
-HV.merlin = { cast: function (c, gr) { rise(c, '#c8e8ff', gr); },
-  mark: function (c, e, gr) { c.fx('sigil', { x: c.cx, y: c.cy, r: 18, sides: 0, c: '#b080ff', dur: e.dur + 0.2 }); put(c, 'merlin', 2, c.ux, c.uy, gr, { dur: 1.6, d: c.calm ? 0 : e.dur * 0.6, sf: .3, L: 0 }); put(c, 'merlin', 0, c.ux, c.uy, gr, { dur: e.dur, sf: .55, ein: .03, eout: .02 }); },
-  beat: function (c, i, l, gr) { c.fx('crack', { x: c.cx, y: c.cy, r: 16, n: 6, c: '#b080ff', dur: 1.4 }); put(c, 'merlin', 1, c.cx, c.cy, gr, { dur: 1.0, sf: .12, ein: .02 }); impact(c, c.cx, c.cy, '#b080ff', '#5a3a8a', 32, 'thunderBig', gr); } };
-
 
 piece('dracula', ['#a8202a', '#4a0a14', '#ff6a6a', '#d83040', '#1a1620', '#e05060', '#7a1420'], function (g, p, f, x, y, s, c, A) {
   var i, t = f * p.dur;
@@ -1321,12 +1289,10 @@ piece('blast', function (g, p, f, x, y, s, t) {
   }
 }, .3);
 
-
 var FIST = ['.0000000.', '050505050', '055555550', '055555550', '000000550', '055550550', '.0222220.', '.0000000.'];
 piece('fist', function (g, p, f, x, y, s, t) {
   var q = ease(seg(t, 0, .08)), back = seg(t, .2, p.dur), l = p.R * q * (1 - back * .6), fx = x + p.dx * l, fy = y - 5 + p.dy * l, z = (p.big ? 2.3 : 1.6) * s, c = [K, 0, p.c2, 0, W, p.c];
   al(g, 1 - back);
-  if (p.arm) { lnO(g, x + p.dx * 5, y - 5 + p.dy * 5, fx - p.dx * 5, fy - p.dy * 5, 3, p.c); if (p.hot) for (var i = 0; i < 3; i++) R(g, x + p.dx * l * (i + 1) / 4, y - 9 + p.dy * l * (i + 1) / 4 - ((t * 30 + i * 3) % 6), 2, 2, W); }
   stamp(g, FIST, c, fx, fy, z, p.dx < 0);
   if (q >= 1 && t < .3) { al(g, 1 - seg(t, .08, .3)); spark(g, fx + p.dx * 8 * s, fy + p.dy * 8 * s, rnd((p.big ? 10 : 6) * s), W); if (p.big) ringD(g, fx + p.dx * 8 * s, fy + p.dy * 8 * s, 6 + 14 * seg(t, .08, .3), 6 + 14 * seg(t, .08, .3), 10, 2, p.c, 0); }
 }, .22);
@@ -1515,7 +1481,6 @@ var V = {
   choemuseon: { cast: function (c, gr) { rise(c, '#ff8a3a', gr); }, mark: function (c, e, gr) { c.fx('sigil', { x: c.cx, y: c.cy, r: 24, sides: 0, c: '#ff8a3a', dur: e.dur + 0.6 }); put(c, 'cannon', c.ux + c.dx * 0.9, c.uy + c.dy * 0.9, gr, e.dur + 0.5); for (var k = 0; k < 6; k++) c.fx('orb', { x: c.ux + c.dx * 1.4, y: c.uy + c.dy * 1.4 - 0.6, x1: c.cx + c.rnd(1.6), y1: c.cy + c.rnd(1.6), h: 34, head: 'ember', s: 1, c: '#ff8a3a', dur: e.dur - 0.1 - (k % 3) * 0.16, d: 0.1 + (k % 3) * 0.16 }); },
     beat: function (c, i, l, gr) { var bx = c.cx + c.rnd(1.2), by = c.cy + c.rnd(1.2); put(c, 'blast', l ? c.cx : bx, l ? c.cy : by, gr, 0.75, { big: l ? 1 : 0 }); c.burst(bx, by, ['#ff8a3a', '#ffd060', WHITE], 8, { spd: 44, life: 0.35 }); c.light(c.cx, c.cy, 30, '#ff8a3a', 0.6, 0.25).boom('emberPop'); if (l) impact(c, c.cx, c.cy, '#ff8a3a', '#ffd060', 38, 'fireRoar', gr); } },
   samyeong: { cast: function (c, gr) { rise(c, '#e8d8a0', gr); }, beat: function (c, i, l, gr) { var a = c.ang + i * 2.1 + 0.4; c.lunge(Math.cos(a), Math.sin(a)); put(c, 'fist', c.ux, c.uy, gr, 0.5, { dx: Math.cos(a), dy: Math.sin(a) * 0.7, R: 15, big: l ? 1 : 0, c: gr ? '#ffd870' : '#e8b888', c2: '#8a5a3a' }); c.burst(c.ux + Math.cos(a), c.uy + Math.sin(a) * 0.7 - 0.2, ['#e8d8a0', WHITE], 5, { spd: 40, life: 0.25 }); c.shake(0.16).boom('punch'); if (l) { put(c, 'beads', c.ux, c.uy, gr, 1.3, { c: gr ? '#e08a3a' : '#b87a3a' }); impact(c, c.ux, c.uy, '#e8d8a0', '#a8302a', 30, 'chant', gr); } } },
-  luffy: { cast: function (c, gr) { rise(c, '#e8b888', gr); }, beat: function (c, i, l, gr) { var j = l ? 0 : (i % 2 ? 0.3 : -0.3), tx = (c.cx - c.ux) - c.dy * j, ty = (c.cy - c.uy) + c.dx * j, d = Math.sqrt(tx * tx + ty * ty) || 1; c.lunge(c.dx, c.dy); put(c, 'fist', c.ux, c.uy, gr, l ? 0.6 : 0.36, { dx: tx / d, dy: ty / d, R: Math.max(8, d * 16 - 8), arm: 1, big: l ? 1 : 0, hot: gr ? 1 : 0, c: gr ? '#ff8a6a' : '#e8b888', c2: gr ? '#c8402a' : '#a8703a', x1: c.cx, y1: c.cy }); c.burst(c.cx, c.cy - 0.2, [gr ? '#ff8a3a' : '#e8b888', WHITE], 3, { spd: 40, life: 0.2 }); c.shake(0.14).boom('punch'); if (l) impact(c, c.cx, c.cy, gr ? '#ff8a3a' : '#c8282e', '#e8c050', 28, 'quakeHit', gr); } },
   naruto: { cast: function (c, gr) { rise(c, '#ffa040', gr); }, beat: function (c, i, l, gr) { if (!i) { put(c, 'poof', c.ux, c.uy, gr, 0.8); put(c, 'rasen', c.ux, c.uy, gr, 0.85, { T: 0.3, d: 0.6, c: gr ? '#ffb03a' : '#7ac8ff' }); c.burst(c.ux, c.uy - 0.3, ['#ffa040', WHITE], 10, { spd: 50, life: 0.4 }); c.boom('swoosh'); } else impact(c, c.ux, c.uy, '#7ac8ff', '#ffa040', 38, 'whirl', gr); } },
   janggeum: { cast: function (c, gr) { rise(c, '#f0c890', gr); put(c, 'soban', c.ux, c.uy, gr, 1.7); },
     beat: function (c, i, l, gr) { c.hits(function (x, y, k) { if (Math.abs(x - c.ux) + Math.abs(y - c.uy) > 0.3) put(c, 'bowl', x, y, gr, 1.4, { d: 0.1 + k * 0.05 }); c.burst(x, y - 0.4, ['#f0c890', '#e8dcc8', WHITE], 3, { up: 30, grav: -10, spd: 8, life: 0.6 }); }, c.lite ? 5 : 10); c.fx('shock', { x: c.ux, y: c.uy, r: gr ? 60 : 46, c: '#f0c890', c2: '#e8dcc8', w: 2, dur: 0.6 }); c.light(c.ux, c.uy, 36, '#f0c890', 0.7, 0.5).flash('#f0c890', 0.06).wash('#f0c890', gr ? 0.08 : 0.06, 0.7).boom('heal'); } },
@@ -1529,7 +1494,7 @@ var V = {
 };
 for (var k in V) V0[k] = V[k];
 DS.WI2_IDS.forEach(function (id) {
-  if (id === 'hippocrates' || id === 'williamtell' || id === 'link' || id === 'daenerys' || id === 'frankenstein' || id === 'tanjiro') return;      // 전용 그림에서 실제 타격에 맞춰 그린다.
+  if (id === 'hippocrates' || id === 'williamtell' || id === 'link' || id === 'daenerys' || id === 'frankenstein' || id === 'tanjiro' || id === 'luffy') return;      // 전용 그림에서 실제 타격에 맞춰 그린다.
   var w = DS.WI[id]; if (!w) return;
   ['', '_x'].forEach(function (sfx) {
     var sid = 'w_' + id + sfx, S = DS.SKILLS[sid]; if (!S) return;
@@ -1620,7 +1585,7 @@ var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
 var X = DS.skfx, H = DS.WI_FXH, V0 = DS.WI_VFX; if (!X || !X.reg || !H || !V0 || !DS.WI3_IDS) return;
-var GOLD = '#ffd870', WHITE = '#ffffff', rect = H.rect, con = H.con, rise = H.rise, impact = H.impact, allyGlow = H.allyGlow, oneHit = H.oneHit;
+var GOLD = '#ffd870', WHITE = '#ffffff', rect = H.rect, con = H.con, rise = H.rise, impact = H.impact, allyGlow = H.allyGlow;
 
 
 var K = '#1b1626', W = '#fffff1', PI = Math.PI, T2 = PI * 2, sin = Math.sin, cos = Math.cos, abs = Math.abs, min = Math.min, max = Math.max, rnd = Math.round, hs = X.hs, ease = X.ease;
@@ -1661,7 +1626,7 @@ function sweep(c, A, B2, snd, gr, fn) {
 }
 
 var FIST = ['.0000000.', '050505050', '055555550', '055555550', '000000550', '055550550', '.0222220.', '.0000000.'];
-var HAND = ['.0.0.0.', '0505050', '0505050', '0555550', '0555550', '.05550.', '..000..'], SKIN = [K, K, '#b88860', K, W, '#f0c8a0'];
+var HAND = ['.0.0.0.', '0505050', '0505050', '0555550', '0555550', '.05550.', '..000..'];
 
 function allies(c, r, fn, mx) {
   var V = c.V, u = c.u, id, w, n = 0; if (!u) return;
@@ -1941,27 +1906,6 @@ piece('longarrow', 1, function (g, p, f, x, y, s) {
 }, [0.02, 0.3, 0.6]);
 
 
-piece('ripple', 0, function (g, p, f, x, y, s) {
-  var n = p.lean ? 8 : 14, blue = p.up ? '#bfe8ff' : '#6ab8e8', i;
-  for (i = 0; i < 3; i++) { var k = (f * 1.6 + i / 3) % 1, r = (6 + 26 * k) * s; ring(g, x, y + 5, r, r * 0.5, n, 2, k > 0.7 ? '#2f6fa8' : blue, i); }
-  for (i = 0; i < (p.lean ? 3 : 6); i++) { var u = (f * 1.3 + hs(i, 4)) % 1, a = i * T2 / 6; rect(g, x + cos(a) * 13 * s - 1, y + 3 + sin(a) * 6 * s - sin(u * PI) * 12 * s, 2, 3, W); }
-}, [0.1, 0.3, 0.5]);
-
-piece('kick', 1, function (g, p, f, x, y, s) {
-  var b = p.beat % 4, a0 = [-2.5, -0.6, 2.6, 0.5][b], sw = (b % 2 ? 1 : -1) * 2.4, q = ease(u01(f / 0.4)), R = 13 * s, n = p.lean ? 5 : 9, i, o, a, hx, hy;
-  for (o = 0; o < 2; o++) for (i = 0; i <= n; i++) { var t = i / n * q, z = i > n - 3 ? 4 : 2; a = a0 + sw * t; if (!o) rect(g, x + cos(a) * R - z / 2 - 1, y - 7 + sin(a) * R * 0.8 - z / 2 - 1, z + 2, z + 2, K); else rect(g, x + cos(a) * R - z / 2, y - 7 + sin(a) * R * 0.8 - z / 2, z, z, i === n ? W : p.up ? '#fff0a0' : '#f0c830'); }
-  a = a0 + sw * q; hx = x + cos(a) * R * 0.8; hy = y - 7 + sin(a) * R * 0.64;
-  B(g, hx - 3, hy - 2, 6, 4, '#1a1a22'); rect(g, hx - 3, hy + 1, 6, 1, W);
-  if (q >= 1 && f < 0.75) spark(g, x, y - 7, 4, W);
-}, [0.02, 0.3, 0.4]);
-
-piece('inch', 1, function (g, p, f, x, y, s) {
-  var z = s > 1 ? 3 : 2, k = u01(f / 0.07), fx = x - p.dx * (13 - 5 * k), fy = y - 7 - p.dy * (13 - 5 * k), a0 = Math.atan2(p.dy, p.dx), i, j;
-  for (j = 0; j < 3; j++) { var u = u01((f - 0.07 - j * 0.1) / 0.5); if (u <= 0 || u >= 1) continue; var r = (6 + 32 * u) * s; for (i = -4; i <= 4; i++) { var a = a0 + i * 0.2; rect(g, x + cos(a) * r - 2, y - 7 + sin(a) * r * 0.8 - 2, 4, 4, '#2f6fa8'); rect(g, x + cos(a) * r - 1, y - 7 + sin(a) * r * 0.8 - 1, 2, 2, j % 2 ? '#bfe8ff' : W); } }
-  stamp(g, FIST, SKIN, fx, fy, z, p.dx < 0);
-  if (f > 0.05 && f < 0.3) spark(g, x - p.dx * 3, y - 7 - p.dy * 3, rnd(6 * s), '#f0c830');
-}, [0.02, 0.3, 0.3]);
-
 piece('pray', 1, function (g, p, f, x, y, s) {
   var k = ease(u01(f / 0.16)), gap = rnd(10 * (1 - k)), py = y - 24 - 4 * s, gold = p.up ? '#fff0a8' : '#f0d070', c = [K, K, K, K, W, gold], i;
   if (k >= 1) for (i = 0; i < (p.lean ? 6 : 12); i++) { var a = i * T2 / 12, r = (11 + 9 * u01((f - 0.16) / 0.5)) * s; rect(g, x + cos(a) * r - 2, py + sin(a) * r - 2, 4, 4, '#a87a10'); rect(g, x + cos(a) * r - 1, py + sin(a) * r - 1, 2, 2, i % 2 ? gold : W); }
@@ -2166,7 +2110,6 @@ var V = {
   lancelot: { cast: function (c, gr) { rise(c, '#c8ccd6', gr); c.pose('back', 0.3, 3); }, beat: function (c, i, l, gr) { put(c, 'spear', c.ux, c.uy, gr, 0.7, far(c)); c.ghost(-c.dx, -c.dy, '#3a2a5a', 0.3, 0.5); sweep(c, '#e2e8f0', '#8a5ad8', 'charge', gr); c.hits(function (x, y) { put(c, 'pin', x, y, gr, 1.5); }, c.lite ? 2 : 4); c.streak(gr ? 8 : 6, c.ang, '#8a5ad8', 0.5, 0.25); } },
   spartacus: { cast: function (c, gr) { rise(c, '#ffe45c', gr); c.pose('sink', 0.25, 3); put(c, 'titanbolt', c.ux, c.uy, gr, 0.6); }, beat: function (c, i, l, gr) { put(c, 'twinblade', c.ux, c.uy, gr, 0.7); impact(c, c.ux, c.uy, '#c8ccd6', '#8a5a3a', 38, 'whirl', gr); bless(c, 3, '#f0d070', '#c8a050', 'shout', gr); } },
   yangmanchun: { cast: function (c, gr) { rise(c, '#e2c058', gr); c.pose('back', 0.24, 2); put(c, 'rampart', c.ux, c.uy, gr, 1.1); }, beat: function (c, i, l, gr) { put(c, 'longarrow', c.ux, c.uy, gr, 0.9, to(c)); c.at(0.2, function () { impact(c, c.cx, c.cy, '#e2c058', '#9a2a2a', 26, 'arrow', gr); c.fx('sigil', { x: c.cx, y: c.cy, r: 12, sides: 0, c: '#c8302e', dur: 1.0 }); }); } },
-  brucelee: { cast: function (c, gr) { rise(c, '#f0c830', gr); put(c, 'ripple', c.ux, c.uy, gr, 1.2); c.float(c.ux, c.uy - 1, '아뵤!', '#f0c830', { life: 0.8 }); }, beat: function (c, i, l, gr) { c.lunge(c.dx, c.dy); if (!l) { put(c, 'kick', c.cx, c.cy, gr, 0.3, { beat: i }); c.burst(c.cx, c.cy - 0.2, ['#f0c830', WHITE], 3, { spd: 40, life: 0.2 }); c.shake(0.1).boom('punch'); } else { put(c, 'inch', c.cx, c.cy, gr, 0.7); c.fx('shock', { x: c.cx, y: c.cy, r: 18, c: '#f0c830', c2: WHITE, w: 2, dur: 0.3, inward: 1 }); impact(c, c.cx, c.cy, '#f0c830', '#141216', 32, 'punch', gr); } } },
   ali: { cast: function (c, gr) { rise(c, '#f0d070', gr); }, beat: function (c, i, l, gr) { if (!i) { put(c, 'pray', c.ux, c.uy, gr, 0.7); c.fx('dome', { x: c.ux, y: c.uy, r: 16, c: '#f0ece2', a: 0.35, dur: 1.0 }); c.boom('shieldUp'); return; } c.lunge(c.dx, c.dy); if (!l) { put(c, 'palm', c.cx, c.cy, gr, 0.5, { beat: i }); c.burst(c.cx, c.cy - 0.2, ['#f0d070', WHITE], 4, { spd: 40, life: 0.25 }); c.shake(0.14).boom('punch'); } else { put(c, 'bigfist', c.cx, c.cy, gr, 0.6); impact(c, c.cx, c.cy, '#f0d070', '#c8302e', 30, 'punch', gr); } } },
   leejema: { cast: function (c, gr) { rise(c, '#e8dcc8', gr); c.fx('book', { x: c.ux, y: c.uy, hgt: 16, c: '#2a3a6a', dur: 1.0 }); put(c, 'yaktang', c.ux, c.uy, gr, 1.4); }, beat: function (c, i, l, gr) { c.fx('sigil', { x: c.ux, y: c.uy, r: 28, sides: 4, c: '#7ad08a', dur: 1.0 }); allyGlow(c, '#e8dcc8', '#7ad08a', 'heal', gr); c.hits(function (x, y, k) { c.burst(x, y - 0.5, [C4[k % 4], WHITE], 2, { up: 24, grav: -8, spd: 8, life: 0.7 }); }, 8); } },
   simcheong: { cast: function (c, gr) { rise(c, '#f8c8d4', gr); c.fx('stain', { x: c.ux, y: c.uy, r: 18, c: '#4a8ac8', dur: 1.2 }); put(c, 'lotus', c.ux, c.uy, gr, 1.6); }, beat: function (c, i, l, gr) { c.fx('column', { x: c.ux, y: c.uy, w: 10, h: 50, c: '#f8c8d4', a: 0.6, dur: 0.8 }); allyGlow(c, '#f8c8d4', '#5a9a4a', 'heal', gr); c.hits(function (x, y) { c.burst(x, y - 0.5, ['#f8a8c0', '#ffd8e4'], 2, { up: 20, grav: -6, spd: 10, life: 0.7 }); }, 8); } },
@@ -2181,6 +2124,7 @@ var V = {
 };
 for (var k in V) V0[k] = V[k];
 DS.WI3_IDS.forEach(function (id) {
+  if (id === 'brucelee') return;      // 물레와 반격은 tideguard.js에서 그린다.
   if (id === 'phantom') return;      // 가시 채찍과 누각은 thornvault.js에서 그린다.
   if (id === 'kenshiro') return;      // snapback.js에서 뒤늦은 충격까지 함께 그린다.
   if (id === 'choibaedal') return;      // pressurefist.js에서 실제 타격에 맞춰 그린다.
@@ -3196,18 +3140,6 @@ guest('usopp', ['#7ad84a','#2f6a2c','#ffe98a','#ff8a3a'], 'arrow', 'back', 'mult
   for (i = 0; i < 4; i++) R(g,x+rnd(sin(i*1.4+f*4)*2)-1,y+5-(i+1)*h/4,2,max(1,rnd(h/4)),c[2]);
   B(g,x-5,y+5-h*.5,4,2,c[1]); B(g,x+2,y+5-h*.75,4,2,c[1]);
   spark(g,x,y+3-h,rnd(3*s),c[1]); R(g,x-1,y+2-h,3,3,c[3]);
-});
-
-
-
-guest('jotaro', ['#8a7aff','#3a2a8a','#ffe45c','#c8b8ff'], 'punch', 'back', 'multi', function (g,p,f,x,y,s,c) {
-  var n = p.lean ? 3 : 6, i;
-  for (i = 0; i < n; i++) {
-    var ph = (f*5+i/n+p.beat*.13)%1, a = hs(i+rnd(f*5-.5+i/n)*3,p.beat+2)*T, r = (11-ph*8)*s, fx = x+cos(a)*r, fy = y-7+sin(a)*r*.7;
-    if (ph < .7) { B(g,fx-2,fy-2,5,4,c[1]); R(g,fx-2,fy-2,5,1,c[3]); }
-    else { R(g,fx-3,fy,7,1,W); R(g,fx,fy-3,1,7,W); }
-  }
-  if (!p.lean) { R(g,x-9*s,y-18*s,2,2,c[3]); R(g,x+8*s,y-15*s,2,2,c[3]); }
 });
 
 
