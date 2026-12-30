@@ -6,10 +6,22 @@ module.exports=async(page,shot,L)=>{
     const g=cv.getContext('2d',{willReadFrequently:true}),save=D.G.save=D.newSave('한울','fly'),before=JSON.stringify(save);
     const modes=['full','inherit','arena','live','batch','calm','lite','low','auto','preview','off','early','late','shield',
       'empty','immune','resist','move','edge','veil','dead','caster','replace','recast','expire','win','reset','omitted','manual'];
+    // 좌우 어느 자리에서도 확대하고 회전한 주먹 끝이 정해진 적 칸에 닿아야 한다.
+    const pen=document.createElement('canvas').getContext('2d'),ellipse=pen.ellipse;
+    for(const s of [-1,1]){
+      let hand;
+      pen.ellipse=function(x,y,rx,ry,...rest){
+        if(rx===3&&ry===2.8)hand=this.getTransform().transformPoint({x,y});
+        ellipse.call(this,x,y,rx,ry,...rest);
+      };
+      X.KINDS.sup_dive.draw(pen,{x1:6,y1:4,s,go:.75,dur:1},.75,0,v,104-48*s,68);
+      if(!hand||Math.hypot(hand.x-104,hand.y-68)>.01)throw Error('주먹과 착지점 '+s);
+    }
     let runs=0;
-    for(const id of ['toru','vegeta'])for(const big of [false,true])for(const side of [1,-1])for(const mode of modes){
+    for(const id of ['toru','vegeta','superman'])for(const big of [false,true])for(const side of [1,-1])for(const mode of modes){
       const gate=id==='toru',status=gate?'slow':'burn',one=!gate&&big;
-      const plan=gate?(big?[.5684,.842,1.1156,1.3892,1.6628,1.9364,2.21]:[.811,1.122,1.433,1.744,2.055]):
+      const dive=id==='superman',single=one||dive;
+      const plan=dive?[big?.78:.45]:gate?(big?[.5684,.842,1.1156,1.3892,1.6628,1.9364,2.21]:[.811,1.122,1.433,1.744,2.055]):
         one?[.46]:[.711,1.022,1.333,1.644,1.955];
       const base=D.wiUlt(id,big),key=mode==='inherit'?D.ascUltSk(base):base;
       const check=(ok,msg)=>{if(!ok)throw Error([key,side,mode,msg].join(' '));};
@@ -65,10 +77,11 @@ module.exports=async(page,shot,L)=>{
       const start=paint();
       check(!!start===(mode!=='off'),'첫 준비');
       if(mode==='empty')foes.forEach((o,i)=>m.moveTo(o,i+1,1));
-      const cancel=mode==='early'||mode==='late'||mode==='move'&&!big;
+      check(c.S.tempo.channel===(!big&&!dive),'이동 중단 규칙');
+      const cancel=mode==='early'||mode==='late'||mode==='move'&&!big&&!dive;
       for(let j=1;j<=83;j++){
-        if(j===1&&mode==='early'||j===(one?6:20)&&mode==='late')u.dead=true;
-        if(j===(one?4:18)&&mode==='move')m.moveTo(u,u.x,1);
+        if(j===1&&mode==='early'||j===(single?6:20)&&mode==='late')u.dead=true;
+        if(j===(single?4:18)&&mode==='move')m.moveTo(u,u.x,1);
         const dt=j===1&&mode==='batch'?2.61:.05;
         m.t+=dt;m.seqTick(dt);v.time=m.t;v.skClock();
         const ev=m.drain().filter(e=>mode!=='omitted'||e.t!=='status');
@@ -96,7 +109,7 @@ module.exports=async(page,shot,L)=>{
       check(a.taps.length===hits.length&&a.taps.every((b,i)=>b.hits.map(h=>h.id).join()===hits[i].join()),'명중한 적과 타수');
       if(cancel){
         check(a.cut&&!a.end&&!v.ultDim&&!c.v.cast&&!c.v.skp&&!foes.some(linked)&&!paint(),'중단');
-        check((mode!=='early'&&!one)===!!hits.length,'끊긴 박자');continue;
+        check((mode!=='early'&&!single)===!!hits.length,'끊긴 박자');continue;
       }
       check(!a.cut&&a.end&&a.taps.length===plan.length,'끝 박자');
       if(mode==='full')check(hits.every(h=>h.length===5)&&foes.every(tag)&&(!gate||a.end.push.length),'다섯 명');
@@ -150,11 +163,16 @@ module.exports=async(page,shot,L)=>{
       }
       check(!foes.some(linked)&&!gear(),'해제');
     }
-    return [runs,modes.length*8,X.stat.err,X.stat.over,JSON.stringify(save)===before];
+    return [runs,modes.length*12,X.stat.err,X.stat.over,JSON.stringify(save)===before];
   });
   L.assert(report[0]===report[1]&&report.slice(2).join()==='0,0,true','돌문과 광선 '+report);
   await require('./skill-replay')(page,shot,L,'toru',[5,10,14,16,20,23,25,27,29,33,36],(mark,labels)=>{
     if(mark===36)L.assert(labels[0].includes('5타씩')&&labels[1].includes('7타씩'),'돌문 '+labels);
+  });
+  await page.evaluate(()=>DS.ui.closeAll());
+  await page.waitForSelector('.sg-pair',{state:'detached'});
+  await require('./skill-replay')(page,shot,L,'superman',[4,7,9,11,13,16,19,21,24],(mark,labels)=>{
+    if(mark===24)L.assert(labels[0]==='5명 명중 · 5명 화상'&&labels[1]==='5명 명중 · 5명 표식','하늘에서 쏜 빛 '+labels);
   });
   await page.evaluate(()=>DS.ui.closeAll());
   await page.waitForSelector('.sg-pair',{state:'detached'});

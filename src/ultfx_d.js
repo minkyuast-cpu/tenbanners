@@ -110,50 +110,11 @@ function saita(sid,big){
 }
 saita('w_saita',false);saita('w_saita_x',true);
 
-// ───────── 올마이트 · 김을 뿜으며 부풀고, 앞으로 큰 바람의 주먹 (각성은 하늘에서 한 번 더 내리꽂는다) ─────────
-var AM = { blue: '#2f5fb8', red: '#d8342c', gold: '#f2c84a', wind: '#e4f2ff', skin: '#f2d6b0' };
-X.kind('allm_wind', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var e = out(f / 0.35), a = f < 0.5 ? 1 : 1 - (f - 0.5) / 0.5, L = (p.big ? 150 : 110) * e, i, z, t, sp = V.calmN ? 0 : f * 10;
-  frame(g, x, y - 6, p.a, function () {
-    g.globalAlpha = a * 0.28; g.fillStyle = AM.wind; g.beginPath(); g.moveTo(4, 0); g.quadraticCurveTo(L * 0.5, -L * 0.42, L, -L * 0.3); g.quadraticCurveTo(L * 1.08, 0, L, L * 0.3); g.quadraticCurveTo(L * 0.5, L * 0.42, 4, 0); g.fill();
-    for (i = 0; i < 3; i++) { z = L * (0.4 + i * 0.25); g.save(); g.translate(z, 0); U.moon(g, max(2, z * 0.3), 3, W, AM.wind, AM.wind, a * (0.9 - i * 0.2)); g.restore(); }
-    g.globalAlpha = a * 0.8; g.fillStyle = W; for (i = 0; i < 6; i++) { t = (hs(i, p.sd) + sp * 0.3) % 1; g.fillRect(L * t, (hs(i + 3, p.sd) - 0.5) * L * 0.5 * t, 14 * (1 - t) + 4, 1.2); }
-    if (f < 0.35) { g.translate(10, 0); fist(g, p.big ? 1.6 : 1.3, AM.skin, '#7a4a2c', 1 - f / 0.35, AM.gold); }
-  });
-  g.globalAlpha = 1;
-} });
-X.kind('allm_down', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var drop = out(f / 0.35), h = 70 * (1 - drop), a = X.env(f, 0.02, 0.3);
-  frame(g, x, y - 10 - h, PI / 2, function () { g.globalAlpha = a * 0.4; g.fillStyle = AM.wind; lens(g, -60, 6, 8); g.fill(); fist(g, 2, AM.skin, '#7a4a2c', a, AM.gold); });
-  g.globalAlpha = 1;
-} });
+// 모아 치기와 여진을 나누기 전의 두 박자. 풀무와 구름추는 stormbellows.js에서 그린다.
 function allmight(sid, big) {
   var S = DS.SKILLS[sid]; if (!S) return;
   if (big) U.combo(sid, { beats: [0.6, 1.25], w: [0.4, 0.6], k: U.m.am, desc: '2칸 안의 적 하나를 앞에서 한 번, 하늘에서 한 번 내리쳐 모두 기공 460%. 세 칸 밀어내고 게이지를 40 깎는다. 남은 불씨를 다 쓴다. 약점: 싸움에서 처음 쓸 때 세고 그다음부터는 약하다.' });
   else U.combo(sid, { beats: [0.6], w: [1], desc: S.desc });
-  var B = DS.SKILLS[sid].beats || [0], n = B.length - 1;
-  X.reg(sid, { tier: big ? 5 : 4, guest: 'allmight', own: 1,
-    cast: function (c) {
-      cast0(c, AM.gold, 'back', B[0], big ? 6 : 5); c.sfx('charge'); c.light(c.ux, c.uy - 0.5, 30, AM.gold, 0.55, B[0]);
-      c.at(0.1, function () { c.burst(c.ux, c.uy - 0.6, [W, AM.wind], 6, { spd: 24, up: 40, life: 0.5, size: 2 }); });      // 김을 뿜으며 부푼다
-    },
-    beat: function (c, i) {
-      var T = tgt(c);
-      if (i === 0) {
-        if (!c.calm) c.lunge(c.dx, c.dy);
-        c.fx('allm_wind', { x: c.o[0], y: c.o[1], a: c.a0, big: big, dur: 0.8 });
-        c.boom('wind').shake(0.3).stop(0.06).light(T.x, T.y, 36, W, 0.75, 0.3); if (!big) c.flash(W, 0.06);
-        c.fx('shock', { x: T.x, y: T.y + 0.2, r0: 4, r: 30, w: 3, c: AM.wind, dur: 0.5 });
-        c.spray(T.x, T.y - 0.2, [W, AM.wind], 10, c.ang, 0.6, { spd: 160, up: 12, life: 0.45, size: 2 });
-        if (!big) c.at(0.3, function () { c.streak(8, PI / 2 + 0.2, AM.wind, 0.7, 0.2); });      // 바람 뒤에 날씨가 바뀐다 (비)
-        if (big) c.at(0.25, function () { if (!c.calm) c.pose('rise', B[n] - B[0] - 0.3, 6); c.fx('allm_down', { x: T.x, y: T.y, d: B[n] - B[0] - 0.5, dur: 0.75 }); });
-        return;
-      }
-      c.boom('quakeHit').shake(0.45).stop(0.09).flash(AM.gold, 0.1).light(T.x, T.y, 44, AM.gold, 0.85, 0.35);
-      c.fx('shock', { x: T.x, y: T.y + 0.2, r0: 6, r: 40, w: 4, c: W, dur: 0.55 }); c.fx('shock', { x: T.x, y: T.y + 0.2, r0: 4, r: 30, w: 2, c: AM.gold, dur: 0.45, d: 0.08 });
-      c.fx('crack', { x: T.x, y: T.y + 0.3, r: 30, n: 8, c: AM.gold, dur: 2.2 });
-      c.burst(T.x, T.y, ['#8a7a5a', W, AM.gold], 12, { spd: 70, up: 60, life: 0.6, grav: 150, size: 2 });
-    } });
 }
 allmight('w_allmight', false); allmight('w_allmight_x', true);
 // ───────── 쿠죠 죠타로 · 곁에 선 큰 푸른 투사가 부채꼴로 쉴 새 없이 주먹을 뻗는다 (각성은 시간이 멈춰 주먹이 허공에 선 뒤 한꺼번에) ─────────

@@ -10,7 +10,10 @@ function index(a,w){
   }
   return 0;
 }
-M.readVolley=function(c,ev,i,brake,flag,dtype){
+// 한 박자 안에서 실제로 줄어든 양만 읽는다. 여러 명에게 맞으면 각자 맞은 자리에 떨어뜨린다.
+M.drainOne=function(a,b,h){b.loss=-h.v;};
+M.drainMany=function(a,b,h,w){a.loss.push({id:h.id,x:w.x*16+8,y:w.y*16+5,n:-h.v});};
+M.readVolley=function(c,ev,i,brake,flag,dtype,drain){
   var a=c.motionState,v=c.V,e=ev[i];
   if(a.cut||a.end||e.sk!==c.e.sk||e.id!==a.id||e.qid!==c.qid)return;
   var b={at:v.gclk,hits:[],blocks:[],push:[],main:e.t==='beat',group:e.i},seen=Object.create(null);
@@ -25,6 +28,7 @@ M.readVolley=function(c,ev,i,brake,flag,dtype){
       if(h.s==='mark')a.marks.push({id:h.id,x:x,y:y,j:j});
     }
     if(w.u.veil)continue;
+    if(drain&&e.last&&h.t==='gauge'&&h.by===a.id&&h.v<0)drain(a,b,h,w);
     if(h.t==='hit'&&!seen[h.id]&&h.v>0&&h.by===a.id&&h.type===(dtype||c.u.dtype||'phys')&&(!h.series||h.series===c.qid)){
       seen[h.id]=true;b.hits.push({id:h.id,j:j,x:x,y:y});
     }
@@ -63,6 +67,19 @@ M.readScorch=function(c,ev,i,sight,slag,sleeve){
       M.clasp(c,w,'st','burn',slag);w.cinder.full=st.t;a.links.push({id:h.id,slot:'cinder'});
     }
     M.wearLinked(c,a.links,null,sleeve);
+  }
+  return b;
+};
+// 두 기술의 끝 박자에서 실제로 빠진 게이지와 표식을 모은다. 움직임과 타격 중심은 각각 정한다.
+M.readDrain=function(c,ev,i,flag,band){
+  var a=c.motionState,v=c.V,b=M.readVolley(c,ev,i,null,flag,'magic',M.drainMany);
+  if(!b)return;
+  if(a.end){
+    // 방패가 피해를 다 받아도 표식이 걸릴 수 있다. 게이지가 빈 사람에게서는 가루가 나오지 않는다.
+    for(var j=0;j<a.marks.length;j++){
+      var z=v.vu[a.marks[j].id];z.seam.full=z.u.st.mark.t;
+    }
+    M.wearLinked(c,Object.keys(a.tags),'seam',band);
   }
   return b;
 };

@@ -9,6 +9,13 @@ module.exports=async (page,shot,L)=>{
     let fields=0,duels=0,inherited=0;
     const counts=[];
     const correction={
+      sentry:['3.8','2.093,3.139'],
+      tanosu:['2','1.154,1.732'],
+      elasti:['1.6','2.1'],
+      superman:['2.2','2.9'],
+      harry:['0.791,0.791,0.791,1.74','0.625,0.625,0.625,0.625,0.625,1.874'],
+      dio:['0.439,0.439,0.439,0.439,0.878','0.394,0.394,0.394,0.394,0.394,1.34'],
+      allmight:['3.6','1.84,2.76'],
       phantom:['0.8,1.4','1,1.8'],
       cyclops:['1.276,1.559','0.901,0.901,1.802'],
       mori:['3.6','2.132,2.606'],
@@ -113,6 +120,10 @@ module.exports=async (page,shot,L)=>{
         if(after&&!field){
           const M=D.ultMotion,actor=v.vu[u.id],victim=v.vu[target.id];
           const traces=[];
+          if(id==='superman')traces.push([actor,'attire'],[victim,'cinder']);
+          if(id==='elasti')traces.push([actor,'attire'],[victim,'snare']);
+          if(big&&['superman','tanosu','dio'].includes(id))traces.push([victim,'seam']);
+          if(big&&(id==='tanosu'||id==='dio'))traces.push([actor,'attire']);
           if(['phantom','toru','mahito','hansolo','dumbledore','jiraiya','pito','gonan','megumi','jjangi','orochimaru'].includes(id)||big&&['hunk','todo','nupi','nezuko'].includes(id))traces.push([actor,'attire'],[victim,'snare']);
           if((id==='krillin'||id==='cyclops')&&big||id==='phantom')traces.push([actor,'attire'],[victim,'splinter']);
           if(id==='nostradamus')traces.push([actor,'attire'],[victim,'seam']);
@@ -339,5 +350,5 @@ module.exports=async (page,shot,L)=>{
     return {fields,duels,inherited,errors:D.skfx.stat.err,counts};
   },roster);
   console.log('hits',result.counts.join(','));
-  L.assert(result.fields===600&&result.duels===1200&&result.inherited===1136&&!result.errors,'들판 600회, 전당 양쪽 1200회와 계승 1136회');
+  L.assert(result.fields===614&&result.duels===1228&&result.inherited===1164&&!result.errors,'들판 614회, 전당 양쪽 1228회와 계승 1164회');
 };

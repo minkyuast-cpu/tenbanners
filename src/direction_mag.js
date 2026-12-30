@@ -48,9 +48,8 @@ A.register('mag', {
   // 빛살은 시전자의 손에서 붙들고, 적이 밀릴 때는 끝만 따라간다.
   if(m==='conduit') {
     at(p.x,p.y,p.a);
-    var first=v===0?(aw?.45:.4):v===1?(aw?.6:.4):v===2?(aw?.5:.38):(aw?.62:.3);
+    var first=v===0?(aw?.45:.4):v===1?(aw?.6:.4):(aw?.5:.38);
     var charge=S(t/first),fire=S((t-first+.15)/.15),last=S(6*h-5)*(1-o);
-    if(v===3&&!aw) { H='#ec2445'; L='#ffcf90'; }
     x=Math.min(d*.48,11)-2*hit; X=x+(d-x)*fire;
     if(!v) {
       for(i=-3;i<=3;i++) {
@@ -59,11 +58,9 @@ A.register('mag', {
       }
     } else if(v===1) {
       for(s=-1;s<=1;s+=2) poly(H,.92,8,0,-8,s*9,-5,s*5,-12-15*charge,s*(5+3*sin(29*t)),-5,0);
-    } else if(v===3) {
-      line(-3,6,x,0,3,K,1); line(-3,5,x,-1,1.3,L,1);
     }
     D.glow(g,x,0,6+9*charge,H,.66); D.spark(g,x,0,3+6*hit,L,.93);
-    n=v===2?(aw?6:4):v===3?2:3;
+    n=v===2?(aw?6:4):3;
     for(i=0;i<n;i++) {
       k=i-(n-1)/2; y=k*(v===2?6:10)*charge*(1-last); b=x-abs(y)*.35;
       q=v===2?S(1-abs(t-first-i*(aw?.08:.10))/.14):.62+.36*cos(t*18+i*2);
@@ -78,12 +75,6 @@ A.register('mag', {
     w=(1-o)*(v===2?.8:1.8+2*hit)+(aw?10:6)*last;
     line(x,0,X,0,w*1.8,H,.55*fire); line(x,0,X,0,w*.72,W,.98*fire);
     if(aw&&v===2) { line(d,0,d-56*sin(p.a),-56*cos(p.a),14*last,H,.65); line(d,0,d-56*sin(p.a),-56*cos(p.a),5*last,W,.96); }
-    if(aw&&v===3) {
-      for(s=-1;s<=1;s+=2) {
-        b=X-10*charge; line(X,0,b,13*s,2,L,.96); line(b,13*s,b-9,s*15,1.6,L,.9);
-        line(b,13*s,b+4,s*20,1.5,W,.9); line(b+4,7*s,b-7,9*s,1.2,W,.94);
-      }
-    }
     if(v<2) {
       for(i=0;i<3;i++) {
         q=(t*3+i/3)%1; at(x+(X-x)*q,aw&&!v?6*sin(q*tau):0);
@@ -97,8 +88,8 @@ A.register('mag', {
   // 당긴 힘을 한 점에 모은 뒤, 가속하다가 끝에서 모양이 풀린다.
   if(m==='fusion') {
     at(p.x,p.y,p.a);
-    q=S(h*(v===1&&aw?2:1)); k=S((q-.25)/.75); b=v===1&&aw?S(2*h-1):o;
-    x=d*k*k-6*sin(pi*q)+7*o; n=v===0?2:v===1?5:3;
+    q=S(h); k=S((q-.25)/.75); b=o;
+    x=d*k*k-6*sin(pi*q)+7*o; n=v===0?2:3;
     for(i=0;i<n;i++) {
       a=tau*i/n+5*q; r=(1-k)*13+(aw?15:6)*sin(pi*b);
       X=x+r*cos(a); Y=r*sin(a); c=v===0?(i?'#ee304b':'#2f99ff'):H;
@@ -110,7 +101,7 @@ A.register('mag', {
       poly(H,.98,-32,-4,-14,-2,-20,-8,-4,-4,6,0,-7,5,-24,6,-13,2);
       poly(L,1,-19,0,-6,-2,-12,-5,5,0,-12,5,-6,2);
       if(aw) for(s=-1;s<=1;s+=2) bend(-22,10*s,-5,11*s,5,0,2,W,.88);
-    } else if(v===1||v===3&&aw&&h>.68) {
+    } else if(v===3&&aw&&h>.68) {
       poly(H,.95,-14,-5,-6,-6,-4,-9,4,-8,7,-3,6,6,1,8,-8,5,-14,5);
       for(i=-2;i<=1;i++) line(0,i*3+1,5-abs(i),i*3+1,2,L,.96);
       poly(L,1,-4,2,0,0,5,4,0,6,-6,5); line(-9,-4,-9,4,2,L,.9);

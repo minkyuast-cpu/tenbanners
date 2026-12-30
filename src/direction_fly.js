@@ -207,17 +207,17 @@ A.register('fly',{
     for(i=0;i<(v===2?n:1);i++){
       x=v===2?list[i].x-p.x:dx;y=v===2?list[i].y-p.y:dy;
       at(0,b,Math.atan2(y-b,x));d=Math.sqrt(x*x+(y-b)*(y-b));
-      w=v===3?2:v===2?1.3:v===1?9:6;
+      w=v===2?1.3:v===1?9:6;
       for(s=-1;s<=1;s+=2){
-        l=s*(v===3?2:v===2?0:4+(1-u)*9);e=aw?l*C(t*22):l*.7;
+        l=s*(v===2?0:4+(1-u)*9);e=aw?l*C(t*22):l*.7;
         if(s===1&&v===2)break;
         if(i===0){
           cut(H,1,-8,l,4,l-5,10,l,4,l+5);D.spark(g,4,l,w+3*q,L,1);
           if(v===4||v===0)cut(L,1,-10+s*4,l-6,-1,l,-8+s*4,l+7,-4,l);
         }
         r=d*u;f=q+(1-u)*.4;
-        sweep(H,f,4,l,r*.6,e*(aw?2:1),r,v===3?l:0,s*w*(aw?3:1.8));
-        D.line(g,4,l,r,v===3?l:0,w*.54,L,f);
+        sweep(H,f,4,l,r*.6,e*(aw?2:1),r,0,s*w*(aw?3:1.8));
+        D.line(g,4,l,r,0,w*.54,L,f);
         if(aw&&v!==2)cut(L,.83*f,r-21,e*2,r,0,r-18,e);
       }
       g.restore();

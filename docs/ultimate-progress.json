@@ -377,5 +377,12 @@
   {"id":"vegeta","cls":"fly","version":"8.7.70"},
   {"id":"narutto","cls":"sha","version":"8.7.70"},
   {"id":"huidong","cls":"arc","version":"8.7.70"},
-  {"id":"po","cls":"cle","version":"8.7.70"}
+  {"id":"po","cls":"cle","version":"8.7.70"},
+  {"id":"sentry","cls":"mag","version":"8.7.71"},
+  {"id":"tanosu","cls":"sha","version":"8.7.71"},
+  {"id":"elasti","cls":"cle","version":"8.7.71"},
+  {"id":"superman","cls":"fly","version":"8.7.71"},
+  {"id":"harry","cls":"mag","version":"8.7.71"},
+  {"id":"dio","cls":"sha","version":"8.7.71"},
+  {"id":"allmight","cls":"cle","version":"8.7.71"}
 ]

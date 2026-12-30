@@ -325,21 +325,7 @@ fxdef('magneto', ['#d85ad8', '#7a2ab0', '#b8c2d4'], ['#ff6ab0', '#c82a5a', '#d8e
     R(g, xx - 1, yy - 1, w + 2, h + 2, c[0]); R(g, xx, yy, w, h, c[3]); R(g, xx + (v === 0 ? 1 : 0), yy + (v === 0 ? 0 : h / 2), v === 0 ? 1 : w, v === 0 ? h : h / 2, STEEL); R(g, xx, yy, 1, 1, c[4]);
   }
 });
-// 센트리. 금빛 주먹이 날아가 해처럼 터진다. 해 뒤에는 검은 그늘이 비껴 선다.
-fxdef('sentry', ['#ffd23f', '#e8862a', '#fff3b0'], ['#fff08a', '#ffb02a', '#ffffff'], 'holy', 'back', 'one', {}, function (g, p, f, x, y, c) {
-  var K = p.z, q = Math.min(1, f * 2.8), t = f > 0.36 ? (f - 0.36) / 0.64 : 0, r = (5 + t * 6) * K, i, a, rr, sx, sy;
-  if (!t) {
-    sx = x + p.fx0 * (1 - q); sy = y - 7 + p.fy0 * (1 - q);
-    for (i = 1; i <= 5; i++) R(g, sx + p.ux * i * 5 - 1, sy + p.uy * i * 5 - 1, 3, 3, i % 2 ? c[1] : c[2]);
-    O(g, sx - 4 * K, sy - 4 * K, 8 * K, 8 * K, c[1], c[2]); R(g, sx - 4 * K, sy - 4 * K, 8 * K, 2, c[4]);
-    return;
-  }
-  blob(g, x + 6 + t * 4, y - 3, r + 4 + sin(f * 30), r + 5 + sin(f * 30), c[0]);      // 그늘
-  R(g, x + 5 + t * 4, y - 6, 2, 1, c[1]); R(g, x + 9 + t * 4, y - 6, 2, 1, c[1]);      // 그늘의 두 눈
-  rr = r + 4 + t * 9;
-  for (i = 0; i < 8; i++) { a = i * T / 8 + f * 2; line(g, x + cos(a) * (r + 2), y - 7 + sin(a) * (r + 2), x + cos(a) * rr, y - 7 + sin(a) * rr, i % 2 ? 1.2 : 2, i % 2 ? c[4] : c[1], c[2]); }
-  blob(g, x, y - 7, r + 1.5, r + 1.5, c[2]); blob(g, x, y - 7, r, r, c[1]); blob(g, x, y - 7, r * 0.5, r * 0.5, c[4]);
-});
+// 센트리의 두 동작과 전용 조각은 sunclasp.js에서 함께 등록한다.
 // ── 사교 ──
 // 미스틱. 파란 비늘이 물결처럼 뒤집히며 상대의 몸을 훑고, 노란 눈이 번쩍인 뒤 한 번 긋는다.
 fxdef('mystique', ['#3f7fe8', '#1c3566', '#ffd23f'], ['#5aa8ff', '#c8322c', '#fff36a'], 'dark', 'back', 'one', { ghost: 'at' }, function (g, p, f, x, y, c) {

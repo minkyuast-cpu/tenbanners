@@ -5,22 +5,15 @@ var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
 var X = DS.skfx, U = DS.ultfx; if (!X || !U) return;
-var sin = Math.sin, cos = Math.cos, PI = Math.PI, TAU = PI * 2, max = Math.max, hs = X.hs, W = '#ffffff', u01 = U.u01, out = U.out, frame = U.frame, follow = U.follow, env = X.env;
+var sin = Math.sin, cos = Math.cos, PI = Math.PI, TAU = PI * 2, max = Math.max, hs = X.hs, W = '#ffffff', u01 = U.u01, out = U.out, frame = U.frame, env = X.env;
 function abs(v) { return v < 0 ? -v : v; }
 function dot(g, x, y, r, c, a) { g.globalAlpha = a; g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }
 function oval(g, x, y, rx, ry, c, a) { g.globalAlpha = a; g.fillStyle = c; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, TAU); g.fill(); }
 function dist(ax, ay, bx, by) { return Math.sqrt((bx - ax) * (bx - ax) + (by - ay) * (by - ay)); }
-// 곧은 빛줄기: 옅은 번짐 · 밝은 테 · 흰 심지의 세 겹 (앞이 +x)
-function beam(g, x0, L, w, rim, glow, a) {
-  g.globalAlpha = a * 0.32; g.fillStyle = glow; g.beginPath(); g.moveTo(x0, -w * 1.9); g.lineTo(x0 + L, -w * 2.4); g.lineTo(x0 + L, w * 2.4); g.lineTo(x0, w * 1.9); g.fill();
-  g.globalAlpha = a; g.fillStyle = rim; g.beginPath(); g.moveTo(x0, -w); g.lineTo(x0 + L, -w * 1.2); g.quadraticCurveTo(x0 + L + w * 1.6, 0, x0 + L, w * 1.2); g.lineTo(x0, w); g.fill();
-  g.fillStyle = W; g.fillRect(x0, -w * 0.38, L, w * 0.76);
-}
 // 불꽃 한 혀 (아래가 뿌리) · 둘레에 납작한 고리로 늘어놓기
 function tongue(g, h, w, col, a, sw) { g.globalAlpha = a; g.fillStyle = col; g.beginPath(); g.moveTo(-w, 0); g.quadraticCurveTo(-w * 0.9, -h * 0.55, sw, -h); g.quadraticCurveTo(w * 0.9, -h * 0.55, w, 0); g.closePath(); g.fill(); }
 function ringOf(x, y, r, n, fn) { for (var i = 0; i < n; i++) { var t = i * TAU / n; fn(x + cos(t) * r, y + sin(t) * r * 0.45, i); } }
 function tgt(c) { var id = c.ids && c.ids[0], p = id != null ? c.pos(id) : null; return { id: id, x: p ? p[0] : c.cx, y: p ? p[1] : c.cy }; }
-function sp(c, x, y, cols, n, s) { c.spray(x, y - 0.3, cols, n, c.a0, 0.6, { spd: s || 90, up: 12, life: 0.32, size: 2 }); }
 // 한 필살기를 단다: o = { col, pose, snd, combo, cast(c, B, L), mark, chain, beat(c, i, last, T, B, L) }. 준비 · 어둠 · 빛은 여기서 같이
 function ult(sid, big, who, o) {
   var S = DS.SKILLS[sid]; if (!S) return;
@@ -50,53 +43,16 @@ function ult(sid, big, who, o) {
 });
 
 // ───────── 해리 포터 · 엑스펠리아르무스 / 익스펙토 패트로눔 ─────────
-//   보통: 고동치며 미는 붉은 빛줄기. 각성: 들이받는 은빛 사슴
-var HP = { red: '#ff5a4a', deep: '#a8162a', pale: '#ffe0d8', sil: '#dff2ff', blue: '#8fc8ff', mist: '#5a86c8' };
-X.kind('harry_jet', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var t = follow(V, p), dx = t[0] - x, dy = t[1] + 2 - y, D = Math.sqrt(dx * dx + dy * dy), L = D * out(f * p.dur / 0.1), a = f > 0.9 ? (1 - f) / 0.1 : 1, k = V.calmN ? 0 : time * 30, w = 2.2 + sin(k) * (V.calmN ? 0 : 0.5), i, q;
-  frame(g, x, y - 6, Math.atan2(dy, dx), function () {
-    beam(g, 4, L - 4, w * 1.15, HP.red, HP.deep, a);
-    for (i = 0; i < 3; i++) { q = (f * p.dur * 3 + i / 3) % 1; dot(g, 4 + (L - 4) * q, 0, w * 1.6, HP.pale, a * (1 - q)); }
-    dot(g, L, 0, 4 + sin(k * 1.3) * (V.calmN ? 0 : 1.2), W, a); dot(g, 3, 0, 2.4, HP.red, a);
-    q = u01((f * p.dur - p.bt) / 0.3); if (q > 0) { dot(g, D, 0, 6 + 20 * out(q), HP.red, 1 - q); dot(g, D, 0, 3 + 12 * out(q), W, 1 - q); }
-  });
-  g.globalAlpha = 1;
-} });
-function stag(g, s, ph, a, col) {      // 달리는 사슴의 실루엣 (앞이 +x)
-  var l = sin(ph) * 3, i;
-  g.globalAlpha = a; g.fillStyle = col; g.strokeStyle = col; g.lineCap = 'round';
-  g.beginPath(); g.ellipse(0, 0, 9 * s, 4.6 * s, -0.08, 0, TAU); g.fill();
-  g.beginPath(); g.moveTo(5 * s, -2 * s); g.lineTo(10 * s, -9 * s); g.lineTo(13 * s, -8 * s); g.lineTo(8 * s, s); g.fill();
-  g.beginPath(); g.ellipse(13 * s, -10 * s, 3.6 * s, 2.1 * s, 0.4, 0, TAU); g.fill();
-  g.lineWidth = 1.6 * s; g.beginPath(); [[-6, l], [-3, -l], [4, -l], [7, l]].forEach(function (q) { g.moveTo(q[0] * s, 3 * s); g.lineTo((q[0] + q[1]) * s, 10 * s); }); g.stroke();
-  g.lineWidth = 1.1 * s; g.beginPath(); for (i = -1; i <= 1; i += 2) { g.moveTo(12 * s, -12 * s); g.lineTo((10 + i * 2) * s, -19 * s); g.moveTo((11 + i) * s, -15 * s); g.lineTo((7 + i * 3) * s, -16 * s); } g.stroke();
-}
-X.kind('harry_stag', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var t = follow(V, p), el = f * p.dur, run = out(u01((el - p.t0) / 0.16)), a = env(f, 0.12, 0.18), ph = V.calmN ? 0 : el * 26, cx = x + (t[0] - x) * run - p.s * 6, cy = y + (t[1] - y) * run - 6 - abs(sin(ph * 0.5)) * 3;
-  a *= u01(el / p.t0);
-  frame(g, cx, cy, 0, function () { g.scale(p.s, 1); if (el > p.t2) g.rotate(-0.5 * u01((el - p.t2) / 0.15)); stag(g, 1.35, ph, a * 0.25, HP.mist); stag(g, 1.12, ph, a * 0.8, HP.blue); stag(g, 1, ph, a, HP.sil); });
-  g.globalAlpha = 1;
-} });
-function harry(sid, big) {
-  var col = big ? HP.sil : HP.red;
-  ult(sid, big, 'harry', { col: big ? HP.blue : HP.red, snd: big ? 'chant' : 'swoosh',
-    combo: { beats: big ? [0.62, 0.74, 0.86, 0.98, 1.1, 1.5] : [0.3, 0.46, 0.62, 0.95], w: big ? [1, 1, 1, 1, 1, 3] : [1, 1, 1, 2.2], k: big ? 1.43 : 1.37, push: big ? [1, 3, 5] : [1, 3],
+[false,true].forEach(function(big){
+  var sid=big?'w_harry_x':'w_harry';
+  U.combo(sid,{ beats: big ? [0.62, 0.74, 0.86, 0.98, 1.1, 1.5] : [0.3, 0.46, 0.62, 0.95], w: big ? [1, 1, 1, 1, 1, 3] : [1, 1, 1, 2.2], k: big ? 1.43 : 1.37, push: big ? [1, 3, 5] : [1, 3],
       desc: big ? '4칸 안의 적 하나를 은빛 사슴이 다섯 번 들이받고 빛을 터뜨린다. 모두 더해 마법 480%. 세 칸 밀어내고 게이지를 40 깎는다. 약점: 체력이 절반 아래면 세고 90% 이상이면 약하다.'
-        : '4칸 안의 적 하나를 붉은 빛줄기로 세 번 밀고 터뜨린다. 모두 더해 마법 380%. 두 칸 밀어낸다. 아는 주문이 이것뿐이라는 말도 있다. 약점: 체력이 절반 아래면 세고 90% 이상이면 약하다.' },
-    cast: function (c, B, L) {
-      var T = tgt(c);
-      if (big) { c.pc = c.fx('harry_stag', { x: c.ux, y: c.uy, s: c.s, tid: T.id, lx: T.x, ly: T.y, t0: B[0] - 0.12, t2: B[L] - 0.18, dur: B[L] + 0.45 }); c.fx('stain', { x: c.ux, y: c.uy + 0.2, r: 26, c: HP.mist, dur: B[L] + 0.6 }); c.ring(c.ux, c.uy - 0.4, 30, HP.sil, { inv: 1, dur: B[0] - 0.1 }).burst(c.ux, c.uy - 0.4, [HP.sil, HP.blue], 10, { spd: 20, up: 20, grav: -10, life: 0.6 }); }
-      else c.pc = c.fx('harry_jet', { x: c.ux + c.s * 0.4, y: c.uy, tid: T.id, lx: T.x, ly: T.y, bt: B[L] - B[0] + 0.04, dur: B[L] - B[0] + 0.4, d: B[0] - 0.04 });
-    },
-    beat: function (c, i, last, T) {      // 밀려난 적을 따라간다
-      var x = T.x, y = T.y; if (c.pc && T.id != null) c.pc.tid = T.id;
-      if (!last) { c.sfx(big ? 'kick' : 'zap').light(x, y, 24, col, 0.5, 0.14).shake(big ? 0.14 : 0.08); sp(c, x, y, big ? [HP.sil, HP.blue, W] : [HP.pale, HP.red, W], 5); return; }
-      c.boom(big ? 'holy' : 'charge').shake(big ? 0.42 : 0.24).stop(big ? 0.08 : 0.05).light(x, y, 46, big ? HP.sil : HP.pale, 0.85, 0.4).fx('shock', { x: x, y: y, r: big ? 40 : 26, c: col, c2: big ? HP.blue : HP.deep, w: 2, dur: 0.5 });
-      if (big) { c.flash(HP.sil, 0.08).wash(HP.mist, 0.1, 0.9).fx('shock', { x: x, y: y, r: 58, c: HP.blue, c2: HP.mist, w: 3, dur: 0.7 }); c.burst(x, y - 0.6, [HP.sil, HP.blue, W], 16, { spd: 30, up: 50, grav: -10, life: 0.9 }); }
-      else sp(c, x, y, [HP.pale, HP.red, HP.deep], 10, 140);
-    } });
-}
-harry('w_harry', false); harry('w_harry_x', true);
+        : '4칸 안의 적 하나를 붉은 빛줄기로 세 번 밀고 터뜨린다. 모두 더해 마법 380%. 두 칸 밀어낸다. 아는 주문이 이것뿐이라는 말도 있다. 약점: 체력이 절반 아래면 세고 90% 이상이면 약하다.' });
+  // 다른 마법과 같은 시점에 피해 보정을 받는다. 실제 그림은 glasshart.js에 둔다.
+  X.reg(sid,{guest:'harry',tier:big?5:4,own:1,
+    cast:function(c){DS.glassHartCast(c);},cancel:function(c){DS.ultMotion.cancelCast(c);},
+    motion:big?'은빛 사슴 등불로 다섯 차례 들이받기':'붉은 수정을 돌려 빛 여덟 번 쏘기'});
+});
 
 // ───────── 야마모토 겐류사이 · 유인약화 / 잔화의 태도 ─────────
 //   보통: 불의 고리와 불기둥. 각성: 불길이 칼로 빨려 든 고요, 하얗게 사라지는 한 획

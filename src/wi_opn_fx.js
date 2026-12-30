@@ -163,16 +163,7 @@ guest('usopp', ['#7ad84a','#2f6a2c','#ffe98a','#ff8a3a'], 'arrow', 'back', 'mult
   spark(g,x,y+3-h,rnd(3*s),c[1]); R(g,x-1,y+2-h,3,3,c[3]);
 });
 // ── 승려 ──
-// 올마이트. 주먹 한 방에 바람 기둥이 하늘로 감겨 오른다.
-guest('allmight', ['#ffe45c','#2f4fa8','#e0443c','#ffffff','#f2d6b0'], 'punch', 'back', 'tile', function (g,p,f,x,y,s,c) {
-  var m = Math.sqrt(p.bx*p.bx+p.by*p.by), ax = m ? -p.bx/m : p.dx, ay = m ? -p.by/m : p.dy, k = u01(f*6), e = ease(u01((f-.14)/.86)), n = p.lean ? 8 : 14, i;
-  for (i = 0; i < n; i++) {
-    var t = i/n, a = t*T*2.2+f*14, h = t*64*s*e, w = (5+t*17)*s*e;
-    R(g,x+cos(a)*w-1,y-4-h+sin(a)*w*.3-1,sin(a) > 0 ? 3 : 2,sin(a) > 0 ? 3 : 2,i%4 === 0 ? c[3] : sin(a) > 0 ? W : c[1]);
-  }
-  for (i = 0; i < 8; i++) { var b = i*T/8, r = (8+16*e)*s; R(g,x+cos(b)*r-1,y+3+sin(b)*r*.5-1,3,2,c[1]); R(g,x+cos(b)*r*1.4-1,y+3+sin(b)*r*.7-1,2,2,W); }
-  if (f < .58) stamp(g,FIST,c,x+p.bx*(1-k)-ax*5,y-6+p.by*(1-k)-ay*5,s > 1 ? 3 : 2);
-});
+// 풀무와 구름추는 stormbellows.js에서 그린다.
 // 죠타로. 푸른 주먹이 수없이 꽂힌다.
 guest('jotaro', ['#8a7aff','#3a2a8a','#ffe45c','#c8b8ff'], 'punch', 'back', 'multi', function (g,p,f,x,y,s,c) {
   var n = p.lean ? 3 : 6, i;
@@ -220,17 +211,7 @@ guest('shoto', ['#8fdcff','#2f6fa8','#f4f8ff','#ff7a2a','#8fdcff'], 'iceBreak', 
   if (f > .3 && !p.lean) { spark(g,x-18*s,y-22*s,2,c[3]); spark(g,x+18*s,y-20*s-rnd(sin(f*9)*3),2,s > 1 ? '#ffe45c' : c[3]); }
 });
 // ── 사교 ──
-// 디오. 시간이 멈추고, 멈춘 칼들이 한꺼번에 날아든다.
-guest('dio', ['#ffe45c','#3a3a48','#c9d2e4','#fff6a0'], 'ward', 'rise', 'self', function (g,p,f,x,y,s,c) {
-  var q = ease(u01(f*3)), r = 44*s*q, n = p.lean ? 6 : 10, i, stop = f < .62, t = u01((f-.62)/.25);
-  ring(g,x,y+4,r,r*.5,12,stop ? 3 : 2,stop ? c[1] : c[3],0);
-  ring(g,x,y+4,r*.9,r*.45,4,4,W,0);
-  R(g,x-1,y+4-rnd(r*.3),2,rnd(r*.3)+1,c[1]); R(g,x,y+3,rnd(r*.4)+1,2,c[1]);
-  for (i = 0; i < n; i++) {
-    var a = i*T/n+.3, d = (30-22*t)*s, kx = x+cos(a)*d, ky = y-8+sin(a)*d*.6, cx = -cos(a), cy = -sin(a)*.6;
-    R(g,kx-cx*5-1,ky-cy*5-1,3,3,'#7a4a2c'); R(g,kx-1,ky-1,3,3,c[3]); B(g,kx+cx*4-1,ky+cy*4-1,2,2,W);
-  }
-});
+// 디오의 시곗바늘과 굴대는 hourpress.js에서 그린다.
 // 마다라. 하늘에서 큰 별똥이 그림자를 키우며 떨어진다.
 guest('madara', ['#c8a070','#4a3a30','#ff7a2a','#e8c8a0'], 'meteorHit', 'rise', 'tile', function (g,p,f,x,y,s,c) {
   var q = u01(f*2.6), r = rnd(15*s), my = y-8-70*(1-q*q), t = u01((f-.4)/.6), i;

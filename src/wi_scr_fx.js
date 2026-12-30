@@ -8,7 +8,7 @@ var DS = globalThis.DS = globalThis.DS || {};
 var X = DS.skfx, H = DS.WI_FXH;
 if (!X || !X.reg || !H || !DS.WI_SCR_IDS) return;
 var R = H.rect, W = '#fffff1', K = '#1b1626', PI = Math.PI, T = PI * 2;
-var sin = Math.sin, cos = Math.cos, abs = Math.abs, min = Math.min, max = Math.max, rnd = Math.round, hs = X.hs, ease = X.ease;
+var sin = Math.sin, cos = Math.cos, abs = Math.abs, min = Math.min, max = Math.max, rnd = Math.round, ease = X.ease;
 function u01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
 // 테를 두른 네모. 밝은 바닥에서도 읽힌다.
 function B(g, x, y, w, h, col) { R(g, x-1, y-1, w+2, h+2, K); R(g, x, y, w, h, col); }
@@ -29,7 +29,6 @@ function stamp(g, rows, c, x, y, z, flip) {
 }
 var FIST = ['.0000000.','050505050','055555550','055555550','000000550','055550550','.0222220.','.0000000.'];
 var BAT = ['0.......0','00.0.0.00','000000000','.0000000.','..00.00..'];
-var STAG = ['4.4.4.4','.44.44.','..444..','..444..','.44444.','.4.4.4.'];
 
 // id, [으뜸, 어두운, 곁, 각성한 으뜸, 그 사람만의 빛깔...], 소리, 몸짓, 겨눔(self 제자리 · line 앞으로 · tile 맞는 자리 · multi 맞는 칸마다), 그리기
 function guest(id, cols, sound, pose, target, draw, soft) {
@@ -86,12 +85,6 @@ guest('wonder', ['#ffe45c','#a8803c','#ffffff','#fff6a0'], 'hook', 'back', 'line
 // 우디의 나무 말, 올가미와 장화는 rawhide.js에서 그린다.
 // 동키의 나팔과 말풍선은 echobrass.js에서 그린다.
 // ── 비병 ──
-// 슈퍼맨. 두 줄기 붉은 빛이 하늘에서 내리꽂혀 바닥을 긋는다.
-guest('superman', ['#ff5a4a','#7a1c20','#ffe45c','#ffb03a'], 'fireRoar', 'rise', 'tile', function (g,p,f,x,y,s,c) {
-  var sx = x+p.bx, sy = y+p.by-22, q = u01(f*5), sw = (f-.3)*24*s, n = p.lean ? 6 : 10, i, k;
-  for (k = -1; k <= 1; k += 2) for (i = 0; i <= n; i++) { var t = i/n*q, tx = x+(q >= 1 ? sw : 0)+k*2, xx = sx+k*2+(tx-sx-k*2)*t, yy = sy+(y+3-sy)*t; R(g,xx-1,yy-1,3,3,i%4 === 3 ? c[3] : c[1]); }
-  if (q >= 1) { for (i = 0; i < 6; i++) { var h = rnd((5+3*sin(f*30+i))*s); R(g,x-7*s+i*((sw+7*s)/5)-1,y+4-h,3,h,i%2 ? c[1] : c[3]); } spark(g,x+sw,y+3,rnd(4*s),W); }
-});
 // 버즈. 붉은 점이 겨누고, 날개를 편 흰 것이 멋지게 떨어진다.
 guest('buzz', ['#8aff9a','#7a4fa8','#ffffff','#c8ffd0'], 'quakeHit', 'hop', 'tile', function (g,p,f,x,y,s,c) {
   var q = u01(f*3), e = ease(u01((f-.33)/.67)), by = y-8-62*(1-q*q), i, z = s > 1 ? 3 : 2;
@@ -123,13 +116,7 @@ guest('incredible', ['#ff6a4a','#22222c','#f2a03a','#ffb03a','#e0443c'], 'quakeH
 // ── 승려 ──
 // 손가락과 복숭아꽃은 peachchime.js에서 그린다.
 // 타이렁의 급소와 두루마리는 scrollclaw.js에서 그린다.
-// 엘라스티걸. 길게 늘어난 팔이 휘어 가서 한 대씩 친다.
-guest('elasti', ['#e0443c','#22222c','#f2a03a','#ff8a5a'], 'punch', 'back', 'multi', function (g,p,f,x,y,s,c) {
-  var d = (p.beat%5)*.05, q = ease(u01((f-d)*4)), n = p.lean ? 6 : 10, i;
-  if (q <= 0) return;
-  for (i = 0; i <= n && i <= q*n; i++) { var t = i/n, bend = sin(t*PI)*(p.beat%2 ? 10 : -10)*s; R(g,x+p.bx*(1-t)-1+(p.by ? bend : 0),y+p.by*(1-t)-8+(p.by ? 0 : bend)-1,3,3,c[1]); }
-  if (q >= 1) { B(g,x-3,y-11,7,6,c[2]); R(g,x-3,y-9,7,1,'#4a4a58'); if (f < d+.6) spark(g,x,y-8,rnd(4*s),W); }
-});
+// 새총과 다섯 갈래 고무줄은 bandsnap.js에서 그린다.
 // ── 신관 ──
 // 지니. 램프에서 파란 연기가 솟고 소원 셋이 별이 되어 터진다.
 guest('genie', ['#6ac4ff','#2f6fa8','#ffe45c','#a8e4ff','#f7c75b'], 'holy', 'rise', 'self', function (g,p,f,x,y,s,c) {
@@ -141,13 +128,7 @@ guest('genie', ['#6ac4ff','#2f6fa8','#ffe45c','#a8e4ff','#f7c75b'], 'holy', 'ris
 }, true);
 // 작은 손의 힘과 깊은 잠은 cradlerock.js에서 그린다.
 // ── 법사 ──
-// 해리 포터. 붉은 빛줄기가 날아가 꽂힌다. 각성하면 은빛 사슴이 달려 나간다.
-guest('harry', ['#ff5a4a','#7a1c20','#ffe45c','#d8f6ff'], 'zap', 'back', 'tile', function (g,p,f,x,y,s,c) {
-  var q = u01(f*4.5), sx = x+p.bx, sy = y+p.by-10, n = p.lean ? 7 : 11, w = f < .5 ? 4 : 2, i;
-  if (f < .7) for (i = 0; i <= n; i++) { var t = i/n*q, k = i && i < n ? (hs(i,rnd(f*8))-.5)*4 : 0; R(g,sx+(x-sx)*t-w/2,sy+(y-7-sy)*t+k-w/2,w,w,i%3 ? c[1] : W); }
-  if (q >= 1) { ring(g,x,y-7,(6+10*u01((f-.22)*2))*s,(6+10*u01((f-.22)*2))*s,8,2,c[1],0); spark(g,x,y-7,rnd(5*s),W); }
-  stamp(g,STAG,[K,c[1],c[2],c[3],s > 1 ? '#d8f6ff' : c[1]],sx+(x-sx)*u01(f*1.4),sy-14,s > 1 ? 2 : 1);
-});
+// 붉은 지팡이와 은빛 사슴 등은 glasshart.js에서 그린다.
 // 헤르미온느의 깃털과 돌책은 plumestone.js에서 그린다.
 // 불새는 wickowl.js에서 지팡이를 떠난다.
 // ── 사교 ──

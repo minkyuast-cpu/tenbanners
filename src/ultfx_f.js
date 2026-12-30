@@ -5,12 +5,9 @@ var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
 var X = DS.skfx, U = DS.ultfx; if (!X || !U) return;
-var sin = Math.sin, cos = Math.cos, PI = Math.PI, max = Math.max, hs = X.hs, W = '#ffffff', u01 = U.u01, out = U.out, frame = U.frame;
-// 공용: 등록 · 둥근 판(점을 이어 만든 다각형)
+var sin = Math.sin, cos = Math.cos, PI = Math.PI, max = Math.max, hs = X.hs, W = '#ffffff', out = U.out, frame = U.frame;
+// 공용 등록
 function reg(sid, big, guest, cast, beat, mark) { if (DS.SKILLS[sid]) X.reg(sid, { tier: big ? 5 : 4, guest: guest, own: 1, cast: function (c) { if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c); cast(c); }, beat: beat, mark: mark }); }
-function disc(g, x, y, rx, ry, keep) { if (!keep) g.beginPath(); for (var i = 0; i < 20; i++) { var a = i / 20 * PI * 2; g[i ? 'lineTo' : 'moveTo'](x + cos(a) * rx, y + sin(a) * ry); } g.closePath(); }
-function hoop(g, x, y, rx, ry, t) { disc(g, x, y, rx, ry); disc(g, x, y, max(0.1, rx - t), max(0.1, ry - t * ry / rx), 1); g.fill('evenodd'); }      // 둥근 테
-
 // 검은 불과 달은 emberfall.js에서 그린다. 박자는 ulttempo.js가 나눈다.
 X.def('w_narutto', { beats: [0.46] });
 X.def('w_narutto_x', { beats: [0.62] });
@@ -62,54 +59,17 @@ function sukuna(sid, big) {
 }
 sukuna('w_jekyll', false); sukuna('w_jekyll_x', true);
 
-// ───────── 디오 · 더 월드 / 로드 롤러다: 멈춘 시간 ─────────
-var DI = { gold: '#ffd84a', deep: '#7a5a10', grey: '#b8b4c8', ink: '#141018', steel: '#e8ecf4' };
-X.kind('dio_sphere', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var sh = f > 0.75 ? (f - 0.75) / 0.25 : 0, r = p.r * out(f / 0.3) * (1 - sh); if (r < 1) return;
-  g.globalAlpha = 0.32 * (1 - sh); g.fillStyle = '#3a3448'; disc(g, x, y - 6, r, r * 0.8); g.fill();
-  g.globalAlpha = 0.85 * (1 - sh); g.fillStyle = DI.gold; hoop(g, x, y - 6, r, r * 0.8, 2.6); g.globalAlpha = 1;
-} });
-X.kind('dio_knives', { L: 1, draw: function (g, p, f, time, V) {
-  var t = U.follow(V, p), go = u01((f - p.go) / (1 - p.go)), r = 22 * (1 - out(go * 1.6)) + 3, i, an;
-  if (go > 0.95) return;
-  for (i = 0; i < p.n; i++) { an = i / p.n * PI * 2 + hs(i, p.sd) * 0.4; frame(g, t[0] + cos(an) * r, t[1] - 6 + sin(an) * r * 0.6, an + PI, function () {
-    g.scale(1.3, 1.3); g.fillStyle = DI.ink; g.beginPath(); g.moveTo(-7, -2); g.lineTo(7.5, 0); g.lineTo(-7, 2); g.fill(); g.fillStyle = DI.steel; g.beginPath(); g.moveTo(-1, -1.2); g.lineTo(6.4, 0); g.lineTo(-1, 1.2); g.fill(); }); }
-} });
-// 로드 롤러 (글자 없이)
-var RL = [[DI.ink, -36, -26, 44, 18], [DI.gold, -35, -25, 42, 16], [DI.deep, -35, -13, 42, 4], [DI.ink, -33, -54, 24, 29], [DI.gold, -31, -51, 20, 25], ['#8fd0ff', -28, -48, 14, 10], [DI.ink, -6, -48, 5, 22], ['#5a5866', -5, -47, 3, 20]], RD = [[DI.ink, -26, -10, 10], ['#4a4856', -26, -10, 8.4], [DI.ink, 20, -18, 19], ['#6a6878', 20, -18, 17], ['#9a98a8', 17, -21, 9]];
-X.kind('dio_roller', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var q = u01(f / p.land), sq = q < 1 ? 1 : f < p.land + 0.05 ? 0.82 : 1 - 0.22 * u01((f - p.push) / 0.08), k = V.calmN ? 0 : time * 5, i;
-  if (q < 1) { g.globalAlpha = 0.35 * q; g.fillStyle = '#000'; disc(g, x, y + 6, 17 + 17 * q, 4.5 + 4.5 * q); g.fill(); }
-  frame(g, x, y + 6 - 130 * (1 - q * q), 0, function () {
-    g.globalAlpha = f > p.push + 0.12 ? max(0, 1 - (f - p.push - 0.12) / 0.15) : 1; g.scale(p.sd2, sq);
-    RL.forEach(function (r) { g.fillStyle = r[0]; g.fillRect(r[1], r[2], r[3], r[4]); }); RD.forEach(function (r) { g.fillStyle = r[0]; disc(g, r[1], r[2], r[3], r[3]); g.fill(); });
-    g.fillStyle = DI.ink; for (i = 0; i < 6; i++) g.fillRect(19 + cos(i + k) * 12, -19 + sin(i + k) * 12, 2, 2);
-  });
-  g.globalAlpha = 1;
-} });
+// 시곗바늘과 굴대는 hourpress.js에서 그린다.
 function dio(sid, big) {
   if (!DS.SKILLS[sid]) return;
-  var B = big ? [0.6, 0.7, 0.8, 0.9, 1.0, 1.55] : [0.55, 0.67, 0.79, 0.91, 1.25], last = B.length - 1, R;
+  var B = big ? [0.6, 0.7, 0.8, 0.9, 1.0, 1.55] : [0.55, 0.67, 0.79, 0.91, 1.25];
   U.combo(sid, { beats: B, w: big ? [1, 1, 1, 1, 1, 3.4] : [1, 1, 1, 1, 2], k: big ? 1.9 : 1.98,
     desc: big ? '시간을 멈추고 둘레 3칸 적을 다섯 번 친 뒤 쇠 굴대로 한 번 더. 모두 마법 260%. 끝에 게이지를 55 깎고 8초 동안 표식(피해 20% 더). 약점: 둘레 2칸에 아군이 없으면 세고 둘 이상이면 약하다.'
       : '시간을 멈추고 둘레 3칸 적을 칼로 네 번, 시간이 다시 흐를 때 한 번 더. 모두 마법 200%. 끝에 게이지를 40 깎는다. 약점: 둘레 2칸에 아군이 없으면 세고 둘 이상이면 약하다.' });
-  reg(sid, big, 'dio', function (c) {
-    c.dim(B[last] + 0.5).castPose(DI.gold).pose('rise', B[0], big ? 6 : 4).sfx('freeze').wash('#6a6478', 0.1, B[last] - 0.1);
-    c.fx('dio_sphere', { x: c.ux, y: c.uy, r: big ? 88 : 72, dur: B[last] + 0.1 });
-    c.near(c.ux, c.uy, 3, function (x, y, i, u) { c.fx('dio_knives', { x: x, y: y, tid: u && u.id, lx: x, ly: y, n: 5, go: 0.42, dur: B[0] + 0.25, d: 0.12 }); }, 4);
-  }, function (c, i, lastB) {
-    if (!lastB) {
-      c.hits(function (x, y, k, u) { c.fx('uf_slit', { x: x, y: y, tid: u && u.id, lx: x, ly: y, jx: c.rnd(4), jy: c.rnd(4) - 3, a: (i % 2 ? 0.7 : -0.7), len: 20, w: 1.8, core: DI.ink, c: big ? DI.gold : DI.steel, dur: 0.16 }); }, 4);
-      c.sfx(big ? 'punch' : 'slash');
-      if (!big) return;
-      if (i === 0) { var D = B[last] - B[0] + 0.35; R = [c.ux + c.dx * 1.6, c.uy + c.dy * 1.6]; c.fx('dio_roller', { x: R[0], y: R[1], sd2: c.dx < -0.01 ? -1 : 1, land: (B[2] - B[0]) / D, push: (B[last] - B[0]) / D, dur: D }); }
-      if (i === 2) { c.boom('meteorHit').shake(0.4).stop(0.06); c.fx('crack', { x: R[0], y: R[1] + 0.3, r: 30, n: 8, c: DI.gold, dur: 2.4 }); }      // 쾅
-      if (i > 2) c.shake(0.2).fx('uf_slit', { x: R[0], y: R[1] - 1.6, lx: R[0], ly: R[1] - 1.6, jx: c.rnd(10), jy: c.rnd(6), a: c.rnd(1.2), len: 34, w: 3.6, core: DI.ink, c: DI.gold, dur: 0.2 });      // 굴대 위에서 주먹
-      return;
-    }
-    c.boom(big ? 'meteorHit' : 'thunderBig').shake(big ? 0.45 : 0.3).stop(big ? 0.09 : 0.06).flash(DI.gold, big ? 0.1 : 0.07).light(c.ux, c.uy, 44, DI.gold, 0.8, 0.4);
-    c.fx('shock', { x: big ? R[0] : c.ux, y: big ? R[1] : c.uy, r0: 6, r: big ? 52 : 44, w: 4, c: DI.gold, dust: DI.grey, dur: 0.6 });
-    if (big) c.burst(R[0], R[1], [DI.gold, DI.ink, DI.grey], 20, { spd: 80, up: 70, grav: 160, life: 0.8, size: 3 });
+  // 마법 피해 보정은 ultfx_end.js에서 이 등록을 읽는다.
+  X.reg(sid,{guest:'dio',tier:big?5:4,own:1,
+    motion:big?'시계탑의 굴대를 감아 올려 내리찍기':'멈춘 시계의 초침을 뽑아 던지기',
+    cast:function(c){DS.hourPress(c,big);},cancel:function(c){DS.ultMotion.cancelCast(c);}
   });
 }
 dio('w_dio', false); dio('w_dio_x', true);

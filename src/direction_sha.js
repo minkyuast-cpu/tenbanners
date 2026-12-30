@@ -306,22 +306,7 @@ A.register('sha',{
       if(m)tile(L,H,0,5,-3,-3,7*s*(1-d),-16-8*q,3,-3);g.restore();
     }
     break;
-  case 'stillness':
-    // 멈춘 칼은 한 박에 하나씩 놓아 준다. 두 번째 튕김에는 보석의 앞뒷면이 바뀐다.
-    at(X,Y,0);n=v?(m?5:4):6;
-    for(i=0;i<n;i++){
-      a=T*i/n+(v?.8*open:hit===0&&m?-2*u:2*u);
-      d=v?sat((t-(m?.6+i*.1:.55+i*.12))/.12+1):k;
-      r=v?14+17*d:22-13*d+9*q;
-      at(r*C(a),r*S(a)*.8,a);
-      if(v){tile(K,L,-6,-1,-2,-2,-2,-4,9,0,-2,3,-2,1);tile(H,null,-1,-2,8,0,-2,0);}
-      else tile(m&&hit===0?L:H,K,6,0,0,5,-5,0,0,-5);
-      g.restore();
-    }
-    if(!v)palm(0,-14+8*k,.25,.96,k);
-    else if(m){y=-34+30*snap;tile(H,K,-16,y-6,12,y-6,12,y+6,-16,y+6);disk(12,y,7,K,L);disk(12,y,3,H);}
-    else D.line(g,0,0,20*C(T*u),20*S(T*u),2,L,fall);
-    g.restore();break;
+  // 멈춘 시간의 두 장면은 snapscale.js와 hourpress.js에서 실제 박자로 그린다.
   }
   g.restore();
 });
