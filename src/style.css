@@ -12554,7 +12554,7 @@ html body #app#app .ov:is(.fv-home,.fv-fight,.fv-ask)>.sheet::after{inset:0}
 .fv-home .fv-line{display:flex;gap:6px;align-items:center;justify-content:space-between;min-height:51px;line-height:1.35}
 .fv-home em{font-style:normal;color:#8ce6dd;margin-left:4px}
 .fv-home .fv-board{display:grid;grid-template-columns:35px repeat(5,minmax(0,1fr));gap:4px;padding:3px 4px 8px 1px;background:linear-gradient(#543b34a1,transparent 45%,#0c363e),repeating-linear-gradient(115deg,#214a4a,#214a4a 12px,#204748 12px,#204748 24px);border:1px solid #638a81;border-radius:10px;isolation:isolate}
-.fv-board .fv-strike{letter-spacing:0;line-height:1.5;font-size:12px}
+.fv-board .fv-preview,.fv-board .fv-strike{letter-spacing:0;line-height:1.5;font-size:12px}
 .fv-board .fv-scout{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(3,17px);gap:2px 4px;letter-spacing:0;background:repeating-linear-gradient(to right,#291f2677 0 calc(20% - 4px),transparent calc(20% - 4px) 20%) 0 0/calc(100% + 4px) 100%}
 .fv-scout span{line-height:17px;background:#6b4544;color:#ffe0c9;border-radius:4px}
 .fv-board .fv-hits{grid-template-rows:repeat(3,minmax(8px,auto))}
@@ -12573,6 +12573,7 @@ html body #app#app .ov:is(.fv-home,.fv-fight,.fv-ask)>.sheet::after{inset:0}
 #app .fv-board canvas{max-height:100%}
 #app .fv-board button small{position:absolute;bottom:0;line-height:15px;color:#e3fff8;font-size:11px;font-weight:bold}
 #app .fv-home .fv-pick{min-height:47px;color:#b5d4e0;font-size:12px;word-break:keep-all}
+#app .fv-home .fv-pick.fv-tip{min-height:24px}
 #app .fv-pick b{color:#ffe3a9;font-size:14px}
 #app .fv-rule,#app .fv-blank{line-height:1.55;color:#c7d5e2;font-size:13px;margin:0 0 8px;word-break:keep-all}
 #app .fv-blank{padding:24px 0;text-align:center}
@@ -12606,6 +12607,9 @@ html body #app#app .ov:is(.fv-home,.fv-fight,.fv-ask)>.sheet::after{inset:0}
 #app .fv-land strong{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);white-space:nowrap;background:#081322e3;border:1px solid #75968f;padding:8px 16px;color:#fff5c5;border-radius:6px;font-size:16px}
 #app .fv-land small{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);padding:4px 9px;width:max-content;max-width:98%;text-align:center;color:#fff1c7;background:#102534f5;border:1px solid #dcb770;border-radius:5px;word-break:keep-all;font-size:12px;font-weight:bold;line-height:1.25;pointer-events:none}
 .fv-land strong:empty,.fv-land small:empty{display:none}
+#app .fv-land small.fv-lift{bottom:26px}
+.fv-strip span b[data-crowd]::before{content:attr(data-crowd) "명 집중";position:absolute;bottom:calc(100% + 7px);left:50%;transform:translateX(-50%);font-size:11px;line-height:17px;color:#fff5e7;background:#822e26;border:1px solid #ffad84;border-radius:4px;padding:0 4px;box-shadow:0 1px 3px #0009}
+.fv-strip span b[data-crowd]::after{content:"";position:absolute;top:-7px;left:50%;transform:translateX(-50%);border:4px solid transparent;border-top-color:#ffad84}
 .fv-strip span.fv-mark{outline:2px solid #ffd88a;color:#ffde94}
 .fv-strip{--fv-color:#5be1cf;display:flex;justify-content:center;gap:4px;padding:4px;background:#112c37}
 .fv-strip.foe{--fv-color:#ff8775;background:#321f2b}
@@ -12631,6 +12635,11 @@ html body #app#app .ov:is(.fv-home,.fv-fight,.fv-ask)>.sheet::after{inset:0}
 #app .fv-drills button{flex:1;background:#23394c;color:#d2deea;border:1px solid #43586a;border-radius:6px;min-height:39px;padding:3px 0;font-size:13px}
 #app .fv-drills button[aria-pressed=true]{color:#fff3c7;background:#5e4125;border-color:#e0ac5c}
 #app .fv-drills .fv-tactical{display:flex;align-items:center;justify-content:space-between;width:100%;padding:5px 9px;margin-top:6px}
+@media (max-height:670px){
+  #app .fv-tip+.fv-drills{padding-top:4px}
+  .fv-tip+.fv-drills div{margin:3px 0}
+  #app .fv-tip+.fv-drills .fv-tactical{margin-top:3px}
+}
 .fv-tactical span{font-size:12px}
 .fv-tactical[aria-pressed=false] span{color:#aabccc}
 #app .fv-turn{display:block;margin:5px 0;padding:5px 0;border-block:1px solid #65a39961;font-variant-numeric:tabular-nums}

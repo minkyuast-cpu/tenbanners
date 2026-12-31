@@ -33,8 +33,8 @@ function mirror(sim) {
   return {scene:m,events:function(es){update();return es.map(flip);}};
 }
 function squad(a,team,foe) {
-  return '<div class="fv-strip'+(foe?' foe':'')+'">'+a.map(function(u,i){
-    var m=team[i];
+  return '<div class="fv-strip'+(foe?' foe':'')+'">'+a.map(function(u){
+    var m=team.find(function(x){return x.g===u.generation;});
     return '<span data-fighter="'+u.id+'" aria-label="'+U.esc(m.g+'대 '+m.c.name)+'">'+
       D.hallSpr(D.hallChampRow(u.id,m.c),2)+'<b>'+m.g+'대</b><i></i><em></em></span>';
   }).join('')+'</div>';
@@ -175,7 +175,7 @@ function timing(p,zone){
 D.fiveField=function(a,b,opt) {
   var guest=opt.guest, link=opt.link, side=guest?'enemy':'ally';
   var same=!link && D.fiveMoves(opt.last,guest?b:a) ? opt.last : null;
-  var lastLoss=same && same.loss, trace=link?null:D.fiveTrace(side,lastLoss);
+  var lastLoss=same && same.loss, trace=D.fiveTrace(side,lastLoss,!!link);
   var seed=opt.seed||1+Math.floor(Math.random()*2147483646), battle=D.fiveBattle(a,b,{seed:seed,trace:trace});
   if(!battle){U.toast('진형을 다시 확인해 주세요.');return null;}
   var mine=guest?battle.B:battle.A, foe=guest?battle.A:battle.B;
@@ -240,7 +240,7 @@ D.fiveField=function(a,b,opt) {
   var elapsed=0, gate=FIRST, input=null, at=null, zone=22, lastUntil=0, report='', previous=null;
   var last=performance.now(), start=last+(U.calm()?500:1600), raf, wait=false, doneAt=0, finished=false;
   var cells=Array.from(o.querySelectorAll('[data-fighter]')).map(function(el){
-    return {el:el, bar:el.querySelector('i'), power:el.querySelector('em'), u:battle.sim.byId[el.dataset.fighter]};
+    return {el:el, tag:el.querySelector('b'), label:el.getAttribute('aria-label'), crowd:0, bar:el.querySelector('i'), power:el.querySelector('em'), u:battle.sim.byId[el.dataset.fighter]};
   });
   var state={battle:battle,view:V,abort:function(){o.close();}};
   o.five=state;
@@ -309,6 +309,25 @@ D.fiveField=function(a,b,opt) {
     if(previous && previous.total)return theirs+amount(previous.total)+(previous.grade===3?' 추가 피해':' 막음');
     return theirs+(previous && previous.grade>=2?'지휘 종료':report);
   }
+  // 지난 판의 금테와 분리한다. 현재 지휘를 앞두고 실제로 몰아맞은 맹주만 표시한다.
+  var lastWatch=-1;
+  function watch(tick){
+    if(lastWatch===tick)return;
+    lastWatch=tick;
+    var crowded=false;
+    cells.forEach(function(c){
+      if(c.u.side!==side)return;
+      var n=tick<0?0:trace.attackers(tick,c.u);
+      if(n<2)n=0;
+      if(n)crowded=true;
+      if(c.crowd===n)return;
+      c.crowd=n;
+      if(n)c.tag.dataset.crowd=n;
+      else delete c.tag.dataset.crowd;
+      c.el.setAttribute('aria-label',c.label+(n?' · 최근 1초간 상대 맹주 '+n+'명에게 피격':''));
+    });
+    cue.classList.toggle('fv-lift',crowded);
+  }
   function paint(){
     var p=gauge(), open=p>=0 && p<WINDOW && !wait && !battle.done;
     put(hud,alive(mine)+' : '+alive(foe)+'　'+Math.ceil(battle.max-battle.t)+'초');
@@ -332,6 +351,7 @@ D.fiveField=function(a,b,opt) {
       var g=battle.active(c.u.side), stance=g && g.grade>1?g.grade:0;
       if(c.stance!==stance){c.stance=stance; c.el.dataset.stance=stance;}
     });
+    watch(!battle.done && !wait && p>=-PREVIEW && p<WINDOW?battle.tick:-1);
     if(marked)pressure();
     put(banner,wait?'상대와 맞추는 중':last<start?'우리 진영은 아래쪽':'');
     var grade=open && input==null?timing(p,zone):-1;

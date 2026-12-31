@@ -6,14 +6,41 @@ module.exports=async function(p,shot,L){
   await L.newGame(p,{cls:'inf',plain:true});await L.closeAll(p);
   await ev(()=>{DS.G.quiet=true;DS.hallMock(window.db={me:'trial',docs:{}});DS.hallOpen();});
   await tap('[data-hl=five]');await tap('[data-fv=wide]');await tap('[data-fv=tactics]');
+  for(const [width,height] of [[320,640],[390,844],[844,390],[320,640]]){
+    await p.setViewportSize({width,height});await L.sleep(300);
+    const ok=await ev(()=>{
+      const board=document.querySelector('.fv-home:not(.ghost) .fv-board');
+      const cells=[...board.querySelectorAll('.fv-scout span')];
+      return board.querySelector('.fv-preview').textContent==='돌격대 · 4초 돌파' &&
+        cells.map(c=>c.textContent).join()==='1대 기병,2대 비병,3대 해병,4대 보병,5대 궁병' &&
+        cells.map(c=>c.style.gridRowStart+'/'+c.style.gridColumnStart).join()==='3/5,3/1,2/3,2/4,1/2' &&
+        cells.every(c=>c.scrollWidth<=c.clientWidth && c.scrollHeight<=c.clientHeight);
+    });
+    check(ok,width+'폭 상대 배치와 병과');
+  }
+  check(await ev(()=>{
+    const panel=document.querySelector('.fv-home:not(.ghost) .sr-scroll'), rect=el=>el.getBoundingClientRect();
+    return rect(panel.querySelector('.fv-layout')).top>=rect(panel).top &&
+      rect(panel.querySelector('.fv-tactical')).bottom<=rect(panel).bottom;
+  }),'320에서 배치와 상대 지휘를 한 화면에 표시');
+  await shot('opening');
+  for(const [i,plan] of [[1,'수비대 · 4초 패링'],[2,'포격대 · 4초 엇박 돌파'],[0,'돌격대 · 4초 돌파']]){
+    await tap('[data-drill="'+i+'"]');
+    check(await ev(()=>document.querySelector('.fv-preview').innerText)===plan,plan);
+  }
+  await tap('[data-fv=tactics]');
+  check(await ev(()=>document.querySelector('.fv-preview').innerText)==='돌격대 · 4초 자동 방어','지휘 끔');
+  await tap('[data-fv=tactics]');
   const battle='[data-fv=test]';
   const places=await start(battle);
   const phases=await ev(()=>new Promise(resolve=>{
-    const pad=document.querySelector('.fv-fight:not(.ghost) .fv-pad'), note=pad.querySelector('p'), seen=[];
+    const field=document.querySelector('.fv-fight:not(.ghost)'), cells=field.querySelectorAll('.fv-strip:not(.foe) b');
+    const pad=field.querySelector('.fv-pad'), note=pad.querySelector('p'), seen=[];
     function sample(){
       if(b.tick>=80){resolve(seen);return;}
       if(b.tick>=44)seen[b.tick-44]=[note.textContent,pad.querySelectorAll('button.hit').length,
-        pad.classList.contains('fv-miss'),note.offsetHeight<=Math.ceil(parseFloat(getComputedStyle(note).lineHeight))];
+        pad.classList.contains('fv-miss'),note.offsetHeight<=Math.ceil(parseFloat(getComputedStyle(note).lineHeight)),
+        Array.from(cells,c=>c.dataset.crowd||'-').join(),!!field.querySelector('.foe [data-crowd]')];
       requestAnimationFrame(sample);
     }
     sample();
@@ -23,11 +50,13 @@ module.exports=async function(p,shot,L){
     if(!s)return;
     const gold=i>=22 && i<30, miss=i<13 || i>=35;
     const expected=gold?'지금 지휘!':!miss?'지금은 한 번 방어':i<13?'금빛까지 기다려요':'늦었어요';
+    check(!s[5] && (!gold || s[4]==='2,3,-,-,-'),'피격 표시 '+i+'칸 '+s);
     found.add(expected);
     check(s[0]===expected+' · 상대 돌파 예정' && s[1]===(gold?3:0) && s[2]===miss && s[3],i+'칸 '+s);
   });
   for(const action of ['금빛까지 기다려요','지금은 한 번 방어','지금 지휘!'])check(found.has(action),action);
   await p.waitForFunction(()=>b.tick>=103);
+  check(!await p.locator('.fv-strip [data-crowd]').count(),'지휘 뒤 집중 표시 해제');
   check((await cue())[3].includes('상대 돌파 · 우리 926 막음'),'자동 방어 실적의 주체');
   const lost=await end();
   check(lost.includes('결정타 · 상대 1대') && lost.includes('상대 맹주 3명 · 최다 피해 3대 6,673'),lost);

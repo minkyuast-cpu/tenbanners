@@ -38,6 +38,13 @@ module.exports=async function(p,shot,L){
   check(await places()===wide,'직전 배치 복원');
   await flip();
   check(await start('[data-fv=test]')===reversed,'맹주와 시작 순서 보존');
+  await until(66);
+  check(await ev(()=>{
+    const field=document.querySelector('.fv-fight:not(.ghost)');
+    const [one,two]=field.querySelectorAll('.fv-strip:not(.foe) b');
+    return +one.dataset.crowd>=2 && !two.dataset.crowd && two.closest('.fv-mark') &&
+      field.querySelector('.fv-land small').getBoundingClientRect().bottom<=one.getBoundingClientRect().top-26;
+  }),'이번 판에 몰아맞은 1대와 지난 판 2대 구분');
   for(const [tick,value] of [[217,'759'],[418,'2,645'],[617,'1,147']]){
     await until(tick);
     const note=(await cue())[3];

@@ -89,16 +89,26 @@ function open() {
       '<p>세 다리를 사이에 두고 양쪽이 마주 봐요. 이동과 기술은 자동이에요. 낮은 레벨은 기본 능력을 보정하고 11단의 피해는 조정해요. 배운 기술과 장비는 그대로예요.</p>'+
       '<p>추천은 앞뒤로 나눠 서고, 집중은 왼쪽 길을 함께 밀어요. 분산은 양옆으로 간격을 벌려요. 이 세 배치는 빈자리도 채워요. 좌우 반전은 지금 선 맹주만 같은 줄에서 왼쪽과 오른쪽을 바꿔요. 한 번 더 누르면 돌아와요.</p>'+
       '<p>4초부터 10초마다 금빛 칸에서 지휘를 고르세요. 2.5초 동안 패링은 우리 맹주가 직접 맞는 피해를 70% 줄여요. 돌파는 우리 맹주가 상대 맹주를 직접 때릴 때 피해를 80% 늘려요. 엇박 돌파는 처음 2.5초를 막지 않고 기다린 뒤 돌파해요. 상대의 패링이 끝날 때를 노려 보세요.</p>'+
-      '<p>얇은 노란 줄은 필살기 준비 정도예요. 지휘 직전에 85% 이상 찬 맹주에게 금빛 별이 떠요.</p>'+
+      '<p>지휘 직전 내 맹주 위에 ‘3명 집중’이 뜨면 최근 1초 동안 상대 맹주 세 명에게 맞았다는 뜻이에요. 얇은 노란 줄은 필살기 준비 정도예요. 지휘 직전에 85% 이상 찬 맹주에게 금빛 별이 떠요.</p>'+
       '<p>푸른 칸이나 자동 방어는 3.5초 안에 맞는 첫 한 방을 35% 줄여요. 너무 일찍 누르거나 늦으면 실패해요.</p>'+
       '<p>연습전과 등록전에서 지면 먼저 쓰러진 맹주가 지휘 직후 2.5초 동안 가장 크게 다친 때를 짚어 줘요. 두 번 이상 맞아 최대 체력의 10% 이상을 잃었을 때만 나와요. 상대의 출발 칸에는 그때 각 맹주가 직접 준 피해가 나와요. 같은 맹주들로 다시 싸우면 그때를 앞두고 얼굴에 금빛 테가 생겨요.</p>'+
       '<p>18초마다 피해가 커져요. 상대를 모두 쓰러뜨리면 승리해요. 90초가 지나면 살아남은 맹주 수, 남은 체력 비율의 합 순으로 겨뤄요. 개인전 점수와 본편은 그대로예요.</p></details>';
   }
   function lastMatch(){return rematch?rematch.last:lastDrill;}
   function moves(){return D.fiveMoves(lastMatch(),team) || [];}
+  function drillPlan(d){return d?(tactical?d.plan:1):plan();}
+  function preview(){
+    var d=drills[drill];
+    if(rematch || !d || !team.length)return '<div>▲ 상대 진영</div>';
+    // 실제 대전과 같은 수만 꺼내고 첫 배치 화면에서는 모의 저장을 만들지 않는다.
+    return '<div class="fv-preview">'+d.name+' · 4초 '+plans[drillPlan(d)]+'</div>'+
+      '<small>상대</small><div class="fv-scout">'+d.slots.slice(0,team.length).map(function(p,i){
+        return '<span style="grid-area:'+enemyCell(p)+'">'+(i+1)+'대 '+D.CLASSES[d.jobs[i]].name+'</span>';
+      }).join('')+'</div>';
+  }
   function scout(){
     var last=lastMatch();
-    if(!last || !last.focus || !D.fiveMoves(last,team) || (!last.attacker && !last.loss && !last.peak))return '<div>▲ 상대 진영</div>';
+    if(!last || !last.focus || !D.fiveMoves(last,team) || (!last.attacker && !last.loss && !last.peak))return preview();
     var foe=rematch?rematch.team:opponentsByDrill[drill].slice(0,team.length);
     var striker=foe.find(function(m){return m.g===last.attacker;}), loss=last.loss, peak=last.peak;
     var title=striker?'우리 '+last.focus+'대에 결정타 · 상대 '+striker.g+'대 '+U.esc(D.CLASSES[striker.c.cls].name):'우리 '+last.focus+'대 탈락';
@@ -132,7 +142,7 @@ function open() {
     }
     var pick=record(selected), move=moved[0];
     var change=flip || move && (moved.length===1?move.g+'대 · '+spot(move.from)+' → '+spot(move.to):moved.length+'명의 자리를 바꿨어요.');
-    h+='</div><div class="fv-line fv-pick">'+(pick?'<b>'+U.esc(label(pick))+'</b>'+
+    h+='</div><div class="fv-line fv-pick'+(move || pick?'':' fv-tip')+'">'+(pick?'<b>'+U.esc(label(pick))+'</b>'+
       (current(selected)?button('out','편성에서 빼기'):'<span>'+(team.length===5?'교체할 자리 선택':'자리를 골라 주세요')+'</span>'):
       move?'<span>'+change+'</span>'+button('restore','이전 배치',false,writing):
       '<span>맹주를 고르고 칸을 누르세요. 자리를 맞바꿀 수도 있어요.</span>')+'</div>';
@@ -217,14 +227,11 @@ function open() {
     selected=last && last.focus && current(last.focus)?last.focus:0;
     draw(true);
   }
-  // 진형을 고친 뒤 원래 자리로 돌리면 같은 순서로 시작한다.
-  function byGeneration(list){return list.slice().sort(function(a,b){return a.g-b.g;});}
   function practice(){
     var i=drill, d=drills[i], n=team.length;
     if(d && !opponentsByDrill[i]) opponentsByDrill[i]=sample(d);
     var foe=d?opponentsByDrill[i].slice(0,n):team.map(function(m){return {g:m.g,c:m.c,p:D.fiveFlipSlot(m.p)};});
-    var lineup=byGeneration(team);
-    D.fiveField(lineup,foe,{foe:d?d.name:'맞은편 진형',practice:true,plan:d?(tactical?d.plan:1):plan(),seed:d && d.seed,last:d && lastDrill,
+    D.fiveField(team,foe,{foe:d?d.name:'맞은편 진형',practice:true,plan:drillPlan(d),seed:d && d.seed,last:d && lastDrill,
       remember:function(last){lastDrill=d?last:null;draw();},edit:function(last){edit(null,last);},
       onWin:function(){
         if(!d || n!==5)return;
@@ -234,7 +241,7 @@ function open() {
       }});
   }
   function challenge(match){
-    D.fiveField(byGeneration(team),match.team,{foe:match.foe,seed:match.seed,plan:match.plan,last:match.last,
+    D.fiveField(team,match.team,{foe:match.foe,seed:match.seed,plan:match.plan,last:match.last,
       remember:function(last){match.last=last;if(rematch===match)draw();},edit:function(last){edit(match,last);}});
   }
   box.addEventListener('click',function(e) {

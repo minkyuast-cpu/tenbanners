@@ -71,6 +71,16 @@ module.exports=async function(page,shot,L,{OUT,W,H,errs}){
       const [id,x,y,side]=pos[0][i],r=pos[1][i];
       if(!(r[0]===id && x+r[1]===pos[0][0]-1 && y+r[2]===pos[0][1]-1 && r[3]!==side && (y>10)===(side==='ally')))throw Error('시점 '+JSON.stringify(pos));
     }
+    const labels=await both((p,i)=>p.evaluate(guest=>{
+      const cells=[...document.querySelectorAll('.fv-fight:not(.ghost) [data-fighter]')];
+      return cells.length===10 && cells.every(el=>{
+        const u=ft.sim.byId[el.dataset.fighter];
+        return (u.side===(guest?'ally':'enemy'))===el.closest('.fv-strip').classList.contains('foe') &&
+          el.querySelector('b').textContent===u.generation+'대' &&
+          el.getAttribute('aria-label').split(' · ')[0]===u.generation+'대 '+u.name;
+      });
+    },!!i));
+    check(labels.every(Boolean),'양쪽의 대수와 이름이 자기 시점의 맹주와 일치');
     await Promise.all([shot('host'),second.screenshot({path:path.join(OUT,'guest.png')})]);
     check(true,'양쪽 모두 자기 진형이 아래, 같은 인물과 위치를 반대로 본다');
     // 화면에 보이는 금빛 구간에서 한 번. 그 다음 연타는 앞선 판정을 바꾸지 않는다.

@@ -47,6 +47,27 @@ for(let p=0;p<15;p++){
   A.equal(D.fiveSawUntil(131,{dead:true,deadT:6.45},130),false);
   A.equal(D.fiveSawUntil(131,{dead:true,deadT:6.5},130),true);
 }
+// 양쪽 모두 받은 순서가 달라도 같은 칸·씨앗·지휘라면 매 틱 결과가 같다.
+for(const reverse of [false,true]){
+  const [left,right]=reverse?[opponent,army]:[army,opponent];
+  const order=line=>line.slice().sort((a,b)=>a.g-b.g);
+  const copy=[left.slice().reverse(),right.slice(2).concat(right.slice(0,2))], original=cp(copy);
+  const first=make(order(left),order(right)), second=make(...copy);
+  for(const side of ['A','B']){
+    const line=order(side==='A'?left:right);
+    A.equal(second[side].length,line.length);
+    second[side].forEach((u,i)=>A.deepEqual([u.generation,u.slot,u.name],[line[i].g,line[i].p,line[i].c.name]));
+  }
+  A.equal(first.hash(),second.hash());
+  while(!first.done && first.tick<1800){
+    const grade=2+Math.floor(first.tick/200)%3;
+    press(first,grade);press(second,grade);
+    A.deepEqual(first.step(),second.step());
+    A.equal(first.hash(),second.hash());
+  }
+  A.ok(first.done && second.done); A.equal(first.win,second.win);
+  A.deepEqual(copy,original);
+}
 const before = cp([army,opponent]);
 for (const bad of [null,{},[],ten,[army[1],army[1]],[{...army[0],p:-1}],[{...army[0],c:{}}]]) {
   A.equal(make(bad,army), null); A.equal(make(army,bad), null);
@@ -56,7 +77,8 @@ A.ok(x && y && x.rows.length > x.rows[0].length);
 A.deepEqual(x.rows, x.rows.slice().reverse().map(r=>r.split('').reverse().join('')));
 A.equal(x.sim.live().length,10);
 for (let i = 0; i < 5; i++) {
-  const a = x.A[i], b = x.B[i];
+  const a = x.A[i], b = x.B.find(u=>u.generation===opponent[i].g);
+  A.equal(b.slot, places[i]);
   A.equal(a.generation, army[i].g); A.equal(a.slot, places[i]);
   A.equal(a.x + b.x, x.sim.w-1); A.equal(a.y + b.y, x.sim.h-1);
   A.ok(a.y > b.y && a.side === 'ally' && b.side === 'enemy');
@@ -149,6 +171,20 @@ for(const side of ['ally','enemy']){
   for(const [src,n] of [[a,21],[b,33],[a,15],[{side:a.side,role:'summon',generation:a.generation},19]])
     z.sim.fiveGuard(v,n,src,{});
   A.deepEqual(hits[v.generation],{count:4,damage:88,by:{[a.generation]:36,[b.generation]:33}});
+}
+// 최근 1초에 직접 때린 맹주 수. 실시간에서도 같은 대수의 양 진영을 구분한다.
+for(const side of ['ally','enemy'])for(const live of [false,true]){
+  const trace=D.fiveTrace(side,null,live), v={side,generation:1};
+  const a={side:side==='ally'?'enemy':'ally',role:'cmd',generation:1}, b={...a,generation:2};
+  trace.hit(1,v,a,10); trace.hit(2,v,a,20);
+  trace.hit(3,v,{...b,side},10); trace.hit(3,v,{...b,role:'summon'},10); trace.hit(3,v,b,0);
+  A.equal(trace.attackers(3,v),1);
+  trace.hit(4,v,b,1);
+  A.equal(trace.attackers(4,a),0);
+  A.equal(trace.attackers(4,{...v,dead:true}),0);
+  A.equal(trace.attackers(21,v),2);
+  A.equal(trace.attackers(22,v),1);
+  A.equal(trace.attackers(24,v),0);
 }
 // 탈락 직전 50틱. 같은 대수의 상대·아군, 한 틱 연타, 보호막과 넘친 피해를 구별한다.
 for(const side of ['ally','enemy']){

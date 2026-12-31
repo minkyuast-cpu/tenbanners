@@ -44,11 +44,15 @@ module.exports=async function(p,shot,L){
   });
   await open();
   const mirrorOff=()=>ui('[data-fv=mirror]').isDisabled();
+  const previewSize=()=>p.locator('.fv-home:not(.ghost) .fv-scout span').count();
+  A(await previewSize()===0,'빈 진형에는 연습 상대 없음');
   A(await mirrorOff(),'빈 진형은 반전할 수 없음');
   await gen(1);await slot(2);
+  A(await previewSize()===1,'한 명을 놓으면 상대도 한 명');
   A(await mirrorOff(),'가운데 열만 차 있으면 그대로 유지');
   await slot(2);await slot(3);await gen(3);await slot(6);
   await fv('mirror');
+  A(await previewSize()===2,'두 명만 출전하면 상대도 두 명');
   A(JSON.stringify(await team())==='[[1,1],[3,8]]','두 명만 좌우로, 나머지 맹주는 대기');
   await fv('mirror');
   A(JSON.stringify(await team())==='[[1,3],[3,6]]','반전 두 번으로 맹주 순서와 칸 복원');

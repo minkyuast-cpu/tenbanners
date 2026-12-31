@@ -23,6 +23,9 @@ var rows = half.concat(['F~~==~=~==~~F'], half.slice().reverse());
 function team(list, side) {
   var a = DS.fiveRead(list), out = [], red = side === 'enemy';
   if (!a) return null;
+  // fiveRead가 만든 사본만 대수순으로 맞춘다. 같은 칸에 복귀한 뒤에도
+  // 편집·등록 순서가 아니라 같은 맹주에게 같은 씨앗의 첫 행동과 충전량이 돌아간다.
+  a.sort(function (x, y) { return x.g - y.g; });
   for (var i = 0; i < a.length; i++) {
     var m = a[i], id = (red ? 'fiveB' : 'fiveA') + i, r = DS.hallChampRow(id, m.c);
     if (!r || r.k !== 'lord') return null;
@@ -100,23 +103,32 @@ DS.fiveSawUntil = function (tick, v, until) {
   return tick >= until && (!v.dead || Math.round(v.deadT * 20) >= until);
 };
 function credit(by, g, damage) { by[g] = (by[g] || 0) + damage; }
-// 연습·등록전 복기 전용. 각 맹주의 최근 50틱만 돌려 쓰고, 재도전에서는
-// 지난 탈락 시각의 같은 구간을 별도로 합산한다. 전투 객체를 보관하지 않는다.
-DS.fiveTrace = function (side, prior) {
-  var recent = {}, compared = {}, span = RULE.rally;
+// 내 맹주마다 상대 맹주별 마지막 피격 틱만 남긴다. 연습·등록전에서는
+// 복기를 위해 최근 50틱과 지난 탈락 시각의 같은 구간도 계산한다.
+DS.fiveTrace = function (side, prior, live) {
+  var latest = {}, recent = {}, compared = {}, span = RULE.rally;
   function summary(by) {
     var ids = Object.keys(by);
     return { by: by, count: ids.length, damage: ids.reduce(function (sum, g) { return sum + by[g]; }, 0) };
   }
   return {
     hit: function (tick, v, src, damage) {
-      if (v.side !== side || src.role !== 'cmd' || damage <= 0) return;
-      var g = v.generation, ring = recent[g] || (recent[g] = []);
+      if (v.side !== side || src.side === side || src.role !== 'cmd' || damage <= 0) return;
+      var g = v.generation, by = latest[g] || (latest[g] = {});
+      by[src.generation] = tick;
+      if (live) return;
+      var ring = recent[g] || (recent[g] = []);
       var i = tick % span, row = ring[i];
       if (!row || row.tick !== tick) row = ring[i] = { tick: tick, by: {} };
       credit(row.by, src.generation, damage);
       if (prior && g === prior.g && tick > prior.tick - span && tick <= prior.tick)
         credit(compared, src.generation, damage);
+    },
+    attackers: function (tick, v) {
+      if (v.side !== side || v.dead) return 0;
+      var by = latest[v.generation], n = 0;
+      for (var g in by) if (by[g] > tick - 20) n++;
+      return n;
     },
     loss: function (v) {
       var tick = Math.round(v.deadT * 20), by = {};
