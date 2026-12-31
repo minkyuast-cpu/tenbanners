@@ -29,7 +29,7 @@ module.exports=async(p,shot,L)=>{
       v.handle(start);
       const a=v.skSeq[cast.qid].vow,prefix=[key,mode,enemy].join('/');
       function check(ok,why){if(!ok)bad.push(prefix+' '+why);}
-      let n=0,cut=false,finish=false;
+      let n=0,cut=false,finish=false,unfurled;
       const got={clear:[],atk:[],shd:[]},called=[];
       function draw(layer){
         g.clearRect(0,0,192,160);
@@ -37,6 +37,21 @@ module.exports=async(p,shot,L)=>{
         D.ultMotion.draw(v,g,layer);
         check(g.getTransform().isIdentity&&g.globalAlpha===1,'그림 상태');
         return g.getImageData(0,0,192,160).data.some(x=>x!==0);
+      }
+      // 검 끝의 창과 발밑의 표시는 빼고 천이 좌우로 얼마나 펼쳐졌는지 본다.
+      function cloth(){
+        const f=v.skfx.find(f=>f.a===a&&f.k==='vowFlag');
+        g.clearRect(0,0,192,160);D.skfx.KINDS[f.k].draw(g,f,f.t/f.dur,v.time,v);
+        const pixels=g.getImageData(0,0,192,160).data;
+        let left=192,right=0,top=160,bottom=0;
+        for(let i=3;i<pixels.length;i+=4)if(pixels[i]){
+          const x=(i>>2)%192,y=Math.floor(i/768);
+          left=Math.min(left,x);right=Math.max(right,x);
+          top=Math.min(top,y);bottom=Math.max(bottom,y);
+        }
+        check(left>0&&right<191&&top>=v.cam.y&&bottom<v.cam.y+v.H,'화면 안 군기');
+        check(left<hero.x*16+8&&right>hero.x*16+8&&right-left>=(aw?140:98),'부대 위로 펼친 폭');
+        return cv.toDataURL();
       }
       function step(events){
         for(const e of events){
@@ -72,6 +87,10 @@ module.exports=async(p,shot,L)=>{
         const events=sim.drain();v.skClock();v.handle(events);v.skFrame(dt);
         if(events.length)step(events);
         if(cut&&i===80)check(!draw(0)&&!draw(1),'중단 뒤 잔상');
+        if(!cut&&mode!=='batch'){
+          if(i===108)unfurled=cloth();
+          if(i===118)check((unfurled===cloth())===v.calmN,'천의 움직임과 동작 줄이기');
+        }
         if(i===81&&mode==='block'){
           draw(1);const full=cv.toDataURL(),amt=guest.buffs.shd.p;
           sim.hurt(guest,Math.floor(amt*.5),foes[0],{type:'phys'});
@@ -92,8 +111,9 @@ module.exports=async(p,shot,L)=>{
           const left=arrow();
           v.vu[hero.id].x+=2;
           const right=arrow();
-          foes[0].hate=null;
           const blank=new Uint8Array(10*8*4).join();
+          foes[0].hateT+=1;check(arrow()===blank,'새 도발로 교체');
+          foes[0].hateT-=1;foes[0].hate=null;
           check(left!==blank&&right!==blank&&left!==right&&arrow()===blank,'도발 방향과 해제');
         }
         if(mode==='full'&&i===135){
@@ -103,6 +123,31 @@ module.exports=async(p,shot,L)=>{
       }
       check(cut===(mode==='cancel')&&finish!==cut&&n===(cut?1:2),'마지막');
       check(!v.skSeq[cast.qid]&&!v.skfx.some(f=>f.a===a)&&!v.scenes.length,'여운 종료');
+      const M=D.ultMotion,w=v.vu[guest.id];
+      const trace=(pose='')=>{
+        g.clearRect(0,0,192,160);M.drawTraces(g,w,v,88,72,'',pose,0,1);
+        check(g.getTransform().isIdentity&&g.globalAlpha===1,'가호 그리기 복원');
+        return g.getImageData(0,0,192,160).data.some(x=>x!==0)?cv.toDataURL():'';
+      };
+      const guard=M.worn(v,w,'vow'),boost=M.worn(v,w,'rally');
+      check(!!guard===((!cut||!aw)&&mode!=='block')&&(!guard||guard.shd===guest.buffs.shd),'발치의 보호막');
+      check(!!boost===((!cut||aw)&&mode!=='strong')&&(!boost||boost.buff===guest.buffs.atk),'발치의 공격 강화');
+      const full=trace();
+      check(full&&((full!==trace('atk'))===(!!boost&&!v.calmN)),'다음 공격의 금실');
+      guest.veil=true;check(!trace(),'은신');guest.veil=false;check(trace()===full,'은신 해제');
+      if(guard){
+        sim.hurt(guest,Math.floor(guard.shd.p*.5),foes[0],{type:'phys'});
+        check(trace()&&trace()!==full,'군기를 거둔 뒤 피격');
+        guest.buffs.shd={...guest.buffs.shd};
+        check(!M.worn(v,w,'vow')&&!!trace()===!!boost,'다른 보호막');
+      }
+      if(mode==='full'){
+        guest.busy=0;guest.gauge=100;sim.moveTo(foes[0],guest.x+1,guest.y);sim.attack(guest,foes[0]);
+        const events=sim.drain(),before=trace();v.handle(events);
+        check(w.lunge&&events.some(e=>e.t==='atk'&&e.id===guest.id)&&before!==trace(),'다음 평타');
+      }
+      if(boost)guest.buffs.atk.t=0;
+      check(!trace()&&!w.traces,'가호 종료');
       modes[mode]=(modes[mode]||0)+1;
     }
     for(const aw of [false,true]){

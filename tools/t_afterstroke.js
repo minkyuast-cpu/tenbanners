@@ -1,7 +1,11 @@
-// 390×844에서 도감을 연 뒤 844×390으로 눕힌다. 두 방향 모두 화면 배치와 멈춘 지점, 실제 터치를 확인한다.
+// 도감을 연 뒤 화면을 눕힌다. IMPACT=1이면 재검수 최신판만 같은 방법으로 검사한다. 두 방향 모두 화면 배치와 멈춘 지점, 실제 터치를 확인한다.
 'use strict';
 module.exports=async(page,shot,L)=>{
-  const roster=require('../docs/ultimate-progress.json');
+  const all=require('../docs/ultimate-progress.json');
+  const ids=process.env.IMPACT==='1'&&require('../docs/ultimate-impact.json').releases.at(-1).ids;
+  const roster=ids?all.filter(w=>ids.includes(w.id)):all;
+  const {width,height}=page.viewportSize();
+  L.assert(all.length===390&&roster.length>0&&(!ids||roster.length===ids.length),'검사 대상 '+roster.length+'명');
   await L.newGame(page,{cls:'cav',hero:'drogo'});await L.closeAll(page);
   // 창을 여는 동안의 확대와 글꼴 로딩이 끝난 뒤에만 실제 배치를 비교한다.
   const settled=()=>page.evaluate(async()=>{
@@ -13,8 +17,8 @@ module.exports=async(page,shot,L)=>{
   });
   const turn=async angle=>{
     await page.evaluate(a=>DS.upright.fake(a),angle);
-    await page.setViewportSize(angle?{width:844,height:390}:{width:390,height:844});
-    await page.waitForFunction(a=>DS.upright.on()===a&&innerWidth===390&&innerHeight===844,angle);
+    await page.setViewportSize(angle?{width:height,height:width}:{width,height});
+    await page.waitForFunction(([a,w,h])=>DS.upright.on()===a&&innerWidth===w&&innerHeight===h,[angle,width,height]);
     await L.sleep(250);
   };
   for(const {id} of roster){
@@ -54,5 +58,5 @@ module.exports=async(page,shot,L)=>{
     await page.evaluate(()=>DS.ui.closeAll());
     await L.sleep(300);
   }
-  L.assert(roster.length===390&&await page.evaluate(()=>!DS.skfx.stat.err),'삼백아흔 명 회전과 터치');
+  L.assert(await page.evaluate(()=>!DS.skfx.stat.err),roster.length+'명 회전과 터치');
 };

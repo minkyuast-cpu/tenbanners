@@ -47,98 +47,141 @@ function gate(g,big,k,h,time,small){
   }
   wheel(g,k*2+h*3);
 }
-// 굽이치는 물의 안쪽이 먼저 말리고 흰 거품은 마루를 넘어 떨어진다.
-function crest(g,big,q,small){
-  var c=big?jade:blue,l=big?mint:sky;
-  g.beginPath();g.moveTo(-34,7);
-  g.bezierCurveTo(-14,3,-19,-20,4,-19);g.bezierCurveTo(15,-19,19,-10,14,-4);
-  g.bezierCurveTo(12,-10,3,-11,3,-4);g.quadraticCurveTo(4,5,26,7);
-  g.closePath();g.fillStyle=sea;g.fill();
-  g.beginPath();g.moveTo(-29,6);
-  g.bezierCurveTo(-10,-1,-14,-18,4,-17);g.lineTo(13,-12);
-  g.bezierCurveTo(-4,-16,-3,5,14,6);g.fillStyle=c;g.fill();
-  stroke(g,-23,5,6,-15,-9,7,l,foam);
-  stroke(g,-14,6,5,-13,-8,3,c,l);
-  g.beginPath();g.moveTo(-8,-15);g.bezierCurveTo(-4,-23,17,-23,15,-6);
-  g.quadraticCurveTo(10,-17,5,-13);g.quadraticCurveTo(0,-18,-8,-15);
+// 돌둑 뒤의 수위가 올라간다. 마지막 눈금에 닿아도 판정이 오기 전에는 틈을 내지 않는다.
+function dam(g,big,k,h,t,small){
+  var w=big?56:48,y=-16-14*k+13*h,c=big?jade:blue,l=big?mint:sky,i,j;
+  rect(g,-w,y,w*2,-y,sea);
+  rect(g,-w,y,w*2,11,c);
+  if(small)rect(g,-w,y-1,w*2,3,l);
+  else for(i=-w;i<w;i+=4){
+    var lip=y-1+1.3*sin(i*.2+t*7);
+    rect(g,i,lip,4,y+3-lip,l);rect(g,i,lip,4,1,foam);
+  }
+  if(!small)for(i=-3;i<=3;i++)rect(g,i*13-5+3*sin(t*9+i),y+2+2*(i&1),9,1.4,foam);
+  rect(g,-w,-16,2*w,18,ink);
+  for(i=0;i<3;i++)for(j=-w;j<w;){
+    var n=Math.min(w-j,j===-w&&i===1?8:16);
+    rect(g,j+1,i*5-15,n-1,4.5,i===0?'#a46a44':'#694037');
+    rect(g,j+1,i*5-15,n-1,1.3,i===0?'#ffd991':'#b88057');j+=n;
+  }
+  for(i=-1;i<=1;i+=2){
+    var x=(w-4)*i;
+    rect(g,x-4,-18,8,22,ink);rect(g,x-3,-17,6,20,wood);
+    rect(g,x-2,-17,1.5,19,brass);rect(g,x-4,-16,8,3,gold);
+    rect(g,x-4,-2,8,2,brass);
+  }
+  for(i=0;i<(big?2:1);i++){
+    place(g,big?(i?25:-25):0,0,0,big?1:1.13);
+    gate(g,big,k,h,t,small);g.restore();
+  }
+}
+// 흰 이가 말려드는 마루와 그 아래 검푸른 그늘. 말려든 끝이 앞으로 쏟아지며 풀린다.
+function crest(g,big,u,small){
+  var c=big?jade:blue,l=big?mint:sky,z=12*u;
+  g.beginPath();g.moveTo(-62,15);
+  g.bezierCurveTo(-20,11,-31,-34,9,-34);g.bezierCurveTo(23,-34,32,-22,25,-10+z);
+  g.bezierCurveTo(18,-23,6,-17,10,-7);g.quadraticCurveTo(15,6,46,12);
+  g.quadraticCurveTo(0,27,-62,15);g.fillStyle=sea;g.fill();
+  g.beginPath();g.moveTo(-58,15);g.bezierCurveTo(-20,9,-29,-31,8,-31);
+  g.lineTo(22,-26);g.bezierCurveTo(-9,-26,-5,12,41,12);
+  g.quadraticCurveTo(7,20,-22,13);g.fillStyle=c;g.fill();
+  g.beginPath();g.moveTo(-53,15);g.bezierCurveTo(-16,5,-27,-24,4,-28);
+  g.bezierCurveTo(-21,-14,-10,6,-53,15);g.moveTo(-31,14);
+  g.quadraticCurveTo(-10,6,-6,-15);g.quadraticCurveTo(-4,8,22,13);
+  g.quadraticCurveTo(-3,10,-9,2);g.quadraticCurveTo(-15,13,-31,14);g.fillStyle=l;g.fill();
+  g.beginPath();g.moveTo(-23,-13);
+  g.quadraticCurveTo(-19,-31,-9,-31);g.quadraticCurveTo(-3,-39,6,-35);
+  g.quadraticCurveTo(15,-40,20,-32);g.quadraticCurveTo(35,-30,29,-16+z);
+  g.quadraticCurveTo(31,-9+z,24,-6+z);g.quadraticCurveTo(24,-23,16,-20);
+  g.quadraticCurveTo(17,-28,7,-24);g.quadraticCurveTo(7,-31,-5,-25);
+  g.quadraticCurveTo(-12,-29,-23,-13);g.moveTo(-60,15);
+  g.quadraticCurveTo(-20,18,5,12);g.quadraticCurveTo(7,7,14,11);
+  g.quadraticCurveTo(20,3,26,9);g.quadraticCurveTo(31,4,37,11);g.lineTo(48,12);
+  g.quadraticCurveTo(26,11,18,17);g.quadraticCurveTo(-8,23,-60,15);
+  if(!small)for(var i=0;i<9;i++){
+    var x=-5+i*5+u*13,y=-38-5*sin(i*8)-14*sin(u*pi)+u*u*(30+i);
+    g.moveTo(x+2,y);g.arc(x,y,i%3?1.1:2,0,pi*2);
+  }
   g.fillStyle=foam;g.fill();
-  stroke(g,-34,6,28,7,4,4,l,foam);
-  if(!small)for(var i=0;i<7;i++){
-    var x=-2+i*3+q*8,y=-18-((i*7)%5)*sin(q*pi)+q*q*17;
-    oval(g,x,y,i%2?1:1.6,1.4,i%2?l:foam);
-  }
 }
-// 열리자마자 가운데로 모이고, 부딪친 물마루가 적이 실제로 밀린 쪽으로 넘어간다.
+// 양쪽 문에서 터진 물길이 가운데서 부딪쳐 하나의 큰 물마루가 된다.
 function race(g,a,d,small,calm){
-  var k=calm?1:out(d/.48),u=calm?.5:ramp(d/.75),i,h;
-  if(d<.42){
-    g.save();g.globalAlpha*=1-ramp((d-.13)/.29);
-    for(i=0;i<(a.big?2:1);i++){
-      h=a.big?(i?1:-1):0;
-      stroke(g,43,8+h*18,0,5,h*16,18,sea,a.big?jade:blue);
-      stroke(g,43,9+h*18,0,6,h*17,8,a.big?mint:sky,foam);
+  var b=a.big,m=calm?1:out(d/.26),q=calm?.5:ramp((d-(b?.19:0))/.68),i,s;
+  if(d<.43){
+    g.save();g.globalAlpha*=1-ramp((d-.18)/.25);
+    for(i=0;i<(b?2:1);i++){
+      s=b?(i?1:-1):0;
+      place(g,s*25,-23,0,1);g.scale(s||1,.1+m);
+      g.beginPath();g.moveTo(-11,-1);g.lineTo(11,-1);
+      g.quadraticCurveTo(8,25,b?0:25,45);
+      g.lineTo(b?-52:-27,45);g.quadraticCurveTo(-10,17,-11,-1);
+      g.fillStyle=b?jade:blue;g.fill();
+      g.beginPath();g.moveTo(-11,-1);g.quadraticCurveTo(-11,20,b?-52:-27,45);
+      g.quadraticCurveTo(-4,20,-7,-1);g.moveTo(10,-1);
+      g.quadraticCurveTo(7,24,b?0:25,45);g.quadraticCurveTo(4,19,5,-1);
+      g.fillStyle=foam;g.fill();g.restore();
+      if(b&&d<.32&&!calm){
+        place(g,s*(49-32*ramp(d/.3)),1,-s*.09,.9);
+        g.globalAlpha*=1-ramp((d-.18)/.14);
+        g.scale(-s,1.15*m);crest(g,true,m*.32,true);g.restore();
+      }
     }
     g.restore();
   }
-  place(g,0,6,0,1);g.scale(a.flowX<0?-1:1,1);
-  g.rotate(Math.atan2(a.flowY,Math.abs(a.flowX)));
-  for(i=0;i<(a.big?2:1);i++){
-    h=a.big?(i?1:-1):0;
-    place(g,38*k,h*(15-5*k),-h*.28,.7+.44*k);
-    crest(g,a.big,u,small);g.restore();
+  var lift=calm?1:out((d-(b?.21:0))/.17);
+  if(!lift)return;
+  // 휩쓸린 쪽으로 비스듬히 뻗어도 마루는 위로 솟는다. 버티면 제자리에서 부서진다.
+  var len=Math.hypot(a.flowX,a.flowY),r=len?((b?0:-14)*(1-lift)+4+q*45)/len:0;
+  place(g,a.flowX*r,7+a.flowY*r,0,b?1.3:1.09);
+  g.scale((a.flowX<0?-1:1)*(.58+.42*lift),lift*(1-.68*ramp((q-.43)/.57)));
+  crest(g,b,q,small);g.restore();
+  if(!small&&d<.68)for(i=0;i<4;i++){
+    s=i%2?1:-1;
+    place(g,s*(16+(i<2?39:22)*m),-11+(i<2?28:58)*d-23*sin(d*5),s*(.4+6*d+i),1);
+    rect(g,-6,-2,12,4,wood);rect(g,-6,-2,12,1.5,brass);g.restore();
   }
-  g.restore();
 }
-//  시작할 때의 대상과 1초 뒤 대상은 다를 수 있다. 발에 남긴 거품은 실제로 맞은 사람을 따라간다.
+// 끌어당길 때와 내보낼 때의 자취는 실제로 움직인 적에게만 남긴다.
 function wakes(g,a,v,d,small,calm){
-  var list=a.fin?a.push:a.pull,i,q,w;
-  if(d<.5){
-    g.save();g.globalAlpha*=1-ramp((d-.16)/.34);
-    for(i=0;i<list.length;i++){
-      q=list[i];
-      var x=q.x*16+8,y=q.y*16+14,x1=q.tx*16+8,y1=q.ty*16+14;
-      stroke(g,x,y,x1,y1,6,7,a.big?jade:blue,foam);
-      if(!small)stroke(g,x,y,x1,y1,-3,4,sky,foam);
-      var k=calm?1:out(d/.19);
-      oval(g,x+(x1-x)*k,y+(y1-y)*k,3,1.5,foam);
-    }
-    g.restore();
+  var list=a.fin?a.push:a.pull;
+  if(d>=.54||!list.length)return;
+  var k=calm?1:out(d/.19),i,q;
+  g.save();g.globalAlpha*=1-ramp((d-.16)/.38);g.beginPath();
+  for(i=0;i<list.length;i++){
+    q=list[i];
+    var w=v.vu[q.id];if(!w||w.gone||w.u.veil)continue;
+    var x=q.x*16+8,y=q.y*16+14,u=x+(q.tx-q.x)*16*k,z=y+(q.ty-q.y)*16*k;
+    g.moveTo(x,y);g.quadraticCurveTo((x+u)/2,(y+z)/2+8,u,z);
+    g.quadraticCurveTo((x+u)/2,(y+z)/2+2,x,y);
+    g.moveTo(u-10,z-8*k);g.quadraticCurveTo(u,z+3,u+10,z-8*k);
+    g.quadraticCurveTo(u,z+10,u-10,z-8*k);
+    if(!small){g.moveTo(u+10,z-11*k);g.arc(u+9,z-11*k,1.4,0,2*pi);}
   }
-  if(!a.fin||d>=.46)return;
-  for(i=0;i<a.hits.length;i++){
-    w=v.vu[a.hits[i]];if(!w||w.gone||w.u.veil)continue;
-    q=calm?.65:out(d/.24);
-    place(g,w.x*16+8,w.y*16+14,0,1);
-    g.globalAlpha*=1-ramp((d-.14)/.32);
-    for(var s=-1;s<=1;s+=2){
-      stroke(g,0,1,s*(6+5*q),-4-9*q,s*6,6,a.big?mint:sky,foam);
-      if(!small)oval(g,s*(5+4*q),-8-5*q,1.4,1.8,foam);
-    }
-    g.restore();
-  }
+  g.fillStyle=foam;g.fill();g.restore();
 }
 X.kind('sluice',{L:0,draw:function(g,p,f,time,v){
-  var a=p.a;if(a.cancel||!a.n)return;
-  var calm=v.calmN,small=calm||v.lite||v.lowFx||v.fxK<1;
+  var a=p.a;if(a.cancel||!a.n||v.sim&&v.sim.result)return;
+  var calm=v.calmN,small=M.compactCast(v);
   var d=v.gclk-a.mark,t=v.gclk-a.at,k=calm?1:ramp(t/a.span),x=a.x*16+8,y=a.y*16+8;
-  var h=a.fin?(calm?1:out(d/.19)):0,i;
+  var h=a.fin?(calm?1:out(d/.12)):0,i;
   g.save();
   try{
-    if(a.fin)g.globalAlpha*=1-ramp((d-.34)/.57);
+    if(a.fin)g.globalAlpha*=1-ramp((d-.46)/.5);
     place(g,x,y,0,1);g.scale(a.s,1);
-    g.save();g.globalAlpha*=.23+.29*k;
-    oval(g,0,6,17+19*k,10+14*k,a.big?jade:blue);g.restore();
-    for(i=0;i<(small?2:5);i++){
-      var r=4+i*4+8*k,z=2*pi*i/5+(calm?0:t*3);
-      stroke(g,-r*cos(z),6-r*sin(z)*.67,r*cos(z),6+r*sin(z)*.67,r*1.4,2.4,a.big?mint:sky,foam);
+    var swell=a.fin?(calm?1:out(d/.29)):0;
+    var r=(calm?28:26+16*k-20*ramp((t/a.span-.74)/.26))+swell*(a.big?48:39);
+    g.save();g.globalAlpha*=1-.74*swell;
+    g.save();g.globalAlpha*=.31+.31*k;
+    oval(g,0,6,r,.6*r,a.big?jade:blue);g.restore();
+    if(swell<.95)for(i=0;i<2;i++){
+      var z=pi*i+(calm?0:t*4);
+      stroke(g,-r*cos(z),6-r*sin(z)*.6,r*cos(z),6+r*sin(z)*.6,r*1.2,5,a.big?mint:sky,foam);
     }
-    if(!a.fin||d<.53){
-      g.save();if(a.fin)g.globalAlpha*=1-ramp((d-.19)/.34);
-      for(i=0;i<(a.big?2:1);i++){
-        place(g,43,a.big?(i?29:-7):15,0,(a.big?.8:1)*(calm?1:.8+.2*out(t*6)));
-        gate(g,a.big,k,h,calm?0:t,small);g.restore();
-      }
-      g.restore();
+    g.restore();
+    if(!a.fin||d<.32){
+      place(g,0,-23,0,calm?1:.72+.28*out(t*5));
+      if(a.fin)g.globalAlpha*=1-ramp((d-.09)/.23);
+      dam(g,a.big,k,h,calm?0:t,small);g.restore();
     }
     if(a.fin)race(g,a,d,small,calm);
     g.restore();
@@ -150,7 +193,7 @@ function readBeat(c,events,i){
   var a=c.sluice;
   while(++i<events.length){
     var e=events[i];
-    if(e.t==='seqEnd'||e.t==='beat'||e.t==='ultPulse'||e.t==='skill'||e.t==='atk')break;
+    if(M.beatBoundary(e.t))break;
     if(e.t==='wiPull'&&e.id===c.u.id){
       a.x=e.x;a.y=e.y;
       var v=c.V,left=a.x*16+8-v.cam.x,right=v.W/v.k-left;
@@ -199,7 +242,8 @@ M.solo.euljimundeok={floor:1,delay:.32,span:.88,
     if(p.landed)return;
     place(g,p.tx-3,p.ty+26,.2*sin(p.t*8),.83);letter(g);g.restore();
   },
-  draw:function(g,p,t){
+  draw:function(g,p,t,v){
+    if(v.sim.result)return;
     var u=ramp(t),r=37-24*u;
     place(g,p.tx,p.ty+6,0,1);g.scale(1,.73);
     for(var s=-1;s<=1;s+=2){

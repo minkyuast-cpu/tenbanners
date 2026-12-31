@@ -28,22 +28,54 @@ module.exports=async(p,shot,L)=>{
       v.handle(start);
       const a=v.skSeq[cast.qid].wingMill,prefix=[key,mode,enemy].join('/');
       function check(ok,why){if(!ok)bad.push(prefix+' '+why);}
-      function draw(){
+      function draw(kind){
         g.clearRect(0,0,cv.width,cv.height);
-        for(const f of v.skfx)if(f.a===a)D.skfx.KINDS[f.k].draw(g,f,f.t/f.dur,v.time,v,f.x*16+8,f.y*16+8);
+        for(const f of v.skfx)if(f.a===a&&(!kind||kind===f.k))D.skfx.KINDS[f.k].draw(g,f,f.t/f.dur,v.time,v,f.x*16+8,f.y*16+8);
         check(g.getTransform().isIdentity&&g.globalAlpha===1,'그림 상태');
       }
       function pixels(x){return g.getImageData(x,0,192-x,160).data.some(a=>a!==0);}
+      // 전체 화면으로 재면 표적선이나 다른 타격이 날개와 폭발의 크기로 잡힌다.
+      function extent(kind){
+        draw(kind);
+        const rgba=g.getImageData(0,0,192,160).data;
+        let left=192,right=-1,area=0;
+        for(let i=3;i<rgba.length;i+=4)if(rgba[i]>80){
+          const x=(i>>2)%192;
+          left=Math.min(left,x);right=Math.max(right,x);area++;
+        }
+        return {width:right-left+1,x:(right+left)/2,area};
+      }
       draw();check(pixels(0)&&!a.hits.length&&!a.fin&&!a.shields.length,'시전');
       if(mode==='left')check(a.s===-1&&a.ox>a.x,'왼쪽');
       if(mode==='up'||mode==='down')check(Math.sign(a.dir)===(mode==='up'?-1:1),'세로');
       check(a.plan.length===(aw?15:4)&&a.plan.every(z=>z.hit>z.from&&Number.isFinite(z.ox+z.oy)),'낙하');
       let n=0,hits=0,ended=false;
-      const target=[a.x,a.y];
+      const target=[a.x,a.y],measure=!inherit&&['full','auto','lite','calm'].includes(mode);
+      let wing,pass,finish,quiet;
       for(let i=0;i<236;i++){
         const dt=mode==='batch'&&!i?2.08:1/60;
         sim.t+=dt;v.time+=dt;sim.seqTick(dt);
         const events=sim.drain();v.skClock();v.handle(events);v.skFrame(dt);
+        if(mode==='calm'&&!a.fin&&events.some(e=>e.t==='beat'||e.t==='ultPulse')){
+          draw('dav_plan');
+          const still=cv.toDataURL();
+          if(quiet)check(still===quiet,'움직임을 줄일 때 연기가 뛰지 않음');
+          quiet=still;
+        }
+        if(measure&&i===18){
+          wing=extent('dav_fly');
+          check(wing.width>=(aw?110:88)&&wing.area>600,'펼친 날개 '+JSON.stringify(wing));
+        }
+        // 각성은 더 오래 날아간다. 각자 마지막 폭격을 앞둔 때에 견준다.
+        if(measure&&!pass&&v.gclk-a.at>=a.end*.83){
+          pass=extent('dav_fly');
+          const moved=pass.x-wing.x;
+          check(mode==='calm'?moved===0:moved>=24,'날틀 이동 '+moved);
+        }
+        if(measure&&a.fin&&!finish&&v.gclk-a.mark>=.21){
+          finish=extent('dav_plan');
+          check(finish.area>=(aw?3900:2800),'마지막 폭발 '+JSON.stringify(finish));
+        }
         if(events.some(e=>e.t==='seqEnd'&&e.cancel)){
           ended=true;draw();check(a.cut&&!pixels(0)&&!v.scenes.length,'중단');
         }
@@ -70,6 +102,7 @@ module.exports=async(p,shot,L)=>{
         }
         if(mode==='cancel')hero.dead=true;
       }
+      if(measure)check(wing&&pass&&finish,'비행과 마무리');
       check(n===(mode==='cancel'?1:aw?15:8)&&a.cut===(mode==='cancel')&&ended===a.cut,'타수와 중단');
       check(!v.skSeq[cast.qid]&&!v.skfx.some(f=>f.a===a)&&!v.scenes.length,'여운 종료');
       modes[mode]=(modes[mode]||0)+1;

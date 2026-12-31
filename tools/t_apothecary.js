@@ -1,4 +1,4 @@
-// 허준. 시전 순간부터 회복 사건과 약초을 맞춰 보고, 아군이 도중에 사라지거나 걸음을 옮겨도 확인한다.
+// 허준. 시전 순간부터 회복 사건과 약초를 맞춰 보고, 아군이 도중에 사라지거나 걸음을 옮겨도 확인한다.
 'use strict';
 module.exports=async(p,shot,L)=>{
   await L.newGame(p,{cls:'mon',hero:'heojun'});await L.closeAll(p);
@@ -33,6 +33,34 @@ module.exports=async(p,shot,L)=>{
         check(g.getTransform().isIdentity&&g.globalAlpha===1,'그림 상태');
         return g.getImageData(0,0,192,160).data.some(x=>x!==0);
       }
+      // 박자 사이에 책장이 다 펴진 때를 본다. 조각이 살아 있어도 작은 책만 남는 퇴보를 잡는다.
+      function spread(){
+        const clock=v.gclk;
+        v.gclk=a.mark+.43;draw(0);
+        const pixels=g.getImageData(0,0,192,160).data;
+        let paper=0,body=0,berry=0,covers=0;
+        for(let i=0;i<pixels.length;i+=4){
+          if(pixels[i+3]<240)continue;
+          const r=pixels[i],g=pixels[i+1],b=pixels[i+2];
+          if(r>246&&g>238&&b>195)paper++;
+          if(r===239&&g===189&&b===129)body++;
+          if(i%768<70*4&&r>200&&g<80&&b<90)berry++;
+          if((r===41&&g===87&&b===165)||(r===21&&g===100&&b===96)||(r===167&&g===44&&b===53))covers++;
+        }
+        if(!aw){
+          check(paper>1250&&body>75&&berry>5,'두 쪽과 몸·산삼 그림 '+[paper,body,berry]);
+        }else{
+          check(covers>160*n,'다섯 권씩 늘어나는 책 '+n+' '+covers);
+        }
+        if(v.calmN){
+          const first=cv.toDataURL();v.gclk-=.23;draw(0);
+          check(first===cv.toDataURL(),'움직임 줄이기 '+n);
+        }
+        v.gclk=clock;
+        const result=sim.result;sim.result='win';
+        check(!draw(0)&&!draw(1),'전투가 끝나면 책과 약초 걷기');
+        sim.result=result;
+      }
       function step(events){
         const hits=events.filter(e=>e.sk===key&&(e.t==='beat'||e.t==='ultPulse'));
         n+=hits.length;
@@ -58,6 +86,7 @@ module.exports=async(p,shot,L)=>{
           check(draw(0)!==cut&&draw(1)!==cut,'책과 약초 '+n);
           if(cut)check(!v.scenes.length,'중단 뒤 약초');
         }
+        if(hits.length&&['full','auto','lite','calm'].includes(mode))spread();
         if(hits.length&&mode==='full'&&!inherit){
           draw(0);samples.add(cv.toDataURL());
         }

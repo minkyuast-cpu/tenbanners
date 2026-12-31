@@ -590,6 +590,8 @@ function wiEv(V, e) {
   var c, p;
   switch (e.t) {
     case 'wiHold':      // 묶인 적 위의 표시는 묶은 사람에 따라 다르다 (시계와 사슬 · 찌릿한 번개 · 느낌표 · 붙잡은 손)
+      // 장판교에서 이미 살핀 사건은 죽거나 다시 묶인 적에게도 옛 표시를 남기지 않는다.
+      if (DS.bridgeCry && DS.bridgeCry.handled(e)) break;
       c = ctxOf(V, e.by); p = pos(V, e.id); if (!c || !p) break;
       // 시간 화살은 실제로 멈춘 적 한 명에게만 따라다니는 시계를 그린다.
       if (c.clockArt && c.clockshaft.target === e.id && c.clockshaft.lock === V.vu[e.id].u._wSt) break;
