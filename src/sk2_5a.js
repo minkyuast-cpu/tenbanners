@@ -286,9 +286,23 @@ kind('hj_leaf', { L: 1, draw: function (g, p, f, time, V, x, y) {
   var w = V.vu && V.vu[p.tid], q = out(f), a = fade(f, 0.15, 0.4) * 0.8, ox = w ? w.x * 16 + 8 : x, oy = w ? w.y * 16 + 4 : y, sw = V.calmN ? 0 : sin(f * 9 + p.sd) * 5;
   frame(g, ox + sw, oy - 38 + q * 20, sw * 0.1, function () { g.globalAlpha = a; g.fillStyle = '#6ac86a'; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(4, -5, 0, -10); g.quadraticCurveTo(-4, -5, 0, 0); g.fill(); });
 } });
+kind('hj_brew', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 시전하는 순간 곁에 걸리는 큰 약탕관 (소환수가 서기 전 첫 1초를 채운다)
+  var a = fade(f, 0.1, 0.25), up = out(u01(f / 0.25)), t = V && V.calmN ? 0 : time, i; g.save(); g.translate(x - 18 * p.s, y + 4); g.scale(1.5 * up, 1.5 * up);
+  g.fillStyle = '#3a3a3e'; g.globalAlpha = a; g.fillRect(-10, -6, 20, 6); for (i = 0; i < 4; i++) dot(g, -7 + i * 4.6, -4, 1.4, i % 2 ? '#ff6a2a' : '#ffb04a', a);
+  g.fillStyle = '#7a4a2a'; g.beginPath(); g.ellipse(0, -14, 11, 9, 0, 0, TAU); g.fill(); g.fillStyle = '#a86a3a'; g.beginPath(); g.ellipse(0, -20, 7, 2.6, 0, 0, TAU); g.fill();
+  g.fillStyle = '#4a2a18'; g.fillRect(9, -17, 8, 2.4);
+  for (i = 0; i < 5; i++) { var q = (t * 0.5 + i / 5) % 1; dot(g, sin(q * 6 + i) * 3, -24 - q * 22, 2.4 + q * 3, '#b8e8a8', a * (1 - q) * 0.7); }
+  g.restore();
+} });
+kind('hj_books', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 각성: 약탕관 곁에 쌓이는 책 스물다섯 권과 넘어가는 책장
+  var a = fade(f, 0.1, 0.25), n = Math.min(25, Math.floor(u01(f / 0.5) * 25) + 1), i, t = V && V.calmN ? 0 : time; g.save(); g.translate(x + 16 * p.s, y + 4);
+  for (i = 0; i < n; i++) { var col = i % 5, row = Math.floor(i / 5); g.globalAlpha = a; g.fillStyle = ['#7a2a2a', '#2a4a7a', '#4a6a2a', '#7a5a2a', '#3a3a5a'][(i * 3) % 5]; g.fillRect(-12 + col * 5, -3 - row * 3.4, 4.6, 3); g.fillStyle = '#efe6d0'; g.fillRect(-12 + col * 5, -1.6 - row * 3.4, 4.6, 0.8); }
+  var q = (t * 1.5) % 1; g.globalAlpha = a; g.fillStyle = '#efe6d0'; g.beginPath(); g.moveTo(0, -22); g.lineTo(-9 * cos(q * PI), -24 - sin(q * PI) * 7); g.lineTo(-9 * cos(q * PI), -18 - sin(q * PI) * 5); g.lineTo(0, -17); g.fill(); g.fillRect(0, -22, 9, 5);
+  g.restore();
+} });
 both('heojun', function (big) {
   return { motion: big ? '책 더미 곁에서 약을 다섯 번 달이기' : '약탕관을 걸어 약 달이기',
-    cast: function (c) { open(c, '#8ad08a', big ? 1.8 : 1.5, 'heal'); },
+    cast: function (c) { open(c, '#8ad08a', big ? 1.8 : 1.5, 'heal'); var s2 = c.dx < -0.01 ? -1 : 1; c.fx('hj_brew', { x: c.ux, y: c.uy, s: s2, dur: big ? 1.4 : 1.2 }); if (big) c.fx('hj_books', { x: c.ux, y: c.uy, s: s2, dur: 2.2 }); },
     beat: function (c) { c.sfx('heal').light(c.ux, c.uy, 50, '#b8e8a8', 0.5, 0.8); (c.ids || []).slice(0, c.lite ? 4 : 8).forEach(function (id, j) { var q = c.pos(id); if (q) c.fx('hj_leaf', { x: q[0], y: q[1], tid: id, sd: j, dur: 1 }); }); } };
 });
 
@@ -382,13 +396,13 @@ both('jeongyakyong', function (big) { var Bt = S('jeongyakyong', big).beats;
 
 // ── 정평구: 땅에 드리운 나무 날개 수레의 그림자와 떨어지는 돌 ──
 kind('jp_wing', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 하늘을 도는 비거 (나무 날개 둘, 수레)
-  var a = fade(f, 0.15, 0.2), t = f * (p.big ? 1.4 : 1) * PI, bx = x + cos(t) * 30, by = y - 58 - sin(t) * 6, fl = V.calmN ? 0 : sin(time * 14) * 0.15;
+  var a = fade(f, 0.15, 0.2), t = f * (p.big ? 1.4 : 1) * PI, bx = x + cos(t) * 26, by = y - 30 - sin(t) * 5, fl = V.calmN ? 0 : sin(time * 14) * 0.15;
   g.save(); g.globalAlpha = a * 0.3; g.fillStyle = '#000'; g.beginPath(); g.ellipse(bx, y + 4, 22, 5, 0, 0, TAU); g.fill();
-  g.translate(bx, by); g.globalAlpha = a; for (var s = -1; s <= 1; s += 2) { g.save(); g.scale(s, 1); g.rotate(fl); g.fillStyle = '#b8946a'; g.beginPath(); g.moveTo(4, 0); g.lineTo(26, -6); g.lineTo(24, 2); g.lineTo(4, 4); g.fill(); g.strokeStyle = '#5a3a20'; g.lineWidth = 0.8; g.stroke(); g.restore(); }
+  g.translate(bx, by); g.scale(1.35, 1.35); g.globalAlpha = a; for (var s = -1; s <= 1; s += 2) { g.save(); g.scale(s, 1); g.rotate(fl); g.fillStyle = '#b8946a'; g.beginPath(); g.moveTo(4, 0); g.lineTo(26, -6); g.lineTo(24, 2); g.lineTo(4, 4); g.fill(); g.strokeStyle = '#5a3a20'; g.lineWidth = 0.8; g.stroke(); g.restore(); }
   g.fillStyle = '#7a5030'; g.fillRect(-6, -2, 12, 8); g.fillStyle = '#3a2414'; g.beginPath(); g.arc(-4, 7, 2, 0, TAU); g.arc(4, 7, 2, 0, TAU); g.fill(); g.restore();
 } });
 kind('jp_rock', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 떨어지는 돌 (큰 바위는 p.big)
-  var q = f * f, r = p.big ? 11 : 5, by = y - 56 * (1 - q); if (f > 0.95) return; g.save(); g.globalAlpha = 1; g.fillStyle = '#6a6460'; g.beginPath(); g.ellipse(x + p.ox, by, r, r * 0.85, f * 3, 0, TAU); g.fill();
+  var q = f * f, r = p.big ? 11 : 5, by = y - 30 * (1 - q); if (f > 0.95) return; g.save(); g.globalAlpha = 1; g.fillStyle = '#6a6460'; g.beginPath(); g.ellipse(x + p.ox, by, r, r * 0.85, f * 3, 0, TAU); g.fill();
   g.fillStyle = '#9a948e'; g.beginPath(); g.ellipse(x + p.ox - r * 0.3, by - r * 0.3, r * 0.4, r * 0.25, 0, 0, TAU); g.fill(); g.restore();
 } });
 both('jeongpyeonggu', function (big) { var Bt = S('jeongpyeonggu', big).beats;

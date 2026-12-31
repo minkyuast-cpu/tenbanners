@@ -283,8 +283,12 @@ kind('ms_zig', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 두 점
   for (i = 0; i <= n; i++) { var t = i / n * q; P2.push([x0 + (x1 - x0) * t + (i % 2 ? 4 : -4) * (i && i < n ? 1 : 0), y0 + (y1 - y0) * t - (i % 2 ? 3 : -3) * (i && i < n ? 1 : 0)]); }
   path(g, P2, '#ff6a2a', 3, a); path(g, P2, '#ffe0a0', 1, a); dot(g, P2[P2.length - 1][0], P2[P2.length - 1][1], 4 * a + 1, '#ffb040', a);
 } });
-kind('ms_pillar', { L: 1, draw: function (g, p, f, time, V, x, y) { var h = 46 * (f < 0.3 ? out(f / 0.3) : 1), a = f < 0.5 ? 1 : (1 - f) / 0.5; g.save(); g.globalAlpha = a; g.fillStyle = '#ff6a2a'; g.beginPath(); g.moveTo(x - 8, y + 6);
-  g.quadraticCurveTo(x - 5, y - h * 0.5, x, y + 6 - h); g.quadraticCurveTo(x + 5, y - h * 0.5, x + 8, y + 6); g.fill(); g.fillStyle = '#ffe0a0'; g.beginPath(); g.moveTo(x - 3, y + 6); g.quadraticCurveTo(x, y - h * 0.4, x + 3, y + 6); g.fill(); g.restore(); } });
+kind('ms_pillar', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 적 자리에서 터지는 둥근 폭발: 흰 섬광, 불꽃 공, 사방으로 뻗는 불살, 검은 연기 고리
+  var q = out(u01(f / 0.35)), a = f < 0.5 ? 1 : (1 - f) / 0.5, i, R = 4 + q * 20; g.save();
+  dot(g, x, y - 8, R * 1.3, '#2a1a14', a * 0.3 * q); dot(g, x, y - 8, R, '#ff6a2a', a * 0.85); dot(g, x, y - 8, R * 0.6, '#ffb040', a); dot(g, x, y - 8, R * 0.3 * (1 - f), '#ffffff', a);
+  g.globalAlpha = a; g.strokeStyle = '#ffe0a0'; g.lineWidth = 1.6; for (i = 0; i < 10; i++) { var an = i / 10 * TAU + 0.3; g.beginPath(); g.moveTo(x + cos(an) * R * 0.8, y - 8 + sin(an) * R * 0.8); g.lineTo(x + cos(an) * (R + 8 * q), y - 8 + sin(an) * (R + 8 * q)); g.stroke(); }
+  g.restore();
+} });
 both('mustang', function (big) {
   return { motion: big ? '손가락을 두 번 튕겨 불씨 다섯 번' : '손가락을 튕겨 불씨를 튀기기',
     cast: function (c) { open(c, '#ff6a2a', last('mustang', big) + 0.6, 'fire'); c.fx('ms_snap', { x: c.ux, y: c.uy, tid: uid(c), lx: c.ux, ly: c.uy, s: c.dx < -0.01 ? -1 : 1, dur: 0.4 }); },
@@ -330,13 +334,19 @@ kind('rz_scope', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 대�
 kind('rz_vign', { L: 2, draw: function (g, p, f, time, V, x, y) { var W = g.canvas.width, H = g.canvas.height, a = fade(f, 0.2, 0.2) * 0.5, k = out(u01(f / 0.6)); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = a; g.fillStyle = '#000000';
   var bw = W * 0.12 * k, bh = H * 0.1 * k; g.fillRect(0, 0, W, bh); g.fillRect(0, H - bh, W, bh); g.fillRect(0, 0, bw, H); g.fillRect(W - bw, 0, bw, H); g.restore(); } });
 kind('rz_shot', { L: 1, draw: function (g, p, f, time, V, x, y) { var a = 1 - f; g.save(); path(g, [[p.sx, p.sy], [p.ex, p.ey]], '#fff4c0', 2.4 * (1 - f) + 0.4, a); g.restore(); } });
+kind('rz_hawk', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 각성: 대상 위를 크게 도는 매의 그림자와 땅에 비친 그림자
+  var a = fade(f, 0.15, 0.25), an = f * TAU * 1.2, bx = x + cos(an) * 26, by = y - 34 + sin(an) * 8, fl = V && V.calmN ? 0 : sin(time * 12) * 0.25; g.save();
+  g.globalAlpha = a * 0.3; g.fillStyle = '#000'; g.beginPath(); g.ellipse(bx, y + 4, 9, 2.4, 0, 0, TAU); g.fill();
+  g.translate(bx, by); g.rotate(an + PI / 2); g.globalAlpha = a; g.fillStyle = '#3a2a1a'; for (var s = -1; s <= 1; s += 2) { g.save(); g.scale(s, 1); g.rotate(fl); g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(8, -6, 16, -2); g.lineTo(9, 1); g.lineTo(13, 3); g.lineTo(2, 3); g.fill(); g.restore(); }
+  g.beginPath(); g.ellipse(0, 1, 2.6, 6, 0, 0, TAU); g.fill(); g.beginPath(); g.moveTo(-3, 6); g.lineTo(0, 10); g.lineTo(3, 6); g.fill(); g.restore();
+} });
 both('riza', function (big) { var Bt = S('riza', big).beats;
   return { motion: big ? '숨을 고르고 두 번 좁혀 쏘기' : '십자 겨눔으로 엄호 사격',
     cast: function (c) { open(c, '#d8c88a', Bt[0] + 0.5, 'magic'); c.fx('rz_vign', { x: c.ux, y: c.uy, dur: Bt[0] + 0.4 }); },
     beat: function (c) { onIds(c, 1, function (id, q) { c.fx('rz_shot', { x: q[0], y: q[1], sx: c.ux * 16 + 8, sy: c.uy * 16 - 8, ex: q[0] * 16 + 8, ey: q[1] * 16 - 8, dur: 0.25 }); }); c.sfx('arrow').shake(0.18).stop(0.05); } };
 });
 // 겨눔은 맞는 순간보다 먼저 보여야 한다: 시전 사건의 대상에 바로 건다
-(function () { var F = [DS.SKFX && DS.SKFX.w_riza, DS.SKFX && DS.SKFX.w_riza_x]; F.forEach(function (F1, k) { if (!F1) return; var c0 = F1.cast; F1.cast = function (c) { c0(c); var T = c.e && c.e.tiles && c.e.tiles[0]; if (T) c.fx('rz_scope', { x: T[0], y: T[1], lx: T[0], ly: T[1], dur: (k ? 0.6 : 0.35) + 0.15 }); }; }); })();
+(function () { var F = [DS.SKFX && DS.SKFX.w_riza, DS.SKFX && DS.SKFX.w_riza_x]; F.forEach(function (F1, k) { if (!F1) return; var c0 = F1.cast; F1.cast = function (c) { c0(c); var T0 = c.e && c.e.tiles && c.e.tiles[0]; if (k && T0) c.fx('rz_hawk', { x: T0[0], y: T0[1], dur: 1.3 }); var T = c.e && c.e.tiles && c.e.tiles[0]; if (T) c.fx('rz_scope', { x: T[0], y: T[1], lx: T[0], ly: T[1], dur: (k ? 0.6 : 0.35) + 0.15 }); }; }); })();
 
 // ── 포: 맞잡은 두 손과 그 둘레로 퍼지는 금빛 고리 ──
 kind('po_ring', { L: 1, draw: function (g, p, f, time, V, x, y) { var i; g.save(); for (i = 0; i < (p.big ? 3 : 2); i++) { var q = u01(f * 1.2 - i * 0.15), R = 6 + q * (p.big ? 70 : 50); if (q <= 0 || q >= 1) continue;
