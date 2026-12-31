@@ -6,6 +6,9 @@ module.exports=async(p,shot,L)=>{
     const D=DS,cv=document.createElement('canvas'),g=cv.getContext('2d',{willReadFrequently:true});
     const save=JSON.stringify(D.G.save),bad=[],modes={},symbols=new Set(),frames=new Set();
     cv.width=192;cv.height=160;
+    let paths=0,peak=0,checks=0,gifts=0;
+    const path=g.beginPath.bind(g);
+    g.beginPath=()=>{paths++;path();};
     function run(aw,mode,enemy,inherit){
       const base=D.wiUlt('aladdin',aw),key=inherit?D.ascUltSk(base):base;
       const sample=D.skillSample('fly',D.WI.aladdin,key,true),sim=sample.sim,hero=sim.byId[sim.heroId];
@@ -22,14 +25,16 @@ module.exports=async(p,shot,L)=>{
       function check(ok,why){if(!ok)bad.push(prefix+' '+why);}
       let n=0,cut=false,finished=false,ks=[];
       function paint(){
-        g.clearRect(0,0,192,160);
+        paths=0;g.clearRect(0,0,192,160);
         for(const f of v.skfx)if(f.a===a){
           D.skfx.KINDS[f.k].draw(g,f,f.t/f.dur,v.time,v,f.x*16+8,f.y*16+8);
         }
         for(const layer of [0,1])D.ultMotion.draw(v,g,layer);
-        check(g.getTransform().isIdentity&&g.globalAlpha===1,'그림 상태');
+        peak=Math.max(peak,paths);
+        check(g.getTransform().isIdentity&&g.globalAlpha===1&&!g.imageSmoothingEnabled,'그림 상태');
         return g.getImageData(0,0,192,160).data.some(x=>x!==0);
       }
+      g.imageSmoothingEnabled=false;
       if(mode==='cancel'&&!aw)hero.dead=true;
       if(mode==='hit')sim.rand=()=>.99;
       for(let i=0;i<310;i++){
@@ -52,9 +57,17 @@ module.exports=async(p,shot,L)=>{
         }
         if(taps.length||cut||i%12===0){
           const visible=paint();
-          if(cut)check(!visible&&!v.scenes.length,'중단 뒤 그림');
-          if(taps.length)check(visible,'접촉 '+n);
+          if(cut)check(!visible&&!v.scenes.length&&!v.ultDim,'중단 뒤 그림');
           if(taps.length&&mode==='full'&&!inherit)frames.add(cv.toDataURL());
+          if(visible&&mode==='full'){
+            const result=sim.result;
+            for(const end of ['win','lose']){
+              sim.result=end;
+              check(!paint(),'승패가 난 뒤 그림 '+i);checks++;
+            }
+            sim.result=result;
+          }
+          if(taps.length)check(visible,'접촉 '+n);
         }
       }
       check(cut===(mode==='cancel')&&finished!==cut,'마지막');
@@ -63,6 +76,26 @@ module.exports=async(p,shot,L)=>{
       if(!cut){
         check(hero.buffs.def.p===-30,'방어 감소');
         ks.forEach(k=>symbols.add(k));
+        for(const r of a.gifts){
+          const u=sim.byId[r.id];
+          check(ks[r.i]===r.k&&(r.k==='hit')===(hero.side!==u.side),'소원 실타래 '+r.id);
+        }
+        const M=D.ultMotion;
+        for(const w of Object.values(v.vu)){
+          const on=ks.includes('atk')&&w.u.side===hero.side&&w.u.buffs.atk?.p===25;
+          const r=M.worn(v,w,'rally');
+          check(!!r===on,'공격 소원 대상 '+w.u.id);
+          check(a.gifts.some(b=>b.id===w.u.id&&b.k==='atk')===on,'금실 '+w.u.id);
+          if(!r)continue;
+          gifts++;
+          function band(pose){
+            g.clearRect(0,0,192,160);M.dress(g,r,w,v,80,80,true,'',pose,0,2);
+            return cv.toDataURL();
+          }
+          check((band('idle')===band('atk'))===!!v.calmN,'수술의 움직임');
+          w.u.buffs.atk={...w.u.buffs.atk};
+          check(!M.worn(v,w,'rally'),'다른 공격 강화로 바뀐 뒤 수술');
+        }
       }
       check(!v.skSeq[cast.qid]&&!v.skfx.some(f=>f.a===a)&&!v.scenes.length,'여운 종료');
       modes[mode]=(modes[mode]||0)+1;
@@ -71,10 +104,10 @@ module.exports=async(p,shot,L)=>{
       for(const mode of ['full','auto','lite','calm','hit','batch','cancel'])run(aw,mode,false,false);
       for(const enemy of [false,true])run(aw,'full',enemy,true);
     }
-    return {bad:bad.slice(0,8),modes,frames:frames.size,wishes:[...symbols],errors:D.skfx.stat.err,same:save===JSON.stringify(D.G.save)};
+    return {bad:bad.slice(0,8),peak,checks,gifts,modes,frames:frames.size,wishes:[...symbols],errors:D.skfx.stat.err,same:save===JSON.stringify(D.G.save)};
   });
   console.log(JSON.stringify(report));
-  L.assert(!report.bad.length&&report.frames===4&&report.wishes.length===3&&!report.errors&&report.same,'시전·중단·절약·양쪽 계승과 소원');
+  L.assert(!report.bad.length&&report.peak<40&&report.checks>0&&report.gifts>0&&report.frames===4&&report.wishes.length===3&&!report.errors&&report.same,'시전·중단·절약·양쪽 계승과 소원');
   await p.evaluate(()=>{DS.skillPair('aladdin');document.querySelector('.sg-pair [data-hold]').click();});
   await L.sleep(360);
   let prev=0;

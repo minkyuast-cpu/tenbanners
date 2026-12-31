@@ -15,6 +15,8 @@ function boulder(g, x, y) {      // 테를 두른 바위
   rect(g, x - 7, y - 6, 14, 10, '#7a7468'); rect(g, x - 6, y - 8, 11, 3, '#8a8478'); rect(g, x - 5, y - 6, 4, 3, '#a8a294'); rect(g, x + 2, y - 1, 4, 3, '#5a554c'); rect(g, x - 7, y + 3, 14, 1, '#3a3630');
 }
 X.kind('wi_boulder', { L: 1, draw: function (g, p, f, time, V, cx, cy) {      // 벽이 된 바위 (거중기가 겨눈 칸에 내려놓은 바위가 벽이 될 칸으로 굴러 와 앉는다)
+  var m = V.sim;
+  if (m.result || !m.block || !m.block[p.y * m.w + p.x]) return;
   var q = X.ease(Math.min(1, f * p.dur / 0.22)), a = f > 0.92 ? (1 - f) / 0.08 : 1, ox = (p.fx || 0) * (1 - q), oy = (p.fy || 0) * (1 - q) - Math.sin(q * 3.1416) * 5;
   g.globalAlpha = a; boulder(g, cx + ox, cy - 4 + oy);
   if (p.rope) { rect(g, cx + ox - 4, cy - 14 + oy, 9, 1, '#c8b890'); rect(g, cx + ox, cy - 16 + oy, 1, 3, '#c8b890'); }
@@ -345,8 +347,8 @@ piece('jumong', function (g, p, f, x, y, s, t) {
 }, .36);
 // 최무선. 화통(청동 대포)이 세 번 불을 뿜고, 떨어진 자리마다 둥근 불덩이와 연기 고리.
 piece('cannon', function (g, p, f, x, y, s, t) {
-  var d = p.dx < 0 ? -1 : 1, i, k = 0, sh = -1;
-  for (i = 0; i < 3; i++) { var e = seg(t, .04 + i * .16, .04 + i * .16 + .14); if (e > 0 && e < 1) { k = 1 - e; sh = i; } }
+  var d = p.dx < 0 ? -1 : 1, i, k = 0;
+  for (i = 0; i < 3; i++) { var e = seg(t, .04 + i * .16, .04 + i * .16 + .14); if (e > 0 && e < 1) k = 1 - e; }
   var cx0 = x - d * 2 * k, cy0 = y + 2;
   al(g, 1 - seg(t, p.dur - .3, p.dur));
   for (i = 0; i < 5; i++) R(g, cx0 + d * (i * 3 - 3) - 3, cy0 - 3 - i * 2.4 - 3, 6, 6, K);
@@ -494,7 +496,7 @@ var CLAW = ['.0.0.0.0.', '050505050', '050505050', '055555550', '055555550', '.0
 piece('choke', function (g, p, f, x, y, s, t) {
   var q = ease(seg(t, 0, .2)), sq = 0, i, b = p.bt || [];
   for (i = 0; i < b.length; i++) if (t >= b[i]) sq = max(sq, 1 - seg(t, b[i], b[i] + .3));
-  var hy = y - 25 * s + 4 * sq - 3 * q, c = [K, 0, 0, 0, W, '#4a4458'], L = Math.sqrt(p.bx * p.bx + p.by * p.by) || 1, n = p.lean ? 5 : 9;
+  var hy = y - 25 * s + 4 * sq - 3 * q, c = [K, 0, 0, 0, W, '#4a4458'], n = p.lean ? 5 : 9;
   for (i = 0; i < n; i++) { var k = ((t * 1.6 + i / n) % 1); al(g, .8 * q * (1 - abs(k - .5) * 1.6)); R(g, x + p.bx * (1 - k) - 1, y - 8 + p.by * (1 - k) + sin(k * 9 + t * 6) * 2 - 1, 3, 3, i % 2 ? p.c : '#2a2630'); }
   al(g, q); ringD(g, x, y - 9, (9 - 3 * sq) * s, (4 - 1.2 * sq) * s, p.lean ? 8 : 12, 3, K, t * 3); ringD(g, x, y - 9, (9 - 3 * sq) * s, (4 - 1.2 * sq) * s, p.lean ? 8 : 12, 2, sq > .5 ? W : p.c, t * 3);
   stampO(g, CLAW, c, x, hy, (1.6 + .2 * sq) * s); R(g, x - 5 * s, hy + 1, 10 * s, 1, p.c);

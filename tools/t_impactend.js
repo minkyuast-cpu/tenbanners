@@ -19,6 +19,9 @@ module.exports=async(page,shot,L)=>{
       musashi:['void_draw','void_stamp'],wanggeon:['wanggeon_harbor','wanggeon_guard'],
       jeongpyeonggu:['kiteFlight','kiteShards'],leejema:['fourRemedies'],jeonwoochi:['foldingscreen'],
       yangmanchun:['ansi_bow','ansi_sign'],leonidas:['leonidas_wall'],
+      sejong:['typePress'],liubei:['oathgarden'],achilles:['bronze'],
+      aladdin:['lampWish'],jeongyakyong:['jy_lift','jy_stone','wi_boulder'],
+      blackbeard:['smokeWake','smokeKeel'],arthur:['roundtable'],
       narae:['narae_wings','narae_letter','narae_strike','narae_arrive','narae_reply']
     };
     const saved=JSON.stringify(D.G.save),errors=D.skfx.stat.err;

@@ -2,7 +2,7 @@
 (function(D){
 'use strict';
 var X=D.skfx,M=D.ultMotion,P=M.pen,place=P.place,poly=P.poly,oval=P.oval,stroke=P.stroke;
-var ramp=P.ramp,out=P.out,sin=Math.sin,cos=Math.cos,pi=Math.PI;
+var stamp=P.stamps(true),ramp=P.ramp,out=P.out,sin=Math.sin,cos=Math.cos,pi=Math.PI;
 var ink='#241438',wine='#86183c',rose='#e43353',sea='#124277',jade='#11b7af',ice='#91fff3';
 var gold='#ffc749',brass='#b05a16',white='#fffad8',violet='#8d62e4';
 function star(g,x,y,r,c){
@@ -18,108 +18,158 @@ function lamp(g,big){
   poly(g,white,[-10,-2,10,-2,1,0,-8,-.5]);oval(g,-1,0,3,3,brass);
   poly(g,big?jade:rose,[-3,0,-1,-2,1,0,-1,2]);star(g,-2,-1,1.3,white);
 }
-// 폴대 없이 양끝이 감기는 천. 금실, 술과 가운데 마름모가 같은 물결을 탄다.
+// 금실로 짠 꽃과 술도 양탄자 주름을 따라 기운다.
+function knot(g,big){
+  poly(g,gold,[-10,0,-5,-2,0,-6,5,-2,10,0,5,2,0,6,-5,2]);
+  poly(g,big?sea:wine,[-7,0,0,-4,7,0,0,4]);
+  star(g,0,0,3.6,white);
+}
+function tassels(g){
+  for(var i=-2;i<=2;i++){
+    var y=i*4,x=8-Math.abs(i);
+    stroke(g,0,y,x,y+2,1,2,brass,gold);
+    oval(g,x,y+2,1.3,1.3,brass);oval(g,x,y+1.6,.95,.95,white);
+  }
+}
+// 첫 타에는 펼치고, 되돌아올 때에는 뒤집어 접고, 세 번째에는 높이 솟았다 낮게 깔린다.
 function carpet(g,a,t,small,calm){
-  var n=a.n,big=a.big,span=a.span,d=t-a.last;
-  var u=calm?1:a.fin?1:ramp(d/span),v=a.fin&&!calm?ramp((d-.08)/.37):0;
-  var h=calm?0:sin(pi*u),tip=n%2?1-u:u,L=a.len;
-  var start=n?0:-8,end=n?L:Math.max(5,L*u),i,s,w=big?9:7;
-  if(a.fin)start=v*(L-3);
+  var n=a.n,big=a.big,d=t-a.last,L=a.len;
+  var u=calm||a.fin?1:ramp(d/a.span),v=calm?0:a.fin?ramp((d-.06)/.5):0;
+  var h=calm?0:sin(pi*u),tip=(n===1?1-u:u)*L;
+  var start=-8+v*(L-2),end=n?L+3:8+L*u-5*u;
+  var w=big?12:10,turn=n===1?1-.88*h:1,back=cos(a.angle)<-.5?-1:1;
   if(v>=1)return;
   function wave(x){
     if(calm)return 0;
-    var k=(x/L-tip)*4;
-    return 2*sin(x*.14-14*t)-h*7/(1+k*k)-v*6;
+    var k=(x-tip)/17;
+    return back*((4+3*v)*sin((x-tip)*.105-1.4+v*3)-h*(n===2?32:n===1?22:12)/(1+k*k)-v*24);
   }
-  function cloth(y,z,c){
+  function cloth(b,c){
     g.beginPath();
-    for(i=0;i<=12;i++){
-      var x=start+(end-start)*i/12;
-      g.lineTo(x+y*.24,wave(x)+y);
-    }
-    for(i=12;i>=0;i--){
-      x=start+(end-start)*i/12;
-      g.lineTo(x+z*.24,wave(x)+z);
+    for(var i=0;i<=36;i++){
+      var s=i>18?1:-1,x=start+(end-start)*(1-Math.abs(i-18)/18),y=s*b;
+      g.lineTo(x+y*.42,wave(x)+y*turn);
     }
     g.closePath();g.fillStyle=c;g.fill();
   }
-  place(g,-a.dy*8,10*(1-Math.abs(a.dy)),a.angle,1);
+  place(g,-a.dy*8,9*(1-Math.abs(a.dy)),a.angle,1);
   g.globalAlpha*=1-v;
-  cloth(-w-1,w+2,ink);cloth(-w,w,gold);cloth(-w+1,w-1,big?sea:wine);
-  cloth(-w+3,w-3,big?jade:rose);
-  for(i=0;i<L;i+=16){
-    var x=i+8,y=wave(x);
-    if(x<start+4||x>end-4)continue;
-    poly(g,gold,[x-7,y,x-1,y-4,x+7,y,x+1,y+4]);
-    poly(g,big?sea:wine,[x-4,y,x,y-3,x+4,y,x,y+3]);
-    if(!small)star(g,x,y,2.4,white);
+  cloth(w+1.5,ink);cloth(w,gold);cloth(w-1,big?sea:wine);
+  cloth(w-3,white);cloth(w-4,big?jade:rose);
+  for(var x=start+11;x<end-7;x+=20){
+    place(g,x,wave(x),0,1);g.transform(1,(wave(x+5)-wave(x-5))*.1,.42,turn,0,0);
+    stamp(g,'k'+big,-11,-7,22,14,knot,big);g.restore();
   }
-  for(s=-1;s<=1;s+=2){
-    x=s>0?end:start;y=wave(x);
-    for(i=-2;i<=2;i++){
-      var yy=y+i*3,b=calm?0:sin(t*18+i)*2;
-      stroke(g,x+i*.7,yy,x+7*s,yy+b,2,2.4,brass,gold);
-      if(!small)oval(g,x+7*s,yy+b,.8,.8,white);
-    }
+  for(var s=-1;s<=1;s+=2){
+    x=s>0?end:start;
+    place(g,x,wave(x),0,1);g.transform(s,calm?0:sin(t*18+s)*.52,.42,turn*w/10,0,0);
+    stamp(g,'tassels',-1,-9,12,22,tassels);g.restore();
   }
   if(!calm&&!a.fin){
-    x=tip*L;y=wave(x);
-    stroke(g,x-5,y-w,x+4,y+w,-3,5,gold,white);
-    star(g,x,y-w,4,white);
+    var y=wave(tip),dir=n===1?-1:1;
+    stroke(g,tip-dir*40*u,y+back*9,tip+dir*6,y,back*11,5,gold,white);
+    star(g,tip,y,small?6:10,white);
   }
   g.restore();
 }
 var colors={hp:jade,atk:gold,hit:rose};
-// 녹색 십자, 위로 겹친 두 화살, 번개. 색을 빼도 세 소원이 다르게 보인다.
-function jewel(g,k){
-  poly(g,ink,[-10,0,-7,-7,0,-11,7,-7,10,0,7,7,0,11,-7,7]);
-  poly(g,gold,[-9,0,-6,-6,0,-10,6,-6,9,0,6,6,0,10,-6,6]);
-  oval(g,0,0,7,7,k==='atk'?wine:colors[k]);
-  if(k==='hp')poly(g,white,[-2,-5,2,-5,2,-2,5,-2,5,2,2,2,2,5,-2,5,-2,2,-5,2,-5,-2,-2,-2]);
-  else if(k==='atk')for(var y=-2;y<=2;y+=4)poly(g,gold,[-5,y,-.2,y-4,5,y,5,y+3,0,y-1,-5,y+3]);
-  else poly(g,white,[0,-6,4,-6,1,-1,5,-1,-3,7,-1,1,-5,1]);
+// 소원을 받은 이에게서 금실이 풀리며 별이 오른다.
+function spark(g,k){
+  stroke(g,-4,10,0,0,6,4,colors[k],white);
+  star(g,0,0,5,colors[k]);star(g,0,0,3,white);star(g,-5,6,2,gold);
 }
-function wishes(g,a,d,small,calm){
-  var z=calm?1:out(d/.16),b=calm?0:sin(d*8);
-  place(g,-19,0,0,z);
+function gifts(g,a,v,d){
+  for(var i=0;i<a.gifts.length;i++){
+    var r=a.gifts[i],w=v.vu[r.id],k=r.k,u=ramp((d-.07-r.i*.19)/.65);
+    if(!u||u>=1||!w||w.gone||w.u.veil||w.u.dead||(r.buff&&w.rally!==r.buff))continue;
+    var b=v.calmN?0:u,s=k==='atk'?-1:1;
+    place(g,w.x*16+8+s*(7+3*sin(pi*b)),w.y*16+8-10*b,0,v.calmN?.65:sin(pi*u));
+    g.scale(s,1);
+    stamp(g,'wish'+k,-8,-6,15,18,spark,k);g.restore();
+  }
+}
+// 연기 속에서 눈을 뜨는 지니. 눈썹 끝과 초승달 뿔이 구름으로 풀린다.
+function spirit(g){
+  for(var j=-1;j<=1;j+=2){
+    place(g,0,0,0,1);g.scale(j,1);
+    poly(g,ink,[0,-13,12,-10,21,-17,19,-5,15,3,9,9,0,15]);
+    poly(g,sea,[0,-12,12,-9,19,-14,18,-4,10,6,0,13]);
+    poly(g,jade,[0,12,8,4,14,2,12,7,7,9]);
+    poly(g,ice,[0,12,8,8,13,4,10,9]);
+    poly(g,ink,[0,-6,14,-8,10,2,4,6,0,8]);
+    poly(g,gold,[0,-2,7,-7,15,-8,20,-15,17,-5,8,-3,3,0]);
+    poly(g,white,[2,1,12,-3,8,2,4,3]);
+    oval(g,6,1,.85,1.9,brass);
+    poly(g,gold,[0,-8,6,-13,9,-17,9,-11,6,-7,0,-4]);
+    oval(g,15,6,2,2,gold);star(g,15,9,3,white);g.restore();
+  }
+  poly(g,brass,[0,-18,5,-11,0,-4,-5,-11]);
+  poly(g,rose,[0,-17,4,-11,0,-6,-4,-11]);star(g,-1,-12,3,white);
+}
+function plume(g){
+  poly(g,ink,[0,5,7,-3,23,-6,36,-12,32,-3,24,3,32,1,26,8,15,10,6,8]);
+  stroke(g,0,6,34,-10,6,16,sea,jade);
+  stroke(g,5,5,30,3,7,9,violet,ice);
+  stroke(g,7,5,34,-10,6,6,jade,white);
+  star(g,26,-5,3,gold);
+}
+function sky(a,v,x,y){
+  var l=v.cam?v.cam.x:0,top=v.cam?v.cam.y:0,W=v.W/v.k,H=v.H/v.k;
+  var z=Math.min(W/125,H/130,a.big?1.25:1.13),px=x+a.mx,py=y+a.my;
+  if(Math.abs(a.dy)>.7)px+=px-l<W*.5?53:-53;
+  px=Math.max(l+56*z,Math.min(l+W-56*z,px));
+  var below=H>185&&py-top<H-115;
+  return {x:px,y:below?py+74:Math.max(top+23*z,py-51*z-9),z:z,
+    lamp:below?py+116:Math.min(top+H-15,py+33)};
+}
+function wishes(g,a,d,small,calm,q){
+  var z=calm?1:out(d/.17),b=calm?0:sin(d*8),k=calm?1:out((d-.06)/.34);
+  var up=calm?0:ramp((d-(a.big?.89:.68))/.34);
+  place(g,q.x,q.lamp,0,1);
+  var height=(q.y-q.lamp)*(q.y<q.lamp-50?.87+.13*k:k)*(1-up*.22),sw=4*b;
+  if(!small&&k){
+    var bend=q.y>q.lamp-50?16:73;
+    stroke(g,2,-9,sw,height,bend*k,20*k,sea,violet);
+    stroke(g,2,-9,sw,height,(bend+7)*k,9*k,jade,ice);
+  }
+  place(g,sw,height,0,q.z*k*(1-up));
+  for(var s=-1;s<=1;s+=2){
+    place(g,s*9,0,s*(.84*(1-k)-.11*b),1);
+    g.scale(s*(.35+.65*k),1);
+    stamp(g,'wing',-1,-13,39,25,plume);g.restore();
+  }
+  stamp(g,'spirit',-22,-19,44,36,spirit);g.restore();
+  place(g,-22,0,calm?0:-.22*(1-z),z*1.2);
   if(!small)oval(g,-1,10,15,2,ink);
-  lamp(g,a.big);g.restore();
-  // 두 번째 연기 위에 첫 보석을 놓아 소원을 가리지 않는다.
-  for(var i=a.ks.length-1;i>=0;i--){
-    var t=d-i*.3;if(t<0)continue;
-    var u=calm?1:out(t/.3),x=2+(13+23*i)*u,y=-8+(i?9:0)*u+u*b*2;
-    var bend=(i?10:-9)*(1+b*.35);
-    if(!small)stroke(g,1,-7,x,y,bend,8,sea,violet);
-    stroke(g,1,-7,x,y,bend,4,jade,ice);
-    if(!small)star(g,x-9,y+bend*.52,3,white);
-    place(g,x,y,calm?0:(1-u)*1.4,u);jewel(g,a.ks[i]);g.restore();
+  stamp(g,'lamp'+a.big,-20,-11,45,22,lamp,a.big);g.restore();
+  g.restore();
+}
+function burst(g,big){
+  for(var i=0;i<4;i++){
+    place(g,0,0,i<2?(i?-.68:.68):0,[1,1,1.33,1][i]);
+    g.scale(i<2?.84:2.2,1);star(g,0,0,15,[big?jade:rose,gold,gold,white][i]);g.restore();
   }
 }
 X.kind('lampWish',{L:0,draw:function(g,p,f,time,v,x,y){
-  var a=p.a;if(a.cancel)return;
-  var t=v.gclk-a.at,d=t-a.last,calm=v.calmN,small=calm||v.lite||v.lowFx||v.fxK<1;
+  var a=p.a;if(a.cancel||v.sim.result)return;
+  var t=v.gclk-a.at,d=t-a.last,calm=v.calmN,small=M.compactCast(v);
   g.save();
   try{
     g.translate(x,y);
-    if(!a.fin||d<.45)carpet(g,a,t,small,calm);
-    if(a.n&&d<.19){
+    if(!a.fin||d<.56)carpet(g,a,t,small,calm);
+    if(a.n&&d<.30){
+      var u=ramp(d/.30);
       for(var i=0;i<a.hits.length;i++){
-        var hit=a.hits[i],r=calm?6:a.fin?11:8;
-        place(g,hit[0],hit[1]+6,a.n%2?.42:-.42,1);
-        g.globalAlpha*=1-ramp(d/.19);
-        star(g,0,0,r+2,a.big?jade:rose);star(g,0,0,r,gold);star(g,0,0,r*.55,white);g.restore();
+        var hit=a.hits[i],r=calm?.43:a.fin&&i===a.focus?(a.big?1.95:1.57):.61;
+        place(g,hit[0],hit[1],a.n%2?.12:-.12,calm?r:r*(.55+.53*sin(pi*u)));
+        g.globalAlpha*=1-u*u;
+        stamp(g,'pop'+a.big,-38,-21,76,42,burst,a.big);g.restore();
       }
     }
     if(!a.fin||!a.ks.length)return;
-    // 소원은 피해 숫자와 겹치지 않게 길 아래에, 세로 길에서는 옆에 띄운다.
-    var cx=v.cam?v.cam.x:0,cy=v.cam?v.cam.y:0,W=v.W/v.k,H=v.H/v.k;
-    var px=x+a.mx,py=y+a.my;
-    if(Math.abs(a.dy)>.7)px+=px-cx<W*.5?45:-45;
-    else py+=py-cy<H-32?31:-43;
-    px=Math.max(cx+40,Math.min(cx+W-50,px));py=Math.max(cy+22,Math.min(cy+H-13,py));
-    g.translate(px-x,py-y);
-    g.globalAlpha*=1-ramp((d-(a.big?.78:.54))/.31);
-    wishes(g,a,d,small,calm);
+    g.translate(-x,-y);g.globalAlpha*=1-ramp((d-(a.big?.93:.72))/.30);
+    wishes(g,a,d,small,calm,sky(a,v,x,y));
+    gifts(g,a,v,d);
   }finally{g.restore();}
 }});
 // 소원은 마지막 타격에 한 번만 온다. 연습·계승도 난수를 새로 뽑지 않고 사건의 결과를 쓴다.
@@ -127,13 +177,43 @@ D.lampWishes=function(v,e){
   var c=v.skLast&&v.skLast[e.id],a=c&&c.lamp;
   if(a&&a.fin&&!a.cancel&&!a.ks.length&&e.ks)a.ks=e.ks.slice(0,a.big?2:1);
 };
+// 공격 소원을 실제로 받은 동료만 평타 때 손목의 수술을 휘두른다.
+function cuff(g,a,w,v,front,spn,pose){
+  var atk=!v.calmN&&pose==='atk';
+  place(g,atk?5:3,-4,atk?-.7:.84,atk?.59:.36);
+  stamp(g,'tassels',-1,-9,12,22,tassels);g.restore();
+}
+function read(c,es,i){
+  if(!es[i].last)return;
+  var start=i;
+  while(++i<es.length&&!M.beatBoundary(es[i].t)){
+    var e=es[i];
+    if(e.t==='wiWish'&&e.id===c.u.id){
+      var order=-1;
+      for(var j=start+1;j<i;j++){
+        var h=es[j];
+        if(h.t==='say'&&h.id===c.u.id&&!h.sk){order++;continue;}
+        var k=e.ks[order],buff=null;
+        if(k==='atk'&&h.t==='buff'&&h.s==='atk')buff=M.bestow(c,es,j,'atk',cuff);
+        if(buff||k==='hp'&&h.t==='heal'&&h.v>0&&!h.drain||k==='hit'&&h.t==='hit'&&h.v>0&&h.by===c.u.id)
+          c.lamp.gifts.push({id:h.id,i:order,k:k,buff:buff});
+      }
+      return;
+    }
+  }
+}
 function strike(c,last){
-  var a=c.lamp;
+  var a=c.lamp,near=Infinity;
   a.n++;a.last=c.V.gclk-a.at;a.fin=last;a.hits=[];
-  c.hits(function(x,y,i,u){if(!u.veil)a.hits.push([(x-a.x)*16,(y-a.y)*16]);},6);
+  c.hits(function(x,y,i,u){
+    if(u.veil)return;
+    var d=Math.hypot(x-c.cx,y-c.cy);
+    if(d<near){near=d;a.focus=a.hits.length;}
+    a.hits.push([(x-a.x)*16,(y-a.y)*16]);
+  },6);
   if(!last){c.sfx('swoosh');return;}
   c.boom('holy').light(c.cx,c.cy,30,gold,.48,.31);
-  if(!c.calm&&a.hits.length)c.shake(a.big?.21:.12).stop(.032);
+  if(!c.calm&&a.hits.length)c.shake(a.big?.4:.24).stop(a.big?.065:.045);
 }
 [false,true].forEach(function(big){
   X.reg(D.wiUlt('aladdin',big),{tier:big?5:4,guest:'aladdin',own:1,
@@ -142,43 +222,43 @@ function strike(c,last){
       if(D.WI_FXH&&D.WI_FXH.con)D.WI_FXH.con(c);
       var s=c.S,span=s.beats[0]/s.tempo.count,from=c.e.from||[c.ux,c.uy],len=0;
       c.tiles.forEach(function(tile){len=Math.max(len,Math.hypot(tile[0]-from[0],tile[1]-from[1])*16);});
-      var a=c.lamp={at:c.V.gclk,last:0,n:0,big:big,fin:false,cancel:false,ks:[],hits:[],span:span,
-        x:from[0],y:from[1],mx:(c.cx-from[0])*16,my:(c.cy-from[1])*16,dy:c.dy,len:len||16,angle:c.ang};
-      c.dim(big?.69:.37).castPose(gold).sfx('swoosh');
-      c.fx('lampWish',{x:a.x,y:a.y,x1:c.cx,y1:c.cy,a:a,dur:s.beats[0]+1.24});
+      c.dim(big?.89:.47).castPose(gold).sfx('swoosh');
+      var a=M.bindCast(c,'lamp',read,{last:0,n:0,big:big,fin:false,cancel:false,ks:[],hits:[],gifts:[],span:span,
+        x:from[0],y:from[1],mx:(c.cx-from[0])*16,my:(c.cy-from[1])*16,dy:c.dy,len:len||16,angle:c.ang});
+      c.fx('lampWish',{x:a.x,y:a.y,x1:c.cx,y1:c.cy,a:a,dur:s.beats[0]+1.32});
     },
     pulse:function(c){strike(c,false);},beat:function(c,i,last){strike(c,last);},
     cancel:function(c){
       c.lamp.cancel=true;
-      if(c.V.ultDim&&c.V.ultDim.id===c.u.id)c.V.ultDim=null;
+      M.cancelCast(c);
     }
   });
 });
-// 마지막에 두 소원을 담은 밤 궁궐이 열린다. 금빛 지붕은 체력 줄보다 위에 둔다.
-M.solo.aladdin={floor:1,delay:.15,span:1.04,
+// 각성 때에는 지니의 날개 양쪽에서 궁궐이 층층이 열린다.
+function tower(g){
+  poly(g,ink,[-6,0,-6,-10,-8,-12,-5,-18,0,-22,5,-18,8,-12,6,-10,6,0]);
+  poly(g,jade,[-7,-12,-4,-18,0,-21,4,-18,7,-12]);
+  poly(g,sea,[0,-21,4,-18,7,-12,2,-12]);
+  P.rect(g,-7,-12,14,2,gold);
+  for(var j=-1;j<=1;j++)oval(g,j*3.5,-5,1,2.2,gold);
+  star(g,0,-22,3,white);
+}
+M.solo.aladdin={floor:1,delay:.1,span:1.02,
   scene:function(g,p){
-    if(p.landed)return;
-    star(g,p.x-8*cos(p.a),p.y+4,4+p.h*3,gold);
+    if(!p.landed&&!(p.lamp&&p.lamp.cancel))star(g,p.x-8*cos(p.a),p.y+4,4+p.h*3,gold);
   },
   draw:function(g,p,t,v){
-    var x=(p.x+p.tx)/2,y=(p.y+p.ty)/2-38,h=out(t/.32),u=ramp((t-.69)/.31);
-    if(v.cam){
-      var left=v.cam.x,right=left+v.W/v.k;
-      if(Math.abs(p.ty-p.y)>Math.abs(p.tx-p.x))x+=x-left<(right-left)/2?50:-50;
-      x=Math.max(left+36,Math.min(right-36,x));y=Math.max(v.cam.y+26,y);
+    var a=p.lamp;if(!a||a.cancel||v.sim.result||!a.ks.length)return;
+    var q=sky(a,v,a.x*16+8,a.y*16+8);
+    place(g,q.x,q.y,0,q.z);
+    for(var i=-1;i<=1;i+=2){
+      for(var j=0;j<2;j++){
+        var h=out((t-j*.13)/.31)*(1-ramp((t-.7)/.3));
+        place(g,i*(31+14*j),8-h*5,0,h*(j?.69:1.04));
+        stamp(g,'tower',-9,-26,18,27,tower);g.restore();
+      }
     }
-    place(g,x,y,0,1);
-    for(var i=-2;i<=2;i++){
-      var w=i%2?3:i?5:9,l=(i%2?14:i?6:11)*h*(1-u),b=i*12*h;
-      place(g,b,0,0,1);
-      poly(g,ink,[-w,0,-w,-l,w,-l,w,0]);
-      for(var j=-1;j<=1;j++)oval(g,j*w*.57,-l*.48,.72,l*.18,gold);
-      g.beginPath();g.moveTo(-w,-l);g.bezierCurveTo(-w*1.4,-l-w*.6,-w*.5,-l-w*.7,0,-l-w*1.3);
-      g.bezierCurveTo(w*.5,-l-w*.7,w*1.4,-l-w*.6,w,-l);
-      g.fillStyle=i?sea:jade;g.fill();g.strokeStyle=gold;g.lineWidth=1;g.stroke();
-      star(g,0,-l-w*1.3,2.5,white);g.restore();
-    }
-    stroke(g,-36,0,36,0,3,4,brass,gold);g.restore();
+    g.restore();
   }
 };
 })(DS);

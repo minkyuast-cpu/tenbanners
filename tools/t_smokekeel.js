@@ -4,7 +4,10 @@ module.exports=async(page,shot,L)=>{
   await L.newGame(page,{cls:'mar',hero:'blackbeard'});await L.closeAll(page);
   const report=await page.evaluate(()=>{
     const D=DS,save=JSON.stringify(D.G.save),cv=document.createElement('canvas'),g=cv.getContext('2d',{willReadFrequently:true});
-    let count=0;
+    let count=0,paths=0,maxPaths=0;
+    const beginPath=g.beginPath.bind(g);
+    g.beginPath=()=>{paths++;beginPath();};
+    const drawn=()=>g.getImageData(0,0,cv.width,cv.height).data.some(x=>x);
     function run(big,mode,right){
       const id=D.wiUlt('blackbeard',big),key=mode==='inherit'?D.ascUltSk(id):id;
       const s=D.skillSample('mar',D.WI.blackbeard,key,true),m=s.sim,u=m.byId[m.heroId],v=new D.View(cv);
@@ -19,13 +22,16 @@ module.exports=async(page,shot,L)=>{
       const start=m.drain(),q=start.find(e=>e.t==='skill'&&e.sk===key).qid;
       v.handle(start);const a=v.skSeq[q].keel;
       check(a.big===big&&!a.shots.length&&!a.weak.length&&a.fog===null&&D.SKFX[id].motion,'첫 타격 전');
-      function draw(){
+      function draw(result){
+        paths=0;m.result=result;
         g.clearRect(0,0,v.W,v.H);let n=0;
         for(const p of v.skfx)if(p.a===a){
           D.skfx.KINDS[p.k].draw(g,p,p.t/p.dur,v.time,v);n++;
         }
         check(n===2&&g.globalAlpha===1&&g.getTransform().isIdentity,'그림 복구');
-        check(g.getImageData(0,0,v.W,v.H).data.some(x=>x)!==a.cut,'중단 뒤 그림');
+        maxPaths=Math.max(maxPaths,paths);
+        check(drawn()===(!a.cut&&!result),'중단과 승패 뒤 그림 '+result);
+        m.result=null;
       }
       draw();
       let shots=0,hits=[],weak=[];
@@ -52,7 +58,9 @@ module.exports=async(page,shot,L)=>{
         check((a.fog!==null)===(i>=2),'연기 '+i);
         check(a.cut===(mode==='cancel'&&i>=(big?12:5)),'중단');
         if(a.cut)check(!v.ultDim&&!v.vu[u.id].cast&&!a.fin,'중단 뒤 자세');
-        if([2,4,6,8,10,12].includes(i)||big&&[17,21,24,28].includes(i))draw();
+        if([2,4,6,8,10,12].includes(i)||big&&[17,21,24,28].includes(i)){
+          draw();draw('win');draw('lose');
+        }
       }
       const n=mode==='miss'?0:5;
       check(shots===(mode==='cancel'?(big?1:0):big?3:1)&&hits.length===(mode==='evade'?4:n)*shots,'포격 수 '+shots+' '+hits.length);
@@ -60,10 +68,26 @@ module.exports=async(page,shot,L)=>{
       check(a.weak.every(w=>w.p===(w.ally?(big?-10:-15):(big?-35:-25))),'아군과 적의 공격 약화');
       if(mode==='evade')check(a.weak.some(w=>w.id===far.id)&&!hits.includes(far.id),'피하기');
       check(!v.skSeq[q]&&!v.skfx.some(p=>p.a===a),'마무리');
+      // 시전 그림이 끝나고 약해진 대상이 평타를 칠 때만 손끝에 검댕이 남는다.
+      const w=v.vu.test1;
+      function trace(){
+        g.clearRect(0,0,v.W,v.H);
+        D.ultMotion.drawTraces(g,w,v,40,40,'','atk',0,1);
+        return drawn();
+      }
+      check(trace()===!a.cut,'마지막 포격 뒤 공격 약화');
+      w.u.veil=true;check(!trace(),'숨은 대상');w.u.veil=false;
+      check(trace()===!a.cut,'다시 나타난 대상');
+      if(mode==='full')w.u.buffs.atk={...w.u.buffs.atk};
+      else w.u.buffs.atk.t=0;
+      check(!trace(),'다른 시전으로 바뀌거나 끝난 약화');
       count++;
     }
     for(const big of [false,true])for(const mode of ['full','auto','lite','calm','cancel','miss','evade','inherit','boost'])
       for(const right of [false,true])run(big,mode,right);
+    if(maxPaths>=40||!maxPaths)throw Error('그림 경로 '+maxPaths);
+    console.log('검은 수염 최대 그림 경로 '+maxPaths);
+    if(!D.Audio.has('hf_gun'))throw Error('권총 소리');
     return [count,D.skfx.stat.err,save===JSON.stringify(D.G.save)];
   });
   L.assert(report.join()==='36,0,true','포격, 공격 약화, 중단, 계승과 저장 '+report);
