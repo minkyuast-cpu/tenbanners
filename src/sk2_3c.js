@@ -236,36 +236,44 @@ X.kind('hr_beam', { L: 1, draw: function (g, p, f, time, V, x, y) {
     } });
 });
 
-// ── 헤르미온느: 떠오르는 적의 그림자, 빙글 도는 모래시계, 되감는 둥근 화살 ──
+// ── 헤르미온느: 적 머리 위의 큰 모래시계가 휙 뒤집히면 바늘이 거꾸로 돌고 적이 도로 떠오른다. 각성은 돌로 굳은 그림자 ──
+var QH = (DS.sk2w || {}).b, FH = U.follow;
 X.kind('hm_glass', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a = fade(f, 0.1, 0.2), r = (V && V.calmN ? 0 : f * PI * 2 * p.turns);
-  g.save(); g.translate(x + 10, y - 26); g.rotate(r); g.globalAlpha = a;
-  g.fillStyle = '#c8a050'; g.fillRect(-5, -8, 10, 1.6); g.fillRect(-5, 6.4, 10, 1.6);
-  g.fillStyle = '#fff6dc'; g.beginPath(); g.moveTo(-4, -6.4); g.lineTo(4, -6.4); g.lineTo(0, 0); g.lineTo(4, 6.4); g.lineTo(-4, 6.4); g.lineTo(0, 0); g.fill();
-  g.fillStyle = '#ffd66a'; g.beginPath(); g.moveTo(-2.4, 6.4); g.lineTo(2.4, 6.4); g.lineTo(0, 3); g.fill();
-  g.restore();
+  var el = f * p.dur, a = QH.env(el, p.dur, 0.12, 0.25), r = 0, i, k = 1, T = p.at, last = 0; for (i = 1; i < T.length; i++) { r += PI * X.ease(u01((el - T[i] + 0.34) / 0.34)); if (el > T[i]) last = T[i]; } k = u01((el - last) / 0.55); if (V.calmN) r = 0;
+  QH.at(g, x, y - 46, 0, p.s * (0.6 + 0.4 * out(u01(el * 5))), function () {
+    g.globalAlpha = a; g.strokeStyle = '#3a2a14'; g.lineWidth = 4.4; g.beginPath(); ell(g, 0, 0, 26, 26 * Math.abs(cos(r * 0.5 + 0.5)) + 3, 0.5, 0, PI * 2); g.stroke(); g.strokeStyle = '#ffd66a'; g.lineWidth = 2.2; g.beginPath(); ell(g, 0, 0, 26, 26 * Math.abs(cos(r * 0.5 + 0.5)) + 3, 0.5, 0, PI * 2); g.stroke();
+    QH.at(g, 0, 0, r, 1, function () {
+      QH.col(g, '#3a2a14', [-13, -21, 13, -21, 13, -15, 3.4, 0, 13, 15, 13, 21, -13, 21, -13, 15, -3.4, 0, -13, -15]); QH.col(g, '#fff6dc', [-10, -16, 10, -16, 1.6, 0, 10, 16, -10, 16, -1.6, 0]);
+      var dn = cos(r) > 0 ? 1 : -1, h = 9 * (1 - k); g.fillStyle = '#f0a830'; QH.col(g, '#f0a830', [-0.68 * h, -dn * h * 1.1, 0.68 * h, -dn * h * 1.1, 0, 0]); h = 3 + 9 * k; QH.col(g, '#f0a830', [-9.4, dn * 16, 9.4, dn * 16, 0, dn * (16 - h)]); if (k < 1) QH.box(g, '#f0a830', -0.7, dn > 0 ? 0 : -14, 1.4, 14);
+      [-20.4, 16].forEach(function (d) { QH.box(g, '#c8923a', -12, d, 24, 4.4); QH.box(g, '#ffe6a0', -12, d, 24, 1.4); });
+    });
+  }); g.globalAlpha = 1;
 } });
-X.kind('hm_rewind', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a = 1 - f, R = p.r, sp = -f * PI * 1.5;
-  g.save(); g.translate(x, y - 2); g.scale(1, 0.5); g.globalAlpha = a * 0.8; g.strokeStyle = '#ffd66a'; g.lineWidth = 2.4;
-  g.beginPath(); g.arc(0, 0, R, sp, sp + PI * 1.3); g.stroke();
-  var ex = cos(sp) * R, ey = sin(sp) * R; g.fillStyle = '#ffd66a'; g.beginPath(); g.moveTo(ex - 5, ey - 2); g.lineTo(ex + 3, ey - 6); g.lineTo(ex + 1, ey + 5); g.fill();
-  g.restore();
+// 바닥의 큰 시계판: 바늘이 거꾸로 돌고, 둥근 화살이 되감긴다
+X.kind('hm_rewind', { L: 0, draw: function (g, p, f, time, V, x, y) {
+  var a = Math.min(1, f * 8) * (1 - u01((f - 0.55) / 0.45)), R = p.r, sp = V.calmN ? 0 : -out(f) * PI * 2, i;
+  QH.at(g, x, y + 4, 0, [1, 0.66], function () {
+    g.globalAlpha = a * 0.5; QH.ball(g, '#ffe9a8', 0, 0, R); g.globalAlpha = a; g.fillStyle = '#ffd66a'; for (i = 0; i < 12; i++) QH.at(g, 0, 0, i * PI / 6, 1, function () { g.fillRect(R - (i % 3 ? 6 : 10), -1.4, i % 3 ? 6 : 10, i % 3 ? 2.2 : 3.4); });
+    QH.at(g, 0, 0, sp - PI / 2, 1, function () { QH.col(g, '#3a2a14', [0, -2.6, R * 0.74, -0.8, R * 0.74, 0.8, 0, 2.6]); }); QH.at(g, 0, 0, sp * 0.25, 1, function () { QH.col(g, '#3a2a14', [0, -3, R * 0.5, -1, R * 0.5, 1, 0, 3]); });
+    var P = []; for (i = 0; i <= 16; i++) { var z = sp + i / 16 * PI * 1.5; P.push([cos(z) * (R + 7), sin(z) * (R + 7)]); } g.fillStyle = '#fff6dc'; QH.band(g, P, function (v) { return 3.4 * (1 - v); }); QH.at(g, P[0][0], P[0][1], sp - PI / 2, 1, function () { QH.col(g, '#fff6dc', [10, 0, -3, -7, -3, 7]); });
+  }); g.globalAlpha = 1;
 } });
-X.kind('hm_lift', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a = 1 - f, h = sin(f * PI) * 10;
-  g.save(); g.globalAlpha = a * 0.5; g.fillStyle = '#3a2a14'; ell(g, x, y + 6, 6 - h * 0.25, 2.4, 0, 0, PI * 2); g.fill();
-  g.globalAlpha = a; g.fillStyle = '#fff6dc'; for (var i = 0; i < 3; i++) g.fillRect(x - 6 + i * 6, y - 4 - h - i * 2, 1.4, 4);
-  g.restore();
+// 떠올랐다 쿵 떨어지는 그림자와, 돌로 굳은 모습
+X.kind('hm_lift', { L: 0, draw: function (g, p, f, time, V) {
+  var q = FH(V, p), h = sin(PI * u01(f * 1.6)), a = 1 - u01((f - 0.6) / 0.4), i; g.globalAlpha = a * 0.5; QH.ball(g, '#3a2a14', q[0], q[1] + 8, 9 - 4 * h, 3.4 - 1.4 * h); g.globalAlpha = a * 0.8; g.fillStyle = '#ffd66a'; for (i = 0; i < 4; i++) g.fillRect(q[0] - 9 + i * 5.6, q[1] + 6 - 24 * h - (i % 2) * 4, 1.8, 9 + 8 * h); g.globalAlpha = 1;
+} });
+X.kind('hm_stone', { L: 1, draw: function (g, p, f, time, V) {
+  var q = FH(V, p), el = f * p.dur, w = V.vu[p.tid], S = DS.sk2w.shade ? DS.sk2w.shade(V, p.tid, '#a8a498', w && w.u && w.u.face < 0) : null, a = u01(el * 9) * (1 - u01((el - p.dur + 0.16) / 0.16)), i; if (S) { g.globalAlpha = a * 0.86; g.drawImage(S.cv, q[0] - S.w / 2, q[1] + 8 - S.w, S.w, S.w); } g.globalAlpha = a; g.fillStyle = '#4a463c'; QH.band(g, [[q[0] - 5, q[1] - 9], [q[0] - 1, q[1] - 4], [q[0] - 4, q[1] + 1], [q[0] + 2, q[1] + 6]], function () { return 0.9; });
+  for (i = 0; i < 3; i++) QH.col(g, i % 2 ? '#8a8678' : '#b8b4a6', [q[0] - 9 + i * 6, q[1] + 9, q[0] - 6 + i * 6, q[1] + 6 - (i % 2) * 1.5, q[0] - 3 + i * 6, q[1] + 9]); g.globalAlpha = 1;
 } });
 [false, true].forEach(function (big) {
   var S = DS.SKILLS[DS.wiUlt('hermione', big)], B = S.beats, n = B.length;
-  K.reg('hermione', big, { motion: big ? '굳히고 모래시계를 두 번 돌려 되감기' : '띄워 떨어뜨리고 모래시계로 되감기',
-    cast: function (c) { con(c); c.dim(B[n - 1] + 0.6).castPose('#ffd66a').sfx('magic'); c.fx('hm_glass', { x: c.ux, y: c.uy, turns: n - 1, dur: B[n - 1] + 0.4 }); },
+  K.reg('hermione', big, { motion: big ? '돌로 굳히고 모래시계를 두 번 뒤집기' : '띄워 떨어뜨리고 모래시계로 되감기',
+    cast: function (c) { con(c); c.dim(B[n - 1] + 0.6).castPose('#ffd66a').sfx('magic'); c.fx('hm_glass', { x: c.cx, y: c.cy, at: B, s: big ? 1 : 0.88, dur: B[n - 1] + 0.7 }); },
     beat: function (c, i, L) {
-      if (i) { c.fx('hm_rewind', { x: c.cx, y: c.cy, r: 2.4 * 16, dur: 0.5 }); c.sfx('blink'); }
-      c.hits(function (x, y) { c.fx('hm_lift', { x: x, y: y, dur: 0.5 }); c.burst(x, y, ['#ffd66a', '#fff6dc'], c.lite ? 2 : 3, { spd: 30, up: 40, life: 0.4 }); }, 8);
-      if (big && !i) c.fx('stain', { x: c.cx, y: c.cy, r: 2.4 * 16, a: 0.5, c: '#a8a090', c2: '#d8d0c0', n: 6, dur: 1.1 });      // 돌처럼 굳은 자리
+      if (i) { c.fx('hm_rewind', { x: c.cx, y: c.cy, r: 2.3 * 16, dur: 0.75 }); c.sfx('blink'); }
+      (c.ids || []).slice(0, 8).forEach(function (id) { var q = c.pos(id); if (!q) return; if (big && !i) c.fx('hm_stone', { x: q[0], y: q[1], tid: id, lx: q[0], ly: q[1], dur: 1.0 }); else { c.fx('hm_lift', { x: q[0], y: q[1], tid: id, lx: q[0], ly: q[1], dur: 0.6 }); if (DS.sk2w.lift) DS.sk2w.lift(c, id, 0.4, 16); } });
+      c.hits(function (x, y) { c.burst(x, y, big && !i ? ['#b8b4a6', '#fff6dc'] : ['#ffd66a', '#fff6dc'], c.lite ? 2 : 3, { spd: 30, up: 40, life: 0.4 }); }, 8);
       c.sfx(L ? 'slam' : 'hit').shake(L ? 0.16 : 0.08);
     } });
 });
