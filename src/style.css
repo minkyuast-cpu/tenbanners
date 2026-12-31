@@ -12689,6 +12689,14 @@ html body #app#app .ov:is(.fv-home,.fv-fight,.fv-ask)>.sheet::after{inset:0}
 .fv-pad:not(.open) em{display:block;height:100%;border-radius:3px;background:#46758d}
 .fv-pad:not(.open) em[data-order="2"]{background:#65e6da}
 .fv-pad:not(.open) em[data-order="3"]{background:#ff9b55}
+#app .fv-exchange{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:inherit;line-height:1.35;font-size:12px;color:#ddecf2;font-variant-numeric:tabular-nums;background:#0b1c29;border-radius:5px;padding:2px 0}
+#app .fv-exchange span{color:#bacfda;font-size:11px}
+#app .fv-exchange span:first-child{grid-column:1/3}
+#app .fv-exchange span+span,#app .fv-exchange b:last-child{border-left:1px solid #4b5c72}
+#app .fv-exchange b{color:#7df4dd}
+#app .fv-exchange b+b{color:#ffbd86}
+#app .fv-exchange b:last-child{color:#d7c1ff}
+.fv-pad.open i[data-until]::after{content:attr(data-until);position:absolute;left:calc((var(--zone) + var(--end))/2);transform:translateX(-50%);top:-3px;font:700 11px/15px sans-serif;font-style:normal;background:#ffd368;color:#201708;white-space:nowrap;padding:0 3px;border-radius:3px}
 .fv-pad.open em{position:absolute;top:-4px;width:5px;margin-left:-2px;height:17px;background:#fff;border:1px solid #444;border-radius:2px}
 #app .fv-fight footer{display:flex;gap:6px}
 #app .fv-fight footer button{flex:1;padding:5px 1px;font-size:14px;min-height:44px}

@@ -1,4 +1,4 @@
-// 역대 맹주전 · 전투 상태는 하나만 진행하고 손님의 화면 좌표만 돌린다.
+// 역대 맹주전 · 전투 상태는 하나만 진행하고 위쪽 진영의 화면 좌표만 돌린다.
 (function (D) {
 'use strict';
 var U=D.ui, opposite=function(s){return s==='ally'?'enemy':'ally';};
@@ -272,6 +272,7 @@ D.fiveField=function(a,b,opt) {
     if(!turns.length)return;
     var turn=turns[turns.length-1];
     turn.total=previous?previous.total:0;
+    turn.exchange=trace.exchange(battle.tick);
     // 다음 지휘 판정까지 진행한 판끼리만 생존 수를 비교한다.
     if(battle.tick===gate)turn.score={us:alive(mine),them:alive(foe)};
     // 지휘는 다음 틱부터 적용된다. 같은 틱에 여럿이 쓰러지면 한 명을 지목하지 않는다.
@@ -335,9 +336,27 @@ D.fiveField=function(a,b,opt) {
     else if(stage===2)put(cue,gen+'대가 지난 판에 받은 피해 '+amount(peak.damage));
     else put(cue,gen+'대가 받은 피해 · '+amount(peak.damage)+' → '+amount(markedHit().damage));
   }
+  // 같은 대진과 지휘로 돌아온 경우만 세 버튼 위에 지난 판의 두 구간을 맞춘다.
+  var ledger;
+  function showExchange(data) {
+    if(!data){
+      if(ledger){ledger.remove();ledger=null;size();}
+      return;
+    }
+    if(!ledger){
+      ledger=document.createElement('div');
+      ledger.className='fv-exchange';
+      pad.prepend(ledger);
+    }
+    var span=rule.rally/20;
+    ledger.innerHTML='<span>지난 판 '+past.sec+'초 직후 '+span+'초 피해</span><span>다음 '+span+'초</span>'+
+      '<b>받음 '+amount(data.received)+'</b><b>가함 '+amount(data.dealt)+'</b><b>가함 '+amount(data.late)+'</b>';
+    size();
+  }
   function gaugeZone(){
     past=!link && opt.last && opt.last.turns[(gate-FIRST)/EVERY];
     // 같은 배치와 같은 지휘로 돌아온 패배만 짚는다. 맞대결과 첫 탈락자 복기를 우선한다.
+    showExchange(replay && past && past.exchange);
     var fall=replay && past && past.fall;
     risk=fall && !fall.tie && !(duel && duel.sec===past.sec) &&
       cells.find(function(c){return c.u.side===side && c.u.generation===fall.g;});
@@ -458,6 +477,11 @@ D.fiveField=function(a,b,opt) {
       key.classList.toggle('hit',grade===2);
       key.classList.toggle('chosen',input===+key.dataset.order);
     });
+    // 마지막 입력 기회까지 남은 시간이 아니라 첫 금빛까지 남은 시간이다.
+    var left=zone-p, target=open && input==null && left>0?(Math.ceil(left/2)/10).toFixed(1)+'초':'';
+    if(target){
+      if(pin.parentNode.dataset.until!==target)pin.parentNode.dataset.until=target;
+    }else if(pin.parentNode.hasAttribute('data-until'))delete pin.parentNode.dataset.until;
     if(open){pin.style.width='';pin.style.left=(at==null?p:at)*100/WINDOW+'%';}
     else {
       var active=battle.active(side), r=active && active.grade>1?active:null;
@@ -471,7 +495,7 @@ D.fiveField=function(a,b,opt) {
     var hint=p>=-PREVIEW?recall+(forecast?forecast+' · ':''):'';
     put(note,battle.done?'전투 종료':wait?'양쪽 기록을 확인하고 있어요.':battle.tick===gate?'판정 중':open?
       prompt(p,grade,forecast,us,them):
-      battle.tick<lastUntil?feedback():(hint||'안 누르면 자동 방어 · ')+(p>=-PREVIEW && recall && forecast?'':'지휘까지 ')+Math.ceil(-p/20)+'초');
+      battle.tick<lastUntil?feedback():(hint||'안 누르면 자동 방어 · ')+(p>=-PREVIEW && recall && forecast?'금빛 ':'금빛까지 ')+Math.ceil(left/20)+'초');
   }
   function advance(){
     if(battle.tick===gate) {
@@ -485,7 +509,7 @@ D.fiveField=function(a,b,opt) {
           turn.ours=standing(mine).generation;
           turn.rival=standing(foe).generation;
         }
-        hits={}; turns.push(turn);
+        hits={}; turns.push(turn); trace.begin(gate);
       }
       battle.guard(side,my,hits); battle.guard(opposite(side),other);
       previous=battle.active(side) || battle.queued(side);

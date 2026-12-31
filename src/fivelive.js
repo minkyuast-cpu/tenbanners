@@ -57,12 +57,15 @@ function game(q) {
     },
     leave:function () { stop(q,'',true); }
   };
-  var a = q.host ? q.team : q.peer, b = q.host ? q.peer : q.team;
-  q.field = D.fiveField(a,b,{guest:!q.host, seed:q.seed, link:link, foe:q.name});
+  // 먼저 신청한 쪽에 같은 진영을 고정하지 않는다. 두 창에서 참가자를 같은
+  // 순서로 놓고 경기 씨앗의 홀짝으로 자리를 나눈다. 자기 화면은 항상 아래다.
+  var guest = (N.me() > q.id) !== !!(q.seed % 2);
+  var a = guest ? q.peer : q.team, b = guest ? q.team : q.peer;
+  q.field = D.fiveField(a,b,{guest:guest, seed:q.seed, link:link, foe:q.name});
   if (!q.field) stop(q,'진형을 확인하지 못했어요.',true);
 }
 function create(id,k,host,team,peer,seed,name) {
-  var now = Date.now(), q = cur = {id:id, key:k, host:host, team:team, peer:peer, seed:seed, name:name,
+  var now = Date.now(), q = cur = {id:id, key:k, team:team, peer:peer, seed:seed, name:name,
     net:N.get(), state:host?'ask':'invited', at:now, last:now, sent:0, n:0, seen:0,
     acts:'', theirs:'', checks:[], otherChecks:[], save:D.G.save};
   var o = q.box = U.overlay('<div class="fv-letter"><strong>역대 맹주전 · 실시간</strong><b>'+U.esc(name)+

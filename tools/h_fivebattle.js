@@ -187,6 +187,17 @@ for(const side of ['ally','enemy']){
 for(const side of ['ally','enemy'])for(const live of [false,true]){
   const trace=D.fiveTrace(side,null,live), v={side,generation:1};
   const a={side:side==='ally'?'enemy':'ally',role:'cmd',generation:1}, b={...a,generation:2};
+  // 두 구간의 양끝, 소환수 제외, 불완전한 복기와 다음 지휘의 초기화
+  const duel=D.fiveTrace(side,null,live), me={...v,role:'cmd'};
+  duel.begin(80);
+  for(const t of [80,81,130,131,180,181]){
+    duel.hit(t,me,a,t);duel.hit(t,a,me,2*t);
+    duel.hit(t,a,{...me,role:'summon'},1000);duel.hit(t,me,{...a,role:'summon'},1000);
+  }
+  A.equal(duel.exchange(179),null);
+  A.deepEqual(duel.exchange(180),live?null:{start:80,received:211,dealt:422,late:622});
+  duel.begin(280);
+  A.equal(duel.exchange(400),null);
   trace.hit(1,v,a,10); trace.hit(2,v,a,20);
   trace.hit(3,v,{...b,side},10); trace.hit(3,v,{...b,role:'summon'},10); trace.hit(3,v,b,0);
   A.equal(trace.attackers(3,v),1);

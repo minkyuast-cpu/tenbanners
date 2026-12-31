@@ -59,6 +59,7 @@ module.exports=async function(p,shot,L){
   await L.sleep(220);await touch('End');await L.sleep(330);
   check(await places()===moved,'판 밖에서 놓으면 취소');
   check(await start('[data-fv=test]')===moved,'2대만 오른쪽 한 칸');
+  check(!await p.locator('.fv-fight:not(.ghost) .fv-exchange').count(),'진형을 바꾸면 과거 피해 숨김');
   const win=await end();
   check(win.includes('패배 → 승리 · 2대 이동') && win.includes('36,649 → 4,282') &&
     win.includes('이번엔 우리 4대가 상대 3대에 결정타') && await ev(()=>b.defeatedBy[b.B[2].id]===b.A[3].id),win);

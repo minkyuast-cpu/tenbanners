@@ -6,6 +6,7 @@ module.exports=async function(page,shot,L,{OUT,W,H,errs}){
   const second=await ctx.newPage(), pages=[page,second], ids=['fiveSun','fiveMoon'];
   const both=fn=>Promise.all(pages.map(fn));
   const get=(p,sel)=>p.locator('.ov:not(.ghost) '+sel).first();
+  const seeds=[];
   let dropped=false,cut=false;
   try {
     second.on('pageerror',e=>errs.push(String(e)));
@@ -14,6 +15,7 @@ module.exports=async function(page,shot,L,{OUT,W,H,errs}){
       await p.exposeFunction('moveFive',msg=>{
         const o=JSON.parse(msg);
         if(!o||cut)return;
+        if(o.x.kind==='ask')seeds[i]=o.x.seed;
         if(i===0 && !dropped && o.x.kind==='play' && o.x.acts){dropped=true;return;}
         setTimeout(()=>{if(!pages[1-i].isClosed())pages[1-i].evaluate(([from,msg])=>DS.liveIn(from,msg),[ids[i],msg]).catch(e=>{if(!cut)errs.push(String(e));});},i?140:85);
       });
@@ -50,7 +52,11 @@ module.exports=async function(page,shot,L,{OUT,W,H,errs}){
       await both(p=>p.waitForFunction(()=>document.querySelector('.fv-fight:not(.ghost)')?.five?.view.vu.fiveA0,null,{timeout:8000}));
     };
     await request();
-    const pos=await both(p=>p.evaluate(()=>{
+    // fiveSun은 fiveMoon보다 뒤다. 짝수면 위에서, 홀수면 아래에서 출발한다.
+    check(Number.isInteger(seeds[0]),'도전에서 경기 시드 확인');
+    const upper=seeds[0]%2===0;
+    const pos=await both(p=>p.evaluate(top=>{
+      const first=top?'enemy':'ally',second=top?'ally':'enemy';
       const f=document.querySelector('.fv-fight:not(.ghost)').five;
       window.ft=f.battle;
       // 한 창이 상대의 판정을 기다리는 사이 다른 창의 돌파가 끝날 수 있다.
@@ -60,26 +66,32 @@ module.exports=async function(page,shot,L,{OUT,W,H,errs}){
       ft.step=function(){
         const events=step.call(this);
         if([84,282,330,331,333].includes(this.tick))phases[this.tick]=[
-          !!this.queued('ally'),this.active('ally')?.grade||0,this.active('enemy')?.grade||0,this.hash()
+          !!this.queued(first),this.active(first)?.grade||0,this.active(second)?.grade||0,this.hash()
         ];
         return events;
       };
       return [f.view.sim.w,f.view.sim.h, ...f.view.sim.units.map(u=>[u.id,u.x,u.y,u.side])];
-    }));
+    },upper));
     check(pos[0].length===12 && pos[0][1]>pos[0][0], '맹주 10명과 세로 전장');
     for(let i=2;i<pos[0].length;i++){
       const [id,x,y,side]=pos[0][i],r=pos[1][i];
       if(!(r[0]===id && x+r[1]===pos[0][0]-1 && y+r[2]===pos[0][1]-1 && r[3]!==side && (y>10)===(side==='ally')))throw Error('시점 '+JSON.stringify(pos));
     }
+    const assigned=async firstAbove=>both((p,i)=>p.evaluate(top=>{
+      const b=document.querySelector('.fv-fight:not(.ghost)').five.battle;
+      const own=DS.fiveTeam(DS.G.save);
+      return (top?b.B:b.A).every(u=>own.some(m=>m.g===u.generation && m.c.name===u.name && m.p===u.slot));
+    },i?!firstAbove:firstAbove));
+    check((await assigned(upper)).every(Boolean),'양쪽 진형을 시드에 맞춰 배정');
     const labels=await both((p,i)=>p.evaluate(guest=>{
       const cells=[...document.querySelectorAll('.fv-fight:not(.ghost) [data-fighter]')];
-      return cells.length===10 && cells.every(el=>{
+      return !document.querySelector('.fv-exchange') && cells.length===10 && cells.every(el=>{
         const u=ft.sim.byId[el.dataset.fighter];
         return (u.side===(guest?'ally':'enemy'))===el.closest('.fv-strip').classList.contains('foe') &&
           el.querySelector('b').textContent===u.generation+'대' &&
           el.getAttribute('aria-label').split(' · ')[0]===u.generation+'대 '+u.name;
       });
-    },!!i));
+    },i?!upper:upper));
     check(labels.every(Boolean),'양쪽의 대수와 이름이 자기 시점의 맹주와 일치');
     await Promise.all([shot('host'),second.screenshot({path:path.join(OUT,'guest.png')})]);
     check(true,'양쪽 모두 자기 진형이 아래, 같은 인물과 위치를 반대로 본다');
@@ -131,7 +143,9 @@ module.exports=async function(page,shot,L,{OUT,W,H,errs}){
     await L.sleep(550);
     await both(p=>p.evaluate(()=>document.querySelector('.fv-home:not(.ghost) [data-fv=live-0]').click()));
     await both(p=>p.waitForFunction(()=>document.querySelector('.fv-fight:not(.ghost)')?.five?.battle,null,{timeout:8000}));
-    check(true,'동시 도전을 한 판으로 합침');
+    // 동시 요청은 ID가 앞선 fiveMoon의 초대를 쓴다. 신청자가 달라져도 같은 배정 규칙이다.
+    const swapped=await assigned(seeds[1]%2===0);
+    check(Number.isInteger(seeds[1]) && swapped.every(Boolean),'동시 도전을 한 판으로 합치고 시드에 맞춰 배정');
     await second.evaluate(()=>document.querySelector('.fv-fight:not(.ghost)').close());
     await both(p=>p.waitForFunction(()=>!DS.liveNet.busy()&&!document.querySelector('.fv-fight:not(.ghost)'),null,{timeout:6000}));
     check(true,'재대전과 중도 이탈 정리');
