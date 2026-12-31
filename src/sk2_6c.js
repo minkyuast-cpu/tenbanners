@@ -97,14 +97,14 @@ hero('igris', { arch: 'sweep', c: ['#c8102a', '#1a0a0a', '#e8e8f0'],
     eff: nD(4, 0.45, 0).concat([D(1.1, 4), { t: 'taunt', dur: 6, b: 4 }, { t: 'buff', s: 'shd', m: 1.2, stat: 'atk', dur: 12, to: 'ally', r: 3, b: 4 }]),
     desc: '칼을 네 번 돌려 베고 땅에 내리꽂는다. 둘레 2칸에 모두 290%. 6초 동안 적의 눈길을 끌고, 둘레 3칸 아군에게 공격의 120%만큼 보호막. 임금 앞에 무릎을 꿇은 기사의 칼이다.' } });
 
-// 베르: 울부짖어 적 넷을 움츠러들게 하고, 가장 가까운 적에게 날아붙어 갉는다
+// 베르: 울부짖어 적 넷을 움츠러들게 하고, 가장 가까운 적에게 날아붙어 문다
 hero('beru', { arch: 'flurry', c: ['#3a2a5a', '#0a0a1a', '#a8e0ff'],
   base: { name: '임금의 포효', tg: 'multi', area: 'single', n: 4, fx: 'holy', ic: 'sun', beats: [0.3, 0.45, 0.6, 0.75, 1.0],
     eff: [D(0.42, 0, MA), { t: 'buff', s: 'atk', p: -20, dur: 9 }].concat(nD(3, 0.42, 1, MA), [D(0.3, 4, MA), { t: 'wTop', m: 0.9, type: 'magic', stat: 'atk', b: 4 }, { t: 'blink', b: 4 }]),
-    desc: '날개를 떨며 울부짖어 적 넷의 공격을 20% 낮춘다 (9초). 무리가 적 넷에게 날아붙어 네 번 갉고 (모두 200%), 나는 가장 센 적에게 붙어 한 번 더 크게 문다 (90%).' },
+    desc: '날개를 떨며 울부짖어 적 넷의 공격을 20% 낮춘다 (9초). 무리가 적 넷에게 날아붙어 네 번 물고 (모두 200%), 나는 가장 센 적에게 붙어 한 번 더 크게 문다 (90%).' },
   aw: { name: '치유의 손길', tg: 'multi', area: 'single', n: 4, fx: 'holy', ic: 'sun', beats: [0.3, 0.42, 0.54, 0.66, 0.78, 0.9, 1.25],
     eff: [D(0.36, 0, MA), { t: 'buff', s: 'atk', p: -25, dur: 10 }].concat(nD(5, 0.36, 1, MA), [D(0.4, 6, MA), { t: 'wTop', m: 1.1, type: 'magic', stat: 'atk', b: 6 }, { t: 'heal', m: 0.8, to: 'ally', r: 3, b: 6 }, { t: 'blink', b: 6 }]),
-    desc: '울부짖어 적 넷의 공격을 25% 낮춘다 (10초). 적 넷을 여섯 번 몰아 갉아 모두 255%, 가장 센 적은 한 번 더 크게 문다 (110%). 갉은 힘의 일부로 둘레 3칸 아군을 조금 회복한다.' } });
+    desc: '울부짖어 적 넷의 공격을 25% 낮춘다 (10초). 적 넷을 여섯 번 몰아 물어 모두 255%, 가장 센 적은 한 번 더 크게 문다 (110%). 문 힘의 일부로 둘레 3칸 아군을 조금 회복한다.' } });
 
 // 최종인: 적 하나를 겨눈 불 창이 하늘에서 차례로 꽂힌다. 각성은 큰 창과 불기둥 자리
 hero('jongin', { arch: 'fall', c: ['#ff5a1a', '#3a0a08', '#ffe08a'],
@@ -341,7 +341,7 @@ both('igris', function (big, S, B) {
       c.fx('ig_spin', { x: c.ux, y: c.uy, r: L ? 38 : 30, a0: i * 1.3, dur: 0.45 }); c.pose('spin', 0.3, 2); c.sfx(L ? 'slam' : 'whirl').shake(L ? 0.34 : 0.12); if (L) c.hits(function (x, y) { c.burst(x, y - 0.4, [IG.r, IG.st], 6, { spd: 80, up: 30, life: 0.4, size: 2 }); }, 8); } });
 });
 
-// ── 베르: 울부짖음의 물결과, 적에게 날아붙어 갉는 개미 같은 그림자 ──
+// ── 베르: 울부짖음의 물결과, 적에게 날아붙어 무는 개미 같은 그림자 ──
 var BR = { d: '#2a1a4a', k: '#0a0a1a', b: '#a8e0ff', v: '#6a4ab8' };
 X.kind('br_roar', { L: 1, draw: function (g, p, f, time, V, x, y) { var i; g.save(); for (i = 0; i < 3; i++) { var z = u01(f * 1.4 - i * 0.18); if (z <= 0 || z >= 1) continue; g.globalAlpha = (1 - z) * 0.7; g.strokeStyle = i % 2 ? BR.v : BR.b; g.lineWidth = 3 - i * 0.6; g.beginPath(); g.ellipse(x, y - 8, 10 + z * 60, (10 + z * 60) * 0.5, 0, -PI * 0.9, -PI * 0.1); g.stroke(); g.beginPath(); g.ellipse(x, y - 8, 10 + z * 60, (10 + z * 60) * 0.5, 0, PI * 0.1, PI * 0.9); g.stroke(); } g.restore(); } });
 X.kind('br_gnaw', { L: 2, draw: function (g, p, f, time, V) {
@@ -353,7 +353,7 @@ X.kind('br_gnaw', { L: 2, draw: function (g, p, f, time, V) {
 } });
 both('beru', function (big, S, B) {
   var last = B[B.length - 1];
-  K.reg('beru', big, { motion: big ? '울부짖고 무리로 여섯 번 몰아 갉기' : '울부짖고 무리로 날아붙어 갉기',
+  K.reg('beru', big, { motion: big ? '울부짖고 무리로 여섯 번 몰아 물기' : '울부짖고 무리로 날아붙어 물기',
     cast: function (c) { open(c).dim(last + 0.5).castPose(BR.v).sfx('shout'); c.fx('br_roar', { x: c.ux, y: c.uy, dur: 0.9 }); c.hits(function (x, y, k, u) { if (u) c.fx('br_gnaw', { tid: u.id, lx: x, ly: y, d: B[0], dur: last - B[0] + 0.3 }); }, 4); },
     beat: function (c, i, L) { c.sfx(L ? 'slam' : 'punch').shake(L ? 0.32 : 0.06); c.hits(function (x, y) { c.burst(x, y - 0.5, [BR.v, BR.b], L ? 6 : 2, { spd: L ? 90 : 50, up: 30, life: 0.35, size: 2 }); }, 4); } });
 });

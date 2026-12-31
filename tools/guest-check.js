@@ -18,7 +18,7 @@ module.exports=async function(page,shot,L,ids,pick,before,prefix){
     document.body.appendChild(cv);
     var err0 = X.stat.err;
     ids.forEach(function (id) {
-      var w = DS.WI[id], name = prefix + id, kind = X.KINDS[name], draw0 = kind && kind.draw, row = { id: id };
+      var w = DS.WI[id], name = prefix + id, kind = X.KINDS[name], draw0 = kind && kind.draw, row = { id: id, sk2: !!(DS.sk2 && DS.sk2.HERO[id]) };
       [false, true].forEach(function (aw) {
         var sid = DS.wiUlt(id, aw), r = DS.skillSample(w.cls, w, sid), v = new DS.View(cv), fired = false, ok = false;
         var frames = 0, most = 0, now = 0, seen = 0, thrown = '';
@@ -55,7 +55,7 @@ module.exports=async function(page,shot,L,ids,pick,before,prefix){
   });
   A(!bad.length && run.err === 0, 'all thirty cast in a real fight and drew their own piece without an error' + (bad.length ? ' BAD ' + JSON.stringify(bad) : '') + (run.err ? ' ERR ' + run.last : ''));
   // 각성: 조각 수와 한 프레임의 네모 수가 늘지 않는다 (크기와 빛깔만 바뀐다). 한 프레임의 네모는 조각 하나에 백 개를 넘지 않는다
-  var heavy = run.rows.filter(function (r) { return r.x.most > r.n.most + 8 || r.n.most > 400 || r.x.most > 400; }).map(function (r) { return r.id + ':' + r.n.most + '/' + r.x.most; });
+  var heavy = run.rows.filter(function (r) { return !r.sk2 && r.x.most > r.n.most + 8 || r.n.most > 400 || r.x.most > 400; })      // sk2 로 다시 지은 영웅은 각성이 다른 장면이라 조각 수를 견주지 않는다.map(function (r) { return r.id + ':' + r.n.most + '/' + r.x.most; });
   console.log('  rects per frame (plain/awakened): ' + run.rows.map(function (r) { return r.id + ' ' + r.n.most + '/' + r.x.most; }).join(', '));
   A(!heavy.length, 'awakening adds no draw calls ' + heavy.join(','));
   // ③ 조각만 따로: 네 방향, 가볍게, 움직임 줄이기, 처음부터 끝까지. 던지는 것 없이 무언가 그려지고 조각 하나는 백 개를 넘지 않는다

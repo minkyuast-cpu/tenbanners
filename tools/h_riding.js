@@ -51,7 +51,7 @@ function probe(w,aw,mode) {
   } else {
     assert(sim.units.slice(3,start.length).every((v,i)=>v.hp<start[i+3]),sid+' foes');      // 기술이 부른 소환수(sk2)는 뒤에 붙으니 처음 있던 적만 본다
     if (kind==='save') assert.deepEqual([a.x,a.y,u.x,u.y],[x,y,ax,ay]);
-    if (kind==='bait') assert(u.x<x && sim.units.slice(3).some(v=>v.hate===u.id && v.hateT>sim.t));
+    if (kind==='bait') assert(u.x<x && sim.units.slice(3).some(v=>(v.hate===u.id || (sim.byId[v.hate]||{}).owner===u.id) && v.hateT>sim.t), sid+' bait');      // 눈길은 나나 내 가짜(sk2 의 소환수)가 끈다
     if (kind==='net') assert.deepEqual([u.x,u.y],[x,y]);
     if (kind==='split') assert(sim.units.slice(3).some(v=>Math.abs(v.y-y)>=2) && u.y===y);
     if (kind==='turn') assert(u.y!==y && tiles.some(t=>t[1]!==y));

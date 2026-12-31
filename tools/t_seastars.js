@@ -126,15 +126,17 @@ module.exports=async(p,shot,L)=>{
       if(!cut)counts[key]=n;
       modes[mode]=(modes[mode]||0)+1;
     }
-    for(const id of ['haesol','byeol'])for(const aw of [false,true]){
+    for(const id of ['haesol','byeol'].filter(i=>!(D.sk2&&D.sk2.HERO[i])))for(const aw of [false,true]){
       for(const mode of ['full','auto','lite','calm','cancel'])run(id,aw,mode,false,false);
       for(const enemy of [false,true])run(id,aw,'full',enemy,true);
     }
     return {bad:bad.slice(0,8),counts,modes,frames:samples.size,errors:D.skfx.stat.err,same:save===JSON.stringify(D.G.save)};
   });
   console.log(JSON.stringify(report));
-  L.assert(!report.bad.length&&report.frames===25&&!report.errors&&report.same,'시전·중단·절약·양쪽 계승과 25개 박자');
-  for(const id of ['haesol','byeol']){
+  const live=await p.evaluate(()=>['haesol','byeol'].filter(i=>!(DS.sk2&&DS.sk2.HERO[i])));      // 새로 설계한 위인(sk2)은 h_sk2 가 본다
+  const frames=(live.includes('haesol')?16:0)+(live.includes('byeol')?9:0);
+  L.assert(!report.bad.length&&report.frames===frames&&!report.errors&&report.same,'시전·중단·절약·양쪽 계승과 '+frames+'개 박자');
+  for(const id of live){
     await p.evaluate(id=>{DS.skillPair(id);document.querySelector('.sg-pair [data-hold]').click();},id);
     await L.sleep(360);
     let prev=0;
