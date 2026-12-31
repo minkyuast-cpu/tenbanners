@@ -500,26 +500,38 @@ X.kind('gm_ball', { L: 1, draw: function (g, p, f, time, V, x, y) {
     } });
 });
 
-// ── 타마요: 향로의 연기가 꽃잎이 되어 아군마다 다른 빛깔로 감긴다 ──
-var TC = { atk: '#ff6a5a', def: '#5aa0ff', spd: '#ffd24a', heal: '#6ad88a' };
-X.kind('tm_smoke', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a = fade(f, 0.15, 0.3), t = V && !V.calmN ? time : 0, i;
-  g.save();
-  for (i = 0; i < 5; i++) { var an = t * 1.5 + i / 5 * PI * 2, r = 9 + 2 * sin(t * 2 + i); g.globalAlpha = a * 0.55; g.fillStyle = p.c; g.beginPath(); ell(g, x + cos(an) * r, y - 12 + sin(an) * r * 0.5 - i, 4.5, 2.4, an, 0, PI * 2); g.fill(); }
-  g.restore();
-} });
+// ── 타마요: 큰 향로에서 연기 띠가 뻗어 아군마다 제 빛깔의 큰 꽃으로 핀다 (각성은 네 귀퉁이의 향로, 검은 연기로 빠지는 나쁜 기운) ──
+var TC = { atk: '#ff6a5a', def: '#5aa0ff', spd: '#ffd24a', heal: '#6ad88a' }, QB = (DS.sk2w || {}).b, FW = U.follow;
+function tmPot(g) {      // 발 셋 달린 둥근 향로
+  var ball = QB.ball, col = QB.col, box = QB.box, k = '#2a0a30';
+  [-8, 8].forEach(function (d) { col(g, k, [d - 3, 5, d + 3, 5, d + (d > 0 ? 3 : -1), 15, d + (d > 0 ? 1 : -3), 15]); }); ball(g, k, 0, 1, 15, 10.6); ball(g, '#a8642e', 0, 0.6, 13, 8.8); ball(g, '#c08a54', -3, -1.6, 7.4, 4.2); box(g, k, -15.4, -7.6, 30.8, 5); box(g, '#d8a868', -14, -6.4, 28, 2.6);
+  ball(g, k, 0, -8, 11, 6.4); ball(g, '#a06c44', 0, -8.2, 9.2, 4.8); ball(g, k, 0, -14.4, 3.4); ball(g, '#ffd0ec', 0, -14.6, 2); [-6, 0, 6].forEach(function (d) { ball(g, k, d, -8, 1.5, 2.2); }); [-1, 1].forEach(function (s) { g.fillStyle = k; QB.band(g, [[s * 13, -3], [s * 19, -5], [s * 18, 3], [s * 13, 4]], function () { return 1.4; }); });
+}
 X.kind('tm_burner', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a = fade(f, 0.1, 0.2), t = V && !V.calmN ? time : 0;
-  g.save(); g.globalAlpha = a; g.fillStyle = '#5a3a2a'; g.fillRect(x + 4, y - 6, 8, 6); g.fillStyle = '#c86ad8'; g.fillRect(x + 5, y - 8, 6, 2);
-  for (var i = 0; i < 4; i++) { var q = (t * 0.8 + i / 4) % 1; g.globalAlpha = a * (1 - q) * 0.6; g.fillStyle = '#ffe6fa'; g.beginPath(); ell(g, x + 8 + sin(q * 6 + i) * 4, y - 10 - q * 24, 3 + q * 4, 2 + q * 2, 0, 0, PI * 2); g.fill(); }
-  g.restore();
+  var el = f * p.dur, a = QB.env(el, p.dur, 0.12, 0.3), t = V.calmN ? 0.4 : el, i; if (el < p.w) return;
+  QB.at(g, x + p.qx, y + p.qy, 0, p.s * out(u01((el - p.w) * 5)), function () { g.globalAlpha = a; tmPot(g);
+    for (i = 0; i < 7; i++) { var q = (t * 0.7 + i / 7) % 1; g.globalAlpha = a * (1 - q) * 0.62; QB.ball(g, i % 2 ? '#e0a0ea' : '#ffe6fa', sin(q * 6 + i) * 7 * q, -16 - q * 26, 4 + q * 8, 3 + q * 6); } }); g.globalAlpha = 1;
 } });
+// 향로에서 그 사람에게 뻗는 연기 띠
+X.kind('tm_flow', { L: 1, draw: function (g, p, f, time, V) {
+  var q = FW(V, p), el = f * p.dur, u = out(u01((el - p.w) / 0.4)), x0 = p.x0p, y0 = p.y0p, P = [], i, t = V.calmN ? 0 : el * 5, a = 1 - u01((f - 0.65) / 0.35); if (u <= 0) return;
+  for (i = 0; i <= 14; i++) { var v = i / 14 * u; P.push([x0 + (q[0] - x0) * v + sin(v * 7 + t) * 5 * sin(PI * v), y0 + (q[1] - y0) * v - 20 * sin(PI * v) + cos(v * 6 + t) * 3 * sin(PI * v)]); }
+  g.globalAlpha = a * 0.4; g.fillStyle = p.c; QB.band(g, P, function (v) { return 3 + 5 * v; }); g.globalAlpha = a * 0.75; g.fillStyle = '#ffe6fa'; QB.band(g, P, function (v) { return 1 + 1.6 * v; }); g.globalAlpha = 1;
+} });
+// 아군 둘레에 피는 큰 꽃: 가운데는 비워 사람이 보인다
+X.kind('tm_smoke', { L: 0, draw: function (g, p, f, time, V) {
+  var q = FW(V, p), el = f * p.dur, a = QB.env(el, p.dur, 0.12, 0.4), t = V.calmN ? 0 : el, n = p.big ? 8 : 6, i, k = 0, j; for (j = 0; j < p.at.length; j++) k = Math.max(k, u01((el - p.at[j]) * 5) * (j + 1) / p.at.length);
+  var R = 9 + 4 * out(k), bt = 0; p.at.forEach(function (T) { bt = Math.max(bt, el > T ? 1 - u01((el - T) * 3) : 0); });
+  QB.at(g, q[0], q[1] + 4, 0, [1, 0.74], function () { for (i = 0; i < n; i++) QB.at(g, 0, 0, i / n * PI * 2 + t * 0.35, 0.35 + 0.65 * out(u01(el * 4 - i * 0.12)), function () { g.globalAlpha = a * 0.85; QB.ball(g, '#fff4fc', R, 0, 8.8, 5.4); QB.ball(g, p.c, R, 0, 7.6, 4.3); g.globalAlpha = a * (0.5 + 0.5 * bt); QB.ball(g, '#fff4fc', R + 2, 0, 3.6, 1.7); }); }); g.globalAlpha = 1;
+} });
+X.kind('tm_out', { L: 1, draw: function (g, p, f, time, V, x, y) { for (var i = 0; i < 6; i++) { var q = u01(f * 1.5 - i * 0.08); if (q <= 0) continue; g.globalAlpha = (1 - q) * 0.75; QB.ball(g, i % 2 ? '#1a0a20' : '#40284a', x + (hs(i, 4) - 0.5) * 22 + sin(q * 5 + i) * 4, y - 8 - q * 38, 3 + 5 * q, 2.6 + 4 * q); } g.globalAlpha = 1; } });
 [false, true].forEach(function (big) {
-  var S = DS.SKILLS[DS.wiUlt('tamayo', big)], B = S.beats, n = B.length;
-  K.reg('tamayo', big, { motion: big ? '오래 지은 약향을 네 번 피우기' : '향로를 피워 아군마다 다른 빛깔의 연기',
-    cast: function (c) { con(c); c.castPose('#c86ad8').sfx('chant'); c.fx('tm_burner', { x: c.ux, y: c.uy, dur: B[n - 1] + 0.6 }); },
+  var S = DS.SKILLS[DS.wiUlt('tamayo', big)], B = S.beats, n = B.length, POT = big ? [[-46, -34, 0], [46, -34, 0.08], [-46, 34, 0.16], [46, 34, 0.24]] : [[0, -38, 0]];
+  K.reg('tamayo', big, { motion: big ? '네 귀퉁이의 향로에서 약향 피우기' : '큰 향로를 피워 아군마다 다른 꽃 피우기',
+    cast: function (c) { con(c); c.castPose('#c86ad8').sfx('chant'); POT.forEach(function (P) { c.fx('tm_burner', { x: c.ux, y: c.uy, qx: P[0], qy: P[1], w: P[2], s: big ? 0.72 : 1.05, dur: B[n - 1] + 0.7 }); }); },
     beat: function (c, i, L) {
-      if (!i) c.who(true, function (x, y, k, v) { var cls = v && v.cls, kind = cls === 'inf' || cls === 'pike' || cls === 'mar' ? 'def' : cls === 'cav' || cls === 'fly' ? 'spd' : cls === 'mon' || cls === 'cle' ? 'heal' : 'atk'; c.fx('tm_smoke', { x: x, y: y, c: TC[kind], dur: B[n - 1] - B[0] + 1.2 }); }, 10);
+      if (!i) c.who(true, function (x, y, k, v) { var cls = v && v.cls, kind = cls === 'inf' || cls === 'pike' || cls === 'mar' ? 'def' : cls === 'cav' || cls === 'fly' ? 'spd' : cls === 'mon' || cls === 'cle' ? 'heal' : 'atk', P = POT[k % POT.length], at = B.map(function (b) { return b - B[0]; }), o = { tid: v.id, lx: x, ly: y };
+        c.fx('tm_flow', { x: x, y: y, tid: o.tid, lx: x, ly: y, x0p: tx(c.ux) + P[0], y0p: tx(c.uy) + P[1] - 14, w: 0, c: TC[kind], dur: 1.1 }); c.fx('tm_smoke', { x: x, y: y, tid: o.tid, lx: x, ly: y, c: TC[kind], big: big, at: at, dur: B[n - 1] - B[0] + 1.3 }); if (big) c.fx('tm_out', { x: x, y: y, dur: 0.9 }); }, 10);
       c.who(true, function (x, y) { c.burst(x, y - 0.6, ['#c86ad8', '#ffe6fa'], c.lite ? 1 : 3, { spd: 14, up: 30 + i * 8, life: 0.6 }); }, 10);
       c.sfx(L ? 'heal' : 'buff');
     } });

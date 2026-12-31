@@ -396,13 +396,16 @@ kind('wd_crows', { L: 1, draw: function (g, p, f, time, V, x, y) { var a = env(f
 
 // ───────── 알라딘 · 무늬 양탄자를 타고 날고, 램프에서 피어오른 큰 푸른 연기 손 (크게)
 kind('al_ride', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var L = p.len * 16, q = out(u01(f / 0.4)), a = f < 0.88 ? 1 : (1 - f) / 0.12, i, hand = u01((f - 0.42) / 0.3), wv = V.calmN ? 0 : time * 10;
+  var n = p.len, m = V.sim, i;      // 길은 맵 끝에서 멈춘다 (맵 밖으로 쏘면 램프와 손이 화면 밖에 핀다)
+  if (m && m.w) for (i = 1; i <= p.len; i++) { var gx = Math.round(p.x + cos(p.a) * i), gy = Math.round(p.y + sin(p.a) * i); if (gx < 0 || gy < 0 || gx >= m.w || gy >= m.h) { n = i - 1; break; } }
+  var L = Math.max(1, n) * 16, q = out(u01(f / 0.4)), a = f < 0.88 ? 1 : (1 - f) / 0.12, hand = u01((f - 0.42) / 0.3), wv = V.calmN ? 0 : time * 10;
   fr(g, x, y - 8, p.a, function () { for (i = 0; i < 14; i++) { var u = q - i * 0.04; if (u <= 0) continue; g.globalAlpha = a * (1 - i / 14) * 0.9; star(g, L * u - 14, sin(i * 2) * 5, 2.2, i % 2 ? '#fff0b0' : '#4ab8ff'); }      // 반짝이는 자취
     g.save(); g.translate(L * q, -6); g.globalAlpha = a; g.fillStyle = '#5a1a3a'; g.beginPath(); g.moveTo(-20, 0); for (i = 0; i <= 8; i++) g.lineTo(-20 + i * 5, sin(i + wv) * 2); g.lineTo(20, 6); for (i = 8; i >= 0; i--) g.lineTo(-20 + i * 5, 6 + sin(i + wv) * 2); g.closePath(); g.fill();
     g.fillStyle = '#c83a5a'; g.fillRect(-18, 1, 36, 3.6); g.fillStyle = '#ffd24a'; for (i = -3; i <= 3; i++) g.fillRect(i * 5 - 0.8, 1, 1.6, 3.6); for (i = 0; i < 6; i++) { g.fillRect(-21 + i * 0.1, 0.5 + i, 1, 1); g.fillRect(20, 0.5 + i, 1, 1); } g.restore(); });      // 출렁이는 양탄자와 술
   if (hand > 0) { var hx = x + cos(p.a) * L, hy = y + sin(p.a) * L - 10; g.save(); g.globalAlpha = a; ob(g, hx, hy + 3, 8, 3.6, '#c8a030'); poly(g, [[hx + 6, hy + 2], [hx + 14, hy - 2], [hx + 8, hy + 5]], '#c8a030'); ob(g, hx - 1, hy, 3, 2, '#e8c050');      // 램프
     for (i = 0; i < 7; i++) { var uu = i / 6; g.globalAlpha = a * 0.55 * hand; ob(g, hx + (6 - cos(p.a) * 26) * uu + sin(uu * 4 + time * 3) * 5, hy - 4 - uu * 30 * hand, 6 + uu * 6, 5 + uu * 4, '#4ab8ff'); }      // 피어오르는 푸른 연기
-    if (hand > 0.5) { var e = out(u01((hand - 0.5) / 0.5)), cx = hx - cos(p.a) * 26, cy = hy - 34, s = 1 + e * 0.5; g.globalAlpha = a * e; ob(g, cx, cy, 11 * s, 9 * s, '#7ad0ff'); for (i = 0; i < 4; i++) { var up = i === 1 + (p.pick || 0) % 3; g.fillStyle = '#7ad0ff'; g.fillRect(cx - 9 * s + i * 5 * s, cy - 6 * s - (up ? 14 * s : 4 * s), 3.6 * s, up ? 15 * s : 5 * s); }
+    if (hand > 0.5) { var e = out(u01((hand - 0.5) / 0.5)), cx = hx - cos(p.a) * 26, cy = hy - 34, s = 1 + e * 0.5;
+      if (V.cam && V.W) { var k = V.k || 1, mg = 30 / k + 18; cx = Math.max(V.cam.x + mg, Math.min(V.cam.x + V.W / k - mg, cx)); cy = Math.max(V.cam.y + mg + 14, Math.min(V.cam.y + V.H / k - mg, cy)); }      // 손은 화면 안으로 당긴다 g.globalAlpha = a * e; ob(g, cx, cy, 11 * s, 9 * s, '#7ad0ff'); for (i = 0; i < 4; i++) { var up = i === 1 + (p.pick || 0) % 3; g.fillStyle = '#7ad0ff'; g.fillRect(cx - 9 * s + i * 5 * s, cy - 6 * s - (up ? 14 * s : 4 * s), 3.6 * s, up ? 15 * s : 5 * s); }
       g.globalAlpha = a * e * 0.6; ob(g, cx, cy, 16 * s, 13 * s, '#bfe8ff'); } g.restore(); }      // 손가락 하나를 편 큰 연기 손
 } });
 [false, true].forEach(function (big) {

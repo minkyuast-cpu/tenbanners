@@ -189,10 +189,11 @@ function open(c, col, dur, sfx) { if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(
 function both(id, fn) { [false, true].forEach(function (big) { K.reg(id, big, fn(big)); }); }
 
 // ── 홍길동: 화면 양 끝의 삿갓 그림자와 짚빛 번쩍임 ──
-kind('hg_flash', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a = 1 - f, w = 18 + 30 * f; g.save(); g.translate(x, y - 8); g.rotate(p.an);
-  g.globalAlpha = a; g.fillStyle = '#fff2c0'; g.beginPath(); g.moveTo(-w, 0); g.lineTo(0, -2.4); g.lineTo(w, 0); g.lineTo(0, 2.4); g.fill();
-  g.globalAlpha = a * 0.6; g.fillStyle = '#e8c86a'; for (var i = 0; i < 5; i++) g.fillRect(-w + i * w * 0.45, -4 - hs(i, p.sd) * 6, 1.2, 4 + hs(i, 3) * 4); g.restore();
+kind('hg_flash', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 한 박자에 맞은 자리마다의 칼빛 (p.pts 의 칸 차이 · 각도 · 씨앗, 조각 하나가 모두 그린다)
+  var a = 1 - f, w = 18 + 30 * f, P2 = p.pts || [[0, 0, p.an, p.sd]];
+  for (var j = 0; j < P2.length; j++) { var q = P2[j]; g.save(); g.translate(x + q[0] * 16, y + q[1] * 16 - 8); g.rotate(q[2]);
+    g.globalAlpha = a; g.fillStyle = '#fff2c0'; g.beginPath(); g.moveTo(-w, 0); g.lineTo(0, -2.4); g.lineTo(w, 0); g.lineTo(0, 2.4); g.fill();
+    g.globalAlpha = a * 0.6; g.fillStyle = '#e8c86a'; for (var i = 0; i < 5; i++) g.fillRect(-w + i * w * 0.45, -4 - hs(i, q[3]) * 6, 1.2, 4 + hs(i, 3) * 4); g.restore(); }
 } });
 kind('hg_hat', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 삿갓 쓴 그림자가 섰다가 짚으로 흩어진다
   var a = fade(f, 0.15, 0.3), br = u01((f - 0.75) / 0.25); g.save(); g.translate(x, y + 4); g.scale(0.55, 0.55);
@@ -203,7 +204,8 @@ kind('hg_hat', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 삿갓 
 both('honggildong', function (big) { var L = last('honggildong', big);
   return { motion: big ? '짚 인형 일곱을 뿌려 사방에서 베기' : '짚 인형 둘을 던져 양 끝에서 베기',
     cast: function (c) { open(c, '#e8c86a', L + 0.8, 'swoosh'); var n = big ? 7 : 2, i; for (i = 0; i < n; i++) { var side = i % 2 ? 1 : -1; c.fx('hg_hat', { x: c.ux + side * (3 + (i >> 1)), y: c.uy + (i % 3) - 1, sd: i + 1, dur: L + 0.5 }); } },
-    beat: function (c, i, last2) { var k = 0; c.hits(function (tx, ty) { c.fx('hg_flash', { x: tx, y: ty, an: (k++ % 2 ? -0.5 : 0.5) + i * 0.3, sd: i + k, dur: 0.3 }); }, 6);
+    beat: function (c, i, last2) { var k = 0, P2 = []; c.hits(function (tx, ty) { k++; P2.push([tx, ty, (k % 2 ? 0.5 : -0.5) + i * 0.3, i + k]); }, 6);
+      if (P2.length) { var x0 = P2[0][0], y0 = P2[0][1]; c.fx('hg_flash', { x: x0, y: y0, pts: P2.map(function (q) { return [q[0] - x0, q[1] - y0, q[2], q[3]]; }), dur: 0.3 }); }
       c.sfx(last2 ? 'slash' : 'swoosh').shake(last2 ? 0.2 : 0.06); if (last2) c.burst(c.ux, c.uy - 0.4, ['#e8c86a', '#fff2c0', '#8a6a2a'], 10, { spd: 60, up: 30, life: 0.5 }); } };
 });
 

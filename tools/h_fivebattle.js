@@ -88,14 +88,15 @@ const pair = () => make([ten[0]],[ten[0]]);
 // 등급 0은 실패, 1은 자동, 2는 성공. 이미 피하거나 보호막이 다 받은 공격에는 쓰지 않는다.
 for (const side of ['ally','enemy']) for (const grade of [0,1,2]) {
   const z = pair(), v = z.sim.live(side)[0], u = z.sim.foes(v)[0], hp = v.hp;
-  const h = z.hash();
-  A.ok(z.guard(side, grade));
+  const h = z.hash(), hits = {};
+  A.ok(z.guard(side, grade, hits));
   if (grade) A.notEqual(h,z.hash());
   v.buffs.shd = {p:100,t:2};
   z.sim.hurt(v,100,u,{}); A.equal(v.hp,hp);
   z.sim.hurt(v,100,u,{}); z.sim.hurt(v,100,u,{});
   const guards = z.sim.drain().filter(e=>e.t==='fiveGuard');
   A.equal(v.hp, hp - 200 + (grade===2?140:grade===1?35:0));
+  A.deepEqual(hits[v.generation],{count:2,damage:hp-v.hp});
   A.equal(guards.length,grade); A.equal(z.stats[side].blocked,200-(hp-v.hp));
   if (grade) A.deepEqual(guards[0],{t:'fiveGuard',id:v.id,grade,by:u.id,v:35*grade});
 }
@@ -104,6 +105,23 @@ for (const side of ['ally','enemy']) for (const grade of [0,1,2]) {
   u.busy = v.busy = 10; z.guard('enemy',2);
   for (let i=0; i<72; i++) z.step();
   z.sim.hurt(v,100,u,{}); A.equal(v.hp,v.mhp-100);
+}
+// 실제 지휘 때부터 50틱만 기록한다. 엇박 대기, 과잉 피해, 반사, 다른 쪽의 전과와 분리한다.
+{
+  const z=pair(), u=z.A[0], v=z.B[0], hits={};
+  u.busy=v.busy=10;
+  z.guard('ally',4,hits); z.guard('enemy',1);
+  z.sim.hurt(u,100,v,{refl:true});
+  z.sim.hurt(u,100,v,{type:'poison'});
+  z.sim.hurt(v,100,u,{});
+  for(let i=0;i<D.FIVE_BATTLE.rally;i++)z.step();
+  z.sim.hurt(u,100,v,{});
+  z.step(); z.sim.hurt(u,100,v,{});
+  A.deepEqual(hits[u.generation],{count:1,damage:100});
+  const next={};
+  z.guard('ally',0,next); u.hp=9; z.sim.hurt(u,100,v,{});
+  A.deepEqual(next[u.generation],{count:1,damage:9});
+  A.equal(hits[u.generation].count,1);
 }
 // 돌파와 패링이 겹칠 때 실제 체력에서 더한 양과 덜어 낸 양을 따로 센다.
 for (const side of ['ally','enemy']) {

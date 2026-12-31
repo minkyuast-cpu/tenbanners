@@ -251,16 +251,19 @@ both('dooly', function (big) { var Bt = S('dooly', big).beats, hold = big ? 1.4 
 // ── 희동이: 바닥에 뒤집힌 장난감 상자와 사방으로 튀어 가는 장난감 ──
 kind('hd_box', { L: 1, draw: function (g, p, f, time, V, x, y) { var a = fade(f, 0.08, 0.2), tilt = out(u01(f / 0.2)) * 0.9; frame(g, x + 6, y + 2, tilt, function () { g.globalAlpha = a; g.fillStyle = '#ff8ab0'; g.fillRect(-8, -12, 16, 12);
   g.fillStyle = '#ffd84a'; g.fillRect(-8, -12, 16, 3); g.strokeStyle = '#3a1a24'; g.lineWidth = 0.8; g.strokeRect(-8, -12, 16, 12); }); } });
-kind('hd_toy', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 통통 튀며 날아가는 장난감 하나
-  var o = follow(V, p), q = f, bx = p.sx + (o[0] - p.sx) * q, by = p.sy + (o[1] - 8 - p.sy) * q - Math.abs(sin(q * PI * 2)) * 18, k = p.sd % 3; if (f > 0.97) return;
+kind('hd_toy', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 통통 튀며 날아가는 장난감들 (p.toys 마다 하나, 조각 하나가 모두 날린다)
+  if (f > 0.97) return; var T2 = p.toys || [p]; for (var j = 0; j < T2.length; j++) toy(g, V, p, T2[j], f);
+} });
+function toy(g, V, p, t, f) {
+  var o = follow(V, t), q = f, bx = p.sx + (o[0] - p.sx) * q, by = p.sy + (o[1] - 8 - p.sy) * q - Math.abs(sin(q * PI * 2)) * 18, k = t.sd % 3;
   frame(g, bx, by, q * 8, function () { if (k === 0) { g.fillStyle = '#f0f0f0'; g.fillRect(-2, -5, 4, 8); g.fillStyle = '#ff8ab0'; g.fillRect(-1.4, -7, 2.8, 2); }      // 젖병
     else if (k === 1) { dot(g, 0, -3, 3, '#ffd84a', 1); g.fillStyle = '#c86a2a'; g.fillRect(-0.8, 0, 1.6, 4); }      // 딸랑이
     else { dot(g, 0, 0, 3.4, '#ffd84a', 1); dot(g, 2.6, -2.6, 1.8, '#ffd84a', 1); g.fillStyle = '#ff8a2a'; g.fillRect(4, -3, 2.4, 1.4); } });      // 고무 오리
-} });
+}
 both('huidong', function (big) {
   return { motion: big ? '으앙 울며 장난감 여덟 번 쏟기' : '장난감 상자를 뒤집어 던지기',
     cast: function (c) { open(c, '#ffb0c8', last('huidong', big) + 0.6, 'swoosh'); c.fx('hd_box', { x: c.ux, y: c.uy, dur: last('huidong', big) + 0.6 }); if (big) c.shake(0.1); },
-    beat: function (c, i) { onIds(c, 5, function (id, q, k) { c.fx('hd_toy', { x: q[0], y: q[1], tid: id, lx: q[0], ly: q[1], sx: c.ux * 16 + 14, sy: c.uy * 16 - 6, sd: i + k, dur: 0.3 }); }); c.sfx('tap'); } };
+    beat: function (c, i) { var T2 = []; onIds(c, 5, function (id, q, k) { T2.push({ tid: id, lx: q[0], ly: q[1], sd: i + k }); }); if (T2.length) c.fx('hd_toy', { x: T2[0].lx, y: T2[0].ly, toys: T2, sx: c.ux * 16 + 14, sy: c.uy * 16 - 6, dur: 0.3 }); c.sfx('tap'); } };
 });
 
 // ── 또치: 줄무늬 천막 꼭대기의 둥근 조명과 그 빛 속의 긴 다리 ──
