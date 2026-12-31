@@ -77,6 +77,12 @@ module.exports=async function(p,shot,L){
       const sheet=box.querySelector('.sheet'), cv=box.querySelector('.fv-land canvas')?.getBoundingClientRect();
       return [app.width,app.height,sheet.scrollWidth-sheet.clientWidth,foot.bottom-app.bottom,cv?.width,cv?.height];
     });
+    if(k==='team')A(await ev(()=>{
+      const home=document.querySelector('.fv-home:not(.ghost)');
+      const sc=home.querySelector('.sr-scroll'), plan=home.querySelector('[data-plan]'), order=home.querySelector('.fv-tactical');
+      return sc.scrollTop===0 && order.getBoundingClientRect().bottom<=sc.getBoundingClientRect().bottom &&
+        order.getBoundingClientRect().bottom<plan.getBoundingClientRect().top;
+    }),'출전 다섯 명과 연습 지휘를 처음부터 한 화면에 '+w);
     console.log(k,w,fit);
     A(fit[0]<fit[1]&&fit[2]<3&&fit[3]<1&&(!fit[4]||fit[5]>240),'세로 구도와 아래 버튼 '+k+' '+w);
     await shot(k+w);
@@ -118,6 +124,18 @@ module.exports=async function(p,shot,L){
   await tap('[data-edit]');
   await size(320,640,'rematch');
   const home=await team();
+  const moveTo=async i=>{
+    const r=await ui('[data-slot="'+i+'"]').boundingBox();
+    await p.mouse.move(r.x+r.width/2,r.y+r.height/2,{steps:4});
+  };
+  await moveTo(7);await p.mouse.down();await moveTo(0);
+  A(JSON.stringify(await team())===JSON.stringify(home),'끌고 있는 동안 편성 저장 안 함');
+  await p.mouse.up();
+  const swapped=home.map(([g,i])=>[g,i===0?7:i===7?0:i]).sort((a,b)=>a[1]-b[1]);
+  A(JSON.stringify(await team())===JSON.stringify(swapped) && await ev(()=>JSON.stringify(db5.docs[db5.me].lv.five))===published,
+    '놓으면 두 맹주만 맞바꾸고 등록 내용은 그대로');
+  await fv('restore');
+  A(JSON.stringify(await team())===JSON.stringify(home),'끌어서 교환한 뒤에도 등록전 배치 복원');
   await slot(7);await slot(3);
   A(await p.locator('.fv-home:not(.ghost) [data-was]').count()===1 && await ui('[data-was]').getAttribute('data-slot')==='7','비운 뒤에만 지난 판 자리 표시');
   await fv('restore');

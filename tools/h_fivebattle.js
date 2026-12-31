@@ -192,6 +192,14 @@ for(const side of ['ally','enemy'])for(const live of [false,true]){
   A.equal(trace.attackers(3,v),1);
   trace.hit(4,v,b,1);
   A.equal(trace.attackers(4,a),0);
+  const us={...v,role:'cmd'};
+  trace.hit(5,a,us,10);
+  trace.hit(5,a,{...us,generation:2},10);
+  trace.hit(6,a,us,30);
+  A.equal(trace.attackers(6,a),2);
+  A.equal(trace.attackers(25,a),1);
+  A.equal(trace.attackers(26,a),0);
+  A.equal(trace.loss({...v,mhp:400,deadT:0.5}),null);
   A.equal(trace.attackers(4,{...v,dead:true}),0);
   A.equal(trace.attackers(21,v),2);
   A.equal(trace.attackers(22,v),1);

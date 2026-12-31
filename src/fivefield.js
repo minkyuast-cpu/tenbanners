@@ -144,7 +144,7 @@ function finishNote(mine,now,last) {
   }
   return '';
 }
-function reportDiff(b,mine,now,last) {
+function reportDiff(b,mine,foe,now,last) {
   var text=last?changes(now,last):'', prior=last && last.focus && mine.find(function(u){return u.generation===last.focus;});
   var finish=finishNote(mine,now,last);
   if(finish)text+='<div>'+finish+'</div>';
@@ -155,6 +155,10 @@ function reportDiff(b,mine,now,last) {
     var result=!prior.dead?'끝까지 생존':!delta?'지난 판과 같음':Math.abs(delta)+'초 '+(delta>0?'더 버팀':'일찍 탈락');
     text+='<b>'+prior.generation+(prior.dead?'대 생존 시간 · ':'대 생존 · ')+result+'</b><br>'+before+'초 → '+(prior.dead?after+'초':'생존');
     if(prior.ult)text+='　필살기 '+last.casts+'회 → '+b.ults[prior.id]+'회';
+    // 지난 결정타를 준 당사자가 이번엔 직접 쓰러진 경우만 짚는다.
+    var rival=last.attacker && foe.find(function(u){return u.generation===last.attacker;});
+    if(rival && rival.dead && b.defeatedBy[rival.id]===prior.id)
+      text+='<br><b>이번엔 우리 '+prior.generation+'대가 상대 '+rival.generation+'대에 결정타</b> · '+rival.deadT.toFixed(1)+'초';
     var turn=last.peak && now.turns.find(function(t){return t.sec===last.peak.sec;});
     if(turn && turn.taken!=null)text+='<br>'+turn.sec+'초 지휘 뒤 '+D.FIVE_BATTLE.rally/20+'초간<br>'+prior.generation+'대 받은 피해 '+
       amount(last.peak.damage)+' → '+amount(turn.taken.damage)+
@@ -193,7 +197,7 @@ function result(b,mine,foe,opt,next,now) {
   return '<div class="fv-report"><h2>'+(draw?'무승부':win?'승리':'패배')+'</h2><p>'+
     (b.how==='time'?'시간 종료 · 생존 수와 남은 체력 비율로 판정':'전멸로 종료')+' · '+b.t.toFixed(1)+'초</p>'+
     '<div class="fv-score"><b>정확한 지휘 '+st.perfect+'회</b><span>막은 피해 '+amount(st.blocked)+'</span><span>추가 피해 '+amount(st.extra)+'</span></div>'+
-    (now?reportDiff(b,mine,now,opt.last):'')+
+    (now?reportDiff(b,mine,foe,now,opt.last):'')+
     '<div class="fv-stats"><span>맹주</span><b>피해</b><b>회복</b><b>방어</b></div>'+
     stats(mine,'우리 진형',false)+stats(foe,opt.foe,true)+'</div>'+
     '<footer><button class="btn" data-close>돌아가기</button>'+
@@ -385,7 +389,7 @@ D.fiveField=function(a,b,opt) {
   var lastWatch=-1;
   function labelFighter(c){
     var info=c.solo?' · '+c.life.textContent+(c.u.ult?' · '+c.charge.textContent:''):'';
-    if(c.crowd)info+=' · 최근 1초간 상대 맹주 '+c.crowd+'명에게 피격';
+    if(c.crowd)info+=' · 최근 1초간 '+(c.u.side===side?'상대':'우리')+' 맹주 '+c.crowd+'명에게 피격';
     c.el.setAttribute('aria-label',c.label+info);
   }
   function watch(tick){
@@ -393,14 +397,14 @@ D.fiveField=function(a,b,opt) {
     lastWatch=tick;
     var crowded=false;
     cells.forEach(function(c){
-      if(c.u.side!==side)return;
-      var n=tick<0?0:trace.attackers(tick,c.u);
+      var own=c.u.side===side, n=tick<0?0:trace.attackers(tick,c.u);
       if(n<2)n=0;
-      if(n)crowded=true;
+      if(own && n)crowded=true;
       if(c.crowd===n)return;
       c.crowd=n;
-      if(n)c.tag.dataset.crowd=n;
-      else delete c.tag.dataset.crowd;
+      var key=own?'crowd':'assist';
+      if(n)c.tag.dataset[key]=n;
+      else delete c.tag.dataset[key];
       labelFighter(c);
     });
     cue.classList.toggle('fv-lift',crowded);

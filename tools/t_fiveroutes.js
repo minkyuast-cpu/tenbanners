@@ -1,0 +1,68 @@
+// 먼저 쓰러진 4대 대신 2대를 끌어 한 칸만 옮긴다. 연습 시드와 지휘는 그대로 둔다.
+'use strict';
+module.exports=async function(p,shot,L){
+  const check=L.assert,{ev,tap,start,end,until}=require('./fiveplay')(p);
+  const cd=await p.context().newCDPSession(p);
+  const point=async i=>{
+    const r=await p.locator('.fv-home:not(.ghost) [data-slot="'+i+'"]').boundingBox();
+    return {x:r.x+r.width/2,y:r.y+r.height/2};
+  };
+  const touch=(type,pt)=>cd.send('Input.dispatchTouchEvent',{type:'touch'+type,touchPoints:pt?[pt]:[]});
+  async function drag(from,to){
+    const a=await point(from), b=await point(to);
+    await touch('Start',a);
+    for(let i=1;i<=5;i++)await touch('Move',{x:a.x+(b.x-a.x)*i/5,y:a.y+(b.y-a.y)*i/5});
+    await p.waitForFunction(i=>document.querySelector('.fv-home:not(.ghost) .fv-drop')?.dataset.slot===String(i),to,{timeout:3000});
+    return ev(()=>document.querySelector('.fv-home:not(.ghost) .fv-pick').dataset.drag);
+  }
+  const places=()=>ev(()=>[...document.querySelectorAll('.fv-home:not(.ghost) .fv-taken')].map(el=>
+    [parseInt(el.textContent),el.dataset.slot]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join());
+  const base='1,3,5,12,9', moved='1,4,5,12,9';
+  await p.setViewportSize({width:320,height:640});
+  await L.newGame(p,{cls:'inf',plain:true});await L.closeAll(p);
+  await ev(()=>{DS.G.quiet=true;DS.hallMock(window.db={me:'routes',docs:{}});DS.hallOpen();});
+  await tap('[data-hl=five]');await tap('[data-drill="2"]');
+  check(await start('[data-fv=test]')===base,'포격대 기본 배치');
+  await until(53);
+  check(await ev(()=>{
+    const field=document.querySelector('.fv-fight:not(.ghost)');
+    const target=field.querySelectorAll('.foe b')[3];
+    return target.dataset.assist==='2' && target.parentElement.getAttribute('aria-label').includes('우리 맹주 2명') &&
+      !field.querySelector('.foe [data-crowd],.fv-strip:not(.foe) [data-assist]') &&
+      getComputedStyle(target,'::before').content.includes('협공');
+  }),'상대 4대에 우리 두 명 협공, 우리 피격과 구별');
+  await until(94);
+  check(!await p.locator('.fv-strip [data-assist]').count(),'지휘 뒤 협공 표시 해제');
+  const first=await end();
+  check(first.includes('결정타 · 상대 3대') && !first.includes('이번엔') && first.includes('36,649'),first);
+  await tap('[data-edit]');await L.sleep(420);
+  const untouched=async()=>await places()===base && await ev(()=>!document.querySelector('.fv-drop,[data-drag]') &&
+    document.querySelector('.fv-home:not(.ghost) [data-slot="12"]').getAttribute('aria-pressed')==='true');
+  for(const [width,height] of [[390,844],[844,390],[320,640]]){
+    await p.setViewportSize({width,height});await L.sleep(320);
+    check((await drag(12,1))?.includes('1대와 교환') && await places()==='12,3,5,1,9',width+' · 맞바꾸기 미리 보기');
+    await shot('swap'+width);
+    await touch('Cancel');
+    check(await untouched(),width+' · 중단하면 선택과 배치 유지');
+    check((await drag(3,4))?.includes('앞줄 5칸') && await places()===moved,width+' · 다른 맹주 이동 미리 보기');
+    await shot('move'+width);
+    await touch('End');
+    check(await places()===moved && await ev(()=>!document.querySelector('.fv-home [data-slot][aria-pressed=true]') &&
+      document.querySelector('.fv-home:not(.ghost) .sr-scroll').scrollTop===0),width+' · 이동 한 번, 화면 고정');
+    if(width!==320){
+      await tap('[data-fv=restore]');check(await places()===base,'이전 배치 복원');
+      await tap('[data-slot="12"]');
+    }
+  }
+  await drag(4,1);await touch('Move',{x:10,y:10});
+  await p.waitForFunction(()=>document.querySelector('.fv-pick').dataset.drag?.includes('취소'),null,{timeout:3000});
+  await L.sleep(220);await touch('End');await L.sleep(330);
+  check(await places()===moved,'판 밖에서 놓으면 취소');
+  check(await start('[data-fv=test]')===moved,'2대만 오른쪽 한 칸');
+  const win=await end();
+  check(win.includes('패배 → 승리 · 2대 이동') && win.includes('36,649 → 4,282') &&
+    win.includes('이번엔 우리 4대가 상대 3대에 결정타') && await ev(()=>b.defeatedBy[b.B[2].id]===b.A[3].id),win);
+  await shot('turn');
+  check(await ev(()=>!DS.G.save.five && !Object.keys(db.docs).length),'체험 배치와 결과를 저장하거나 공개하지 않음');
+  await cd.detach();
+};
