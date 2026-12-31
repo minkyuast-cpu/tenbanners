@@ -1,13 +1,10 @@
-// 다섯 세대의 전투. 두 기기는 같은 차례로 두 부대와 지휘을 넣고, 한 번에 0.05초씩 간다.
+// 다섯 세대의 전투. 두 기기는 같은 차례로 두 부대와 지휘를 넣고, 한 번에 0.05초씩 간다.
 // 화면의 위아래와 배속은 이 안으로 들어오지 않는다. 전당에 굳힌 기록만 읽는다.
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
-// MEASURE=26 node tools/h_fivebattle.js. 열 병과 중 다섯씩 양쪽 자리를 바꿔 156판.
-// 평균 10단끼리 31.4초, 11단끼리 45.5초, 10단 대 11단은 25.9초에 10단 9승/52판.
-// 아래쪽 72승, 시간 판정 한 판. span과 rally는 틱 수, heat와 gap은 초다.
-// ORDERS=48 node tools/h_fivebattle.js. 상대 자동 방어 고정, 자동 25승·패링 35승·돌파 33승·엇박 30승.
-// 세 수동 선택 중 단독으로 이긴 대진은 패링 3판, 돌파 2판, 엇박 2판.
+// span과 rally는 틱 수, heat와 gap은 초다. 지휘와 병과별 측정 결과는 docs/FIVE.md에 남긴다.
+// ORDERS=48 MEASURE=26 node tools/h_fivebattle.js
 var RULE = DS.FIVE_BATTLE = { max: 90, hp: 30, heat: 18, asc: 0.43, span: 70, rally: 50, drive: 0.8, guard: [0, 0.35, 0.7], gap: 0.85 };
 var half = [
   'FFFFFFFFFFFFF',
@@ -151,8 +148,11 @@ DS.fiveBattle = function (a, b, opt) {
     var g = block[side];
     return !D.done && g && D.tick <= g.until && !D.queued(side) ? g : null;
   };
-  D.guard = function (side, grade) {
+  // 연습전·등록전 복기용. 지휘에 실패하거나 한 번 방어가 소진돼도 같은 시간만 잰다.
+  var watch = {};
+  D.guard = function (side, grade, hits) {
     if (D.done || (side !== 'ally' && side !== 'enemy') || !Number.isInteger(grade) || grade < 0 || grade > 4) return false;
+    watch[side] = hits ? { until: D.tick + RULE.rally, hits: hits } : null;
     var wait = grade === 4 ? RULE.rally : 0;
     block[side] = grade ? { grade: wait ? 3 : grade, waitUntil: wait ? D.tick + wait : -1,
       until: D.tick + wait + (grade === 1 ? RULE.span : RULE.rally), total: 0 } : null;
@@ -166,9 +166,13 @@ DS.fiveBattle = function (a, b, opt) {
     var def = D.active(v.side), atk = src.role === 'cmd' && D.active(src.side);
     var rate = def && RULE.guard[def.grade] || 0;
     var bonus = atk && atk.grade === 3 ? Math.round(dmg * RULE.drive) : 0;
-    if (!rate && !bonus) return dmg;
     var hit = dmg + bonus;
-    var final = Math.max(1, hit - Math.round(hit * rate));
+    var final = rate || bonus ? Math.max(1, hit - Math.round(hit * rate)) : dmg;
+    var period = watch[v.side];
+    if (period && D.tick <= period.until && v.hp > 0) {
+      var entry = period.hits[v.generation] || (period.hits[v.generation] = { count: 0, damage: 0 });
+      entry.count++; entry.damage += Math.min(v.hp, final);
+    }
     if (hit > dmg) {
       var extra = Math.min(v.hp, final) - Math.min(v.hp, Math.max(1, dmg - Math.round(dmg * rate)));
       if (extra > 0) {
