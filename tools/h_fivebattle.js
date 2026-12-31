@@ -51,7 +51,7 @@ for (let i = 0; i < 5; i++) {
   }
 }
 A.equal(x.hash(), y.hash());
-A.ok(!x.guard('other', 1) && [4,-1,2.2,'3',null].every(n=>!x.guard('ally',n)));
+A.ok(!x.guard('other', 1) && [5,-1,2.2,'3','4',null].every(n=>!x.guard('ally',n)));
 const seen = { ally:new Set(), enemy:new Set() };
 const random = Math.random;
 try {
@@ -123,6 +123,22 @@ for (const side of ['ally','enemy']) {
   A.equal(z.sim.fiveGuard(v,100,u,{}),180);
   z.step(); A.equal(z.active('ally'),null); A.equal(z.sim.fiveGuard(v,100,u,{}),100);
 }
+// 엇박의 대기와 발동을 두 쪽에서 각각 검사한다. 첫 50틱은 무방비다.
+for(const side of ['ally','enemy']){
+  const z=pair(), u=(side==='ally'?z.A:z.B)[0], v=(side==='ally'?z.B:z.A)[0];
+  u.busy=v.busy=10;
+  const h=z.hash(); A.ok(z.guard(side,4)); A.notEqual(z.hash(),h);
+  A.equal(z.active(side),null); A.equal(z.queued(side).waitUntil,50);
+  z.guard(v.side,2);
+  for(let i=1;i<=101;i++){
+    z.step();
+    A.equal(!!z.queued(side),i<=50);
+    A.equal(z.active(side)?.grade,i>50&&i<=100?3:undefined);
+    A.equal(z.sim.fiveGuard(u,100,v,{}),100);
+    A.equal(z.sim.fiveGuard(v,100,u,{}),i<=50?30:i<=100?180:100);
+  }
+  A.equal(z.stats[side].perfect,1);
+}
 A.equal(x.active('ally'),null); A.equal(x.guard('enemy',3),false);
 // 정면으로 같은 두 팀. 치료와 소환은 양쪽 모두 자신의 편에게만 가고 주인이 쓰러지면 함께 떠난다.
 {
@@ -153,27 +169,27 @@ A.equal(x.active('ally'),null); A.equal(x.guard('enemy',3),false);
   v.A.forEach(u=>u.hp=1); v.step(); A.equal(v.win,'ally');
   const r = pair(); r.sim.kill(r.A[0]); r.sim.kill(r.B[0]); r.step(); A.equal(r.win,'draw');
 }
-// ORDERS=48 · 같은 열 명, 같은 위치와 전투 씨앗으로 한쪽의 지휘만 바꿔 세 판씩 진행한다.
+// ORDERS=48 · 같은 열 명, 같은 위치와 전투 씨앗으로 한쪽의 지휘만 바꿔 네 판씩 진행한다.
 if (+process.env.ORDERS) {
   const n=+process.env.ORDERS, rng=D.rng(881);
-  const wins=[0,0,0], changed=[0,0,0], only=[0,0,0];
+  const wins=[0,0,0,0], changed=[0,0,0,0], only=[0,0,0,0];
   const lineup=list=>list.slice(0,5).map((m,i)=>({...m,p:places[i]}));
   for(let i=0;i<n;i++){
     const list=(i%3?ten:eleven).slice();
     for(let j=list.length-1;j>0;j--){
       const k=Math.floor(rng()*(j+1)); [list[j],list[k]]=[list[k],list[j]];
     }
-    const outcome=[1,2,3].map(grade=>{
+    const outcome=[1,2,3,4].map(grade=>{
       const z=make(lineup(list),lineup(list.slice(5)),88100+i);
       while(!z.done){press(z,grade);z.step();}
       return z.win;
     });
     outcome.forEach((v,j)=>{
       wins[j]+=+(v==='ally');changed[j]+=+(v!==outcome[0]);
-      if(j>0 && v==='ally' && outcome[3-j]!=='ally')only[j]++;
+      if(j>0 && v==='ally' && outcome.slice(1).filter(w=>w==='ally').length===1)only[j]++;
     });
   }
-  console.log('대진',n,'자동·패링·돌파 승',wins,'자동과 다른 결과',changed,'패링만 승',only[1],'돌파만 승',only[2]);
+  console.log('대진',n,'자동·패링·돌파·엇박 승',wins,'자동과 다른 결과',changed,'수동 중 단독 승',only.slice(1));
 }
 if (+process.env.MEASURE) {
   const n = +process.env.MEASURE;

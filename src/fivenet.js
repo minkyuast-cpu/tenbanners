@@ -37,7 +37,7 @@ function row(id, doc) {
   try {
     var h = D.hallRow(id, { v: 1, name: doc.name, al: doc.al });
     var team = h && D.fiveRead(f.team);
-    return team ? { id: id, name: D.hallFam(h) || '상대', team: team, plan: f.plan === 2 || f.plan === 3 ? f.plan : 1 } : null;
+    return team ? { id: id, name: D.hallFam(h) || '상대', team: team, plan: [2,3,4].includes(f.plan) ? f.plan : 1 } : null;
   } catch (e) { return null; }
 }
 // 최근에 1:1을 한 사람 바깥에서도 등록한 진형을 찾는다. 본인 문서는 목록 한도 밖에서도 확인한다.
@@ -116,7 +116,7 @@ N.publish = function (list, plan) {
     if (!team) return Promise.reject(err('invalid-team'));
   }
   var formation = team && { v: 1, team: team };
-  if (formation && (plan === 2 || plan === 3)) formation.plan = plan;
+  if (formation && [2,3,4].includes(plan)) formation.plan = plan;
   s.writing = true;
   return run(s, function (check) {
     return write(s.b, formation, check).then(function (doc) {

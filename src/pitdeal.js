@@ -106,38 +106,35 @@ DS.dealOpen = null;      // 지금 떠 있는 창 (시험)
 function open(run, s, of) {
   var have = run.deals, m = DS.dealMul(have), cl = calm();
   var h = '<div class="result deal' + (cl ? ' calm' : '') + '"><i class="deal-fog" aria-hidden="true"></i><p class="eyebrow">' + s.pit + '층 아래, 어둠 속에서</p><h2 class="deal-h">어스름의 거래</h2>' +
-    '<p class="deal-sub">어스름이 속삭인다. 한 장 받고 어깨를 조금만 빌려 달란다. 이번 갱도가 끝나면 도로 내린다.</p><div class="deal-row">';
+    '<p class="deal-sub">카드 한 장을 누르면 바로 받는다. 이번 갱도가 끝날 때까지 힘을 빌려준다.</p><div class="deal-row">';
   of.forEach(function (k, i) {
     var c = D.up[k], n = cnt(have, k);
-    h += '<button class="dealc" data-deal="' + k + '" style="--i:' + i + ';--c:' + c.c + '" aria-pressed="false" aria-label="' + esc(c.n + '. ' + c.t) + '"><span class="dealc-in"><i class="deal-pip tl" aria-hidden="true">' + emb(c, 12) + '</i><i class="deal-pip br" aria-hidden="true">' + emb(c, 12) + '</i><i class="deal-ic">' + embRich(c, k) + '</i><b>' + esc(c.n) + '</b><span>' + esc(c.t) + '</span>' +
+    h += '<button class="dealc" data-deal="' + k + '" style="--i:' + i + ';--c:' + c.c + '" aria-label="' + esc(c.n + ' 받기. ' + c.t) + '"><span class="dealc-in"><i class="deal-pip tl" aria-hidden="true">' + emb(c, 12) + '</i><i class="deal-pip br" aria-hidden="true">' + emb(c, 12) + '</i><i class="deal-ic">' + embRich(c, k) + '</i><b>' + esc(c.n) + '</b><span>' + esc(c.t) + '</span>' +
       '<small>' + (n ? n + '겹 → ' + (n + 1) + '겹' : '새 카드') + '</small></span></button>';
   });
   h += '</div><p class="deal-cost">받으면 적도 조금 세진다 (공격 +' + pct(D.e.atk) + '%, 체력 +' + pct(D.e.hp) + '%). 층 골드는 10% 는다.</p>' +
     (m.n ? '<p class="deal-have">지금 ' + m.n + '장을 들고 있다</p>' : '') +
-    '<div class="deal-btns"><button class="btn gold wide" data-dealgo disabled>카드를 고른다</button><button class="lnk" data-dealskip>안 받고 내려간다</button></div></div>';
-  var o = U.overlay(h, 'modal center dealov'), box = o.querySelector('.deal'), go = o.querySelector('[data-dealgo]'), skip = o.querySelector('[data-dealskip]'), sel = '', done = false, left = D.wait, touched = false;
+    '<button class="lnk" data-dealskip>안 받고 내려간다</button></div>';
+  var o = U.overlay(h, 'modal center dealov'), box = o.querySelector('.deal'), skip = o.querySelector('[data-dealskip]'), done = false, left = D.wait, touched = false;
   var cd = setInterval(function () {      // 손대지 않으면 저절로 지나간다
     if (!o.isConnected || done || touched) { clearInterval(cd); if (o.isConnected && !done) skip.textContent = '안 받고 내려간다'; return; }
     left--; skip.textContent = '안 받고 내려간다 (' + Math.max(0, left) + ')';
     if (left <= 0) { clearInterval(cd); done = true; run.dealOff = 1; o.close(); U.toast('거래를 지나쳤다. 이번 갱도에서는 더 묻지 않는다', 2400); }
   }, 1000);
   skip.textContent = '안 받고 내려간다 (' + left + ')';
-  DS.dealOpen = o; o.onclose = function () { if (DS.dealOpen === o) DS.dealOpen = null; };
-  if (!cl) { U.A('swell'); of.forEach(function (k, i) { setTimeout(function () { if (o.isConnected) U.A('tap'); }, 380 + i * 170); }); }
+  DS.dealOpen = o; o.onclose = function () { clearInterval(cd); if (DS.dealOpen === o) DS.dealOpen = null; };
+  if (!cl) { U.A('swell'); of.forEach(function (k, i) { setTimeout(function () { if (!done && o.isConnected) U.A('tap'); }, 380 + i * 170); }); }
   o.addEventListener('click', function (e) {
-    if (done) return;
+    if (done || !o.isConnected || DS.dealOpen !== o || G.pitRun !== run || run.fin) return;
     touched = true;
-    var cb = e.target.closest('[data-deal]');
-    if (cb) {
-      sel = cb.dataset.deal; U.A('tap');
-      [].forEach.call(o.querySelectorAll('.dealc'), function (b) { var on = b === cb; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
-      go.disabled = false; go.textContent = '「' + D.up[sel].n + '」 받는다'; return;
-    }
-    if (e.target.closest('[data-dealskip]')) { done = true; U.A('cancel'); o.close(); U.toast('거래를 지나쳤다', 1400); return; }
-    if (e.target.closest('[data-dealgo]') && sel) {
-      done = true; take(run, sel);
-      var card = o.querySelector('.dealc.on'); box.classList.add('took'); if (card) card.classList.add('took');
+    var card = e.target.closest('[data-deal]');
+    if (card) {
+      done = true;
+      take(run, card.dataset.deal);
+      box.classList.add('took'); card.classList.add('took');
       setTimeout(function () { o.close(); }, cl ? 60 : 720);
+    } else if (e.target.closest('[data-dealskip]')) {
+      done = true; U.A('cancel'); o.close(); U.toast('거래를 지나쳤다', 1400);
     }
   });
   return o;

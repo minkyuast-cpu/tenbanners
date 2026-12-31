@@ -805,8 +805,8 @@ DS.partySpecs = function (save) {
   (DS.partySync ? DS.partySync(save) : save.party).forEach(function (id) {
     var ch = save.chars[id]; if (!ch || ch.down || ch.vac) return;
     var who = DS.bearer ? DS.bearer(save, ch) : null; if (DS.bearer && !who) return;
-    out.push(DS.cmdSpec(ch, id === save.hero, who));
-    DS.kinFight(save, id).forEach(function (m) { kin.push(DS.mercSpec(ch, m)); });
+    out.push(DS.partyCmdSpec(save, ch, who));
+    DS.kinFight(save, id).forEach(function (m) { kin.push(DS.partyMercSpec(save, ch, m)); });
   });
   return out.concat(kin);
 };

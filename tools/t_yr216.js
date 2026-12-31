@@ -73,7 +73,7 @@ module.exports = async function (page, shot, L) {
       scene: sc ? { cls: sc.className, stg: stg.className, t: sc.innerText, tags: [].map.call(sc.querySelectorAll('.yrsc-tags i'), i => i.textContent), por: !!sc.querySelector('.yrsc-por canvas'), bk: !!sc.querySelector('.yrsc-bk'), chips: sc.querySelectorAll('.yrsc-left .yrch').length, fit: r.left >= box.left - 1 && r.right <= box.right + 1 && r.top >= box.top - 1 && r.bottom <= box.bottom + 1 && r.height > 150, clip: inn.scrollHeight - inn.clientHeight, anim: getComputedStyle(sc.querySelector('.yrsc-nm')).animationName, rect: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)] } : null,
       cn: o.querySelector('.yrh-cn') ? o.querySelector('.yrh-cn').innerText.replace(/\s+/g, ' ') : '', sw: document.documentElement.scrollWidth };
   });
-  const tap = async () => { const b = await ev(() => { const o = document.querySelector('.ov.egpass'), e = o && (o.querySelector('.yrst:not([hidden])') || o.querySelector('.egpl')), r = e && e.getBoundingClientRect(); return r ? [r.left + r.width / 2, r.top + Math.min(r.height - 10, 60)] : null; }); if (b) await page.mouse.click(b[0], b[1]); };
+  const tap = async () => { const b = await ev(() => { const o = document.querySelector('.ov.egpass'), e = o && (o.querySelector('.yrst:not([hidden])') || o.querySelector('.egpl')), r = e && e.getBoundingClientRect(); return r ? DS.upright.toScreen(r.left + r.width / 2, r.top + Math.min(r.height - 10, 60)) : null; }); if (b) await page.mouse.click(b[0], b[1]); };
   const got = {}; let land = false, calmOn = false;
   for (let i = 0; i < 400; i++) {
     await sleep(330); c = await st(); if (c.gone || c.sum) break;

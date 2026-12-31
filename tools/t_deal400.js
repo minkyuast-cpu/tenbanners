@@ -35,21 +35,24 @@ module.exports = async function (page, shot, L) {
   await shot('record');
   A(c.rec === 3 && /새 기록 3층/.test(c.t) && c.pe === 'none' && c.top >= c.hud - 2, 'passing the old best floor sweeps a 「새 기록」 strip once: ' + c.t);
   await sleep(1600);
-  c = await ev(() => { var o = document.querySelector('.ov.dealov'), cs = o ? [].slice.call(o.querySelectorAll('.dealc')) : [], go = o && o.querySelector('[data-dealgo]'), R = function (e) { var r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)]; };
-    return { ov: !!o, n: cs.length, txt: o ? o.innerText.replace(/\n+/g, ' / ') : '', dis: go ? go.disabled : null, rc: cs.map(R), fs: cs.map(function (b) { return Math.min.apply(null, [].map.call(b.querySelectorAll('b, span span, small'), function (e) { return parseFloat(getComputedStyle(e).fontSize); })); }), go: go ? R(go) : null, sw: document.documentElement.scrollWidth, vw: innerWidth, vh: innerHeight, rest: DS.G.pitRun.rest, f: DS.G.scn.pit }; });
+  c = await ev(() => { var o = document.querySelector('.ov.dealov'), cs = o ? [].slice.call(o.querySelectorAll('.dealc')) : [], skip = o && o.querySelector('[data-dealskip]'), R = function (e) { var r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)]; };
+    return { ov: !!o, n: cs.length, txt: o ? o.innerText.replace(/\n+/g, ' / ') : '', direct: !o.querySelector('[data-dealgo]') && cs.every(b => !b.disabled), rc: cs.map(R), fs: cs.map(function (b) { return Math.min.apply(null, [].map.call(b.querySelectorAll('b, span span, small'), function (e) { return parseFloat(getComputedStyle(e).fontSize); })); }), skip: skip ? R(skip) : null, sw: document.documentElement.scrollWidth, vw: innerWidth, vh: innerHeight, rest: DS.G.pitRun.rest, f: DS.G.scn.pit }; });
   await shot('offer');
-  A(c.ov && c.n === 3 && c.dis === true && /어스름의 거래/.test(c.txt) && /적도 조금 세진다/.test(c.txt) && !bad(c.txt), 'after the third floor three cards appear: ' + c.txt.slice(0, 200));
-  A(c.rc.every(function (r) { return r[0] >= 0 && r[2] <= c.vw && r[3] <= c.vh && r[2] - r[0] >= 88; }) && c.fs.every(function (f) { return f >= 12; }) && c.go[3] <= c.vh && c.go[3] - c.go[1] >= 44 && c.sw <= c.vw, 'cards and the button fit the screen and are big enough ' + JSON.stringify(c.rc));
+  A(c.ov && c.n === 3 && c.direct && /어스름의 거래/.test(c.txt) && /적도 조금 세진다/.test(c.txt) && !bad(c.txt), 'after the third floor three cards appear: ' + c.txt.slice(0, 200));
+  A(c.rc.every(function (r) { return r[0] >= 0 && r[2] <= c.vw && r[3] <= c.vh && r[2] - r[0] >= 88; }) && c.fs.every(function (f) { return f >= 12; }) && c.skip[3] <= c.vh && c.skip[3] - c.skip[1] >= 44 && c.sw <= c.vw, 'cards and the button fit the screen and are big enough ' + JSON.stringify(c.rc));
   await sleep(1500);
   c = await ev(() => ({ f: DS.G.scn.pit, rest: DS.G.pitRun.rest, ov: !!document.querySelector('.ov.dealov') }));
   A(c.f === 3 && c.rest && c.ov, 'the next floor waits while the cards are open');
-  // 고르기: 누르면 고른 것이 뜨고, 「받는다」 로 받는다
-  const key = await ev(() => document.querySelectorAll('.ov.dealov .dealc')[1].dataset.deal);
-  await page.click('.ov.dealov .dealc:nth-child(2)'); await sleep(250);
-  c = await ev(() => { var o = document.querySelector('.ov.dealov'), go = o.querySelector('[data-dealgo]'); return { on: o.querySelectorAll('.dealc.on').length, dis: go.disabled, t: go.textContent, held: DS.G.pitRun.deals.length }; });
-  await shot('picked');
-  A(c.on === 1 && !c.dis && /받는다/.test(c.t) && c.held === 0, 'tapping a card only selects it: the button says 「' + c.t + '」');
-  await page.click('.ov.dealov [data-dealgo]'); await sleep(1500);
+  // 한 번 누르면 바로 받고, 닫히는 중에 다시 눌러도 더 받을 수 없다.
+  const key = await ev(() => {
+    const o = document.querySelector('.ov.dealov'), cards = o.querySelectorAll('.dealc');
+    cards[1].addEventListener('click', () => setTimeout(() => {
+      cards[0].click(); cards[2].click(); o.querySelector('[data-dealskip]').click();
+    }, 0), {once:true});
+    return cards[1].dataset.deal;
+  });
+  await page.click('.ov.dealov .dealc:nth-child(2)');
+  await sleep(1500);
   c = await ev((key) => { var run = DS.G.pitRun, chip = document.getElementById('dealchip'); return { ov: !!document.querySelector('.ov.dealov'), deals: run.deals.join(), ok: run.deals.length === 1 && run.deals[0] === key, chip: chip && !chip.hidden ? chip.textContent : '' }; }, key);
   A(!c.ov && c.ok, 'the card is taken and the window closes (' + c.deals + ')');
   // 다음 층: 카드가 걸려 있다
@@ -72,6 +75,19 @@ module.exports = async function (page, shot, L) {
   await shot('list');
   A(c.li >= 1 && /모은 거래 3장/.test(c.t) && /[23]겹/.test(c.t) && /층 골드 \+30%/.test(c.t) && !bad(c.t), 'the chip opens the list: ' + c.t.slice(0, 220));
   await ev(() => { DS.ui.closeAll(); });
+  // 직접 건너뛴 선택은 이번 제안에만 적용한다.
+  c = await ev(() => {
+    const g=DS.G, run=g.pitRun, n=run.deals.length;
+    g.quiet=true; run.cleared=6; run.rest=true; DS.dealForce=true;
+    try {
+      DS.pitDealWin(run,g.scn);
+      const o=DS.dealOpen;
+      o.querySelector('[data-dealskip]').click();
+      o.querySelector('.dealc').click();
+      return !DS.dealOpen && !run.dealOff && run.deals.length===n;
+    } finally { DS.dealForce=false; }
+  });
+  A(c, 'skipping one offer keeps the next one available');
   // 손대지 않으면 저절로 지나가고, 그 갱도에서는 더 묻지 않는다 (자동으로 돌리는 판이 멈추지 않게)
   c = await ev(async () => { var g = DS.G, run = g.pitRun, D = DS.DEAL, w0 = D.wait, o = {}; D.wait = 2; g.quiet = false; run.cleared = 6; run.rest = true; var n0 = run.deals.length;
     DS.pitDealWin(run, g.scn); await new Promise(function (r) { setTimeout(r, 1500); }); var ov = document.querySelector('.ov.dealov'); o.open = !!ov; o.skip = ov ? ov.querySelector('[data-dealskip]').textContent : '';

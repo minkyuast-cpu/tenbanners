@@ -126,7 +126,7 @@ function hear(id,o,stale) {
   }
   if (x.kind !== 'play' && x.kind !== 'end') return;
   if (q.state !== 'yes' && q.state !== 'play') return;
-  if (typeof x.acts !== 'string' || !/^[0-3]{0,12}$/.test(x.acts) || !x.acts.startsWith(q.theirs) ||
+  if (typeof x.acts !== 'string' || !/^[0-4]{0,12}$/.test(x.acts) || !x.acts.startsWith(q.theirs) ||
       !Array.isArray(x.checks) || x.checks.length !== x.acts.length ||
       !x.checks.every(function (h,i) { return (h>>>0)===h && (i>=q.otherChecks.length || h===q.otherChecks[i]); })) return;
   q.last = t; q.theirs = x.acts; q.otherChecks = x.checks.slice();

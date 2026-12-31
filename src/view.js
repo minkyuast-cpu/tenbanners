@@ -954,9 +954,9 @@ V.handle1 = function (e, sim, volley) {
         if (!self.lite && !calmFx()) self.lines.push({x0:v.x*16+8,y0:v.y*16+7,x1:tx*16+8,y1:ty*16+7,c:call[3],life:.32,t:0,w:1});
         break;
       case 'second':
-        if (!v || !on || !DS.SECOND[e.wi]) break;
-        var gift=DS.SECOND[e.wi], tint=e.help?'#8ff3d0':'#ffd48a';
-        if (u.role==='cmd' || u.id===self.sel) self.float(ux,uy,gift.name,tint,{dy:-21,delay:0.08,life:1.15,s:1});
+        if (!v || !on || !(e.kinArt || DS.SECOND[e.wi])) break;
+        var gift=e.kinArt || DS.SECOND[e.wi], tint=e.help?'#8ff3d0':'#ffd48a';
+        if (u.role==='cmd' || u.id===self.sel || e.kinArt && !self.lite) self.float(ux,uy,gift.name,tint,{dy:-21,delay:0.08,life:1.15,s:1});
         e.ids.forEach(function (id) {
           var to=self.vu[id]; if (!to) return;
           var x=to.x*16+8, y=to.y*16+6;

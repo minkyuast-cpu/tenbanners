@@ -46,9 +46,37 @@ module.exports=async function(p,shot,L){
   check(await ev(()=>b.win==='enemy' && document.querySelector('[data-retry]').textContent==='다시 도전'),'한 번의 돌파로 못 이긴 대진');
   await tap('[data-retry]');
   check(JSON.stringify(await ready())===JSON.stringify(start),'상대, 진형, 시작 순서까지 같은 재도전');
+  await p.waitForFunction(()=>{
+    const key=document.querySelector('.fv-pad button.hit[data-order="4"]');
+    if(!key)return false;
+    key.click();return true;
+  });
+  await p.waitForFunction(()=>b.tick>=88);
+  check(await ev(()=>b.queued('ally') && !b.active('ally') && document.querySelector('.fv-pad p').textContent.includes('엇박 돌파까지')),'엇박 대기');
+  await shot('delayed');
+  await p.waitForFunction(()=>b.tick>=134);
+  check(await ev(()=>b.active('ally')?.grade===3),'패링 시간 뒤 돌파');
   await finish();
-  await tap('[data-edit]');
+  const prev=await ev(()=>{
+    const fallen=b.A.filter(u=>u.dead).sort((a,b)=>a.deadT-b.deadT)[0];
+    return {n:fallen.generation,slot:fallen.slot,report:document.querySelector('.fv-review').innerText};
+  });
+  check(prev.report.includes('→')&&prev.report.includes('먼저 쓰러졌어요'),'직전 판과 비교 및 첫 탈락 표시');
+  await shot('compare');await tap('[data-edit]');
+  check(await ev(()=>+document.querySelector('[data-slot][aria-pressed=true]').dataset.slot)===prev.slot,'첫 탈락 맹주 자동 선택');
+  await shot('adjust');
+  const free=await ev(()=>document.querySelector('[data-slot]:not(.fv-taken)').dataset.slot);
+  await tap('[data-slot="'+free+'"]');
+  check(await ev(x=>document.querySelector('[data-slot="'+x+'"]').textContent,free)===prev.n+'대','한 번 눌러 이동');
+  await tap('[data-fv=test]');await ready();await finish();
+  check(await ev(n=>document.querySelector('.fv-review').innerText.includes(n+'대 생존'),prev.n),'수정 뒤 같은 상대에게 생존 시간 비교');
+  check(await ev(()=>b.win==='ally'),'첫 탈락자 자리를 바꿔 포격대전 역전');
+  await shot('comeback');await tap('[data-edit]');
   check(await ev(()=>document.querySelector('[data-drill="2"]').getAttribute('aria-pressed')==='true'),'진형 수정 후 선택한 상대 유지');
+  check(await ev(()=>document.querySelector('.fv-drills small').textContent.includes('1 / 3')),'포격대전 역전도 기록');
+  // 승리 기록은 창을 닫을 때까지만 남는다. 앞의 역전승과 세 상대 연전은 새 창으로 분리한다.
+  await ev(()=>{DS.ui.closeAll();DS.hallOpen();});await tap('[data-hl=five]');
+  check(await ev(()=>document.querySelector('.fv-drills small').textContent.includes('0 / 3')),'새 연전에서 초기화');
   await tap('[data-drill="0"]');
   for(const [key,slots] of [['left','0,1,5,10,11'],['wide','0,2,4,10,14'],['auto','0,2,7,11,13']]){
     await tap('[data-fv="'+key+'"]');
@@ -59,6 +87,7 @@ module.exports=async function(p,shot,L){
   check(changed[3].join()!==start[3].join() && changed[4].join()!==start[4].join(),'추천 배치와 돌격대');
   await finish();
   check(await ev(()=>b.win==='ally' && document.querySelector('[data-retry]').textContent==='다음 상대'),'진형을 바꿔 이기면 다음 상대 열림');
+  check(!await p.locator('.fv-review').count(),'상대가 달라지면 비교를 지운다');
   await shot('win');await tap('[data-retry]');await ready();
   check(await ev(()=>document.querySelector('.fv-fight:not(.ghost) header b').textContent.includes('수비대')),'아직 이기지 않은 상대와 연전');
   check(await ev(()=>document.querySelector('.fv-drills small').textContent.includes('1 / 3')),'승리한 상대만 표시');
@@ -68,4 +97,14 @@ module.exports=async function(p,shot,L){
   check(await ev(()=>b.win==='ally' && document.querySelector('[data-retry]').textContent==='다시 도전'),'마지막 상대를 패링으로 이기면 연전 종료');
   await p.locator('.fv-fight:not(.ghost) [data-close]').tap({timeout:5000});
   check(await ev(()=>document.querySelector('.fv-drills small').textContent.includes('3 / 3')&&!DS.G.save.five&&!Object.keys(db5.docs).length),'연습 승리는 이 창에만 기록');
+  await tap('[data-fv=tactics]');
+  check(await ev(()=>document.querySelector('.fv-drills small').textContent.includes('0 / 3')),'상대 지휘를 켜면 승리 수 분리');
+  await tap('[data-drill="1"]');await tap('[data-fv=test]');await ready();
+  await p.waitForFunction(()=>document.querySelector('.fv-pad p').textContent.includes('상대 패링 예정'));
+  check(await ev(()=>b.tick<80),'지휘 전에 상대 패링 예고');
+  await p.waitForFunction(()=>b.tick>=82);
+  check(await ev(()=>b.active('enemy')?.grade===2),'연습 상대가 실제로 패링');
+  await p.locator('.fv-fight:not(.ghost) header [data-close]').tap({timeout:5000});
+  await tap('[data-fv=tactics]');
+  check(await ev(()=>document.querySelector('.fv-drills small').textContent.includes('3 / 3')),'처음의 연습 기록 보존');
 };

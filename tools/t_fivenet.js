@@ -17,6 +17,8 @@ module.exports = async function (page, shot, L) {
     check(first().plan===1 && !docs.one.lv.five.plan,'작전 없는 기존 진형은 자동 방어');
     docs.one.lv.five.plan='3';
     check((await N.refresh())[0].plan===1,'잘못된 작전을 무시하고 진형은 보존한다');
+    await N.publish(team,4);
+    check(first().plan===4 && (await N.refresh())[0].plan===4,'엇박 돌파가 등록 진형에 남는다');
     await N.publish(team,3);
     check(first().plan===3 && docs.one.lv.five.plan===3,'등록전 돌파를 공개하고 바로 확인한다');
     const p0 = team[0].p;

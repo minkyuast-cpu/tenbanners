@@ -6,8 +6,8 @@ var DS = globalThis.DS = globalThis.DS || {};
 // MEASURE=26 node tools/h_fivebattle.js. 열 병과 중 다섯씩 양쪽 자리를 바꿔 156판.
 // 평균 10단끼리 31.4초, 11단끼리 45.5초, 10단 대 11단은 25.9초에 10단 9승/52판.
 // 아래쪽 72승, 시간 판정 한 판. span과 rally는 틱 수, heat와 gap은 초다.
-// ORDERS=48 node tools/h_fivebattle.js. 상대 자동 방어 고정, 매번 자동 25승·패링 35승·돌파 33승.
-// 같은 48대진에서 패링으로만 이긴 판은 5판, 돌파로만 이긴 판은 3판(두 수동 선택끼리 비교).
+// ORDERS=48 node tools/h_fivebattle.js. 상대 자동 방어 고정, 자동 25승·패링 35승·돌파 33승·엇박 30승.
+// 세 수동 선택 중 단독으로 이긴 대진은 패링 3판, 돌파 2판, 엇박 2판.
 var RULE = DS.FIVE_BATTLE = { max: 90, hp: 30, heat: 18, asc: 0.43, span: 70, rally: 50, drive: 0.8, guard: [0, 0.35, 0.7], gap: 0.85 };
 var half = [
   'FFFFFFFFFFFFF',
@@ -142,13 +142,20 @@ DS.fiveBattle = function (a, b, opt) {
     return this.aiCmd(u);
   };
   D.stats = { ally: { blocked: 0, extra: 0, perfect: 0 }, enemy: { blocked: 0, extra: 0, perfect: 0 } };
+  // 엇박은 첫 50틱을 내주고 다음 50틱만 돌파한다. 대기 중에는 방어도 없다.
+  D.queued = function (side) {
+    var g = block[side];
+    return !D.done && g && D.tick <= g.waitUntil ? g : null;
+  };
   D.active = function (side) {
     var g = block[side];
-    return !D.done && g && D.tick <= g.until ? g : null;
+    return !D.done && g && D.tick <= g.until && !D.queued(side) ? g : null;
   };
   D.guard = function (side, grade) {
-    if (D.done || (side !== 'ally' && side !== 'enemy') || !Number.isInteger(grade) || grade < 0 || grade > 3) return false;
-    block[side] = grade ? { grade: grade, until: D.tick + (grade === 1 ? RULE.span : RULE.rally), total: 0 } : null;
+    if (D.done || (side !== 'ally' && side !== 'enemy') || !Number.isInteger(grade) || grade < 0 || grade > 4) return false;
+    var wait = grade === 4 ? RULE.rally : 0;
+    block[side] = grade ? { grade: wait ? 3 : grade, waitUntil: wait ? D.tick + wait : -1,
+      until: D.tick + wait + (grade === 1 ? RULE.span : RULE.rally), total: 0 } : null;
     if (grade >= 2) D.stats[side].perfect++;
     return true;
   };
@@ -224,7 +231,7 @@ DS.fiveBattle = function (a, b, opt) {
     function str(k) { for (var i = 0; k && i < k.length; i++) mix(k.charCodeAt(i)); mix(0); }
     mix(seed); mix(D.tick); mix(sim.units.length); mix(sim.sq.length); mix(sim.zn.length); str(D.win);
     ['ally', 'enemy'].forEach(function (side) {
-      var g = D.active(side); mix(g && g.grade); mix(g && g.until); mix(Math.round(nextUlt[side] * 20));
+      var g = D.active(side) || D.queued(side); mix(D.queued(side) ? 4 : g && g.grade); mix(g && g.until); mix(Math.round(nextUlt[side] * 20));
     });
     sim.units.forEach(function (u) {
       str(u.id); mix(u.dead); mix(u.x); mix(u.y); mix(u.mhp); mix(Math.round(u.hp * 8));

@@ -76,6 +76,15 @@ module.exports=async function(page,shot,L,{OUT,W,H,errs}){
     check(orders.every(([a,b])=>a===2&&b===3),'두 기기에서 패링과 돌파를 같은 진영에 적용');
     check(dropped,'첫 방어 신호 유실 후 복구');
     await shot('clash');
+    await both((p,i)=>p.waitForFunction(order=>{
+      const key=document.querySelector('.fv-pad button.hit[data-order="'+order+'"]');
+      if(!key)return false;
+      key.click();return true;
+    },i?2:4,{timeout:26000}));
+    await both(p=>p.waitForFunction(()=>ft.tick>=282));
+    check((await both(p=>p.evaluate(()=>!!ft.queued('ally')&&!ft.active('ally')&&ft.active('enemy')?.grade===2))).every(Boolean),'양쪽에서 엇박 대기와 패링');
+    await both(p=>p.waitForFunction(()=>ft.tick>=333));
+    check((await both(p=>p.evaluate(()=>ft.active('ally')?.grade===3&&!ft.active('enemy')))).every(Boolean),'양쪽에서 패링이 끝난 뒤 돌파');
     await both(p=>p.waitForFunction(()=>document.querySelector('.fv-report'),null,{timeout:145000}));
     const res=await both(p=>p.evaluate(()=>[ft.hash(),ft.win,ft.tick,ft.ults,ft.guards,DS.liveNet.busy(),DS.G.save.hall.pt,
       document.querySelector('.fv-report h2').textContent]));

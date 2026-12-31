@@ -275,6 +275,16 @@ DS.secondCard = function (id, who, promo) {
     '<strong>'+esc(t.name)+'</strong><div class="second-if">'+esc(t.when)+'</div>'+
     '<div class="second-do"><span>'+esc(t.aim)+'</span> '+esc(t.effect)+'</div></div>';
 };
+DS.kinCard = function (g,L) {
+  if (!g) return '';
+  var t=DS.kinInfo(g,L || 1), tier=DS.tierOfL(L || 1);
+  var step=tier<5?'5단에 3회로 단축':tier<8?'8단에 9초 간격':'최종 성장';
+  return '<div class="second-card active kin-card"><div class="second-top"><span>핏줄 고유기</span><span>'+
+    (L?'자동':'15살부터 자동')+' · '+t.cd+'초 간격</span></div><strong>'+esc(t.name)+'</strong>'+
+    '<div class="second-if"><b class="kin-from">'+esc(g.trigger)+'</b> '+esc(t.when)+'</div>'+
+    '<div class="second-do"><b class="kin-from">'+esc(g.gift)+'</b> '+esc(t.aim)+' · '+esc(t.effect)+'</div>'+
+    '<div class="kin-step">'+esc(t.backup)+'<br>'+step+'</div></div>';
+};
 function searchKey(r) {
   var w = r.w, sk = DS.SKILLS[DS.wiUlt(w.id,false)], up = DS.SKILLS[DS.wiUlt(w.id,true)];
   var words = [sk.name, up.name, DS.wiSkillText(sk), DS.wiSkillText(up)];
