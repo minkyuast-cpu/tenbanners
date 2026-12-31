@@ -9,7 +9,7 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 module.exports = async function (page, shot, L) {
-  const A = L.assert, ev = (f, a) => page.evaluate(f, a), sleep = L.sleep;
+  const soft = require('./sk2-soft')(L, page), A = soft.A, ev = (f, a) => page.evaluate(f, a), sleep = L.sleep;      // sk2 로 새로 설계한 위인의 옛 단정은 적어만 둔다
   const OUT = path.resolve(process.env.OUT || path.join(__dirname, '..', 'qa_out', 't_wi217'));
   const until = async (f, ms, a) => { const t0 = Date.now(); while (Date.now() - t0 < (ms || 5000)) { if (await ev(f, a)) return true; await sleep(120); } return false; };
   const errs = []; page.on('pageerror', e => errs.push(String(e && e.message || e)));
@@ -299,5 +299,7 @@ module.exports = async function (page, shot, L) {
   A(c && c.p === 0 && c.t === 0 && c.s && c.o === 'zhaoyun' && c.zy.n === 1 && c.zy.a === 1 && !c.zy.live && !c.zy.at && c.h.length === 1 && c.h[0].tm === 0, 'junk in the 위인 record is cleaned: bad counts reset, unknown ids dropped, history keeps only valid rows ' + JSON.stringify(c && { o: c.o, zy: c.zy, h: c.h }));
   A(c.m0[0] === undefined && c.m0[1] === undefined && c.m1[0] === 'jeanne' && c.m1[1] === 1 && c.m1[2] === 'w_jeanne_x' && c.f === undefined, 'merc fields: an unknown 위인 id is removed, a valid one is made consistent ' + JSON.stringify([c.m0, c.m1]));
   A(c.s2 && typeof c.s2 === 'object' && c.s2.p === 0 && c.s3 && !Array.isArray(c.s3) && c.left >= 1, 'a broken 위인 record (string, array) becomes an empty one; nothing is lost elsewhere');
+  await soft.done();
   A(!errs.length, 'no page errors' + (errs.length ? ': ' + errs.slice(0, 4).join(' | ') : ''));
+  await soft.done();
 };

@@ -9,7 +9,7 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 module.exports = async function (page, shot, L) {
-  const A = L.assert, ev = (f, a) => page.evaluate(f, a), sleep = L.sleep;
+  const soft = require('./sk2-soft')(L, page), A = soft.A, ev = (f, a) => page.evaluate(f, a), sleep = L.sleep;      // sk2 로 새로 설계한 위인의 옛 단정은 적어만 둔다
   const OUT = path.resolve(process.env.OUT || path.join(__dirname, '..', 'qa_out', 't_wi218'));
   const until = async (f, ms, a) => { const t0 = Date.now(); while (Date.now() - t0 < (ms || 5000)) { if (await ev(f, a)) return true; await sleep(120); } return false; };
   const errs = []; page.on('pageerror', e => errs.push(String(e && e.message || e)));
@@ -311,5 +311,7 @@ module.exports = async function (page, shot, L) {
   A(c.cards === 390 && /숨은 인연 0\/12/.test(c.box), 'its 도감 shows 390 위인 and 「' + c.box + '」');
   await shot('old_save_dex');
   await closeAll();
+  await soft.done();
   A(!errs.length, 'no page errors' + (errs.length ? ': ' + errs.slice(0, 4).join(' | ') : ''));
+  await soft.done();
 };

@@ -223,6 +223,8 @@ if (typeof document === 'undefined' || !DS.skfx || !DS.View) return;
 // ═════════ 화면 ═════════
 var X = DS.skfx, V = DS.View.prototype, PI2 = Math.PI * 2;
 // 승패가 나면 그림 시계가 멎는다. 이 뒤에 실리는 조각(sk2 의 것)은 판이 끝나면 그리지 않는다 (얼어붙어 남지 않게)
+// 엔진의 공용 조각(orb, ring …)도 sk2 기술이 낸 것은 판이 끝나면 걷는다 (skDraw 의 battleOnly)
+if (X.Ctx) { var CP = X.Ctx.prototype, fx0 = CP.fx; CP.fx = function () { var p = fx0.apply(this, arguments); if (p && this.S && this.S.sk2) p.battleOnly = 1; return p; }; }
 var kind0 = X.kind;
 X.kind = function (name, spec) { var d = spec && spec.draw; if (typeof d === 'function' && !d.sk2) { spec.draw = function (g, p, f, time, W) { if (W && W.sim && W.sim.result) return; return d.apply(this, arguments); }; spec.draw.sk2 = 1; } return kind0.call(this, name, spec); };
 // 소환수 그림을 그리는 손 (mon6 의 결: 64×64, 발밑이 y 60, 가운데가 x 32. 자세 '' · atk · hit · cast · die, 걸음 0 · 1 · 2)
