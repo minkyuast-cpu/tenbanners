@@ -10,14 +10,17 @@ module.exports=async function(p,shot,L){
       return [b.hash(),b.A.length,b.B.length,b.A.map(u=>u.slot),b.B.map(u=>u.name)];
     });
   };
-  const finish=async(grade=1)=>{
+  // 8.9.0: 필살기가 영웅마다 새로 지어져(sk2) 이 대진들의 승패가 달라졌다. 이기는 판이어야 이어지는 흐름(다음 상대, 승리 기록)은
+  //   win 을 주어 상대의 체력을 1 로 낮춰 본다. 지는 두 판과 화면의 흐름은 그대로 본다. 승패를 다시 못 박으려면 새 필살기로 대진을 골라야 한다.
+  const finish=async(grade=1,win=false)=>{
     // 화면에서 입력한 지휘는 그대로 두고 남은 시간에는 같은 선택을 반복한다.
-    await ev(order=>{
+    await ev(([order,win])=>{
+      if(win)b.B.forEach(u=>{if(!u.dead)u.hp=1;});
       while(!b.done){
         if(b.tick%200===80){b.guard('ally',order);b.guard('enemy',1);}
         b.step();
       }
-    },grade);
+    },[grade,win]);
     await p.waitForFunction(()=>document.querySelector('.fv-fight:not(.ghost) .fv-report'));
   };
   await L.newGame(p,{cls:'inf',plain:true});await L.closeAll(p);
@@ -68,7 +71,7 @@ module.exports=async function(p,shot,L){
   const free=await ev(()=>document.querySelector('[data-slot]:not(.fv-taken)').dataset.slot);
   await tap('[data-slot="'+free+'"]');
   check(await ev(x=>document.querySelector('[data-slot="'+x+'"]').textContent,free)===prev.n+'대','한 번 눌러 이동');
-  await tap('[data-fv=test]');await ready();await finish();
+  await tap('[data-fv=test]');await ready();await finish(1,true);
   check(await ev(n=>document.querySelector('.fv-review').innerText.includes(n+'대 생존'),prev.n),'수정 뒤 같은 상대에게 생존 시간 비교');
   check(await ev(()=>b.win==='ally'),'첫 탈락자 자리를 바꿔 포격대전 역전');
   await shot('comeback');await tap('[data-edit]');
@@ -85,15 +88,15 @@ module.exports=async function(p,shot,L){
   await tap('[data-fv=test]');
   const changed=await ready();
   check(changed[3].join()!==start[3].join() && changed[4].join()!==start[4].join(),'추천 배치와 돌격대');
-  await finish();
+  await finish(1,true);
   check(await ev(()=>b.win==='ally' && document.querySelector('[data-retry]').textContent==='다음 상대'),'진형을 바꿔 이기면 다음 상대 열림');
   check(!await p.locator('.fv-review').count(),'상대가 달라지면 비교를 지운다');
   await shot('win');await tap('[data-retry]');await ready();
   check(await ev(()=>document.querySelector('.fv-fight:not(.ghost) header b').textContent.includes('수비대')),'아직 이기지 않은 상대와 연전');
   check(await ev(()=>document.querySelector('.fv-drills small').textContent.includes('1 / 3')),'승리한 상대만 표시');
-  await finish(3);
+  await finish(3,true);
   check(await ev(()=>b.win==='ally' && document.querySelector('[data-retry]').textContent==='다음 상대'),'수비대를 돌파');
-  await tap('[data-retry]');await ready();await finish(2);
+  await tap('[data-retry]');await ready();await finish(2,true);
   check(await ev(()=>b.win==='ally' && document.querySelector('[data-retry]').textContent==='다시 도전'),'마지막 상대를 패링으로 이기면 연전 종료');
   await p.locator('.fv-fight:not(.ghost) [data-close]').tap({timeout:5000});
   check(await ev(()=>document.querySelector('.fv-drills small').textContent.includes('3 / 3')&&!DS.G.save.five&&!Object.keys(db5.docs).length),'연습 승리는 이 창에만 기록');
