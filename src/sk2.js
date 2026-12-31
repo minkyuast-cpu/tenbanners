@@ -178,8 +178,8 @@ K.sub = sub; K.near = near; K.away = away; K.dist = dist;
 K.deal = function (sim, src, v, dmg, type) { if (!v || v.dead || !(dmg >= 1)) return; var inn = sim._sk2in; sim._sk2in = 1; try { hurt0.call(sim, v, Math.round(dmg), src && !src.dead ? src : null, { type: type || 'phys', refl: true }); } finally { sim._sk2in = inn; } };
 FX.wState = function (sim, u, e, T) { (T || []).forEach(function (v) { K.put(sim, v, e.s, { dur: e.dur, by: u, e: e, half: e.half !== 0 }); }); };
 // ───────── ⑦ 그 밖 ─────────
-FX.wCull = function (sim, u, e, T) {
-  var ids = []; (T || []).forEach(function (v) { if (v.dead || v.side === u.side || v.role !== 'mob' || v.big || v.hp > v.mhp * Math.min(0.25, e.th || 0.15)) return;      // 보통 적만 (우두머리 · 큰 몸 · 사람 상대는 아니다) ids.push(v.id); sim.kill(v, u); });
+FX.wCull = function (sim, u, e, T) {      // 보통 적만 (우두머리 · 큰 몸 · 사람 상대는 아니다)
+  var ids = []; (T || []).forEach(function (v) { if (v.dead || v.side === u.side || v.role !== 'mob' || v.big || v.hp > v.mhp * Math.min(0.25, e.th || 0.15)) return; ids.push(v.id); sim.kill(v, u); });
   if (ids.length) sim.emit({ t: 'sk2Cull', id: u.id, ids: ids });
 };
 FX.wSwap = function (sim, u, e) {
