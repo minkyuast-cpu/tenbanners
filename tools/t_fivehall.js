@@ -72,6 +72,7 @@ module.exports=async function(p,shot,L){
   await size(320,640,'team');await size(844,390,'team');await size(390,844,'team');
   await tap('[data-plan="3"]');
   await fv('publish');await p.waitForFunction(()=>db5.docs[db5.me]?.lv?.five?.team.length===5);
+  const published=await ev(()=>JSON.stringify(db5.docs[db5.me].lv.five));
   await ev(()=>{db5.docs.rival5={v:1,name:'햇살',al:'햇살',lv:JSON.parse(JSON.stringify(db5.docs[db5.me].lv))};});
   await fv('place');await tap('[data-plan="2"]');
   A(await ev(()=>db5.docs[db5.me].lv.five.plan===3&&document.querySelector('[data-fv=publish]').textContent==='다시 등록'),'다시 등록하기 전에는 공개 작전을 유지');
@@ -98,6 +99,15 @@ module.exports=async function(p,shot,L){
   });
   await tap('[data-edit]');
   await size(320,640,'rematch');
+  const home=await team();
+  await slot(7);await slot(3);
+  A(await p.locator('.fv-home:not(.ghost) [data-was]').count()===1 && await ui('[data-was]').getAttribute('data-slot')==='7','비운 뒤에만 지난 판 자리 표시');
+  await fv('restore');
+  A(JSON.stringify(await team())===JSON.stringify(home),'등록전 직전 배치로 기기 편성 복원');
+  await slot(7);await slot(0);
+  A(await ev(()=>Array.from(document.querySelectorAll('.fv-home:not(.ghost) [data-was].fv-taken'),m=>m.dataset.slot).join()==='0,7'),'두 맹주의 맞바꾼 자리도 표시');
+  await fv('restore');
+  A(JSON.stringify(await team())===JSON.stringify(home) && await ev(()=>JSON.stringify(db5.docs[db5.me].lv.five))===published,'진형을 돌려도 등록한 진형 보존');
   // 두 번 맞바꿔서 대진을 원래대로 돌린다. 공개 문서는 이 사이 달라져도 쓰던 상대를 지킨다.
   await slot(7); await slot(2); await slot(2); await slot(7);
   await ev(()=>{delete db5.docs.rival5.lv.five;});

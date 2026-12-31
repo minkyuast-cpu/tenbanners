@@ -109,7 +109,7 @@ DS.fiveBattle = function (a, b, opt) {
   var sim = new DS.Sim({ map: rows, mode: 'scn', units: order, seed: seed, inv: {} });
   function find(u) { return sim.byId[u.id]; }
   var D = { sim: sim, rows: rows.slice(), A: A.map(find), B: B.map(find), t: 0, max: RULE.max,
-    tick: 0, done: false, win: null, how: null, dmg: {}, heal: {}, ults: {}, guards: {} };
+    tick: 0, done: false, win: null, how: null, dmg: {}, heal: {}, ults: {}, guards: {}, defeatedBy: {} };
   var block = { ally: null, enemy: null }, nextUlt = { ally: 0, enemy: 0 };
   sim.five = { regen: DS.DUEL_MOVE.regen }; sim.vs = sim.hunt = sim.combat = sim.wiNoGold = true;
   sim.hallAscUltMul = 0.6;
@@ -217,6 +217,8 @@ DS.fiveBattle = function (a, b, opt) {
     var ev = sim.drain();
     ev.forEach(function (e) {
       if (e.t === 'ult') D.ults[e.id]++;
+      // 직접 쓰러뜨린 맹주만 남긴다. 소환수나 출처 없는 피해를 주인에게 돌리지 않는다.
+      if (e.t === 'die' && D.dmg[e.id] != null && D.dmg[e.by] != null) D.defeatedBy[e.id] = e.by;
       if (e.t !== 'hit' || !e.by) return;
       var by = sim.byId[e.by], unit = sim.byId[e.id];
       if (!by || !unit || by.side === unit.side) return;

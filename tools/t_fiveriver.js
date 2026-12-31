@@ -59,17 +59,26 @@ module.exports=async function(p,shot,L){
   await finish();
   const prev=await ev(()=>{
     const fallen=b.A.filter(u=>u.dead).sort((a,b)=>a.deadT-b.deadT)[0];
-    return {n:fallen.generation,slot:fallen.slot,report:document.querySelector('.fv-review').innerText};
+    const striker=b.B.find(u=>u.id===b.defeatedBy[fallen.id]);
+    return {n:fallen.generation,slot:fallen.slot,hit:striker && [striker.generation,3-Math.floor(striker.slot/5),5-striker.slot%5],report:document.querySelector('.fv-review').innerText};
   });
   check(prev.report.includes('→')&&prev.report.includes('먼저 쓰러졌어요'),'직전 판과 비교 및 첫 탈락 표시');
+  check(prev.report.includes('처음 달라진 지휘 · 4초')&&prev.report.includes('이번 판　엇박 돌파')&&
+    await ev(()=>document.querySelector('.fv-turn').textContent.includes(Math.round(b.stats.ally.extra).toLocaleString('ko-KR')+' 추가 피해')),'엇박 대기 뒤의 실제 피해를 엇박으로 기록');
   await shot('compare');await tap('[data-edit]');
   check(await ev(()=>+document.querySelector('[data-slot][aria-pressed=true]').dataset.slot)===prev.slot,'첫 탈락 맹주 자동 선택');
+  check(await ev(hit=>{
+    const m=document.querySelector('.fv-finisher');
+    return !!(hit && m && m.textContent===hit[0]+'대' && +m.style.gridRowStart===hit[1] && +m.style.gridColumnStart===hit[2]);
+  },prev.hit),'결정타를 날린 상대의 출발 위치를 앞뒤와 좌우 모두 돌려서 표시');
   await shot('adjust');
   const free=await ev(()=>document.querySelector('[data-slot]:not(.fv-taken)').dataset.slot);
   await tap('[data-slot="'+free+'"]');
   check(await ev(x=>document.querySelector('[data-slot="'+x+'"]').textContent,free)===prev.n+'대','한 번 눌러 이동');
   await tap('[data-fv=test]');await ready();await finish();
   check(await ev(n=>document.querySelector('.fv-review').innerText.includes(n+'대 생존'),prev.n),'수정 뒤 같은 상대에게 생존 시간 비교');
+  check(await ev(()=>document.querySelector('.fv-review').textContent.includes('5초 더 버팀') &&
+    document.querySelector('.fv-review').textContent.includes('19.0초 → 24.0초')),'표시된 19.0초에서 24.0초까지의 차이');
   check(await ev(()=>b.win==='ally'),'첫 탈락자 자리를 바꿔 포격대전 역전');
   await shot('comeback');await tap('[data-edit]');
   check(await ev(()=>document.querySelector('[data-drill="2"]').getAttribute('aria-pressed')==='true'),'진형 수정 후 선택한 상대 유지');
