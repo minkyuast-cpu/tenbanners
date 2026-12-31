@@ -87,7 +87,7 @@ function open() {
   function rules() {
     return '<details class="fv-rule"><summary>대전 규칙과 지휘</summary>'+
       '<p>세 다리를 사이에 두고 양쪽이 마주 봐요. 이동과 기술은 자동이에요. 낮은 레벨은 기본 능력을 보정하고 11단의 피해는 조정해요. 배운 기술과 장비는 그대로예요.</p>'+
-      '<p>추천은 앞뒤로 나눠 서고, 집중은 왼쪽 길을 함께 밀어요. 분산은 양옆으로 간격을 벌려요. 자리가 남으면 대기 중인 맹주도 채워요.</p>'+
+      '<p>추천은 앞뒤로 나눠 서고, 집중은 왼쪽 길을 함께 밀어요. 분산은 양옆으로 간격을 벌려요. 이 세 배치는 빈자리도 채워요. 좌우 반전은 지금 선 맹주만 같은 줄에서 왼쪽과 오른쪽을 바꿔요. 한 번 더 누르면 돌아와요.</p>'+
       '<p>4초부터 10초마다 금빛 칸에서 지휘를 고르세요. 2.5초 동안 패링은 우리 맹주가 직접 맞는 피해를 70% 줄여요. 돌파는 우리 맹주가 상대 맹주를 직접 때릴 때 피해를 80% 늘려요. 엇박 돌파는 처음 2.5초를 막지 않고 기다린 뒤 돌파해요. 상대의 패링이 끝날 때를 노려 보세요.</p>'+
       '<p>얇은 노란 줄은 필살기 준비 정도예요. 지휘 직전에 85% 이상 찬 맹주에게 금빛 별이 떠요.</p>'+
       '<p>푸른 칸이나 자동 방어는 3.5초 안에 맞는 첫 한 방을 35% 줄여요. 너무 일찍 누르거나 늦으면 실패해요.</p>'+
@@ -115,9 +115,11 @@ function open() {
   }
   function spot(p){return ranks[Math.floor(p/5)]+' '+(p%5+1)+'칸';}
   function grid() {
-    var moved=moves();
-    var h='<div class="fv-line"><b>'+(trial?'체험 진형':'출전 맹주')+' <em>'+team.length+' / 5</em></b>'+
-      '<div class="fv-layout">'+button('auto','추천')+button('left','집중')+button('wide','분산')+'</div></div><div class="fv-board">'+scout();
+    var moved=moves(), flip=D.fiveFlipLabel(moved,team);
+    var canFlip=team.some(function(m){return m.p%5!==2;});
+    var h='<div class="fv-line fv-arrange"><b>'+(trial?'체험 진형':'출전 맹주')+' <em>'+team.length+' / 5</em></b>'+
+      '<div class="fv-layout">'+button('auto','추천')+button('left','집중')+button('wide','분산')+
+      button('mirror','좌우 반전',false,writing || !canFlip)+'</div></div><div class="fv-board">'+scout();
     for(var i=0;i<15;i++){
       if(i%5===0) h+='<small>'+ranks[i/5]+'</small>';
       var m=at(i), old=moved.find(function(x){return x.from===i;});
@@ -127,7 +129,7 @@ function open() {
         (m?face(m,2)+'<small>'+m.g+'대</small>':old?'<span>이전<br>'+old.g+'대</span>':'+')+'</button>';
     }
     var pick=record(selected), move=moved[0];
-    var change=move && (moved.length===1?move.g+'대 · '+spot(move.from)+' → '+spot(move.to):moved.length+'명의 자리를 바꿨어요.');
+    var change=flip || move && (moved.length===1?move.g+'대 · '+spot(move.from)+' → '+spot(move.to):moved.length+'명의 자리를 바꿨어요.');
     h+='</div><div class="fv-line fv-pick">'+(pick?'<b>'+U.esc(label(pick))+'</b>'+
       (current(selected)?button('out','편성에서 빼기'):'<span>'+(team.length===5?'교체할 자리 선택':'자리를 골라 주세요')+'</span>'):
       move?'<span>'+change+'</span>'+button('restore','이전 배치',false,writing):
@@ -218,7 +220,7 @@ function open() {
   function practice(){
     var i=drill, d=drills[i], n=team.length;
     if(d && !opponentsByDrill[i]) opponentsByDrill[i]=sample(d);
-    var foe=d?opponentsByDrill[i].slice(0,n):team.map(function(m){return {g:m.g,c:m.c,p:Math.floor(m.p/5)*5+4-m.p%5};});
+    var foe=d?opponentsByDrill[i].slice(0,n):team.map(function(m){return {g:m.g,c:m.c,p:D.fiveFlipSlot(m.p)};});
     var lineup=byGeneration(team);
     D.fiveField(lineup,foe,{foe:d?d.name:'맞은편 진형',practice:true,plan:d?(tactical?d.plan:1):plan(),seed:d && d.seed,last:d && lastDrill,
       remember:function(last){lastDrill=d?last:null;draw();},edit:function(last){edit(null,last);},
@@ -244,6 +246,10 @@ function open() {
     if(k==='place'||k==='find'){tab=k;lastDrill=null;rematch=null;show=12;selected=0;draw(true);if(k==='find'&&!loaded)online('refresh');return;}
     if(k==='tactics'){
       tactical=!tactical;cleared=wins[+tactical];lastDrill=null;rematch=null;selected=0;draw();return;
+    }
+    // 추천 배치와 달리 대기자를 채우거나 맹주 순서를 바꾸지 않는다.
+    if(k==='mirror' && !writing){
+      return keep(team.map(function(m){return {g:m.g,p:D.fiveFlipSlot(m.p),c:m.c};}));
     }
     if(k==='restore' && !writing && moves().length){
       var last=lastMatch();

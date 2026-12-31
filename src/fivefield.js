@@ -51,6 +51,12 @@ function effect(turn,short) {
   var type=short && turn.grade===1?'방어':orders[turn.grade];
   return type+(short && turn.grade>=3?' +':' ')+amount(turn.total)+(turn.grade<3?' 막음':short?'':' 추가 피해');
 }
+// 앞뒤 줄과 가운데 칸은 유지한다. 실제 배치로 판별해 손으로 바꾼 진형도 똑같이 복기한다.
+D.fiveFlipSlot=function(p){return p+4-2*(p%5);};
+D.fiveFlipLabel=function(moves,team){
+  if(!moves || !moves.length || moves.length!==team.filter(function(m){return m.p%5!==2;}).length)return '';
+  return moves.every(function(m){return D.fiveFlipSlot(m.from)===m.to;})?'좌우 반전 · '+moves.length+'명 이동':'';
+};
 // 같은 맹주끼리만 자리를 비교한다. 출전 순서가 달라도 대수로 짝을 맞춘다.
 D.fiveMoves=function(last,team) {
   if(!last || last.places.length!==team.length)return null;
@@ -83,7 +89,8 @@ function review(b,mine,foe,turns,peaks,trace,lastLoss) {
 }
 function changes(now,last) {
   var moves=D.fiveMoves(last,now.places);
-  var layout=!moves?'편성 변경':!moves.length?'같은 진형':moves.length===1?moves[0].g+'대 이동':moves.length+'명 이동';
+  var layout=D.fiveFlipLabel(moves,now.places) ||
+    (!moves?'편성 변경':!moves.length?'같은 진형':moves.length===1?moves[0].g+'대 이동':moves.length+'명 이동');
   var title='<b>'+last.outcome+' → '+now.outcome+'</b> · '+layout;
   var n=Math.min(last.turns.length,now.turns.length);
   for(var i=0;i<n;i++){
@@ -104,6 +111,9 @@ function reportDiff(b,mine,now,last) {
     var result=!prior.dead?'끝까지 생존':!delta?'지난 판과 같음':Math.abs(delta)+'초 '+(delta>0?'더 버팀':'일찍 탈락');
     text+='<b>'+prior.generation+'대 생존 · '+result+'</b><br>'+before+'초 → '+(prior.dead?after+'초':'생존');
     if(prior.ult)text+='　필살기 '+last.casts+'회 → '+b.ults[prior.id]+'회';
+    var turn=last.peak && now.turns.find(function(t){return t.sec===last.peak.sec;});
+    if(turn && turn.taken!=null)text+='<br>'+turn.sec+'초 지휘 뒤 '+D.FIVE_BATTLE.rally/20+'초간<br>'+prior.generation+'대 받은 피해 '+
+      amount(last.peak.damage)+' → '+amount(turn.taken);
     if(now.compared)text+='<br>지난 판 탈락 전 '+D.FIVE_BATTLE.rally/20+'초 · 공격한 맹주 '+last.loss.count+'명 → '+now.compared.count+
       '명<br>직접 받은 피해 '+amount(last.loss.damage)+' → '+amount(now.compared.damage);
   }
@@ -194,6 +204,9 @@ D.fiveField=function(a,b,opt) {
     if(!turns.length)return;
     var turn=turns[turns.length-1];
     turn.total=previous?previous.total:0;
+    // 지난 고비와 같은 구간을 끝까지 본 경우에만 3초간 뜬 수치를 결과에도 남긴다.
+    if(peak && turn.sec===peak.sec && D.fiveSawUntil(battle.tick,marked.u,turn.sec*20+rule.rally))
+      turn.taken=markedDamage();
     // 맹주마다 두 번 이상 맞고 피해가 가장 컸던 지휘 한 번만 추린다.
     Object.keys(hits).forEach(function(gen){
       var hit=hits[gen];
@@ -211,6 +224,10 @@ D.fiveField=function(a,b,opt) {
   var peak=same && same.peak;
   var marked=(peak || lastLoss) && cells.find(function(c){return c.u.side===side && c.u.generation===opt.last.focus;});
   var cue=o.querySelector('.fv-land small'), phase=0;
+  function markedDamage(){
+    var hit=hits[marked.u.generation];
+    return hit?hit.damage:0;
+  }
   function pressure(){
     var tick=battle.tick-(lastLoss?lastLoss.tick:peak.sec*20);
     var stage=battle.done || marked.u.dead ? 0 :
@@ -225,11 +242,11 @@ D.fiveField=function(a,b,opt) {
     else if(stage===4)put(cue,gen+'대 생존 · 공격한 맹주 '+lastLoss.count+'명 → '+trace.compare(battle.tick,marked.u).count+'명');
     else if(stage===1)put(cue,'지난 판 '+peak.sec+'초 지휘 뒤 · '+gen+'대 '+peak.count+'회 피격');
     else if(stage===2)put(cue,gen+'대가 지난 판에 받은 피해 '+amount(peak.damage));
-    else put(cue,gen+'대가 받은 피해 · '+amount(peak.damage)+' → '+amount(hits[gen]?hits[gen].damage:0));
+    else put(cue,gen+'대가 받은 피해 · '+amount(peak.damage)+' → '+amount(markedDamage()));
   }
   function gaugeZone(){
     var past=!link && opt.last && opt.last.turns[(gate-FIRST)/EVERY];
-    recall=past?'지난 판 '+effect(past,true)+' · ':'';
+    recall=past && past.sec===gate/20?'지난 판 '+effect(past,true)+' · ':'';
     pad.style.setProperty('--zone',zone*100/WINDOW+'%');
     pad.style.setProperty('--end',(zone+8)*100/WINDOW+'%');
   }
@@ -322,8 +339,9 @@ D.fiveField=function(a,b,opt) {
       report=my===1?'한 번 방어 · 다음 한 방을 줄여요':'이번 방어 실패';
       lastUntil=gate+(my===4 || other===4?2*rule.rally:my===1?rule.span:rule.rally)+1;
       // 두 기기에서 같은 구간을 보여 주되 전투의 무작위 순서를 건드리지 않는다.
-      zone=[15,24,19][(seed+round)%3]; gaugeZone();
+      zone=[15,24,19][(seed+round)%3];
       gate+=EVERY; input=at=null;
+      gaugeZone();
     }
     return true;
   }

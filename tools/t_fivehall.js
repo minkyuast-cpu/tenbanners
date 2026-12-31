@@ -43,7 +43,15 @@ module.exports=async function(p,shot,L){
     window.base5=JSON.stringify([s.chars,s.hero,s.hall.pt,s.eg]);
   });
   await open();
-  await gen(1);await slot(3);await gen(3);await slot(6);
+  const mirrorOff=()=>ui('[data-fv=mirror]').isDisabled();
+  A(await mirrorOff(),'빈 진형은 반전할 수 없음');
+  await gen(1);await slot(2);
+  A(await mirrorOff(),'가운데 열만 차 있으면 그대로 유지');
+  await slot(2);await slot(3);await gen(3);await slot(6);
+  await fv('mirror');
+  A(JSON.stringify(await team())==='[[1,1],[3,8]]','두 명만 좌우로, 나머지 맹주는 대기');
+  await fv('mirror');
+  A(JSON.stringify(await team())==='[[1,3],[3,6]]','반전 두 번으로 맹주 순서와 칸 복원');
   await slot(3);await slot(6);
   A(JSON.stringify(await team())==='[[3,3],[1,6]]','두 자리 교환');
   await slot(6);await slot(10);
@@ -76,6 +84,12 @@ module.exports=async function(p,shot,L){
   await ev(()=>{db5.docs.rival5={v:1,name:'햇살',al:'햇살',lv:JSON.parse(JSON.stringify(db5.docs[db5.me].lv))};});
   await fv('place');await tap('[data-plan="2"]');
   A(await ev(()=>db5.docs[db5.me].lv.five.plan===3&&document.querySelector('[data-fv=publish]').textContent==='다시 등록'),'다시 등록하기 전에는 공개 작전을 유지');
+  const beforeFlip=JSON.stringify(await team());
+  await fv('mirror');
+  A(JSON.stringify(await team())!==beforeFlip && await ev(()=>JSON.stringify(db5.docs[db5.me].lv.five))===published,
+    '반전해도 등록한 진형과 작전 보존');
+  await fv('mirror');
+  A(JSON.stringify(await team())===beforeFlip,'등록전 내 편성 원복');
   await slot(2);await slot(7);
   A(await ev(()=>DS.G.save.five.team.some(m=>m.p===7)&&db5.docs[db5.me].lv.five.team.some(m=>m.p===2)),'직접 다시 등록할 때까지 공개판 유지');
   await fv('find');await fv('refresh');await shot('roster');await fv('vs-0');

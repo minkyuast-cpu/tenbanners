@@ -95,6 +95,10 @@ function left(line) {
   line.forEach(function (u) { if (!u.dead) { n++; hp += Math.round(1000000 * u.hp / u.mhp); } });
   return { n: n, hp: hp };
 }
+// 같은 구간을 비교할 때 조기 탈락이나 경기 종료로 빠진 시간을 무피해로 세지 않는다.
+DS.fiveSawUntil = function (tick, v, until) {
+  return tick >= until && (!v.dead || Math.round(v.deadT * 20) >= until);
+};
 // 연습·등록전 복기 전용. 각 맹주의 최근 50틱만 돌려 쓰고, 재도전에서는
 // 지난 탈락 시각의 같은 구간을 별도로 합산한다. 전투 객체를 보관하지 않는다.
 DS.fiveTrace = function (side, prior) {
@@ -126,8 +130,7 @@ DS.fiveTrace = function (side, prior) {
       return lost;
     },
     compare: function (tick, v) {
-      if (!prior || tick < prior.tick || v.generation !== prior.g ||
-          (v.dead && Math.round(v.deadT * 20) < prior.tick)) return null;
+      if (!prior || v.generation !== prior.g || !DS.fiveSawUntil(tick, v, prior.tick)) return null;
       return summary(compared);
     }
   };

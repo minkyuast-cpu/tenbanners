@@ -31,6 +31,22 @@ function pool(L) { return jobs.map((job, i) => card(job, L, i)); }
 const ten = pool(100), eleven = pool(110);
 const army = [ten[0],ten[1],eleven[2],ten[8],ten[9]];
 const opponent = [ten[5],ten[6],ten[7],eleven[3],eleven[4]];
+// 같은 줄의 반대 칸으로 옮기며, 일부만 바꿨을 때는 전체 반전으로 기록하지 않는다.
+for(let p=0;p<15;p++){
+  const q=D.fiveFlipSlot(p);
+  A.equal(Math.floor(q/5),Math.floor(p/5));
+  A.equal(p%5+q%5,4); A.equal(D.fiveFlipSlot(q),p);
+}
+{
+  const last={places:army}, swapped=army.map(m=>({...m,p:D.fiveFlipSlot(m.p)}));
+  const title=t=>D.fiveFlipLabel(D.fiveMoves(last,t),t);
+  A.equal(title(swapped),'좌우 반전 · 4명 이동');
+  A.equal(title(army),''); A.equal(title(swapped.slice(1)),'');
+  A.equal(title(swapped.slice(0,3).concat(army.slice(3))),'');
+  A.equal(D.fiveSawUntil(129,{dead:false},130),false);
+  A.equal(D.fiveSawUntil(131,{dead:true,deadT:6.45},130),false);
+  A.equal(D.fiveSawUntil(131,{dead:true,deadT:6.5},130),true);
+}
 const before = cp([army,opponent]);
 for (const bad of [null,{},[],ten,[army[1],army[1]],[{...army[0],p:-1}],[{...army[0],c:{}}]]) {
   A.equal(make(bad,army), null); A.equal(make(army,bad), null);

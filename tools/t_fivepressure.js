@@ -22,7 +22,7 @@ module.exports=async function(p,shot,L){
   check(!(await cue())[0],'지휘 전까지 표시하지 않는다');
   await until(411);
   const [hint,who,fits,note]=await cue();
-  check(hint.includes('지난 판 24초 지휘 뒤 · 5대 7회 피격') && who==='5대' && fits && note.includes('상대 패링 예정'),hint+' '+note);
+  check(hint.includes('지난 판 24초 지휘 뒤 · 5대 7회 피격') && who==='5대' && fits && note.includes('지난 판 방어 1,540 막음') && note.includes('상대 패링 예정'),hint+' '+note);
   await shot('before');
   await parry();
   await until(492);
@@ -35,7 +35,7 @@ module.exports=async function(p,shot,L){
   check(!(await cue())[0] && !(await cue())[1],'복기와 테두리 해제');
   const win=await end();
   check(win.includes('패배 → 승리') && win.includes('5대 생존 · 끝까지 생존') &&
-    win.includes('패링 31,650 막음') && !win.includes('회 피격'),win);
+    win.includes('패링 31,650 막음') && win.includes('5대 받은 피해 19,582 → 6,337') && !win.includes('회 피격'),win);
   check(await ev(()=>!DS.G.save.five && !Object.keys(db.docs).length),'체험전 복기 저장 없음');
   await shot('saved');
   // 포격대전에서 4대가 첫 지휘 직후 두 번 맞지만 받은 피해는 최대 체력의 2% 정도다.
