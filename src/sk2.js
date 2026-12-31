@@ -25,11 +25,13 @@ function dist(a, b) { return Math.abs(a.x - b.x) + Math.abs(a.y - b.y); }
 // ───────── 영웅의 필살기를 새 설계로 바꿔 적는다 ─────────
 //   spec = { arch: '갈래 열쇠', base: { name, tg, …, eff, desc }, aw: { … } }. desc 에는 약점 문장을 적지 않는다 (지금 것을 그대로 잇는다)
 var SHAPE = ['len', 'rng', 'area', 'n', 'r', 'side', 'beats', 'fall', 'zone', 'wx', 'fist', 'vfx', 'dash', 'back', 'row', 'cap', 'tempo', '_wX'];
-var QUIET = { floor: 0, delay: 0, span: 0.01, draw: function () {} };
+var QUIET = { floor: 0, delay: 0, span: 0.01, draw: function () {}, scene: function () {} };
 K.hero = function (id, spec) {
   if (!K.ARCH[spec.arch] && !/^new:/.test(spec.arch || '')) throw Error('sk2 갈래 ' + id);
   K.HERO[id] = spec;
-  if (DS.ultMotion && DS.ultMotion.solo) DS.ultMotion.solo[id] = spec.solo || QUIET;      // 옛 마무리 동작은 새 장면과 맞지 않는다 (제 것이 있으면 spec.solo)
+  if (DS.ultMotion && DS.ultMotion.solo) DS.ultMotion.solo[id] = spec.solo || QUIET;
+  if (DS.direction && DS.direction.book) delete DS.direction.book[id];      // 병과의 옛 무기 동작과 소품도 얹지 않는다
+  var w0 = DS.WI && DS.WI[id]; if (w0 && w0.sk && spec.base && spec.aw) { w0.sk.name = spec.base.name; if (w0.sk.aw) w0.sk.aw.name = spec.aw.name; }      // 도감 · 모집 · 기술 구경이 읽는 이름      // 옛 마무리 동작은 새 장면과 맞지 않는다 (제 것이 있으면 spec.solo)
   [['base', false], ['aw', true]].forEach(function (q) {
     var S = DS.SKILLS[DS.wiUlt(id, q[1])], N = spec[q[0]], k; if (!S || !N) throw Error('sk2 ' + id + ' ' + q[0]);
     var weak = (S.desc || '').split(' 약점:')[1];

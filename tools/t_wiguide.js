@@ -69,7 +69,7 @@ module.exports = async function (page, shot, L) {
   await tap('[data-wiid="yisunsin"]');
   const pair = await dex.locator('.wipair').innerText();
   A(await fit() && await ev(text => ['seongdol', 'yisunsin'].every(id => {
-    const w = DS.WI[id]; return [w.n, w.sk.name, w.sk.aw.name, w.con.d].every(t => text.includes(t));
+    const w = DS.WI[id]; return [w.n, DS.SKILLS[DS.wiUlt(id, false)].name, DS.SKILLS[DS.wiUlt(id, true)].name, w.con.d].every(t => text.includes(t));
   }), pair), 'both people, skills, awakenings and weaknesses fit side by side');
   await shot('compare');
   if (page.viewportSize().height >= 620) {
