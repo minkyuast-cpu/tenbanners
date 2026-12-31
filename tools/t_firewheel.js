@@ -5,12 +5,14 @@ module.exports=async(p,shot,L)=>{
   const report=await p.evaluate(()=>{
     const D=DS,cv=document.createElement('canvas'),g=cv.getContext('2d',{willReadFrequently:true});
     const save=JSON.stringify(D.G.save),bad=[],modes={},counts={},samples=new Set();
+    let stops=0,tails=0,spreads=0;
     cv.width=192;cv.height=160;
     function run(id,aw,mode,enemy,inherit){
       const base=D.wiUlt(id,aw),key=inherit?D.ascUltSk(base):base;
       const sample=D.skillSample(D.WI[id].cls,D.WI[id],key,true),sim=sample.sim,hero=sim.byId[sim.heroId];
       if(enemy){
         sim.units.forEach(u=>u.side=u.side==='ally'?'enemy':'ally');hero.face=-1;
+        sim.moveTo(hero,9,hero.y);
       }
       const foes=sim.live(enemy?'ally':'enemy');
       for(const u of foes)u.hp=u.mhp=5000;
@@ -29,8 +31,33 @@ module.exports=async(p,shot,L)=>{
       const c=v.skSeq[cast.qid],track=c.wheel;
       const prefix=[key,mode,enemy].join('/');
       function check(ok,why){if(!ok)bad.push(prefix+' '+why);}
+      check(track.s===(enemy?-1:1),'발사 방향');
       let n=0,cut=false,actual=0,drawn=0,finish=false;
-      const drawnFx=new Set();
+      const drawnFx=new Set(),scene=v.scenes.find(o=>o.qid===cast.qid);
+      function paint(front){
+        g.clearRect(0,0,192,160);
+        for(const f of v.skfx){
+          if(f.a!==track||front&&f.L!==1)continue;
+          drawnFx.add(f.k);
+          D.skfx.KINDS[f.k].draw(g,f,f.t/f.dur,v.time,v,f.x*16+8,f.y*16+8);
+        }
+        check(g.getTransform().isIdentity&&g.globalAlpha===1,'그림 상태');
+      }
+      function visible(){return g.getImageData(0,0,192,160).data.some(a=>a!==0);}
+      function tail(){
+        g.clearRect(0,0,192,160);g.save();
+        scene.motion(g,scene,.47,v);g.restore();return visible();
+      }
+      function stopped(){
+        const prev=sim.result;
+        for(const r of ['win','lose']){
+          sim.result=r;paint();
+          if(scene)scene.draw(g,scene,D.stellar.brush);
+          check(!visible()&&(!scene||!scene.motion||!tail()),'승패 뒤 잔상 '+r+' '+n);
+          stops++;
+        }
+        sim.result=prev;
+      }
       function step(events){
         for(const e of events){
           if(e.sk===key&&(e.t==='beat'||e.t==='ultPulse')){
@@ -54,51 +81,65 @@ module.exports=async(p,shot,L)=>{
           }
         }
         check(track.cancel===cut,'중단');
-        g.clearRect(0,0,192,160);
-        for(const f of v.skfx){
-          if(f.a!==track)continue;
-          drawnFx.add(f.k);
-          D.skfx.KINDS[f.k].draw(g,f,f.t/f.dur,v.time,v,f.x*16+8,f.y*16+8);
-        }
-        check(g.getTransform().isIdentity&&g.globalAlpha===1,'그림 상태');
+        check(track.blows.length===(mode==='empty'?0:n)&&track.blows.every((b,i)=>b.i===i&&b.at===track.times[i]),'착탄과 폭발 '+n);
+        paint();
         if(cut||drawn<n){
-          const data=g.getImageData(0,0,192,160).data;
-          const visible=data.some(a=>a!==0);
-          check(visible!==cut,'그림 '+n);
-          if(visible){
+          const show=visible();
+          check(show!==cut,'그림 '+n);
+          if(show){
             if(mode==='full'&&!inherit&&!enemy)samples.add(cv.toDataURL());
             drawn=n;
           }
         }
-        if(cut)check(!v.scenes.length,'중단 뒤 끝동작');
+        if(!cut&&(events.length||!n||finish&&v.gclk-track.mark<.72))stopped();
+        if(cut)check(!v.scenes.length&&!v.ultDim&&!v.vu[hero.id].cast,'중단 뒤 끝동작');
       }
       step(start);
       if(mode==='empty')for(const u of foes)u.veil=true;
       for(let i=0;i<(mode==='batch'?23:445);i++){
-        if(mode==='cancel'&&n===1&&!cut){
+        if(mode==='early'&&i===12||mode==='cancel'&&n===1&&!cut){
           hero.dead=true;
         }
         const dt=mode==='batch'?.18:1/120;
         sim.t+=dt;v.time+=dt;sim.seqTick(dt);
         const events=sim.drain();v.skClock();v.handle(events);v.skFrame(dt);
         if(events.length||i%25===0)step(events);
+        if(finish&&mode!=='batch'&&Math.abs(v.gclk-track.mark-.125)<.001){
+          // 두 칸 반경에서 바깥의 불꽃과 가운데 불덩이가 함께 보여야 한다.
+          paint(true);
+          const patch=g.getImageData(track.x*16-24,track.y*16-24,64,64).data;
+          let core=0,edge=0;
+          for(let j=0;j<4096;j++){
+            const r=Math.hypot(j%64-32,Math.floor(j/64)-32);
+            if(patch[4*j]>180&&patch[4*j+3]>95){
+              if(r<15)core++;
+              if(r>25)edge++;
+            }
+          }
+          check(mode==='empty'?core+edge===0:core>200&&edge>35,'폭발 범위 '+core+' '+edge);
+          spreads++;
+          if(scene&&scene.motion){
+            check(tail()===(mode!=='empty'),'포격 뒤 물결');tails++;
+          }
+        }
       }
-      check(actual===n*(mode==='empty'?0:5)+(mode==='wet'?1:0)&&drawnFx.size===1&&drawnFx.has('firewheel'),'타격과 전용 그림');
-      check(cut===(mode==='cancel')&&finish!==cut,'마지막');
-      check(n===(cut?1:aw?9:3),'횟수 '+n);
+      check(actual===n*(mode==='empty'?0:5)+(mode==='wet'?1:0)&&drawnFx.size===2&&drawnFx.has('firewheel')&&drawnFx.has('choemuseon_blast'),'타격과 전용 그림');
+      check(cut===(mode==='early'||mode==='cancel')&&finish!==cut,'마지막');
+      check(n===(mode==='early'?0:cut?1:aw?9:3),'횟수 '+n);
       check(!v.skSeq[cast.qid]&&!v.skfx.some(f=>f.a===track),'여운 종료');
+      if(cut)check(!v.ultDim&&!v.skq.length&&!v.vu[hero.id].cast,'중단 뒤 준비 자세와 발사');
       if(!cut)counts[key]=n;
       modes[mode]=(modes[mode]||0)+1;
     }
     const id='choemuseon';
     for(const aw of [false,true]){
-      for(const mode of ['full','auto','lite','calm','batch','cancel','wet','empty'])run(id,aw,mode,false,false);
-      for(const enemy of [false,true])run(id,aw,'full',enemy,true);
+      for(const mode of ['full','auto','lite','calm','batch','early','cancel','wet','empty'])run(id,aw,mode,false,false);
+      for(const enemy of [false,true])for(const mode of ['full','lite','calm','cancel'])run(id,aw,mode,enemy,true);
     }
-    return {bad:bad.slice(0,8),counts,modes,frames:samples.size,errors:D.skfx.stat.err,same:save===JSON.stringify(D.G.save)};
+    return {bad:bad.slice(0,8),counts,modes,stops,tails,spreads,over:D.skfx.stat.over,frames:samples.size,errors:D.skfx.stat.err,same:save===JSON.stringify(D.G.save)};
   });
   console.log(JSON.stringify(report));
-  L.assert(!report.bad.length&&report.frames===12&&!report.errors&&report.same,'시전·중단·절약·물가·화상 면역·빈 땅·양쪽 계승과 열두 타격');
+  L.assert(!report.bad.length&&report.frames===12&&report.stops>200&&report.tails>=4&&report.spreads>=20&&!report.over&&!report.errors&&report.same,'시전·중단·절약·물가·화상 면역·빈 땅·양쪽 계승과 열두 타격');
   {
     const id='choemuseon';
     await p.evaluate(id=>{DS.skillPair(id);document.querySelector('.sg-pair [data-hold]').click();},id);

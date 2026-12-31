@@ -13,6 +13,9 @@ module.exports=async(page,shot,L)=>{
       simcheong:['inDang','seaBell'],haesol:['seaStars'],bitna:['dawnbell'],
       seongdol:['gatewatch'],byeol:['seaStars'],
       dalma:['moonRoad','moonRider','moonEdge','moonGuide'],muyeong:['inkshadow'],
+      kimyusin:['silla_ridge','silla_edge'],jangbogo:['searoad'],xiangyu:['peakBronze','peakFault'],
+      choemuseon:['firewheel','choemuseon_blast'],newton:['nw_pull','nw_apple'],
+      seonnyeo:['silkDance'],janggeum:['royalMeal','warmRice'],
       narae:['narae_wings','narae_letter','narae_strike','narae_arrive','narae_reply']
     };
     const saved=JSON.stringify(D.G.save),errors=D.skfx.stat.err;

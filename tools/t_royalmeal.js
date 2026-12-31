@@ -5,12 +5,16 @@ module.exports=async(p,shot,L)=>{
   const report=await p.evaluate(()=>{
     const D=DS,cv=document.createElement('canvas'),g=cv.getContext('2d',{willReadFrequently:true});
     const save=JSON.stringify(D.G.save),bad=[],counts={},samples=new Set();
+    let stopped=0,shared=0;
     cv.width=192;cv.height=160;
     function run(aw,mode,enemy,inherit){
       const base=D.wiUlt('janggeum',aw),key=inherit?D.ascUltSk(base):base;
       const sample=D.skillSample('mon',D.WI.janggeum,key,true),sim=sample.sim,hero=sim.byId[sim.heroId];
       const allies=sim.live('ally'),guest=allies[1],other=allies[2];
       if(enemy){sim.units.forEach(u=>u.side=u.side==='ally'?'enemy':'ally');hero.face=-1;}
+      if(mode==='solo'){
+        guest.dead=other.dead=true;hero.hp=Math.ceil(hero.mhp*.42);
+      }
       if(mode==='strong')guest.buffs.def={p:999,t:12};
       if(mode==='outside')sim.moveTo(guest,1,1);
       if(mode==='dirty'){
@@ -36,10 +40,24 @@ module.exports=async(p,shot,L)=>{
       const healed={},guard=[],clear=[],pulses=aw?[0,.4675,.935,1.4025,1.87]:[0,.5];
       function draw(layer){
         g.clearRect(0,0,192,160);
-        if(layer===2)D.ultMotion.draw(v,g,0);
+        if(layer===3)v.scenes.forEach(scene=>scene.draw(g,scene));
+        else if(layer===2)D.ultMotion.draw(v,g,0);
         else for(const f of v.skfx)if(f.a===a&&f.L===layer)D.skfx.KINDS[f.k].draw(g,f,f.t/f.dur,v.time,v);
         check(g.getTransform().isIdentity&&g.globalAlpha===1,'그림 상태');
         return g.getImageData(0,0,192,160).data.some(x=>x!==0);
+      }
+      // 승패가 정해지고 시계가 멈춘 순간에도 그릇과 후식까지 걷혀야 한다.
+      function endFrame(){
+        const old=sim.result;
+        for(const result of ['win','lose']){
+          sim.result=result;
+          check(!draw(0)&&!draw(1)&&!draw(2)&&!draw(3),'전투 종료 '+result+' '+sim.t);
+          stopped++;
+        }
+        sim.result=old;
+      }
+      function at(x,y){
+        return g.getImageData(Math.round(x)-1,Math.round(y)-1,3,3).data.some(x=>x!==0);
       }
       function step(events){
         for(const e of events){
@@ -66,19 +84,25 @@ module.exports=async(p,shot,L)=>{
         }
         check(draw(0)!==cut,'밥상 '+n);
         if(mode==='full'&&!inherit)samples.add(cv.toDataURL());
+        if(mode==='full')endFrame();
         if(cut)check(!draw(1)&&!v.scenes.length&&!v.ultDim,'중단 뒤 잔상');
         if(mode==='healthy')check(!draw(1)&&!Object.keys(healed).length,'가득 찬 체력');
         if(mode==='strong')check(!guard.includes(guest.id),'강한 방어 유지');
       }
       step(first);
       check(n===1&&a.loc.s===(enemy?-1:1),'첫 박자와 방향');
-      check(guard.length===(aw&&mode!=='healthy'?mode==='strong'?2:3:0),'방어 받은 수');
+      check(guard.length===(aw&&mode!=='healthy'?mode==='strong'?2:mode==='solo'?1:3:0),'방어 받은 수');
       check(clear.length===(mode==='dirty'?2:0),'정화 받은 수');
-      if(mode!=='healthy')check(draw(1)&&!!healed[guest.id],'밥그릇');
+      if(mode==='solo')check(draw(1)&&Object.keys(a.served).join()===hero.id&&!!healed[hero.id],'11단 혼자');
+      else if(mode!=='healthy')check(draw(1)&&!!healed[guest.id],'밥그릇');
       if(mode==='threshold')check((healed[guest.id].hp>healed[other.id].hp)===aw,'35% 우선');
+      if(mode==='full'){
+        draw(1);
+        for(const side of [-1,0,1])check(at(a.loc.x+side*24,a.loc.y-2),'상에서 건네는 밥');
+      }
       for(let i=0;i<472;i++){
-        if(mode==='cancel')hero.dead=true;
-        if(mode==='move'&&!i){
+        if(mode==='cancel'||mode==='late'&&n===4)hero.dead=true;
+        if(mode==='move'&&i===34){
           draw(1);const before=cv.toDataURL();
           sim.moveTo(guest,1,1);v.vu[guest.id].x=1;v.vu[guest.id].y=1;
           draw(1);check(cv.toDataURL()!==before,'이동한 동료');
@@ -87,7 +111,19 @@ module.exports=async(p,shot,L)=>{
         sim.t+=dt;v.time+=dt;sim.seqTick(dt);
         const evs=sim.drain();v.skClock();v.handle(evs);v.skFrame(dt);
         if(evs.length)step(evs);
-        if(cut&&i===80)check(!draw(0)&&!draw(1)&&!draw(2),'중단 뒤 잔상');
+        if(cut&&(i===80||i===257))check(!draw(0)&&!draw(1)&&!draw(2),'중단 뒤 잔상');
+        if(mode==='full'&&i===34){
+          draw(0);
+          for(const side of [-1,1])check(at(a.loc.x+side*45,a.loc.y),'소반 양끝');
+          draw(1);
+          for(const u of allies){
+            const w=v.vu[u.id];
+            check(at(w.x*16+8,w.y*16+13),'그릇 도착 '+u.id);shared++;
+          }
+          v.vu[guest.id].gone=true;draw(1);
+          check(!at(guest.x*16+8,guest.y*16+13),'떠난 동료');
+          v.vu[guest.id].gone=false;
+        }
         if(mode==='calm'&&i===5){
           draw(0);const frozen=cv.toDataURL();v.gclk+=.09;
           draw(0);check(frozen===cv.toDataURL(),'동작 줄이기');v.gclk-=.09;
@@ -97,20 +133,31 @@ module.exports=async(p,shot,L)=>{
           delete guest.buffs.def;draw(1);
           check(before!==cv.toDataURL(),'방어 해제');
         }
-        if(mode==='full'&&i===307)check(draw(2)===aw,'후식 홍시');
+        if(aw&&i===275&&['calm','lite','auto'].includes(mode)){
+          draw(0);
+          const rgb=g.getImageData(Math.round(a.loc.x),Math.round(a.loc.y)-4,1,1).data;
+          check(rgb[0]>220&&rgb[1]>80&&rgb[2]<90&&!draw(2),'절약 중에도 마지막에 홍시 한 알');
+        }
+        if(mode==='full'&&i===307){
+          check(draw(2)===aw,'후식 홍시');endFrame();
+        }
       }
-      check(cut===(mode==='cancel')&&finished!==cut&&n===(cut?1:pulses.length),'마지막 박자');
+      check(cut===(mode==='cancel'||mode==='late')&&finished!==cut&&n===(mode==='late'?4:cut?1:pulses.length),'마지막 박자');
       check(!v.skSeq[cast.qid]&&!v.skfx.some(f=>f.a===a)&&!v.scenes.length,'여운 종료');
       counts[mode]=(counts[mode]||0)+1;
     }
     for(const aw of [false,true]){
       for(const mode of ['full','auto','lite','calm','cancel','batch','strong','healthy','threshold','dirty','move','outside'])run(aw,mode,false,false);
-      for(const enemy of [false,true])run(aw,'full',enemy,true);
+      if(aw)run(aw,'late',false,false);
+      for(const enemy of [false,true]){
+        run(aw,'full',enemy,true);
+        run(aw,'solo',enemy,true);
+      }
     }
-    return {bad:bad.slice(0,12),counts,frames:samples.size,errors:D.skfx.stat.err,same:save===JSON.stringify(D.G.save)};
+    return {bad:bad.slice(0,20),counts,stopped,shared,over:D.skfx.stat.over,frames:samples.size,errors:D.skfx.stat.err,same:save===JSON.stringify(D.G.save)};
   });
   console.log(JSON.stringify(report));
-  L.assert(!report.bad.length&&report.frames===7&&!report.errors&&report.same,'두 술·다섯 칸·회복·정화·방어·중단·절약·양쪽 계승');
+  L.assert(!report.bad.length&&report.frames===7&&report.stopped===54&&report.shared===18&&!report.over&&!report.errors&&report.same,'두 술·다섯 칸·회복·정화·방어·중단·승패·절약·양쪽 계승·11단 혼자');
   await p.evaluate(()=>{DS.skillPair('janggeum');document.querySelector('.sg-pair [data-hold]').click();});
   await L.sleep(360);
   let prev=0;
