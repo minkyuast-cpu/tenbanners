@@ -191,7 +191,7 @@ FX.wSwap = function (sim, u, e) {
   L.sort(function (a, b) { return dist(b, u) - dist(a, u) || (a.id < b.id ? -1 : 1); });
   var m = L[0], ux = u.x, uy = u.y, mx = m.x, my = m.y;
   sim.unplace(u); sim.unplace(m); u.x = mx; u.y = my; m.x = ux; m.y = uy; sim.place(u); sim.place(m); u._stT = m._stT = sim.t; if (m.leash) { m.leash.x = ux; m.leash.y = uy; }
-  sim.emit({ t: 'sk2Swap', id: u.id, pid: m.id, from: [ux, uy], to: [mx, my] }); sim.emit({ t: 'blink', id: u.id, from: [ux, uy], to: [mx, my] });
+  sim.emit({ t: 'sk2Swap', id: u.id, pid: m.id, from: [ux, uy], to: [mx, my] }); sim.emit({ t: 'blink', id: u.id, x: mx, y: my, from: [ux, uy], to: [mx, my] }); sim.emit({ t: 'blink', id: m.id, x: ux, y: uy, from: [mx, my], to: [ux, uy] });
 };
 // ───────── 박자: 소환수의 구실 · 맴도는 무기 · 덫 · 변신의 끝 (엔진 시계로만) ─────────
 var tick0 = P.tick;
@@ -304,6 +304,7 @@ V.handle1 = function (e, sim) {
     function put(o) { F.push(o); return o; }
     function cut(map, id) { var q = map[id]; if (q) { q.dur = Math.min(q.dur, Math.max(0.01, q.t) + 0.25); delete map[id]; } }
     function spark(id, c) { var v = sim.byId[id]; if (v && me.onScreen(v.x, v.y)) put({ k: 'sk2_spark', L: 1, sd: v.x * 3 + v.y, tid: id, lx: v.x, ly: v.y, x: v.x, y: v.y, t: 0, dur: 0.32, c: c }); }
+    if (e.t === 'blink' && e.x == null) { u = sim.byId[e.id]; if (e.to) { e.x = e.to[0]; e.y = e.to[1]; } else if (u) { e.x = u.x; e.y = u.y; } }      // 자리 옮김을 알릴 때 x · y 를 빠뜨리면 화면의 몸이 사라진다: 여기서 채운다
     if (!F) return h1.apply(this, arguments);
     if (e.t === 'sk2Pet') {
       var D = K.PET[e.pet] || {}; C = colors(null, e.pet);

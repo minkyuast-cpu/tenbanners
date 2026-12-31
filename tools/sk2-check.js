@@ -24,6 +24,7 @@ module.exports = roster => async (page, shot, L) => {
             }
             if (mode === 'full') base = six; else if ((mode === 'lite' || mode === 'calm') && six !== base) out.push(tag + ' 화면 설정이 피해를 바꿨다 ' + base + '→' + six);
             if (big > 56) out.push(tag + ' 조각이 많다 ' + big);
+            for (const o of m.units) { const q = v.vu[o.id]; if (q && !o.dead && !(isFinite(q.x) && isFinite(q.y))) { out.push(tag + ' 화면의 자리가 숫자가 아니다 ' + (o.name || o.id)); break; } }      // 자리를 옮기는 기술이 몸을 사라지게 하지 않는가
             if (mode === 'full') { const left = v.skfx.filter(p => p.k !== 'sk2_petring' && !/^sk2_/.test(p.k)); if (left.length && !m.units.some(o => !o.dead && o.pet)) out.push(tag + ' 남은 그림 ' + left.map(p => p.k).join()); if (m._sk2in) out.push(tag + ' 잠금이 남았다'); }
           } catch (e) { out.push(tag + ' ' + String(e.stack || e).slice(0, 260)); }
         } }
