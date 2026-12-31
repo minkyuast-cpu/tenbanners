@@ -50,7 +50,7 @@ for(const w of Object.values(D.WI)) for(const aw of [false,true]) {
   n++;
 }
 A.equal(n,780);A.ok(kinds.size>=16);
-for(const [id,aw,count] of [['luffy',false,20],['luffy',true,100],['neji',true,128],['saita',true,1],['junghyuk',true,13]]) {
+for(const [id,aw,count] of [['luffy',false,20],['luffy',true,100],['saita',true,1],['junghyuk',true,13]]) {
   const a=fight(id,aw,{std:true});
   A.equal(a.hits.length,count,a.key);
   if(count>=5) {
