@@ -10,7 +10,7 @@ module.exports = async function (page, shot, L) {
   var A = L.assert, ev = function (f, a) { return page.evaluate(f, a); };
   await page.waitForSelector('#btnNew');
   var before = await ev(function () { return JSON.stringify([DS.G.save, localStorage]); });
-  var ids = await ev(function () { return DS.WI_OPN_IDS.filter(function (id) { return !(DS.sk2 && DS.sk2.HERO[id]); }); });      // sk2 로 새로 설계한 영웅의 장면은 tools/h_sk2.js · sk2film 이 본다
+  var ids = await ev(function () { return DS.WI_OPN_IDS.slice(); });
   // ① 명부: 서른 명, 병과마다 세 명, 이름과 열쇠가 온 명부에서 하나뿐, 손님 영웅 목록에도 들어 있다
   var c = await ev(function () {
     var ids = DS.WI_OPN_IDS, cls = {}, names = {}, keys = {}, dup = [];
