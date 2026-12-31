@@ -242,12 +242,12 @@ if (N && T && HT) {
   };
 }
 // 일어나는 순간: 발밑에서 빛깔 있는 기둥이 솟고, 몸은 아래에서부터 드러난다. 물러날 때는 가라앉는다
-X.kind('sk2_rise', { L: 1, draw: function (g, p, f, time, W, x, y) {
-  var w = W.vu[p.uid], a = f < 0.7 ? 1 : (1 - f) / 0.3, k = Math.min(1, f / 0.45), i;
-  if (w) w.alpha = Math.min(1, Math.max(0.02, (f - 0.18) / 0.4));
-  g.save(); g.globalAlpha = a * 0.55; g.fillStyle = p.c2; g.beginPath(); g.ellipse(x, y + 5, 13 + 5 * k, 5 + 2 * k, 0, 0, PI2); g.fill();
-  g.globalAlpha = a * (1 - k) * 0.9; g.fillStyle = p.c; g.beginPath(); g.moveTo(x - 9, y + 5); g.quadraticCurveTo(x - 7, y - 20 - 30 * k, x, y - 34 - 26 * k); g.quadraticCurveTo(x + 7, y - 20 - 30 * k, x + 9, y + 5); g.closePath(); g.fill();
-  for (i = 0; i < (W.calmN ? 0 : 6); i++) { var q = (f * 1.4 + i / 6) % 1; g.globalAlpha = a * (1 - q) * 0.8; g.fillStyle = i % 2 ? p.c : p.c3; g.fillRect(x + (X.hs(i, p.sd || 1) - 0.5) * 22, y + 4 - q * 34, 2, 4 + 3 * (1 - q)); }
+X.kind('sk2_rise', { L: 1, draw: function (g, p, f, time, W, x, y) {      // 발밑에 고리가 번지고 빛 가루가 오른다 (큰 기둥은 그리지 않는다: 영웅마다의 장면을 가리지 않게)
+  var w = W.vu[p.uid], a = f < 0.6 ? 1 : (1 - f) / 0.4, k = Math.min(1, f / 0.5), i;
+  if (w) w.alpha = Math.min(1, Math.max(0.02, (f - 0.1) / 0.35));
+  g.save(); g.globalAlpha = a * 0.4 * (1 - k * 0.5); g.fillStyle = p.c2; g.beginPath(); g.ellipse(x, y + 5, 6 + 8 * k, 2.6 + 3 * k, 0, 0, PI2); g.fill();
+  g.globalAlpha = a * 0.9 * (1 - k); g.strokeStyle = p.c; g.lineWidth = 1.6; g.beginPath(); g.ellipse(x, y + 5, 5 + 11 * k, 2.2 + 4.4 * k, 0, 0, PI2); g.stroke();
+  for (i = 0; i < (W.calmN ? 0 : 5); i++) { var q = (f * 1.3 + i / 5) % 1; g.globalAlpha = a * (1 - q) * 0.85; g.fillStyle = i % 2 ? p.c : p.c3; g.fillRect(x + (X.hs(i, p.sd || 1) - 0.5) * 16, y + 4 - q * 20, 1.6, 3); }
   g.restore();
 } });
 X.kind('sk2_sink', { L: 0, draw: function (g, p, f, time, W, x, y) {
