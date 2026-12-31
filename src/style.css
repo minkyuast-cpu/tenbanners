@@ -12600,13 +12600,16 @@ html body #app#app .ov:is(.fv-home,.fv-fight,.fv-ask)>.sheet::after{inset:0}
 #app .fv-fight .fv-land{flex:1;min-height:0;position:relative;overflow:hidden;background:#090f1b}
 .fv-land canvas{display:block;width:100%;height:100%;pointer-events:none}
 #app .fv-land strong{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);white-space:nowrap;background:#081322e3;border:1px solid #75968f;padding:8px 16px;color:#fff5c5;border-radius:6px;font-size:16px}
-.fv-land strong:empty{display:none}
+#app .fv-land small{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);padding:4px 9px;width:max-content;max-width:98%;text-align:center;color:#fff1c7;background:#102534f5;border:1px solid #dcb770;border-radius:5px;word-break:keep-all;font-size:12px;font-weight:bold;line-height:1.25;pointer-events:none}
+.fv-land strong:empty,.fv-land small:empty{display:none}
+.fv-strip span.fv-mark{outline:2px solid #ffd88a;color:#ffde94}
 .fv-strip{--fv-color:#5be1cf;display:flex;justify-content:center;gap:4px;padding:4px;background:#112c37}
 .fv-strip.foe{--fv-color:#ff8775;background:#321f2b}
 .fv-strip span{position:relative;display:flex;align-items:center;justify-content:center;gap:3px;width:19%;min-width:0;height:38px;background:#ffffff0c;border-radius:5px;font-size:12px;color:var(--fv-color);padding-bottom:6px;white-space:nowrap}
 #app .fv-strip canvas{max-width:50%;max-height:33px}
 .fv-strip span.down{opacity:.4;filter:grayscale(1)}
-.fv-strip i,.fv-strip em{height:4px;position:absolute;bottom:3px;left:0;border-radius:1px;background:var(--fv-color)}
+.fv-strip span::before,.fv-strip i,.fv-strip em{height:4px;position:absolute;bottom:3px;left:0;border-radius:1px;background:var(--fv-color)}
+.fv-strip span::before{content:"";width:var(--fv-loss,0%);background:#fff3cf}
 .fv-strip em{bottom:0;height:2px;background:#ffce62}
 .fv-strip [data-stance="2"]:not(.down){background:#1e5a67;box-shadow:inset 0 0 0 1px #8af3f4}
 .fv-strip [data-stance="3"]:not(.down){background:#7e3723;box-shadow:inset 0 0 0 1px #ffaf5d}

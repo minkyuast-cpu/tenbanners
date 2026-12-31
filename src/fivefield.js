@@ -63,9 +63,13 @@ D.fiveMoves=function(last,team) {
   return moves;
 };
 // 같은 상대의 직전 한 판만 남긴다. 전투 객체와 상대 기록은 복사하지 않는다.
-function review(b,mine,foe,turns) {
+function review(b,mine,foe,turns,peaks) {
   var first=fallen(mine), attacker=first && foe.find(function(u){return u.id===b.defeatedBy[first.id];});
-  return {left:alive(foe), focus:b.win==='enemy' && first?first.generation:0,
+  var focus=b.win==='enemy' && first?first.generation:0;
+  var peak=peaks[focus];
+  // 사소한 연타를 결정적인 고비처럼 강조하지 않는다.
+  if(peak && peak.damage*10<first.mhp)peak=null;
+  return {left:alive(foe), focus:focus, peak:peak,
     attacker:attacker && attacker.generation, time:first && first.deadT, casts:first && b.ults[first.id], outcome:outcomes[b.win],
     places:mine.map(function(u){return {g:u.generation,p:u.slot};}), turns:turns};
 }
@@ -99,6 +103,8 @@ function reportDiff(b,mine,now,last) {
     text+=(text?'<br>':'')+line+'에서 출발한 '+first.generation+'대가 먼저 쓰러졌어요.'+
       (first.ult && !now.casts?' 필살기를 쓰기 전이에요.':'');
     if(now.attacker)text+='<br>결정타 · 상대 '+now.attacker+'대　'+now.time.toFixed(1)+'초';
+    if(now.peak)text+='<div class="fv-turn"><b>'+now.peak.sec+'초 지휘 뒤 '+D.FIVE_BATTLE.rally/20+'초간</b><br>'+
+      now.focus+'대 '+now.peak.count+'회 피격 · 받은 피해 '+amount(now.peak.damage)+'</div>';
   }
   return text?'<div class="fv-review">'+text+'</div>':'';
 }
@@ -124,7 +130,7 @@ function result(b,mine,foe,opt,next,now) {
     '<footer><button class="btn" data-close>돌아가기</button>'+
     (opt.link?'':'<button class="btn" data-edit>'+(now && now.focus?now.focus+'대 이동':'진형 수정')+'</button><button class="btn gold" data-retry>'+(next?'다음 상대':'다시 도전')+'</button>')+'</footer>';
 }
-var WINDOW=36, FIRST=80, EVERY=200;
+var WINDOW=36, FIRST=80, EVERY=200, PREVIEW=40;
 D.fiveField=function(a,b,opt) {
   var seed=opt.seed||1+Math.floor(Math.random()*2147483646), battle=D.fiveBattle(a,b,{seed:seed});
   if(!battle){U.toast('진형을 다시 확인해 주세요.');return null;}
@@ -134,7 +140,7 @@ D.fiveField=function(a,b,opt) {
   var rule=D.FIVE_BATTLE;
   function foeOrder(round){return round%2===0 && opt.plan>1?opt.plan:1;}
   var o=U.overlay('<header class="sr-head"><b>'+mode+' · '+U.esc(opt.foe)+'</b><span></span><button data-close aria-label="나가기">×</button></header>'+
-    squad(foe,guest?a:b,true)+'<div class="fv-land"><canvas></canvas><strong></strong></div>'+squad(mine,guest?b:a,false)+
+    squad(foe,guest?a:b,true)+'<div class="fv-land"><canvas></canvas><strong></strong><small></small></div>'+squad(mine,guest?b:a,false)+
     '<div class="fv-pad"><p aria-live="polite"></p><i><em></em></i>'+
     '<button type="button" data-order="2"><b>패링</b><small>피해 −'+Math.round(100*rule.guard[2])+'%</small></button>'+
     '<button type="button" data-order="3"><b>돌파</b><small>공격 +'+Math.round(100*rule.drive)+'%</small></button>'+
@@ -166,10 +172,18 @@ D.fiveField=function(a,b,opt) {
   size();
   var hud=o.querySelector('header span'), banner=o.querySelector('.fv-land strong'), pad=o.querySelector('.fv-pad');
   var note=pad.querySelector('p'), pin=pad.querySelector('em'), keys=pad.querySelectorAll('button');
-  var turns=link?null:[], recall='';
+  var turns=link?null:[], recall='', hits, peaks={};
   function settle(){
     // 방어 소진 또는 엇박 발동 후에도 처음 판정된 지휘와 최종 실적을 함께 보관한다.
-    if(turns.length)turns[turns.length-1].total=previous?previous.total:0;
+    if(!turns.length)return;
+    var turn=turns[turns.length-1];
+    turn.total=previous?previous.total:0;
+    // 맹주마다 두 번 이상 맞고 피해가 가장 컸던 지휘 한 번만 추린다.
+    Object.keys(hits).forEach(function(gen){
+      var hit=hits[gen];
+      if(hit.count>=2 && (!peaks[gen] || hit.damage>peaks[gen].damage))
+        peaks[gen]={sec:turn.sec,count:hit.count,damage:hit.damage};
+    });
   }
   var elapsed=0, gate=FIRST, input=null, at=null, zone=22, lastUntil=0, report='', previous=null;
   var last=performance.now(), start=last+(U.calm()?500:1600), raf, wait=false, doneAt=0, finished=false;
@@ -178,6 +192,23 @@ D.fiveField=function(a,b,opt) {
   });
   var state={battle:battle,view:V,abort:function(){o.close();}};
   o.five=state;
+  var peak=!link && opt.last && opt.last.peak;
+  if(peak && !D.fiveMoves(opt.last,guest?b:a))peak=null;
+  var marked=peak && cells.find(function(c){return c.u.side===side && c.u.generation===opt.last.focus;});
+  var cue=o.querySelector('.fv-land small'), phase=0;
+  function pressure(){
+    var tick=battle.tick-peak.sec*20;
+    var stage=battle.done || marked.u.dead || tick<-(WINDOW+PREVIEW) || tick>=rule.rally+60 ? 0 :
+      tick<=0 ? 1 : tick<rule.rally ? 2 : 3;
+    if(stage===phase)return;
+    phase=stage;
+    marked.el.classList.toggle('fv-mark',!!stage);
+    var gen=marked.u.generation;
+    if(!stage)put(cue,'');
+    else if(stage===1)put(cue,'지난 판 '+peak.sec+'초 지휘 뒤 · '+gen+'대 '+peak.count+'회 피격');
+    else if(stage===2)put(cue,gen+'대가 지난 판에 받은 피해 '+amount(peak.damage));
+    else put(cue,gen+'대가 받은 피해 · '+amount(peak.damage)+' → '+amount(hits[gen]?hits[gen].damage:0));
+  }
   function gaugeZone(){
     var past=!link && opt.last && opt.last.turns[(gate-FIRST)/EVERY];
     recall=past?'지난 판 '+effect(past,true)+' · ':'';
@@ -218,16 +249,24 @@ D.fiveField=function(a,b,opt) {
     var us=0,them=0;
     cells.forEach(function(c){
       var pct=c.u.dead?0:Math.max(0,Math.ceil(c.u.hp*100/c.u.mhp)), power=c.u.dead?0:Math.floor(c.u.uc||0);
-      var soon=power>=85 && p>=-40 && p<WINDOW && !battle.done;
+      var soon=power>=85 && p>=-PREVIEW && p<WINDOW && !battle.done;
       if(c.soon!==soon){c.soon=soon;c.el.classList.toggle('fv-soon',soon);}
       if(power>=85){if(c.u.side===side)us++;else them++;}
+      // 연타를 맞아도 직전 체력 흔적을 길게 늘이지 않는다. 회복하거나 쓰러지면 즉시 걷는다.
+      if(c.trail && (battle.tick>=c.trail || pct>c.hp || !pct || battle.done)){
+        c.trail=0; c.el.style.removeProperty('--fv-loss');
+      }
       if(pct!==c.hp){
+        if(pct && pct<c.hp && !c.trail && !battle.done){
+          c.trail=battle.tick+12; c.el.style.setProperty('--fv-loss',c.hp+'%');
+        }
         c.hp=pct; c.bar.style.width=pct+'%'; c.el.classList.toggle('down',pct===0);
       }
       if(power!==c.uc){c.uc=power; c.power.style.width=power+'%';}
       var g=battle.active(c.u.side), stance=g && g.grade>1?g.grade:0;
       if(c.stance!==stance){c.stance=stance; c.el.dataset.stance=stance;}
     });
+    if(marked)pressure();
     put(banner,wait?'상대와 맞추는 중':last<start?'우리 진영은 아래쪽':'');
     pad.classList.toggle('open',open);
     keys.forEach(function(key){
@@ -247,10 +286,10 @@ D.fiveField=function(a,b,opt) {
     var foePlan=link?1:foeOrder((gate-FIRST)/EVERY);
     var forecast=foePlan>1?'상대 '+orders[foePlan]+' 예정':'';
     var ready=forecast?forecast+' · 금빛 칸에서 지휘하세요':us+them?'필살기 임박　우리 '+us+'명 · 상대 '+them+'명':'금빛 칸에 맞춰 지휘하세요';
-    var hint=p>=-40?recall+(forecast?forecast+' · ':''):'';
+    var hint=p>=-PREVIEW?recall+(forecast?forecast+' · ':''):'';
     put(note,battle.done?'전투 종료':wait?'양쪽 기록을 확인하고 있어요.':battle.tick===gate?'판정 중':open?
       (input==null?ready:['타이밍을 놓쳤어요','한 번 방어 준비','정확해요! 패링 준비','정확해요! 돌파 준비','정확해요! 엇박 돌파 준비'][input]):
-      battle.tick<lastUntil?feedback():(hint||'안 누르면 자동 방어 · ')+(p>=-40 && recall && forecast?'':'지휘까지 ')+Math.ceil(-p/20)+'초');
+      battle.tick<lastUntil?feedback():(hint||'안 누르면 자동 방어 · ')+(p>=-PREVIEW && recall && forecast?'':'지휘까지 ')+Math.ceil(-p/20)+'초');
   }
   function advance(){
     if(battle.tick===gate) {
@@ -258,9 +297,9 @@ D.fiveField=function(a,b,opt) {
       if(other==null)return false;
       if(turns){
         settle();
-        turns.push({sec:gate/20,grade:my,foe:other});
+        hits={}; turns.push({sec:gate/20,grade:my,foe:other});
       }
-      battle.guard(side,my); battle.guard(opposite(side),other);
+      battle.guard(side,my,hits); battle.guard(opposite(side),other);
       previous=battle.active(side) || battle.queued(side);
       report=my===1?'한 번 방어 · 다음 한 방을 줄여요':'이번 방어 실패';
       lastUntil=gate+(my===4 || other===4?2*rule.rally:my===1?rule.span:rule.rally)+1;
@@ -294,7 +333,7 @@ D.fiveField=function(a,b,opt) {
       var sheet=o.querySelector('.sheet');
       var next=opt.onWin && battle.win==='ally' && opt.onWin();
       if(turns)settle();
-      var nowReview=link?null:review(battle,mine,foe,turns);
+      var nowReview=link?null:review(battle,mine,foe,turns,peaks);
       sheet.innerHTML=result(battle,mine,foe,opt,next,nowReview);
       if(nowReview && opt.remember)opt.remember(nowReview);
       if(!link){
