@@ -5,7 +5,8 @@ module.exports=async(page,shot,L)=>{
   const result=await page.evaluate(()=>{
     const D=DS,save=JSON.stringify(D.G.save),cv=document.createElement('canvas'),g=cv.getContext('2d',{willReadFrequently:true});
     let n=0;
-    for(const id of ['gambit','namora'])for(const big of [false,true])for(const right of [false,true])
+    for(const id of ['gambit'])      // 네이모라는 sk2 에서 새 장면으로 바뀌었다
+    for(const big of [false,true])for(const right of [false,true])
       for(const mode of ['full','inherit','cancel','batch','move','calm','auto','lite']){
         const w=D.WI[id],cards=id==='gambit',base=D.wiUlt(id,big),key=mode==='inherit'?D.ascUltSk(base):base;
         const s=D.skillSample(w.cls,w,key,true),m=s.sim,u=m.byId[m.heroId],v=new D.View(cv);
@@ -65,13 +66,9 @@ module.exports=async(page,shot,L)=>{
       }
     return [n,D.skfx.stat.err,save===JSON.stringify(D.G.save)];
   });
-  L.assert(result.join()==='64,0,true','카드와 물기둥의 적중, 추적, 중단과 저장 '+result);
+  L.assert(result.join()==='32,0,true','카드와 물기둥의 적중, 추적, 중단과 저장 '+result);
   const replay=require('./skill-replay');
   await replay(page,shot,L,'gambit',[6,10,15,23,29],(mark,labels)=>{
     if(mark===29)L.assert(labels[0].includes('5타')&&labels[1].includes('11타'),'다섯 번과 열한 번 '+labels);
-  });
-  await L.closeAll(page);
-  await replay(page,shot,L,'namora',[8,15,20,24,29],(mark,labels)=>{
-    if(mark===29)L.assert(labels[0].includes('3타')&&labels[1].includes('6타'),'세 번과 여섯 번 '+labels);
   });
 };
