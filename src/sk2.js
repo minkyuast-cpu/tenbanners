@@ -39,6 +39,7 @@ K.hero = function (id, spec) {
     if (DS.skfx && DS.skfx.DEFS) delete DS.skfx.DEFS[DS.wiUlt(id, q[1])];      // 옛 한 방과의 견줌(skdmg)은 새 설계에 맞지 않는다
     SHAPE.forEach(function (key) { delete S[key]; });
     for (k in N) S[k] = N[k];
+    if (weak) { weak = weak.split(' 전법 · ')[0]; var rb = S.ride && DS.rideBook && DS.rideBook[S.ride]; if (rb) weak += ' 전법 · ' + rb.name + ': ' + rb.text; }      // 기병 전법(ride)은 적지 않으면 옛것이 이어지고 null 이면 끈다. 글은 쓸 때만 붙는다
     S.desc = N.desc + (weak ? ' 약점:' + weak : '');
     S.tempo = { kind: 'z', name: K.ARCH[spec.arch] || spec.arch.replace(/^new:/, '') }; S.sk2 = spec.arch;      // 조각(pieces)이 없으니 엔진은 적힌 박자 그대로 푼다. 도감은 이 이름을 꼬리표로 보인다
     delete DS.SKILLS['xu_' + DS.wiUlt(id, q[1])];      // 11단이 물려받는 짝은 새 설계에서 다시 만든다 (asc.js)

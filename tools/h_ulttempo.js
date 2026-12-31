@@ -76,10 +76,7 @@ function targetHits(a){return a.hits.filter(e=>e.id===a.foes[0].id).length;}
 A.ok(targetHits(fight('toni',true,{step:dodge}))<10,'범위를 벗어나면 피한다');
 A.equal(targetHits(fight('curie',true,{step:dodge})),9,'첫 적을 따라가는 폭발');
 const weak=(s,u,foes)=>{foes[0].hp=1;};
-const chase=fight('greenarrow',true,{setup:weak});
-A.equal(targetHits(chase),1);
-A.equal(chase.hits.filter(e=>e.strikes).length,20);
-A.ok(chase.hits[1].id!==chase.foes[0].id);
+// 그린 애로우의 「조각 20타가 다음 적을 쫓는다」는 sk2 에서 없어졌다 (튕기는 화살은 엔진의 chain)
 A.equal(fight('luffy',true,{setup:weak}).hits.length,1);
 // 한 타의 1/4을 반올림해 백 번 더하지 않는다. 보호막과 합동기, 반사는 공격 전체로 견준다.
 for(const setup of [

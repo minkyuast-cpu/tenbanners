@@ -6,10 +6,12 @@ var DS = globalThis.DS = globalThis.DS || {};
 'use strict';
 var K = DS.sk2, X = DS.skfx, U = DS.ultfx; if (!K) return;
 function E(o, b) { if (b) o.b = b; return o; }
+// 옛 병과 방향 장면(direction.js)도 그리지 않는다: 틀의 QUIET 에는 scene 이 없어 옛 줄기 그림이 새 장면 위에 남는다
+var MUTE = { floor: 0, delay: 0, span: 0.01, draw: function () {}, scene: function () {} };
 
 // ───────── 드라큘라 · 망토가 찢어져 피박쥐 떼가 된다 ─────────
 K.pet('dr_bat', { name: '피박쥐', base: 'm_griffin', sprite: 'sk2_dr_bat', hp: 0.5, leech: 0.5, over: { rng: [1, 1] }, c: ['#e0304a', '#1a0610', '#ffc8d0'] });
-K.hero('dracula', { arch: 'legion', c: ['#e0304a', '#1a0610', '#ffc8d0'],
+K.hero('dracula', { solo: MUTE, arch: 'legion', c: ['#e0304a', '#1a0610', '#ffc8d0'],
   base: { name: '피의 밤', tg: 'self', area: 'r2', side: 'enemy', fx: 'dark', ic: 'drain', beats: [0.55],
     eff: [{ t: 'dmg', m: 0.9, type: 'magic', drain: 0.5 }, { t: 'buff', s: 'def', p: -20, dur: 10 }, { t: 'wPet', pet: 'dr_bat', n: 6, dur: 8, k: 0.35, ka: 0.38, kh: 0.3, kd: 0.8 }],
     desc: '망토를 펴면 붉은 달빛이 깔리고 망토 끝이 찢어져 피박쥐 여섯이 된다. 둘레 2칸 적에게 흑마법 90%, 방어 −20% (10초). 박쥐는 8초 동안 적을 물고, 문 피해의 절반만큼 내가 회복한다.' },
@@ -18,7 +20,7 @@ K.hero('dracula', { arch: 'legion', c: ['#e0304a', '#1a0610', '#ffc8d0'],
     desc: '하늘이 검붉게 물들고 박쥐 떼가 두 배로 쏟아진다. 둘레 2칸 적에게 흑마법 110%, 방어 −30% (12초)와 둔화. 피박쥐 아홉이 9초 동안 물고, 문 피해의 절반만큼 내가 회복한다.' } });
 
 // ───────── 탄지로 · 몸을 비틀어 물결 칼길로 둘레를 휘감는다 ─────────
-K.hero('tanjiro', { arch: 'sweep', c: ['#3aa8ff', '#0a2a5a', '#e8f8ff'],
+K.hero('tanjiro', { solo: MUTE, arch: 'sweep', c: ['#3aa8ff', '#0a2a5a', '#e8f8ff'],
   base: { name: '물의 호흡', tg: 'enemy', rng: [1, 2], fx: 'water', ic: 'wave', beats: [0.25, 0.5, 0.8],
     eff: [{ t: 'dmg', m: 0.8 }, { t: 'dmg', m: 0.13, to: 'foe', r: 1, at: 'tgt' }, E({ t: 'dmg', m: 0.8 }, 1), E({ t: 'dmg', m: 0.13, to: 'foe', r: 1, at: 'tgt' }, 1), E({ t: 'dmg', m: 0.95 }, 2), E({ t: 'dmg', m: 0.13, to: 'foe', r: 1, at: 'tgt' }, 2),
       E({ t: 'wMore', when: 'water', m: 0.9, say: '물가의 칼' }, 2), E({ t: 'gauge', v: -35, to: 'self' }, 2)],
@@ -29,7 +31,7 @@ K.hero('tanjiro', { arch: 'sweep', c: ['#3aa8ff', '#0a2a5a', '#e8f8ff'],
     desc: '물결 칼길이 붉은 불길로 바뀐다. 네 번 감아 돌며 적 하나에게 모두 320%, 그 둘레 적에게도 조금씩. 마지막 한 바퀴는 칼을 높이 들어 큰 원을 긋고 불태운다. 물가에서는 한 번 더 110%.' } });
 
 // ───────── 존 스노우 · 눈보라가 내려앉아 땅이 언다 ─────────
-K.hero('jonsnow', { arch: 'field', c: ['#cfe8ff', '#1a2a44', '#ffffff'],
+K.hero('jonsnow', { solo: MUTE, arch: 'field', c: ['#cfe8ff', '#1a2a44', '#ffffff'],
   base: { name: '겨울이 온다', tg: 'self', area: 'r2', side: 'enemy', fx: 'frost', ic: 'gust', beats: [0.35, 1.25],
     eff: [{ t: 'dmg', m: 0.4, type: 'magic', stat: 'atk' }, { t: 'status', s: 'slow', dur: 10 }, E({ t: 'dmg', m: 1.25, type: 'magic', stat: 'atk', vs: 'slow', vx: 1.5 }, 1)],
     zone: { dur: 6, every: 2, to: 'foe', eff: [{ t: 'dmg', m: 0.25, type: 'magic', stat: 'atk' }, { t: 'status', s: 'slow', dur: 3 }] },
@@ -42,7 +44,7 @@ K.hero('jonsnow', { arch: 'field', c: ['#cfe8ff', '#1a2a44', '#ffffff'],
 // ───────── 대너리스 · 검붉은 용이 내려와 곁을 날며 불을 뿜는다 ─────────
 K.pet('dn_dragon', { name: '검붉은 용', base: 'm_griffin', sprite: 'sk2_dn_dragon', hp: 1.2, over: { rng: [1, 2] }, pulse: { every: 3, first: 3, r: 2, eff: [{ t: 'dmg', m: 0.3, type: 'magic', stat: 'atk' }, { t: 'status', s: 'burn', dur: 4, p: 3 }] }, c: ['#ff6a2a', '#3a0a06', '#ffd28a'] });
 K.pet('dn_whelp', { name: '작은 용', base: 'm_griffin', sprite: 'sk2_dn_whelp', hp: 0.6, c: ['#5ad06a', '#0a2a10', '#e8ffe8'] });
-K.hero('daenerys', { arch: 'beast', c: ['#ff6a2a', '#3a0a06', '#ffd28a'],
+K.hero('daenerys', { solo: MUTE, arch: 'beast', c: ['#ff6a2a', '#3a0a06', '#ffd28a'],
   base: { name: '드라카리스', tg: 'dir', len: 5, fx: 'fire', ic: 'gust', beats: [0.7],
     eff: [{ t: 'dmg', m: 1.6, type: 'magic', stat: 'atk' }, { t: 'status', s: 'burn', dur: 8, p: 3 }, { t: 'hazard', k: 'fire', dur: 5, p: 3 }, { t: 'buff', s: 'def', p: -35, dur: 10, to: 'self' }, { t: 'wPet', pet: 'dn_dragon', n: 1, dur: 10, k: 0.5, ka: 0.6, kh: 0.8, kd: 1 }],
     desc: '큰 날개 그림자가 땅을 덮고 검붉은 용이 내려와 직선 5칸에 불을 뿜는다. 160%, 불태우고 불탄 땅이 5초 남는다. 용은 10초 동안 곁에서 싸우며 3초마다 둘레에 불을 뿜는다. 그동안 내 방어 −35%.' },
@@ -51,7 +53,7 @@ K.hero('daenerys', { arch: 'beast', c: ['#ff6a2a', '#3a0a06', '#ffd28a'],
     desc: '검붉은 용 곁으로 초록 용과 흰 용이 함께 내려와 세 갈래로 불을 뿜는다. 직선 6칸 190%, 크게 불태우고 불탄 땅 6초. 큰 용은 12초, 작은 용 둘은 6초 동안 싸운다. 그동안 내 방어 −25%.' } });
 
 // ───────── 피터 팬 · 요정 가루로 다 함께 떠오른다 ─────────
-K.hero('peterpan', { arch: 'hymn', c: ['#ffe27a', '#2a5a2a', '#fffbe0'],
+K.hero('peterpan', { solo: MUTE, arch: 'hymn', c: ['#ffe27a', '#2a5a2a', '#fffbe0'],
   base: { name: '요정 가루', tg: 'self', area: 'all', side: 'ally', fx: 'buffGold', ic: 'haste', beats: [0.2],
     eff: [{ t: 'buff', s: 'quick', p: 20, dur: 10 }, { t: 'wAloft', n: 3, dur: 10 }],
     desc: '작은 빛 요정이 아군 머리 위를 한 바퀴 돌며 금빛 가루를 뿌린다. 모든 아군의 행동 소모 −20% (10초). 가까운 아군 셋이 10초 동안 떠올라 땅의 위험과 붙어 때리는 공격을 피한다.' },
@@ -60,7 +62,7 @@ K.hero('peterpan', { arch: 'hymn', c: ['#ffe27a', '#2a5a2a', '#fffbe0'],
     desc: '요정이 큰 원을 그리며 가루를 흩뿌리고 별빛 길이 열린다. 모든 아군의 행동 소모 −30% (14초). 가까운 아군 다섯이 14초 동안 떠오른다.' } });
 
 // ───────── 링크 · 맞은 적이 시간째 멈춘다 ─────────
-K.hero('link', { arch: 'time', c: ['#ffd23a', '#2a4a10', '#fff8c8'],
+K.hero('link', { solo: MUTE, arch: 'time', c: ['#ffd23a', '#2a4a10', '#fff8c8'],
   base: { name: '시간 멈춤 화살', tg: 'enemy', rng: [2, 7], fx: 'mark', ic: 'mark', beats: [0.12],
     eff: [{ t: 'dmg', m: 1.6 }, { t: 'wStasis', dur: 2.5, k: 0.3 }],
     desc: '화살촉이 노랗게 빛난다. 맞은 적이 회색으로 2.5초 동안 멈춘다 (160%). 멈춘 동안 받은 피해가 노란 화살표로 쌓였다가 풀릴 때 30% 더해 한꺼번에 터진다.' },
@@ -69,7 +71,7 @@ K.hero('link', { arch: 'time', c: ['#ffd23a', '#2a4a10', '#fff8c8'],
     desc: '0.4초 모아 쏜다. 맞은 적이 2.5초 동안 멈춘다 (200%). 쌓인 피해가 50% 더해 터지고, 그 힘으로 두 칸 날아간다.' } });
 
 // ───────── 루피 · 한 적 앞에 주먹 구름 ─────────
-K.hero('luffy', { arch: 'flurry', c: ['#ff3a2a', '#3a0a06', '#ffe0a0'],
+K.hero('luffy', { solo: MUTE, arch: 'flurry', c: ['#ff3a2a', '#3a0a06', '#ffe0a0'],
   base: { name: '고무고무 총난타', tg: 'enemy', rng: [1, 4], fx: 'fist', fist: true, ic: 'fist', beats: [0.2, 0.34, 0.48, 0.62, 0.8],
     eff: [{ t: 'dmg', m: 0.6 }, E({ t: 'dmg', m: 0.6 }, 1), E({ t: 'dmg', m: 0.6 }, 2), E({ t: 'dmg', m: 0.6 }, 3), E({ t: 'dmg', m: 0.6 }, 4), E({ t: 'knock', n: 1 }, 4)],
     desc: '팔을 고무처럼 뒤로 늘였다가 튕겨 4칸 안의 적 하나에게 주먹 구름을 다섯 묶음 퍼붓는다. 모두 300%. 마지막에 두 손바닥으로 밀어 날린다. 그 적이 쓰러지면 남은 주먹은 곁의 적에게.' },
@@ -79,7 +81,7 @@ K.hero('luffy', { arch: 'flurry', c: ['#ff3a2a', '#3a0a06', '#ffe0a0'],
 
 // ───────── 나루토 · 연기 넷이 펑, 같은 모습들이 달려든다 ─────────
 K.pet('nr_clone', { name: '분신', base: 'm_sword', sprite: 'sk2_nr_clone', clone: true, hp: 0.6, rise: 'nr_pop', c: ['#ff9a2a', '#3a1a06', '#fff2c8'] });
-K.hero('naruto', { arch: 'clone', c: ['#ff9a2a', '#3a1a06', '#fff2c8'],
+K.hero('naruto', { solo: MUTE, arch: 'clone', c: ['#ff9a2a', '#3a1a06', '#fff2c8'],
   base: { name: '그림자 분신', tg: 'self', area: 'r2', side: 'enemy', fx: 'fist', fist: true, ic: 'fist', beats: [0.35, 0.75], wx: [{ k: 'clone', pop: 10 }],
     eff: [{ t: 'dmg', m: 1, type: 'magic', stat: 'mix' }, { t: 'wPet', pet: 'nr_clone', n: 4, dur: 10, k: 0.45, ka: 0.8, kh: 0.5, kd: 0.8 }, E({ t: 'dmg', m: 1.6, type: 'magic', stat: 'mix' }, 1), E({ t: 'knock', n: 1 }, 1)],
     desc: '연기 넷이 펑펑 터지며 같은 모습의 분신이 선다. 분신이 사방에서 달려들어 둘레 2칸에 100%, 분신 둘이 받친 회오리 주먹 160%. 분신은 10초 동안 싸운다.' },
@@ -88,7 +90,7 @@ K.hero('naruto', { arch: 'clone', c: ['#ff9a2a', '#3a1a06', '#fff2c8'],
     desc: '연기가 열 군데서 터지고 분신 다섯이 달려들어 120%. 분신들이 나를 하늘로 던져 큰 회오리를 내리꽂는다 200%. 분신은 12초 동안 싸운다.' } });
 
 // ───────── 요다 · 작은 손 앞의 초록 막 ─────────
-K.hero('yoda', { arch: 'counter', c: ['#7aff8a', '#0a3a14', '#e8ffe8'],
+K.hero('yoda', { solo: MUTE, arch: 'counter', c: ['#7aff8a', '#0a3a14', '#e8ffe8'],
   base: { name: '포스', tg: 'self', area: 'r2', side: 'enemy', fx: 'holy', ic: 'gust', beats: [0.45],
     eff: [{ t: 'dmg', m: 1.6, type: 'magic' }, { t: 'wHold', dur: 1 }, { t: 'knock', n: 2 }, { t: 'wDeflect', dur: 6, p: 0.5 }],
     desc: '눈을 감고 손바닥을 펴면 둘레 2칸 적이 천천히 떠오른다. 손을 밀어 내던져 160%, 2칸 밀어낸다. 초록 막이 남아 6초 동안 날아오는 화살과 마법의 절반을 되돌린다.' },
@@ -97,7 +99,7 @@ K.hero('yoda', { arch: 'counter', c: ['#7aff8a', '#0a3a14', '#e8ffe8'],
     desc: '막이 두 겹으로 커진다. 둘레 2칸 적을 띄워 80%, 내던져 120%, 3칸 밀어낸다. 8초 동안 날아오는 것의 70%를 초록 빛줄기로 되돌린다.' } });
 
 // ───────── 다스 베이더 · 쥔 손에 목이 걸려 끌려온다 ─────────
-K.hero('darthvader', { arch: 'gather', c: ['#ff3a3a', '#0a0a0e', '#ffd0d0'],
+K.hero('darthvader', { solo: MUTE, arch: 'gather', c: ['#ff3a3a', '#0a0a0e', '#ffd0d0'],
   base: { name: '어둠의 손', tg: 'enemy', rng: [2, 6], fx: 'dark', ic: 'drain', beats: [0.45, 1.0, 1.5],
     eff: [{ t: 'dmg', m: 0.65, type: 'magic' }, { t: 'wPullTo', r: 2, n: 2 }, { t: 'wHold', dur: 1.5 }, { t: 'buff', s: 'atk', p: -25, dur: 10, to: 'foe', r: 2, at: 'tgt' },
       E({ t: 'dmg', m: 0.65, type: 'magic' }, 1), E({ t: 'dmg', m: 0.1, type: 'magic', to: 'foe', r: 1, at: 'tgt' }, 1), E({ t: 'dmg', m: 0.85, type: 'magic' }, 2), E({ t: 'dmg', m: 0.15, type: 'magic', to: 'foe', r: 1, at: 'tgt' }, 2)],
@@ -108,7 +110,7 @@ K.hero('darthvader', { arch: 'gather', c: ['#ff3a3a', '#0a0a0e', '#ffd0d0'],
     desc: '붉은 빛이 손끝에 감돈다. 적 하나의 목을 쥐어 띄우고 둘레 적을 끌어와 공중에서 부딪친다. 세 번 조여 모두 280%, 마지막에 땅에 내리꽂아 묶는다. 둘레 2칸 적의 공격 −35% (12초).' } });
 
 // ───────── 웬즈데이 · 검은 실이 적을 꿰맨다 ─────────
-K.hero('wednesday', { arch: 'chain', c: ['#b06aff', '#0a0610', '#efe0ff'],
+K.hero('wednesday', { solo: MUTE, arch: 'chain', c: ['#b06aff', '#0a0610', '#efe0ff'],
   base: { name: '검은 실', tg: 'multi', n: 3, area: 'single', fx: 'poison', ic: 'plague', beats: [0.5, 1.0],
     eff: [{ t: 'dmg', m: 1, type: 'magic' }, { t: 'wHold', dur: 1.5 }, E({ t: 'status', s: 'poison', dur: 10, p: 4 }, 1), E({ t: 'dmg', m: 0.8, type: 'magic' }, 1)],
     desc: '무표정하게 바늘을 들면 검은 실이 적에서 적으로 튀며 셋을 꿰어 묶는다 (100%, 1.5초 멈춤). 실을 당기면 보랏빛 독이 실을 타고 번진다 (80%, 중독).' },
@@ -117,7 +119,7 @@ K.hero('wednesday', { arch: 'chain', c: ['#b06aff', '#0a0610', '#efe0ff'],
     desc: '실이 넷을 꿰어 묶는다 (120%, 1.5초 멈춤). 검은 까마귀 떼가 실 위에 내려앉아 쪼면 독이 번진다 (100%, 크게 중독).' } });
 
 // ───────── 알라딘 · 양탄자와 램프의 푸른 연기 손 ─────────
-K.hero('aladdin', { arch: 'trick', c: ['#4ab8ff', '#3a1a5a', '#fff0b0'],
+K.hero('aladdin', { solo: MUTE, arch: 'trick', c: ['#4ab8ff', '#3a1a5a', '#fff0b0'],
   base: { name: '양탄자와 램프', tg: 'dir', len: 6, fx: 'holy', ic: 'gust', beats: [0.12],
     eff: [{ t: 'dmg', m: 1.8, type: 'magic', stat: 'atk' }, { t: 'wWish', n: 1, hp: 15, atk: 25, m: 1.2 }, { t: 'buff', s: 'def', p: -30, dur: 6, to: 'self' }],
     desc: '양탄자에 올라 직선 6칸을 날며 180%. 멈추면 램프를 문지르고, 푸른 연기 손이 손가락 하나를 편다: 아군 모두 체력 15%, 아군 모두 공격 +25%, 맞은 적에게 120% 더 가운데 하나. 내린 뒤 6초 동안 내 방어 −30%.' },
@@ -126,7 +128,7 @@ K.hero('aladdin', { arch: 'trick', c: ['#4ab8ff', '#3a1a5a', '#fff0b0'],
     desc: '직선 6칸을 날며 220%. 푸른 연기 손이 두 번 손가락을 펴 선물 둘을 준다. 내린 뒤 6초 동안 내 방어 −30%.' } });
 
 // ───────── 레골라스 · 부챗살 화살비 ─────────
-K.hero('legolas', { arch: 'barrage', c: ['#9ae86a', '#1a3a10', '#f4ffe0'],
+K.hero('legolas', { solo: MUTE, arch: 'barrage', c: ['#9ae86a', '#1a3a10', '#f4ffe0'],
   base: { name: '쉬지 않는 화살', tg: 'multi', n: 4, area: 'single', fx: 'arrow', ic: 'volley', beats: [0.2, 0.42],
     eff: [{ t: 'dmg', m: 1.1 }, E({ t: 'dmg', m: 1.1 }, 1), E({ t: 'status', s: 'slow', dur: 6 }, 1)],
     desc: '한쪽 무릎을 꿇고 시위를 연달아 당긴다. 화살이 부챗살처럼 흩어져 네 적에게 두 번씩 꽂힌다. 모두 220%, 둔화.' },

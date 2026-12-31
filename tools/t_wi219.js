@@ -109,7 +109,7 @@ module.exports = async function (page, shot, L) {
   A(c.doom >= 1 && c.end >= 1 && c.v > 0, '이타도리 (kenshiro): the hidden blow goes off a few seconds later (' + JSON.stringify(c) + ')');
   c = await ev(() => window.__w3('w_kenshiro', function (c) { }, function (c, L) { c.sim.result = 'win'; for (var i = 0; i < 80; i++) { c.sim.acc = 0; c.sim.tick(0.05); } var x = c.sim.drain().filter(function (e) { return e.t === 'wiDoomEnd'; }).length; return { left: (c.sim._wDmL || []).length, x: x }; }, true, 4));
   A(c.left === 0 && c.x === 0, '이타도리 (kenshiro): when the fight ends first, nothing goes off later (' + JSON.stringify(c) + ')');
-  c = await ev(() => window.__w3('w_leejema', function (c) { c.sim.units.forEach(function (v) { if (v.side === c.u.side) v.buffs = {}; }); }, function (c) { var u = c.u, r = {}; c.sim.units.forEach(function (v) { if (v.side !== u.side || v.dead || v.role === 'shade') return; var k = v.buffs.def ? 'def' : v.buffs.quick ? 'quick' : v.buffs.atk ? 'atk' : 'heal'; r[v.cls || v.type] = k; }); return r; }, true, 2));
+  c = await ev(() => window.__w3('w_leejema', function (c) { c.sim.units.forEach(function (v) { if (v.side === c.u.side) v.buffs = {}; }); }, function (c) { var u = c.u, r = {}; c.sim.units.forEach(function (v) { if (v.side !== u.side || v.dead || v.role === 'shade') return; var k = v.buffs.def ? 'def' : v.buffs.quick ? 'quick' : v.buffs.atk ? 'atk' : 'heal'; r[v.cls || v.type] = k; }); return r; }, true, 30));      // sk2: 체질 깃발은 두 번째 박자(1.2초)에 북돋운다
   A(Object.keys(c).length >= 2 && new Set(Object.values(c)).size >= 2, '이제마: each ally gets a different help by class ' + JSON.stringify(c));
   // 약점
   const DB = [];
