@@ -69,7 +69,7 @@ module.exports=async(p,shot,L)=>{
       if(mode!=='cancel'&&count.length!==D.SKILLS[base].beats.length)bad.push(key+' 박자');
       hits[key]=count.length;ends[mode]=(ends[mode]||0)+1;
     }
-    for(const id of ['robinhood','gumiho','asura_dance']){
+    for(const id of ['robinhood','asura_dance']){      // sk2: 구미호는 새 장면이라 옛 여우 그림 검사에서 뺐다
       for(const mode of ['cancel','calm','lite','auto','full'])replay(id,mode,false,false);
       if(id!=='asura_dance')for(const side of [false,true])replay(id,'full',side,true);
     }
@@ -78,7 +78,7 @@ module.exports=async(p,shot,L)=>{
   },progress);
   console.log(JSON.stringify(report));
   L.assert(report.total===390&&report.kinds.includes('asuraScript')&&report.n>=4&&!report.errors&&report.same&&!report.bad.length,'개별 명단과 양쪽 시전, 절약, 추격과 중단');
-  for(const id of ['robinhood','gumiho']){
+  for(const id of ['robinhood']){      // sk2: 구미호의 옛 각성 타수(9타)는 새 장면에 없다
     // 직전 창의 닫힘 애니메이션 복제본에는 클릭 처리기가 없다. 새로 연 도감만 멈춘다.
     await p.evaluate(id=>DS.skillPair(id).querySelector('[data-hold]').click(),id);
     await L.sleep(380);

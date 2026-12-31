@@ -10,20 +10,20 @@ module.exports=async(page,shot,L)=>{
       zhangfei:['zf_roar'],jumong:['jumong_bow','jumong_arrow'],
       davinci:['dav_plan','dav_fly','dav_boom'],napoleon:['np_dawn','np_round'],
       heojun:['hj_leaf','hj_steam'],euljimundeok:['sluice'],
-      simcheong:['inDang','seaBell'],haesol:['seaStars'],bitna:['dawnbell'],
+      simcheong:['sc_lotus'],haesol:['seaStars'],bitna:['dawnbell'],
       seongdol:['gatewatch'],byeol:['seaStars'],
       dalma:['moonRoad','moonRider','moonEdge','moonGuide'],muyeong:['inkshadow'],
       kimyusin:['silla_ridge','silla_edge'],jangbogo:['searoad'],xiangyu:['peakBronze','peakFault'],
       choemuseon:['firewheel','choemuseon_blast'],newton:['nw_pull','nw_apple'],
-      seonnyeo:['silkDance'],janggeum:['jg_table'],
+      seonnyeo:['sn_threads'],janggeum:['jg_table'],
       musashi:['void_draw','void_stamp'],wanggeon:['wanggeon_harbor','wanggeon_guard'],
       jeongpyeonggu:['jp_wing','jp_rock'],leejema:['lj_flags','lj_line'],jeonwoochi:['jw_tags'],
       yangmanchun:['ansi_bow','ansi_sign'],leonidas:['leonidas_wall'],
       sejong:['sj_glyph','sj_brush','sj_line'],liubei:['lb_banner','lb_mini'],achilles:['bronze'],
       aladdin:['lampWish'],jeongyakyong:['jk_crane','jk_hook'],
       blackbeard:['smokeWake','smokeKeel'],arthur:['roundtable'],
-      cheokjungyeong:['brokenPikes'],peterpan:['skyCourse'],captainhook:['gunport','saltflash'],
-      valkyrie:['wingLances','wingSeals'],genie:['wishLamp'],
+      cheokjungyeong:['brokenPikes'],peterpan:['skyCourse'],captainhook:['hk_hook','hk_smoke'],
+      valkyrie:['wingLances','wingSeals'],genie:['gn_smoke'],
       odysseus:['signalBed','signalFire'],gandalf:['ashGrain','ashRoots'],
       narae:['narae_wings','narae_letter','narae_strike','narae_arrive','narae_reply']
     };
@@ -38,15 +38,7 @@ module.exports=async(page,shot,L)=>{
       if(!s.cast())throw Error(key+' 첫 시전');
       return {key,m,v};
     }
-    // 심청이 뛰어오를 때 판이 끝나도 몸과 가호가 마지막 위치에 붙어 있지 않아야 한다.
-    for(const result of ['win','lose']){
-      const {m,v}=begin('simcheong',true);
-      v.handle(m.drain());m.t+=.08;v.skClock();v.skFrame(.08);
-      const actor=v.skPoses.find(o=>o.skp&&o.skp.oy);
-      if(!actor||!v.scenes.length||!v.blessings.length)throw Error('종료 직전 자세 누락');
-      m.result=result;v.skFrame(0);
-      if(actor.skp||v.skPoses.length||v.scenes.length||v.blessings.length)throw Error(result+' 종료 뒤 남은 자세');
-    }
+    // sk2: 심청은 연꽃 장면으로 다시 지어 옛 "뛰어오른 몸과 가호" 검사는 뺐다 (src/sk2_5e.js)
     for(const [id,kinds] of Object.entries(groups))for(const awakened of [false,true]){
       const {key,m,v}=begin(id,awakened);
       let seen=false;
