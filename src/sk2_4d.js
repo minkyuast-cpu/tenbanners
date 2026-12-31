@@ -69,7 +69,7 @@ K.hero('seolhwa', { solo: MUTE, arch: 'heal', c: ['#7ae87a', '#1a3a1a', '#f0fff0
     desc: '약비가 네 번 내린다. 모든 아군이 마공의 190%만큼 나누어 회복하고 나쁜 효과가 풀린다. 게이지 +40, 보호막 (10초).' } });
 
 // ───────── 성돌 · 돌문 앞에 방패를 맞대고 늘어선 마을 사람들 ─────────
-K.pet('sd_guard', { name: '마을 방패꾼', base: 'm_sword', sprite: 'sk2_sd_guard', hp: 1.0, still: true, taunt: { r: 1, dur: 2, every: 3 }, c: ['#c8a060', '#3a2a1a', '#f0e0c0'] });
+K.pet('sd_guard', { name: '마을 방패꾼', base: 'm_sword', sprite: 'sk2_sd_guard', size: 1.2, hp: 1.0, still: true, taunt: { r: 1, dur: 2, every: 3 }, c: ['#c8a060', '#3a2a1a', '#f0e0c0'] });
 K.hero('seongdol', { solo: MUTE, arch: 'legion', c: ['#a8a090', '#3a2a1a', '#f0e8d8'],
   base: { name: '돌문 닫기', tg: 'self', area: 'r2', side: 'enemy', fx: 'quake', ic: 'brace', beats: [0.5, 1.0],
     eff: [{ t: 'dmg', m: 0.7 }, E({ t: 'dmg', m: 1.1 }, 1), E({ t: 'taunt', dur: 5 }, 1), E({ t: 'buff', s: 'shd', m: 1, stat: 'atk', dur: 10, to: 'ally', r: 2 }, 1), E({ t: 'wPet', pet: 'sd_guard', n: 3, dur: 10, k: 0.5, ka: 0.15, kh: 0.9, kd: 1.2 }, 1)],
@@ -202,17 +202,29 @@ kind('jh_crack', { L: 1, draw: function (g, p, f, time, V, x, y) {
     beat: function (c, i, L) { var t = tgt(c); if (!i) c.fx('jh_crack', { x: t.q[0], y: t.q[1], tid: t.id, lx: t.q[0], ly: t.q[1], big: big, k2: (B[B.length - 1] - B[0]) / d, lean: c.lite, dur: d }); c.sfx(L ? 'iceBreak' : 'slash').shake(L ? 0.3 : 0.08); if (L) c.stop(0.06); burstAll(c, ['#dfe8ff', '#7ab0ff'], L ? 5 : 2); } });
 });
 
-// ───────── 김독자 · 펼친 책과 몸 둘레로 거꾸로 흐르는 빛의 선 ─────────
-kind('dj_book', { L: 1, draw: function (g, p, f, time, V, x, y) { var a = env(f, 0.1, 0.2), flip = u01((f - 0.2) / 0.4), by = y - 30; g.save(); g.globalAlpha = a; poly(g, [[x, by], [x - 12, by - 3], [x - 12, by + 7], [x, by + 10]], '#ffe8a0'); poly(g, [[x, by], [x + 12, by - 3], [x + 12, by + 7], [x, by + 10]], '#fff4d0');
-  var px = x + 12 * cos(flip * PI); g.globalAlpha = a * 0.9; poly(g, [[x, by], [px, by - 3 - sin(flip * PI) * 4], [px, by + 7 - sin(flip * PI) * 4], [x, by + 10]], '#ffffff');      // 거꾸로 넘어가는 한 장
-  if (f > 0.6) { g.globalAlpha = a; g.fillStyle = '#ff5a5a'; g.fillRect(x + 3, by + 8, 2, 7 + sin(time * 8)); } g.restore(); } });      // 반짝이는 책갈피
-kind('dj_rewind', { L: 1, draw: function (g, p, f, time, V, x, y) { var o = at(V, p), a = env(f, 0.1, 0.25), i; g.save(); for (i = 0; i < 6; i++) { var q = (1 - f * 2 + i / 6 + 4) % 1, an = i * PI / 3; g.globalAlpha = a * 0.8; stroke(g, '#ffe8a0', 1.2, [[o[0] + cos(an) * 10, o[1] - 6 - q * 26], [o[0] + cos(an) * 10, o[1] - 6 - q * 26 + 7]]); } g.restore(); } });      // 위에서 아래로 거꾸로 흐르는 빛
+// ───────── 김독자 · 머리 위에 크게 펼친 책 (글자 없이 빛줄만), 아군마다 거꾸로 감기는 빛의 시곗바늘
+kind('dj_book', { L: 1, draw: function (g, p, f, time, V, x, y) {
+  var a = env(f, 0.08, 0.2), flip = (f * 3) % 1, by = y - 44, W = p.big ? 26 : 20, i;
+  g.save(); g.globalAlpha = a * 0.35; ob(g, x, by + 6, W * 1.6, W * 0.9, '#ffe8a0');
+  g.globalAlpha = a; poly(g, [[x, by], [x - W, by - 5], [x - W, by + 13], [x, by + 18]], '#e8d8a0'); poly(g, [[x, by], [x + W, by - 5], [x + W, by + 13], [x, by + 18]], '#fff4d0');
+  for (i = 1; i < 4; i++) { g.globalAlpha = a * 0.6; stroke(g, '#c8b070', 1, [[x - W + 3, by - 4 + i * 4.4], [x - 3, by + i * 4.4]]); stroke(g, '#c8b070', 1, [[x + 3, by + i * 4.4], [x + W - 3, by - 4 + i * 4.4]]); }      // 글자 대신 빛줄
+  var px = x + W * cos(flip * PI); g.globalAlpha = a * 0.9; poly(g, [[x, by], [px, by - 5 - sin(flip * PI) * 8], [px, by + 13 - sin(flip * PI) * 8], [x, by + 18]], '#ffffff');      // 거꾸로 넘어가는 책장
+  if (f > 0.4) { g.globalAlpha = a; g.fillStyle = '#ff5a5a'; g.fillRect(x + 4, by + 16, 3, 10 + sin(time * 8) * 2); poly(g, [[x + 4, by + 26], [x + 5.5, by + 23], [x + 7, by + 26]], '#ff5a5a'); }      // 반짝이는 책갈피
+  g.restore();
+} });
+kind('dj_rewind', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 아군 둘레로 거꾸로 도는 빛 고리와 시곗바늘, 위에서 아래로 흐르는 빛
+  var o = at(V, p), a = env(f, 0.1, 0.25), cx = o[0], cy = o[1] - 10, R = 13, sp = -f * PI2 * 2, i;
+  g.save(); g.globalAlpha = a * 0.25; ob(g, cx, cy, R + 3, R + 3, '#ffe8a0'); g.globalAlpha = a * 0.9; g.strokeStyle = '#ffe8a0'; g.lineWidth = 1.6; g.beginPath(); g.arc(cx, cy, R, sp, sp + 4.6); g.stroke();
+  poly(g, [[cx + cos(sp) * R - 3, cy + sin(sp) * R], [cx + cos(sp) * R, cy + sin(sp) * R - 4], [cx + cos(sp) * R + 3, cy + sin(sp) * R + 1]], '#ffe8a0');      // 거꾸로 도는 화살 머리
+  stroke(g, '#ffffff', 1.6, [[cx, cy], [cx + cos(sp * 1.5) * R * 0.7, cy + sin(sp * 1.5) * R * 0.7]]);      // 거꾸로 도는 시곗바늘
+  for (i = 0; i < 5; i++) { var q = (1 - (f * 2 + i / 5) % 1); g.globalAlpha = a * 0.8; stroke(g, '#fff4d0', 1.4, [[cx - 12 + i * 6, cy - 22 + q * 30], [cx - 12 + i * 6, cy - 16 + q * 30]]); }
+  g.restore();
+} });
 [false, true].forEach(function (big) {
   K.reg('dokja', big, { motion: big ? '책장을 거꾸로 넘겨 모두 되감기' : '책을 거꾸로 넘겨 아군 되감기',
-    cast: function (c) { start(c, '#ffe8a0', 'rise'); c.sfx('magic'); c.fx('dj_book', { x: c.ux, y: c.uy, dur: 1.5 }); },
-    beat: function (c) { c.sfx('heal'); c.who(true, function (x, y, n, u) { c.fx('dj_rewind', { x: x, y: y, tid: u && u.id, lx: x, ly: y, dur: big ? 1.2 : 0.9 }); }, 8); } });
+    cast: function (c) { start(c, '#ffe8a0', 'rise'); c.sfx('magic'); c.fx('dj_book', { x: c.ux, y: c.uy, big: big, dur: 1.8 }); if (big) c.wash('#ffe8a0', 0.06, 1.0); },
+    beat: function (c) { c.sfx('heal'); c.who(true, function (x, y, n, u) { c.fx('dj_rewind', { x: x, y: y, tid: u && u.id, lx: x, ly: y, dur: big ? 1.4 : 1.1 }); }, 8); } });
 });
-
 // ───────── 한수영 · 펜 선으로 그려져 일어서는 분신 ─────────
 kind('sy_draw', { L: 1, draw: function (g, p, f, time, V, x, y) { var w = V.vu[p.uid], q = out(u01(f / 0.6)), i; if (w) w.alpha = Math.max(0.02, u01((f - 0.4) / 0.4)); g.save(); g.globalAlpha = 1 - u01((f - 0.7) / 0.3); g.strokeStyle = '#14141c'; g.lineWidth = 1.4; g.beginPath();
   var P = [[x - 4, y + 4], [x - 3, y - 8], [x - 6, y - 14], [x, y - 22], [x + 6, y - 14], [x + 3, y - 8], [x + 4, y + 4]], n = Math.ceil(q * (P.length - 1)); g.moveTo(P[0][0], P[0][1]); for (i = 1; i <= n; i++) g.lineTo(P[i][0], P[i][1]); g.stroke(); g.restore(); } });      // 사람 꼴로 그어지는 선
