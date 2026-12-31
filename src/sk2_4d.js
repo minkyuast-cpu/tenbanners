@@ -82,7 +82,7 @@ K.hero('seongdol', { solo: MUTE, arch: 'legion', c: ['#a8a090', '#3a2a1a', '#f0e
 K.hero('dalma', { solo: MUTE, arch: 'dash', c: ['#ffe8a0', '#1a2a4a', '#ffffff'],
   base: { name: '반달 길', tg: 'dir', len: 6, dash: true, ride: 'save', fx: 'charge', ic: 'hoof', beats: [0.35],
     eff: [{ t: 'dmg', m: 2.5 }, { t: 'status', s: 'mark', dur: 8, p: 20 }, { t: 'gauge', v: 25, to: 'ally', r: 2 }],
-    desc: '땅에 반달 빛 길이 깔리고, 말이 그 길을 따라 직선 6칸을 달려 적을 꿰뚫는다 (250%, 표식). 둘레 2칸 아군 게이지 +25. 길 위의 크게 다친 동료는 말에 태워 안전한 곳에 내려 준다.' },
+    desc: '반달 빛 길을 따라 말이 직선 6칸을 달려 적을 꿰뚫는다 (250%, 표식). 둘레 2칸 아군 게이지 +25. 길 위의 크게 다친 동료는 말에 태워 내려 준다.' },
   aw: { name: '보름달 길', tg: 'dir', len: 6, dash: true, ride: 'save', fx: 'charge', ic: 'hoof', beats: [0.5],
     eff: [{ t: 'dmg', m: 3.1 }, { t: 'status', s: 'mark', dur: 10, p: 25 }, { t: 'gauge', v: 40, to: 'ally', r: 3 }],
     desc: '보름달 빛의 길을 달려 적을 꿰뚫는다 (310%, 표식). 둘레 3칸 아군 게이지 +40. 길 위의 다친 동료를 태워 구한다.' } });
