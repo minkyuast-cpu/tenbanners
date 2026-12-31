@@ -931,6 +931,7 @@ DS.egStart = function (s) {
   var e = E(s), sd = DS.standDone ? DS.standDone(s) : null, Y = DS.standYears ? DS.standYears(s) : DS.EG.years, years = DS.ageAdvance ? Y : 0;      // 2.8: 창의 길이 = 이 대의 마지막 물결이 지킨 평화의 해 (치르지 않았으면 스무 해)
 
   var prev = lastDawn(s); if (prev) e.dawn = prev;
+  if (DS.fiveKeep) DS.fiveKeep(s);      // 평화 동안 맹주가 바뀌거나 레벨이 내려가기 전에 이 대의 마지막 모습을 남긴다.
   e.gen += 1; e.on = 1; e.c = {}; delete e.table; delete e.bestTenths; e.t0 = Math.round(+s.time || 0);
   e.pass = { g: e.gen, y: 0, f: years ? 'years' : 'keep', y0: yr(s), L: [], dead: [], nl: 0, na: 0, years: Y };
   if (sd && DS.standWW) passLine(e.pass, yr(s), lines(sd.w > 0 ? 'pass.open' : 'pass.open0', { n: e.gen - 1, ww: DS.standWW(sd.w), yw: DS.standYW(Y) }).map(String));      // 2.8: 창의 첫 줄 (지킨 물결과 평화의 해)
@@ -1275,7 +1276,7 @@ DS.applyClear = function (save, s) {
   return out;
 };
 var fx0 = DS.fixSave;
-if (fx0) DS.fixSave = function (s) { var r = fx0(s); if (r) DS.egFix(r); return r; };
+if (fx0) DS.fixSave = function (s) { var r = fx0(s); if (r) { DS.egFix(r); if (DS.fiveFix) DS.fiveFix(r); } return r; };
 var nw0 = DS.newSave;
 if (nw0) DS.newSave = function (a, b) { var s = nw0(a, b); DS.egFix(s); return s; };
 

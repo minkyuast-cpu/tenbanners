@@ -515,7 +515,7 @@ CON.company = function (sim, u) { var n = allyCnt(sim, u, 2); return n === 0 ? [
 CON.cold = function (sim, u) { if (nearKind(sim, u.x, u.y, 2, function (k) { return k === 'sand' || k === 'lava'; })) return [0.6, '눈이 녹는다']; return nearKind(sim, u.x, u.y, 2, function (k) { return k === 'ice'; }) ? [1.3, '얼음 땅'] : [1, '']; };
 CON.elephant = function (sim, u) { return nearKind(sim, u.x, u.y, 2, isWater) ? [0.65, '전기가 샌다'] : [1.15, '마른 땅']; };
 CON.river = function (sim, u) { return nearKind(sim, u.x, u.y, 2, isWater) ? [1.35, '물길이 열렸다'] : [0.7, '물길이 작다']; };
-CON.fewFoes = function (sim, u) { var n = 0; sim.units.forEach(function (v) { if (!v.dead && !v.veil && v.side === 'enemy' && u.side !== 'enemy' && dist(u, v) <= 6) n++; }); return n >= 5 ? [0.6, '적이 너무 많다'] : n <= 2 ? [1.25, '한 발이면 된다'] : [1, '']; };
+CON.fewFoes = function (sim, u) { var n = 0; sim.units.forEach(function (v) { if (!v.dead && !v.veil && (sim.five ? foe(u, v) : v.side === 'enemy' && u.side !== 'enemy') && dist(u, v) <= 6) n++; }); return n >= 5 ? [0.6, '적이 너무 많다'] : n <= 2 ? [1.25, '한 발이면 된다'] : [1, '']; };
 CON.damp = function (sim, u) { return nearKind(sim, u.x, u.y, 1, function (k) { return isWater(k) || k === 'swamp'; }) ? [0.5, '화약이 젖었다'] : [1.1, '마른 화약']; };
 CON.night = function (sim) { var t = themeOf(sim); return NIGHT[t] ? [1.2, '별이 밝다'] : DAY[t] ? [0.6, '낮의 들판'] : [1, '']; };
 CON.heavy = function (sim, u) { return sim.units.some(function (v) { return !v.dead && foe(u, v) && bossy(v) && dist(u, v) <= 5; }) ? [0.75, '무거운 적'] : [1.1, '가벼운 적']; };
@@ -744,7 +744,7 @@ P.hurt = function (v, dmg, src, o) {
     if (pv.heel && (src.x - v.x) * (v.face || 1) < 0) { dmg *= pv.heel; this.emit({ t: 'weak', id: v.id, k: 'heel' }); }
     if (pv.meleeK && melee(src, v) && !o.refl) dmg *= pv.meleeK;
   }
-  if (this._wDgL && this._wDgL.length && v.side !== 'enemy' && src) {      // 피하는 이 곁의 아군은 더 맞는다
+  if (this._wDgL && this._wDgL.length && (this.five || v.side !== 'enemy') && src) {      // 피하는 이 곁의 아군은 더 맞는다
     this._wDgL = this._wDgL.filter(function (a) { return !a.dead && a._wDg && a._wDg.t > t; });
     if (this._wDgL.some(function (a) { return a !== v && a.side === v.side && dist(a, v) <= 2; })) dmg *= 1 + Math.max.apply(null, this._wDgL.map(function (a) { return a._wDg.ex || 0; }));
   }

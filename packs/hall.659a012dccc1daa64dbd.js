@@ -188,26 +188,79 @@ function codeNorm(v) { return String(v || '').toUpperCase().replace(/[^A-Z0-9]/g
 
 var MOCK = null;
 var HS = DS.HALL_STATE = { rows: [], at: 0, state: 'idle', werr: '', rerr: '', wSig: '', wAt: 0, fresh: 0, busy: false, waiters: [] };
+function to(p, ms) { return new Promise(function (res, rej) { var t = setTimeout(function () { rej({ code: 'timeout' }); }, ms || 10000); Promise.resolve(p).then(function (v) { clearTimeout(t); res(v); }, function (e) { clearTimeout(t); rej(e); }); }); }
+
+var line = null;
+function inOrder(O, work) {
+  var db = O.db, uid = O.uid;
+  if (!line || line.db !== db || line.uid !== uid) line = { db: db, uid: uid, last: Promise.resolve() };
+  var done = line.last.then(function () {
+    var until = Date.now() + 10000;
+    function check() {
+      if (O !== DS.Online || O.uid !== uid || O.db !== db) throw { code: 'account' };
+      if (Date.now() >= until) throw { code: 'timeout' };
+    }
+    check(); return to(work(check));
+  });
+  line.last = done.catch(function () {});
+  return done;
+}
+function readDoc(d) { return d && (typeof d.exists === 'function' ? d.exists() : d.exists !== false) && d.data && d.data(); }
 function onlineBE() {
   var O = DS.Online; if (!O || O.st !== 'ready' || !O.db || !O.uid) return null;
-  var to = function (p, ms) { return new Promise(function (res, rej) { var t = setTimeout(function () { rej({ code: 'timeout' }); }, ms || 10000); Promise.resolve(p).then(function (v) { clearTimeout(t); res(v); }, function (e) { clearTimeout(t); rej(e); }); }); };
   return {
     me: O.uid,
+    order: O.db.runTransaction ? null : function (f) { return inOrder(O, f); },
     list: function () { return to(O.db.collection('hall').orderBy('at', 'desc').limit(H.scanN).get()).then(function (snap) { return ((snap && snap.docs) || []).filter(function (d) { return d.exists !== false; }).map(function (d) { return { id: d.id, d: d.data() }; }); }); },
 
-    put: function (doc) { var ref = O.db.doc('hall/' + O.uid); return to(O.db.runTransaction ? ref.set(doc, { mergeFields: Object.keys(doc) }) : ref.set(doc)); }
+    put: function (doc) {
+      var ref = O.db.doc('hall/' + O.uid);
+      if (O.db.runTransaction) return to(ref.set(doc, { mergeFields: Object.keys(doc) }));
+      if (!ref.get) return to(ref.set(doc));
+      return inOrder(O, function (check) {
+        return Promise.resolve(ref.get()).then(function (d) {
+          check(); var old = readDoc(d);
+          if (!old) return ref.set(doc);
+          return ref.update ? ref.update(doc) : ref.set(Object.assign({}, old, doc));
+        });
+      });
+    }
   };
 }
 function mockBE() {
   return {
     me: MOCK.me,
     list: function () { if (MOCK.fail) return Promise.reject({ code: MOCK.fail }); var a = Object.keys(MOCK.docs).map(function (k) { return { id: k, d: JSON.parse(JSON.stringify(MOCK.docs[k])) }; }); a.sort(function (x, y) { return (+y.d.at || 0) - (+x.d.at || 0); }); return Promise.resolve(a); },
-    put: function (doc) { if (MOCK.wfail) return Promise.reject({ code: MOCK.wfail }); MOCK.docs[MOCK.me] = JSON.parse(JSON.stringify(doc)); MOCK.writes = (MOCK.writes || 0) + 1; return Promise.resolve(); }
+    put: function (doc) { if (MOCK.wfail) return Promise.reject({ code: MOCK.wfail }); MOCK.docs[MOCK.me] = Object.assign({}, MOCK.docs[MOCK.me], JSON.parse(JSON.stringify(doc))); MOCK.writes = (MOCK.writes || 0) + 1; return Promise.resolve(); }
   };
 }
 function be() { return MOCK ? mockBE() : onlineBE(); }
 function meId() { var b = be(); return b ? b.me : null; }
 DS.hallMe = meId;
+
+DS.hallFiveStore = function () {
+  var b = be();
+  if (!b || !okId(b.me) || (!MOCK && DS.Online.canW === false)) return null;
+  b.mock = MOCK; b.db = MOCK ? null : DS.Online.db;
+  b.seed = function () { return sv() && myDoc(sv(), 'five'); };
+  return b;
+};
+
+DS.hallLiveUpdate = function (O, target, msg) {
+  var ref = O.db.doc('hall/' + O.uid);
+  var patch = DS.sunNet && DS.sunNet.liveFields ? DS.sunNet.liveFields(O.db, target, msg) : { lvTo: target, lv: msg };
+  if (O.db.runTransaction || !O.user || !ref.get) return ref.update(patch);
+  return inOrder(O, function (check) {
+    return Promise.resolve(ref.get()).then(function (d) {
+      check(); var doc = readDoc(d), lv = doc && doc.lv;
+      if (lv && (lv.sun || lv.bell || lv.five)) {
+        patch.lv = Object.assign({}, msg || {});
+        ['sun', 'bell', 'five'].forEach(function (k) { if (own(lv, k)) patch.lv[k] = lv[k]; });
+      }
+      return ref.update(patch);
+    });
+  });
+};
 
 DS.hallMock = function (m) { MOCK = m || null; HS.plain = 0; HS.rows = []; HS.at = 0; HS.state = 'idle'; HS.werr = ''; HS.rerr = ''; HS.wSig = ''; HS.wAt = 0; HS.fresh = 0; return MOCK; };
 function denied(e) { var c = (e && e.code) || ''; return /denied|unauthenticated|not_granted|invalid/.test(c); }
@@ -227,8 +280,8 @@ DS.hallRow = function (id, d) {
   return { id: id, fc: typeof d.fc === 'string' && /^[A-Z2-9]{6}$/.test(d.fc) ? d.fc : DS.hallCode(id), name: nameOK(nm) ? nm : '', house: allyOK(clean(d.al, 16)) ? clean(d.al, 16) : '', champ: c, r: r, dr: dr, wl: wl, pt: pt, at: at };
 };
 
-function myDoc(s, seed) {      // seed: 전당에 아무것도 없는 사람의 빈 문서 (구경의 통로로만 쓴다 · 저장에는 아무것도 적지 않는다)
-  var b = box(s, false) || (seed ? { pt: H.pt0, r: [], w: 0, l: 0, dw: 0, dl: 0 } : null), me = meId(); if (!b || !me) return null;
+function myDoc(s, seed) {      // 다섯 맹주의 첫 등록 때는 이 기기에만 있던 1:1 챔프나 전적을 올리지 않는다.
+  var b = (seed !== 'five' && box(s, false)) || (seed ? { pt: H.pt0, r: [], w: 0, l: 0, dw: 0, dl: 0 } : null), me = meId(); if (!b || !me) return null;
   var c = null; if (b.c) { c = {}; for (var k in b.c) if (own(b.c, k) && b.c[k] !== undefined) c[k] = b.c[k]; }
   var hero = heroOf(s), nm = clean(DS.charName ? DS.charName(hero, s) : s.name, 12);
   var lvp = DS.liveDoc ? DS.liveDoc() : null, out0 = null;      // 5.3.0: 실시간 결투 중이면 그 칸을 지우지 않는다 (문서를 통째로 다시 쓴다)
@@ -243,7 +296,7 @@ DS.hallSeed = function (to, lv) {
   var s = sv(), B = be(), d = s && B ? myDoc(s, true) : null; if (!d) return Promise.reject({ code: 'none' });
 
   if (MOCK) { d.lvTo = to || null; d.lv = lv || null; }
-  try { return Promise.resolve(B.put(d)).then(function (r) { var O = DS.Online; return MOCK || !O || !O.db ? r : O.db.doc('hall/' + O.uid).update(DS.sunNet ? DS.sunNet.liveFields(O.db, to || null, lv) : { lvTo: to || null, lv: lv || null }); }); } catch (e) { return Promise.reject(e); }
+  try { return Promise.resolve(B.put(d)).then(function (r) { var O = DS.Online; return MOCK || !O || !O.db || B.me !== O.uid ? r : DS.hallLiveUpdate(O, to || null, lv || null); }); } catch (e) { return Promise.reject(e); }
 };
 
 var PEEK = {};
@@ -536,6 +589,7 @@ function peakLine(label, rows, registered) {
 function bodyHtml() {
   var s = sv(), b = box(s, true), me = meId(), mine = myRow(s), on = !!be();
   var h = DS.sunRaid && DS.sunRaid.entry ? DS.sunRaid.entry() : '';
+  if (DS.fiveHall) h += DS.fiveHall.entry(s);
   if (!on) h += '<p class="hlnote">' + T.off + '</p>';
   else if (HS.werr === 'denied' || HS.rerr === 'denied') h += '<p class="hlnote">' + T.shut + '</p>';
 
@@ -621,6 +675,7 @@ function onClick(e) {
   var k = t.dataset.hl, s = sv(), b = box(s, true);
   if (k !== 'del' && FOLD.del) { FOLD.del = ''; }
   if (k === 'tab') { if (TAB !== t.dataset.t) { TAB = t.dataset.t; A('tap'); DS.hallRedraw(); } return; }
+  if (k === 'five') { DS.fiveHall.open(); return; }
   if (k === 'pick') { A('tap'); pickSheet(); return; }
   if (k === 'retry') { A('tap'); HS.rerr = ''; if (!HS.rows.length) HS.state = 'load'; DS.hallRedraw(); DS.hallRefresh(null, true); return; }
   if (k === 'copy') { copyCode(); return; }
@@ -988,7 +1043,7 @@ function net() {
       if (kind === 'room') { Promise.resolve(O.room.presence({ lv: o })).then(null, function (e) { N.err = (e && e.code) || 'err'; }); return; }
       N.busy = true;
       var target = o && !(show && !N.needTo) ? o.to : null;
-      Promise.resolve(O.db.doc('hall/' + O.uid).update(DS.sunNet && DS.sunNet.liveFields ? DS.sunNet.liveFields(O.db, target, o) : { lvTo: target, lv: o })).then(done, fail);
+      Promise.resolve(DS.hallLiveUpdate(O, target, o)).then(done, fail);
     } catch (x) { fail(x); }      // 쓰는 자리에서 바로 던지는 저장소도 있다 (모양이 맞지 않을 때)
   };
   N.close = function () { clearTimeout(N.tm); if (N.unsub) { try { N.unsub(); } catch (x) {} } };
@@ -1039,14 +1094,15 @@ DS.liveReady = function () { var N = NET; return !!netKind() && !(N && N.err ===
 
 DS.liveListen = function () { if (DS.liveReady() || (DS.watchOK && DS.watchOK())) net(); };      // 구경을 허락한 사람도 같은 하나의 듣기로 듣는다 (새 구독이 아니다)
 
-DS.liveNet = { get: net, now: function () { return NET; }, kind: netKind, me: meId, mock: function () { return !!MOCK; }, ids: function () { return Object.keys(ONLINE); }, busy: function () { return !!S; }, duel: function () { return !!(S && S.st === 'run'); } };
+DS.liveNet = { get: net, quiet: quiet, validId: okId, now: function () { return NET; }, kind: netKind, me: meId, mock: function () { return !!MOCK; }, ids: function () { return Object.keys(ONLINE); }, busy: function () { return !!S || fiveBusy(); }, duel: function () { return !!(S && S.st === 'run'); } };
 
 
 function endSession() { if (S) { clearTimeout(S.tm); clearInterval(S.iv); DONE_K[S.k] = 1; forget(DONE_K, 200); forget(SEEN, 200); } S = null; }
-function clearPub(ms) { setTimeout(function () { if (!S && NET) NET.pub(null); }, ms || 0); }
+function fiveBusy() { return !!(DS.fiveLive && DS.fiveLive.busy()); }
+function clearPub(ms) { setTimeout(function () { if (!S && !fiveBusy() && NET) NET.pub(null); }, ms || 0); }
 function quiet() {
   var g = DS.G; if (!(g && g.save && g.sim && !g.scn && !g.ending && !g.sim.combat) || (DS.arenaCan && DS.arenaCan())) return false;
-  return !document.querySelector('#app .ov.arena:not(.ghost), #app .ov.story:not(.ghost), #app .ov.lvov:not(.ghost), #app .ov.hllov:not(.ghost)');      // 연무장 · 이야기 · 도전장이 떠 있으면 묻는 창이 가려진다
+  return !document.querySelector('#app .ov.arena:not(.ghost), #app .ov.story:not(.ghost), #app .ov.lvov:not(.ghost), #app .ov.hllov:not(.ghost), #app .ov.fv-fight:not(.ghost)');      // 연무장 · 이야기 · 도전장이 떠 있으면 묻는 창이 가려진다
 }
 function sane(o) {
   if (!o || typeof o !== 'object' || Array.isArray(o)) return null;
@@ -1057,7 +1113,11 @@ function sane(o) {
 function onState(from, raw) {
   var o = sane(raw), me = meId(); from = okId(from);
   if (from && me && from !== me && DS.watchHear) { try { DS.watchHear(from, raw, STALE); } catch (x) { if (DS.DEBUG) throw x; } }      // 구경 청 · 장면 (watch.js 가 스스로 거른다)
-  if (!o || !from || !me || from === me || o.to !== me) return;
+  if (from && me && from !== me && raw && raw.to === me && raw.st === 'five' && DS.fiveLive) {
+    if (!S && !HELD) DS.fiveLive.hear(from, raw, STALE);
+    return;
+  }
+  if (fiveBusy() || !o || !from || !me || from === me || o.to !== me) return;
   var n = +o.n || 0, key = from + ':' + o.k; if (SEEN[key] != null && n <= SEEN[key]) return; SEEN[key] = n;
   if (o.st === 'ask') return onAsk(from, o);
   if (HELD && HELD.from === from && HELD.o.k === o.k && o.st === 'bye') { dropHeld(); clearPub(); return; }
@@ -1086,7 +1146,7 @@ function rowPt(id, mine) { var r = DS.hallRowOf ? DS.hallRowOf(id) : null; retur
 DS.liveAsk = function (id) {
   var H = HL(), me = H && H.me(); id = okId(id);
   if (!me) { A('deny'); U().toast(T.needChamp); return false; }
-  if (S) { A('deny'); U().toast(T.inUse); return false; }
+  if (S || fiveBusy()) { A('deny'); U().toast(T.inUse); return false; }
   var why = DS.arenaCan ? DS.arenaCan() : null; if (why) { A('deny'); U().toast(why); return false; }
   if (!id || id === meId() || !net() || NET.err === 'denied') { A('deny'); U().toast(NET && NET.err === 'denied' ? T.dbNo : T.needNet); return false; }
   var k = Math.random().toString(36).slice(2, 12).replace(/[^a-z0-9]/g, '0'); while (k.length < 8) k += '0';

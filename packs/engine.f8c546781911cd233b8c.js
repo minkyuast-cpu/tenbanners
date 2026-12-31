@@ -349,7 +349,7 @@ P.goNear = function (u, tx, ty, r, max) {
 
 if (DS.BAL.combo === undefined) DS.BAL.combo = { win: 3, k: [0, 0.2, 0.4], max: 3 };
 P.combo = function (u, v, S) {
-  var B = DS.BAL.combo; if (!B || !S || S.item || u.side !== 'ally' || u.role !== 'cmd' || v.side !== 'enemy') return 1;
+  var B = DS.BAL.combo; if (!B || !S || S.item || u.role !== 'cmd' || (this.five ? u.side === v.side : u.side !== 'ally' || v.side !== 'enemy')) return 1;
   var c = v.cmb, t = this.t;
   if (c && t - c.t <= B.win) {
     if (c.by === u.id) return 1 + (B.k[c.n - 1] || 0);
@@ -402,7 +402,7 @@ P.calc = function (u, v, m, type, stat, flat) {
     if (u.fx.moonPhase && this.moonFull()) dmg *= 1 + u.fx.moonPhase;
   }
   if (u._flT > this.t) dmg *= 1 - u._flP;      // 전설 손질: 밀가루를 뒤집어쓴 적은 덜 아프게 친다 (flour)
-  if (u.side === 'ally') { var bnl = this.fxNear('banner', 'ally'); for (var bi = 0; bi < bnl.length; bi++) { var bnr = bnl[bi]; if (!bnr.dead && (bnr === u || (u.role === 'cmd' && dist(bnr, u) <= 2))) { dmg *= 1 + Math.min(0.2, bnr.fx.banner); break; } } }      // 깃발 아래 (banner)
+  if (this.five || u.side === 'ally') { var bnl = this.fxNear('banner', u.side); for (var bi = 0; bi < bnl.length; bi++) { var bnr = bnl[bi]; if (!bnr.dead && (bnr === u || (u.role === 'cmd' && dist(bnr, u) <= 2))) { dmg *= 1 + Math.min(0.2, bnr.fx.banner); break; } } }      // 깃발 아래 (banner)
   if (v.st && v.st.mark) dmg *= 1 + (v.st.mark.p || 20) / 100;      // 2.2.6 표식 (궁병): 누구에게나 더 아프게 맞는다
   if (v.fx) {      // 2.1.0: 받는 쪽 장비 훅 (홀로·짝)
     if (v.fx.lone && this.alone(v)) dmg *= 1 - Math.min(0.5, v.fx.lone);
@@ -410,7 +410,7 @@ P.calc = function (u, v, m, type, stat, flat) {
     if (v.fx.moonPhase && !this.moonFull()) dmg *= 1 - v.fx.moonPhase;      // 전설 손질: 기우는 달 · 버티고 선 돌짐승
     if (v.fx.stand) dmg *= 1 - Math.min(0.4, v.fx.stand) * Math.min(4, Math.floor((this.t - (v._stT || 0)) / 2)) / 4;
   }
-  if (v.side === 'ally') { var cvl = this.fxNear('cover', 'ally'); for (var ci0 = 0; ci0 < cvl.length; ci0++) { var cvr = cvl[ci0]; if (cvr !== v && !cvr.dead && dist(cvr, v) <= 1) { dmg *= 1 - Math.min(0.3, cvr.fx.cover); this.gfx(cvr, 'cover', v.id); break; } } }      // 품이 큰 흉갑 (cover)
+  if (this.five || v.side === 'ally') { var cvl = this.fxNear('cover', v.side); for (var ci0 = 0; ci0 < cvl.length; ci0++) { var cvr = cvl[ci0]; if (cvr !== v && !cvr.dead && dist(cvr, v) <= 1) { dmg *= 1 - Math.min(0.3, cvr.fx.cover); this.gfx(cvr, 'cover', v.id); break; } } }      // 품이 큰 흉갑 (cover)
   if ((u.trP || v.trP || (this.tri && this.tri.solo)) && this.trioMul) dmg *= this.trioMul(u, v);      // 삼합 효과 (trio.js)
   dmg *= 0.92 + this.rand() * 0.16;
   return Math.max(1, Math.round(dmg));
@@ -508,8 +508,8 @@ P.fxOnHit = function (u, v, dmg, crit) {
   if (!v.dead) {
     if (f.flour) { if (!(v._flT > t)) this.gfx(u, 'flour', v.id); v._flT = t + 3; v._flP = Math.min(0.3, f.flour); }
     if (f.sunder) { var sn1 = v._snT > t ? v._snN : 0; v._snN = v._snT > t ? Math.min(5, v._snN + 1) : 1; v._snT = t + 8; v._snP = Math.min(0.08, f.sunder); if (v._snN > sn1) this.gfx(u, 'sunder', v.id, v._snN); }
-    if (f.markHit && !v.st.mark) { if (this.addStatus(v, 'mark', 6, Math.round(Math.min(0.2, f.markHit) * 100), u.side === 'ally' ? u.id : null)) this.gfx(u, 'markHit', v.id); }
-    if (f.burnHit && this.rand() < Math.min(0.5, f.burnHit)) { if (this.addStatus(v, 'burn', 6, 3, u.side === 'ally' ? u.id : null)) this.gfx(u, 'burnHit', v.id); }
+    if (f.markHit && !v.st.mark) { if (this.addStatus(v, 'mark', 6, Math.round(Math.min(0.2, f.markHit) * 100), this.five || u.side === 'ally' ? u.id : null)) this.gfx(u, 'markHit', v.id); }
+    if (f.burnHit && this.rand() < Math.min(0.5, f.burnHit)) { if (this.addStatus(v, 'burn', 6, 3, this.five || u.side === 'ally' ? u.id : null)) this.gfx(u, 'burnHit', v.id); }
     if (f.gaugeSap) { v.gauge = Math.max(0, v.gauge - (v.role === 'boss' ? f.gaugeSap / 2 : f.gaugeSap)); this.gfx(u, 'gaugeSap', v.id); }
     if (f.knock && this.rand() < Math.min(0.4, f.knock)) { if (this.push1(u, v)) this.gfx(u, 'knock', v.id); }
     if (f.critTwin && crit && !this.result) { this.emit({ t: 'gearfx', id: u.id, k: 'critTwin', tid: v.id }); this.hurt(v, Math.max(1, Math.round(dmg * Math.min(1, f.critTwin))), u, { type: u.dtype, crit: true }); }
@@ -625,7 +625,7 @@ P.hurt = function (v, dmg, src, o) {
   o = o || {};
   if (this.tac && this.tac.a && this.tac.a.heroTake && v.id === this.heroId && dmg > 0 && !o.refl) dmg = o.pool ? DS.tempoRound(o.pool,'heroTake',dmg*this.tac.a.heroTake) : Math.round(dmg * this.tac.a.heroTake);      // 3.3.0 작전 카드 「선봉」
   if (v._invT > this.t) return;      // 전설 손질: 안개 수의 — 버틴 뒤 잠깐은 맞지 않는다
-  if (src && !o.refl && v.side === 'ally' && v.role === 'cmd' && dmg > 1) dmg = this.fxShare(v, dmg, src, o);      // 맏이의 갑옷
+  if (src && !o.refl && (this.five || v.side === 'ally') && v.role === 'cmd' && dmg > 1) dmg = this.fxShare(v, dmg, src, o);      // 맏이의 갑옷
   if (v.fx && dmg > 0) { dmg = this.fxGuard(v, dmg, src, o); if (dmg <= 0) return; }
   this._hv = (this._hv || 0) + 1;
   var sb = v.buffs && v.buffs.shd;      // 2.2.6 보호막 (버프 shd — p 가 남은 막는 양): 피해를 먼저 받아 낸다
@@ -640,6 +640,7 @@ P.hurt = function (v, dmg, src, o) {
     var pouch = this.units.find(function (u) { return u.side === 'ally' && !u.dead && u.role === 'cmd' && u.fx && u.fx.huntGold; });
     v.pouchOwner = pouch ? pouch.id : null;
   }
+  if (this.fiveGuard) dmg = this.fiveGuard(v, dmg, src, o);      // 회피와 보호막을 거쳐 실제로 맞는 한 번만
   v.hp -= dmg; this.lastHit = this.t; if (v.side === 'ally' && dmg > 0) this.hitT = this.t;      // 2.18.0: 우리 편이 마지막으로 맞은 때 (마을 이동은 이 뒤 3초부터)
   if (!o.repeat && this.tacAim && this.tacAim.marks && dmg > 0 && !o.refl && o.type !== 'reflect' && o.type !== 'poison' && o.type !== 'burn') DS.tacContact(this,v,src);
   if (v.fx && v.hp > 0) {      // 전설 손질: 마지막 비늘(보호막) · 맞으며 크는 막내
@@ -673,7 +674,7 @@ P.hurt = function (v, dmg, src, o) {
       if (ret) { this.gfx(v, 'reflect', src.id); this.hurt(src, ret, v, { type: 'reflect', refl: true }); }
     }
   if (!o.repeat && src && v.fx && (v.fx.chillBack || v.fx.counter) && !v.dead && !o.refl && src !== v && !src.dead && src.side !== v.side && !this.result && dist(v, src) === 1) {      // 전설 손질: 서리 비늘(둔화) · 띠 도복(되치기)
-    if (v.fx.chillBack && this.rand() < Math.min(0.5, v.fx.chillBack)) { if (this.addStatus(src, 'slow', 4, 0, v.side === 'ally' ? v.id : null)) this.gfx(v, 'chillBack', src.id); }
+    if (v.fx.chillBack && this.rand() < Math.min(0.5, v.fx.chillBack)) { if (this.addStatus(src, 'slow', 4, 0, this.five || v.side === 'ally' ? v.id : null)) this.gfx(v, 'chillBack', src.id); }
     if (v.fx.counter && !src.dead && this.t - (v._cnT == null ? -9 : v._cnT) >= 0.6 && this.rand() < Math.min(0.4, v.fx.counter)) { v._cnT = this.t; this.emit({ t: 'ctr', id: v.id, tid: src.id, g: 1 }); this.gfx(v, 'counter', src.id); this.hurt(src, this.calc(v, src, 0.6), v, { type: v.dtype || 'phys', refl: true }); }
   }
 
@@ -730,9 +731,9 @@ P.kill = function (v, by) {
   }
   this.tele = this.tele.filter(function (t) { if (t.u === v) { self.emit({ t: 'castEnd', tid: t.id, cancel: true }); return false; } return true; });
   this.reDanger();
-  if (v.side === 'ally' && v.role === 'cmd' && !this.std) {
+  if ((this.five || v.side === 'ally') && v.role === 'cmd' && !this.std) {
     this.units.forEach(function (m) { if (!m.dead && m.owner === v.id) { if (m.role === 'merc') self.flee(m); else self.kill(m, by); } });   // 용병은 흩어질 뿐 죽지 않는다
-    if (!this.cmds().length && !this.result) { this.result = 'lose'; this.rsvClear(); this.emit({ t: 'lose' }); }
+    if (!this.five && !this.cmds().length && !this.result) { this.result = 'lose'; this.rsvClear(); this.emit({ t: 'lose' }); }
     else if (this.leader === v.id) { var c = this.cmds()[0]; if (c) { this.leader = c.id; this.emit({ t: 'leader', id: c.id }); } }
   }
   if (v.side === 'enemy') {
@@ -1013,7 +1014,7 @@ P.resolve = function (u, id, tiles, unitTgt, o) {
   else if ((S.tg === 'enemy' || S.tg === 'ally') && unitTgt) vs = unitTgt.dead ? [] : [unitTgt];
   else vs = this.victims(u, S, tiles);
   if (!o || (o.split && bi < 0)) this.emit({ t: 'skill', id: u.id, sk: id, fx: S.fx, tiles: tiles || vs.map(function (v) { return [v.x, v.y]; }), from: [u.x, u.y] });
-  var hk0 = u.side === 'ally' && !S.ult && !S.item ? DS.BAL.healAlly : 1, hup = u.fx && u.fx.healUp ? 1 + u.fx.healUp : 1, by = u.side === 'ally' ? u.id : null, ctr0 = vs[0] || null;
+  var hk0 = (this.five || u.side === 'ally') && !S.ult && !S.item ? DS.BAL.healAlly : 1, hup = u.fx && u.fx.healUp ? 1 + u.fx.healUp : 1, by = this.five || u.side === 'ally' ? u.id : null, ctr0 = vs[0] || null;
 
   function grp(e) {
     if (!e.to) return vs;
@@ -1152,9 +1153,9 @@ P.resolve = function (u, id, tiles, unitTgt, o) {
         if (e.cap && self.units.filter(function (m) { return !m.dead && m.owner === u.id && m.role === 'summon'; }).length >= e.cap) break;      // 2.28.0: 덧효과로 부르는 것은 cap 까지
         for (var n = 0; n < e.n; n++) {
           var s;
-          if (u.side === 'ally') {
+          if (self.five || u.side === 'ally') {
             var m = DS.MERCS[e.type], kk = e.k || 0.7;      // 2.2.6 k: 부른 것의 세기 (옛 망자 부름 0.7)
-            s = { side: 'ally', role: 'summon', owner: u.id, type: e.type, name: m.name, L: u.L, look: [e.type, 1], hp: Math.round(u.mhp * (e.kh || kk)), mp: 0, mmp: 0,      // kh · ka · kd: 체력 · 공격 · 방어만 따로
+            s = { side: u.side, role: 'summon', owner: u.id, type: e.type, name: m.name, L: u.L, look: [e.type, 1], hp: Math.round(u.mhp * (e.kh || kk)), mp: 0, mmp: 0,      // kh · ka · kd: 체력 · 공격 · 방어만 따로
                   atk: Math.round(u.mag * (e.ka || kk)), mag: Math.round(u.mag * kk), def: Math.round(u.def * (e.kd || kk + 0.2)), res: Math.round(u.res * kk), spd: m.spd, mv: m.mv, mt: m.mt,
                   rng: m.rng.slice(), atkKind: m.atk, dtype: m.dtype, kind: m.kind, tags: (m.tags || []).slice(), life: e.dur, x: u.x, y: u.y };
             s.mhp = s.hp;
@@ -1593,7 +1594,7 @@ P.pickTarget = function (u, foes, anchor, maxD) {
     var s = d * 10 + (v.hp / v.mhp) * 6 + (d <= r1 ? -25 : 0);
     if (DS.COUNTER[u.kind] === v.kind) s -= 8;
     if (u.atkKind === 'arrow' && has(v, 'fly')) s -= 8;
-    if (u.side === 'enemy') { s += v.def * 0.05; if (v.role !== 'cmd') s += 3; if (u.hate === v.id && !(u.hateT <= this.t)) s -= u.hateP || 12; if (v.back) s += 30; if (v.shun) s += v.shun; }      // 2.5.0 shun: 적은 그림자보다 산 사람을 먼저 노린다 (shade.js)      // hate: 도발한 용병 (hateT 까지, hateP 만큼 더 노린다)      // 물러나는 용병은 덜 노린다 (아예 안 노리지는 않는다 — 곁에 남은 상대가 없으면 쫓는다)
+    if (!this.five && u.side === 'enemy') { s += v.def * 0.05; if (v.role !== 'cmd') s += 3; if (u.hate === v.id && !(u.hateT <= this.t)) s -= u.hateP || 12; if (v.back) s += 30; if (v.shun) s += v.shun; }      // 2.5.0 shun: 적은 그림자보다 산 사람을 먼저 노린다 (shade.js)      // hate: 도발한 용병 (hateT 까지, hateP 만큼 더 노린다)      // 물러나는 용병은 덜 노린다 (아예 안 노리지는 않는다 — 곁에 남은 상대가 없으면 쫓는다)
     else { if (v.skills && v.skills.indexOf('e_heal') >= 0) s -= 10; if (u.hate === v.id && !(u.hateT <= this.t)) s -= u.hateP || 12; if (v.pri) s -= v.pri; }      // 2.3.0: 적의 도발(방패병)도 우리 편을 끌어당긴다 · pri = 먼저 쳐야 할 적(주술사 · 터지는 몸)
     if (s < bs) { bs = s; best = v; }
   }
@@ -1603,7 +1604,7 @@ P.pickTarget = function (u, foes, anchor, maxD) {
 
 DS.BAL.dodge = DS.BAL.dodge || { ally: 0.7, enemy: 0.55, boss: 0.85, d0: 0.35, d1: 1.5 };      // 알아챌 확률 · 알아채기까지 걸리는 시간(초) d0~d1
 P.dodgeRoll = function (u) {
-  var D = DS.BAL.dodge, p = u.side === 'ally' ? D.ally : u.role === 'boss' ? D.boss : D.enemy;
+  var D = DS.BAL.dodge, p = this.five || u.side === 'ally' ? D.ally : u.role === 'boss' ? D.boss : D.enemy;
   if (u.side === 'ally' && u.order && u.order.t === 'move') return this.t;      // 사람이 직접 옮기는 중이면 굴리지 않는다
   return this.rand() < p ? this.t + D.d0 + this.rand() * (D.d1 - D.d0) : Infinity;
 };
@@ -1843,7 +1844,7 @@ P.chainVal = function (u, v0, e, foes) {
   return out;
 };
 P.auraVal = function (u, e) {      // 2.2.5: 기공(aura)이 실제로 채울 체력의 합 (난수 없음)
-  var amt = (u.mag * e.m + 8) * (u.side === 'ally' ? DS.BAL.healAlly : 1), out = 0, us = this.units, f;
+  var amt = (u.mag * e.m + 8) * (this.five || u.side === 'ally' ? DS.BAL.healAlly : 1), out = 0, us = this.units, f;
   for (var i = 0; i < us.length; i++) { f = us[i]; if (!f.dead && f.side === u.side && dist(u, f) <= e.r) out += Math.min(f.mhp - f.hp, amt); }
   return out;
 };
@@ -1923,7 +1924,7 @@ P.bestSkill = function (u, foes, ord, keep) {
     for (i = 0; i < S.eff.length; i++) {      // 2.2.5 기공: 둘레 아군이 다쳤으면 그만큼 값이 오른다
       var ei = S.eff[i];
       if (ei.t === 'aura') val += this.auraVal(u, ei) * 0.6;
-      else if (ei.t === 'mend') { var mtg = this.mendTgt(u, ei.r); if (mtg) val += Math.min(mtg.mhp - mtg.hp, (u.mag * ei.m + 8) * (u.side === 'ally' ? DS.BAL.healAlly : 1)) * (mtg.hp < mtg.mhp * 0.5 ? 1.2 : 0.6); }
+      else if (ei.t === 'mend') { var mtg = this.mendTgt(u, ei.r); if (mtg) val += Math.min(mtg.mhp - mtg.hp, (u.mag * ei.m + 8) * (this.five || u.side === 'ally' ? DS.BAL.healAlly : 1)) * (mtg.hp < mtg.mhp * 0.5 ? 1.2 : 0.6); }
       else if (ei.t === 'ward') { var wtg = this.mendTgt(u, ei.r); if (wtg && !(wtg.buffs.shd && wtg.buffs.shd.p > 20)) val += Math.min(wtg.mhp - wtg.hp + 20, this.shdAmt(u, ei)) * (wtg.hp < wtg.mhp * 0.5 ? 0.9 : 0.4); }      // 2.2.6 등불: 가장 다친 아군의 보호막
       else if (ei.t === 'chain' && S.tg === 'enemy' && tgt && tgt.id) val += this.chainVal(u, tgt, ei, foes);      // 2.2.6 연쇄 번개
       else if (ei.t === 'dmg' && ei.share) { var stg = this.mendTgt(u, 4); if (stg) val += Math.min(stg.mhp - stg.hp, val * ei.share * 0.8) * (stg.hp < stg.mhp * 0.5 ? 1.0 : 0.5); }      // 2.2.6 생기 나눔
@@ -2438,7 +2439,7 @@ P.aiMerc = function (u) {
     if (t) {
       u.gauge -= 40; u.cd.heal = 5; u.busy = 0.5;
       this.emit({ t: 'skill', id: u.id, sk: 'heal', fx: 'heal', tiles: [[t.x, t.y]], from: [u.x, u.y] });
-      this.heal(t, (u.mag * u.heal * 1.6 + 6) * (u.side === 'ally' ? DS.BAL.healAlly : 1)); return;      // 2.1.1: 치유 용병도 절반
+      this.heal(t, (u.mag * u.heal * 1.6 + 6) * (this.five || u.side === 'ally' ? DS.BAL.healAlly : 1)); return;      // 2.1.1: 치유 용병도 절반
     }
   }
   var foes = this.foes(u);
@@ -2719,7 +2720,7 @@ P.tick = function (dt) {
         var rg = this.mode === 'town' ? 5 : 1;
         if (u.hp < u.mhp) u.hp = Math.min(u.mhp, u.hp + u.mhp * 0.006 * rg);
         if (u.mp < u.mmp) u.mp = Math.min(u.mmp, u.mp + u.mmp * 0.0045 * rg);
-      } else if (u.side === 'ally' && u.mmp) u.mp = Math.min(u.mmp, u.mp + u.mmp * 0.002);
+      } else if ((this.five || u.side === 'ally') && u.mmp) u.mp = Math.min(u.mmp, u.mp + u.mmp * (this.five ? this.five.regen : 0.002));
       if (!peace && u.fx && u.fx.mpRegen && u.mmp && u.mp < u.mmp) u.mp = Math.min(u.mmp, u.mp + u.mmp * u.fx.mpRegen);
       if (peace && u.side === 'ally' && this.mode !== 'town' && u.fx && u.fx.restGauge && u.gauge < 100) u.gauge = Math.min(100, u.gauge + TK.regen * Math.min(3, u.fx.restGauge) * u.spd / 10);      // 2.18.0: 덤도 이제 늘 같은 빠르기(TK.regen)에 견준다 (200% = 세 배)      // 2.14.0 장비: 쉬는 동안 게이지가 더 빨리 찬다 (초마다 덤)
       if (!peace && u.fx && u.fx.hpRegen && u.hp < u.mhp) this.heal(u, u.mhp / (u.hpK || 1) * Math.min(0.02, u.fx.hpRegen), true);      // 2.1.0 장비: 싸우는 동안 HP 가 조금씩 찬다
