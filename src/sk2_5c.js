@@ -27,9 +27,9 @@ K.hero('frodo', { arch: 'form', c: ['#7ab8e8', '#1a222a', '#e8f4ff'],
     desc: '반지의 무게에 세상이 잿빛으로 가라앉는다. 둘레 적을 세 번 베어 460%, 게이지 30 깎기, 다른 자리로 옮긴다. 10초 동안 흐린 몸: 공격을 세 번 비껴 50%로 되찌르고, 평타마다 칼끝이 한 번 더 찌른다.' } });
 
 // ───────── 사우론: 눈의 탑이 솟아 노려본다 ─────────
-K.pet('sr_tower', { name: '눈의 탑', base: 'm2_ballista', sprite: 'sk2_sr_tower', still: 1, idle: 1, bare: 1, hp: 1.5, c: ['#ff5a1a', '#120808', '#ffd080'],
+K.pet('sr_tower', { name: '눈의 탑', size: 1.6, base: 'm2_ballista', sprite: 'sk2_sr_tower', still: 1, idle: 1, bare: 1, hp: 1.5, c: ['#ff5a1a', '#120808', '#ffd080'],
   pulse: { every: 3, r: 2, eff: [D(0.85, 0, MAG)], k: 'sr_glare' } });
-K.pet('sr_tower2', { name: '눈의 탑', base: 'm2_ballista', sprite: 'sk2_sr_tower', still: 1, idle: 1, bare: 1, hp: 1.7, c: ['#ff5a1a', '#120808', '#ffd080'],
+K.pet('sr_tower2', { name: '눈의 탑', size: 1.8, base: 'm2_ballista', sprite: 'sk2_sr_tower', still: 1, idle: 1, bare: 1, hp: 1.7, c: ['#ff5a1a', '#120808', '#ffd080'],
   pulse: { every: 3, r: 2, eff: [D(0.8, 0, MAG), { t: 'status', s: 'slow', dur: 3 }], k: 'sr_glare' } });
 K.hero('sauron', { arch: 'turret', c: ['#ff5a1a', '#120808', '#ffd080'],
   base: { name: '불타는 눈', tg: 'tile', rng: [1, 6], area: 'r2', fx: 'dark', ic: 'drain', fall: { delay: 0.6 }, beats: [0.1],
@@ -139,7 +139,6 @@ if (K.art) (function () {
   A.add('sk2_sr_tower', { g: 'pet', rim: '#ff5a1a', glow: function (g) { A.halo(g, 32, 10, 18, '#ff5a1a', 0.45); }, draw: function (g, pose, step) {
     var C = '#120808', C2 = '#2a1414', C3 = '#3a2020', fl = step === 1 ? 1.2 : step === 2 ? -1.2 : 0, atk = pose === 'atk' || pose === 'cast';
     if (pose === 'die') { P(g, V([16, 60, 48, 60, 42, 50, 22, 50]), C2, 1, 0.4); return; }
-    g.translate(32, 60); g.scale(1.45, 1.45); g.translate(-32, -60);      // 사람보다 높게 (작으면 바탕에 묻힌다)
     P(g, V([18, 60, 46, 60, 40, 30, 38, 14, 26, 14, 24, 30]), C, 2.4, 1);      // 좁고 높은 탑
     P(g, V([20, 42, 14, 38, 22, 34]), C2, 1, 0.5); P(g, V([44, 42, 50, 38, 42, 34]), C2, 1, 0.5); P(g, V([24, 26, 18, 20, 26, 22]), C2, 1, 0.5); P(g, V([40, 26, 46, 20, 38, 22]), C2, 1, 0.5);      // 가시
     P(g, V([26, 14, 22, 4, 28, 10, 32, 2, 36, 10, 42, 4, 38, 14]), C3, 1.4, 0.8);      // 꼭대기의 두 뿔
