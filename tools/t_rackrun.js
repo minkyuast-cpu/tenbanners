@@ -4,8 +4,8 @@ module.exports=async(page,shot,L)=>{
   const specs={
     quicksilver:{slot:'skate',taps:[12,36],targets:4},
     frieren:{slot:'rack',taps:[10,21],targets:1},
-    jongin:{slot:'kiln',taps:[4,8],targets:1},
-    sauron:{slot:'kiln',taps:[1,5],targets:5}
+    jongin:{slot:'kiln',taps:[4,8],targets:1}
+    // sk2: 사우론은 눈의 탑(소환수)으로 다시 지어 뺐다 (src/sk2_5c.js)
   };
   const result=await page.evaluate(specs=>{
     const D=DS,M=D.ultMotion,cv=document.createElement('canvas'),g=cv.getContext('2d',{willReadFrequently:true});
@@ -136,7 +136,7 @@ module.exports=async(page,shot,L)=>{
     }
     return [count,D.skfx.stat.err];
   },specs);
-  L.assert(result[0]===336&&!result[1],'은날, 빛살, 불꽃 창과 낙인의 타격과 해제 '+result);
+  L.assert(result[0]===252&&!result[1],'은날, 빛살, 불꽃 창과 낙인의 타격과 해제 '+result);
   const replay=require('./skill-replay'),marks=[5,6,8,10,12,15,18,20,22,25,29];
   for(const id of Object.keys(specs)){
     // 이전 도감이 남으면 그쪽 버튼으로 시간을 넘기고 새 도감은 준비 화면만 찍힌다.

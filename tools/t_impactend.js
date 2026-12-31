@@ -7,7 +7,7 @@ module.exports=async(page,shot,L)=>{
     cv.width=480;cv.height=384;
     const groups={
       yisunsin:['ys_ship','ys_shot'],jeanne:['vowFlag','vowBonds'],
-      zhangfei:['bridgecry','bridgepin'],jumong:['jumong_bow','jumong_arrow'],
+      zhangfei:['zf_roar'],jumong:['jumong_bow','jumong_arrow'],
       davinci:['dav_plan','dav_fly','dav_boom'],napoleon:['np_dawn','np_round'],
       heojun:['hj_leaf','hj_steam'],euljimundeok:['sluice'],
       simcheong:['inDang','seaBell'],haesol:['seaStars'],bitna:['dawnbell'],
@@ -19,7 +19,7 @@ module.exports=async(page,shot,L)=>{
       musashi:['void_draw','void_stamp'],wanggeon:['wanggeon_harbor','wanggeon_guard'],
       jeongpyeonggu:['jp_wing','jp_rock'],leejema:['lj_flags','lj_line'],jeonwoochi:['jw_tags'],
       yangmanchun:['ansi_bow','ansi_sign'],leonidas:['leonidas_wall'],
-      sejong:['sj_glyph','sj_brush','sj_line'],liubei:['oathgarden'],achilles:['bronze'],
+      sejong:['sj_glyph','sj_brush','sj_line'],liubei:['lb_banner','lb_mini'],achilles:['bronze'],
       aladdin:['lampWish'],jeongyakyong:['jk_crane','jk_hook'],
       blackbeard:['smokeWake','smokeKeel'],arthur:['roundtable'],
       cheokjungyeong:['brokenPikes'],peterpan:['skyCourse'],captainhook:['gunport','saltflash'],
