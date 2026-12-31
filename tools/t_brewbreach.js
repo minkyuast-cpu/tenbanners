@@ -4,7 +4,10 @@ module.exports=async(page,shot,L)=>{
   await L.newGame(page,{cls:'mon',hero:'leejema'});await L.closeAll(page);
   const result=await page.evaluate(()=>{
     const D=DS,save=JSON.stringify(D.G.save),cv=document.createElement('canvas'),g=cv.getContext('2d',{willReadFrequently:true});
-    let n=0;
+    let n=0,paths=0,peak=0;
+    const begin=g.beginPath.bind(g),M=D.ultMotion;
+    g.beginPath=function(){paths++;begin();};
+    const sl={atk:'rally',def:'plate',quick:'pace'};
     for(const id of ['leejema','cheokjungyeong'])for(const big of [false,true])for(const right of [false,true])
       for(const mode of ['full','inherit','cancel','batch','empty','calm','auto','lite']){
         const w=D.WI[id],herb=id==='leejema',base=D.wiUlt(id,big),key=mode==='inherit'?D.ascUltSk(base):base;
@@ -15,6 +18,12 @@ module.exports=async(page,shot,L)=>{
           if(herb)friends.forEach(o=>o.hp=o.mhp);
           else foes.slice(1).forEach((o,i)=>m.moveTo(o,i,0));
         }else if(herb)patient.st.slow={t:5};
+        // 체질 셋을 다른 병과로 바꾸어도 그림은 실제 걸린 가호를 따라야 한다.
+        if(herb){
+          if(mode==='inherit')patient.cls='cle';
+          if(mode==='batch')patient.cls='cav';
+          if(mode==='lite')patient.buffs.def={p:90,t:10};
+        }
         if(right)m.units.forEach(o=>o.side=o.side==='ally'?'enemy':'ally');
         v.setScene(m,{rows:s.rows,theme:'grass',seed:82,pois:[],decor:[]});
         v.W=cv.width=192;v.H=cv.height=144;v.k=v.spd=1;v.cam={x:0,y:0};v.onScreen=()=>true;v.sfx=()=>{};
@@ -26,14 +35,25 @@ module.exports=async(page,shot,L)=>{
         check(a.big===big&&a.cast&&D.SKFX[base].motion,'첫 동작');
         if(herb){
           check(a.n===1&&a.count===(big?4:2),'첫 처방');
+          const stat=mode==='inherit'?'atk':mode==='batch'?'quick':'def';
+          const w=v.vu[patient.id],mark=M.worn(v,w,sl[stat]);
+          if(mode==='lite')check(!mark&&patient.buffs.def.p===90,'더 센 방어');
+          else check(mark&&mark.a===a&&mark.buff===patient.buffs[stat]&&mark.buff.p===(big?30:20),'첫 처방과 강화 '+stat);
           if(mode==='empty')check(!Object.keys(a.gifts).length,'빈 회복');
           else check(!!a.gifts[patient.id]&&!!patient.st.slow===!big,'회복과 해제');
         }else check(a.mark==null&&!a.hits.length&&!a.guard,'타격 전');
         const fx=v.skfx.find(p=>p.a===a);check(fx,'그림 등록');
         function paint(show){
+          paths=0;
           g.clearRect(0,0,192,144);D.skfx.KINDS[fx.k].draw(g,fx,fx.t/fx.dur,v.time,v);
+          if(herb){
+            for(const s of v.scenes)s.draw(g,s,D.stellar.brush);
+            M.draw(v,g,0);
+            peak=Math.max(paths,peak);
+            check(paths<=40,'약장과 네 사람 경로 수 '+paths);
+          }
           check(g.getTransform().isIdentity&&g.globalAlpha===1,'붓 복구');
-          check(show===g.getImageData(0,0,192,144).data.some(v=>v),'동작과 중단 '+m.t);
+          if(show!=null)check(show===g.getImageData(0,0,192,144).data.some(v=>v),'동작과 중단 '+m.t);
         }
         paint(true);
         let count=herb?1:0,pending=[];
@@ -53,14 +73,37 @@ module.exports=async(page,shot,L)=>{
             check(ids.join()===a.hits.map(h=>h.id).join()&&a.guard===u.buffs.def&&a.guard.p===(big?35:25),'칼과 방어');
           }
           if(j===1||beats.length)paint(mode!=='cancel');
+          else if(herb&&v.skfx.includes(fx))paint();
+          if(herb&&v.skfx.includes(fx)&&(j===5||beats.length||j===37)){
+            for(const result of ['win','lose']){
+              m.result=result;paint(false);
+            }
+            m.result=null;
+          }
         }
         check(count===(mode==='cancel'?+herb:herb?big?4:2:1),'판정 수 '+count);
         check(a.cut===(mode==='cancel')&&!v.skSeq[q]&&!v.scenes.length&&!v.skfx.some(f=>f.a===a),'마무리');
+        if(herb&&mode!=='lite'){
+          const stat=mode==='inherit'?'atk':mode==='batch'?'quick':'def',slot=sl[stat],w=v.vu[patient.id];
+          const r=M.worn(v,w,slot);
+          check(r&&r.a===a,'먼저 받은 처방 유지');
+          function mark(active){
+            g.clearRect(0,0,192,144);
+            M.dress(g,r,w,v,96,72,true,null,active?(stat==='def'?'hit':'atk'):null,+active,2);
+            return g.getImageData(0,0,192,144).data.filter(x=>x).length;
+          }
+          const rest=mark(false),use=mark(true);
+          check(rest>0&&(v.calmN?use===rest:use>rest),'강화 동작 '+stat);
+          if(mode==='empty')m.result=right?'win':'lose';
+          else if(right)patient.buffs[stat]={...patient.buffs[stat]};
+          else patient.buffs[stat].t=0;
+          check(!M.worn(v,w,slot),'승패, 교체, 만료');
+        }
         n++;
       }
-    return [n,D.skfx.stat.err,save===JSON.stringify(D.G.save)];
+    return [n,D.skfx.stat.err,save===JSON.stringify(D.G.save),peak];
   });
-  L.assert(result.join()==='64,0,true','약탕기와 약장, 해제, 칼과 갑옷, 중단과 저장 '+result);
+  L.assert(result.slice(0,3).join()==='64,0,true'&&result[3]>0&&result[3]<=40,'약탕기와 약장, 해제, 칼과 갑옷, 중단과 저장 '+result);
   for(const id of ['leejema','cheokjungyeong']){
     await page.evaluate(id=>{DS.skillPair(id);document.querySelector('.sg-pair [data-hold]').click();},id);
     let t=0;

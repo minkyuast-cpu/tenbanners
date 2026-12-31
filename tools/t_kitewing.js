@@ -6,6 +6,19 @@ module.exports=async(p,shot,L)=>{
     const D=DS,cv=document.createElement('canvas'),g=cv.getContext('2d',{willReadFrequently:true});
     const save=JSON.stringify(D.G.save),bad=[],counts={},samples=new Set();
     cv.width=192;cv.height=160;
+    const M=D.ultMotion,paint=g.drawImage.bind(g),begin=g.beginPath.bind(g);
+    let paths=0,peak=0,ended=0,planes=[],wall=false,stone=0,landing;
+    // 도감과 같은 작은 화면에서 대나무 동체, 성벽, 바위의 위치와 크기를 직접 잰다.
+    g.beginPath=function(){paths++;begin();};
+    g.drawImage=function(img,x,y,w,h){
+      if(w===75&&h===34)planes.push(g.getTransform());
+      if(w===130&&h===41)wall=true;
+      if(w===22&&h===22){
+        const t=g.getTransform(),size=Math.hypot(t.a,t.b);
+        if(size>stone){stone=size;landing=t;}
+      }
+      paint(img,x,y,w,h);
+    };
     function run(aw,mode,enemy,inherit){
       const base=D.wiUlt('jeongpyeonggu',aw),key=inherit?D.ascUltSk(base):base;
       const sample=D.skillSample('fly',D.WI.jeongpyeonggu,key,true),sim=sample.sim,hero=sim.byId[sim.heroId];
@@ -37,10 +50,14 @@ module.exports=async(p,shot,L)=>{
       check(a.plan.length===total&&a.len===16*(turn?(mode==='west'?3:4):(aw?7:6)),'비행 거리');
       check(turn?(mode==='north'?a.dy===-1:mode==='west'?a.dx===-1:a.dy===1):a.dx===1,'방향');
       if(mode==='broken'||mode==='sound')check(a.broken===(mode==='broken'),'비거 고장');
-      function draw(layer){
+      function draw(layer,skip){
+        if(!layer){paths=0;planes.length=0;wall=false;stone=0;landing=null;}
         g.clearRect(0,0,192,160);
         for(const f of v.skfx)if(f.a===a&&f.L===layer)D.skfx.KINDS[f.k].draw(g,f,f.t/f.dur,v.time,v,f.x*16+8,f.y*16+8);
         check(g.getTransform().isIdentity&&g.globalAlpha===1,'그림 상태');
+        peak=Math.max(peak,paths);
+        check(paths<=40,'그림 경로 '+paths);
+        if(skip)return;
         return g.getImageData(0,0,192,160).data.some(x=>x!==0);
       }
       function step(events){
@@ -60,13 +77,24 @@ module.exports=async(p,shot,L)=>{
           const real=part.filter(e=>e.t==='hit'&&e.by===hero.id).map(e=>e.id);
           if(!cut)check(a.hits.map(w=>w.id).join()===real.join(),'실제 명중 '+n);
           check(draw(0)!==cut,'비거 '+n);
+          if(!cut){
+            check(planes.length===(aw?3:1)&&wall===aw,'성 위 편대 '+n);
+            const head=planes[planes.length-1];
+            check(head&&head.a*a.dx+head.b*a.dy>0,'비행 방향 '+n);
+            if(!turn)check(head&&head.f<a.y-33,'비행 높이 '+n);
+          }
           if(mode==='full'&&!inherit)samples.add(cv.toDataURL());
           check(draw(1)===(!cut&&(real.length>0||finished)),'돌 조각과 보호 '+n);
-          if(cut)check(!v.scenes.length&&!v.ultDim,'중단 뒤 비거');
+          if(cut)check(!v.scenes.length&&!v.ultDim&&!v.vu[hero.id].skp&&!v.vu[hero.id].cast,'중단 뒤 비거');
           if(moved)check(a.x===start[0]*16+8&&a.y===start[1]*16+8&&!a.hits.some(w=>w.id===foes[0].id),'떠난 자리');
           const wards=events.filter(e=>e.t==='buff'&&e.s==='shd').map(e=>e.id);
           const gains=events.filter(e=>e.t==='gauge'&&e.v>0);
-          check(a.wards.map(w=>w.id).join()===wards.join(),'보호받은 사람');
+          check(a.wards.join()===wards.join(),'보호받은 사람');
+          for(const id of wards){
+            const w=v.vu[id],r=M.worn(v,w,'vow');
+            check(r&&r.shd===w.u.buffs.shd&&r.a===a,'보호막 연결 '+id);
+          }
+          if(finished)check(real.length?real.includes(a.tip&&a.tip.id):!a.tip,'막타의 실제 표적');
           check(Object.keys(a.gauge).length===gains.length&&gains.every(e=>e.v===a.gauge[e.id]),'실제 게이지 증가');
           if(!finished)check(!wards.length&&!gains.length,'보호막 시각');
           else{
@@ -78,7 +106,7 @@ module.exports=async(p,shot,L)=>{
       }
       step(first);
       if(mode==='empty')for(const u of foes)u.veil=true;
-      let elapsed=0;
+      let elapsed=0,largest=0,firstY=0;
       for(let i=0;i<440;i++){
         if(mode==='cancel'&&n===1||mode==='early')hero.dead=true;
         if(mode==='move'&&!moved&&n===3){
@@ -90,14 +118,52 @@ module.exports=async(p,shot,L)=>{
         const events=sim.drain();v.skClock();v.handle(events);v.skFrame(d);
         if(events.length)step(events);
         if(cut&&i===110)check(!draw(0)&&!draw(1),'중단 뒤 잔상');
+        if(mode==='full'&&!inherit&&i<235){
+          draw(0,true);
+          if(!i)firstY=planes[planes.length-1].f;
+          if(i===55)check(planes[planes.length-1].f<firstY-15,'날개를 펼치고 상승');
+          if(!finished&&stone>largest){
+            largest=stone;
+            if(a.total-sim.t<.009)check(Math.hypot(landing.e-a.far.x,landing.f-a.far.y)<7,'막타 낙하 지점');
+          }
+          draw(1,true);M.draw(v,g,0);
+          D.direction.draw(v,g,1);
+          peak=Math.max(peak,paths);
+          check(paths<=40,'후속 등불까지 경로 '+paths);
+          if([4,51,113,175,223].includes(i)){
+            const prev=sim.result;
+            for(const result of ['win','lose']){
+              sim.result=result;
+              check(!draw(0)&&!draw(1),'종료 뒤 비거와 보호막 '+i);
+              M.draw(v,g,0);
+              check(!g.getImageData(0,0,192,160).data.some(x=>x!==0),'종료 뒤 등불 '+i);
+              ended++;
+            }
+            sim.result=prev;
+          }
+        }
         if(mode==='full'&&i===172){
           g.clearRect(0,0,192,160);D.ultMotion.draw(v,g,0);
           check(g.getImageData(0,0,192,160).data.some(x=>x!==0)===aw,'진주성 등불');
-          draw(1);const before=cv.toDataURL();delete guest.buffs.shd;draw(1);
+          paths=0;draw(1);const before=cv.toDataURL();delete guest.buffs.shd;paths=0;draw(1);
           check(before!==cv.toDataURL(),'사라진 보호막');
         }
         elapsed+=v.gdt;
         if(elapsed>3.45)break;
+      }
+      if(mode==='full'&&!inherit){
+        check(largest>(aw?1.32:.94),'마지막 큰 바위 '+largest);
+        const w=v.vu[hero.id],b=hero.buffs.shd;
+        function area(){
+          g.clearRect(0,0,192,160);
+          const r=M.worn(v,w,'vow');
+          if(r)M.dress(g,r,w,v,80,60,true,null,'idle',0,2);
+          return g.getImageData(0,0,192,160).data.filter((x,i)=>i%4===3&&x).length;
+        }
+        const full=area();b.p*=.3;const thin=area();
+        check(full>thin&&thin>0,'닳을수록 접히는 날개');
+        hero.buffs.shd={...b};check(!area(),'교체된 보호막');
+        sim.result='win';check(!M.worn(v,v.vu[sim.live(hero.side)[2].id],'vow'),'종료 뒤 가호');
       }
       if(mode==='miss')check(miss===1,'첫 돌 빗나감');
       check(cut===(mode==='cancel'||mode==='early')&&finished!==cut,'마지막');
@@ -109,10 +175,10 @@ module.exports=async(p,shot,L)=>{
       for(const mode of ['full','auto','lite','calm','cancel','batch','move','north','west','south','edge','early','capped','empty','miss','broken','sound'])run(aw,mode,false,false);
       for(const enemy of [false,true])run(aw,'full',enemy,true);
     }
-    return {bad:bad.slice(0,8),counts,frames:samples.size,errors:D.skfx.stat.err,same:save===JSON.stringify(D.G.save)};
+    return {bad:bad.slice(0,8),counts,peak,ended,frames:samples.size,errors:D.skfx.stat.err,same:save===JSON.stringify(D.G.save)};
   });
   console.log(JSON.stringify(report));
-  L.assert(!report.bad.length&&report.frames===21&&!report.errors&&report.same,'비거 21타·중단·방향·절약·보호막·고장과 양쪽 계승');
+  L.assert(!report.bad.length&&report.frames===21&&report.ended===20&&report.peak<=40&&!report.errors&&report.same,'비거 21타·중단·방향·절약·보호막·고장과 양쪽 계승');
   await p.evaluate(()=>{DS.skillPair('jeongpyeonggu');document.querySelector('.sg-pair [data-hold]').click();});
   await L.sleep(360);
   let prev=0;

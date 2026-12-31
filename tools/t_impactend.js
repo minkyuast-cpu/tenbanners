@@ -16,6 +16,9 @@ module.exports=async(page,shot,L)=>{
       kimyusin:['silla_ridge','silla_edge'],jangbogo:['searoad'],xiangyu:['peakBronze','peakFault'],
       choemuseon:['firewheel','choemuseon_blast'],newton:['nw_pull','nw_apple'],
       seonnyeo:['silkDance'],janggeum:['royalMeal','warmRice'],
+      musashi:['void_draw','void_stamp'],wanggeon:['wanggeon_harbor','wanggeon_guard'],
+      jeongpyeonggu:['kiteFlight','kiteShards'],leejema:['fourRemedies'],jeonwoochi:['foldingscreen'],
+      yangmanchun:['ansi_bow','ansi_sign'],leonidas:['leonidas_wall'],
       narae:['narae_wings','narae_letter','narae_strike','narae_arrive','narae_reply']
     };
     const saved=JSON.stringify(D.G.save),errors=D.skfx.stat.err;
@@ -54,7 +57,11 @@ module.exports=async(page,shot,L)=>{
             g.restore();
           }
           g.restore();
-          return g.getImageData(0,0,cv.width,cv.height).data.some(x=>x!==0);
+          // 남은 점 하나도 놓치지 않도록 RGBA 네 바이트를 한 번에 검사한다.
+          const data=g.getImageData(0,0,cv.width,cv.height).data;
+          const pixels=new Uint32Array(data.buffer,data.byteOffset,data.byteLength/4);
+          for(let j=0;j<pixels.length;j++)if(pixels[j])return true;
+          return false;
         }
         // 준비, 타격, 여운에서 같은 순간을 종료 상태로도 다시 그린다.
         if(!i||i%5===2){
