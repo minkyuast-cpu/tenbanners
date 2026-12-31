@@ -35,8 +35,17 @@ r = run([{ t: 'dmg', m: 0.01 }, { t: 'wCull', th: 0.15 }], 1, (sim, u, foes) => 
 A.equal(r.n('sk2Cull'), 1); A.deepEqual(r.ev.find(e => e.t === 'sk2Cull').ids.length, 1, '보스는 남는다');
 // 자리 바꾸기
 r = run([{ t: 'wPet', pet: 't_dog', n: 1, dur: 8, k: 0.6 }, { t: 'wSwap', pet: 't_dog' }], 0.5); const sw = r.ev.find(e => e.t === 'sk2Swap'); A.ok(sw, '바꿈'); A.deepEqual([r.u.x, r.u.y], sw.to); A.equal(r.sim.occ[r.u.y * r.sim.w + r.u.x], r.u);
+// 영웅만의 상태: 맞기 전에 줄이고, 박자마다 세고, 끝날 때 터진다
+K.state('t_shell', { every: 1, pre: (sim, v, dmg) => Math.round(dmg / 2), took: (sim, v, dmg, src, o, st) => { st.v += dmg; }, tick: (sim, u, st) => { st.n++; }, end: (sim, u, st, why) => { u._tEnd = [why, st.n, st.v]; K.sub(sim, u, st.sid, u, { r: 2, eff: [{ t: 'dmg', m: 0.4 }] }); } });
+r = run([{ t: 'wState', s: 't_shell', dur: 3, to: 'self' }], 5, (sim, u, foes) => { sim._tU = u; }); A.equal(r.ev.filter(e => e.t === 'sk2State').length, 2, '상태의 시작과 끝'); A.equal(r.u._tEnd[0], 'time'); A.ok(r.u._tEnd[1] >= 2 && r.u._tEnd[1] <= 3, '상태의 박자 ' + r.u._tEnd[1]); A.ok(!K.has(r.u, 't_shell')); A.ok(r.ev.some(e => e.t === 'hit' && e.by === r.u.id && e.at > 2.9), '끝날 때 터진다');
+{ const w = D.WI.jinwoo, sim = D.skillSample(w.cls, w, 'w_jinwoo', true).sim, u = sim.byId[sim.heroId], f = sim.units.find(v => v.side === 'enemy'); u.hp = u.mhp = 10000; K.put(sim, u, 't_shell', { dur: 5, by: u }); sim.hurt(u, 100, f, { type: 'phys' }); A.equal(u.hp, 9950, '맞기 전에 절반'); K.deal(sim, f, u, 30); A.equal(u.hp, 9920, '날피해는 상태를 거치지 않는다'); sim.kill(u, f); A.equal(u._tEnd[0], 'dead'); }
+delete K.STATE.t_shell;
+// 소환수: 눈길을 끌고, 문 만큼 주인을 고친다
+K.pet('t_bait', { name: '시험 미끼', base: 'm_sword', sprite: 'sk2_jw_spear', taunt: { r: 3, dur: 3, every: 2 }, leech: 0.5, clone: 1 });
+r = run([{ t: 'wPet', pet: 't_bait', n: 1, dur: 6, k: 0.8 }], 3, (sim, u) => { u.hp = Math.round(u.mhp * 0.3); u._h0 = u.hp; }); const bait = r.sim.units.find(m => m.pet === 't_bait'); A.ok(r.foes.some(f => f.hate === bait.id), '미끼가 눈길을 끈다'); A.equal(bait.clone, r.u.id); A.ok(r.u.hp > r.u._h0, '문 만큼 주인이 낫는다');
+delete K.PET.t_bait;
 // 같은 씨앗이면 같은 결과 (실시간 결투)
 const a = run([{ t: 'wPet', pet: 't_tower', n: 1, dur: 7, k: 0.6 }, { t: 'wOrbit', dur: 4, every: 1, r: 1, eff: [{ t: 'dmg', m: 0.2 }] }], 6), b = run([{ t: 'wPet', pet: 't_tower', n: 1, dur: 7, k: 0.6 }, { t: 'wOrbit', dur: 4, every: 1, r: 1, eff: [{ t: 'dmg', m: 0.2 }] }], 6);
 A.equal(JSON.stringify(a.ev.filter(e => e.t === 'hit').map(e => [e.id, e.v])), JSON.stringify(b.ev.filter(e => e.t === 'hit').map(e => [e.id, e.v])), '같은 씨앗');
 delete K.PET.t_tower; delete K.PET.t_dog;
-console.log('PASS sk2 틀: 설치물 · 평타 상태 · 모자 · 맴도는 무기 · 덫 · 변신 · 쓰러뜨리기 · 자리 바꾸기 · 같은 씨앗');
+console.log('PASS sk2 틀: 설치물 · 평타 상태 · 모자 · 맴도는 무기 · 덫 · 변신 · 쓰러뜨리기 · 자리 바꾸기 · 상태 · 미끼와 흡혈 · 같은 씨앗');
