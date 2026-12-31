@@ -255,7 +255,7 @@ var RLc = { g: '#3ac84a', band: '#f4ecd8', dk: '#1a3a1a', red: '#e8302a', lotus:
 X.kind('rl_air', { L: 1, draw: function (g, p, f, time, V) {
   var t = follow(V, p), up = out(u01(f / 0.15)) * (1 - Math.pow(u01((f - p.tq) / 0.08), 2)), a = fade(f, 0.82), H = 30 * up, x = t[0], y = t[1] - 8 - H, i, n = p.big ? 6 : 4, rot = V.calmN ? 0 : f * 18;
   g.save(); g.globalAlpha = a * 0.3; g.fillStyle = '#000'; el(g, t[0], t[1] + 4, 12, 4); g.fill();
-  g.globalAlpha = a; g.strokeStyle = RLc.band; g.lineWidth = 3; g.lineCap = 'round'; g.beginPath(); for (i = 0; i <= 24; i++) { var an = i / 24 * PI * 4 + rot, r = 12 + 4 * sin(i), px = x + cos(an) * r, py = y + sin(an) * r * 0.5 - i * 0.6 + 6; g[i ? 'lineTo' : 'moveTo'](px, py); } g.stroke();      // 감기는 흰 붕대
+  g.globalAlpha = a; g.strokeStyle = RLc.band; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); for (i = 0; i <= 24; i++) { var an = i / 24 * PI * 4 + rot, r = 16 + 5 * sin(i), px = x + cos(an) * r, py = y + sin(an) * r * 0.5 - i * 0.6 + 6; g[i ? 'lineTo' : 'moveTo'](px, py); } g.stroke();      // 감기는 흰 붕대
   for (i = 0; i < n; i++) { var an2 = i / n * PI * 2 + rot * 0.5, kx = x + cos(an2) * 22, ky = y + sin(an2) * 14; g.globalAlpha = a * (p.big ? 0.55 : 0.45); g.fillStyle = p.big ? RLc.lotus : RLc.g; frame(g, kx, ky, an2 + PI, function () { poly(g, [0, -3, 14, -1.5, 16, 0, 14, 1.5, 0, 3]); g.beginPath(); el(g, -2, 0, 4, 4); g.fill(); }); }      // 사방의 발차기 잔상 (각성은 꽃잎처럼)
   var sl = u01((f - p.tq) / 0.25); if (sl > 0 && sl < 1) { g.globalAlpha = 1 - sl; g.strokeStyle = p.big ? RLc.lotus : RLc.band; g.lineWidth = 4 * (1 - sl) + 1; g.beginPath(); el(g, t[0], t[1] + 4, 10 + 40 * sl, (10 + 40 * sl) * 0.36); g.stroke(); if (p.big) { g.fillStyle = RLc.lotus; for (i = 0; i < 8; i++) { var b2 = i / 8 * PI * 2; frame(g, t[0] + cos(b2) * 30 * sl, t[1] + 4 + sin(b2) * 11 * sl, b2, function () { g.beginPath(); g.ellipse(0, 0, 9, 3.4, 0, 0, PI * 2); g.fill(); }); } } }      // 내리꽂은 자리 (각성은 연꽃 금)
   g.restore();
@@ -342,7 +342,7 @@ both('kakashi', function (big, S, B) {
   K.reg('kakashi', big, { motion: big ? '개들로 묶고 보랏빛 번개로 찌르기' : '닌자견을 풀고 뒤에서 번개로',
     cast: function (c) { open(c).dim(B[0] + 0.8).castPose(big ? KK.vio : KK.b).pose('sink', 0.15, 2).sfx('swoosh'); var t = tgt(c); c.burst(t.x, t.y, [KK.smoke, '#c8945a'], 10, { spd: 40, up: 40, life: 0.6, size: 3 }); },
     beat: function (c) { var t = tgt(c), col = big ? KK.vio : KK.b;
-      c.fx('ss_chirp', { x: c.ux, y: c.uy, s: t.x < c.ux ? -1 : 1, dur: 0.3 }); c.fx('uf_slit', { x: t.x, y: t.y, tid: t.id, lx: t.x, ly: t.y, jx: 0, jy: -5, a: 0.2, len: 44, w: 3, core: '#141428', c: col, dur: 0.32 });
+      c.fx('ss_chirp', { x: c.ux, y: c.uy, s: t.x < c.ux ? -1 : 1, dur: 0.35 }); c.fx('zap', { x0: c.ux, y0: c.uy, x1: t.x, y1: t.y, c: col, w: 3, jit: 6, fork: 1, dur: 0.3 }); c.fx('uf_slit', { x: t.x, y: t.y, tid: t.id, lx: t.x, ly: t.y, jx: 0, jy: -5, a: 0.2, len: 44, w: 3, core: '#141428', c: col, dur: 0.32 });
       c.boom('zap').shake(big ? 0.4 : 0.3).stop(0.07).light(t.x, t.y, 36, col, 0.6, 0.3); c.burst(t.x, t.y - 0.4, [col, KK.core], 10, { spd: 80, up: 30, life: 0.4, size: 2 }); } });
 });
 
@@ -430,7 +430,7 @@ var JR = { smoke: '#f4f0e8', sd: '#b8b4ac', wind: '#bfe6ff', oil: '#6a4a1a' };
 X.kind('jr_drop', { L: 1, draw: function (g, p, f, time, V) {
   var x = p.lx * 16 + 8, y = p.ly * 16 + 4, q = u01(f / p.land), a = fade(f, 0.8), i;
   g.save();
-  if (q < 1) { g.globalAlpha = 0.35; g.fillStyle = '#000'; el(g, x, y + 4, 34 * q, 10 * q); g.fill(); g.globalAlpha = 1; frame(g, x, y - 120 * (1 - q * q) - 26, 0, function () { g.scale(1.8, 1.8); g.fillStyle = '#e8902a'; g.beginPath(); g.moveTo(-28, 14); g.quadraticCurveTo(-26, -14, 0, -16); g.quadraticCurveTo(26, -14, 28, 14); g.closePath(); g.fill(); g.fillStyle = '#ffe0a0'; g.beginPath(); g.ellipse(0, 10, 16, 6, 0, 0, PI * 2); g.fill(); }); }      // 떨어지는 큰 두꺼비
+  if (q < 1) { g.globalAlpha = 0.35; g.fillStyle = '#000'; el(g, x, y + 4, 34 * q, 10 * q); g.fill(); g.globalAlpha = Math.min(1, q * 3); frame(g, x, y - 70 * (1 - q * q) - 20, 0, function () { g.scale(2.2, 2.2); g.fillStyle = '#e8902a'; g.beginPath(); g.moveTo(-28, 14); g.quadraticCurveTo(-26, -14, 0, -16); g.quadraticCurveTo(26, -14, 28, 14); g.closePath(); g.fill(); g.fillStyle = '#ffe0a0'; g.beginPath(); g.ellipse(0, 10, 16, 6, 0, 0, PI * 2); g.fill(); }); }      // 떨어지는 큰 두꺼비
   var s = u01((f - p.land + 0.05) / 0.5); if (s > 0) { [[JR.sd, 1.15], [JR.smoke, 1]].forEach(function (C) { g.globalAlpha = a * 0.7 * (1 - s); g.fillStyle = C[0]; g.beginPath(); for (i = 0; i < 9; i++) { var an = i / 9 * PI * 2, r = (20 + 18 * out(s)) * C[1]; g.moveTo(x + cos(an) * r + 12, y - 10 + sin(an) * r * 0.5); g.ellipse(x + cos(an) * r, y - 10 + sin(an) * r * 0.5 - s * 10, 9 * C[1], 7 * C[1], 0, 0, PI * 2); } g.fill(); }); }      // 하얀 연기
   if (p.ball && f > p.land) { var b = u01((f - p.land) / 0.4), r2 = 10 + 22 * out(b), rot = V.calmN ? 0 : time * 10; g.globalAlpha = 1 - b * 0.6; g.fillStyle = JR.wind; el(g, x, y - 16, r2, r2); g.fill(); g.strokeStyle = W; g.lineWidth = 2.4; g.beginPath(); for (i = 0; i < 3; i++) g.arc(x, y - 16, r2 * (0.4 + i * 0.2), rot + i * 2, rot + i * 2 + 2.4); g.stroke(); }      // 큰 바람 구슬
   g.restore();
