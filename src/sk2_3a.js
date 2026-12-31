@@ -279,7 +279,7 @@ X.kind('mh_scar', { L: 0, draw: function (g, p, f, time, V, x, y) {
 // ── 버기: 조각난 손 · 발 · 머리가 날고, 빨간 코가 떠서 둥둥 ──
 X.kind('bg_part', { L: 1, draw: function (g, p, f, time, V, x, y) {
   var x1 = tx(p.x1), y1 = tx(p.y1), q = out(f), cx = x + (x1 - x) * q, cy = y + (y1 - y) * q - sin(f * PI) * p.h, a = f > 0.85 ? (1 - f) / 0.15 : 1, r = f * PI * 4 * (p.s || 1);
-  g.save(); g.translate(cx, cy - 6); g.rotate(r); g.globalAlpha = a;
+  g.save(); g.translate(cx, cy - 6); g.rotate(r); g.globalAlpha = a; g.scale(2.2, 2.2);      // 조각이 작아 읽히지 않아 키웠다
   var col = p.kind === 0 ? '#f3d2b0' : p.kind === 1 ? '#2a3c8a' : p.kind === 2 ? '#e8423a' : '#f3d2b0';
   g.fillStyle = col;
   if (p.kind === 0) { g.beginPath(); ell(g, 0, 0, 4, 4.5, 0, 0, PI * 2); g.fill(); g.fillStyle = '#2a6ad8'; g.fillRect(-4, -5, 8, 2.4); g.fillStyle = '#e8423a'; g.beginPath(); ell(g, 2.6, 0.6, 1.6, 1.6, 0, 0, PI * 2); g.fill(); }

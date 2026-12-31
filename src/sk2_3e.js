@@ -351,9 +351,9 @@ X.kind('pr_snow', { L: 1, draw: function (g, p, f, time, V, x, y) {
 // ── 크롱: 꼬리가 남기는 초록 둥근 바람 자국, 발 구르기 흔들림 ──
 X.kind('cr_tail', { L: 1, draw: function (g, p, f, time, V, x, y) {
   var a = f < 0.7 ? 1 : (1 - f) / 0.3, sp = out(f) * PI * 2 * p.dir, R = p.r;
-  g.save(); g.translate(x, y - 2); g.scale(1, 0.5);
-  moon(g, 0, 0, R, p.a0 + sp, 2.2, R * 0.22, '#5ac85a', a * 0.45); moon(g, 0, 0, R - 2, p.a0 + sp, 1.6, 3, '#e0ffd8', a);
-  var ex = cos(p.a0 + sp + 1.1 * p.dir) * (R - 2), ey = sin(p.a0 + sp + 1.1 * p.dir) * (R - 2); g.globalAlpha = a; g.fillStyle = '#3a9a3a'; ell(g, ex, ey, 6, 6, 0, 0, PI * 2); g.fill();      // 꼬리 끝
+  g.save(); g.translate(x, y - 2); g.scale(1, 0.6);
+  moon(g, 0, 0, R, p.a0 + sp, 2.4, R * 0.34, '#5ac85a', a * 0.7); moon(g, 0, 0, R - 2, p.a0 + sp, 1.8, 5, '#e0ffd8', a);
+  var ex = cos(p.a0 + sp + 1.1 * p.dir) * (R - 2), ey = sin(p.a0 + sp + 1.1 * p.dir) * (R - 2); g.globalAlpha = a; g.fillStyle = '#3a9a3a'; ell(g, ex, ey, 10, 10, 0, 0, PI * 2); g.fill();      // 꼬리 끝
   g.restore();
 } });
 [false, true].forEach(function (big) {

@@ -309,9 +309,10 @@ X.kind('df_cage', { L: 1, draw: function (g, p, f, time, V, x, y) {
 
 // ── 이노스케: 두 칼을 편 팽이가 길을 굴러간다 ──
 X.kind('ino_top', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var x1 = tx(p.x1), y1 = tx(p.y1), q = out(f * 0.9), cx = x + (x1 - x) * q, cy = y + (y1 - y) * q, a = f < 0.85 ? 1 : (1 - f) / 0.15, sp = f * PI * 2 * p.turns, R = 18;
-  g.save(); g.translate(cx, cy - 6); g.scale(1, 0.5);
-  for (var k = 0; k < 2; k++) { var an = sp + k * PI; moon(g, 0, 0, R, an, 1.1, 5, '#52a3db', a * 0.5); moon(g, 0, 0, R - 2, an, 0.7, 2, '#dfffff', a); }
+  var x1 = tx(p.x1), y1 = tx(p.y1), q = out(f * 0.9), cx = x + (x1 - x) * q, cy = y + (y1 - y) * q, a = f < 0.85 ? 1 : (1 - f) / 0.15, sp = f * PI * 2 * p.turns, R = 28;
+  g.save(); g.globalAlpha = a * 0.35; g.fillStyle = '#8a7a5a'; for (var w = 0; w < 3; w++) { ell(g, cx, cy - 4 - w * 10, R * (1 - w * 0.2), R * 0.3 * (1 - w * 0.2), 0, 0, PI * 2); g.fill(); } g.restore();      // 흙먼지 회오리
+  g.save(); g.translate(cx, cy - 8); g.scale(1, 0.6);
+  for (var k = 0; k < 2; k++) { var an = sp + k * PI; moon(g, 0, 0, R, an, 1.4, 8, '#52a3db', a * 0.7); moon(g, 0, 0, R - 3, an, 0.9, 3.4, '#dfffff', a); }
   g.restore();
   g.save(); g.globalAlpha = a * 0.4; g.fillStyle = '#8a7a5a'; for (var i = 0; i < 5; i++) { var b = (f * 4 + i / 5) % 1; g.fillRect(cx - (x1 - x) * 0.04 * i - 6 + hs(i, 3) * 12, cy + 2 - b * 8, 2.4, 2.4); } g.restore();
 } });
@@ -370,7 +371,7 @@ X.kind('rg_flame', { L: 1, draw: function (g, p, f, time, V, x, y) {
 [false, true].forEach(function (big) {
   var S = DS.SKILLS[DS.wiUlt('rengoku', big)], B = S.beats;
   K.reg('rengoku', big, { motion: big ? '불길을 큰 불 호랑이로 바꿔 달려들게 하기' : '불길을 불 호랑이로 바꿔 달려들게 하기',
-    cast: function (c) { con(c); c.dim(B[0] + 0.8).castPose('#ff8a2a').sfx('fireRoar'); c.fx('rg_flame', { x: c.ux, y: c.uy, x1: c.cx, y1: c.cy, dur: B[0] + 0.5 }); },
+    cast: function (c) { con(c); c.dim(B[0] + 0.8).castPose('#ff8a2a').sfx('fireRoar'); c.fx('rg_flame', { x: c.ux, y: c.uy, x1: c.cx, y1: c.cy, dur: B[0] + 0.5 }); c.fx('rg_tiger', { x: c.ux, y: c.uy, x1: c.cx, y1: c.cy, big: big, d: Math.max(0, B[0] - 0.5), dur: 0.75 }); },
     beat: function (c) {
       c.fx('arc', { x: c.ux, y: c.uy, r: 30, a0: -1, sw: 4.5, w: 5, c: '#ff8a2a', dur: 0.45 });
       c.hits(function (x, y) { c.burst(x, y, ['#ff8a2a', '#ffe07a', '#5a1404'], c.lite ? 2 : 5, { spd: 60, up: 40, life: 0.45 }); }, 8);
@@ -378,6 +379,21 @@ X.kind('rg_flame', { L: 1, draw: function (g, p, f, time, V, x, y) {
     } });
 });
 
+// 불 호랑이: 렌고쿠 앞에서 적에게 달려든다 (각성은 높이 뛰어 내리 덮친다)
+X.kind('rg_tiger', { L: 1, draw: function (g, p, f, time, V, x, y) {
+  var x1 = tx(p.x1), y1 = tx(p.y1), q = out(u01(f / 0.75)), s = p.big ? 1.5 : 1.15, dir = x1 >= x ? 1 : -1, cx = x + (x1 - x) * q, cy = y + (y1 - y) * q - (p.big ? sin(q * PI) * 40 : 0), a = f < 0.8 ? 1 : (1 - f) / 0.2, t = V && !V.calmN ? time : 0, run = sin(t * 22) * 3, i;
+  g.save(); g.translate(cx, cy - 12); g.scale(dir * s, s);
+  for (i = 0; i < 7; i++) { g.globalAlpha = a * (0.5 - i * 0.06); g.fillStyle = i % 2 ? '#ff8a2a' : '#ffd23a'; ell(g, -14 - i * 6, -2 + sin(t * 10 + i) * 2, 7 - i * 0.6, 6 - i * 0.6, 0, 0, PI * 2); g.fill(); }      // 뒤로 끌리는 불길
+  g.globalAlpha = a; g.fillStyle = '#ff6a1a';
+  g.fillRect(-10 + run, 4, 3, 8); g.fillRect(6 - run, 4, 3, 8); g.fillRect(-4 - run, 4, 3, 7); g.fillRect(10 + run, 4, 3, 7);      // 다리
+  ell(g, 0, 0, 16, 8, 0, 0, PI * 2); g.fill(); ell(g, 15, -6, 8, 7, 0, 0, PI * 2); g.fill();      // 몸 · 머리
+  g.beginPath(); g.moveTo(11, -11); g.lineTo(12, -17); g.lineTo(15, -12); g.moveTo(17, -12); g.lineTo(20, -17); g.lineTo(21, -10); g.fill();      // 귀
+  g.strokeStyle = '#ff6a1a'; g.lineWidth = 3; g.beginPath(); g.moveTo(-15, -2); g.quadraticCurveTo(-24, -14, -20, -20 + sin(t * 8) * 3); g.stroke();      // 꼬리
+  g.fillStyle = '#ffd23a'; ell(g, 0, 2, 11, 4, 0, 0, PI * 2); g.fill(); ell(g, 17, -3, 4, 3, 0, 0, PI * 2); g.fill();
+  g.fillStyle = '#5a1404'; for (i = 0; i < 4; i++) g.fillRect(-9 + i * 5, -7, 1.6, 6);      // 줄무늬
+  g.fillStyle = '#fffbe0'; g.fillRect(17, -8, 2, 2);
+  g.restore();
+} });
 // ── 젠이츠: 화면을 가르는 노란 번개 한 줄, 한 박자 늦은 천둥 ──
 X.kind('zn_bolt', { L: 1, draw: function (g, p, f, time, V, x, y) {
   var x1 = tx(p.x1), y1 = tx(p.y1), a = f < 0.2 ? 1 : (1 - f) / 0.8, n = 9, i;

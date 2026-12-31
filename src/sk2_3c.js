@@ -449,8 +449,8 @@ X.kind('fz_star', { L: 1, draw: function (g, p, f, time, V, x, y) {
 X.kind('kr_disc', { L: 1, draw: function (g, p, f, time, V, x, y) {
   var pts = p.pts, n = pts.length, a = f < 0.9 ? 1 : (1 - f) / 0.1; if (n < 2) return;
   var h = Math.min(n - 1, f / 0.8 * (n - 1)), j = Math.floor(h), k = h - j, A = pts[j], B2 = pts[Math.min(j + 1, n - 1)], cx = tx(A[0] + (B2[0] - A[0]) * k), cy = tx(A[1] + (B2[1] - A[1]) * k) - 10, sp = time * 30;
-  g.save(); g.translate(cx, cy); g.scale(1, 0.45); g.globalAlpha = a * 0.5; g.fillStyle = '#ffd23a'; ell(g, 0, 0, 10, 10, 0, 0, PI * 2); g.fill();
-  g.globalAlpha = a; g.fillStyle = '#fffbe0'; g.beginPath(); for (var i = 0; i <= 16; i++) { var an = sp + i / 16 * PI * 2, r = i % 2 ? 7 : 9.5; g[i ? 'lineTo' : 'moveTo'](cos(an) * r, sin(an) * r); } g.fill();
+  g.save(); g.translate(cx, cy); g.scale(1, 0.6); g.globalAlpha = a * 0.5; g.fillStyle = '#ffd23a'; ell(g, 0, 0, 17, 17, 0, 0, PI * 2); g.fill();
+  g.globalAlpha = a; g.fillStyle = '#fffbe0'; g.beginPath(); for (var i = 0; i <= 20; i++) { var an = sp + i / 20 * PI * 2, r = i % 2 ? 11 : 15; g[i ? 'lineTo' : 'moveTo'](cos(an) * r, sin(an) * r); } g.fill();
   g.restore();
 } });
 X.kind('kr_split', { L: 0, draw: function (g, p, f, time, V, x, y) {
