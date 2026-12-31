@@ -1,0 +1,158 @@
+// node tools/h_fivebattle.js · MEASURE=26 으로 세 조합의 양쪽 선공, 승부와 시간을 잰다.
+'use strict';
+const D = require('./load')(), A = require('node:assert/strict');
+const cp = a => JSON.parse(JSON.stringify(a));
+const jobs = ['inf','mag','cav','mar','mon','arc','sha','cle','fly','pike'];
+const places = [0,2,4,11,13];
+function card(job, level, i, id) {
+  const s = D.newSave('바람', job), h = s.chars[s.hero], k = jobs.indexOf(job);
+  const wi = D.wiStart(s, job, () => 0, id || D.wiStartPool(job)[0].id);
+  h.ps.wa = 1; h.ps.ul = 'w_' + wi + '_x'; h.L = h.ps.L = level;
+  if (level > 100) {
+    h.ps.tz = h.ps.fz = 1;
+    h.ps.tk = D.ascKey([job, jobs[(k + 3) % 10], jobs[(k + 7) % 10]]);
+  }
+  D.stdGear(h, D.tierOfL(level)); D.pSync(s);
+  const c = D.hallSnap(s, 'h');
+  A.ok(c && c.wi === wi && c.L === level);
+  return { g: i + 1, p: places[i % 5], c };
+}
+function make(a, b, seed = 78) { return D.fiveBattle(a,b,{seed}); }
+function press(x) {
+  if (x.tick % 200 === 80) {
+    A.ok(x.guard('ally', 1)); A.ok(x.guard('enemy', 1));
+  }
+}
+function end(x) {
+  while (!x.done && x.tick < 1800) { press(x); x.step(); }
+  A.ok(x.done && x.t <= 90 && x.tick === Math.round(x.t * 20)); return x;
+}
+function pool(L) { return jobs.map((job, i) => card(job, L, i)); }
+const ten = pool(100), eleven = pool(110);
+const army = [ten[0],ten[1],eleven[2],ten[8],ten[9]];
+const opponent = [ten[5],ten[6],ten[7],eleven[3],eleven[4]];
+const before = cp([army,opponent]);
+for (const bad of [null,{},[],ten,[army[1],army[1]],[{...army[0],p:-1}],[{...army[0],c:{}}]]) {
+  A.equal(make(bad,army), null); A.equal(make(army,bad), null);
+}
+const x = make(army,opponent), y = make(cp(army),cp(opponent));
+A.ok(x && y && x.rows.length > x.rows[0].length);
+A.deepEqual(x.rows, x.rows.slice().reverse().map(r=>r.split('').reverse().join('')));
+A.equal(x.sim.live().length,10);
+for (let i = 0; i < 5; i++) {
+  const a = x.A[i], b = x.B[i];
+  A.equal(a.generation, army[i].g); A.equal(a.slot, places[i]);
+  A.equal(a.x + b.x, x.sim.w-1); A.equal(a.y + b.y, x.sim.h-1);
+  A.ok(a.y > b.y && a.side === 'ally' && b.side === 'enemy');
+  A.ok(x.sim.at(a.x,a.y) === a && x.sim.at(b.x,b.y) === b);
+  for (const u of [a,b]) {
+    A.equal(x.sim.foes(u).length,5); A.ok(u.auto && u.wiSt && u.skills.length && u.ult);
+    if (u.tk) A.ok(u.skills.includes(D.ASC[u.tk].sk) && u.ult === D.ASC[u.tk].ul);
+  }
+}
+A.equal(x.hash(), y.hash());
+A.ok(!x.guard('other', 1) && !x.guard('ally',3));
+const seen = { ally:new Set(), enemy:new Set() };
+const random = Math.random;
+try {
+  Math.random = () => { throw Error('싸움 중에는 씨앗만 쓴다'); };
+  while (!x.done && x.tick < 1800) {
+    press(x); press(y);
+    const ev = x.step();
+    A.deepEqual(y.step(),ev);
+    for (const e of ev) {
+      const u = x.sim.byId[e.id];
+      if (u) seen[u.side].add(e.t);
+      A.ok(!['reward','lose','win'].includes(e.t));
+    }
+    if (!(x.tick % 20)) {
+      A.equal(x.hash(),y.hash());
+      for (const u of x.sim.live()) A.ok(x.sim.at(u.x,u.y) === u);
+    }
+  }
+} finally { Math.random = random; }
+A.ok(x.done && x.win && x.win === y.win);
+A.deepEqual(x.step(),[]); A.equal(x.hash(),y.hash()); A.deepEqual([army,opponent],before);
+for (const side of ['ally','enemy']) {
+  for (const name of ['move','skill','ult','atk','second','fiveGuard']) A.ok(seen[side].has(name), side + ' ' + name);
+}
+const pair = () => make([ten[0]],[ten[0]]);
+// 등급 0은 실패, 1은 자동, 2는 성공. 이미 피하거나 보호막이 다 받은 공격에는 쓰지 않는다.
+for (const side of ['ally','enemy']) for (const grade of [0,1,2]) {
+  const z = pair(), v = z.sim.live(side)[0], u = z.sim.foes(v)[0], hp = v.hp;
+  const h = z.hash();
+  A.ok(z.guard(side, grade));
+  if (grade) A.notEqual(h,z.hash());
+  v.buffs.shd = {p:100,t:2};
+  z.sim.hurt(v,100,u,{}); A.equal(v.hp,hp);
+  z.sim.hurt(v,100,u,{}); z.sim.hurt(v,100,u,{});
+  const guards = z.sim.drain().filter(e=>e.t==='fiveGuard');
+  A.equal(v.hp, hp - 200 + 35*grade);
+  A.equal(guards.length,+!!grade);
+  if (grade) A.deepEqual(guards[0],{t:'fiveGuard',id:v.id,grade,by:u.id,v:35*grade});
+}
+{
+  const z = pair(), u = z.A[0], v = z.B[0];
+  u.busy = v.busy = 10; z.guard('enemy',2);
+  for (let i=0; i<72; i++) z.step();
+  z.sim.hurt(v,100,u,{}); A.equal(v.hp,v.mhp-100);
+}
+// 정면으로 같은 두 팀. 치료와 소환은 양쪽 모두 자신의 편에게만 가고 주인이 쓰러지면 함께 떠난다.
+{
+  const list = [ten[0],ten[6]], z = make(list,list), s = z.sim;
+  const recovered = [], summons = [];
+  for (const [hurt, healer] of [z.A,z.B]) {
+    hurt.hp -= 12000;
+    s.resolve(healer,'heal',[[hurt.x,hurt.y]],hurt); recovered.push(z.heal[healer.id]);
+    s.resolve(healer,'sha_raise',[[healer.x,healer.y]],null);
+    const sub = s.live().find(v=>v.owner===healer.id);
+    A.ok(sub && sub.side === healer.side && sub.role === 'summon'); summons.push(sub);
+    A.equal(sub.type,'m_skeleton');
+  }
+  A.ok(recovered[0] > 0); A.equal(recovered[0],recovered[1]);
+  A.equal(z.A[0].hp,z.B[0].hp); A.equal(summons[0].hp, summons[1].hp);
+  for (const [i,team] of [z.A,z.B].entries()) {
+    s.kill(team[1]); A.ok(summons[i].dead); z.step(); A.ok(!z.done);
+  }
+  s.kill(z.B[0]); z.step(); A.equal(z.win,'ally'); A.equal(z.how,'ko');
+}
+// 판정은 생존 맹주 수, 남은 체력 비율 합 순서. 소환수와 시작할 때 인원은 더하지 않는다.
+{
+  const z = pair();
+  z.A[0].busy = z.B[0].busy = 100;
+  end(z); A.equal(z.t,90); A.equal(z.win,'draw'); A.equal(z.how,'time');
+  const w = pair(); w.max = 0.05; w.A[0].hp--; w.step(); A.equal(w.win,'enemy');
+  const v = make(ten.slice(0,2),[ten[0]]); v.max = 0.05;
+  v.A.forEach(u=>u.hp=1); v.step(); A.equal(v.win,'ally');
+  const r = pair(); r.sim.kill(r.A[0]); r.sim.kill(r.B[0]); r.step(); A.equal(r.win,'draw');
+}
+if (+process.env.MEASURE) {
+  const n = +process.env.MEASURE;
+  for (const [L,R] of [[ten,ten],[eleven,eleven],[ten,eleven]]) {
+    const rng = D.rng(76543);
+    let wins = 0, bottom = 0, first = 0, clock = 0, ults = 0, time = 0;
+    for (let j=0;j<n;j++) {
+      const ids = jobs.map((_,i)=>i);
+      for (let i=0; i<ids.length-1; i++) {
+        const k=i+Math.floor((ids.length-i)*rng()); [ids[i],ids[k]] = [ids[k],ids[i]];
+      }
+      const lineup = pool => ids.slice(0,5).map((k,i)=>({...pool[k],p:places[i]}));
+      const a = lineup(L), b = lineup(R);
+      for (const swap of [false,true]) {
+        const z = swap ? make(b,a,j+544) : make(a,b,j+443);
+        let hit = false;
+        while (!z.done) {
+          press(z);
+          for (const e of z.step()) {
+            if (!hit && e.t==='hit' && e.by) { first += +(z.sim.byId[e.by].side==='ally'); hit = true; }
+            if (e.t==='ult') ults++;
+          }
+        }
+        wins += +(z.win===(swap?'enemy':'ally')); bottom += +(z.win==='ally'); clock += z.t; time += +(z.how==='time');
+      }
+    }
+    const mean = x=>(x/(n*2)).toFixed(1);
+    console.log(L[0].c.L,R[0].c.L,'총',n*2,'첫 팀 승',wins,'아래 승',bottom,'아래 선공',first,'평균 초',mean(clock),'필살',mean(ults),'시간 판정',time);
+  }
+}
+console.log('PASS 역대 맹주전 · 배치, 자동 기술, 양쪽 패링, 회복과 소환, 같은 판정');

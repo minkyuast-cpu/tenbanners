@@ -173,7 +173,7 @@ function net() {
       if (kind === 'room') { Promise.resolve(O.room.presence({ lv: o })).then(null, function (e) { N.err = (e && e.code) || 'err'; }); return; }
       N.busy = true;
       var target = o && !(show && !N.needTo) ? o.to : null;
-      Promise.resolve(O.db.doc('hall/' + O.uid).update(DS.sunNet && DS.sunNet.liveFields ? DS.sunNet.liveFields(O.db, target, o) : { lvTo: target, lv: o })).then(done, fail);
+      Promise.resolve(DS.hallLiveUpdate(O, target, o)).then(done, fail);
     } catch (x) { fail(x); }      // 쓰는 자리에서 바로 던지는 저장소도 있다 (모양이 맞지 않을 때)
   };
   N.close = function () { clearTimeout(N.tm); if (N.unsub) { try { N.unsub(); } catch (x) {} } };
@@ -224,14 +224,15 @@ DS.liveReady = function () { var N = NET; return !!netKind() && !(N && N.err ===
 // 듣기 시작 (청을 받으려면 먼저 듣고 있어야 한다)
 DS.liveListen = function () { if (DS.liveReady() || (DS.watchOK && DS.watchOK())) net(); };      // 구경을 허락한 사람도 같은 하나의 듣기로 듣는다 (새 구독이 아니다)
 // 구경(watch.js)이 쓰는 문
-DS.liveNet = { get: net, now: function () { return NET; }, kind: netKind, me: meId, mock: function () { return !!MOCK; }, ids: function () { return Object.keys(ONLINE); }, busy: function () { return !!S; }, duel: function () { return !!(S && S.st === 'run'); } };
+DS.liveNet = { get: net, quiet: quiet, validId: okId, now: function () { return NET; }, kind: netKind, me: meId, mock: function () { return !!MOCK; }, ids: function () { return Object.keys(ONLINE); }, busy: function () { return !!S || fiveBusy(); }, duel: function () { return !!(S && S.st === 'run'); } };
 
 // ── 한 판의 상태 ──
 function endSession() { if (S) { clearTimeout(S.tm); clearInterval(S.iv); DONE_K[S.k] = 1; forget(DONE_K, 200); forget(SEEN, 200); } S = null; }
-function clearPub(ms) { setTimeout(function () { if (!S && NET) NET.pub(null); }, ms || 0); }
+function fiveBusy() { return !!(DS.fiveLive && DS.fiveLive.busy()); }
+function clearPub(ms) { setTimeout(function () { if (!S && !fiveBusy() && NET) NET.pub(null); }, ms || 0); }
 function quiet() {
   var g = DS.G; if (!(g && g.save && g.sim && !g.scn && !g.ending && !g.sim.combat) || (DS.arenaCan && DS.arenaCan())) return false;
-  return !document.querySelector('#app .ov.arena:not(.ghost), #app .ov.story:not(.ghost), #app .ov.lvov:not(.ghost), #app .ov.hllov:not(.ghost)');      // 연무장 · 이야기 · 도전장이 떠 있으면 묻는 창이 가려진다
+  return !document.querySelector('#app .ov.arena:not(.ghost), #app .ov.story:not(.ghost), #app .ov.lvov:not(.ghost), #app .ov.hllov:not(.ghost), #app .ov.fv-fight:not(.ghost)');      // 연무장 · 이야기 · 도전장이 떠 있으면 묻는 창이 가려진다
 }
 function sane(o) {
   if (!o || typeof o !== 'object' || Array.isArray(o)) return null;
@@ -242,7 +243,11 @@ function sane(o) {
 function onState(from, raw) {
   var o = sane(raw), me = meId(); from = okId(from);
   if (from && me && from !== me && DS.watchHear) { try { DS.watchHear(from, raw, STALE); } catch (x) { if (DS.DEBUG) throw x; } }      // 구경 청 · 장면 (watch.js 가 스스로 거른다)
-  if (!o || !from || !me || from === me || o.to !== me) return;
+  if (from && me && from !== me && raw && raw.to === me && raw.st === 'five' && DS.fiveLive) {
+    if (!S && !HELD) DS.fiveLive.hear(from, raw, STALE);
+    return;
+  }
+  if (fiveBusy() || !o || !from || !me || from === me || o.to !== me) return;
   var n = +o.n || 0, key = from + ':' + o.k; if (SEEN[key] != null && n <= SEEN[key]) return; SEEN[key] = n;
   if (o.st === 'ask') return onAsk(from, o);
   if (HELD && HELD.from === from && HELD.o.k === o.k && o.st === 'bye') { dropHeld(); clearPub(); return; }
@@ -271,7 +276,7 @@ function rowPt(id, mine) { var r = DS.hallRowOf ? DS.hallRowOf(id) : null; retur
 DS.liveAsk = function (id) {
   var H = HL(), me = H && H.me(); id = okId(id);
   if (!me) { A('deny'); U().toast(T.needChamp); return false; }
-  if (S) { A('deny'); U().toast(T.inUse); return false; }
+  if (S || fiveBusy()) { A('deny'); U().toast(T.inUse); return false; }
   var why = DS.arenaCan ? DS.arenaCan() : null; if (why) { A('deny'); U().toast(why); return false; }
   if (!id || id === meId() || !net() || NET.err === 'denied') { A('deny'); U().toast(NET && NET.err === 'denied' ? T.dbNo : T.needNet); return false; }
   var k = Math.random().toString(36).slice(2, 12).replace(/[^a-z0-9]/g, '0'); while (k.length < 8) k += '0';

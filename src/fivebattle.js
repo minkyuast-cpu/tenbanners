@@ -1,0 +1,215 @@
+// 다섯 세대의 전투. 두 기기는 같은 차례로 두 부대와 패링을 넣고, 한 번에 0.05초씩 간다.
+// 화면의 위아래와 배속은 이 안으로 들어오지 않는다. 전당에 굳힌 기록만 읽는다.
+var DS = globalThis.DS = globalThis.DS || {};
+(function () {
+'use strict';
+// MEASURE=26 node tools/h_fivebattle.js. 열 병과 중 다섯씩 양쪽 자리를 바꿔 156판.
+// 평균 10단끼리 31.4초, 11단끼리 45.5초, 10단 대 11단은 25.9초에 10단 9승/52판.
+// 아래쪽 72승, 시간 판정 한 판. span은 틱 수, heat와 gap은 초다.
+var RULE = DS.FIVE_BATTLE = { max: 90, hp: 30, heat: 18, asc: 0.43, span: 70, guard: [0, 0.35, 0.7], gap: 0.85 };
+var half = [
+  'FFFFFFFFFFFFF',
+  'Fff...r...ffF',
+  'F.....r.....F',
+  'F..rrrrrrr..F',
+  'F..r..r..r..F',
+  'Ff.r..r..r.fF',
+  'F..r..r..r..F',
+  'F.hh..r..hh.F',
+  'Ff...rrr...fF',
+  'F..f.rrr.f..F'
+];
+// 고지 사이의 다리 셋과 여울. 바깥 두 줄도 날지 않고 건널 수 있다.
+var rows = half.concat(['F~~==~=~==~~F'], half.slice().reverse());
+function team(list, side) {
+  var a = DS.fiveRead(list), out = [], red = side === 'enemy';
+  if (!a) return null;
+  for (var i = 0; i < a.length; i++) {
+    var m = a[i], id = (red ? 'fiveB' : 'fiveA') + i, r = DS.hallChampRow(id, m.c);
+    if (!r || r.k !== 'lord') return null;
+    var u = DS.hallSpec(r, id);
+    // 무술대회의 11단 첫 레벨 기준을 빌린다. 일대일용 병과별 체력 가중치와 새 기술은 빼고
+    // 본인이 익힌 기술, 장비 효과, 단계, 위인의 모습과 약점을 살린다.
+    if (u.L < DS.TOURNEY.even.L) {
+      var base = DS.tourneyChampSpec(r);
+      u.hp = u.mhp = Math.round(base.mhp / (DS.TOURNEY.even.cls[r.cls] || 1));
+      u.mp = u.mmp = base.mmp; u.atk = base.atk; u.mag = base.mag;
+      u.def = base.def; u.res = base.res; u.spd = base.spd;
+    }
+    u.id = id; u.side = side; u.arena = 1; u.auto = true; if (red) u.arSide = 1;
+    u.generation = m.g; u.slot = m.p;
+    var x = 2 + m.p % 5 * 2, y = 14 + Math.floor(m.p / 5) * 2;
+    u.x = red ? rows[0].length - 1 - x : x; u.y = red ? rows.length - 1 - y : y;
+    u.hpK = RULE.hp; u.hp = u.mhp = Math.round(u.mhp * u.hpK);
+    out.push(u);
+  }
+  return out;
+}
+// 통상 자동 전투는 한 명 남은 상대에게 큰 기술을 아낀다. 여기서는 직접 예약할 때와 같은
+// 범위 계산으로 끝까지 쓴다. 회복은 범위 안에서 다친 동료를 먼저 살핀다.
+function ultimate(sim, u) {
+  var S = u.ult && DS.SKILLS[u.ult];
+  if (!S || u.uc < 100 || (u.fx && u.fx.seal)) return false;
+  var foes = sim.foes(u);
+  if (!foes.length) return false;
+  if (S.tg === 'self' && S.side === 'ally') {
+    var targets = sim.victims(u, S, sim.areaTiles(u, S, u.x, u.y));
+    var cures = S.eff.some(function (e) {
+      return e.t === 'heal' || e.t === 'mend' || e.t === 'aura' || e.t === 'cleanse';
+    });
+    if (cures) {
+      var need = targets.some(function (v) { return v.role === 'cmd' && (v.hp < v.mhp * 0.8 || DS.aiDirty(v)); });
+      if (!need && S.eff[0].t === 'mend') need = !!sim.mendTgt(u, S.eff[0].r);
+      if (!need) return false;
+    } else if (!foes.some(function (v) { return DS.fpDist(u, v) <= 5; })) return false;
+    return sim.cast(u, u.ult, null);
+  }
+  var target = sim.rsvTarget(u, S, foes);
+  if (target) return sim.cast(u, u.ult, target.t);
+  // 바짝 붙은 적도 범위 안에 들 수 있다. 사거리 안쪽의 빈칸에 조준해 본다.
+  if (S.tg === 'tile' && S.rng && S.area && !S.leap && S.rng[0] > 1 &&
+      foes.some(function (v) { return DS.fpDist(u, v) < S.rng[0]; })) {
+    var tiles = sim.diamond(u.x, u.y, S.rng[0]), best = 0;
+    tiles.forEach(function (p) {
+      if (DS.fpTile(p[0], p[1], u) !== S.rng[0]) return;
+      var n = sim.victims(u, S, sim.areaTiles(u, S, p[0], p[1])).length;
+      if (n > best) { best = n; target = { x: p[0], y: p[1] }; }
+    });
+    if (target) return sim.cast(u, u.ult, target);
+  }
+  // 평타는 닿지만 필살기가 짧거나 비스듬히 빗나가는 자리라면 한 칸 옮겨 겨눈다.
+  if ((S.tg === 'dir' || S.tg === 'self') && sim.reach(u) > 1 && sim.canStep(u) &&
+      foes.some(function (v) { return DS.fpDist(u, v) <= sim.reach(u); })) {
+    var steps = sim.diamond(u.x, u.y, 1), at = -1;
+    for (var i = 0; i < steps.length; i++) {
+      var x = steps[i][0], y = steps[i][1], k = y * sim.w + x;
+      if (sim.occ[k] || sim.dz[u.side][k] || !sim.pass(u.mt,x,y) || sim.stepCost(u,k) > u.gauge) continue;
+      var probe = Object.create(u); probe.x = x; probe.y = y;
+      if (sim.rsvTarget(probe,S,foes)) { at = k; break; }
+    }
+    if (at >= 0) return sim.step(u,at);
+  }
+  return false;
+}
+function left(line) {
+  var n = 0, hp = 0;
+  line.forEach(function (u) { if (!u.dead) { n++; hp += Math.round(1000000 * u.hp / u.mhp); } });
+  return { n: n, hp: hp };
+}
+DS.fiveBattle = function (a, b, opt) {
+  var A = team(a, 'ally'), B = team(b, 'enemy');
+  if (!A || !B) return null;
+  var seed = ((opt && opt.seed) | 0) || 7, order = A.concat(B), rnd = DS.rng(seed ^ 0x145b);
+  // 한 틱 안에서 동시에 공격할 때 매번 아래쪽이 먼저 때리지 않도록 씨앗으로 차례를 정한다.
+  for (var i = order.length - 1; i > 0; i--) {
+    var j = Math.floor(rnd() * (i + 1)), tmp = order[j]; order[j] = order[i]; order[i] = tmp;
+  }
+  var sim = new DS.Sim({ map: rows, mode: 'scn', units: order, seed: seed, inv: {} });
+  function find(u) { return sim.byId[u.id]; }
+  var D = { sim: sim, rows: rows.slice(), A: A.map(find), B: B.map(find), t: 0, max: RULE.max,
+    tick: 0, done: false, win: null, how: null, dmg: {}, heal: {}, ults: {}, guards: {} };
+  var block = { ally: null, enemy: null }, nextUlt = { ally: 0, enemy: 0 };
+  sim.five = { regen: DS.DUEL_MOVE.regen }; sim.vs = sim.hunt = sim.combat = sim.wiNoGold = true;
+  sim.hallAscUltMul = 0.6;
+  sim.units.forEach(function (u) {
+    u.aggro = true; u.gauge = 90; u.busy = 0.35 + sim.rand() * 0.35;
+    u.uc = u.ult ? 42 + Math.floor(sim.rand() * 19) : 0;
+    D.dmg[u.id] = D.heal[u.id] = D.ults[u.id] = D.guards[u.id] = 0;
+  });
+  // 본편은 이동비, 표적 선택, 치유와 장비가 몬스터와 가주에게 다르다. 이 판은 둘 다 가주다.
+  sim.paced = function () { return true; };
+  var add = sim.add, cd = sim.skCd;
+  sim.skCd = function (u, S) {
+    var t = cd.call(this, u, S);
+    return S.ult ? t : Math.max(t, DS.DUEL_MOVE.again);
+  };
+  sim.add = function (s) {
+    if (s.role === 'summon') {
+      if (s.side === 'enemy') s.arSide = 1;
+      s.arena = 1; s.hpK = RULE.hp;
+    }
+    return add.call(this, s);
+  };
+  sim.think = function (u) {
+    u.idle = false;
+    if (u.role !== 'cmd') return this.aiMerc(u);
+    if (this.t >= nextUlt[u.side] && ultimate(this, u)) {
+      if (u.uc < 100) nextUlt[u.side] = this.t + RULE.gap;
+      return;
+    }
+    return this.aiCmd(u);
+  };
+  D.guard = function (side, grade) {
+    if (D.done || (side !== 'ally' && side !== 'enemy') || (grade !== 0 && grade !== 1 && grade !== 2)) return false;
+    block[side] = grade ? { grade: grade, until: D.tick + RULE.span } : null;
+    return true;
+  };
+  sim.fiveGuard = function (v, dmg, src, o) {
+    var g = block[v.side];
+    if (!g || D.tick > g.until || v.role !== 'cmd' || !src || src.side === v.side || dmg <= 0 ||
+        o.refl || o.hz || o.type === 'poison' || o.type === 'burn' || o.type === 'reflect') return dmg;
+    var cut = Math.min(dmg - 1, Math.round(dmg * RULE.guard[g.grade]));
+    if (!cut) return dmg;
+    block[v.side] = null; D.guards[v.id]++;
+    this.emit({ t: 'fiveGuard', id: v.id, grade: g.grade, by: src.id, v: cut });
+    return dmg - cut;
+  };
+  // 열기는 지연 피해나 반사된 한 방에 두 번 붙지 않는다.
+  var hurt = sim.hurt, heal = sim.heal;
+  sim.hurt = function (v, dmg, src, o) {
+    if (src && src.side !== v.side && dmg > 0 && !(o && o.refl)) {
+      // 본편에서 셋이 합친 11단이 이곳에서는 다섯 자리 중 한 자리다. 소환수도 주인의 단을 따른다.
+      var from = this.byId[src.owner] || src, to = this.byId[v.owner] || v;
+      var k = from.tk ? RULE.asc : to.tk ? 1 / RULE.asc : 1;
+      dmg = Math.max(1, Math.round(dmg * k)) * (1 + Math.floor(D.tick / (RULE.heat * 20)));
+    }
+    return hurt.call(this, v, dmg, src, o);
+  };
+  sim.heal = function (v, n, quiet, healer) {
+    var a = heal.apply(this, arguments);
+    var who = healer || v, id = who.owner || who.id;
+    if (a > 0 && D.heal[id] != null) D.heal[id] += a;
+    return a;
+  };
+  D.step = function () {
+    if (D.done) return [];
+    D.t = ++D.tick / 20; sim.tick(0.05);
+    var l = left(D.A), r = left(D.B);
+    if (!l.n || !r.n || D.tick >= D.max * 20) {
+      var score = l.n - r.n || l.hp - r.hp;
+      D.done = true; D.win = score > 0 ? 'ally' : score < 0 ? 'enemy' : 'draw';
+      D.how = !l.n || !r.n ? 'ko' : 'time'; sim.result = D.how;
+      sim.tele.forEach(function (T) { sim.emit({ t: 'castEnd', tid: T.id, cancel: true }); });
+      sim.tele = []; sim.seqClear();
+    }
+    var ev = sim.drain();
+    ev.forEach(function (e) {
+      if (e.t === 'ult') D.ults[e.id]++;
+      if (e.t !== 'hit' || !e.by) return;
+      var by = sim.byId[e.by], unit = sim.byId[e.id];
+      if (!by || !unit || by.side === unit.side) return;
+      var id = by.owner || by.id; if (D.dmg[id] != null) D.dmg[id] += e.v;
+    });
+    return ev;
+  };
+  // 실시간의 두 화면은 그림을 따로 그린다. 좌표와 상태, 남은 패링은 같은 틱마다 같아야 한다.
+  D.hash = function () {
+    var h = 2166136261;
+    function mix(x) { h = Math.imul(h ^ (x | 0), 16777619); }
+    function str(k) { for (var i = 0; k && i < k.length; i++) mix(k.charCodeAt(i)); mix(0); }
+    mix(seed); mix(D.tick); mix(sim.units.length); mix(sim.sq.length); mix(sim.zn.length); str(D.win);
+    ['ally', 'enemy'].forEach(function (side) {
+      var g = block[side]; mix(g && g.grade); mix(g && g.until); mix(Math.round(nextUlt[side] * 20));
+    });
+    sim.units.forEach(function (u) {
+      str(u.id); mix(u.dead); mix(u.x); mix(u.y); mix(u.mhp); mix(Math.round(u.hp * 8));
+      mix(Math.round(u.mp * 8)); mix(Math.round(u.uc * 8)); mix(Math.round(u.gauge * 8)); mix(Math.round(u.busy * 20));
+      [u.cd, u.buffs, u.st].forEach(function (o) {
+        for (var k in o) { var b = o[k]; str(k); mix(Math.round((typeof b === 'number' ? b : b.t) * 20)); mix(b.p); }
+      });
+    });
+    return h >>> 0;
+  };
+  return D;
+};
+})();
