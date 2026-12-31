@@ -108,7 +108,7 @@ hero('baram', { arch: 'field', c: ['#a0e060', '#24401c', '#f0ffd8'],
 // ── 놀: 신호 화살이 뜨면 불덩이가 온다
 hero('nol', { arch: 'fall', c: ['#ff7038', '#401810', '#ffe880'],
   base: { name: '첫 화살은 길을 밝힌다', tg: 'tile', area: 'r2', rng: [2, 6], side: 'enemy', fx: 'fire', ic: 'volley', beats: [0.7, 1.6, 1.85, 2.1], eff: [{ t: 'dmg', m: 0.45 }, { t: 'dmg', m: 0.76, b: 1 }, { t: 'dmg', m: 0.76, b: 2 }, { t: 'dmg', m: 0.76, b: 3 }, { t: 'status', s: 'burn', dur: 6, p: 2, b: 3 }],
-    desc: '하늘 높이 신호 화살을 쏘아 적들 가운데 봉홧불을 꽂는다, 40%. 숨을 한 번 쉬면 바다 쪽에서 불덩이 셋이 봉홧불을 보고 떨어진다. 둘레 2칸에 60%씩, 모두 220%. 화상 6초.' },
+    desc: '하늘 높이 신호 화살을 쏘아 적들 가운데 봉화를 꽂는다, 40%. 숨을 한 번 쉬면 바다 쪽에서 불덩이 셋이 봉화를 보고 떨어진다. 둘레 2칸에 60%씩, 모두 220%. 화상 6초.' },
   aw: { name: '수평선이 붉어지면', tg: 'tile', area: 'r2', rng: [2, 6], side: 'enemy', fx: 'fire', ic: 'volley', beats: [0.7, 1.5, 1.7, 1.9, 2.5], eff: [{ t: 'dmg', m: 0.5 }, { t: 'dmg', m: 0.52, b: 1 }, { t: 'dmg', m: 0.52, b: 2 }, { t: 'dmg', m: 0.52, b: 3 }, { t: 'dmg', m: 1.5, b: 4 }, { t: 'status', s: 'burn', dur: 8, p: 3, b: 4 }, { t: 'status', s: 'mark', dur: 8, p: 20, b: 4 }],
     desc: '신호 화살 셋을 세모로 꽂는다. 수평선이 붉어지고 불덩이가 꼭짓점을 차례로 친 뒤, 가장 큰 하나가 한가운데서 꽃처럼 핀다. 둘레 2칸에 다섯 번 모두 285%. 화상 8초, 표식 8초 (+20%).' } });
 
@@ -340,7 +340,7 @@ two('baram', function (id, big, B) { var Z = DS.SKILLS[DS.wiUlt(id, big)].zone.d
 // ───────── 놀 ─────────
 var NL = { ink: '#38140c', o: '#ff7430', y: '#ffd860', hot: '#fffbe0', r: '#c83020', sail: '#d84838', rock: '#54302c', sky: '#ff6840' };
 var TRI = [[-1.7, 0.9], [1.7, 0.9], [0, -1.5]];
-kind('nl_signal', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 높이 떴다 천천히 휘어 꽂히는 불화살. 꽂히면 봉홧불처럼 탄다
+kind('nl_signal', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 높이 떴다 천천히 휘어 꽂히는 불화살. 꽂히면 봉화처럼 탄다
   var el = f * p.dur, u = min(1, el / p.go), X0 = p.x0 * 16 + 8, Y0 = p.y0 * 16 - 8, H = 96, i, P = []; if (u < 1) { for (i = 0; i <= 10; i++) { var v = max(0, u - (10 - i) * 0.03); P.push([X0 + (x - X0) * v, Y0 + (y - Y0) * v - sin(PI * v) * H]); } bf(g, NL.o, P, function (v) { return 4 * v; }); bf(g, NL.y, P, function (v) { return 2 * v; }); disc(g, NL.hot, P[10][0], P[10][1], 4); g.globalAlpha = 0.34; disc(g, NL.y, P[10][0], P[10][1], 11); g.globalAlpha = 1; return; } var a = 1 - sg(f, 0.9, 1); g.globalAlpha = a; put(g, x, y + 8, 1, 1, 0.2, function () { bf(g, NL.ink, [[0, 0], [0, -20]], 1.7); bf(g, '#a87040', [[0, 0], [0, -20]], 0.9); pk(g, NL.ink, W, [[-3, -22], [3, -22], [0, -14]], 1.2); }); for (i = 0; i < 3; i++) { g.fillStyle = [NL.o, NL.y, NL.hot][i]; g.globalAlpha = a * 0.92; var h = [27, 18, 9][i] + hs(kn(V, el, 11), i) * 6, w = [8, 5.4, 2.8][i]; g.beginPath(); g.moveTo(x - w, y + 6); g.bezierCurveTo(x - w * 1.4, y - h * 0.4, x - 1, y - h * 0.5, x + (hs(kn(V, el, 11), 7) - 0.5) * 6, y - h); g.bezierCurveTo(x + 2, y - h * 0.4, x + w * 1.4, y - h * 0.3, x + w, y + 6); g.closePath(); g.fill(); } g.globalAlpha = 1;
 } });
 kind('nl_ball', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 바다 쪽에서 비스듬히 떨어지는 불덩이
