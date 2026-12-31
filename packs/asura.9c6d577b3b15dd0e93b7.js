@@ -4799,16 +4799,33 @@ function credit(by, g, damage) { by[g] = (by[g] || 0) + damage; }
 
 
 DS.fiveTrace = function (side, prior, live) {
-  var latest = { ally: {}, enemy: {} }, recent = {}, compared = {}, span = RULE.rally;
+  var period, latest = { ally: {}, enemy: {} }, recent = {}, compared = {}, span = RULE.rally;
   function summary(by) {
     var ids = Object.keys(by);
     return { by: by, count: ids.length, damage: ids.reduce(function (sum, g) { return sum + by[g]; }, 0) };
   }
   return {
+
+
+    begin: function (tick) {
+      if (!live) period = { start: tick, received: 0, dealt: 0, late: 0 };
+    },
+    exchange: function (tick) {
+      if (period && tick >= period.start + 2 * span && (period.received || period.dealt || period.late))
+        return period;
+      return null;
+    },
     hit: function (tick, v, src, damage) {
       if (src.side === v.side || src.role !== 'cmd' || damage <= 0) return;
       var g = v.generation, line = latest[v.side], by = line[g] || (line[g] = {});
       by[src.generation] = tick;
+      if (period && tick > period.start) {
+        var elapsed = tick - period.start;
+        if (elapsed <= span) {
+          if (v.side === side) period.received += damage;
+          else period.dealt += damage;
+        } else if (elapsed <= 2 * span && v.side !== side) period.late += damage;
+      }
       if (live || v.side !== side) return;
       var ring = recent[g] || (recent[g] = []);
       var i = tick % span, row = ring[i];
@@ -5196,12 +5213,15 @@ function game(q) {
     },
     leave:function () { stop(q,'',true); }
   };
-  var a = q.host ? q.team : q.peer, b = q.host ? q.peer : q.team;
-  q.field = D.fiveField(a,b,{guest:!q.host, seed:q.seed, link:link, foe:q.name});
+
+
+  var guest = (N.me() > q.id) !== !!(q.seed % 2);
+  var a = guest ? q.peer : q.team, b = guest ? q.team : q.peer;
+  q.field = D.fiveField(a,b,{guest:guest, seed:q.seed, link:link, foe:q.name});
   if (!q.field) stop(q,'진형을 확인하지 못했어요.',true);
 }
 function create(id,k,host,team,peer,seed,name) {
-  var now = Date.now(), q = cur = {id:id, key:k, host:host, team:team, peer:peer, seed:seed, name:name,
+  var now = Date.now(), q = cur = {id:id, key:k, team:team, peer:peer, seed:seed, name:name,
     net:N.get(), state:host?'ask':'invited', at:now, last:now, sent:0, n:0, seen:0,
     acts:'', theirs:'', checks:[], otherChecks:[], save:D.G.save};
   var o = q.box = U.overlay('<div class="fv-letter"><strong>역대 맹주전 · 실시간</strong><b>'+U.esc(name)+
@@ -5549,6 +5569,7 @@ D.fiveField=function(a,b,opt) {
     if(!turns.length)return;
     var turn=turns[turns.length-1];
     turn.total=previous?previous.total:0;
+    turn.exchange=trace.exchange(battle.tick);
 
     if(battle.tick===gate)turn.score={us:alive(mine),them:alive(foe)};
 
@@ -5612,9 +5633,27 @@ D.fiveField=function(a,b,opt) {
     else if(stage===2)put(cue,gen+'대가 지난 판에 받은 피해 '+amount(peak.damage));
     else put(cue,gen+'대가 받은 피해 · '+amount(peak.damage)+' → '+amount(markedHit().damage));
   }
+
+  var ledger;
+  function showExchange(data) {
+    if(!data){
+      if(ledger){ledger.remove();ledger=null;size();}
+      return;
+    }
+    if(!ledger){
+      ledger=document.createElement('div');
+      ledger.className='fv-exchange';
+      pad.prepend(ledger);
+    }
+    var span=rule.rally/20;
+    ledger.innerHTML='<span>지난 판 '+past.sec+'초 직후 '+span+'초 피해</span><span>다음 '+span+'초</span>'+
+      '<b>받음 '+amount(data.received)+'</b><b>가함 '+amount(data.dealt)+'</b><b>가함 '+amount(data.late)+'</b>';
+    size();
+  }
   function gaugeZone(){
     past=!link && opt.last && opt.last.turns[(gate-FIRST)/EVERY];
 
+    showExchange(replay && past && past.exchange);
     var fall=replay && past && past.fall;
     risk=fall && !fall.tie && !(duel && duel.sec===past.sec) &&
       cells.find(function(c){return c.u.side===side && c.u.generation===fall.g;});
@@ -5735,6 +5774,11 @@ D.fiveField=function(a,b,opt) {
       key.classList.toggle('hit',grade===2);
       key.classList.toggle('chosen',input===+key.dataset.order);
     });
+
+    var left=zone-p, target=open && input==null && left>0?(Math.ceil(left/2)/10).toFixed(1)+'초':'';
+    if(target){
+      if(pin.parentNode.dataset.until!==target)pin.parentNode.dataset.until=target;
+    }else if(pin.parentNode.hasAttribute('data-until'))delete pin.parentNode.dataset.until;
     if(open){pin.style.width='';pin.style.left=(at==null?p:at)*100/WINDOW+'%';}
     else {
       var active=battle.active(side), r=active && active.grade>1?active:null;
@@ -5748,7 +5792,7 @@ D.fiveField=function(a,b,opt) {
     var hint=p>=-PREVIEW?recall+(forecast?forecast+' · ':''):'';
     put(note,battle.done?'전투 종료':wait?'양쪽 기록을 확인하고 있어요.':battle.tick===gate?'판정 중':open?
       prompt(p,grade,forecast,us,them):
-      battle.tick<lastUntil?feedback():(hint||'안 누르면 자동 방어 · ')+(p>=-PREVIEW && recall && forecast?'':'지휘까지 ')+Math.ceil(-p/20)+'초');
+      battle.tick<lastUntil?feedback():(hint||'안 누르면 자동 방어 · ')+(p>=-PREVIEW && recall && forecast?'금빛 ':'금빛까지 ')+Math.ceil(left/20)+'초');
   }
   function advance(){
     if(battle.tick===gate) {
@@ -5762,7 +5806,7 @@ D.fiveField=function(a,b,opt) {
           turn.ours=standing(mine).generation;
           turn.rival=standing(foe).generation;
         }
-        hits={}; turns.push(turn);
+        hits={}; turns.push(turn); trace.begin(gate);
       }
       battle.guard(side,my,hits); battle.guard(opposite(side),other);
       previous=battle.active(side) || battle.queued(side);
@@ -6001,7 +6045,8 @@ function open() {
     return '<details class="fv-rule"><summary>대전 규칙과 지휘</summary>'+
       '<p>세 다리를 사이에 두고 양쪽이 마주 봐요. 이동과 기술은 자동이에요. 낮은 레벨은 기본 능력을 보정하고 11단의 피해는 조정해요. 배운 기술과 장비는 그대로예요.</p>'+
       '<p>추천은 앞뒤로 나눠 서고, 집중은 왼쪽 길을 함께 밀어요. 분산은 양옆으로 간격을 벌려요. 이 세 배치는 빈자리도 채워요. 좌우 반전은 지금 선 맹주만 같은 줄에서 왼쪽과 오른쪽을 바꿔요. 한 번 더 누르면 돌아와요.</p>'+
-      '<p>4초부터 10초마다 금빛 칸에서 지휘를 고르세요. 2.5초 동안 패링은 우리 맹주가 직접 맞는 피해를 70% 줄여요. 돌파는 우리 맹주가 상대 맹주를 직접 때릴 때 피해를 80% 늘려요. 엇박 돌파는 처음 2.5초를 막지 않고 기다린 뒤 돌파해요. 상대의 패링이 끝날 때를 노려 보세요.</p>'+
+      '<p>첫 지휘는 4초, 그 뒤로는 10초마다 적용해요. 금빛 칸에 남은 시간이 사라지면 지휘를 고르세요. 2.5초 동안 패링은 우리 맹주가 직접 맞는 피해를 70% 줄여요. 돌파는 우리 맹주가 상대 맹주를 직접 때릴 때 피해를 80% 늘려요. 엇박 돌파는 처음 2.5초를 막지 않고 기다린 뒤 돌파해요. 상대의 패링이 끝날 때를 노려 보세요.</p>'+
+      '<p>진 판과 같은 배치로 다시 도전하면 지휘 버튼 위에 지난 판 맹주끼리 주고받은 피해가 떠요. 직후에 많이 맞았다면 패링, 많이 때렸다면 돌파, 그 다음에 많이 때렸다면 엇박 돌파를 노려 보세요. 지휘를 바꾸면 그 뒤의 수치는 숨겨요.</p>'+
       '<p>지휘 직전 내 맹주 위에 ‘3명 집중’이 뜨면 최근 1초 동안 상대 맹주 세 명에게 맞았다는 뜻이에요. 상대 아래에 ‘3명 협공’이 뜨면 우리 맹주 세 명이 그 상대를 때린 거예요. 얇은 노란 줄은 필살기 준비 정도예요. 지휘 직전에 85% 이상 찬 맹주에게 금빛 별이 떠요. 한쪽에 맹주가 한 명만 남으면 얼굴 옆에 체력과 필살기 준비 정도가 숫자로 나와요.</p>'+
       '<p>푸른 칸이나 자동 방어는 3.5초 안에 맞는 첫 한 방을 35% 줄여요. 너무 일찍 누르거나 늦으면 실패해요.</p>'+
       '<p>연습전과 등록전에서 지면 먼저 쓰러진 맹주가 지휘 직후 2.5초 동안 가장 크게 다친 때를 짚어 줘요. 두 번 이상 맞아 최대 체력의 10% 이상을 잃었을 때만 나와요. 상대의 출발 칸에는 그때 각 맹주가 직접 준 피해가 나와요. 같은 맹주들로 다시 싸우면 그때를 앞두고 얼굴에 금빛 테가 생겨요. 지난 판 마지막 지휘 때 한 명씩 남았다면 같은 시각에 같은 둘이 남았을 때 지난 지휘와 상대가 끝까지 남긴 체력을 보여 줘요.</p>'+
