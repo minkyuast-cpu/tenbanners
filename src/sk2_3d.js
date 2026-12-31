@@ -28,7 +28,7 @@ K.hero('gangkamchan', { arch: 'field', c: ['#3a9ae8', '#0a2a4a', '#dff4ff'],
     desc: '두 갈래 물살이 직선 7칸을 쓸고 (모두 220%) 모여서 한 번 더 덮친다 (100%). 젖게 하고 밀어내며 게이지를 40 깎는다. 물길이 5초 동안 흘러 적을 느리게 하고 떠민다.' } });
 
 // ───────── 왕건: 군단. 배에서 뛰어내린 수군과 함께 적 한가운데로 상륙한다 ─────────
-K.pet('wg_navy', { name: '수군 병사', base: 'm_pike', sprite: 'sk2_wg_navy', hp: 0.8, c: ['#3a6ac8', '#0a1a3a', '#e8e0c8'] });
+K.pet('wg_navy', { size: 1.2, name: '수군 병사', base: 'm_pike', sprite: 'sk2_wg_navy', hp: 0.8, c: ['#3a6ac8', '#0a1a3a', '#e8e0c8'] });
 K.hero('wanggeon', { arch: 'legion', c: ['#3a6ac8', '#0a1a3a', '#e8e0c8'],
   base: { name: '나주 상륙', tg: 'tile', rng: [2, 6], area: 'r1', fx: 'water', ic: 'wave', beats: [0.4],
     eff: [{ t: 'dmg', m: 1.55, stat: 'atk', b: 0 }, { t: 'wGather', n: 3, far: 1, p: 30, dur: 12, b: 0 }, { t: 'gauge', v: -30, b: 0 },
@@ -40,7 +40,7 @@ K.hero('wanggeon', { arch: 'legion', c: ['#3a6ac8', '#0a1a3a', '#e8e0c8'],
     desc: '아군을 이끌고 뛰어들어 둘레 1칸 195%, 게이지를 깎는다. 수군 병사 다섯이 12초 동안 싸운다. 함께 뛴 아군의 방어 +40% (14초).' } });
 
 // ───────── 최무선: 설치. 곁에 화포를 세우면 정해 둔 자리에 불화살이 쏟아진다 ─────────
-K.pet('cm_cannon', { name: '화포', base: 'm2_ballista', sprite: 'sk2_cm_cannon', still: 1, hp: 0.9, over: { mv: 0, kite: 0 }, on: ['burn', 3, 2], c: ['#ff7a2a', '#3a2010', '#ffe0a0'] });
+K.pet('cm_cannon', { size: 1.5, name: '화포', base: 'm2_ballista', sprite: 'sk2_cm_cannon', still: 1, hp: 0.9, over: { mv: 0, kite: 0 }, on: ['burn', 3, 2], c: ['#ff7a2a', '#3a2010', '#ffe0a0'] });
 K.hero('choemuseon', { arch: 'turret', c: ['#ff7a2a', '#3a2010', '#ffe0a0'],
   base: { name: '화통', tg: 'tile', rng: [2, 7], area: 'r2', fx: 'arrowRain', ic: 'volley', beats: [0.6, 1.6, 2.6],
     eff: [{ t: 'dmg', m: 0.68, type: 'fire', b: 0 }, { t: 'wPet', pet: 'cm_cannon', n: 1, dur: 6, k: 0.5, ka: 0.4, kh: 0.6, kd: 1.0, cap: 3, b: 0 }, { t: 'dmg', m: 0.68, type: 'fire', b: 1 }, { t: 'dmg', m: 0.73, type: 'fire', b: 2 },

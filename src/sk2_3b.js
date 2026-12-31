@@ -69,9 +69,9 @@ K.hero('giyu', { arch: 'counter', c: ['#3a8fe0', '#0a1a36', '#e0f2ff'],
     desc: '1.8초 동안 물 위에 서서 치는 적을 흘리고 되벤다 (넷까지, 하나마다 60%). 끝나면 물의 용이 둘레를 감아 다섯 번 벤다. 모두 330%, 흘려 낸 공격 하나마다 10% 더. 준 피해의 40% 회복, 표식, 내 공격 +20% (10초).' } });
 
 // ───────── 렌고쿠: 수호수. 불길이 큰 불 호랑이가 되어 달려든다 ─────────
-K.pet('rengoku_tiger', { name: '불 호랑이', base: 'm_lancer', sprite: 'sk2_rengoku_tiger', hp: 1.1, over: { mv: 4 }, on: ['burn', 3, 2], c: ['#ff8a2a', '#5a1404', '#ffe07a'],
+K.pet('rengoku_tiger', { size: 1.6, name: '불 호랑이', base: 'm_lancer', sprite: 'sk2_rengoku_tiger', hp: 1.1, over: { mv: 4 }, on: ['burn', 3, 2], c: ['#ff8a2a', '#5a1404', '#ffe07a'],
   taunt: { r: 2, dur: 3, every: 3 } });
-K.pet('rengoku_tiger2', { name: '불 호랑이', base: 'm_lancer', sprite: 'sk2_rengoku_tiger', hp: 1.1, over: { mv: 4 }, on: ['burn', 3, 2], c: ['#ff8a2a', '#5a1404', '#ffe07a'],
+K.pet('rengoku_tiger2', { size: 1.7, name: '불 호랑이', base: 'm_lancer', sprite: 'sk2_rengoku_tiger', hp: 1.1, over: { mv: 4 }, on: ['burn', 3, 2], c: ['#ff8a2a', '#5a1404', '#ffe07a'],
   taunt: { r: 2, dur: 3, every: 3 }, end: { r: 2, eff: [{ t: 'dmg', m: 0.5 }], push: 2 } });
 K.hero('rengoku', { arch: 'beast', c: ['#ff8a2a', '#5a1404', '#ffe07a'],
   base: { name: '구형 연옥', tg: 'self', area: 'r2', side: 'enemy', fx: 'slash', ic: 'brace', beats: [0.4],

@@ -11,7 +11,7 @@ function nD(n, m, b0, o) { var a = []; for (var i = 0; i < n; i++) a.push(D(m, b
 var MG = { type: 'magic' }, MX = { type: 'magic', stat: 'mix' }, MA = { type: 'magic', stat: 'atk' };
 
 // ═════════ 소환수 ═════════
-K.pet('jg_bird', { name: '불새', base: 'm_griffin', sprite: 'sk2_jg_bird', hp: 0.8, on: ['burn', 3, 1], c: ['#ff8a2a', '#5a1a08', '#ffe07a'] });
+K.pet('jg_bird', { size: 1.5, name: '불새', base: 'm_griffin', sprite: 'sk2_jg_bird', hp: 0.8, on: ['burn', 3, 1], c: ['#ff8a2a', '#5a1a08', '#ffe07a'] });
 K.pet('fr_circle', { name: '마법진', base: 'm2_ballista', sprite: 'sk2_fr_circle', still: 1, hp: 0.5, over: { rng: [1, 4], dtype: 'magic' }, c: ['#f4f8ff', '#5a6a9a', '#bfe0ff'] });
 K.pet('au_armor', { name: '빈 갑옷 병사', base: 'm_sword', sprite: 'sk2_au_armor', hp: 0.9, c: ['#c8ccd4', '#3a3a44', '#c8303a'] });
 

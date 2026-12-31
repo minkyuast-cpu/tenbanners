@@ -20,10 +20,10 @@ K.state('ry_shadow', { every: 0.1,
   } });
 
 // ═════════ 소환수 ═════════
-K.pet('sd_tower', { name: '첨성대', base: 'm_sister', sprite: 'sk2_sd_tower', still: 1, idle: 1, hp: 1.4, pulse: { every: 3, first: 1, r: 3, aid: [{ t: 'heal', m: 0.14 }] }, c: ['#e8d8b0', '#5a4a3a', '#bfe0ff'] });
-K.pet('sd_tower2', { name: '첨성대', base: 'm_sister', sprite: 'sk2_sd_tower', still: 1, idle: 1, hp: 1.5, pulse: { every: 3, first: 1, r: 3, aid: [{ t: 'cleanse' }, { t: 'buff', s: 'def', p: 15, dur: 3.5 }] }, c: ['#e8d8b0', '#5a4a3a', '#bfe0ff'] });
+K.pet('sd_tower', { size: 1.6, name: '첨성대', base: 'm_sister', sprite: 'sk2_sd_tower', still: 1, idle: 1, hp: 1.4, pulse: { every: 3, first: 1, r: 3, aid: [{ t: 'heal', m: 0.14 }] }, c: ['#e8d8b0', '#5a4a3a', '#bfe0ff'] });
+K.pet('sd_tower2', { size: 1.6, name: '첨성대', base: 'm_sister', sprite: 'sk2_sd_tower', still: 1, idle: 1, hp: 1.5, pulse: { every: 3, first: 1, r: 3, aid: [{ t: 'cleanse' }, { t: 'buff', s: 'def', p: 15, dur: 3.5 }] }, c: ['#e8d8b0', '#5a4a3a', '#bfe0ff'] });
 K.pet('jn_flag', { name: '꽂은 깃발', base: 'm_sister', sprite: 'sk2_jn_flag', still: 1, idle: 1, hp: 1.2, pulse: { every: 1, first: 0.3, r: 3, aid: [{ t: 'cleanse' }] }, c: ['#f4f4f8', '#3a5ab8', '#ffe07a'] });
-K.pet('np_cannon', { name: '대포', base: 'm2_ballista', sprite: 'sk2_np_cannon', still: 1, hp: 0.8, over: { rng: [2, 6] }, c: ['#3a3a44', '#6a4a2a', '#ff8a2a'] });
+K.pet('np_cannon', { size: 1.4, name: '대포', base: 'm2_ballista', sprite: 'sk2_np_cannon', still: 1, hp: 0.8, over: { rng: [2, 6] }, c: ['#3a3a44', '#6a4a2a', '#ff8a2a'] });
 K.pet('jj_clone', { name: '장난꾸러기 가짜', base: 'm_sword', sprite: 'sk2_jj_clone', idle: 1, hp: 0.7, taunt: { r: 2, dur: 2, every: 2 }, c: ['#e8302a', '#ffd23a', '#ffe0c0'] });
 K.pet('gb_squad', { name: '결사대 병사', base: 'm_sword', sprite: 'sk2_gb_squad', hp: 0.9, c: ['#2a2a34', '#c8303a', '#c8ccd4'] });
 
