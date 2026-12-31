@@ -18,9 +18,9 @@ K.hero('honggildong', { arch: 'clone', c: ['#e8c86a', '#3a2a14', '#fff6d8'],
     desc: '짚 인형 일곱을 하늘에 뿌린다. 모두 홍길동이 되어 사방에서 하나씩 뛰어들어 적 여섯을 베고, 진짜가 마지막에 한가운데로 떨어진다. 모두 220%, 표식(+25%). 분신 셋은 5초 동안 남는다.' } });
 
 // ───────── 이순신: 거북선이 와서 머물며 포를 쏜다 ─────────
-K.pet('ys_ship', { name: '거북선', base: 'm2_ballista', sprite: 'sk2_ys_ship', still: 1, idle: 1, bare: 1, hp: 1.4, c: ['#7ac0e8', '#2a1e14', '#e8f6ff'],
+K.pet('ys_ship', { name: '거북선', size: 1.5, base: 'm2_ballista', sprite: 'sk2_ys_ship', still: 1, idle: 1, bare: 1, hp: 1.4, c: ['#7ac0e8', '#2a1e14', '#e8f6ff'],
   pulse: { every: 2, r: 4, eff: [D(0.4, 0, MA)], k: 'ys_volley' } });
-K.pet('ys_ship2', { name: '거북선', base: 'm2_ballista', sprite: 'sk2_ys_ship', still: 1, idle: 1, bare: 1, hp: 1.6, c: ['#7ac0e8', '#2a1e14', '#e8f6ff'],
+K.pet('ys_ship2', { name: '거북선', size: 1.7, base: 'm2_ballista', sprite: 'sk2_ys_ship', still: 1, idle: 1, bare: 1, hp: 1.6, c: ['#7ac0e8', '#2a1e14', '#e8f6ff'],
   pulse: { every: 2, r: 4, eff: [D(0.45, 0, MA)], k: 'ys_volley' } });
 K.hero('yisunsin', { arch: 'beast', c: ['#7ac0e8', '#2a1e14', '#e8f6ff'],
   base: { name: '거북선이 온다', tg: 'dir', len: 6, fx: 'water', ic: 'wave', beats: [0.6, 1.1],
@@ -49,9 +49,9 @@ K.hero('seosan', { arch: 'counter', c: ['#d8b87a', '#3a2a18', '#fff4d8'],
     desc: '결계가 두 겹이 되고 둘레에 승복 그림자들이 칼을 세우고 선다. 둘레 3칸 아군을 크게 회복하고, 둘레 2칸 아군의 방어 +45%, 되치기 90% (16초).' } });
 
 // ───────── 허준: 약탕관을 걸어 두면 김이 오를 때마다 둘레 아군이 낫는다 ─────────
-K.pet('hj_pot', { name: '약탕관', base: 'm_sister', sprite: 'sk2_hj_pot', still: 1, idle: 1, bare: 1, hp: 1.2, c: ['#8ad08a', '#3a2a1a', '#e8ffe0'],
+K.pet('hj_pot', { name: '약탕관', size: 1.3, base: 'm_sister', sprite: 'sk2_hj_pot', still: 1, idle: 1, bare: 1, hp: 1.2, c: ['#8ad08a', '#3a2a1a', '#e8ffe0'],
   pulse: { every: 3, r: 4, aid: [{ t: 'heal', m: 0.16 }], k: 'hj_steam' } });
-K.pet('hj_pot2', { name: '약탕관', base: 'm_sister', sprite: 'sk2_hj_pot', still: 1, idle: 1, bare: 1, hp: 1.4, c: ['#8ad08a', '#3a2a1a', '#e8ffe0'],
+K.pet('hj_pot2', { name: '약탕관', size: 1.5, base: 'm_sister', sprite: 'sk2_hj_pot', still: 1, idle: 1, bare: 1, hp: 1.4, c: ['#8ad08a', '#3a2a1a', '#e8ffe0'],
   pulse: { every: 2.5, r: 4, aid: [{ t: 'heal', m: 0.12 }], k: 'hj_steam' } });
 K.hero('heojun', { arch: 'turret', c: ['#8ad08a', '#3a2a1a', '#e8ffe0'],
   base: { name: '약탕관', tg: 'self', area: 'all', side: 'ally', fx: 'heal', ic: 'haste', beats: [0.8],

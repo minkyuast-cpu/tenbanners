@@ -53,9 +53,9 @@ K.hero('tinker', { arch: 'field', c: ['#ffe86a', '#2a2410', '#fffbe0'],
     desc: '「믿으면 날 수 있어!」 빛이 네 번 날며 가루를 뿌리고 마지막에 가루가 터진다. 적 넷에게 모두 230%, 표식 (12초, 피해 +30%). 둘레 3칸 아군 게이지 +30. 나는 다른 자리로 옮긴다.' } });
 
 // ───────── 후크 선장: 바퀴 달린 갑판 대포와 쇠갈고리 ─────────
-K.pet('hk_cannon', { name: '갑판 대포', base: 'm2_ballista', sprite: 'sk2_hk_cannon', still: 1, idle: 1, bare: 1, hp: 1.2, c: ['#3a3a40', '#140c06', '#ffb04a'],
+K.pet('hk_cannon', { name: '갑판 대포', size: 1.2, base: 'm2_ballista', sprite: 'sk2_hk_cannon', still: 1, idle: 1, bare: 1, hp: 1.2, c: ['#3a3a40', '#140c06', '#ffb04a'],
   pulse: { every: 2.5, first: 0.8, r: 3, eff: [D(0.33, 0, { stat: 'atk', vs: 'curse', vx: 1.5 })], k: 'hk_smoke' } });
-K.pet('hk_cannon2', { name: '갑판 대포', base: 'm2_ballista', sprite: 'sk2_hk_cannon', still: 1, idle: 1, bare: 1, hp: 1.2, c: ['#3a3a40', '#140c06', '#ffb04a'],
+K.pet('hk_cannon2', { name: '갑판 대포', size: 1.35, base: 'm2_ballista', sprite: 'sk2_hk_cannon', still: 1, idle: 1, bare: 1, hp: 1.2, c: ['#3a3a40', '#140c06', '#ffb04a'],
   pulse: { every: 2.5, first: 0.8, r: 3, eff: [D(0.28, 0, { stat: 'atk', vs: 'curse', vx: 1.5 })], k: 'hk_smoke' } });
 K.hero('captainhook', { arch: 'turret', c: ['#c8282a', '#1a0a0a', '#ffd0a0'],
   base: { name: '갈고리의 위협', tg: 'self', area: 'r2', side: 'enemy', fx: 'dark', ic: 'volley', beats: [0.15, 1.0],
@@ -93,7 +93,7 @@ K.hero('hyunsu', { arch: 'form', c: ['#3a3a4a', '#08080e', '#e0e0ff'],
     desc: '날개가 둘로 펼쳐져 네 번 휩쓴다. 둘레 2칸 모두 290%, 두 칸 밀기, 게이지 45 깎기. 둘레 3칸 아군 게이지 +25. 10초 동안 평타가 날개 휩쓸기가 된다.' } });
 
 // ───────── 박형석: 작은 몸과 큰 그림자 몸이 거울처럼 같은 자세 ─────────
-K.pet('hy_body', { name: '다른 몸', base: 'm_sword', sprite: 'sk2_hy_body', hp: 0.9, c: ['#5a5a6a', '#0a0a10', '#e0e0f0'] });
+K.pet('hy_body', { name: '다른 몸', size: 1.2, base: 'm_sword', sprite: 'sk2_hy_body', hp: 0.9, c: ['#5a5a6a', '#0a0a10', '#e0e0f0'] });
 K.hero('hyungseok', { arch: 'clone', c: ['#8a8aa0', '#14141c', '#ffffff'],
   base: { name: '보고 배운 주먹', tg: 'multi', area: 'single', n: 5, fx: 'dark', ic: 'gust', beats: [0.3, 0.6],
     eff: [D(1.2, 0, MIX), D(0.36, 1, MIX), { t: 'status', s: 'slow', dur: 5, b: 1 }, { t: 'wPet', pet: 'hy_body', n: 1, dur: 6, k: 0.5, ka: 0.45, kh: 0.6, b: 0 }, { t: 'blink', b: 1 }],

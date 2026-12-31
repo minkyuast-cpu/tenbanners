@@ -45,9 +45,9 @@ K.hero('huidong', { arch: 'barrage', c: ['#ffb0c8', '#3a1a24', '#fff0f4'],
     desc: '「으앙!」 울음이 터지자 장난감이 여덟 차례 쏟아진다. 적 다섯에게 모두 300%, 표식 (10초, 피해 +25%), 화상 6초.' } });
 
 // ───────── 또치: 줄무늬 서커스 천막과 그 빛 속의 긴 다리 ─────────
-K.pet('tc_tent', { name: '서커스 천막', base: 'm_sister', sprite: 'sk2_tc_tent', still: 1, idle: 1, bare: 1, hp: 1.3, c: ['#e83a3a', '#2a0a0a', '#fff0f0'],
+K.pet('tc_tent', { name: '서커스 천막', size: 1.5, base: 'm_sister', sprite: 'sk2_tc_tent', still: 1, idle: 1, bare: 1, hp: 1.3, c: ['#e83a3a', '#2a0a0a', '#fff0f0'],
   pulse: { every: 3, r: 2, eff: [D(0.25, 0, MIX)], aid: [{ t: 'gauge', v: 12 }], k: 'tc_spot' } });
-K.pet('tc_tent2', { name: '서커스 천막', base: 'm_sister', sprite: 'sk2_tc_tent', still: 1, idle: 1, bare: 1, hp: 1.5, c: ['#e83a3a', '#2a0a0a', '#fff0f0'],
+K.pet('tc_tent2', { name: '서커스 천막', size: 1.7, base: 'm_sister', sprite: 'sk2_tc_tent', still: 1, idle: 1, bare: 1, hp: 1.5, c: ['#e83a3a', '#2a0a0a', '#fff0f0'],
   pulse: { every: 3, r: 3, eff: [D(0.25, 0, MIX)], aid: [{ t: 'gauge', v: 12 }], k: 'tc_spot' } });
 K.hero('ttochi', { arch: 'turret', c: ['#e83a3a', '#2a0a0a', '#fff0f0'],
   base: { name: '서커스 천막', tg: 'self', area: 'r2', side: 'enemy', fx: 'chi', ic: 'brace', beats: [0.3, 0.6, 0.9],
@@ -67,8 +67,8 @@ K.hero('mustang', { arch: 'chain', c: ['#ff6a2a', '#2a0a04', '#ffe0a0'],
     desc: '손가락을 네 번 튕겨 불씨가 적에서 적으로 튀고, 마지막에 모두의 발밑에서 불기둥이 솟는다. 둘레 3칸 모두 마법 270%, 화상 10초, 한 칸 밀기.' } });
 
 // ───────── 알폰스: 하얀 원 둘레에 솟는 돌주먹 기둥 ─────────
-K.pet('al_pillar', { name: '돌주먹 기둥', base: 'm_sword', sprite: 'sk2_al_pillar', still: 1, hp: 1.1, over: { mv: 0 }, c: ['#a8a8b0', '#2a2a30', '#f0f0f8'] });
-K.pet('al_pillar2', { name: '돌주먹 기둥', base: 'm_sword', sprite: 'sk2_al_pillar', still: 1, hp: 1.1, over: { mv: 0 }, c: ['#a8a8b0', '#2a2a30', '#f0f0f8'],
+K.pet('al_pillar', { name: '돌주먹 기둥', size: 1.3, base: 'm_sword', sprite: 'sk2_al_pillar', still: 1, hp: 1.1, over: { mv: 0 }, c: ['#a8a8b0', '#2a2a30', '#f0f0f8'] });
+K.pet('al_pillar2', { name: '돌주먹 기둥', size: 1.5, base: 'm_sword', sprite: 'sk2_al_pillar', still: 1, hp: 1.1, over: { mv: 0 }, c: ['#a8a8b0', '#2a2a30', '#f0f0f8'],
   end: { r: 1, eff: [D(0.4, 0)], k: 'al_crumble' } });
 K.hero('alphonse', { arch: 'turret', c: ['#a8a8b0', '#2a2a30', '#f0f0f8'],
   base: { name: '돌 기둥', tg: 'self', area: 'r2', side: 'enemy', fx: 'quake', ic: 'brace', beats: [0.5],
@@ -79,7 +79,7 @@ K.hero('alphonse', { arch: 'turret', c: ['#a8a8b0', '#2a2a30', '#f0f0f8'],
     desc: '붉은 연성진이 두 겹으로 번지고 돌주먹 기둥 다섯이 솟는다 말입니다. 둘레 2칸 두 번 모두 240%, 두 칸 밀기. 기둥은 8초 동안 붙은 적을 때리고 무너질 때 40%. 6초 도발, 내 방어 +30% (10초).' } });
 
 // ───────── 에드워드: 두 겹 돌창 한가운데에서 일어서는 돌 거인 ─────────
-K.pet('ed_golem', { name: '돌 거인', base: 'm_sword', sprite: 'sk2_ed_golem', hp: 1.6, at: 1, c: ['#9a948a', '#2a2620', '#e8e4da'] });
+K.pet('ed_golem', { name: '돌 거인', size: 1.6, base: 'm_sword', sprite: 'sk2_ed_golem', hp: 1.6, at: 1, c: ['#9a948a', '#2a2620', '#e8e4da'] });
 K.hero('edward', { arch: 'beast', c: ['#e8c84a', '#2a2010', '#fff4d0'],
   base: { name: '돌 거인 연성', tg: 'self', area: 'r2', side: 'enemy', fx: 'quake', ic: 'horn', beats: [0.3, 0.6, 1.0],
     eff: [D(0.58, 0), D(0.58, 1), D(1.05, 2), { t: 'knock', n: 2, b: 2 }, { t: 'gauge', v: -30, b: 2 }, { t: 'wPet', pet: 'ed_golem', n: 1, dur: 10, k: 0.6, ka: 0.7, kh: 1.1, kd: 1.3, b: 2 }],

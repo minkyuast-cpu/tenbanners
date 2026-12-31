@@ -89,8 +89,8 @@ K.hero('inumaki', { arch: 'time', c: ['#c8d0e0', '#2a2e3a', '#ffffff'],
     desc: '굳은 적들 위로 확성기 소리가 두 번 더 퍼지고, 마지막 한마디에 굳은 껍질이 한꺼번에 깨진다. 적 넷 1.5초 멈춤, 모두 225%. 8초 둔화, 한 칸 밀기, 표식.' } });
 
 // ───────── 메구미: 그림자 웅덩이에서 늑대가 솟는다 ─────────
-K.pet('mg_wolf', { name: '그림자 늑대', base: 'm_sword', sprite: 'sk2_mg_wolf', over: { mv: 4 }, c: ['#5a6aa8', '#0a0c18', '#e8f0ff'] });
-K.pet('mg_toad', { name: '그림자 두꺼비', base: 'm_archer', sprite: 'sk2_mg_toad', still: 1, idle: 1, hp: 1.2, c: ['#5a6aa8', '#0a0c18', '#e8f0ff'],
+K.pet('mg_wolf', { name: '그림자 늑대', size: 1.3, base: 'm_sword', sprite: 'sk2_mg_wolf', over: { mv: 4 }, c: ['#5a6aa8', '#0a0c18', '#e8f0ff'] });
+K.pet('mg_toad', { name: '그림자 두꺼비', size: 1.5, base: 'm_archer', sprite: 'sk2_mg_toad', still: 1, idle: 1, hp: 1.2, c: ['#5a6aa8', '#0a0c18', '#e8f0ff'],
   pulse: { every: 2, r: 3, eff: [D(0.2, 0, MAG), { t: 'pull', n: 1 }], k: 'mg_tongue' } });
 K.hero('megumi', { arch: 'beast', c: ['#5a6aa8', '#0a0c18', '#e8f0ff'],
   base: { name: '그림자 늑대', tg: 'tile', rng: [1, 6], area: 'r2', fx: 'holy', ic: 'sun', fall: { delay: 0.5 }, beats: [0.1],
@@ -112,8 +112,8 @@ K.hero('jogo', { arch: 'field', c: ['#ff5a2a', '#2a0a04', '#ffd8a0'],
     desc: '용암 밭 한가운데로 큰 별똥이 떨어져 꽂히고 밭이 더 넓게 끓는다. 둘레 3칸에 모두 마법 175%, 두 칸 밀기, 방어 −30% (10초), 게이지 30 깎기. 용암 밭은 8초 동안 2초마다 40%.' } });
 
 // ───────── 마히토: 손으로 빚은 회색 꼭두각시들 ─────────
-K.pet('mh_clay', { name: '회색 꼭두각시', base: 'm_sword', sprite: 'sk2_mh_clay', hp: 0.7, over: { mv: 2 }, c: ['#9a9a9a', '#2a2a2e', '#e8e8e8'] });
-K.pet('mh_clay2', { name: '회색 꼭두각시', base: 'm_sword', sprite: 'sk2_mh_clay', hp: 0.7, over: { mv: 2 }, c: ['#9a9a9a', '#2a2a2e', '#e8e8e8'],
+K.pet('mh_clay', { name: '회색 꼭두각시', size: 1.2, base: 'm_sword', sprite: 'sk2_mh_clay', hp: 0.7, over: { mv: 2 }, c: ['#9a9a9a', '#2a2a2e', '#e8e8e8'] });
+K.pet('mh_clay2', { name: '회색 꼭두각시', size: 1.3, base: 'm_sword', sprite: 'sk2_mh_clay', hp: 0.7, over: { mv: 2 }, c: ['#9a9a9a', '#2a2a2e', '#e8e8e8'],
   end: { r: 1, eff: [{ t: 'status', s: 'slow', dur: 4 }], k: 'mh_pop' } });
 K.hero('mahito', { arch: 'legion', c: ['#9aa8b8', '#1a1e2a', '#e8f0f8'],
   base: { name: '빚어 만든 것들', tg: 'dir', len: 5, dash: true, fx: 'dark', ic: 'drain', beats: [0.5],
