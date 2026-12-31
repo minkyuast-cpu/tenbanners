@@ -2,7 +2,7 @@
 'use strict';
 module.exports=async(p,shot,L)=>{
  const ev=(f,a)=>p.evaluate(f,a),wait=L.sleep,A=L.assert;
- for (const id of ['musashi','nol']){
+ for (const id of ['nol']){      // sk2: 무사시는 새 장면(두 칼 자국)이라 공용 각성 마무리를 얹지 않는다 (src/sk2_3e.js)
   await L.newGame(p,{cls:id==='musashi'?'inf':'arc',hero:id});await L.closeAll(p);
   await ev(()=>{const s=DS.G.save;s.opt.cine='off';s.opt.hunt=false;s.opt.speed=1;s.cleared[1]=1;});
   for (const up of [false,true]){

@@ -109,7 +109,7 @@ K.hero('brook', { arch: 'hymn', c: ['#c4a6ff', '#1a1030', '#fff6dc'],
   base: { name: '빙크스의 술', tg: 'self', area: 'all', side: 'ally', fx: 'buffGold', ic: 'horn', beats: [0.4, 2.2],
     eff: [{ t: 'buff', s: 'atk', p: 20, dur: 12, b: 0 }, { t: 'gauge', v: 25, b: 0 }, { t: 'cleanse', b: 0 }, { t: 'cleanse', b: 1 }, { t: 'gauge', v: 5, b: 1 }],
     desc: '바이올린으로 옛 뱃노래를 켠다. 모든 아군의 나쁜 상태를 풀고 게이지 +25, 12초 동안 공격 +20%. 후렴에 한 번 더 나쁜 상태를 털어 주고 게이지 +5.' },
-  aw: { name: '새로운 세계', tg: 'self', area: 'all', side: 'ally', fx: 'buffGold', ic: 'horn', beats: [0.4, 1.3, 1.95, 2.6, 3.1],
+  aw: { name: '새로운 세계', tg: 'self', area: 'all', side: 'ally', fx: 'buffGold', ic: 'horn', beats: [0.4, 1.1, 1.6, 2.1, 2.6],
     eff: [{ t: 'buff', s: 'atk', p: 25, dur: 14, b: 0 }, { t: 'gauge', v: 35, b: 0 }, { t: 'cleanse', b: 0 },
       { t: 'heal', m: 0.25, b: 1 }, { t: 'heal', m: 0.25, b: 2 }, { t: 'heal', m: 0.25, b: 3 }, { t: 'heal', m: 0.25, b: 4 }, { t: 'gauge', v: -10, to: 'foe', r: 3, b: 4 }],
     desc: '첫 곡에 나쁜 상태를 풀고 게이지 +35, 14초 공격 +25%. 둘째 곡이 이어지며 네 번에 나눠 상처를 메운다 (마공의 120%). 마지막 음의 찬 바람이 둘레 3칸 적의 게이지를 10 깎는다.' } });

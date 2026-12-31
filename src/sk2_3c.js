@@ -49,11 +49,11 @@ K.hero('snape', { arch: 'mark', c: ['#5a3a8a', '#0a0610', '#d8d0e8'],
   base: { name: '섹튬셈프라', tg: 'enemy', rng: [1, 5], fx: 'dark', ic: 'drain', beats: [0.3, 0.45, 0.6],
     eff: [{ t: 'dmg', m: 0.44, type: 'magic', b: 0 }, { t: 'wState', s: 'snape_cut', dur: 2, half: 0, pop: [{ t: 'dmg', m: 2.42, type: 'magic' }, { t: 'gauge', v: -60 }, { t: 'status', s: 'slow', dur: 8 }], b: 0 },
       { t: 'dmg', m: 0.44, type: 'magic', b: 1 }, { t: 'dmg', m: 0.44, type: 'magic', b: 2 }],
-    desc: '망토를 휘날리며 지팡이를 세 번 가볍게 긋는다. 5칸 안의 적 하나에 보이지 않는 칼 자국 셋 (모두 마법 120%). 2초 뒤, 또는 스네이프가 그 적을 다시 치면 자국이 한꺼번에 검게 터진다 (220%). 게이지를 60 깎고 8초 둔화.' },
+    desc: '망토를 휘날리며 지팡이를 세 번 가볍게 긋는다. 5칸 안의 적 하나에 보이지 않는 칼 자국 셋 (모두 마법 130%). 2초 뒤, 또는 스네이프가 그 적을 다시 치면 자국이 한꺼번에 검게 터진다 (240%). 게이지를 60 깎고 8초 둔화.' },
   aw: { name: '언제까지나', tg: 'enemy', rng: [1, 5], fx: 'dark', ic: 'drain', beats: [0.3, 0.42, 0.54, 0.66],
     eff: [{ t: 'dmg', m: 0.44, type: 'magic', drain: 0.3, b: 0 }, { t: 'wState', s: 'snape_cut', dur: 2, half: 0, pop: [{ t: 'dmg', m: 2.86, type: 'magic', drain: 0.3 }, { t: 'gauge', v: -80 }, { t: 'buff', s: 'atk', p: -30, dur: 10 }], b: 0 },
       { t: 'dmg', m: 0.44, type: 'magic', drain: 0.3, b: 1 }, { t: 'dmg', m: 0.44, type: 'magic', drain: 0.3, b: 2 }, { t: 'dmg', m: 0.44, type: 'magic', drain: 0.3, b: 3 }],
-    desc: '자국 넷 (모두 마법 160%). 2초 뒤, 또는 다시 칠 때 터져 260%. 준 피해의 30%를 회복하고, 게이지를 80 깎고 공격 −30% (10초).' } });
+    desc: '자국 넷 (모두 마법 175%). 2초 뒤, 또는 다시 칠 때 터져 285%. 준 피해의 30%를 회복하고, 게이지를 80 깎고 공격 −30% (10초).' } });
 
 // ───────── 해그리드: 돌파. 큰 오토바이로 낮게 날며 달린다. 길에 동전과 과자가 떨어진다 ─────────
 K.hero('hagrid', { arch: 'dash', c: ['#8a5a2a', '#2a1a0a', '#ffd98a'],

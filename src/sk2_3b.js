@@ -62,11 +62,11 @@ K.hero('giyu', { arch: 'counter', c: ['#3a8fe0', '#0a1a36', '#e0f2ff'],
   base: { name: '십일형 잔잔한 물결', tg: 'self', area: 'adj', side: 'enemy', fx: 'slash', ic: 'skewer', beats: [0.15, 1.65],
     eff: [{ t: 'dmg', m: 0.69, drain: 0.3, b: 0 }, { t: 'wState', s: 'giyu_calm', dur: 1.5, max: 3, ctr: 0.6, to: 'self', b: 0 }, { t: 'dmg', m: 2.08, drain: 0.3, b: 1 }, { t: 'status', s: 'mark', dur: 8, p: 20, b: 1 }],
     desc: '칼을 내리고 고요한 물 위에 1.5초 동안 선다. 그동안 나를 친 적의 공격을 흘려 70% 덜 받고 바로 되벤다 (셋까지, 하나마다 60%). 자세가 끝나면 둘레를 한 번에 벤다. 모두 260%, 준 피해의 30% 회복, 표식 (+20%, 8초).' },
-  aw: { name: '십형 생생유전', tg: 'self', area: 'adj', side: 'enemy', fx: 'slash', ic: 'skewer', beats: [0.15, 2.2, 2.4, 2.6, 2.8, 3.05],
-    eff: [{ t: 'dmg', m: 0.73, drain: 0.4, b: 0 }, { t: 'wState', s: 'giyu_calm', dur: 2, max: 4, ctr: 0.6, bonus: 0.1, to: 'self', b: 0 },
+  aw: { name: '십형 생생유전', tg: 'self', area: 'adj', side: 'enemy', fx: 'slash', ic: 'skewer', beats: [0.15, 2.0, 2.15, 2.3, 2.45, 2.65],
+    eff: [{ t: 'dmg', m: 0.73, drain: 0.4, b: 0 }, { t: 'wState', s: 'giyu_calm', dur: 1.8, max: 4, ctr: 0.6, bonus: 0.1, to: 'self', b: 0 },
       { t: 'dmg', m: 0.58, drain: 0.4, b: 1 }, { t: 'dmg', m: 0.58, drain: 0.4, b: 2 }, { t: 'dmg', m: 0.58, drain: 0.4, b: 3 }, { t: 'dmg', m: 0.58, drain: 0.4, b: 4 }, { t: 'dmg', m: 1.13, drain: 0.4, b: 5 },
       { t: 'status', s: 'mark', dur: 10, p: 25, b: 5 }, { t: 'buff', s: 'atk', p: 20, dur: 10, to: 'self', b: 5 }],
-    desc: '2초 동안 물 위에 서서 치는 적을 흘리고 되벤다 (넷까지, 하나마다 60%). 끝나면 물의 용이 둘레를 감아 다섯 번 벤다. 모두 330%, 흘려 낸 공격 하나마다 10% 더. 준 피해의 40% 회복, 표식, 내 공격 +20% (10초).' } });
+    desc: '1.8초 동안 물 위에 서서 치는 적을 흘리고 되벤다 (넷까지, 하나마다 60%). 끝나면 물의 용이 둘레를 감아 다섯 번 벤다. 모두 330%, 흘려 낸 공격 하나마다 10% 더. 준 피해의 40% 회복, 표식, 내 공격 +20% (10초).' } });
 
 // ───────── 렌고쿠: 수호수. 불길이 큰 불 호랑이가 되어 달려든다 ─────────
 K.pet('rengoku_tiger', { name: '불 호랑이', base: 'm_lancer', sprite: 'sk2_rengoku_tiger', hp: 1.1, over: { mv: 4 }, on: ['burn', 3, 2], c: ['#ff8a2a', '#5a1404', '#ffe07a'],
@@ -119,11 +119,11 @@ K.state('nezuko_kick', { k: 'nz_bloom' });
 K.hero('nezuko', { arch: 'form', c: ['#ff6aa8', '#3a0a1a', '#ffd0e4'],
   base: { name: '폭혈', tg: 'self', area: 'r2', side: 'enemy', fx: 'chi', ic: 'brace', beats: [0.45],
     eff: [{ t: 'dmg', m: 2.08, type: 'magic', stat: 'mix', b: 0 }, { t: 'knock', n: 1, b: 0 }, { t: 'gauge', v: 25, to: 'ally', r: 2, b: 0 }, { t: 'buff', s: 'def', p: 15, dur: 8, to: 'self', b: 0 },
-      { t: 'wForm', dur: 8, r: 0, k: 'nz_kick', hit: [{ t: 'dmg', m: 0.29, type: 'magic', stat: 'mix' }, { t: 'status', s: 'burn', dur: 3, p: 2 }], b: 0 }],
+      { t: 'wForm', dur: 8, r: 0, k: 'nz_kick', hit: [{ t: 'dmg', m: 0.22, type: 'magic', stat: 'mix' }, { t: 'status', s: 'burn', dur: 3, p: 2 }], b: 0 }],
     desc: '대나무를 꽉 물고 몸이 커진다. 분홍 불이 붙는 피를 꽃처럼 터뜨려 둘레 2칸에 기공 200%, 한 칸 밀어낸다. 둘레 2칸 아군 게이지 +25. 8초 동안 혈귀 모습: 평타가 발차기가 되어 분홍 불꽃을 붙이고 (22%), 방어 +15%.' },
   aw: { name: '해를 이긴 아이', tg: 'self', area: 'r2', side: 'enemy', fx: 'chi', ic: 'brace', beats: [0.45],
     eff: [{ t: 'dmg', m: 2.47, type: 'magic', stat: 'mix', b: 0 }, { t: 'knock', n: 1, b: 0 }, { t: 'gauge', v: 35, to: 'ally', r: 3, b: 0 }, { t: 'buff', s: 'def', p: 15, dur: 10, to: 'self', b: 0 },
-      { t: 'wForm', dur: 10, r: 0, k: 'nz_kick', hit: [{ t: 'dmg', m: 0.3, type: 'magic', stat: 'mix' }, { t: 'status', s: 'burn', dur: 3, p: 2 }], b: 0 }, { t: 'wState', s: 'nezuko_end', dur: 10, to: 'self', b: 0 }],
+      { t: 'wForm', dur: 10, r: 0, k: 'nz_kick', hit: [{ t: 'dmg', m: 0.22, type: 'magic', stat: 'mix' }, { t: 'status', s: 'burn', dur: 3, p: 2 }], b: 0 }, { t: 'wState', s: 'nezuko_end', dur: 10, to: 'self', b: 0 }],
     desc: '분홍 불꽃 꽃이 크게 터져 둘레 2칸에 기공 220%. 둘레 3칸 아군 게이지 +35. 10초 동안 혈귀 모습으로 발차기에 불꽃을 붙인다. 모습이 풀릴 때 크게 걷어차 둘레 2칸에 40%, 두 칸 밀어내고 6초 둔화.' } });
 
 // ───────── 요리이치: 난무. 칼이 해처럼 둥근 길을 끊김 없이 그린다 ─────────
