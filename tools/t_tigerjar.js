@@ -4,7 +4,9 @@ module.exports=async(page,shot,L)=>{
   await L.newGame(page,{cls:'cle',hero:'wusong'});await L.closeAll(page);
   const result=await page.evaluate(()=>{
     const D=DS,save=JSON.stringify(D.G.save),cv=document.createElement('canvas'),g=cv.getContext('2d',{willReadFrequently:true});
-    let count=0;
+    let count=0,peak=0,paths=0;
+    const begin=g.beginPath;
+    g.beginPath=function(){paths++;begin.call(this);};
     for(const big of [false,true])for(const right of [false,true])
       for(const mode of ['full','inherit','cancel','resist','empty','block','lite','calm','auto','batch']){
         const base=D.wiUlt('wusong',big),key=mode==='inherit'?D.ascUltSk(base):base;
@@ -29,12 +31,21 @@ module.exports=async(page,shot,L)=>{
         check(a.big===big&&!a.rock&&!a.taps.length&&D.SKFX[base].motion,'발동 전');
         let beats=0,hits=0;
         function draw(){
+          paths=0;
           g.clearRect(0,0,v.W,v.H);let n=0;
           for(const p of v.skfx)if(p.a===a){
             D.skfx.KINDS[p.k].draw(g,p,p.t/p.dur,v.time,v);n++;
           }
           check(n===2&&g.globalAlpha===1&&g.getTransform().isIdentity,'그림 복구');
-          check(g.getImageData(0,0,v.W,v.H).data.some(x=>x)!==a.cut,'중단 뒤 그림');
+          peak=Math.max(peak,paths);
+          const pixels=g.getImageData(0,0,v.W,v.H).data;
+          check(pixels.some(x=>x)===(!a.cut&&!m.result),m.result?'승패 뒤 그림':'중단 뒤 그림');
+          if(!m.result&&a.rock&&a.rock.at===v.gclk&&mode==='full'){
+            // 바위와 주먹이 맞닿을 때 작은 불꽃만 남아도 통과하지 않게 한다.
+            let area=0;
+            for(let i=3;i<pixels.length;i+=4)if(pixels[i]>192)area++;
+            check(area>(big?1700:1300),'결정타 크기 '+area);
+          }
         }
         for(let i=1;i<=46;i++){
           if(mode==='cancel'&&i===6)u.dead=true;
@@ -56,14 +67,20 @@ module.exports=async(page,shot,L)=>{
           }
           check(a.cut===(mode==='cancel'&&i>=6),'중단');
           if(a.cut)check(!a.rock&&!v.ultDim&&!v.vu[u.id].cast,'중단 뒤 자세');
-          if(i===1||i===6||taps.length||i===18)draw();
+          if(i===1||i===6||taps.length||i===18||mode==='full'&&i===23){
+            draw();
+            const prev=m.result;
+            for(const end of ['win','lose']){m.result=end;draw();}
+            m.result=prev;
+          }
         }
         check(beats===(a.cut?(big?2:1):(big?5:3))&&hits===beats,'연타 수');
         check(!v.skSeq[q]&&!v.skfx.some(p=>p.a===a)&&!v.scenes.length,'마무리');
         count++;
       }
-    return [count,D.skfx.stat.err,save===JSON.stringify(D.G.save)];
+    return [count,D.skfx.stat.err,save===JSON.stringify(D.G.save),peak];
   });
+  const paths=result.pop();L.assert(paths>0&&paths<40,'주 화면 경로 '+paths);
   L.assert(result.join()==='40,0,true','가위, 종이, 바위, 게이지와 밀기, 중단, 계승과 저장 '+result);
   await page.evaluate(()=>{DS.skillPair('wusong');document.querySelector('.sg-pair [data-hold]').click();});
   let last=0;
