@@ -246,6 +246,8 @@ DS.fiveBattle = function (a, b, opt) {
     }
     return final;
   };
+  // 지휘가 대기 중이어도 피해와 화면의 배율은 같은 전투 틱에서 바뀐다.
+  D.heat = function () { return 1 + Math.floor(D.tick / (RULE.heat * 20)); };
   // 열기는 지연 피해나 반사된 한 방에 두 번 붙지 않는다.
   var hurt = sim.hurt, heal = sim.heal;
   sim.hurt = function (v, dmg, src, o) {
@@ -253,7 +255,7 @@ DS.fiveBattle = function (a, b, opt) {
       // 본편에서 셋이 합친 11단이 이곳에서는 다섯 자리 중 한 자리다. 소환수도 주인의 단을 따른다.
       var from = this.byId[src.owner] || src, to = this.byId[v.owner] || v;
       var k = from.tk ? RULE.asc : to.tk ? 1 / RULE.asc : 1;
-      dmg = Math.max(1, Math.round(dmg * k)) * (1 + Math.floor(D.tick / (RULE.heat * 20)));
+      dmg = Math.max(1, Math.round(dmg * k)) * D.heat();
     }
     return hurt.call(this, v, dmg, src, o);
   };

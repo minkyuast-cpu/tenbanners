@@ -12600,8 +12600,13 @@ html body #app#app .ov:is(.fv-home,.fv-fight,.fv-ask)>.sheet::after{inset:0}
 .fv-letter span{display:block;margin:6px;color:#a2e7f4}
 #app .ov.fv-fight{padding:0}
 #app .ov.fv-fight>.sheet{height:100%;width:min(100%,490px);border:none;border-radius:0}
-#app .fv-fight .sr-head b{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:14px}
-#app .fv-fight .sr-head span{flex-shrink:0;white-space:nowrap;font-weight:bold}
+#app .fv-fight .sr-head b{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:14px;line-height:1.15}
+#app .fv-fight .sr-head b i{display:block;font-size:12px;font-style:normal;color:#b7eee9}
+#app .fv-fight .sr-head span{flex:none;white-space:nowrap;font-weight:bold;margin-left:0}
+#app .fv-fight .sr-head button{flex:none}
+#app .fv-heat{flex:none;min-width:68px;text-align:center;margin:0 auto;font-weight:700;font-size:12px;line-height:1.18;font-variant-numeric:tabular-nums;white-space:nowrap}
+#app .fv-heat strong{color:#ffebc7}
+#app .fv-heat em:not(:empty){display:block;color:#ffb288;font-style:normal}
 #app .fv-fight .fv-land{flex:1;min-height:0;position:relative;overflow:hidden;background:#090f1b}
 .fv-land canvas{display:block;width:100%;height:100%;pointer-events:none}
 #app .fv-land strong{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);white-space:nowrap;background:#081322e3;border:1px solid #75968f;padding:8px 16px;color:#fff5c5;border-radius:6px;font-size:16px}

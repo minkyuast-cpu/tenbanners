@@ -108,6 +108,13 @@ module.exports=async function(page,shot,L,{OUT,W,H,errs}){
     },i?2:4,{timeout:26000}));
     await both(p=>p.waitForFunction(()=>ft.tick>=282));
     check(await aligned(282,true,0,2),'양쪽에서 엇박 대기와 패링');
+    const clocks=await both(p=>p.evaluate(()=>{
+      const field=document.querySelector('.fv-fight:not(.ghost)');
+      const sec=18-Math.floor(ft.tick/20);
+      return !field.querySelector('.fv-mark') && field.querySelector('.fv-heat strong').textContent==='양쪽 피해 1배' &&
+        field.querySelector('.fv-heat em').textContent===sec+'초 뒤 2배';
+    }));
+    check(clocks.every(Boolean),'양쪽 모두 자기 전투 시각에 맞는 피해 배율 예고만 표시');
     await both(p=>p.waitForFunction(()=>ft.tick>=333));
     check(await aligned(330,true,0,2)&&await aligned(331,false,3,0),'양쪽에서 패링 마지막 틱과 엇박 첫 틱이 일치');
     check(await aligned(333,false,3,0),'양쪽에서 패링이 끝난 뒤 돌파');

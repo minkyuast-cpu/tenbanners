@@ -109,8 +109,11 @@ function changes(now,last) {
   for(var i=0;i<n;i++){
     var prev=last.turns[i], turn=now.turns[i];
     if(prev.grade===turn.grade)continue;
+    var before=prev.score, after=turn.score, shift='';
+    if(moves && !moves.length && before && after && (before.us!==after.us || before.them!==after.them))
+      shift='<br>'+(turn.sec+EVERY/20)+'초 생존　우리 '+before.us+' → '+after.us+'명 · 상대 '+before.them+' → '+after.them+'명';
     return title+'<div class="fv-turn"><b>처음 달라진 지휘 · '+turn.sec+'초</b> · 상대 '+orders[turn.foe]+
-      '<br>지난 판　'+effect(prev)+'<br>이번 판　'+effect(turn)+'</div>';
+      '<br>지난 판　'+effect(prev)+'<br>이번 판　'+effect(turn)+shift+'</div>';
   }
   if(!n)return title+'<br>';
   return title+(last.turns.length===now.turns.length?' · 같은 지휘':'<br>'+now.turns[n-1].sec+'초 지휘까지 같음')+'<br>';
@@ -204,7 +207,8 @@ function timing(p,zone){
 }
 D.fiveField=function(a,b,opt) {
   var guest=opt.guest, link=opt.link, side=guest?'enemy':'ally';
-  var same=!link && D.fiveMoves(opt.last,guest?b:a) ? opt.last : null;
+  var moves=!link && D.fiveMoves(opt.last,guest?b:a), same=moves?opt.last:null;
+  var replay=same && !moves.length && same.focus;
   var lastLoss=same && same.loss, trace=D.fiveTrace(side,lastLoss,!!link);
   var seed=opt.seed||1+Math.floor(Math.random()*2147483646), battle=D.fiveBattle(a,b,{seed:seed,trace:trace});
   if(!battle){U.toast('진형을 다시 확인해 주세요.');return null;}
@@ -213,7 +217,8 @@ D.fiveField=function(a,b,opt) {
   var mode=link?'실시간':opt.practice?'연습전':'등록전';
   var rule=D.FIVE_BATTLE;
   function foeOrder(round){return round%2===0 && opt.plan>1?opt.plan:1;}
-  var o=U.overlay('<header class="sr-head"><b>'+mode+' · '+U.esc(opt.foe)+'</b><span></span><button data-close aria-label="나가기">×</button></header>'+
+  var o=U.overlay('<header class="sr-head"><b><i>'+mode+' </i>'+U.esc(opt.foe)+'</b>'+
+    '<small class="fv-heat"><strong></strong><em></em></small><span></span><button data-close aria-label="나가기">×</button></header>'+
     squad(foe,guest?a:b,true)+'<div class="fv-land"><canvas></canvas><strong></strong><small></small></div>'+squad(mine,guest?b:a,false)+
     '<div class="fv-pad"><p aria-live="polite"></p><i><em></em></i>'+
     '<button type="button" data-order="2"><b>패링</b><small>피해 −'+Math.round(100*rule.guard[2])+'%</small></button>'+
@@ -245,6 +250,16 @@ D.fiveField=function(a,b,opt) {
   }
   size();
   var hud=o.querySelector('header span'), banner=o.querySelector('.fv-land strong'), pad=o.querySelector('.fv-pad');
+  var heat=o.querySelector('.fv-heat strong'), rise=o.querySelector('.fv-heat em');
+  var clockSecond=-1;
+  function clock(){
+    var sec=Math.floor(battle.tick/20);
+    if(clockSecond===sec && !battle.done)return;
+    clockSecond=sec;
+    var mult=battle.heat(), next=mult*rule.heat, left=next-sec;
+    put(heat,'양쪽 피해 '+mult+'배');
+    put(rise,!battle.done && next<=battle.max && left<=8?left+'초 뒤 '+(mult+1)+'배':'');
+  }
   var note=pad.querySelector('p'), pin=pad.querySelector('em'), keys=pad.querySelectorAll('button');
   var turns=link?null:[], recall='', hits, peaks={};
   function markedHit(){return hits[marked.u.generation] || {damage:0,by:{}};}
@@ -253,6 +268,16 @@ D.fiveField=function(a,b,opt) {
     if(!turns.length)return;
     var turn=turns[turns.length-1];
     turn.total=previous?previous.total:0;
+    // 다음 지휘 판정까지 진행한 판끼리만 생존 수를 비교한다.
+    if(battle.tick===gate)turn.score={us:alive(mine),them:alive(foe)};
+    // 지휘는 다음 틱부터 적용된다. 같은 틱에 여럿이 쓰러지면 한 명을 지목하지 않는다.
+    mine.forEach(function(u){
+      if(!u.dead)return;
+      var tick=Math.round(u.deadT*20);
+      if(tick<=turn.sec*20)return;
+      if(!turn.fall || tick<turn.fall.tick)turn.fall={tick:tick,g:u.generation};
+      else if(tick===turn.fall.tick)turn.fall.tie=true;
+    });
     // 지난 고비와 같은 구간을 끝까지 본 경우에만 3초간 뜬 수치를 결과에도 남긴다.
     if(peak && turn.sec===peak.sec && D.fiveSawUntil(battle.tick,marked.u,turn.sec*20+rule.rally)){
       var taken=markedHit();
@@ -278,7 +303,7 @@ D.fiveField=function(a,b,opt) {
   o.five=state;
   var peak=same && same.peak, duel=same && same.end;
   var marked=(peak || lastLoss) && cells.find(function(c){return c.u.side===side && c.u.generation===opt.last.focus;});
-  var cue=o.querySelector('.fv-land small'), phase=0;
+  var cue=o.querySelector('.fv-land small'), phase=0, outline, risk, past;
   function pressure(p,ours,theirs){
     var stage=0;
     if(marked && !marked.u.dead && !battle.done){
@@ -288,12 +313,17 @@ D.fiveField=function(a,b,opt) {
         tick<=0 ? 1 : tick<rule.rally ? 2 : 3;
     }
     // 진형이나 지휘를 바꿔 다른 맹주가 남은 판에 지난 맞대결을 씌우지 않는다.
-    if(!stage && duel && duel.sec===gate/20 && !wait && !battle.done && p>=-PREVIEW && p<WINDOW &&
+    var preview=!stage && !wait && !battle.done && p>=-PREVIEW && p<WINDOW;
+    if(preview && duel && duel.sec===gate/20 &&
       ours===1 && theirs===1 && standing(mine).generation===duel.ours && standing(foe).generation===duel.g)stage=5;
+    else if(preview && risk && !risk.u.dead)stage=6;
     if(stage===phase)return;
     phase=stage;
-    if(marked)marked.el.classList.toggle('fv-mark',stage>0 && stage!==5);
+    if(outline)outline.el.classList.remove('fv-mark');
+    outline=stage===6?risk:stage>0 && stage<5?marked:null;
+    if(outline)outline.el.classList.add('fv-mark');
     if(!stage)return put(cue,'');
+    if(stage===6)return put(cue,'지난 판 지휘 '+(past.fall.tick-gate)/20+'초 뒤 · 우리 '+past.fall.g+'대 탈락');
     if(stage===5)return put(cue,'지난 판 '+duel.sec+'초 '+orders[duel.grade]+' · 상대 '+duel.g+'대 '+duel.hp+'% 생존');
     var gen=marked.u.generation;
     if(stage===4)put(cue,gen+'대 생존 · 공격한 맹주 '+lastLoss.count+'명 → '+trace.compare(battle.tick,marked.u).count+'명');
@@ -302,7 +332,11 @@ D.fiveField=function(a,b,opt) {
     else put(cue,gen+'대가 받은 피해 · '+amount(peak.damage)+' → '+amount(markedHit().damage));
   }
   function gaugeZone(){
-    var past=!link && opt.last && opt.last.turns[(gate-FIRST)/EVERY];
+    past=!link && opt.last && opt.last.turns[(gate-FIRST)/EVERY];
+    // 같은 배치와 같은 지휘로 돌아온 패배만 짚는다. 맞대결과 첫 탈락자 복기를 우선한다.
+    var fall=replay && past && past.fall;
+    risk=fall && !fall.tie && !(duel && duel.sec===past.sec) &&
+      cells.find(function(c){return c.u.side===side && c.u.generation===fall.g;});
     recall=past && past.sec===gate/20?'지난 판 '+effect(past,true)+' · ':'';
     pad.style.setProperty('--safe',SAFE*100/WINDOW+'%');
     pad.style.setProperty('--late',END*100/WINDOW+'%');
@@ -374,6 +408,7 @@ D.fiveField=function(a,b,opt) {
   function paint(){
     var p=gauge(), open=p>=0 && p<WINDOW && !wait && !battle.done;
     var ours=alive(mine), theirs=alive(foe);
+    clock();
     put(hud,ours+' : '+theirs+'　'+Math.ceil(battle.max-battle.t)+'초');
     oursBar.classList.toggle('fv-solo',ours===1);
     theirsBar.classList.toggle('fv-solo',theirs===1);
@@ -407,7 +442,7 @@ D.fiveField=function(a,b,opt) {
       if(c.stance!==stance){c.stance=stance; c.el.dataset.stance=stance;}
     });
     watch(!battle.done && !wait && p>=-PREVIEW && p<WINDOW?battle.tick:-1);
-    if(marked || duel)pressure(p,ours,theirs);
+    if(marked || duel || risk || phase)pressure(p,ours,theirs);
     put(banner,wait?'상대와 맞추는 중':last<start?'우리 진영은 아래쪽':'');
     var grade=open && input==null?timing(p,zone):-1;
     pad.classList.toggle('open',open);
@@ -440,6 +475,7 @@ D.fiveField=function(a,b,opt) {
       if(other==null)return false;
       if(turns){
         settle();
+        if(!past || past.grade!==my || past.foe!==other)replay=false;
         var turn={sec:gate/20,grade:my,foe:other};
         if(alive(mine)===1 && alive(foe)===1){
           turn.ours=standing(mine).generation;

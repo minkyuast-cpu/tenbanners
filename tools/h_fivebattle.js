@@ -126,6 +126,17 @@ A.deepEqual(x.defeatedBy,y.defeatedBy);
   A.ok(!Object.hasOwn(z.defeatedBy,z.B[2].id),'출처 없는 탈락은 상대를 지목하지 않는다');
 }
 const pair = () => make([ten[0]],[ten[0]]);
+// 지휘 판정이나 화면의 반올림과 무관하게 정확히 18초마다 양쪽의 피해가 커진다.
+for (const side of ['ally','enemy']) for (const tick of [0,359,360,719,720,1080,1440,1799,1800]) {
+  const z=pair(), v=z.sim.live(side)[0], u=z.sim.foes(v)[0], hp=v.hp;
+  z.tick=tick;
+  const mult=1+Math.floor(tick/360);
+  A.equal(z.heat(),mult);
+  z.sim.hurt(v,100,u,{});
+  A.equal(hp-v.hp,100*mult);
+  z.sim.hurt(v,100,u,{refl:true});
+  A.equal(hp-v.hp,100*mult+100,'반사 피해에 배율을 다시 곱하지 않는다');
+}
 // 등급 0은 실패, 1은 자동, 2는 성공. 이미 피하거나 보호막이 다 받은 공격에는 쓰지 않는다.
 for (const side of ['ally','enemy']) for (const grade of [0,1,2]) {
   const z = pair(), v = z.sim.live(side)[0], u = z.sim.foes(v)[0], hp = v.hp;
