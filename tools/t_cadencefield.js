@@ -6,7 +6,7 @@ module.exports=async (page,shot,L)=>{
   const result=await page.evaluate(roster=>{
     const D=DS,G=D.G,cv=document.createElement('canvas'),duelView=new D.View(cv);
     G.quiet=true;G.save.opt.cine='full';G.save.opt.speed=1;
-    let fields=0,duels=0,inherited=0;
+    let fields=0,duels=0,inherited=0,kept=0,keptAfter=0;
     const counts=[];
     const correction={
       merlin:['3.6','4.5'],
@@ -60,6 +60,8 @@ module.exports=async (page,shot,L)=>{
       snape:['1.03,1.03,1.441','1.265,1.265,1.77']
     };
     for(const {id,cls,version,after} of roster)for(const big of [false,true]){
+      if(D.sk2&&D.sk2.HERO[id])continue;      // 새로 설계한 필살기는 tools/h_sk2.js 와 sk2pow.js 가 본다
+      if(!big){kept++;if(after||version==='8.7.28')keptAfter++;}
       const base=D.wiUlt(id,big),w=D.WI[id];
       const spec=D.arenaSpec(G.save,'h');
       Object.assign(spec,{cls,ult:base,wiShow:id,wiShowA:big,name:w.n});
@@ -354,8 +356,9 @@ module.exports=async (page,shot,L)=>{
         if(field)fields++;else duels++;
       }
     }
-    return {fields,duels,inherited,errors:D.skfx.stat.err,counts};
+    return {fields,duels,inherited,kept,keptAfter,errors:D.skfx.stat.err,counts};
   },roster);
   console.log('hits',result.counts.join(','));
-  L.assert(result.fields===622&&result.duels===1244&&result.inherited===1180&&!result.errors,'들판 622회, 전당 양쪽 1244회와 계승 1180회');
+  // sk2 로 새로 설계한 영웅은 뺀다 (처음에는 들판 622회, 전당 양쪽 1244회, 계승 1180회)
+  L.assert(result.kept>0&&result.fields===result.kept*2&&result.duels===result.kept*4&&result.inherited===result.keptAfter*4&&!result.errors,'들판 '+result.fields+'회, 전당 양쪽 '+result.duels+'회와 계승 '+result.inherited+'회 (영웅 '+result.kept+'명)');
 };
