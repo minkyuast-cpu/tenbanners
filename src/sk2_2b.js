@@ -38,8 +38,8 @@ hero('gamora', { arch: 'flurry', c: ['#58d8a0', '#103028', '#f0fff4'],
     desc: '불이 꺼진 어둠 속에서 칼 펴는 소리만 난다. 2칸 안의 적 하나를 네 번 베고 크게 한 번 더 가른다. 모두 430%. 두 칸 밀어내고 방어를 10초 동안 30% 낮추며 게이지를 30 깎는다.' } });
 
 // ── 발키리: 날개 말이 내려와 남아서 함께 싸운다. 각성의 말은 다친 동료를 덮어 준다
-K.pet('vk_horse', { name: '날개 말', base: 'm_griffin', sprite: 'sk2_vk_horse', hp: 1.1, c: ['#a8d8ff', '#1c2c4c', '#ffffff'] });
-K.pet('vk_horse2', { name: '날개 말', base: 'm_griffin', sprite: 'sk2_vk_horse', hp: 1.3, c: ['#a8d8ff', '#1c2c4c', '#ffffff'], pulse: { every: 5, r: 2, aid: [{ t: 'buff', s: 'shd', m: 0.22, stat: 'atk', dur: 6 }], k: 'vk_veil', dur: 0.9 } });
+K.pet('vk_horse', { size: 1.6, name: '날개 말', base: 'm_griffin', sprite: 'sk2_vk_horse', hp: 1.1, c: ['#a8d8ff', '#1c2c4c', '#ffffff'] });
+K.pet('vk_horse2', { size: 1.7, name: '날개 말', base: 'm_griffin', sprite: 'sk2_vk_horse', hp: 1.3, c: ['#a8d8ff', '#1c2c4c', '#ffffff'], pulse: { every: 5, r: 2, aid: [{ t: 'buff', s: 'shd', m: 0.22, stat: 'atk', dur: 6 }], k: 'vk_veil', dur: 0.9 } });
 hero('valkyrie', { arch: 'beast', c: ['#a8d8ff', '#1c2c4c', '#ffffff'],
   base: { name: '하얀 날개', tg: 'dir', len: 6, ride: 'save', dash: true, side: 'enemy', fx: 'charge', ic: 'hoof', beats: [0.62], eff: [{ t: 'dmg', m: 2.0 }, { t: 'status', s: 'mark', dur: 8, p: 20 }, { t: 'gauge', v: 25, to: 'ally', r: 2 }, { t: 'wPet', pet: 'vk_horse', n: 1, dur: 12, k: 0.8, ka: 0.8, kh: 0.8 }],
     desc: '날개 달린 하얀 말을 불러 직선 6칸을 내리꽂아 200%, 표식 8초(받는 피해 +20%). 둘레 2칸 아군의 게이지 +25. 말은 12초 남아 발굽으로 싸운다.' },
@@ -63,8 +63,8 @@ hero('quill', { arch: 'hymn', c: ['#ff5c98', '#28143c', '#fff0a0'],
     desc: '테이프를 뒤집는다. 더 신나는 곡이다. 다섯 박자를 쏘고, 끝박에 떠올라 두 총을 모아 쏜다. 적 여섯에게 모두 240%, 8초 느리게 한다. 12초 동안 내 행동 소모가 40% 준다.' } });
 
 // ── 로켓: 고철 포탑. 다 쏘면 부풀어 터진다
-K.pet('rc_turret', { name: '고철 포탑', base: 'm_archer', still: true, over: { rng: [1, 5], kite: 0, mv: 9 }, sprite: 'sk2_rc_turret', hp: 1.2, c: ['#ffa040', '#2c2420', '#fff0a8'], rise: 'rc_build', end: { r: 2, eff: [{ t: 'dmg', m: 1.12 }, { t: 'status', s: 'burn', dur: 8, p: 2 }], k: 'rc_boom', dur: 0.9 } });
-K.pet('rc_turret2', { name: '포신 셋 포탑', base: 'm_archer', still: true, over: { rng: [1, 6], kite: 0, mv: 9 }, sprite: 'sk2_rc_turret2', hp: 1.4, c: ['#ffa040', '#2c2420', '#fff0a8'], rise: 'rc_build', end: { r: 2, eff: [{ t: 'dmg', m: 0.8 }, { t: 'dmg', m: 0.85 }, { t: 'status', s: 'burn', dur: 10, p: 3 }, { t: 'gauge', v: -30 }], k: 'rc_boom', dur: 1.2 } });
+K.pet('rc_turret', { size: 1.5, name: '고철 포탑', base: 'm_archer', still: true, over: { rng: [1, 5], kite: 0, mv: 9 }, sprite: 'sk2_rc_turret', hp: 1.2, c: ['#ffa040', '#2c2420', '#fff0a8'], rise: 'rc_build', end: { r: 2, eff: [{ t: 'dmg', m: 1.12 }, { t: 'status', s: 'burn', dur: 8, p: 2 }], k: 'rc_boom', dur: 0.9 } });
+K.pet('rc_turret2', { size: 1.7, name: '포신 셋 포탑', base: 'm_archer', still: true, over: { rng: [1, 6], kite: 0, mv: 9 }, sprite: 'sk2_rc_turret2', hp: 1.4, c: ['#ffa040', '#2c2420', '#fff0a8'], rise: 'rc_build', end: { r: 2, eff: [{ t: 'dmg', m: 0.8 }, { t: 'dmg', m: 0.85 }, { t: 'status', s: 'burn', dur: 10, p: 3 }, { t: 'gauge', v: -30 }], k: 'rc_boom', dur: 1.2 } });
 hero('rocket', { arch: 'turret', c: ['#ffa040', '#2c2420', '#fff0a8'],
   base: { name: '고철 한 자루', tg: 'tile', rng: [2, 7], area: 'r2', side: 'enemy', fx: 'arrowRain', ic: 'volley', beats: [0.9], eff: [{ t: 'dmg', m: 0.35 }, { t: 'wPet', pet: 'rc_turret', n: 1, dur: 10, at: 'aim', k: 0.8, ka: 1.02, kh: 0.9 }],
     desc: '2~7칸 밖에 고철 자루를 던져 포탑을 세운다. 떨어지며 둘레 2칸에 35%. 포탑은 10초 동안 저 혼자 쏘다가, 다 되면 부풀어 터져 둘레 2칸에 110%와 화상 8초. 부서져도 터진다.' },

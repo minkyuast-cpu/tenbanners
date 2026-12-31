@@ -29,7 +29,7 @@ hero('mikasa', { arch: 'snipe', c: ['#e84050', '#2c1420', '#ffd8d8'],
     desc: '붉은 줄이 적 넷을 지나 매듭이 되고, 조이며 한 번 더 벤다. 모두 245%. 체력이 20% 아래로 남은 보통 적은 쓰러진다. 표식 12초 (+30%), 둘레 3칸 아군의 게이지 +30. 나는 자리를 옮긴다.' } });
 
 // ── 엘빈: 외치면 뒤에서 기마병이 달려 나간다
-K.pet('ew_rider', { name: '돌격 기마병', base: 'm_lancer', sprite: 'sk2_ew_rider', hp: 0.7, c: ['#80e8a0', '#143424', '#e8fff0'] });
+K.pet('ew_rider', { size: 1.35, name: '돌격 기마병', base: 'm_lancer', sprite: 'sk2_ew_rider', hp: 0.7, c: ['#80e8a0', '#143424', '#e8fff0'] });
 hero('erwin', { arch: 'legion', c: ['#70d890', '#143424', '#e8ffe8'],
   base: { name: '앞으로', tg: 'dir', len: 5, side: 'enemy', fx: 'thunder', ic: 'bolt', beats: [0.75, 1.05, 1.35], eff: [{ t: 'dmg', m: 0.62 }, { t: 'dmg', m: 0.62, b: 1 }, { t: 'dmg', m: 0.85, b: 2 }, { t: 'buff', s: 'def', p: -20, dur: 8, b: 2 }, { t: 'gauge', v: 20, to: 'ally', r: 2, b: 2 }, { t: 'wPet', pet: 'ew_rider', n: 2, dur: 12, k: 0.5, ka: 0.42, kh: 0.5, b: 2 }],
     desc: '초록 신호탄 아래서 외치면 빛의 기마병들이 곁을 스쳐 달려 나간다. 직선 5칸을 세 번 휩쓸어 모두 180%, 방어를 8초 동안 20% 낮춘다. 둘레 2칸 아군의 게이지 +20. 둘은 12초 남아 싸운다.' },
@@ -90,8 +90,8 @@ hero('ran', { arch: 'counter', c: ['#f8f8ff', '#28304c', '#60b8ff'],
     desc: '받아 낸 힘을 팔에 쌓아 두었다가 송판 열 장을 한 호흡에 뚫는다. 둘레 적에게 다섯 번 모두 340%. 12초 동안 가장 다친 아군의 피해를 대신 받고, 내 방어 +25%.' } });
 
 // ── 해솔: 등대의 불빛이 돌 때마다 물이 밀려온다
-K.pet('hs_light', { name: '꼬마 등대', base: 'm_archer', still: true, idle: true, sprite: 'sk2_hs_light', hp: 1.2, c: ['#ffe070', '#183c58', '#fffbe0'], rise: 'hs_rise', pulse: { every: 3.2, r: 3, eff: [{ t: 'dmg', m: 0.85, type: 'magic', stat: 'atk' }, { t: 'status', s: 'wet', dur: 10 }], push: 1, k: 'hs_tide', dur: 1.2 } });
-K.pet('hs_light2', { name: '꼬마 등대', base: 'm_archer', still: true, idle: true, sprite: 'sk2_hs_light2', hp: 1.4, c: ['#ffe070', '#183c58', '#fffbe0'], rise: 'hs_rise', pulse: { every: 3.1, r: 3, eff: [{ t: 'dmg', m: 0.85, type: 'magic', stat: 'atk' }, { t: 'status', s: 'wet', dur: 14 }, { t: 'gauge', v: -10 }], push: 1, k: 'hs_tide2', dur: 1.2 } });
+K.pet('hs_light', { size: 1.7, name: '꼬마 등대', base: 'm_archer', still: true, idle: true, sprite: 'sk2_hs_light', hp: 1.2, c: ['#ffe070', '#183c58', '#fffbe0'], rise: 'hs_rise', pulse: { every: 3.2, r: 3, eff: [{ t: 'dmg', m: 0.85, type: 'magic', stat: 'atk' }, { t: 'status', s: 'wet', dur: 10 }], push: 1, k: 'hs_tide', dur: 1.2 } });
+K.pet('hs_light2', { size: 1.9, name: '꼬마 등대', base: 'm_archer', still: true, idle: true, sprite: 'sk2_hs_light2', hp: 1.4, c: ['#ffe070', '#183c58', '#fffbe0'], rise: 'hs_rise', pulse: { every: 3.1, r: 3, eff: [{ t: 'dmg', m: 0.85, type: 'magic', stat: 'atk' }, { t: 'status', s: 'wet', dur: 14 }, { t: 'gauge', v: -10 }], push: 1, k: 'hs_tide2', dur: 1.2 } });
 hero('haesol', { arch: 'turret', c: ['#60c8f0', '#143c58', '#fff0a0'],
   base: { name: '불 켜는 시간', tg: 'self', area: 'r3', side: 'enemy', fx: 'water', ic: 'wave', beats: [0.8], eff: [{ t: 'dmg', m: 0.75, type: 'magic', stat: 'atk' }, { t: 'status', s: 'wet', dur: 10 }, { t: 'wPet', pet: 'hs_light', n: 1, dur: 8, at: 'self' }],
     desc: '악! 땅을 굴러 꼬마 등대를 세우는 것이다! 둘레 3칸에 공격의 75%만큼 마법 피해다. 등대는 8초 남아 불빛이 돌 때마다 물을 부른다. 두 번, 85%씩 치고 한 칸 민다. 적은 10초 젖는 것이다!' },

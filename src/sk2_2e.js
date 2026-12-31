@@ -14,7 +14,7 @@ hero('woody', { arch: 'gather', c: ['#f0c060', '#4c2c14', '#fff0c8'],
     desc: '적들을 한 덩어리로 묶고 장화를 벗어 턴다. 헝겊 뱀이 쏟아져 나와 덩어리를 감아 조인다. 직선 6칸에 세 번 모두 285%, 두 칸 밀고 6초 느리게 한다.' } });
 
 // ── 버즈: 종이 상자 우주선이 내려앉아 모두의 기지가 된다
-function box(key, spr, m, dur) { K.pet(key, { name: '종이 상자 기지', base: 'm_archer', still: true, over: { rng: [1, 5], kite: 0, mv: 9 }, sprite: spr, hp: 1.5, c: ['#d8a868', '#4c3018', '#c8ff90'], rise: 'bz_land', pulse: { every: 5, r: 2, aid: [{ t: 'buff', s: 'shd', m: m, stat: 'atk', dur: 5 }], k: 'bz_wall', dur: 1 } }); }
+function box(key, spr, m, dur) { K.pet(key, { size: key === 'bz_box' ? 1.5 : 1.65, name: '종이 상자 기지', base: 'm_archer', still: true, over: { rng: [1, 5], kite: 0, mv: 9 }, sprite: spr, hp: 1.5, c: ['#d8a868', '#4c3018', '#c8ff90'], rise: 'bz_land', pulse: { every: 5, r: 2, aid: [{ t: 'buff', s: 'shd', m: m, stat: 'atk', dur: 5 }], k: 'bz_wall', dur: 1 } }); }
 box('bz_box', 'sk2_bz_box', 0.2); box('bz_box2', 'sk2_bz_box2', 0.3);
 hero('buzz', { arch: 'turret', c: ['#a8e060', '#3c2c50', '#f4ffe0'],
   base: { name: '여기를 기지로 삼는다', tg: 'tile', area: 'r2', rng: [2, 6], side: 'enemy', fx: 'dive', ic: 'dive', beats: [0.95], eff: [{ t: 'dmg', m: 1.75 }, { t: 'knock', n: 1 }, { t: 'buff', s: 'shd', m: 0.55, stat: 'atk', dur: 10, to: 'ally', r: 2 }, { t: 'wPet', pet: 'bz_box', n: 1, dur: 10, at: 'aim', k: 0.6, ka: 0.95 }],
@@ -37,7 +37,7 @@ hero('mori', { arch: 'flurry', c: ['#f8fcff', '#283448', '#80c8ff'],
     desc: '적과 함께 구름을 뚫고 올라가 다섯 번 찬다. 푸른 바람이 용의 꼬리처럼 감기면 그대로 떨어진다. 2칸 안의 적 하나에게 모두 기공 410%. 세 칸 밀어내고 게이지를 40 깎는다.' } });
 
 // ── 대위: 해태가 내려와 씻어 준다
-function haetae(key, spr, hp, every) { K.pet(key, { name: '해태', base: 'm_sword', sprite: spr, hp: hp, c: ['#88b8d8', '#1c3448', '#e8fbff'], on: ['wet', 5, 0], rise: 'dw_down', pulse: { every: every, r: 3, aid: [{ t: 'cleanse' }, { t: 'heal', m: 0.12 }], k: 'dw_shake', dur: 1 } }); }
+function haetae(key, spr, hp, every) { K.pet(key, { size: key === 'dw_haetae' ? 1.35 : 1.55, name: '해태', base: 'm_sword', sprite: spr, hp: hp, c: ['#88b8d8', '#1c3448', '#e8fbff'], on: ['wet', 5, 0], rise: 'dw_down', pulse: { every: every, r: 3, aid: [{ t: 'cleanse' }, { t: 'heal', m: 0.12 }], k: 'dw_shake', dur: 1 } }); }
 haetae('dw_haetae', 'sk2_dw_haetae', 1.2, 6); haetae('dw_haetae2', 'sk2_dw_haetae2', 1.6, 5);
 hero('daewi', { arch: 'beast', c: ['#88c8f0', '#1c3850', '#f0fcff'],
   base: { name: '해태가 왔다', tg: 'self', area: 'r3', side: 'enemy', fx: 'chi', ic: 'horn', beats: [0.8, 1.2], eff: [{ t: 'dmg', m: 0.75, type: 'magic', stat: 'mix' }, { t: 'dmg', m: 0.85, type: 'magic', stat: 'mix', b: 1 }, { t: 'gauge', v: -35, b: 1 }, { t: 'cleanse', to: 'ally', r: 3, b: 1 }, { t: 'wPet', pet: 'dw_haetae', n: 1, dur: 12, k: 0.6, ka: 0.8, b: 1 }],
@@ -74,7 +74,7 @@ hero('agwi', { arch: 'time', c: ['#d8c080', '#1c1a20', '#fff4d8'],
     desc: '멈춘 판에서 적의 소매 속에 숨긴 패를 꺼낸다. 패 뒤에서 눈이 뜨고 그림자 손이 손목을 누른다. 적 하나를 1.6초 멈추고 모두 마법 410%. 준 피해의 30% 회복, 게이지를 80 깎고 공격을 10초 30% 낮춘다.' } });
 
 // ── 카이사르: 달려가면 비운 자리를 방패 벽이 걸어와 메운다
-K.pet('cs_shield', { name: '방패 군단병', base: 'm_sword', sprite: 'sk2_cs_shield', hp: 0.9, c: ['#e04838', '#3c1410', '#ffe0a0'] });
+K.pet('cs_shield', { size: 1.15, name: '방패 군단병', base: 'm_sword', sprite: 'sk2_cs_shield', hp: 0.9, c: ['#e04838', '#3c1410', '#ffe0a0'] });
 hero('caesar', { arch: 'legion', c: ['#e04838', '#3c1410', '#ffe0a0'],
   base: { name: '강을 건너다', tg: 'dir', len: 5, dash: true, side: 'enemy', fx: 'charge', ic: 'charge', beats: [0.5], eff: [{ t: 'dmg', m: 1.95 }, { t: 'wKillG', v: 30 }, { t: 'buff', s: 'def', p: -40, dur: 6, to: 'self' }, { t: 'wPet', pet: 'cs_shield', n: 3, dur: 12, at: 'self', k: 0.5, ka: 0.46, kh: 0.6 }],
     desc: '얕은 강에 첫발을 딛고 직선 5칸을 달려 190%. 쓰러뜨린 적마다 내 게이지 +30. 방패를 맞댄 병사 셋이 비운 등 뒤를 메우며 걸어와 12초 동안 함께 싸운다. 달린 뒤 6초 동안 내 방어 40% 낮아짐.' },
@@ -89,7 +89,7 @@ hero('ppopa', { arch: 'fall', c: ['#ffc040', '#5c3014', '#fff4d0'],
     desc: '악! 종이 다섯 번 울린 것이다! 여섯 켜를 하늘까지 쌓아 두 손으로 받친다. 거품이 톡 터지면 와르르 무너지는 것이다! 둘레 2칸에 일곱 번 모두 280%, 두 칸 밀고 내 공격 12초 +35%다!' } });
 
 // ── 다 빈치: 그린 사자가 종이에서 걸어 나온다
-function lion(key, spr, hp) { K.pet(key, { name: '태엽 사자', base: 'm_archer', sprite: spr, hp: hp, c: ['#d8a058', '#4c2c14', '#ffe0a0'], on: ['burn', 3, 1], rise: 'dv_step' }); }
+function lion(key, spr, hp) { K.pet(key, { size: key === 'dv_lion' ? 1.55 : 1.75, name: '태엽 사자', base: 'm_archer', sprite: spr, hp: hp, c: ['#d8a058', '#4c2c14', '#ffe0a0'], on: ['burn', 3, 1], rise: 'dv_step' }); }
 lion('dv_lion', 'sk2_dv_lion', 1.2); lion('dv_lion2', 'sk2_dv_lion2', 1.6);
 hero('davinci', { arch: 'beast', c: ['#d8a058', '#4c2c14', '#fff0d0'],
   base: { name: '걷는 그림', tg: 'tile', area: 'r2', rng: [2, 6], side: 'enemy', fx: 'meteor', ic: 'dive', beats: [0.8, 1.2], eff: [{ t: 'dmg', m: 0.68, type: 'magic', stat: 'atk' }, { t: 'dmg', m: 0.68, type: 'magic', stat: 'atk', b: 1 }, { t: 'status', s: 'burn', dur: 6, p: 2, b: 1 }, { t: 'buff', s: 'shd', m: 1, stat: 'atk', dur: 12, to: 'self', b: 1 }, { t: 'wPet', pet: 'dv_lion', n: 1, dur: 12, at: 'aim', k: 0.6, ka: 0.8, b: 1 }],
@@ -98,7 +98,7 @@ hero('davinci', { arch: 'beast', c: ['#d8a058', '#4c2c14', '#fff0d0'],
     desc: '공책이 넘어가며 날개와 나사 날틀과 바퀴 북이 일어난다. 둘레 2칸에 네 번 모두 공격의 165%만큼 마법 피해, 화상 8초. 황금 갈기 사자가 가슴을 열어 둘레 2칸 아군에게 보호막 (120%), 14초 남아 쏜다.' } });
 
 // ── 영우: 고래가 땅 밑을 헤엄치다 솟는다
-function whale(key, spr, every, m, eff) { K.pet(key, { name: '생각 고래', base: 'm_griffin', sprite: spr, bare: true, hp: 1.2, c: ['#58a8f0', '#14304c', '#f0fbff'], rise: 'yw_ring', pulse: { every: every, r: 1, eff: [{ t: 'dmg', m: m, type: 'magic' }].concat(eff), k: 'yw_leap', dur: 1.2 } }); }
+function whale(key, spr, every, m, eff) { K.pet(key, { size: key === 'yw_whale' ? 1.4 : 1.6, name: '생각 고래', base: 'm_griffin', sprite: spr, bare: true, hp: 1.2, c: ['#58a8f0', '#14304c', '#f0fbff'], rise: 'yw_ring', pulse: { every: every, r: 1, eff: [{ t: 'dmg', m: m, type: 'magic' }].concat(eff), k: 'yw_leap', dur: 1.2 } }); }
 whale('yw_whale', 'sk2_yw_whale', 5, 0.7, [{ t: 'status', s: 'wet', dur: 6 }]); whale('yw_whale2', 'sk2_yw_whale2', 4.2, 0.65, [{ t: 'status', s: 'wet', dur: 8 }]);
 hero('youngu', { arch: 'beast', c: ['#58a8f0', '#14304c', '#f0fbff'],
   base: { name: '아, 하는 순간', tg: 'tile', area: 'r2', rng: [1, 6], side: 'enemy', fx: 'water', ic: 'wave', beats: [1.0], eff: [{ t: 'dmg', m: 1.65, type: 'magic' }, { t: 'status', s: 'wet', dur: 10 }, { t: 'knock', n: 1 }, { t: 'wPet', pet: 'yw_whale', n: 1, dur: 12, at: 'aim', k: 0.6, ka: 0.5 }],

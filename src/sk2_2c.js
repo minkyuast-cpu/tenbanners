@@ -33,7 +33,7 @@ hero('luke', { arch: 'counter', c: ['#58b0ff', '#102840', '#e8f6ff'],
     desc: '힘을 빼고 들리는 대로 움직인다. 직선 6칸을 두 번 베어 모두 295%, 게이지를 30 깎는다. 6초 동안 둘레 2칸 아군마다 멀리서 오는 공격 하나를 튕겨 돌려보낸다. 둘레 3칸 아군 방어 +30% (14초).' } });
 
 // ── 그리버스: 네 팔로 칼을 돌리고, 깡통 병사들이 줄 맞춰 온다
-K.pet('gv_tin', { name: '깡통 병사', base: 'm_archer', sprite: 'sk2_gv_tin', hp: 0.7, c: ['#d8b880', '#40301c', '#fff0c8'] });
+K.pet('gv_tin', { size: 1.1, name: '깡통 병사', base: 'm_archer', sprite: 'sk2_gv_tin', hp: 0.7, c: ['#d8b880', '#40301c', '#fff0c8'] });
 hero('grievous', { arch: 'legion', c: ['#68d8f0', '#202430', '#c8ff90'],
   base: { name: '줄 서라, 깡통들', tg: 'self', area: 'adj', side: 'enemy', fx: 'slash', ic: 'retreat', beats: [0.5, 0.9], eff: [{ t: 'dmg', m: 0.6 }, { t: 'dmg', m: 0.72, b: 1 }, { t: 'wDodge', n: 2, ctr: 0.7, dur: 12, expose: 0.15, to: 'self', b: 1 }, { t: 'wPet', pet: 'gv_tin', n: 3, dur: 12, k: 0.5, ka: 0.42, kh: 0.5, b: 1 }],
     desc: '네 팔로 칼을 돌려 둘레 적을 두 번 베어 모두 120%. 12초 동안 공격을 두 번 막아 내고 70%로 되친다. 깡통 병사 셋이 발맞춰 와 12초 동안 함께 쏜다. 하나는 거꾸로 서 있다.' },
@@ -101,7 +101,7 @@ hero('yelena', { arch: 'turret', c: ['#a8e858', '#28381c', '#f4ffd8'],
     desc: '덫을 여섯 깔고 무릎을 꿇어 멋진 자세를 잡는다. 적 하나에게 모두 185%, 게이지를 70 깎고 10초 느리게 한다. 덫은 15초 숨어, 밟은 적마다 65%. 연막 덫으로 나는 자리를 옮긴다.' } });
 
 // ── 센트리: 눈부신 나와 새까만 내가 같이 나온다
-K.pet('se_dark', { name: '까만 반쪽', base: 'm_sword', sprite: 'sk2_se_dark', hp: 1, c: ['#ffd850', '#08060c', '#ffffff'], rise: 'se_stand' });
+K.pet('se_dark', { size: 1.25, name: '까만 반쪽', base: 'm_sword', sprite: 'sk2_se_dark', hp: 1, c: ['#ffd850', '#08060c', '#ffffff'], rise: 'se_stand' });
 hero('sentry', { arch: 'clone', c: ['#ffd850', '#100c18', '#fffbe0'],
   base: { name: '저는 그냥 밥이에요', tg: 'enemy', rng: [1, 4], side: 'enemy', fx: 'holy', ic: 'sun', beats: [0.6, 0.95], eff: [{ t: 'dmg', m: 1.85, type: 'magic' }, { t: 'dmg', m: 0.9, type: 'magic', b: 1 }, { t: 'knock', n: 2, b: 1 }, { t: 'wPet', pet: 'se_dark', n: 1, dur: 8, at: 'tgt', k: 0.6, ka: 0.42, kh: 0.7, b: 1 }],
     desc: '금빛 주먹을 내지르면 등 뒤 그림자가 혼자 일어나 함께 친다. 4칸 안의 적 하나에게 모두 마법 275%, 두 칸 밀어낸다. 까만 반쪽이 8초 남아 제멋대로 싸운다. 본인이 더 놀란다.' },

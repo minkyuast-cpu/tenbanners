@@ -34,7 +34,7 @@ hero('stibu', { arch: 'chain', c: ['#4c84d8', '#142444', '#e8f2ff'],
     desc: '방패가 더 빠르게 열여덟 번까지 튕긴다. 한 번에 75%, 한 적은 많아야 다섯 번. 돌아온 방패를 땅에 세워 둘레 3칸 아군에게 보호막(공격의 120%)을 주고 6초 동안 나를 노리게 한다.' } });
 
 // ── 토니: 빈 갑옷들이 날아와 함께 쏜다
-K.pet('tn_suit', { name: '빈 갑옷', base: 'm_griffin', over: { rng: [2, 4], atk: 'arrow', kite: 2 }, sprite: 'sk2_tn_suit', c: ['#ff9a3c', '#5c1420', '#fff0b8'] });
+K.pet('tn_suit', { size: 1.3, name: '빈 갑옷', base: 'm_griffin', over: { rng: [2, 4], atk: 'arrow', kite: 2 }, sprite: 'sk2_tn_suit', c: ['#ff9a3c', '#5c1420', '#fff0b8'] });
 hero('toni', { arch: 'legion', c: ['#ffb040', '#5c1420', '#fff6d8'],
   base: { name: '갑옷 두 벌 더', tg: 'tile', rng: [2, 6], area: 'r2', side: 'enemy', fx: 'meteor', ic: 'meteor', beats: [0.75], eff: [{ t: 'dmg', m: 1.65 }, { t: 'status', s: 'burn', dur: 6, p: 2 }, { t: 'wPet', pet: 'tn_suit', n: 2, dur: 12, k: 0.6, ka: 0.62, kh: 0.6 }],
     desc: '빈 갑옷 둘을 불러 셋이 함께 손바닥 빛을 쏜다. 2~6칸 밖, 둘레 2칸에 160%와 화상 6초. 빈 갑옷은 12초 남아 떠다니며 쏜다. 차고에 아직 많다.' },
@@ -73,7 +73,7 @@ hero('pito', { arch: 'gather', c: ['#f05048', '#38101c', '#ffffff'],
     desc: '둘레 3칸 적을 그물로 끌어모아 번쩍 들었다가 떨어뜨린다. 세 번 모두 기공 225%, 10초 느리게 하고 게이지를 40 깎는다. 둘레 3칸 아군은 게이지 +20.' } });
 
 // ── 그루트: 묘목을 심어 두면 자라며 살린다
-K.pet('gr_sprout', { name: '묘목', base: 'm_sister', still: true, idle: true, sprite: 'sk2_gr_sprout', hp: 0.8, c: ['#8cc850', '#3c2814', '#f0ffc0'], rise: 'gr_rise', pulse: { every: 2.4, r: 3, aid: [{ t: 'heal', m: 0.2 }], k: 'gr_seed', dur: 1 } });
+K.pet('gr_sprout', { size: 1.35, name: '묘목', base: 'm_sister', still: true, idle: true, sprite: 'sk2_gr_sprout', hp: 0.8, c: ['#8cc850', '#3c2814', '#f0ffc0'], rise: 'gr_rise', pulse: { every: 2.4, r: 3, aid: [{ t: 'heal', m: 0.2 }], k: 'gr_seed', dur: 1 } });
 hero('grut', { arch: 'turret', c: ['#8cc850', '#4c3018', '#f0ffc0'],
   base: { name: '작은 화분 하나', tg: 'self', area: 'all', side: 'ally', fx: 'heal', ic: 'lamp', beats: [0.8], eff: [{ t: 'heal', m: 0.75 }, { t: 'buff', s: 'def', p: 20, dur: 10 }, { t: 'gauge', v: 20 }, { t: 'wPet', pet: 'gr_sprout', n: 1, dur: 10, k: 0.6, kh: 0.8 }],
     desc: '땅에 묘목을 심는다. 모든 아군을 마공의 75%만큼 회복하고 방어를 10초 동안 20% 올리며 게이지 +20. 묘목은 10초 동안 둘레 3칸 아군을 네 번, 20%씩 더 회복한다. 할 말은 하나뿐이다.' },
