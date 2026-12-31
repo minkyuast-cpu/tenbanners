@@ -184,7 +184,7 @@ K.hero('donquixote', { arch: 'counter', c: ['#ffd23a', '#5a3a08', '#fffbd6'],
     desc: '직선 7칸을 달려 175%. 2초 동안 일부러 맞고 (피해 −30%) 둘레 3칸을 150%로 벤다. 가장 센 적은 맞은 만큼 70~130% 더.' },
   aw: { name: '노자라시', tg: 'dir', len: 8, dash: true, fx: 'charge', ic: 'charge', wx: [{ k: 'busy', v: 2 }], beats: [0.4],
     eff: [{ t: 'dmg', m: 1.9 }, { t: 'taunt', dur: 3.4 }, { t: 'buff', s: 'atk', p: 20, dur: 12, to: 'self' }, { t: 'wState', s: 'dq_duel', dur: 2.6, to: 'self', r: 4, m: 1.95, top: 1.7, big: 1 }],
-    desc: '직선 8칸을 달려 190%. 2.5초 맞을수록 칼이 자란다. 피해 −30%. 둘레 4칸 195%, 가장 센 적은 90~170% 더. 공격 +20%.' } });
+    desc: '직선 8칸을 달려 190%. 2.5초 맞을수록 칼이 큰다. 피해 −30%. 둘레 4칸 195%, 가장 센 적은 90~170% 더. 공격+20%.' } });
 
 // ═════════ 소환수 그림 ═════════
 if (K.art) (function () {
