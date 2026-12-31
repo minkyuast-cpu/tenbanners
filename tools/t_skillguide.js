@@ -34,12 +34,12 @@ module.exports=async function(page,shot,L) {
   await cls.selectOption('ride');
   A((await ids()).length===await ev(()=>DS.WI_LIST.filter(w=>DS.SKILLS[DS.wiUlt(w.id,true)].ride).length),'전법은 병과 칸에서 찾는다');
   await cls.selectOption('mon');
-  A((await ids()).length===39 && await ev(()=>document.querySelector('[data-person=heojun] em').textContent==='다섯 권씩 펴는 약책'),'신관의 각성 동작과 병과');
+  A((await ids()).length===39 && await ev(()=>document.querySelector('[data-person=heojun] em').textContent==='책 더미 곁에서 약을 다섯 번 달이기'),'신관의 각성 동작과 병과');
   await shot('mon');
-  await input.fill('다섯 칸 찬합');
-  A((await ids()).join()==='janggeum' && await ev(()=>document.querySelector('[data-person=janggeum] em').textContent==='다섯 칸 찬합이 열리고 홍시가 놓인다'),'끝동작으로 찾기');
+  await input.fill('아홉 첩 반상');
+  A((await ids()).join()==='janggeum' && await ev(()=>document.querySelector('[data-person=janggeum] em').textContent==='아홉 첩 반상을 차리기'),'끝동작으로 찾기');
   await tap(shelf+'[data-pin=janggeum]');
-  await input.fill('약책');
+  await input.fill('약을 다섯 번');
   await tap(shelf+'[data-person=heojun]');
   await page.waitForFunction(()=>pairShots.some(x=>x[0]==='w_heojun_x'));
   A(await ev(()=>pairShots.slice(-2).map(x=>x[0]).join()==='w_janggeum_x,w_heojun_x' && document.querySelector('.sg-pair [data-aw]').textContent==='기본 보기') && await fit(),'각성부터 바로 나란히 본다');
