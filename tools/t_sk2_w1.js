@@ -1,36 +1,3 @@
-// 새로 지은 필살기 1번 몫: 기본과 각성을 양쪽 편, 보통 · 가볍게 · 움직임 줄이기 · 도중에 쓰러짐 · 도중에 싸움 끝으로 돌린다.
-//   오류가 없고, 저장을 건드리지 않고, 같은 씨앗이면 피해가 같고 (화면 설정과 상관없이), 끝나면 그림과 상태가 남지 않는지 본다. ID=이름,… 이면 그 영웅만
+// 새로 지은 필살기 1번 몫의 화면 시험 (몸통은 tools/sk2-check.js). ID=이름,… 이면 그 영웅만
 'use strict';
-const roster = require('../docs/sk2/roster-1.json').map(h => h.id);
-module.exports = async (page, shot, L) => {
-  await L.newGame(page, { cls: 'inf', name: '시험' }); await L.closeAll(page);
-  const ids = process.env.ID ? process.env.ID.split(',') : roster; let n = 0;
-  for (const id of ids) {
-    const bad = await page.evaluate(id => {
-      if (!DS.sk2.HERO[id]) return null; const out = [], save = JSON.stringify(DS.G.save), w = DS.WI[id]; DS.DEBUG = true;
-      for (const aw of [false, true]) for (const right of [false, true]) { let base = null;
-        for (const mode of ['full', 'lite', 'calm', 'dead', 'clear']) {
-          const sid = DS.wiUlt(id, aw), tag = sid + (right ? ' 적편 ' : ' ') + mode;
-          try {
-            const s = DS.skillSample(w.cls, w, sid, true), m = s.sim, u = m.byId[m.heroId], cv = document.createElement('canvas'); if (right) m.units.forEach(o => { o.side = o.side === 'ally' ? 'enemy' : 'ally'; });
-            const v = new DS.View(cv); v.setScene(m, { rows: s.rows, theme: 'grass', seed: 43, pois: [], decor: [] }); v.trans = null; v.W = cv.width = 300; v.H = cv.height = 220; v.k0 = v.kb = v.k = 1.4; v.sfx = () => {}; v.onScreen = () => true;
-            if (mode === 'lite') { v.lite = true; v.fxK = 0.55; } if (mode === 'calm') v.calmN = 1;
-            for (let i = 0; i < 6; i++) { m.update(0.05); v.frame(0.05, m.drain()); }
-            if (!s.cast()) { out.push(tag + ' 시전'); continue; }
-            let sum = 0, big = 0; const T = mode === 'full' ? 17 : mode === 'lite' || mode === 'calm' ? 6 : 4; let six = 0;
-            for (let t = 0; t < T; t += 0.05) {
-              if (mode === 'dead' && Math.abs(t - 0.5) < 0.03) m.kill(u, null);
-              if (mode === 'clear' && Math.abs(t - 0.6) < 0.03) m.units.filter(o => o.side !== u.side).forEach(o => m.kill(o, null));
-              m.update(0.05); const ev = m.drain(); ev.forEach(e => { if (e.t === 'hit' && e.v > 0) sum += e.v; }); if (t < 6) six = sum; v.frame(0.05, ev); big = Math.max(big, v.skfx.length);
-            }
-            if (mode === 'full') base = six; else if ((mode === 'lite' || mode === 'calm') && six !== base) out.push(tag + ' 화면 설정이 피해를 바꿨다 ' + base + '→' + six);
-            if (big > 56) out.push(tag + ' 조각이 많다 ' + big);
-            if (mode === 'full') { const left = v.skfx.filter(p => p.k !== 'sk2_petring' && !/^sk2_/.test(p.k)); if (left.length && !m.units.some(o => !o.dead && o.pet)) out.push(tag + ' 남은 그림 ' + left.map(p => p.k).join()); if (m._sk2in) out.push(tag + ' 잠금이 남았다'); }
-          } catch (e) { out.push(tag + ' ' + String(e.stack || e).slice(0, 260)); }
-        } }
-      if (JSON.stringify(DS.G.save) !== save) out.push(id + ' 저장이 바뀌었다'); return out;
-    }, id);
-    if (bad === null) continue; n++; L.assert(!bad.length, id + ' 새 필살기 ' + bad.slice(0, 4).join(' | '));
-  }
-  L.assert(n > 0, '새로 지은 1번 몫 ' + n + '명');
-};
+module.exports = require('./sk2-check')(require('../docs/sk2/roster-1.json').map(h => h.id));
