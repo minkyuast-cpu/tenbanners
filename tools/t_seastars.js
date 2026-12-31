@@ -126,15 +126,15 @@ module.exports=async(p,shot,L)=>{
       if(!cut)counts[key]=n;
       modes[mode]=(modes[mode]||0)+1;
     }
-    for(const id of ['haesol','byeol'])for(const aw of [false,true]){
+    for(const id of ['haesol'])for(const aw of [false,true]){      // 별하는 sk2 에서 새 장면으로 바뀌었다
       for(const mode of ['full','auto','lite','calm','cancel'])run(id,aw,mode,false,false);
       for(const enemy of [false,true])run(id,aw,'full',enemy,true);
     }
     return {bad:bad.slice(0,8),counts,modes,frames:samples.size,errors:D.skfx.stat.err,same:save===JSON.stringify(D.G.save)};
   });
   console.log(JSON.stringify(report));
-  L.assert(!report.bad.length&&report.frames===25&&!report.errors&&report.same,'시전·중단·절약·양쪽 계승과 25개 박자');
-  for(const id of ['haesol','byeol']){
+  L.assert(!report.bad.length&&report.frames===16&&!report.errors&&report.same,'시전·중단·절약·양쪽 계승과 16개 박자');
+  for(const id of ['haesol']){
     await p.evaluate(id=>{DS.skillPair(id);document.querySelector('.sg-pair [data-hold]').click();},id);
     await L.sleep(360);
     let prev=0;

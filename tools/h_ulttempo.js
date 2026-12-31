@@ -51,7 +51,8 @@ for(const w of Object.values(D.WI)) for(const aw of [false,true]) {
 }
 A.equal(n,780);A.ok(kinds.size>=16);
 // 루피는 sk2 에서 다섯 묶음 박자 그대로 친다 (조각 나눔이 없다) → 이 목록에서 뺐다
-for(const [id,aw,count] of [['neji',true,128],['saita',true,1],['junghyuk',true,13]]) {
+// 유중혁도 sk2 에서 박자 그대로 친다 (13타 조각 나눔이 없다) → 뺐다
+for(const [id,aw,count] of [['neji',true,128],['saita',true,1]]) {
   const a=fight(id,aw,{std:true});
   A.equal(a.hits.length,count,a.key);
   if(count>=5) {
@@ -60,7 +61,6 @@ for(const [id,aw,count] of [['neji',true,128],['saita',true,1],['junghyuk',true,
     A.ok(new Set(a.hits.map(e=>e.at)).size>=Math.min(count,75),a.key);
   }
   if(id==='saita') A.ok(Math.abs(a.hits[0].at-1.15)<.001);
-  if(id==='junghyuk') A.ok(a.hits.at(-1).v>a.sum/2);
 }
 const move=(i,s,u)=>{if(i===115)s.setOrder(u.id,{t:'move',x:u.x-1,y:u.y});};
 const full=fight('toni'), cut=fight('toni',true,{step:move});
