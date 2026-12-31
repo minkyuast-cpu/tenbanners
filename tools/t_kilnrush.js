@@ -1,4 +1,4 @@
-// 용수철 두 줄과 불붙은 쇠주먹. 실제 밀린 거리와 화상이 풀리는 순간을 확인한다.
+// 고무 팔의 연타와 큰 불주먹. 실제 밀린 거리와 화상이 풀리는 순간을 확인한다.
 'use strict';
 module.exports=async(page,shot,L)=>{
   const report=await page.evaluate(()=>{
@@ -7,7 +7,7 @@ module.exports=async(page,shot,L)=>{
     const modes=['full','early','mid','last','batch','inherit','arena','live','calm','lite','low','auto','preview','manual',
       'north','south','near','away','water','blocked','partial','off','shield','immune','boss','resist','strong','missing','later','dead','caster',
       'veil','kill','cleanse','replace','other','expire','reset','win'];
-    let runs=0,peak=0;
+    let runs=0,peak=0,paths=0;
     for(const big of [false,true])for(const side of [1,-1])for(const mode of modes){
       const base=D.wiUlt('luffy',big),key=mode==='inherit'?D.ascUltSk(base):base;
       const check=(ok,msg)=>{if(!ok)throw Error([key,side,mode,msg].join(' '));};
@@ -55,6 +55,8 @@ module.exports=async(page,shot,L)=>{
       const c=v.skLast[u.id],a=c.rush,fx=v.skfx.filter(p=>p.a===a),w=v.vu[foe.id],burn=()=>M.worn(v,w,'cinder');
       const count=big?100:20,span=big?1.14:.58,hits=[],origin=foe.x;
       check(c.id===base&&a.big===big&&a.target===foe.id&&D.SKFX[base].motion&&M.solo.luffy,'등록');
+      const motion=D.SKFX[base].motion;
+      check(big?D.awakeMotion(c.S)===motion&&motion.includes('불주먹'):motion.includes('고무 팔'),'기술 구경 동작 이름');
       check(a.times.length===count&&a.times.every((t,i)=>Math.abs(t-span*(i+1)/count)<.001),'박자');
       check(c.S.eff[0].m===(big?.75:.6)&&a.heat===(big?3:false),'피해와 화상');
       if(mode==='water'||mode==='full')check(a.wet===(mode==='water'),'물가');
@@ -68,14 +70,16 @@ module.exports=async(page,shot,L)=>{
         return sum;
       }
       const paint=()=>pixels(()=>{
-        let rects=0;const raw=g.fillRect;g.fillRect=function(){rects++;return raw.apply(this,arguments);};
+        let rects=0,curves=0;const raw=g.fillRect,start=g.beginPath;
+        g.fillRect=function(){rects++;return raw.apply(this,arguments);};
+        g.beginPath=function(){curves++;return start.apply(this,arguments);};
         try{for(const p of fx)X.KINDS[p.k].draw(g,p,p.t/p.dur,v.time,v);}
-        finally{g.fillRect=raw;}
-        peak=Math.max(peak,rects);
+        finally{g.fillRect=raw;g.beginPath=start;}
+        peak=Math.max(peak,rects);paths=Math.max(paths,curves);
       });
       if(mode==='full'){
         const fan=angle=>pixels(()=>M.solo.luffy.scene(g,{rush:a,h:.4,pulse:.5,a:angle}));
-        check(fan(0)&&fan(0)!==fan(Math.PI/2),'풀무 방향');
+        check(fan(0)&&fan(0)!==fan(Math.PI/2),'되감는 바람 방향');
       }
       const first=paint();
       check(!!first===(mode!=='off'),'준비');
@@ -116,6 +120,26 @@ module.exports=async(page,shot,L)=>{
             const mid=M.pushPoint(w,knock,a.end);
             check(mid.x===w.x*16+8&&mid.y===w.y*16+6,'발을 옮기던 중의 접점');
             w.x=w.tx;w.y=w.ty;
+            // 팔과 바람을 뺀 앞쪽 그림에서 손마디가 붙은 곳과 누른 폭을 잰다.
+            const front=fx.find(f=>f.L===1);
+            const hand=age=>{
+              const clock=v.gclk;v.gclk=a.end.at+age;
+              pixels(()=>X.KINDS[front.k].draw(g,front,0,v.time,v));
+              v.gclk=clock;
+              const data=g.getImageData(0,0,v.W,v.H).data;
+              let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;
+              for(let y=0;y<v.H;y++)for(let x=0;x<v.W;x++){
+                const k=(y*v.W+x)*4;
+                if(data[k+3]<220||data[k]<230||data[k+1]<150||data[k+2]<90)continue;
+                left=Math.min(left,x*side);right=Math.max(right,x*side);
+                top=Math.min(top,y);bottom=Math.max(bottom,y);
+              }
+              return {right,width:right-left,height:bottom-top};
+            };
+            const touch=hand(0),press=hand(.085),spring=hand(.19),back=hand(big?.42:.36);
+            check(touch.width>20&&touch.right>=(w.x*16+8)*side,'마지막 주먹이 밀린 곳에 닿음');
+            check(press.width<touch.width&&press.height>touch.height&&Math.abs(press.right-touch.right)<3,'손마디가 붙어서 납작해짐');
+            check(spring.width>press.width&&back.width>0&&back.right<touch.right-20,'다시 펴지고 팔을 거둠');
             const landing=paint();
             w.x-=side;w.tx+=side;check(landing&&paint()===landing,'다음 밀침에 끌려가지 않는 타격');
             w.tx=saved.tx;w.skid=null;check(paint()===landing,'다시 걸어도 고정되는 끝점');
@@ -154,7 +178,7 @@ module.exports=async(page,shot,L)=>{
         check((a.end.push[0]?.dx||0)===distance*16,'밀린 칸');
         if(mode==='blocked'||mode==='boss')check(!distance&&!a.end.push.length,'막힌 길');
         if(mode==='partial')check(distance===side,'한 칸만 남은 길');
-        if(mode==='full')check(distance===side*(big?2:1)&&a.lit.filter(Boolean).length===5,'밀침과 풀무');
+        if(mode==='full')check(distance===side*(big?2:1)&&a.lit.filter(Boolean).length===5,'밀침과 다섯 묶음');
       }
       if(!big||['missing','later','strong','immune','cleanse'].includes(mode)){check(!burn(),'화상 없음');continue;}
       check(burn()&&burn().a===a&&burn().full===foe.st.burn.t&&burn().full===(['boss','resist'].includes(mode)?3:6),'화상 시간');
@@ -183,10 +207,10 @@ module.exports=async(page,shot,L)=>{
       else delete foe.st.burn;
       check(!burn(),'해제');
     }
-    return [runs,modes.length*4,X.stat.err,X.stat.over,JSON.stringify(save)===before,peak];
+    return [runs,modes.length*4,X.stat.err,X.stat.over,JSON.stringify(save)===before,peak,paths];
   });
-  L.assert(report[0]===report[1]&&report.slice(2,5).join()==='0,0,true'&&report[5]<=110,'용수철과 불주먹 '+report);
+  L.assert(report[0]===report[1]&&report.slice(2,5).join()==='0,0,true'&&report[5]<=110&&report[6]<=40,'고무 팔과 불주먹 '+report);
   await require('./skill-replay')(page,shot,L,'luffy',[5,6,7,8,9,10,11,13,15,16,17,19,22,25],(n,t)=>{
-    if(n===19)L.assert(t[0]==='20연타 · 1칸 밀침'&&t[1]==='100연타 · 2칸 밀침','용수철과 불주먹 '+t);
+    if(n===19)L.assert(t[0]==='20연타 · 1칸 밀침'&&t[1]==='100연타 · 2칸 밀침','고무 팔과 불주먹 '+t);
   });
 };

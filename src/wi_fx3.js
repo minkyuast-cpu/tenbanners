@@ -547,7 +547,7 @@ var V = {
 };
 for (var k in V) V0[k] = V[k];
 DS.WI3_IDS.forEach(function (id) {
-  if (id === 'brucelee') return;      // 물레와 반격은 tideguard.js에서 그린다.
+  if (id === 'brucelee') return;      // 물살과 반격은 tideguard.js에서 그린다.
   if (id === 'phantom') return;      // 가시 채찍과 누각은 thornvault.js에서 그린다.
   if (id === 'kenshiro') return;      // snapback.js에서 뒤늦은 충격까지 함께 그린다.
   if (id === 'choibaedal') return;      // pressurefist.js에서 실제 타격에 맞춰 그린다.

@@ -71,7 +71,26 @@ module.exports=async(p,shot,L)=>{
           check(track.origin[1]-40>=v.cam.y,'짧은 화면에서 연꽃이 잘림');
         }
       }
-      step(start);
+      if(blade){
+        // 첫 박자 전 분신 얼굴의 실제 화면 위치를 센다. 절약 모드에서는 한 명만 남는다.
+        const faces=[],ellipse=g.ellipse;
+        g.ellipse=function(x,y,...args){
+          if(this.fillStyle==='#ffcd96'&&this.globalAlpha>.85){
+            const pt=this.getTransform().transformPoint({x,y});
+            if(faces.every(p=>Math.hypot(p.x-pt.x,p.y-pt.y)>14))faces.push(pt);
+          }
+          ellipse.call(this,x,y,...args);
+        };
+        try{step(start);}finally{g.ellipse=ellipse;}
+        const full=!v.lite&&!v.calmN;
+        check(faces.length===(v.calmN?0:aw&&full?8:1),'분신 '+faces.length);
+        const pixels=g.getImageData(0,0,192,160).data;
+        let clouds=0;
+        for(let i=0;i<pixels.length;i+=4){
+          if(pixels[i]===149&&pixels[i+1]===215&&pixels[i+2]===255&&pixels[i+3]>224)clouds++;
+        }
+        check(full?clouds>(aw?300:60):!clouds,'구름 '+clouds);
+      }else step(start);
       for(let i=0;i<84;i++){
         if(mode==='cancel'&&n===1&&!cut){
           if(!blade&&aw)sim.moveTo(hero,hero.x,hero.y+2);

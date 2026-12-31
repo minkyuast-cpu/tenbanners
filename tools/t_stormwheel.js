@@ -31,7 +31,18 @@ module.exports=async(page,shot,L)=>{
         check(g.getImageData(0,0,v.W,v.H).data.some(x=>x)!==a.cut,'중단 뒤 그림');
       }
       draw();
-      let beats=0;
+      // 첫 타와 마지막 튕김에서 하늘부터 이어진 번개와 망치의 금테를 따로 센다.
+      function strike(b){
+        const sky=g.getImageData(b.x-10,0,20,4).data;
+        let bolt=0,metal=0;
+        for(let j=0;j<sky.length;j+=4)if(sky[j+2]>190&&sky[j+3]>50)bolt++;
+        check(bolt>=3,'위에서 내려오는 번개 '+bolt);
+        if(v.calmN)return;
+        const head=g.getImageData(b.x-22,b.y-31,44,43).data;
+        for(let j=0;j<head.length;j+=4)if(head[j]>210&&head[j+1]>130&&head[j+2]<105&&head[j+3]>160)metal++;
+        check(metal>12,'망치 머리 '+metal);
+      }
+      let beats=0,land=0;
       for(let i=1;i<=48;i++){
         if(mode==='cancel'&&i===1)u.dead=true;
         if(mode==='move'&&i===1){m.moveTo(foes[0],9,1);v.vu[foes[0].id].x=9;v.vu[foes[0].id].y=1;}
@@ -48,12 +59,18 @@ module.exports=async(page,shot,L)=>{
           check(a.wet.length===chain.length-enemies.length&&a.wet.length===(mode==='wet'?1:0),'젖은 적 '+a.wet.length);
           if(mode==='move')check(a.route[0].x===152&&a.route[0].y===24,'이동한 적');
           if(mode==='wet')check(a.wet[0][1].id===ally.id,'아군');
-          draw();
+          draw();strike(a.route[0]);
+          check(a.back>a.land&&a.land>=a.hold&&a.hold>=.1,'첫 박자 정지와 회수');
+          if(v.calmN)check(!v.shake&&!v.stop&&!v.skfx.some(p=>p.k==='crack'),'동작 줄이기');
         }
         check(a.cut===(mode==='cancel'),'중단');
         if(a.cut)check(!v.ultDim&&!v.vu[u.id].cast&&!a.mark,'중단 뒤 자세');
         if(i===2||a.mark&&m.t-a.mark<a.back+.19)draw();
+        if(a.mark&&a.route.length>1&&!v.calmN&&!land&&v.gclk-a.mark>=a.land){
+          strike(a.route[a.route.length-1]);land++;
+        }
       }
+      check(land===+(a.route.length>1&&!v.calmN),'마지막 낙뢰');
       check(beats===(mode==='cancel'?0:1)&&!v.skSeq[q]&&!v.skfx.some(p=>p.a===a),'마무리');
       count++;
     }
@@ -64,7 +81,7 @@ module.exports=async(page,shot,L)=>{
   L.assert(report.join()==='40,0,true','연쇄, 물 위의 아군, 중단, 계승과 저장 '+report);
   await page.evaluate(()=>{DS.skillPair('thor');document.querySelector('.sg-pair [data-hold]').click();});
   let last=0;
-  for(const mark of [5,7,9,11,13,15,17,19,22]){
+  for(const mark of [5,6,7,9,11,12,13,15,16,17,19,22]){
     const fit=await page.evaluate(n=>{
       const box=document.querySelector('.sg-pair'),step=box.querySelector('[data-step]');
       for(let i=0;i<n;i++)step.click();

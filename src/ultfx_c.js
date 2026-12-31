@@ -142,7 +142,7 @@ function kaido(sid, big) {
 U.km.kaido = 1.06; U.km.kaidox = 1.1;
 kaido('w_kaido', false); kaido('w_kaido_x', true);
 
-// 한 방의 박자는 여기서 만들고 창과 물결은 breakwater.js가 맡는다.
+// 한 방의 박자는 여기서 만들고 균열과 물결은 breakwater.js가 맡는다.
 function hector(sid, big) {
   var S = DS.SKILLS[sid]; if (!S) return;
   if (!S.beats) U.combo(sid, { beats: [big ? 0.42 : 0.36], w: [1], k: 1 });

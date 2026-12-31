@@ -1,4 +1,4 @@
-// 대통이 차는 때와 파도가 터지는 때, 마지막 회피 뒤의 되치기까지 실제 싸움의 사건과 대조한다.
+// 잔물결이 이는 때와 물살이 갈라지는 때, 마지막 회피 뒤의 되치기까지 실제 싸움의 사건과 대조한다.
 'use strict';
 module.exports=async(page,shot,L)=>{
   await L.newGame(page,{cls:'cle',hero:'brucelee'});await L.closeAll(page);
@@ -38,6 +38,15 @@ module.exports=async(page,shot,L)=>{
           return score;
         }
         const frame=()=>paint(()=>{for(const p of steps)X.KINDS[p.k].draw(g,p,p.t/p.dur,v.time,v);});
+        // 발밑의 물결과 연타, 양쪽으로 갈라진 물살을 따로 본다.
+        function wet(layer,x,y,width,height){
+          const p=steps.find(o=>o.L===layer);
+          paint(()=>X.KINDS[p.k].draw(g,p,p.t/p.dur,v.time,v));
+          const d=g.getImageData(x,y,width,height).data;
+          let n=0;
+          for(let i=3;i<d.length;i+=4)if(d[i]>90)n++;
+          return n;
+        }
         const wear=()=>paint(()=>{
           const r=M.worn(v,w);
           if(r)for(const front of [false,true])M.dress(g,r,w,v,88,72,front,'cle_6','',0,1);
@@ -50,8 +59,10 @@ module.exports=async(page,shot,L)=>{
           }
           v.handle(ev);v.skFrame(dt);return ev;
         }
-        check(frame()&&!wear(),'물레와 첫 회피 전');
-        const open=frame();z.y=1;check(open!==frame(),'물레가 따라가는 위치');z.y=foe.y;
+        check(frame()&&!wear(),'잔물결과 첫 회피 전');
+        const open=frame();z.y=1;check(open!==frame(),'잔물결이 따라가는 위치');z.y=foe.y;
+        const tx=z.x*16+8,ty=z.y*16+6;
+        check(wet(+v.calmN,tx-24,ty+1,48,15)>20&&!wet(+v.calmN,tx-24,ty-24,48,24),'발밑에만 이는 첫 물결');
         foe.veil=true;check(!frame(),'숨은 표적');foe.veil=false;
         if(v.calmN){
           v.gclk+=.015;check(open===frame(),'동작 줄이기');v.gclk-=.015;
@@ -81,10 +92,24 @@ module.exports=async(page,shot,L)=>{
           if(mode==='same')check(!wear(),'같은 순간 바뀐 회피');
           else if(!marks)check(!wear()&&!a.guard,'첫 묶음 전');
           else check(a.guard===u._wDg&&a.guard.n===uses&&Math.abs(a.guard.t-a.taps[a.pieces-1].at-(big?10:8))<.001&&wear(),'회피 시작과 길이');
-          if(!a.end)continue;
+          if(!a.end){
+            const b=a.taps.at(-1);
+            if(mode==='full'&&b&&b.main&&b.at===v.gclk){
+              const x=right?tx+10:tx-22;
+              const above=wet(1,x,ty-18,12,18),below=wet(1,x,ty,12,18);
+              // 반대쪽에서 오면 물살의 축도 반 바퀴 돌아간다.
+              check((b.group%2!==+right)?below>above:above>below,'번갈아 들어오는 물살 '+b.group);
+            }
+            continue;
+          }
           check(a.end===a.taps.at(-1)&&a.end.at===v.gclk&&frame(),'마지막 물결');
           if(wall){
             check(!a.end.push.length,'가로막힌 길');
+            v.gclk+=.2;
+            const x=right?tx-32:tx+4;
+            const above=wet(0,x,ty-34,28,24),below=wet(0,x,ty+10,28,24);
+            check(shield?!above&&!below:above>30&&below>30,'막히지 않아야 양쪽으로 터지는 물살');
+            v.gclk-=.2;
             const contact=frame(),y=z.y;
             z.y=z.ty=1;check(frame()===contact,'제자리에서 막은 뒤에도 남는 자리');z.y=z.ty=y;
           }
@@ -158,7 +183,7 @@ module.exports=async(page,shot,L)=>{
       }
     return [count,X.stat.err,X.stat.over,save===JSON.stringify(D.G.save)];
   });
-  L.assert(report.join()==='92,0,0,true','물레와 되치기, 양쪽과 저장 '+report);
+  L.assert(report.join()==='92,0,0,true','물살과 되치기, 양쪽과 저장 '+report);
   await require('./skill-replay')(page,shot,L,'brucelee',[6,8,11,13,17,20,22,25,29],(mark,labels)=>{
     if(mark===25)L.assert(labels[0].includes('10연타 · 2칸 밀침')&&labels[1].includes('21연타 · 3칸 밀침'),'열 타와 스물한 타');
   });

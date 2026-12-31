@@ -19,7 +19,18 @@ const lib = require('./lib.js');
   page.on('console', m => { if (m.type() === 'error') { const t = m.text(); if (/Failed to load resource|net::ERR_|favicon/.test(t)) return; errs.push(t); console.log('SCRIPT ERROR ' + t); } });
   page.on('pageerror', e => { const t = (e && e.stack) || String(e); errs.push(t); console.log('SCRIPT ERROR ' + t.split('\n').slice(0, 4).join(' | ')); });
   let n = 0;
-  const shot = async (name) => { n++; const f = path.join(OUT, String(n).padStart(2, '0') + '_' + name + '.png'); await page.screenshot({ path: f }); return f; };
+  const shot = async (name, options) => {
+    const f = path.join(OUT, String(++n).padStart(2, '0') + '_' + name + '.png');
+    // 전송을 일부러 멈춘 시험은 아직 도착하지 않은 글꼴을 기다리면 재개할 수 없다.
+    if (options && options.loading) {
+      const dev = await ctx.newCDPSession(page);
+      try {
+        const image = await dev.send('Page.captureScreenshot', { format: 'png' });
+        fs.writeFileSync(f, image.data, 'base64');
+      } finally { await dev.detach(); }
+    } else await page.screenshot({ path: f });
+    return f;
+  };
   let ok = true;
   try {
     await page.goto(url);

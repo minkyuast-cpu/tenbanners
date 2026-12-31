@@ -24,7 +24,29 @@ module.exports=async(p,shot,L)=>{
       const prefix=[key,mode,enemy].join('/');
       function check(ok,why){if(!ok)bad.push(prefix+' '+why);}
       let n=0,cut=false,actual=0,drawn=-1,finish=false,targets=[];
-      const drawnFx=new Set();
+      const drawnFx=new Set(),probed=new Set(),probe=['full','auto','lite','calm'].includes(mode)&&!inherit;
+      // 화면 배율과 카메라 위치에 관계없이 한 칸 16px로 직접 그려 칼바람의 방향과 용의 크기를 잰다.
+      function silhouette(f){
+        const age=v.gclk-track.mark;
+        if(!(finish||n===1||n===3)||age<(finish?.31:.065))return;
+        probed.add(n);
+        const calm=mode==='calm';
+        check(f.L===(calm?0:1),'그림 순서 '+n);
+        g.clearRect(0,0,192,160);
+        D.skfx.KINDS[f.k].draw(g,f,f.t/f.dur,v.time,v,40,80);
+        const data=g.getImageData(0,0,192,160).data;
+        let top=0,bottom=0,area=0,head=0;
+        for(let i=3;i<data.length;i+=4)if(data[i]>128){
+          const px=i>>2;
+          area++;
+          if(px<56*192)top++;
+          if(px>=99*192)bottom++;
+          if(px%192>40+track.len+14)head++;
+        }
+        if(finish)check(area>(aw?3300:2300)&&head>256,'마지막 칸을 넘는 청룡 '+area+'/'+head);
+        else if(calm)check(top+bottom<180,'동작 줄이기에서 큰 칼바람');
+        else check(n===1?top>bottom+400:bottom>top+400,'내려베기와 되베기 '+n);
+      }
       function step(events){
         for(const e of events){
           if(e.sk===key&&(e.t==='beat'||e.t==='ultPulse')){
@@ -62,6 +84,7 @@ module.exports=async(p,shot,L)=>{
           }
         }
         if(cut)check(!v.scenes.length,'중단 뒤 끝동작');
+        if(probe&&n&&!probed.has(n))for(const f of v.skfx)if(f.a===track)silhouette(f);
       }
       step(start);
       for(let i=0;i<(mode==='batch'?17:290);i++){
@@ -73,6 +96,7 @@ module.exports=async(p,shot,L)=>{
         const events=sim.drain();v.skClock();v.handle(events);v.skFrame(dt);
         step(events);
       }
+      if(probe)check(probed.size===(aw?3:2),'동작 비교 누락');
       check(actual===n*(aw?5:4),'대상별 실제 타격 '+actual);
       check(actual>0&&drawnFx.size===1&&drawnFx.has('crescent'),'타격과 전용 그림');
       check(cut===(mode==='cancel')&&finish!==cut,'마지막');
@@ -93,7 +117,7 @@ module.exports=async(p,shot,L)=>{
     await p.evaluate(id=>{DS.skillPair(id);document.querySelector('.sg-pair [data-hold]').click();},id);
     await L.sleep(360);
     let prev=0;
-    for(const i of [5,7,10,13,16,20]){
+    for(const i of [5,7,9,10,11,13,16,18,20]){
       const data=await p.evaluate(n=>{
         const el=document.querySelector('.sg-pair'),step=el.querySelector('[data-step]');
         for(let j=0;j<n;j++)step.click();

@@ -43,7 +43,15 @@ module.exports=async(page,shot,L)=>{
           check(g.getImageData(0,0,v.W,v.H).data.some(x=>x)!==a.cut,'시전과 중단 '+m.t);
         }
         draw();
-        let beats=0;
+        // 땅의 포위 자국과 무관하게 공중에 적토마와 마지막 창날이 실제로 그려지는지 본다.
+        function edge(){
+          g.clearRect(0,0,v.W,v.H);
+          const p=v.skfx.find(p=>p.a===a&&p.k==='spurEdge');
+          D.skfx.KINDS[p.k].draw(g,p,p.t/p.dur,v.time,v);
+          check(g.globalAlpha===1&&g.getTransform().isIdentity,'마무리 그림 복구');
+          return g.getImageData(0,0,v.W,v.H).data;
+        }
+        let beats=0,still;
         for(let i=1;i<=45;i++){
           if(i===1&&mode==='cancel')u.dead=true;
           if(i===1&&mode==='miss')foes.forEach((o,j)=>m.moveTo(o,j+2,1));
@@ -74,6 +82,23 @@ module.exports=async(page,shot,L)=>{
           check(a.cut===(mode==='cancel'),'중단');
           if(a.cut)check(!v.ultDim&&!v.vu[u.id].cast&&!a.mark,'중단 뒤 자세');
           if(i===2||beat||a.mark!=null&&m.t-a.mark<.35)draw();
+          if(a.mark==null)continue;
+          const frame=Math.round((v.gclk-a.mark)*20);
+          if(frame===4){
+            const data=edge();let body=0;
+            for(let j=0;j<data.length;j+=4)
+              if(data[j]===49&&data[j+1]===9&&data[j+2]===24&&data[j+3]===255)body++;
+            check(a.hits?body>140:body===0,'적토마 실루엣 '+body);
+            if(v.calmN)still=data;
+          }
+          if(frame===5&&still)check(edge().every((b,j)=>b===still[j]),'동작 줄이기에서 멈춘 적토마');
+          if(frame===13){
+            const data=edge(),follow=!!a.top&&!v.calmN;
+            let area=0;
+            for(let j=3;j<data.length;j+=4)if(data[j]>120)area++;
+            check(follow?area>120:area===0,'추가 타격에만 휘어 베기와 내려찍기 '+area);
+            if(big&&follow)check(data[((a.top.y-6)*v.W+a.top.x)*4+3]===255,'강적에게 꽂힌 창');
+          }
         }
         check(beats===(mode==='cancel'?0:1)&&!v.skSeq[q]&&!v.skfx.some(p=>p.a===a),'마무리');
         count++;
@@ -83,7 +108,7 @@ module.exports=async(page,shot,L)=>{
   L.assert(report.join()==='48,0,true,true,true','포위, 돌파, 추가 타격, 중단, 계승과 저장 '+report);
   await page.evaluate(()=>{DS.skillPair('lubu');document.querySelector('.sg-pair [data-hold]').click();});
   let last=0;
-  for(const mark of [5,7,8,10,11,12,14,16]){
+  for(const mark of [5,7,8,10,11,12,14,16,18,20]){
     const q=await page.evaluate(n=>{
       const box=document.querySelector('.sg-pair'),step=box.querySelector('[data-step]');
       for(let i=0;i<n;i++)step.click();

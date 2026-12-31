@@ -18,6 +18,24 @@ module.exports=async(p,shot,L)=>{
       const start=m.drain(),qid=start.find(e=>e.t==='skill'&&e.sk===key).qid;
       v.handle(start);const a=v.skSeq[qid].pass;
       check(a.big===aw&&a.len===(aw?112:96)&&!a.n,'거리');
+      // 땅에 깐 설산과 눈더미만 떼서 본다. 유닛과 피해 숫자는 이 위에 남아야 한다.
+      const fx=v.skfx.find(f=>f.a===a);
+      check(fx.L===0,'사람 뒤에 눈사태');
+      function render(at,angle=0){
+        g.clearRect(0,0,cv.width,cv.height);
+        D.skfx.KINDS[fx.k].draw(g,{a:{...a,r:angle}},0,0,{...v,gclk:at},110,95);
+        check(g.getTransform().isIdentity&&g.globalAlpha===1,'그림 복구');
+      }
+      function area(x,y,w,h){
+        const pixels=g.getImageData(x,y,w,h).data;
+        let count=0;
+        for(let j=3;j<pixels.length;j+=4)if(pixels[j]>64)count++;
+        return count;
+      }
+      if(mode==='full'){
+        render(a.at+a.lead*.95);
+        check(area(65,25,125,30)>200,'불화살이 닿을 높은 설산');
+      }
       let n=0,hits=0,cut=false,last=false,draws=0;
       const dt=mode==='batch'?.25:1/60;
       for(let i=0;i<2.25/dt;i++){
@@ -32,6 +50,19 @@ module.exports=async(p,shot,L)=>{
         }
         check(a.n===n&&a.fin===last&&a.cancel===cut,'박자와 중단');
         if(signal)check(a.hits.length===signal.ids.length&&a.hits.length>0,'명중한 적');
+        if(signal&&mode==='full'){
+          const edge=right?110+a.len-30:110-a.len;
+          render(v.gclk+(last?.22:0),right?0:Math.PI);
+          const swept=area(edge,115,30,25);
+          if(n===1)check(swept<50,'먼 칸에 눈더미가 먼저 닿지 않음');
+          if(last)check(swept>130,'마지막 타격 뒤 먼 칸으로 눈더미가 밀림');
+        }
+        if(signal&&mode==='calm'){
+          render(v.gclk+.01);
+          const still=cv.toDataURL();
+          render(v.gclk+.06);
+          check(cv.toDataURL()===still,'동작 줄이기에서 눈과 말 정지');
+        }
         if(!signal&&!cut)continue;
         g.clearRect(0,0,cv.width,cv.height);
         for(const f of v.skfx)if(f.a===a){

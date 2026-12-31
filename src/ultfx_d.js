@@ -41,7 +41,7 @@ function saita(sid,big){
 }
 saita('w_saita',false);saita('w_saita_x',true);
 
-// 모아 치기와 여진을 나누기 전의 두 박자. 풀무와 구름추는 stormbellows.js에서 그린다.
+// 모아 치기와 여진을 나누기 전의 두 박자. 풍압과 회오리는 stormbellows.js에서 그린다.
 function allmight(sid, big) {
   var S = DS.SKILLS[sid]; if (!S) return;
   if (big) U.combo(sid, { beats: [0.6, 1.25], w: [0.4, 0.6], k: U.m.am, desc: '2칸 안의 적 하나를 앞에서 한 번, 하늘에서 한 번 내리쳐 모두 기공 460%. 세 칸 밀어내고 게이지를 40 깎는다. 남은 불씨를 다 쓴다. 약점: 싸움에서 처음 쓸 때 세고 그다음부터는 약하다.' });

@@ -31,6 +31,49 @@ module.exports=async(page,shot,L)=>{
           check(g.globalAlpha===1&&g.getTransform().isIdentity,'그림 복구');
           check(g.getImageData(0,0,v.W,v.H).data.some(x=>x)===!a.cut,'파도 '+m.t);
         }
+        // 전장에 놓은 세 점 중 금 바깥만 이동한다. 앞쪽은 솟고 각성 뒤쪽은 잠시 뒤 내려간다.
+        function rifts(){
+          const floor=v.skfx.find(p=>p.a===a&&p.k==='breakwater');
+          const air=v.skfx.find(p=>p.a===a&&p.k==='breakwaterTip');
+          const view=Object.create(v),xs=[a.x+66*a.s,a.x,a.x-66*a.s],y=a.y-21;
+          function paint(p,t){
+            view.gclk=a.end+t;
+            g.clearRect(0,0,v.W,v.H);
+            if(p===floor){
+              g.fillStyle='#ff0000';
+              for(const x of xs)g.fillRect(x-1,y-1,3,3);
+            }
+            D.skfx.KINDS[p.k].draw(g,p,0,view.gclk,view);
+            check(g.globalAlpha===1&&g.getTransform().isIdentity,'갈라진 뒤 좌표계');
+          }
+          function shifts(t){
+            paint(floor,t);
+            return xs.map(x=>{
+              const pixels=g.getImageData(x-6,y-16,13,33).data;
+              let n=0,sum=0;
+              for(let j=0;j<pixels.length;j+=4)if(pixels[j]>150&&pixels[j+1]<45&&pixels[j+2]<80){
+                sum+=Math.floor(j/52)-16;n++;
+              }
+              check(n>0,'지형 유실');return Math.sign(Math.round(sum/n));
+            }).join();
+          }
+          const fixed='0,0,0',front='-1,0,0',both=big?'-1,0,1':front;
+          const small=v.calmN||v.lite||v.lowFx;
+          check(shifts(.10)===(small?fixed:front)&&shifts(.26)===(small?fixed:both)&&shifts(.8)===fixed,'지형이 갈라졌다 맞물리는 순서');
+          if(mode==='auto'){
+            view.skillPreview=true;
+            check(shifts(.26)===both,'두 기술 구경 중 자동 간소화');
+            view.fxK=.55;check(shifts(.26)===fixed,'구경 중 직접 간소화');
+            view.skillPreview=false;view.fxK=1;
+          }
+          function skyline(t){
+            paint(air,t);
+            return g.getImageData(0,0,v.W,30).data.filter((x,j)=>j%4===3);
+          }
+          const crack=skyline(.25),n=crack.filter(x=>x>100).length;
+          check(n>70&&!skyline(.97).some(Boolean),'화면 끝까지 번진 금과 소멸 '+n);
+          if(v.calmN)check(skyline(.1).every((x,i)=>x===crack[i]),'동작 줄이기에서는 금이 움직이지 않음');
+        }
         function gear(){
           const r=M.worn(v,w);check(r&&r.a===a,'되치기');
           g.clearRect(0,0,v.W,v.H);
@@ -56,6 +99,7 @@ module.exports=async(page,shot,L)=>{
             check(!!M.worn(v,w)===(mode!=='stronger'),'되치기 교체');
             if(a.counter)check(a.counter===u.buffs.ctr&&a.counter.t===(big?12:10)&&a.counter.p===(big?100:80),'되치기 시간');
             draw();
+            if(['full','lite','auto','calm','inherit'].includes(mode))rifts();
           }
           if(a.cut)check(!v.ultDim&&!w.cast&&!v.scenes.length&&!M.worn(v,w),'중단 뒤 자세');
           if(i===3||beats&&m.t-a.end<.43)draw();
@@ -78,7 +122,7 @@ module.exports=async(page,shot,L)=>{
       }
     return [count,D.skfx.stat.err,save===JSON.stringify(D.G.save)];
   });
-  L.assert(report.join()==='56,0,true','물보라와 보호막, 되치기, 중단과 저장 '+report);
+  L.assert(report.join()==='56,0,true','공간 파열과 복원, 물보라와 보호막, 되치기, 중단과 저장 '+report);
   await require('./skill-replay')(page,shot,L,'hector',[6,8,10,12,14,16,19,23,28],(mark,labels)=>{
     if(mark===14)L.assert(labels.every(x=>x.includes('5명 명중')&&x.includes('3명 보호막')),'주변 공격과 아군 보호막');
   });

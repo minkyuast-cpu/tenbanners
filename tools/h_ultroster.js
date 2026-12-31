@@ -25,3 +25,28 @@ for(const {id,cls,version} of progress){
   }
 }
 console.log('PASS 위인 '+ids.length+'명과 공지, 기본·각성 '+ids.length*2+'개');
+
+// 첫 개별 연출과 재검수 기록을 분리한다. 선별만 한 사람은 배포 인원으로 세지 않는다.
+const review=require('../docs/ultimate-impact.json'),todo=new Set(),checked=new Set();
+A.equal(review.reviewed,ids.length,'전수 비교 인원');
+for(const {id,focus} of review.findings){
+  A.ok(D.WI[id]&&!todo.has(id)&&focus.trim(),id+' 재검수 근거');
+  todo.add(id);
+}
+function mark(id){
+  A.ok(todo.has(id)&&!checked.has(id),id+' 중복 또는 미등록');
+  checked.add(id);
+}
+for(const item of review.releases){
+  const note=D.NOTES.find(n=>n.ver===item.version);
+  A.ok(note&&item.ids.length,item.version+' 재검수 공지');
+  for(const id of item.ids){
+    mark(id);
+    A.ok(note.items.some(row=>row[1].includes(D.WI[id].n)),id+' 재검수 공지 내용');
+  }
+}
+for(const {id,reason} of review.kept){
+  mark(id);
+  A.ok(reason.trim(),id+' 유지 사유');
+}
+console.log('PASS 재검수 배포 '+(checked.size-review.kept.length)+'명, 유지 '+review.kept.length+'명, 대기 '+(todo.size-checked.size)+'명');

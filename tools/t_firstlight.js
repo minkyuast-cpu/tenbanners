@@ -43,7 +43,7 @@ module.exports = async function (page, shot, L) {
     }), '처음 16KB만 와도 첫 그림과 진행 표시가 나온다');
     const initial = await read();
     A(initial.pct === 1 && initial.match, '첫 진행률');
-    await shot('start');
+    await shot('start',{loading:true});
     stream.write(html.subarray(first,middle));
     await page.waitForFunction(() => document.querySelector('#firstLight').innerText.includes('그림'));
     await page.emulateMedia({reducedMotion:'reduce'});
@@ -62,7 +62,7 @@ module.exports = async function (page, shot, L) {
       const state=await read();
       A(state.match && state.pct>prev && state.pct<98,'진행률과 막대 '+state.pct);
       if(goal===73){
-        await shot('game');
+        await shot('game',{loading:true});
         await L.sleep(450);
         A((await read()).pct===state.pct && !await page.$('#btnNew'),'도착하지 않은 구간은 기다린다');
       }

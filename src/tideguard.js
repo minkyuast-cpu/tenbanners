@@ -1,10 +1,10 @@
-// 물레의 대통 넷이 물을 받아 마지막에 쏟는다. 되치는 물살은 실제 회피와 반격에서만 나온다.
+// 잔물결이 네 번 일고 가라앉은 뒤 마지막 한 타에 물이 갈라진다. 되치는 물살은 실제 회피와 반격에서만 나온다.
 (function(D){
 'use strict';
 var M=D.ultMotion,X=D.skfx,P=M.pen,place=P.place,stroke=P.stroke,poly=P.poly,oval=P.oval;
 var sin=Math.sin,pi=Math.PI,ramp=P.ramp,out=P.out,sat=D.stellar.brush.sat;
 var navy='#101c3b',deep='#154688',blue='#157fde',sea='#15deeb',ice='#a3ffff',white='#ffffef',
-    bark='#612f19',ochre='#d57916',gold='#ffcb36',sun='#fff395',red='#cc4128';
+    amber='#d66809',gold='#ffcb36',sun='#fff395';
 
 function read(c,ev,i){
   var a=c.tide,v=c.V,e=ev[i],b=M.readVolley(c,ev,i,null,null,'phys');
@@ -36,7 +36,7 @@ function cast(c){
 D.WI_VFX.brucelee={cast:cast,cancel:M.cancelCast};
 [false,true].forEach(function(big){
   X.reg(D.wiUlt('brucelee',big),{guest:'brucelee',tier:big?5:4,own:1,cast:cast,cancel:M.cancelCast,
-    motion:big?'물레를 접어 큰 파도 일으키기':'대통 넷에 물을 받아 밀어내기'});
+    motion:big?'잔잔해진 물을 한 번에 터뜨리기':'물살 넷 뒤에 물길 가르기'});
 });
 function drop(g,x,y,r){
   place(g,x,y,0,r);
@@ -47,69 +47,82 @@ function drop(g,x,y,r){
 function arc(g,x,y,r,angle,sweep,width,color){
   g.beginPath();g.arc(x,y,r,angle,angle+sweep);g.lineWidth=width;g.strokeStyle=color;g.stroke();
 }
-// 속이 파인 대통. 안쪽 물빛은 한 묶음이 끝난 대통에만 남는다.
-function cup(g,full,small){
-  poly(g,navy,[-9,-4,-6,-6,7,-5,10,-2,9,6,-7,5,-9,3]);
-  poly(g,ochre,[-8,-3,-6,-5,7,-4,8,4,-6,4,-8,2]);
-  poly(g,gold,[-7,-3,-5,-5,6,-4,4,1,-6,0]);
-  g.fillStyle=bark;g.fillRect(-5,1,9,1);g.fillRect(-5,-5,2,9);
-  g.fillStyle=red;g.fillRect(-5,-4,1,5);
-  if(!small){g.fillStyle=sun;g.fillRect(-2,-3.5,7,1.5);}
-  oval(g,6,.2,3.2,5,navy);oval(g,6,0,2.2,3.6,full?sea:bark);
-  if(full){g.fillStyle=white;g.fillRect(5,-2,2,2);}
-}
-function wheel(g,a,t,small,still){
-  var n=Math.min(4,a.taps.length/a.pieces),start=a.times[4*a.pieces-1];
-  // 네 번째 묶음 뒤 긴 틈에는 살을 접어 물을 모은다. 마지막 타격 전에는 파도가 터지지 않는다.
-  var lock=still?0:ramp((t-start)/(a.span-start)),z=(small?.66:a.big?1.14:.87)*(still?1:.66+.34*out(t/.17));
-  var angle=still?0:n*.67+t*2.2+lock*2.5,r=22-9*lock;
-  place(g,0,0,angle,z);
-  for(var i=0;i<4;i++){
-    var filled=n>=i+1;
-    g.rotate(pi*.5);
-    arc(g,0,0,r,-.09,1.52,5,navy);
-    arc(g,0,0,r,-.09,1.52,2.7,filled?sea:gold);
-    if(!small){
-      arc(g,0,0,r+4,-.04,filled?1.32:.74,filled?3:1.6,filled?ice:sea);
-      stroke(g,7,-3,r,0,1,4,bark,sun);
-      if(filled)arc(g,0,0,r-4,.28,.92,1.35,white);
-    }
-    place(g,r,0,pi*(.5-lock*.52),.86);cup(g,filled,small);g.restore();
-  }
-  g.restore();
-}
-// 파도가 먼저 솟았다가 안으로 말리고 바닥에 부딪혀 두 갈래로 갈라진다.
-function crest(g,x,y,phase,size,small){
-  var lift=out(phase/.27),breaks=ramp((phase-.18)/.58),fall=ramp((phase-.38)/.62);
-  place(g,x+breaks*8,y,0,size);
-  g.scale(.52+lift*.48+fall*.44,(.46+lift*.54)*(1-fall*.86));
-  var tip=5+breaks*17,top=-26-11*lift+15*breaks;
-  g.beginPath();g.moveTo(-43,1);
-  g.bezierCurveTo(-14,-6,-26,top+4,-4,top);
-  g.quadraticCurveTo(tip+6,top-5,tip+14,top+16);
-  g.lineTo(tip+8,top+13);g.lineTo(tip+9,top+19);
-  g.bezierCurveTo(tip-3,top+4,-3,-4,30,0);
-  g.lineTo(9,4);g.lineTo(-22,3);g.closePath();
-  g.lineJoin='round';g.strokeStyle=navy;g.lineWidth=2.4;g.stroke();g.fillStyle=blue;g.fill();
-  g.beginPath();g.moveTo(-37,0);g.bezierCurveTo(-16,-9,-18,top+2,0,top+4);
-  g.bezierCurveTo(-12,top+16,-10,-3,13,0);g.fillStyle=deep;g.fill();
-  g.beginPath();g.moveTo(-33,-6);g.quadraticCurveTo(-23,top+3,-5,top);
-  g.quadraticCurveTo(tip+8,top-6,tip+14,top+16);
-  g.lineTo(tip+8,top+12);g.lineTo(tip+9,top+19);g.lineTo(tip+4,top+13);
-  g.bezierCurveTo(-1,top+4,-11,top+9,-16,-13);
-  g.lineTo(-14,-23+breaks*5);g.quadraticCurveTo(-22,-9,-33,-6);g.fillStyle=sea;g.fill();
-  poly(g,white,[-19,top+10,-6,top-2,-2,top-1,1,top-4,tip,top-2,tip+5,top-3,tip+12,top+6,tip+15,top+14,
-    tip+8,top+10,tip+9,top+17,tip+1,top+8,tip-3,top+10,tip-3,top+5,-7,top+4,-11,top+9,-11,top+6]);
-  stroke(g,-31,1,19,1,4,5,sea,white);
+// 맞는 위치 아래로 물결을 눕힌다. 연타 사이에는 퍼지고 마지막 한 타 직전에는 다시 모인다.
+function pool(g,x,y,r,t,small){
+  place(g,x,y+8,0,1);
+  oval(g,0,0,r,r*.28,'rgba(14,64,126,.58)');
+  g.scale(1,.29);
+  arc(g,0,0,r,0,2*pi,4,blue);
+  arc(g,0,0,r,.12,2.64,3.2,ice);
+  arc(g,0,0,r,3.27,2.4,2.3,sea);
   if(!small){
-    stroke(g,-25,-3,-9,top+9,-4,3,blue,ice);
-    stroke(g,-15,-2,-6,top+13,-5,2,sea,sun);
-    for(var i=0;i<9;i++){
-      var u=(phase*.89+i*.38)%1,dx=(i%4)*6-7;
-      g.fillStyle=i%3?white:gold;g.fillRect(Math.round(tip+dx+u*15),Math.round(top+7-17*sin(u*pi)+i*.7),2,2);
-    }
+    arc(g,0,0,r*.72,t,4.7,3.5,sea);
+    arc(g,0,0,r*.72,t+.32,1.57,2.3,white);
+    arc(g,0,0,r+4,t+.13,1.76,1.7,ice);
+    arc(g,0,0,r+4,t+pi,1.23,2.4,white);
   }
   g.restore();
+}
+// 물살이 번갈아 들어와 반대편으로 튄다. 마지막에 남은 금빛 한 점은 실제 명중 전까지 터지지 않는다.
+function current(g,b,t,age,len,hit,block,small,hold){
+  if(hold){
+    var pinch=1-hold,reach=8+pinch*22;
+    stroke(g,-reach,0,-4,0,0,2.5+pinch*3,amber,sun);
+    for(var k=-1;k<=1;k+=2){
+      stroke(g,-reach,k*3,-5,0,k*17*pinch,5*pinch,blue,ice);
+      if(!small)stroke(g,reach,k*pinch*11,-5,0,k*15*pinch,3*pinch,sea,white);
+    }
+    oval(g,-5,0,1.4+hold*2,1.4+hold*2,gold);oval(g,-5,0,1.5,1.5,white);
+    return;
+  }
+  var side=b&&b.group%2?-1:1,u=b?out(age/.19):out(t/.2);
+  var bend=(b?19+12*u:8+15*u),z=b&&b.main?1.2:1;
+  g.scale(1,side);
+  stroke(g,-len,6,-3,0,-bend,10*z,deep,sea);
+  stroke(g,-len,6,-3,0,-bend-4,5*z,blue,white);
+  stroke(g,-len,3,-4,-1,-bend-9,3.7*z,amber,sun);
+  if(!small)stroke(g,-len+4,9,-5,0,-bend+5,3,sea,ice);
+  if(!hit&&!block)return;
+  if(hit){
+    var gap=6+u*16;
+    stroke(g,-3,0,gap,6+12*u,-4,6*z*(1-u*.7),blue,ice);
+    if(!small){
+      stroke(g,1,0,gap+6,2+u*5,-2,3,gold,white);
+      stroke(g,0,0,gap-6,12+u*10,3,3,sea,ice);
+    }
+  }else arc(g,-1,0,10+u*3,2.07,2.14,2.3,ice);
+  flash(g,-4,0,.35,(hit?.87:.53)*z*(1-ramp(age/.18)),hit?gold:ice);
+}
+// 물기둥의 가운데가 먼저 뚫리고 가장자리의 흰 거품이 뒤늦게 말려 올라간다.
+function split(g,q,big,small){
+  var rise=out(q/.33),fall=ramp((q-.29)/.71),spread=out(q/.8);
+  var tip=12+12*spread,top=8+rise*19,root=-17+13*spread;
+  for(var j=-1;j<=1;j+=2){
+    g.save();g.scale(j<0?.89:1,j*(j>0?.81:1)*(1-.83*fall));
+    if(big){
+      g.beginPath();g.moveTo(root,1);
+      g.bezierCurveTo(4,9,tip-19,top+3,tip-2,top+5);
+      g.lineTo(tip-6,top);g.lineTo(tip+4,top+2);
+      g.lineTo(tip,top-4);g.lineTo(tip+10,top-5);
+      g.bezierCurveTo(tip-1,5,4,7,root,1);
+      g.strokeStyle=navy;g.lineJoin='round';g.lineWidth=2.5;g.stroke();g.fillStyle=blue;g.fill();
+      stroke(g,root-8,1,tip+7,top-7,-12,9,sea,ice);
+      g.beginPath();g.moveTo(root,1);
+      g.bezierCurveTo(4,9,tip-19,top+3,tip-2,top+5);
+      g.lineTo(tip-6,top);g.lineTo(tip+4,top+2);g.lineTo(tip,top-5);
+      g.quadraticCurveTo(tip-3,top-2,tip-10,top-9);
+      g.lineTo(tip-9,top-4);g.quadraticCurveTo(4,3,root,1);g.fillStyle=white;g.fill();
+    }
+    stroke(g,root-6,1,tip+8,top*.7,-10,10,deep,sea);
+    stroke(g,root-5,2,tip+9,top*.66,-10,5,blue,white);
+    stroke(g,root,1,tip,top+4,5,4,sea,ice);
+    if(!small)for(var i=0;i<(big?7:4);i++){
+      var bx=(6+i*4)*spread,by=rise*(18+(i*7%5)*5)+4;
+      stroke(g,bx-4,by-6,bx+2,by+1,-1,3,i%2?blue:sea,white);
+      oval(g,bx+4,by+3,1.4,1.8,i%3?white:gold);
+    }
+    g.restore();
+  }
 }
 function flash(g,x,y,r,z,color){
   place(g,x,y,r,z);
@@ -131,43 +144,44 @@ X.kind('tideguard',{L:1,draw:function(g,p,f,time,v){
   var dx=push?push.dx:x-a.x,dy=push?push.dy:y-a.y;
   var ang=Math.atan2(dy,dx);
   g.save();g.globalAlpha*=1-ramp((dt-.38)/.38);
-  if(!end&&(still||!p.L)){
-    place(g,x,y,0,1);g.scale(a.s,1);wheel(g,a,t,small,still);g.restore();
+  var scale=small?.7:a.big?1.08:.89;
+  if(!end){
+    var age=b?v.gclk-b.at:0,step=4*a.pieces;
+    var hold=!still&&a.big&&a.taps.length===step&&hit?ramp((age-.09)/Math.max(.1,a.span-a.times[step-1]-.09)):0;
+    if(still||!p.L){
+      var r=still?16:13+out(t/.18)*6+(b?out(age/.16)*6:0)-16*hold;
+      pool(g,x,y,r*scale,t*4,small);
+    }else{
+      var len=Math.min(32,Math.max(13,Math.sqrt(dx*dx+dy*dy)-5));
+      place(g,x,y,ang,scale);
+      current(g,b,t,age,len,hit,block,small,hold);
+      g.restore();
+    }
   }else if(!p.L){
     if(push){
       var sx=contact?contact.x:push.x,sy=contact?contact.y+8:push.y;
       stroke(g,sx,sy,x,y+8,3,9*(1-q),deep,sea);
       if(!small)stroke(g,sx,sy,x,y+8,-3,4*(1-q),blue,white);
     }
-    // 적이 어느 쪽으로 밀리든 파도는 뒤에서 위로 솟고, 발밑의 거품만 앞으로 넘친다.
-    if(hit&&a.big){
-      place(g,x,y+8,0,small?.72:1);g.scale(dx<0?-1:1,1);
-      if(!small){place(g,-12,0,0,.74);g.scale(-1,1);crest(g,0,0,sat(q*1.24),1,true);g.restore();}
-      crest(g,-1,0,q,1.12,small);g.restore();
+    if(hit){
+      pool(g,x,y,(10+30*out(q/.72))*scale,q*6,small);
+      place(g,x,y,ang,scale);split(g,q,a.big,small);g.restore();
     }
-  }else if(!end){
-    var group=b?b.group:0,side=group%2?-1:1,step=4*a.pieces;
-    var reach=a.big&&a.taps.length===step?ramp((t-a.times[step-1])/(a.span-a.times[step-1])):0;
-    var len=Math.min(32,Math.max(13,Math.sqrt(dx*dx+dy*dy)-5));
-    place(g,x,y,ang,(small?.68:1)*(1-.41*reach));
-    g.scale(1,side);
-    var bend=9+9*sin(t*9+group);
-    stroke(g,-len,4,-3,2,-bend,7,deep,sea);
-    if(!small)stroke(g,-len+3,1,-3,2,-bend-6,3,blue,white);
-    if(hit||block)flash(g,-6,0,t*4,(hit?.64:.46)*(1-ramp((v.gclk-b.at)/.16)),hit?gold:ice);
-    g.restore();
-  }else if(hit||block){
-    if(hit&&a.big){
-      place(g,x,y+8,0,small?.65:1);g.scale(dx<0?-1:1,1);
-      stroke(g,-26,-2,21+q*12,1,4,7*(1-q),blue,ice);
-      if(!small)stroke(g,-6,2,24+q*12,-10*q,6,4*(1-q),sea,white);
-      g.restore();
-    }
-    place(g,x,y,ang,small?.65:1);
-    if(hit&&!a.big)for(var j=-1;j<=1;j+=2)
-      stroke(g,-25,0,9+out(q)*22,j*11,j*23*sin(pi*q),8*(1-q),blue,ice);
-    if(block)arc(g,-1,0,15+8*q,1.86,2.52,2.7,ice);
-    if(q<.34)flash(g,0,0,-.48,(a.big?2.05:1.5)*(1-q/.34),hit?gold:ice);
+  }else if(contact){
+    place(g,x,y,ang,scale);
+    if(hit){
+      var force=1-ramp(q/.39);
+      // 빛줄기는 적이 실제로 밀린 만큼만 뒤로 길어진다.
+      var trail=Math.min(48,Math.hypot(x-hit.x,y-hit.y));
+      stroke(g,-20-trail,0,27,0,0,10*force,amber,gold);
+      stroke(g,-18-trail,0,30,0,0,6*force,sun,white);
+      for(var j=-1;j<=1;j+=2){
+        var h=j*(6+out(q/.5)*9);
+        stroke(g,-22,0,12+out(q)*17,h,j*23*sin(pi*q),7*(1-q),blue,ice);
+        if(a.big)stroke(g,-10,0,6,h*1.7,j*17,5*(1-q),sea,white);
+      }
+    }else arc(g,-1,0,15+8*q,1.86,2.52,2.7,ice);
+    if(q<.29)flash(g,0,0,-.48,(a.big?2.05:1.5)*(1-q/.29),hit?gold:ice);
     g.restore();
   }
   g.restore();

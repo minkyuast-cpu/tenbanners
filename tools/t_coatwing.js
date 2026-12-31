@@ -23,6 +23,24 @@ module.exports=async(p,shot,L)=>{
         v.handle(start);
         const c=v.skSeq[q],a=c.motionState;
         check(a&&a.big===big&&D.SKFX[base].motion,'첫 자세');
+        // 병사와 숫자 없이 날개만 잰다. 몸통에서 두 칸 떨어진 곳에 양쪽 깃이 보여야 한다.
+        const flame=v.skfx.find(z=>z.k==='bluePinion'),wings=[];
+        function wingFrame(){
+          g.clearRect(0,0,176,144);
+          g.translate(80-16*w.x,74-16*w.y);
+          D.skfx.KINDS.bluePinion.draw(g,flame,flame.t/flame.dur,v.time,v);
+          g.translate(16*w.x-80,16*w.y-74);
+          check(g.getTransform().isIdentity&&g.globalAlpha===1,'불새를 그린 붓');
+          const px=g.getImageData(0,0,176,144).data;
+          let left=0,right=0,sy=0;
+          for(let i=3;i<px.length;i+=4){
+            const x=(i>>2)%176;
+            if(px[i]<160||Math.abs(x-88)<32)continue;
+            if(x<88)left++;else right++;
+            sy+=Math.floor(i/704);
+          }
+          return {area:Math.min(left,right),height:sy/(left+right)};
+        }
         // 응급처치의 첫 회복과 강화는 시전과 같은 묶음으로 바로 온다.
         check(!!M.worn(v,w)===coat&&start.some(e=>e.t==='ultPulse')===coat,'첫 박자');
         // 동료가 이미 입고 있는 장비
@@ -47,8 +65,18 @@ module.exports=async(p,shot,L)=>{
             if(e.t==='wiMark'&&e.k==='aloft')group=e.ids;
           }
           if(!coat&&!group)check(!M.worn(v,w)&&!M.worn(v,ally,'borrowed'),'떠오르기 전');
+          if(!coat&&mode!=='batch'&&a.sweeps.length){
+            const age=v.gclk-a.sweeps.at(-1).at;
+            if(age===0||Math.abs(age-.225)<.001){
+              check(v.skfx.includes(flame),'날갯짓이 끝나기 전에 사라짐');
+              const pic=wingFrame();
+              check(pic.area>(M.compactCast(v)?50:400),'양쪽 날개 넓이 '+pic.area);
+              wings.push(pic.height);
+            }
+          }
         }
         if(mode==='cancel'){
+          if(!coat)check(!wingFrame().area,'중단된 날개');
           check(a.cut&&!M.worn(v,w)&&!ally.borrowed,'취소');continue;
         }
         check(!v.skSeq[q]&&a.end!=null,'시전 마침');
@@ -59,6 +87,14 @@ module.exports=async(p,shot,L)=>{
           check(r&&r.size(a,w,v)>1&&a.atk.t===(big?12:10)&&a.def.t===a.atk.t,'몸집과 옷');
         }else{
           check(a.sweeps.length===(big?3:1)&&JSON.stringify(a.sweeps.map(x=>x.hits.map(o=>o.id)))===JSON.stringify(hits),'날갯짓');
+          if(mode!=='batch'){
+            check(wings.length===2*a.sweeps.length,'날갯짓 전후');
+            for(let i=0;i<wings.length;i+=2){
+              const dy=(wings[i+1]-wings[i])*(i===2?-1:1);
+              check(v.calmN?dy===0:dy>12,'날개 방향 '+wings);
+            }
+          }
+          check(JSON.stringify(a.sweeps.map(x=>x.heal))===JSON.stringify(doses),'불꽃을 받은 동료');
           if(!big){check(!r&&!group&&!ally.borrowed,'기본기');continue;}
           check(group.length===3&&a.aloft===group&&a.until===u._wAir&&r,'비행');
           check(M.worn(v,ally)===original&&M.worn(v,ally,'borrowed')&&

@@ -1,4 +1,4 @@
-// 풀무를 접는 첫 박자와 벼락 주먹이 닿는 끝 박자. 시전이 끊기거나 밀림이 막힌 경우도 함께 확인한다.
+// 앞으로 터지는 바람과 끝 박자에 솟는 회오리. 시전이 끊기거나 밀림이 막힌 경우도 함께 확인한다.
 'use strict';
 module.exports=async(page,shot,L)=>{
   const report=await page.evaluate(()=>{
@@ -46,7 +46,7 @@ module.exports=async(page,shot,L)=>{
       if(mode==='sealed')m.pass=()=>false;
       if(mode!=='batch')v.handle(m.drain());
       const w=v.vu[foe.id],frames=[],taps=[],hits=[],push=[],plan=big?[505,1010]:[540];
-      let c,a,fx,loss=0;
+      let c,a,fx,loss=0,measured=0;
       function pixels(draw){
         g.clearRect(0,0,v.W,v.H);draw();
         check(g.getTransform().isIdentity&&g.globalAlpha===1,'그림 복구');
@@ -55,6 +55,19 @@ module.exports=async(page,shot,L)=>{
         return sum;
       }
       const paint=layer=>pixels(()=>fx.forEach(p=>{if(layer===p.L)X.KINDS[p.k].draw(g,p,p.t/p.dur,v.time,v);}));
+      // 지도 끝에 닿아도 양쪽의 바람을 같은 범위에서 잰다. 명중한 곳을 기준으로 앞과 위를 따로 본다.
+      function wind(b,above){
+        const p=fx.find(p=>p.L===1);
+        pixels(()=>{
+          g.save();g.translate(74,113);g.scale(side,1);g.translate(-b.x,-b.y);
+          X.KINDS[p.k].draw(g,p,p.t/p.dur,v.time,v);
+          g.restore();
+        });
+        const data=(above?g.getImageData(43,8,62,45):g.getImageData(135,75,72,76)).data;
+        let count=0;
+        for(let i=3;i<data.length;i+=4)if(data[i]>=64)count++;
+        return count;
+      }
       function open(){
         c=v.skLast[u.id];a=c.bellows;fx=v.skfx.filter(p=>p.a===a);
         check(c.id===base&&a.big===big&&a.target===foe.id&&D.SKFX[base].motion&&M.solo.allmight,'등록');
@@ -102,6 +115,16 @@ module.exports=async(page,shot,L)=>{
         if(i===(fast?9:3)&&start&&!a.cut&&!foe.dead&&!foe.veil)check((paint(1)===start)===v.calmN,'동작 줄이기');
         if(v.calmN&&!a.end)check(paint(1)===start&&!paint(0)&&!v.shake,'정지 동작');
         if(foe.veil)check(!paint(1)&&!paint(0),'숨은 적');
+        if(['full','lite','low','manual','preview','block'].includes(mode)&&a.taps.length){
+          const b=a.taps[a.taps.length-1],age=v.gclk-b.at;
+          const rising=big&&!!a.end;
+          if(age<.01)check(!wind(b,rising),'박자 시작점에서 멀리 퍼지지 않음');
+          if(age>.18&&age<.22){
+            measured++;
+            if(mode==='block')check(!wind(b,true)&&!wind(b,false),'보호막 너머에 돌풍 없음');
+            else check(wind(b,rising)>300,rising?'끝 박자에 위로 솟는 회오리':'적 뒤로 퍼지는 풍압');
+          }
+        }
         if(mode==='full'&&a.taps.length>frames.length)frames.push(paint(1));
         if(mode==='full'&&last){
           const b=a.end,h=b.push[0];
@@ -123,6 +146,7 @@ module.exports=async(page,shot,L)=>{
           }
         }
       }
+      if(['full','lite','low','manual','preview','block'].includes(mode))check(measured===plan.length,'풍압 검사 횟수');
       runs++;
       check(!v.skSeq[c.qid]&&!v.scenes.length&&!v.skfx.some(p=>p.a===a)&&!paint(0)&&!paint(1),'연출 회수');
       check(a.taps.flatMap(b=>b.hits.map(h=>h.id)).join()===hits.join(),'명중한 사람');
@@ -135,16 +159,16 @@ module.exports=async(page,shot,L)=>{
       check(a.end.push.map(h=>[h.id,h.dx,h.dy]).join()===push.join(),'실제 밀린 거리');
       if(mode==='full'){
         check(push[0][1]===side*(big?48:32)&&!push[0][2]&&loss===(big?40:0),'정면 충돌');
-        check(frames.every(Boolean)&&new Set(frames).size===plan.length,'앞바람과 벼락 주먹');
+        check(frames.every(Boolean)&&new Set(frames).size===plan.length,'앞바람과 솟구치는 돌풍');
         m.moveTo(foe,u.x+side,u.y);u.busy=0;u.gauge=100;
         m.attack(u,foe);v.handle(m.drain());
         check(c.v.lunge&&!M.worn(v,c.v)&&!M.worn(v,w)&&!paint(1),'다음 평타에 남지 않음');
         u.busy=0;u.gauge=u.uc=100;u.cd={};
         check(m.cast(u,key,foe,true),'두 번째 시전');v.handle(m.drain());
         const second=v.skLast[u.id].bellows;
-        check(second&&second!==a&&!second.hot&&a.hot&&!second.taps.length,'다시 식은 풀무');
+        check(second&&second!==a&&!second.hot&&a.hot&&!second.taps.length,'두 번째 시전의 바람');
       }
-      if(mode==='step')check(a.taps[0].oy===22,'시전자 발을 따라가는 풀무');
+      if(mode==='step')check(a.taps[0].oy===22,'시전자를 따라가는 바람');
       if(mode==='drift'&&big)check(a.taps[0].x!==a.end.x&&a.taps[0].y!==a.end.y,'첫 타 뒤에 옮긴 적');
       if(mode==='short')check(push[0][1]===side*16,'한 칸만 밀기');
       if(['boss','sealed','omit','veil'].includes(mode))check(!push.length,'밀림 없음');
@@ -155,7 +179,7 @@ module.exports=async(page,shot,L)=>{
     }
     return [runs,X.stat.err,X.stat.over,JSON.stringify(save)===before];
   });
-  L.assert(report.join()==='128,0,0,true','풀무, 벼락 주먹, 밀친 거리와 게이지, 저장 '+report);
+  L.assert(report.join()==='128,0,0,true','바람, 회오리, 밀친 거리와 게이지, 저장 '+report);
   await require('./skill-replay')(page,shot,L,'allmight',[5,7,9,10,11,13,15,16,18,21,24,27,30],(mark,labels)=>{
     if(mark===10)L.assert(labels[0]==='1명 명중 · 2칸 밀침'&&labels[1]==='1명 명중','첫바람 '+labels);
     if(mark===21)L.assert(labels[0]==='1명 명중 · 2칸 밀침'&&labels[1]==='2연타 · 3칸 밀침','도감과 판정 '+labels);

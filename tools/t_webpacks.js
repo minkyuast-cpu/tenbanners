@@ -62,7 +62,7 @@ module.exports = async function(page, shot, L) {
         const state=await page.evaluate(()=>[+document.querySelector('.fl-road').getAttribute('aria-valuenow'),
           !!document.querySelector('#btnNew'),document.querySelector('#firstLight').loaded]);
         A(state[0]>=1 && state[0]<97 && !state[1] && !state[2], '전송 중에 진행률이 보이고 게임은 대기 '+state[0]);
-        await shot(live===next?'updating':'loading');
+        await shot(live===next?'updating':'loading',{loading:true});
       } finally {
         hold=null;
         if (send) send();
@@ -70,6 +70,12 @@ module.exports = async function(page, shot, L) {
       }
     }
     await page.waitForSelector('#btnNew',{timeout:12000});
+    A(await page.evaluate(async()=>{
+      const list=['400 14px "TB Body B"','600 14px "TB Body B"','600 16px "TB Title B"'];
+      const sets=await Promise.all(list.map(font=>document.fonts.load(font,'게임')));
+      await document.fonts.ready;
+      return sets.every(faces=>faces.length>0&&faces.every(f=>f.status==='loaded'));
+    }), '다운로드 후 게임 글꼴 표시');
     A(await page.evaluate(v=>DS.VERSION===v && !document.querySelector('#firstLight') &&
       !!DS.OnlineBE && DS.WI_LIST.length===390 && DS.blUrl(DS.BLN[0].replace(/_/g,'-')).length>0,expected.v), '열린 판 '+expected.v);
   }
