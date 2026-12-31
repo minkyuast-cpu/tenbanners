@@ -121,7 +121,7 @@ K.hero('endeavor', { arch: 'form', c: ['#ff7a2a', '#7a1c0c', '#fff4c0'],
     desc: '하늘에 해가 하나 더 뜬 듯 하얗게 탄다. 직선 8칸을 세 번 지지고, 모든 불을 한 줄로 모아 세 번 훑는다. 모두 마법 275%, 화상 12초, 게이지 −30. 8초 동안 평타가 둘레 1칸까지 지진다.' } });
 
 // ───────── 광개토대왕 · 군단: 철갑 기병이 사방으로 달려 나가 땅의 금을 넓힌다 ─────────
-K.pet('gw_rider', { name: '철갑 기병', base: 'm_lancer', sprite: 'sk2_gw_rider', c: ['#d8503a', '#2a2e38', '#ffe0a0'], hp: 1.1 });
+K.pet('gw_rider', { name: '철갑 기병', size: 1.4, base: 'm_lancer', sprite: 'sk2_gw_rider', c: ['#d8503a', '#2a2e38', '#ffe0a0'], hp: 1.1 });
 K.hero('gwanggaeto', { arch: 'legion', c: ['#d8503a', '#2a2e38', '#ffe0a0'],
   base: { name: '사방을 넓히다', tg: 'self', area: 'r2', side: 'enemy', fx: 'quake', ic: 'hoof', beats: [0.6, 1.1],
     eff: [H(2.1, 0.22), H(2.1, 0.42, 1), { t: 'knock', n: 1, b: 1 }, { t: 'gauge', v: 30, to: 'ally', r: 3, b: 1 }, { t: 'wPet', pet: 'gw_rider', n: 2, dur: 10, cap: 3, k: 0.6, ka: 1, kh: 0.7, b: 1 }],

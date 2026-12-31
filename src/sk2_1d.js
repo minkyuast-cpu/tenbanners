@@ -17,7 +17,7 @@ FX.sk1Clump = FX.sk1Clump || function (sim, u, e, T, pw, c, tgt, top, tiles) {
 };
 
 // ───────── 양만춘 · 설치: 흙 성벽을 쌓고 그 위에 궁수를 세운다 ─────────
-K.pet('ym_wall', { name: '성 위의 궁수', base: 'm_archer', sprite: 'sk2_ym_wall', c: ['#d8a860', '#5a4024', '#fff0c8'], still: true, hp: 1.7, taunt: { r: 2, dur: 3, every: 4 } });
+K.pet('ym_wall', { name: '성 위의 궁수', size: 1.5, base: 'm_archer', sprite: 'sk2_ym_wall', c: ['#d8a860', '#5a4024', '#fff0c8'], still: true, hp: 1.7, taunt: { r: 2, dur: 3, every: 4 } });
 K.hero('yangmanchun', { arch: 'turret', c: ['#e8b45a', '#5a4024', '#fff6dc'],
   base: { name: '안시성의 화살', tg: 'enemy', rng: [2, 9], fx: 'mark', ic: 'mark', beats: [0.55, 1.25],
     eff: [H(1.75, 0, 1), { t: 'wPet', pet: 'ym_wall', n: 1, dur: 9, cap: 2, k: 0.6, ka: 0.42, kh: 1 }, { t: 'status', s: 'mark', dur: 12, p: 25, b: 1 }, { t: 'buff', s: 'atk', p: -30, dur: 10, b: 1 }, { t: 'gauge', v: -40, b: 1 }],
@@ -116,8 +116,8 @@ K.hero('oberyn', { arch: 'flurry', c: ['#e0503a', '#6a1420', '#ffe08a'],
 // ───────── 나이트 킹 · 군단: 두 팔을 들면 얼어붙은 망자가 일어선다 ─────────
 K.state('nk_again', { every: 9, pre: function (sim, v, dmg, src, o, st) { if (st.n || dmg < v.hp) return dmg; st.n = 1; v.hp = Math.max(1, Math.round(v.mhp * 0.5)); say(sim, v, st.sid, v, 'nk_again', []); return 0; } });
 K.state('nk_wake', { every: 0.1, tick: function (sim, u, st) { if (st.n++) return; K.pets(sim, u).forEach(function (m) { if (m.pet === 'nk_wight' || m.pet === 'nk_rider') K.put(sim, m, 'nk_again', { dur: 30, by: u, sid: st.sid }); }); } });
-K.pet('nk_wight', { name: '망자', base: 'm_sword', sprite: 'sk2_nk_wight', c: ['#8fe0ff', '#1c2c44', '#f0fbff'], over: { mv: 3 }, hp: 0.9 });
-K.pet('nk_rider', { name: '망자 기수', base: 'm_lancer', sprite: 'sk2_nk_rider', c: ['#8fe0ff', '#1c2c44', '#f0fbff'], over: { mv: 4 }, hp: 1.2 });
+K.pet('nk_wight', { name: '망자', size: 1.2, base: 'm_sword', sprite: 'sk2_nk_wight', c: ['#8fe0ff', '#1c2c44', '#f0fbff'], over: { mv: 3 }, hp: 0.9 });
+K.pet('nk_rider', { name: '망자 기수', size: 1.5, base: 'm_lancer', sprite: 'sk2_nk_rider', c: ['#8fe0ff', '#1c2c44', '#f0fbff'], over: { mv: 4 }, hp: 1.2 });
 K.hero('nightking', { arch: 'legion', c: ['#8fe0ff', '#142238', '#f4fcff'],
   base: { name: '일어나는 망자', tg: 'self', area: 'adj', side: 'enemy', fx: 'dark', ic: 'mark', beats: [0.6, 1.6],
     eff: [H(1.45, 0.6), H(1.45, 0.4, 1), { t: 'wPet', pet: 'nk_wight', n: 2, dur: 18, cap: 3, k: 0.7, ka: 0.84, kh: 0.8, b: 1 }, { t: 'wState', s: 'nk_wake', dur: 0.3, to: 'self', b: 1 }, { t: 'blink', b: 1 }],
@@ -127,7 +127,7 @@ K.hero('nightking', { arch: 'legion', c: ['#8fe0ff', '#142238', '#f4fcff'],
     desc: '해가 진다. 푸른 눈이 하나씩 켜진다. 곁의 적에게 모두 195%, 게이지 −30. 망자 둘과 뼈 말을 탄 기수가 22초 동안 싸우고, 한 번씩 다시 일어난다. 12초 안에 쓰러진 적 하나도 망자가 된다. 나는 자리를 옮긴다.' } });
 
 // ───────── 나래 · 분신: 검은 새가 된 내가 저마다 편지를 배달한다 ─────────
-K.pet('nr_shade', { name: '그림자 심부름꾼', base: 'm_griffin', sprite: 'sk2_nr_shade', c: ['#ff9ad0', '#1a1428', '#fff0fa'], hp: 0.7 });
+K.pet('nr_shade', { name: '그림자 심부름꾼', size: 1.2, base: 'm_griffin', sprite: 'sk2_nr_shade', c: ['#ff9ad0', '#1a1428', '#fff0fa'], hp: 0.7 });
 K.hero('narae', { arch: 'clone', c: ['#ff9ad0', '#1a1428', '#fff4e0'],
   base: { name: '그림자 깃털', tg: 'multi', n: 4, area: 'single', fx: 'arrow', ic: 'gust', beats: [0.7, 1.4],
     eff: [H(1.85, 0.34), H(1.85, 0.66, 1), { t: 'buff', s: 'atk', p: -20, dur: 9, b: 1 }, { t: 'blink', b: 1 }],

@@ -54,7 +54,7 @@ K.hero('alexander', { arch: 'snipe', c: ['#ffcf5a', '#5a2a1c', '#fff6dc'],
     desc: '매듭이 세 겹으로 감겨 1.6초 묶는다. 긴 창으로 세 번 찌르고, 말과 함께 뛰어들어 매듭째 꿰뚫는다. 모두 460%, 방어 −35% (14초), 게이지 −50.' } });
 
 // ───────── 레오니다스 · 군단: 둥근 방패로 벽을 세운다 ─────────
-K.pet('le_hoplite', { name: '방패 병사', base: 'm_pike', sprite: 'sk2_le_hoplite', c: ['#e0503a', '#7a4a1c', '#ffe0a0'], over: { mv: 2 }, hp: 1.4, taunt: { r: 2, dur: 3, every: 4 } });
+K.pet('le_hoplite', { name: '방패 병사', size: 1.25, base: 'm_pike', sprite: 'sk2_le_hoplite', c: ['#e0503a', '#7a4a1c', '#ffe0a0'], over: { mv: 2 }, hp: 1.4, taunt: { r: 2, dur: 3, every: 4 } });
 K.hero('leonidas', { arch: 'legion', c: ['#e0503a', '#7a4a1c', '#ffe0a0'],
   base: { name: '테르모필레', tg: 'self', area: 'r2', side: 'ally', fx: 'brace', ic: 'brace', beats: [0.7],
     eff: [{ t: 'buff', s: 'def', p: 50, dur: 15 }, { t: 'buff', s: 'ctr', p: 60, dur: 15 }, { t: 'taunt', to: 'foe', r: 3, dur: 8 }, { t: 'wPet', pet: 'le_hoplite', n: 3, dur: 12, cap: 4, k: 0.5, ka: 0.3, kh: 0.8, kd: 1.2 }],
@@ -97,7 +97,7 @@ K.hero('douma', { arch: 'field', c: ['#bfefff', '#3a5a8a', '#ffe48a'],
     desc: '안개 한가운데에 큰 얼음 연꽃이 자란다. 둘레 2칸에 마법 125%, 5초 동안 10%씩 네 번, 끝에 연꽃이 깨지며 50%. 준 피해의 45% 회복. 공격 −35%, 둔화 (12초), 게이지 −30.' } });
 
 // ───────── 영희 · 설치: 돌아볼 때 움직이면 탈락 ─────────
-K.pet('q4yo_doll', { name: '술래 인형', base: 'm_spirit', sprite: 'sk2_yo_doll', c: ['#6ab8d0', '#1c3a4a', '#fff0c0'], over: { mt: 'foot' }, still: true, idle: true, hp: 1.3 });
+K.pet('q4yo_doll', { name: '술래 인형', size: 1.25, base: 'm_spirit', sprite: 'sk2_yo_doll', c: ['#6ab8d0', '#1c3a4a', '#fff0c0'], over: { mt: 'foot' }, still: true, idle: true, hp: 1.3 });
 K.state('q4yo_watch', { every: 0.3, tick: function (sim, u, st) {
   var d = K.pets(sim, u, 'q4yo_doll')[0]; st.c = (st.c || 0) + 1; if (!d) return; if (!st.pos) st.pos = {};
   if (st.c % 5 === 0 && st.n < st.e.n) { st.n++; say(sim, u, st.sid, d, 'q4yo_look', []); K.near(sim, d, 3, u, true).forEach(function (v) { var was = st.pos[v.id], mv = was && was !== v.x + ',' + v.y; sub(sim, u, st.sid, v, { r: 0, eff: [H(1, st.e.m * (mv ? 1.6 : 1)), { t: 'gauge', v: mv ? -20 : -8 }] }); say(sim, u, st.sid, v, mv ? 'q4yo_out' : 'q4yo_dot', [v.id]); }); }
@@ -111,7 +111,7 @@ K.hero('youngi', { arch: 'turret', c: ['#ff9a3a', '#5a2a1c', '#fff0c0'],
     desc: '큰 달고나를 바늘로 콕, 콕, 콕. 쩍 갈라진다. 둘레 3칸에 모두 170%, 게이지 −35, 9초 둔화, 표식(+20%). 술래 인형이 네 번 돌아보며 20%씩 쏘고, 움직인 적은 1.6배로 맞는다.' } });
 
 // ───────── 칭기즈 칸 · 군단: 말 탄 궁수들이 둥글게 돌며 쏜다 ─────────
-K.pet('q4ge_rider', { name: '말 탄 궁수', base: 'm_archer', sprite: 'sk2_ge_rider', c: ['#c8a060', '#4a3020', '#fff0c8'], over: { mv: 6 }, hp: 0.9 });
+K.pet('q4ge_rider', { name: '말 탄 궁수', size: 1.3, base: 'm_archer', sprite: 'sk2_ge_rider', c: ['#c8a060', '#4a3020', '#fff0c8'], over: { mv: 6 }, hp: 0.9 });
 K.hero('genghis', { arch: 'legion', c: ['#c8a060', '#4a3020', '#fff0c8'],
   base: { name: '초원의 바람', tg: 'multi', n: 4, area: 'single', fx: 'arrow', ic: 'retreat', beats: [0.7, 1.2],
     eff: [H(1.55, 0.4), { t: 'wPet', pet: 'q4ge_rider', n: 2, dur: 8, cap: 3, k: 0.5, ka: 0.55, kh: 0.5 }, H(1.55, 0.6, 1), { t: 'status', s: 'slow', dur: 6, b: 1 }, { t: 'buff', s: 'quick', p: 30, dur: 10, to: 'self', b: 1 }],
