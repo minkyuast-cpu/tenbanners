@@ -6,9 +6,9 @@ var DS = globalThis.DS = globalThis.DS || {};
 var K = DS.sk2, X = DS.skfx, U = DS.ultfx; if (!K) return;
 
 // ───────── 해리: 수호수. 붉은 빛줄기 끝에서 은빛 사슴이 생겨 아군 사이를 뛰어다닌다 ─────────
-K.pet('harry_stag', { name: '은빛 사슴', base: 'm_lancer', sprite: 'sk2_harry_stag', hp: 0.9, over: { mv: 4, dtype: 'magic' }, c: ['#cfe8ff', '#2a3a5a', '#ffffff'],
+K.pet('harry_stag', { size: 1.5, name: '은빛 사슴', base: 'm_lancer', sprite: 'sk2_harry_stag', hp: 0.9, over: { mv: 4, dtype: 'magic' }, c: ['#cfe8ff', '#2a3a5a', '#ffffff'],
   pulse: { every: 2, r: 1, aid: [{ t: 'cleanse' }] } });
-K.pet('harry_stag2', { name: '큰 은빛 사슴', base: 'm_lancer', sprite: 'sk2_harry_stag', hp: 1.1, over: { mv: 5, dtype: 'magic' }, c: ['#cfe8ff', '#2a3a5a', '#ffffff'],
+K.pet('harry_stag2', { size: 1.6, name: '큰 은빛 사슴', base: 'm_lancer', sprite: 'sk2_harry_stag', hp: 1.1, over: { mv: 5, dtype: 'magic' }, c: ['#cfe8ff', '#2a3a5a', '#ffffff'],
   pulse: { every: 1.5, r: 2, aid: [{ t: 'cleanse' }] } });
 K.hero('harry', { arch: 'beast', c: ['#cfe8ff', '#2a3a5a', '#ffffff'],
   base: { name: '엑스펠리아르무스', tg: 'enemy', rng: [1, 4], fx: 'holy', ic: 'sun', beats: [0.35, 0.7],
@@ -65,8 +65,8 @@ K.hero('hagrid', { arch: 'dash', c: ['#8a5a2a', '#2a1a0a', '#ffd98a'],
     desc: '분홍 우산을 휘두르며 직선 7칸을 달린다. 길 위의 적 230%, 3칸 밀어낸다. 지나간 길에 분홍 불꽃이 4초 남아 적을 태운다. 동전을 더 떨어뜨리고 곁의 아군 공격 +25% (12초).' } });
 
 // ───────── 맥고나걸: 군단. 바닥이 갈라지며 돌 기사들이 일어서 발을 맞춰 걷는다 ─────────
-K.pet('mcg_knight', { name: '돌 기사', base: 'm_templar', sprite: 'sk2_mcg_knight', hp: 1.3, over: { mv: 2 }, c: ['#a8a8b0', '#3a3a44', '#e8e8f0'] });
-K.pet('mcg_knight2', { name: '돌 기사', base: 'm_templar', sprite: 'sk2_mcg_knight', hp: 1.3, over: { mv: 2 }, c: ['#a8a8b0', '#3a3a44', '#e8e8f0'],
+K.pet('mcg_knight', { size: 1.3, name: '돌 기사', base: 'm_templar', sprite: 'sk2_mcg_knight', hp: 1.3, over: { mv: 2 }, c: ['#a8a8b0', '#3a3a44', '#e8e8f0'] });
+K.pet('mcg_knight2', { size: 1.3, name: '돌 기사', base: 'm_templar', sprite: 'sk2_mcg_knight', hp: 1.3, over: { mv: 2 }, c: ['#a8a8b0', '#3a3a44', '#e8e8f0'],
   end: { r: 1, eff: [{ t: 'dmg', m: 0.15, type: 'magic' }], push: 1 } });
 K.hero('mcgonagall', { arch: 'legion', c: ['#a8a8b0', '#1a3a2a', '#e8e8f0'],
   base: { name: '피에르토툼 로코모토르', tg: 'tile', rng: [1, 6], area: 'r2', fx: 'holy', ic: 'sun', beats: [0.55],

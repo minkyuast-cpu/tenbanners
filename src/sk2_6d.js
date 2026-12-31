@@ -12,13 +12,13 @@ var MG = { type: 'magic' }, MA = { type: 'magic', stat: 'atk' };
 
 // ═════════ 소환수 ═════════
 K.pet('ak_fish', { name: '물고기 떼', base: 'm_sword', sprite: 'sk2_ak_fish', hp: 0.6, over: { mv: 3 }, c: ['#c8dcf0', '#2a4a6a', '#ffffff'] });
-K.pet('ak_shark', { name: '큰 상어', base: 'm_merman', sprite: 'sk2_ak_shark', hp: 1.1, c: ['#6a8aa8', '#1a2a3a', '#e8f0f4'] });
-K.pet('mr_spike', { name: '물기둥', base: 'm_pike', sprite: 'sk2_mr_spike', still: 1, hp: 0.6, c: ['#7ae8d8', '#1a5a5a', '#e8fffc'] });
-K.pet('mr_spike2', { name: '물기둥', base: 'm_pike', sprite: 'sk2_mr_spike', still: 1, hp: 0.6, end: { r: 2, aid: [{ t: 'buff', s: 'shd', m: 0.4, stat: 'atk', dur: 8 }] }, c: ['#7ae8d8', '#1a5a5a', '#e8fffc'] });
-K.pet('ar_sword', { name: '바위 칼', base: 'm_pike', sprite: 'sk2_ar_sword', still: 1, idle: 1, hp: 1.2, pulse: { every: 3, first: 1, r: 2, eff: [{ t: 'dmg', m: 0.42, type: 'magic', stat: 'atk' }], aid: [{ t: 'buff', s: 'def', p: 20, dur: 3.5 }] }, c: ['#ffe07a', '#5a5a64', '#e8f0ff'] });
-K.pet('ar_sword2', { name: '바위 칼', base: 'm_pike', sprite: 'sk2_ar_sword', still: 1, idle: 1, hp: 1.3, pulse: { every: 3, first: 1, r: 2, eff: [{ t: 'dmg', m: 0.5, type: 'magic', stat: 'atk' }], aid: [{ t: 'buff', s: 'def', p: 30, dur: 3.5 }] }, c: ['#ffe07a', '#5a5a64', '#e8f0ff'] });
-K.pet('jb_ship', { name: '무역선', base: 'm_merman', sprite: 'sk2_jb_ship', idle: 1, hp: 1.2, pulse: { every: 2, first: 0.5, r: 3, aid: [{ t: 'gauge', v: 6 }] }, c: ['#c8a46a', '#4a2a14', '#f4ecd8'] });
-K.pet('jb_ship2', { name: '무역선', base: 'm_merman', sprite: 'sk2_jb_ship', idle: 1, hp: 1.3, pulse: { every: 2, first: 0.5, r: 3, aid: [{ t: 'gauge', v: 6 }], push: 1 }, c: ['#c8a46a', '#4a2a14', '#f4ecd8'] });
+K.pet('ak_shark', { size: 1.5, name: '큰 상어', base: 'm_merman', sprite: 'sk2_ak_shark', hp: 1.1, c: ['#6a8aa8', '#1a2a3a', '#e8f0f4'] });
+K.pet('mr_spike', { size: 1.3, name: '물기둥', base: 'm_pike', sprite: 'sk2_mr_spike', still: 1, hp: 0.6, c: ['#7ae8d8', '#1a5a5a', '#e8fffc'] });
+K.pet('mr_spike2', { size: 1.3, name: '물기둥', base: 'm_pike', sprite: 'sk2_mr_spike', still: 1, hp: 0.6, end: { r: 2, aid: [{ t: 'buff', s: 'shd', m: 0.4, stat: 'atk', dur: 8 }] }, c: ['#7ae8d8', '#1a5a5a', '#e8fffc'] });
+K.pet('ar_sword', { size: 1.4, name: '바위 칼', base: 'm_pike', sprite: 'sk2_ar_sword', still: 1, idle: 1, hp: 1.2, pulse: { every: 3, first: 1, r: 2, eff: [{ t: 'dmg', m: 0.42, type: 'magic', stat: 'atk' }], aid: [{ t: 'buff', s: 'def', p: 20, dur: 3.5 }] }, c: ['#ffe07a', '#5a5a64', '#e8f0ff'] });
+K.pet('ar_sword2', { size: 1.4, name: '바위 칼', base: 'm_pike', sprite: 'sk2_ar_sword', still: 1, idle: 1, hp: 1.3, pulse: { every: 3, first: 1, r: 2, eff: [{ t: 'dmg', m: 0.5, type: 'magic', stat: 'atk' }], aid: [{ t: 'buff', s: 'def', p: 30, dur: 3.5 }] }, c: ['#ffe07a', '#5a5a64', '#e8f0ff'] });
+K.pet('jb_ship', { size: 1.8, name: '무역선', base: 'm_merman', sprite: 'sk2_jb_ship', idle: 1, hp: 1.2, pulse: { every: 2, first: 0.5, r: 3, aid: [{ t: 'gauge', v: 6 }] }, c: ['#c8a46a', '#4a2a14', '#f4ecd8'] });
+K.pet('jb_ship2', { size: 1.8, name: '무역선', base: 'm_merman', sprite: 'sk2_jb_ship', idle: 1, hp: 1.3, pulse: { every: 2, first: 0.5, r: 3, aid: [{ t: 'gauge', v: 6 }], push: 1 }, c: ['#c8a46a', '#4a2a14', '#f4ecd8'] });
 
 // ═════════ 기술 ═════════
 // 아쿠아맨: 물고기 떼가 직선으로 쏟아져 지나가고, 떼는 남아 둘레를 쪼아 문다. 각성은 큰 상어도 함께

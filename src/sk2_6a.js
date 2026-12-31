@@ -78,7 +78,7 @@ hero('sasuke', { arch: 'snipe', c: ['#7ab8ff', '#141428', '#f0f8ff'],
     desc: '하늘로 번개를 쏘아 올리자 구름이 모인다. 번개로 된 짐승이 적 하나에게 두 번 내리꽂혀 모두 440%, 체력이 절반 아래인 적은 1.4배. 표식(+30%, 12초). 붉은 눈이 열려 10초 동안 붙어 때린 적을 100%로 되친다.' } });
 
 // 카카시: 닌자견 무리가 한 적을 물고 늘어지고, 그 틈에 뒤로 돌아가 번개로 찌른다. 개들은 남아 문다
-K.pet('kk_dog', { name: '닌자견', base: 'm_sword', sprite: 'sk2_kk_dog', hp: 0.6, over: { mv: 3 }, on: ['slow', 2, 0], c: ['#c8945a', '#3a2614', '#e8e8f0'] });
+K.pet('kk_dog', { size: 1.3, name: '닌자견', base: 'm_sword', sprite: 'sk2_kk_dog', hp: 0.6, over: { mv: 3 }, on: ['slow', 2, 0], c: ['#c8945a', '#3a2614', '#e8e8f0'] });
 hero('kakashi', { arch: 'legion', c: ['#8ab8ff', '#2a2a34', '#e8f4ff'],
   base: { name: '닌자견 몰이', tg: 'enemy', rng: [1, 6], fx: 'thrust', ic: 'hunt', beats: [0.3],
     eff: [D(1.9), { t: 'wBehind' }, { t: 'wHold', dur: 2.5 }, { t: 'wPet', pet: 'kk_dog', n: 3, dur: 6, at: 'tgt', k: 0.4, ka: 0.29, kh: 0.5, kd: 0.8 }],
@@ -127,7 +127,7 @@ hero('neji', { arch: 'counter', c: ['#8ad8ff', '#1a2a4a', '#f0f8ff'],
     desc: '땅에 팔괘 무늬가 깔린다. 돌던 몸이 멈추며 적 하나에게 손바닥을 두 번, 네 번, 여덟 번으로 늘려 꽂고 마지막에 크게 친다. 모두 460%, 게이지 −50. 10초 동안 방어 +60%, 되치기 80%. 무늬 둘레 2칸 아군도 40% 되친다.' } });
 
 // 지라이야: 큰 두꺼비를 떨어뜨린다. 두꺼비가 남아 혀로 2칸 안의 적을 문다. 각성은 두꺼비 둘레에 기름이 깔린다
-K.pet('jr_toad', { name: '큰 두꺼비', base: 'm_pike', sprite: 'sk2_jr_toad', still: 1, hp: 1.6, over: { rng: [1, 2] }, c: ['#e8902a', '#5a2a0a', '#ffe0a0'] });
+K.pet('jr_toad', { size: 1.7, name: '큰 두꺼비', base: 'm_pike', sprite: 'sk2_jr_toad', still: 1, hp: 1.6, over: { rng: [1, 2] }, c: ['#e8902a', '#5a2a0a', '#ffe0a0'] });
 hero('jiraiya', { arch: 'beast', c: ['#e8902a', '#5a2a0a', '#ffe0a0'],
   base: { name: '두꺼비 부르기', tg: 'tile', rng: [1, 6], area: 'r2', fx: 'holy', ic: 'sun', beats: [0.5], fall: { delay: 0.5 },
     eff: [D(1.85, 0, { type: 'magic' }), { t: 'status', s: 'slow', dur: 6 }, { t: 'knock', n: 1 }, { t: 'wPet', pet: 'jr_toad', n: 1, dur: 10, at: 'aim', k: 0.6, ka: 0.6, kh: 1.2, kd: 1.2 }],

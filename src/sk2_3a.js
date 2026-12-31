@@ -32,9 +32,9 @@ K.hero('buggy', { arch: 'trick', c: ['#e8423a', '#2a1c4a', '#ffe9c2'],
     desc: '조각난 몸이 두 번 치고 (모두 200%), 처음 맞은 적에게 빨간 폭탄이 붙는다. 1.5초 뒤 쾅! 그 적과 둘레 1칸에 110%. 6초 동안 눈길을 끌고 7초 동안 느리게, 한 칸 밀어낸다.' } });
 
 // ───────── 징베: 수호수. 물결 세 번 끝에 물 고래상어가 솟아 아군 앞을 막는다 ─────────
-K.pet('jinbe_whale', { name: '물 고래상어', base: 'm_sword', sprite: 'sk2_jinbe_whale', hp: 1.6, at: 0.6, over: { mv: 2 }, c: ['#3fa4e8', '#0d2d52', '#dff4ff'],
+K.pet('jinbe_whale', { size: 1.7, name: '물 고래상어', base: 'm_sword', sprite: 'sk2_jinbe_whale', hp: 1.6, at: 0.6, over: { mv: 2 }, c: ['#3fa4e8', '#0d2d52', '#dff4ff'],
   taunt: { r: 2, dur: 3, every: 3 }, pulse: { every: 1.6, r: 1, eff: [{ t: 'dmg', m: 0.12 }, { t: 'status', s: 'wet', dur: 4 }] } });
-K.pet('jinbe_shark', { name: '물 상어', base: 'm_sword', sprite: 'sk2_jinbe_shark', hp: 0.5, over: { mv: 4, spd: 1.3 }, c: ['#3fa4e8', '#0d2d52', '#ffffff'] });
+K.pet('jinbe_shark', { size: 1.4, name: '물 상어', base: 'm_sword', sprite: 'sk2_jinbe_shark', hp: 0.5, over: { mv: 4, spd: 1.3 }, c: ['#3fa4e8', '#0d2d52', '#ffffff'] });
 K.hero('jinbe', { arch: 'beast', c: ['#3fa4e8', '#0d2d52', '#dff4ff'],
   base: { name: '오천 장 기와 정권', tg: 'self', area: 'r3', side: 'enemy', fx: 'water', ic: 'wave', beats: [0.3, 0.52, 0.78],
     eff: [{ t: 'dmg', m: 0.62, b: 0 }, { t: 'dmg', m: 0.62, b: 1 }, { t: 'dmg', m: 1.04, b: 2 }, { t: 'status', s: 'wet', dur: 10, b: 2 }, { t: 'knock', n: 1, b: 2 },
