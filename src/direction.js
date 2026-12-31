@@ -157,7 +157,10 @@ function position(V,p) {
 A.finishPreview=function(V){return V.skillPreview&&V.lowFx&&V.fxK===1&&!V.calmN;};
 A.tick=function(V,d) {
   if(!V.scenes)return;
-  if(V.calmN||(V.lite&&!A.finishPreview(V))){V.scenes.length=V.blessings.length=0;return;}
+  // 판정이 끝나면 전투 시계가 멎어도 각성 후속 동작과 가호가 붙어 있지 않게 한다.
+  if((V.sim&&V.sim.result)||V.calmN||(V.lite&&!A.finishPreview(V))){
+    V.scenes.length=V.blessings.length=0;return;
+  }
   var i,p,m,v;
   for(i=V.scenes.length-1;i>=0;i--){
     p=V.scenes[i];

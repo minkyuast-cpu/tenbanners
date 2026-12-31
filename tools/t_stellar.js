@@ -50,6 +50,14 @@ module.exports = async function(page,shot,L,{W,H}) {
       if(g.getImageData(0,0,180,140).data.some((x,i)=>i%4===3&&x>0))painted++;
       else bad.push(id+' empty');
       v.skFrame(0);if(p.t!==0)bad.push(id+' pause');
+      const prev=sim.result;
+      g.clearRect(0,0,cv.width,cv.height);
+      for(const result of ['win','lose']){
+        sim.result=result;
+        X.KINDS.stellar.draw(g,p,p.hit,0,v,90,70);
+      }
+      sim.result=prev;
+      if(g.getImageData(0,0,180,140).data.some(x=>x))bad.push(id+' afterimage');
       if(w.id==='junghyuk'){
         for(let k=0;k<86;k++){
           sim.t+=.04;v.time+=.04;sim.seqTick(.04);

@@ -11,7 +11,7 @@ function solo(id,delay,span,words,draw){
 }
 // 방패의 매듭을 풀면 작은 깃발 두 폭이 남는다.
 solo('seongdol',.02,.76,'방패 다섯이 모이면 다 함께 발을 구른다',function(g,p,t){
-  D.gatewatch.flags(g,p.x,p.y,t);
+  D.gatewatch.flags(g,p,t);
 });
 // 달빛은 말과 반대 방향으로 돌아가 출발점의 동료를 비춘다.
 solo('dalma',.65,1.03,'달려온 길을 거슬러 동료에게 돌아가는 달빛',function(g,p,t){

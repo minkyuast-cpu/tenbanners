@@ -57,6 +57,12 @@ module.exports=async function(p,shot,L){
           if(!D.SKFX[base].motion||D.SKFX[base].motion!==D.awakeMotion(D.SKILLS[base]))bad.push(key+' dex');
         }
         for(const flag of ['calmN','lowFx','lite']){v[flag]=true;if(paint(s,.51))bad.push(key+' '+flag);v[flag]=false;}
+        // 같은 순간에 판이 끝나 그림 시계가 멎어도 마지막 자세와 가호가 남지 않는다.
+        for(const result of ['win','lose']){
+          const stopped={scenes:v.scenes.slice(),blessings:v.blessings.slice(),sim:{result},vu:v.vu};
+          A.tick(stopped,0);
+          if(stopped.scenes.length||stopped.blessings.length)bad.push(key+' '+result+' afterimage');
+        }
         if(w.id==='bitna'){
           v.skillPreview=true;v.lowFx=v.lite=true;
           A.tick(v,0);

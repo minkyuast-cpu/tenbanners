@@ -25,6 +25,21 @@ module.exports=async(p,shot,L)=>{
       function check(ok,why){if(!ok)bad.push(prefix+' '+why);}
       let n=0,cut=false,actual=0,drawn=0,finish=false,returning=false;
       const drawnFx=new Set();
+      // 짧은 화면의 실제 그림에서 수면 폭, 돛, 심청의 얼굴과 착수 지점을 찾는다.
+      function coast(){
+        const [ox,oy]=track.origin,pix=g.getImageData(0,0,192,160).data;
+        let water=0,sail=0,face=0,head=0,spray=0,petals=0;
+        for(let y=v.cam.y;y<v.cam.y+v.H;y++)for(let x=0;x<192;x++){
+          const i=(y*192+x)*4,r=pix[i],g1=pix[i+1],b=pix[i+2],dx=(x-ox)*track.sign;
+          if(pix[i+3]<190)continue;
+          if(y===oy+7&&b-r>55)water++;
+          if(y<oy-18&&dx<-32&&r>210&&g1>180&&b<180)sail++;
+          if(r===255&&g1===207&&b===156){face++;head+=dx;}
+          if(y<oy-16&&dx>0&&b>220&&g1>190)spray++;
+          if(y<oy-3&&Math.abs(dx)>24&&r>180&&r-g1>35)petals++;
+        }
+        return {water,sail,face,x:head/face,spray,petals};
+      }
       function step(events){
         for(const e of events){
           if(e.sk===key&&(e.t==='beat'||e.t==='ultPulse')){
@@ -90,8 +105,14 @@ module.exports=async(p,shot,L)=>{
           if(pixels[i]===149&&pixels[i+1]===215&&pixels[i+2]===255&&pixels[i+3]>224)clouds++;
         }
         check(full?clouds>(aw?300:60):!clouds,'구름 '+clouds);
-      }else step(start);
+      }else{
+        step(start);
+        const startSea=coast();
+        check(startSea.water>120,'인당수 폭 '+startSea.water);
+        if(!aw)check(startSea.sail>120&&startSea.face>4&&startSea.x<-15,'출항 '+JSON.stringify(startSea));
+      }
       for(let i=0;i<84;i++){
+        if(!blade&&i===11&&mode!=='cancel')sim.hurt(hero,1,sim.units.find(u=>u.side!==hero.side),{});
         if(mode==='cancel'&&n===1&&!cut){
           if(!blade&&aw)sim.moveTo(hero,hero.x,hero.y+2);
           else hero.dead=true;
@@ -99,6 +120,16 @@ module.exports=async(p,shot,L)=>{
         sim.t+=1/30;v.time+=1/30;sim.seqTick(1/30);
         const events=sim.drain();v.skClock();v.handle(events);v.skFrame(1/30);
         step(events);
+        if(!blade&&!cut){
+          if(!aw&&i===17){
+            const jump=coast();
+            check(jump.face>4&&(v.calmN?jump.x<-15:jump.x> -12),'도약 '+JSON.stringify(jump));
+          }
+          if(i===(aw?51:35)){
+            const end=coast();
+            check(finish&&(aw?end.face>4&&end.petals>16:!end.face&&end.spray>24),'귀환 또는 물보라 '+JSON.stringify(end));
+          }
+        }
       }
       if(blade&&aw)check(returning===(!cut&&mode!=='calm'&&mode!=='lite'),'귀환 유무');
       check(actual>0&&drawnFx.size===2,'첫 타격 또는 회복');

@@ -25,6 +25,16 @@ module.exports=async(p,shot,L)=>{
       function check(ok,why){if(!ok)bad.push(prefix+' '+why);}
       let n=0,cut=false,actual=0,drawn=0,finish=false;
       const drawnFx=new Set();
+      const over=D.skfx.stat.over,probe=sea&&document.createElement('canvas').getContext('2d',{willReadFrequently:true});
+      let breaker=false,calmFrame='',still=false;
+      // 색과 글자를 빼고도 양쪽의 별, 낙하 직후의 접점, 튀어 오른 뒤 비운 칸을 확인한다.
+      function silhouette(dx,dy,w,h){
+        const a=g.getImageData(track.x*16+8+dx,track.y*16+8+dy,w,h).data;
+        let size=0;
+        for(let i=3;i<a.length;i+=4)if(a[i]>180)size++;
+        return size;
+      }
+      let landings=0,clear=false;
       function step(events){
         for(const e of events){
           if(e.sk===key&&(e.t==='beat'||e.t==='ultPulse')){
@@ -40,9 +50,51 @@ module.exports=async(p,shot,L)=>{
         for(const f of v.skfx){
           if(f.a!==track)continue;
           drawnFx.add(f.k);
+          check(f.L===(sea?0:1),'물살과 별의 높이');
           D.skfx.KINDS[f.k].draw(g,f,f.t/f.dur,v.time,v,f.x*16+8,f.y*16+8);
         }
         check(g.getTransform().isIdentity&&g.globalAlpha===1,'그림 상태');
+        if(sea&&!cut){
+          // 등대 불빛이나 키가 닿지 않는 쪽까지 마지막 물살이 나아가야 한다.
+          if(finish&&!breaker&&v.gclk-track.mark>=.13&&mode!=='calm'){
+            const x=track.x*16+8-track.side*67,y=track.y*16+12;
+            const seaEdge=g.getImageData(x-5,y-13,11,26).data;
+            check(seaEdge.some((a,i)=>i%4===3&&a>140),'바깥 물마루');
+            breaker=true;
+          }
+          if(mode==='calm'&&n===1){
+            if(!calmFrame)calmFrame=cv.toDataURL();
+            else if(!still&&v.gclk-track.mark>.04){
+              check(cv.toDataURL()===calmFrame,'움직임 줄이기');
+              still=true;
+            }
+          }
+          if(n&&drawn<n){
+            const end=sim.result;sim.result='win';
+            for(const f of v.skfx)if(f.a===track){
+              probe.clearRect(0,0,192,150);
+              D.skfx.KINDS[f.k].draw(probe,f,f.t/f.dur,v.time,v,94,80);
+              check(!probe.getImageData(0,0,192,150).data.some(x=>x),'종료 뒤 남은 물살');
+            }
+            sim.result=end;
+          }
+        }
+        if(!sea&&!cut){
+          if(events===start&&!aw){
+            for(const k of [-1,1])check(silhouette(k<0?-88:14,-56,74,46)>165,'두 별의 윤곽 '+k);
+            check(!silhouette(-6,-9,12,12),'낙하 전');
+          }
+          if(mode!=='calm'&&drawn<n&&(!aw||finish)){
+            check(silhouette(-6,-8,12,11)>90,'착지 '+n);
+            landings++;
+          }
+          if(aw&&n===6&&v.gclk-track.at>.4&&v.gclk-track.at<.45)
+            check(silhouette(track.sign>0?-78:8,-58,70,54)>460,'별고래');
+          if(finish&&v.gclk-track.mark>.28&&!clear){
+            check(!silhouette(-6,-9,12,12),'반동 뒤 적이 가려짐');
+            clear=true;
+          }
+        }
         if(cut||drawn<n){
           const data=g.getImageData(0,0,192,160).data;
           const visible=data.some(a=>a!==0);
@@ -68,6 +120,9 @@ module.exports=async(p,shot,L)=>{
       check(cut===(mode==='cancel')&&finish!==cut,'마지막');
       check(n===(cut?1:sea?aw?12:4:aw?7:2),'횟수 '+n);
       check(!v.skSeq[cast.qid]&&!v.skfx.some(f=>f.a===track),'여운 종료');
+      if(sea&&!cut)check(mode==='calm'?still:breaker,'물살 확인');
+      check(D.skfx.stat.over===over,'연출 예산');
+      if(!sea&&!cut)check(clear&&(mode==='calm'||landings===(aw?1:2)),'낙하와 여운');
       if(!cut)counts[key]=n;
       modes[mode]=(modes[mode]||0)+1;
     }

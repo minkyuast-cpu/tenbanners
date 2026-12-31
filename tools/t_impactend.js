@@ -9,17 +9,34 @@ module.exports=async(page,shot,L)=>{
       yisunsin:['yisunsin_volley','yisunsin_wave'],jeanne:['vowFlag','vowBonds'],
       zhangfei:['bridgecry','bridgepin'],jumong:['jumong_bow','jumong_arrow'],
       davinci:['dav_plan','dav_fly','dav_boom'],napoleon:['np_dawn','np_round'],
-      heojun:['herbalBook','herbalDew'],euljimundeok:['sluice']
+      heojun:['herbalBook','herbalDew'],euljimundeok:['sluice'],
+      simcheong:['inDang','seaBell'],haesol:['seaStars'],bitna:['dawnbell'],
+      seongdol:['gatewatch'],byeol:['seaStars'],
+      dalma:['moonRoad','moonRider','moonEdge','moonGuide'],muyeong:['inkshadow'],
+      narae:['narae_wings','narae_letter','narae_strike','narae_arrive','narae_reply']
     };
     const saved=JSON.stringify(D.G.save),errors=D.skfx.stat.err;
     let checked=0;
-    for(const [id,kinds] of Object.entries(groups))for(const awakened of [false,true]){
+    function begin(id,awakened){
       const w=D.WI[id],key=D.wiUlt(id,awakened),s=D.skillSample(w.cls,w,key,true),m=s.sim;
       const v=new D.View(document.createElement('canvas'));
       v.setScene(m,{rows:s.rows,theme:'grass',seed:61,pois:[],decor:[]});
       v.W=192;v.H=122;v.cam={x:0,y:0};v.k=v.spd=1;v.onScreen=()=>true;v.sfx=()=>{};
       m.units.forEach(u=>v.vu[u.id]=v.mkVu(u,true));m.drain();v.skClock();
       if(!s.cast())throw Error(key+' 첫 시전');
+      return {key,m,v};
+    }
+    // 심청이 뛰어오를 때 판이 끝나도 몸과 가호가 마지막 위치에 붙어 있지 않아야 한다.
+    for(const result of ['win','lose']){
+      const {m,v}=begin('simcheong',true);
+      v.handle(m.drain());m.t+=.08;v.skClock();v.skFrame(.08);
+      const actor=v.skPoses.find(o=>o.skp&&o.skp.oy);
+      if(!actor||!v.scenes.length||!v.blessings.length)throw Error('종료 직전 자세 누락');
+      m.result=result;v.skFrame(0);
+      if(actor.skp||v.skPoses.length||v.scenes.length||v.blessings.length)throw Error(result+' 종료 뒤 남은 자세');
+    }
+    for(const [id,kinds] of Object.entries(groups))for(const awakened of [false,true]){
+      const {key,m,v}=begin(id,awakened);
       let seen=false;
       for(let i=0;i<74;i++){
         if(i){m.t+=.05;m.seqTick(.05);}
@@ -39,14 +56,19 @@ module.exports=async(page,shot,L)=>{
         // 준비, 타격, 여운에서 같은 순간을 종료 상태로도 다시 그린다.
         if(!i||i%5===2){
           if(paint())seen=true;
-          const prev=m.result;m.result='win';
-          if(paint())throw Error(key+' 종료 뒤 남은 그림 '+i);
-          m.result=prev;checked++;
+          const prev=m.result;
+          for(const result of ['win','lose']){
+            m.result=result;
+            if(paint())throw Error(key+' '+result+' 종료 뒤 남은 그림 '+i);
+            checked++;
+          }
+          m.result=prev;
         }
       }
       if(!seen)throw Error(key+' 시전 그림 누락');
     }
-    return {checked,save:saved===JSON.stringify(D.G.save),errors:D.skfx.stat.err-errors};
+    return {heroes:Object.keys(groups).length,checked,save:saved===JSON.stringify(D.G.save),errors:D.skfx.stat.err-errors};
   });
-  L.assert(report.checked>32&&report.save&&!report.errors,'전투 종료와 저장 '+JSON.stringify(report));
+  console.log(JSON.stringify(report));
+  L.assert(report.checked>=report.heroes*4&&report.save&&!report.errors,'전투 종료와 저장 '+JSON.stringify(report));
 };

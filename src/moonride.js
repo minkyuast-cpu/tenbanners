@@ -8,7 +8,7 @@ var ink='#11214e',deep='#23458d',blue='#447ce7',ice='#83e5ff',white='#f4fcff',go
 function small(v){return v.calmN||v.lite||v.lowFx||v.fxK<1;}
 function paint(k,L,fn){
   D.skfx.kind(k,{L:L,draw:function(g,p,f,time,v,x,y){
-    if(p.a.cancel)return;
+    if(p.a.cancel||!M.visibleCaster(v,p.a))return;
     g.save();
     try{g.translate(x,y);fn(g,p.a,v,f,p);}finally{g.restore();}
   }});
@@ -106,15 +106,16 @@ R.start=function(c,big){
   var origin=c.e.from||[c.ux,c.uy],tiles=c.tiles,last=tiles[tiles.length-1]||origin;
   var dx=last[0]-origin[0],dy=last[1]-origin[1];
   var beats=c.S.beats,end=beats[beats.length-1];
-  var a=c.moon={x:origin[0],y:origin[1],dx:16*dx,dy:16*dy,sign:dx?Math.sign(dx):c.u.face<0?-1:1,
+  var a=c.moon={id:c.u.id,x:origin[0],y:origin[1],dx:16*dx,dy:16*dy,sign:dx?Math.sign(dx):c.u.face<0?-1:1,
     at:c.V.gclk,mark:c.V.gclk,end:end,n:0,big:big,fin:false,cancel:false};
   c.dim(end+.24).castPose(ice).sfx('leap');
+  a.cast=c.v&&c.v.cast;
   c.fx('moonRoad',{x:a.x,y:a.y,x1:last[0],y1:last[1],a:a,dur:end+.57});
   c.fx('moonRider',{x:a.x,y:a.y,x1:last[0],y1:last[1],a:a,dur:end+.47});
 };
 R.cancel=function(c){
-  if(c.moon)c.moon.cancel=true;
-  if(c.V.ultDim&&c.V.ultDim.id===c.u.id)c.V.ultDim=null;
+  if(!c.moon)return;
+  c.moon.cancel=true;M.cancelPose(c,c.moon);
 };
 R.step=function(c,last){
   var a=c.moon,hits=[];
@@ -133,6 +134,16 @@ R.step=function(c,last){
     c.fx('moonGuide',{x:a.x,y:a.y,x1:c.u.x,y1:c.u.y,a:a,qid:c.qid,dur:1.07});
   }
 };
+// 달은 출발점에 남긴다. 구출로 두 칸에서 멈춰도 뒷발로 물을 차고 뛰는 거리가 보인다.
+function leap(a,v){
+  var q=sat((v.gclk-a.at)/a.end),big=a.big,dt=v.gclk-a.mark;
+  var pull=big?35:23,t=sat((q-(big?.52:.24))/(big?.48:.76)),land=a.fin?sat(dt/(big?.23:.17)):0;
+  var air=big?.7*t+.3*land:.55*t+.45*land;
+  var x=-a.sign*pull*(1-t)+a.dx*.13*t,y=a.dy*.13*t;
+  if(a.land){x+=(a.land[0]-x)*land;y+=(a.land[1]-y)*land;}
+  var h=4*air*(1-air);
+  return {x:x,y:y,h:h,tilt:big?-.23*sin(pi*t)+.22*sin(pi*land):-.08*h,land:land};
+}
 paint('moonRoad',0,function(g,a,v,f){
   var lite=small(v),calm=v.calmN,q=calm?1:out((v.gclk-a.at)/a.end*1.7);
   g.globalAlpha*=P.fade(f,.08,.6);
@@ -149,10 +160,20 @@ paint('moonRoad',0,function(g,a,v,f){
     }
   }
   g.restore();
-  var w=a.land||[0,0];
+  var pos=leap(a,v),w=[pos.x,pos.y];
   var q1=sat((v.gclk-a.mark)*3.9);
-  if(!a.fin&&!calm){w=[a.dx*q*.22,a.dy*q*.22];}
+  if(calm&&a.land)w=a.land;
   if(a.fin||!calm)ripple(g,w[0],w[1]+7,calm?13:5+16*q1,a.fin?gold:ice);
+  if(!lite&&a.fin){
+    // 첫발에서 마지막 발굽까지 실제 박자 수만큼 달이 비친다.
+    stroke(g,0,16,a.dx,a.dy+16,0,3,deep,ice);
+    for(i=1;i<=a.n;i++){
+      var u=(i-.5)/a.n,b=sat(q1*1.65-u*.6);
+      if(b<=0)continue;
+      place(g,a.dx*u,a.dy*u+16,0,b);g.scale(-a.sign,1);
+      disk(g,a.big?4+i*.45:6,a.big?i/5:.5,true);g.restore();
+    }
+  }
   if(!lite&&a.n){
     for(i=-1;i<=1;i+=2){
       var sx=w[0]+i*(8+10*q1),sy=w[1]+7-(i===1?12:8)*sin(pi*q1);
@@ -162,37 +183,51 @@ paint('moonRoad',0,function(g,a,v,f){
   }
 });
 paint('moonRider',1,function(g,a,v,f){
-  var lite=small(v),calm=v.calmN,dt=v.gclk-a.mark,t=v.gclk-a.at,q=sat(t/a.end);
-  var finish=a.fin&&!calm?ramp(dt/.26):0;
-  var h=calm?0:sin(pi*ramp(q)),phase=a.big?[.18,.28,.42,.60,.78,1][a.n]:.5;
-  var z=lite?.66:a.big?.86:.76;
-  var x=calm?0:a.dx*q*.22,y=calm?0:a.dy*q*.22;
-  if(a.land){x+=(a.land[0]-x)*finish;y+=(a.land[1]-y)*finish;}
+  var lite=small(v),calm=v.calmN,dt=v.gclk-a.mark,t=v.gclk-a.at;
+  var pos=leap(a,v),w=v.vu[a.id],hit=!calm&&w.hit?sin(pi*sat(w.hit.t)):0;
+  var h=calm?0:pos.h,phase=a.big?[.18,.28,.42,.60,.78,1][a.n]:.5;
+  var z=lite?.69:a.big?.91:.83;
   var cam=v.cam||{},left=(cam.x||0)-a.x*16-8,top=(cam.y||0)-a.y*16-8;
   var width=v.W/v.k||176,height=v.H/v.k||124;
-  // 작은 시연 창에서도 말의 코와 창끝, 달의 윗부분까지 보인다.
-  var cx=max(left+46*z,min(left+width-46*z,x)),cy=max(top+66*z,min(top+height-8,y-4-(a.big?12:5)*h-8*sin(pi*finish)));
-  var k=calm?0:t*(a.big?21:26),thrust=calm?.72:a.fin?1-finish*.3:.42+.31*sin(k)+.27*sat(1-dt*8);
+  var k=calm?0:t*(a.big?21:26),thrust=calm?.72:a.fin?1-pos.land*.3:.42+.31*sin(k)+.27*sat(1-dt*8);
+  var r=(a.big?31:22)*(lite?.8:1),mx=max(left+r+2,min(left+width-r-2,-a.sign*(a.big?31:23)));
+  var my=max(top+r+6,min(top+height-r-2,-39));
   g.globalAlpha*=P.fade(f,.09,.77);
-  place(g,cx,cy,0,z);g.scale(a.sign,1);
-  place(g,-15,-36,0,1);g.scale(-1,1);
-  disk(g,a.big?26:19,phase,lite);
+  place(g,mx,my,0,1);g.scale(-a.sign,1);
+  disk(g,r,phase,lite);
   if(!lite){
-    star(g,-25,-13,2.5+sin(k*.4),white);
-    star(g,21,-19,3+sin(k*.5),cream);
+    star(g,-r,-r*.5,2.5+sin(k*.4),white);
+    star(g,r*.84,-r*.72,3+sin(k*.5),cream);
   }
   g.restore();
-  if(!calm)rider(g,k,a.big?h:0,thrust,lite);
+  if(calm||a.fin&&(w.lunge||w.cast&&w.cast!==a.cast))return;
+  // 높이가 좁은 도감에서는 창끝을 남겨 두고 발굽이 그리는 포물선만 낮춘다.
+  var lift=a.big?31:12;
+  z=min(z,max(.74,(-top-lift-7)/62));
+  var x=pos.x-a.sign*hit*5,y=pos.y-2-min(lift,max(0,-top-7-62*z))*h;
+  var cx=max(left+44*z,min(left+width-44*z,x)),cy=max(top+62*z+5,min(top+height-8,y));
+  if(!lite){
+    var dx=cx-mx,arc=min(a.big?31:12,max(0,dx*a.sign*.52)),mid=(my+r+cy)*.5-arc;
+    g.save();g.globalAlpha*=min(1,1.2*h+.85*pos.land);
+    g.beginPath();g.moveTo(mx,my+r);
+    g.quadraticCurveTo(mx+.5*dx,mid,cx,cy);
+    g.quadraticCurveTo(mx+.5*dx,mid+18,mx,my+r);
+    g.fillStyle=a.big?cream:ice;g.strokeStyle=deep;g.lineWidth=2.6;g.stroke();g.fill();
+    g.beginPath();g.moveTo(mx,my+r+3);g.quadraticCurveTo(mx+.5*dx,mid+24,cx,cy+3);
+    g.lineWidth=1.4;g.strokeStyle=ice;g.stroke();g.restore();
+  }
+  place(g,cx,cy,0,z);g.scale(a.sign,1);g.rotate(pos.tilt-.14*hit);
+  rider(g,k,h,thrust-.55*hit,lite);
   g.restore();
 });
 paint('moonEdge',1,function(g,a,v,f,p){
   var lite=small(v),u=v.calmN?.5:out(f*1.55),side=p.n%2?1:-1;
   g.globalAlpha*=1-ramp((f-.27)/.73);
   for(var i=0;i<p.hits.length;i++){
-    var pt=p.hits[i],r=p.last?11:8;
+    var pt=p.hits[i],r=p.last?(a.big?18:15):8;
     place(g,pt[0],pt[1],Math.atan2(a.dy,a.dx)+side*.48,1);
-    if(!lite)stroke(g,-r*.8,-r,r*.25,r,-8,5,deep,blue);
-    stroke(g,-r*.8,-r,r*.25,r,-8,3,p.last?gold:ice,white);
+    if(!lite)stroke(g,-r*.8,-r,r*.25,r,p.last?-16:-8,p.last?10:5,ink,blue);
+    stroke(g,-r*.8,-r,r*.25,r,p.last?-16:-8,p.last?6:3,p.last?gold:ice,white);
     star(g,2,-r+2*r*u,p.last?4:2.6,p.last?cream:white);
     if(p.last&&!lite){
       stroke(g,1,0,6*u,-12*u,2,2.2*(1-f),gold,white);

@@ -27,13 +27,15 @@ T.start=function(c,big,sign,girl){
   if(girl){
     // 사람이 몰린 쪽을 피해 배와 꽃을 띄운다. 좁은 화면에서도 정수리까지 들어갈 자리만 고른다.
     var v=c.V,cam=v.cam||{},cx=c.ux*16+8,cy=c.uy*16+8;
-    var left=(cam.x||0)+37,right=(cam.x||0)+(v.W/v.k||176)-37;
+    var w=v.W/v.k||176,h=v.H/v.k||122;
+    a.zoom=Math.min(1,w/156,h/76);
+    var left=(cam.x||0)+76*a.zoom,right=(cam.x||0)+w-76*a.zoom;
     var preferred=0;
     c.who(true,function(x,y){if(y<=c.uy&&x!==c.ux)preferred+=x<c.ux?1:-1;});
     a.dx=Math.max(left,Math.min(right,cx+30*(preferred?Math.sign(preferred):sign)))-cx;
-    // 일어선 머리와 치맛자락에 42픽셀을 남긴다. 윗자리가 아주 좁으면 발아래에서 띄운다.
+    // 돛 끝과 뛰어오른 머리까지 담는다. 본편에선 병사들의 머리 위로, 짧은 도감에선 빈 쪽으로.
     var above=cy-(cam.y||0);
-    a.dy=above<55?26:Math.max(-29,42-above);
+    a.dy=Math.max(54*a.zoom-above,Math.min(h-18*a.zoom-above,above<55?26:-58));
     a.origin=[cx+a.dx,cy+a.dy];
     c.dim(.46).castPose(sky).pose('rise',.4,4).sfx('water');
     c.fx('inDang',{x:c.ux,y:c.uy,dur:end+.62,a:a});
@@ -241,16 +243,25 @@ function cloud(g,p){
 M.solo.honggildong={scene:cloud,delay:.08,span:.56,draw:home,floor:0};
 
 // 인당수. 첫 물결에 실린 쌀알은 마지막 물결을 따라 빛으로 흩어진다.
+var print=P.stamps(true);
+function rice(g){oval(g,0,0,1.25,2.5,gold);oval(g,.3,-.4,.85,1.9,snow);}
 function grain(g,x,y,a,z){
   place(g,x,y,a,z);
-  oval(g,0,0,1.25,2.5,gold);oval(g,.3,-.4,.85,1.9,snow);g.restore();
+  print(g,'rice',-2,-3,4,6,rice);g.restore();
 }
 function ripple(g,x,y,w,h,color){
   g.beginPath();g.ellipse(x,y,w,h,0,0,pi*2);g.lineWidth=1;g.strokeStyle=color;g.stroke();
 }
 function petal(g,angle,height,width,hue,small){
   place(g,0,0,angle,1);
-  var top=-height,w=width;
+  // 꽃잎은 색마다 한 장만 그리고, 벌어질 때와 날아갈 때 같은 그림을 쓴다.
+  g.scale(width/8,height/22);
+  if(small)vein(g,hue,true);
+  else print(g,hue,-9,-23,18,24,vein,hue);
+  g.restore();
+}
+function vein(g,hue,small){
+  var top=-22,w=8;
   var color=small?hue:g.createLinearGradient(0,0,0,top);
   if(!small){
     color.addColorStop(0,'#722653');color.addColorStop(.45,hue);
@@ -261,7 +272,6 @@ function petal(g,angle,height,width,hue,small){
   g.bezierCurveTo(-w*1.2,top*.28,-w*.77,top*.71,0,top);
   g.bezierCurveTo(w*.35,top*.68,w*1.42,top*.48,0,0);g.fill();g.stroke();
   if(!small)stroke(g,0,-1,0,top*.91,2,1.3,hue,'#fff5c9');
-  g.restore();
 }
 T.tide=function(c,last){
   var a=pulse(c,last);
@@ -270,24 +280,69 @@ T.tide=function(c,last){
   c.fx('seaBell',{x:c.ux,y:c.uy,dur:last?.52:.37,a:a,last:last});
 };
 paint('seaBell',0,function(g,a,v,f,p){
+  if(v.sim&&v.sim.result)return;
   var w=v.calmN?18:9+(p.last?48:34)*out(f);
   g.globalAlpha*=1-f;
   ripple(g,0,5,w,w*.36,a.big?gold:sky);
   if(!spare(v))ripple(g,0,5,w-4,w*.36-2,snow);
 });
+// 돛대 뒤로 바람이 차고 들린 뱃전에서 뛰어내린다. 흔들리는 배와 떠난 사람의 길은 분리한다.
+function ferry(g){
+  poly(g,ink,[-13,-43,-11,-43,-10,-8,-13,-8]);
+  poly(g,red,[-12,-42,-28,-45,-23,-41,-30,-39,-12,-38]);
+  poly(g,'#8b4924',[-12,-37,3,-34,9,-24,7,-15,-16,-16,-18,-27]);
+  poly(g,'#ffe39c',[-11,-36,2,-33,7,-24,6,-17,-15,-17,-16,-26]);
+  for(var j=0;j<3;j++)stroke(g,-16,-32+6*j,j?7:4,-29+5*j,1,1.5,'#914727',snow);
+  poly(g,ink,[-30,-16,-18,-11,12,-11,31,-20,22,-3,14,4,-19,4]);
+  poly(g,'#ab572c',[-26,-13,-18,-9,12,-9,26,-15,20,-5,0,-2,-22,-5]);
+  stroke(g,-30,-16,31,-20,17,3,'#df7733','#ffe092');
+  stroke(g,-25,-9,24,-11,10,1.5,ink,gold);
+}
+// 파도 끝을 뒤로 말아 흰 포말을 남긴다. 물에 닿는 순간엔 양옆 파도도 따라 솟는다.
+function breakers(g,time,k){
+  g.save();g.globalAlpha*=.9;
+  for(var j=0;j<3;j++){
+    var y=j*4;
+    g.fillStyle=j===0?snow:j===1?'#38bce0':'#13457a';
+    g.beginPath();g.moveTo(-76,y);
+    for(var i=0;i<8;i++){
+      var x=-76+i*19,h=(9+3*sin(time*6+i*2+j)+k*8)*(1-j*.28);
+      g.bezierCurveTo(x+7,y,x+9,y-h,x+17,y-h*.78);
+      g.quadraticCurveTo(x+11,y-h*.38,x+19,y);
+    }
+    g.bezierCurveTo(65,19,-61,20,-76,y);g.fill();
+  }
+  g.restore();
+}
+function dawn(g,r){
+  g.save();g.globalAlpha*=.42*r;
+  g.beginPath();g.fillStyle='#ffde75';
+  for(var i=-3;i<=3;i++){
+    g.moveTo(0,4);g.lineTo((i*14-4)*r,-44+2*i*i);g.lineTo((i*14+4)*r,-44+2*i*i);
+  }
+  g.fill();
+  g.restore();
+}
 paint('inDang',0,function(g,a,v,f,p){
+  if(v.sim&&v.sim.result)return;
   var t=v.gclk-a.at,short=spare(v),calm=v.calmN,d=v.gclk-a.mark;
   var stage=a.n? a.n-1+(calm?1:out(d*3.7)) : 0;
-  var q=calm?0:sat(t/a.end),wave=calm?0:sin(t*7),w=short?31:45;
+  var wave=calm?0:sin(t*7),u=calm?0:sat((t/a.end-.3)/.7);
+  var splash=a.fin&&!a.big?(calm?.6:out(d*8)*(1-ramp((d-.17)/.32))):0;
   g.globalAlpha*=a.fin?1-ramp((d-.23)/.36):1;
-  g.translate(a.dx,a.dy);g.scale(a.sign,1);
-  var sea=g.createRadialGradient(0,0,1,0,0,w);
-  sea.addColorStop(0,'#103261');sea.addColorStop(.66,'#166591');sea.addColorStop(1,'#5de7ff18');
-  place(g,0,0,0,1);g.scale(1,.35);oval(g,0,0,w,w,sea);g.restore();
-  ripple(g,0,0,w*.91,9+wave,'#95e6ffac');
+  g.translate(a.dx,a.dy);g.scale(a.sign*a.zoom,a.zoom);
+  if(!a.big){
+    var boat=-40-3*u;
+    place(g,boat,wave,.04*wave,1);print(g,'ferry',-32,-46,65,51,ferry);g.restore();
+    if(!a.fin){
+      place(g,boat+16+34*u,-20+wave-34*u+64*u*u,.06+1.1*u*u,.67);
+      a.girl(g,3*wave,0);g.restore();
+    }
+  }
+  breakers(g,calm?0:t,splash);
   if(!short){
-    for(var i=0;i<7;i++){
-      var k=i*2.4+t*.72,x=cos(k)*w*.78,y=sin(k)*8;
+    for(var i=0;i<6;i++){
+      var k=i*2.4+t*.72,x=(i-2.5)*21+4*cos(k),y=8+3*sin(k);
       stroke(g,x-7,y,x+6,y-1,1.4,1,sky,snow);
       grain(g,x,y-2-4*sin(k*2),k,.77);
     }
@@ -295,7 +350,8 @@ paint('inDang',0,function(g,a,v,f,p){
   if(a.big){
     // 물속에서 솟은 꽃받침, 바깥 꽃잎, 안쪽 꽃잎, 돌아온 심청 순서.
     var open=ramp((stage-1)/.94),inner=ramp((stage-2)/.92),rise=ramp(stage-3);
-    g.translate(0,2-3*sat(stage));g.scale(short?.77:1,short?.77:1);
+    if(rise&&!short)dawn(g,rise);
+    g.translate(0,2-3*sat(stage));g.scale(1.52,1.31);
     if(!short)light(g,0,-8,22+13*inner,'#ff9571c0');
     for(var s=-1;s<=1;s+=2){
       stroke(g,0,0,s*(14+17*open),-4+2*wave,6*s,9,'#14545a','#76fadc');
@@ -306,22 +362,15 @@ paint('inDang',0,function(g,a,v,f,p){
       place(g,0,-4-10*rise,0,.58*rise);a.girl(g,2*wave,rise);g.restore();
     }else glint(g,0,-10-5*inner,3+inner);
     for(var j=-1;j<=1;j++)petal(g,j*(.45+.62*inner),10+5*open-5*rise,7,'#ff80a2',short);
-  }else{
-    // 조각배와 심청은 물에 닿기 직전까지 화면 안에 남는다.
-    var u=ramp((q-.12)/.88),boat=-w*.58*(1+u*.48);
-    place(g,boat,-3+wave,-.1+.12*wave,.85);
-    poly(g,ink,[-19,-5,-8,-1,11,-1,19,-6,10,4,-12,4]);
-    stroke(g,-19,-5,19,-6,7,2.5,'#af602f',gold);g.restore();
-    if(!a.fin){
-      place(g,boat*(1-u)+5*u,-12-10*sin(pi*u)+16*u*u,.16+u*.55,.52);
-      g.globalAlpha*=1-ramp((u-.92)/.08);
-      a.girl(g,3*wave,0);g.restore();
+  }else if(a.fin){
+    g.translate(20,0);
+    if(!short)dawn(g,ramp((d-.08)*5));
+    for(var m=-3;m<=3;m++){
+      var height=(39-2*m*m)*splash,x=m*(calm?9:13*out(d*5));
+      stroke(g,m*3,6,x,-height,m*4,10*splash,sky,snow);
+      if(!short)grain(g,x,-height-5,m,.94);
     }
-    if(a.fin&&!calm)for(var m=-3;m<=3;m++){
-      var height=(27-Math.abs(m)*4)*sin(pi*sat(d*2.1));
-      stroke(g,4,1,4+m*out(d*3)*11,-height,m*3,4,blue,sky);
-      grain(g,4+m*out(d*3)*11,-height-2,m,.94);
-    }
+    oval(g,0,4,13,3,'#fff6c1');
   }
 });
 function foam(g,p){
@@ -331,7 +380,8 @@ function foam(g,p){
     stroke(g,p.x+j*8,p.y+6,p.x+j*r*.87,p.y-5,-14*j,1,sky,snow);
   }
 }
-function drift(g,p,t){
+function drift(g,p,t,v){
+  if(v.sim&&v.sim.result)return;
   var origin=p.origin||[p.x,p.y-24],r=ramp(t);
   g.translate(origin[0],origin[1]);
   // 마지막 한 겹이 풀리며 꽃잎이 동료 발밑으로 내려온다.

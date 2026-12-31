@@ -24,7 +24,8 @@ module.exports=async(p,shot,L)=>{
       const c=v.skSeq[cast.qid],track=c.bell;
       const prefix=[key,mode,enemy].join('/');
       function check(ok,why){if(!ok)bad.push(prefix+' '+why);}
-      let n=0,cut=false,actual=0,drawn=0,finish=false;
+      let n=0,cut=false,actual=0,drawn=0,finish=false,wide=false;
+      const swing=[];
       const drawnFx=new Set();
       function step(events){
         for(const e of events){
@@ -51,6 +52,29 @@ module.exports=async(p,shot,L)=>{
           D.skfx.KINDS[f.k].draw(g,f,f.t/f.dur,v.time,v,f.x*16+8,f.y*16+8);
         }
         check(g.getTransform().isIdentity&&g.globalAlpha===1,'그림 상태');
+        const h=track.marks[n-1],age=h&&v.gclk-h.at;
+        if(h&&!cut&&!h.echo&&swing.length<track.punch&&age>=.105){
+          // 주먹과 마을이 없는 종 아래쪽에서 양옆의 실루엣을 비교한다.
+          const z=track.scale,x=track.x*16+8,y=track.y*16+8+track.top;
+          function lip(s){
+            const data=g.getImageData(Math.round(x+18*s*z)-2,Math.round(y+28*z),4,5).data;
+            let count=0;
+            for(let j=3;j<data.length;j+=4)if(data[j]>205)count++;
+            return count;
+          }
+          swing.push(lip(-h.s)-lip(h.s));
+        }
+        if(finish&&!wide&&age>=.36){
+          // 마지막 울림이 양쪽으로 번진 뒤의 발밑만 잰다. 각성의 집과 제비는 위에 있다.
+          const row=g.getImageData(0,track.y*16+8,192,18).data;
+          let lo=192,hi=-1;
+          for(let j=3;j<row.length;j+=4)if(row[j]>50){
+            const x=(j>>2)%192;
+            lo=Math.min(lo,x);hi=Math.max(hi,x);
+          }
+          check(mode==='calm'?hi-lo>=85&&hi-lo<=92:hi-lo>=142,'울림 너비 '+(hi-lo));
+          wide=true;
+        }
         if(cut||drawn<n){
           const data=g.getImageData(0,0,192,160).data;
           const visible=data.some(a=>a!==0);
@@ -58,6 +82,12 @@ module.exports=async(p,shot,L)=>{
           if(visible){
             if(mode==='full'&&!inherit&&!enemy)samples.add(cv.toDataURL());
             drawn=n;
+            const result=sim.result;
+            sim.result='win';
+            g.clearRect(0,0,192,160);
+            for(const f of v.skfx)if(f.a===track)D.skfx.KINDS[f.k].draw(g,f,f.t/f.dur,v.time,v,f.x*16+8,f.y*16+8);
+            check(!g.getImageData(0,0,192,160).data.some(a=>a!==0),'종료 뒤 잔상 '+n);
+            sim.result=result;
           }
         }
         if(cut)check(!v.scenes.length,'중단 뒤 끝동작');
@@ -75,6 +105,10 @@ module.exports=async(p,shot,L)=>{
       check(actual>0&&drawnFx.size===1&&drawnFx.has('dawnbell'),'타격과 전용 그림');
       check(cut===(mode==='cancel')&&finish!==cut,'마지막');
       check(n===(cut?1:aw?8:3),'횟수 '+n);
+      if(!cut){
+        check(wide&&swing.length===(aw?4:3),'주먹마다 반동 검사 '+swing);
+        check(swing.every(x=>mode==='calm'?Math.abs(x)<=3:x>=8),'종의 기울기 '+swing);
+      }
       check(!v.skSeq[cast.qid]&&!v.skfx.some(f=>f.a===track),'여운 종료');
       if(mode==='move')check(track.x===5&&track.allies.length===1&&actual===15,'여진은 제자리, 정화는 이동');
       if(!cut)counts[key]=n;

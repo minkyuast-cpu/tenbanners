@@ -8,32 +8,30 @@ var ink='#261331',plum='#522151',wine='#962957',rose='#ff527e',pink='#ffa2bf',go
 function small(v){return v.lite||v.lowFx||v.fxK<1||v.calmN;}
 function paint(name,layer,fn){
   D.skfx.kind(name,{L:layer,draw:function(g,p,f,time,v,x,y){
-    if(p.a.cancel)return;
+    if(p.a.cancel||v.sim.result)return;
     g.save();
     try{fn(g,v,p.a,p,f,x,y);}finally{g.restore();}
   }});
 }
-// 날개 뿌리, 손목, 깃 끝의 높이를 달리해 바람을 밀 때 끝부터 휘게 한다.
+// 끝이 갈라진 긴 바깥깃. 깃마다 벌어지는 각도가 달라 한 번 그린 결을 돌려 쓴다.
+var stamp=P.stamps(true);
+function plume(g,odd){
+  g.beginPath();g.moveTo(0,0);
+  g.quadraticCurveTo(17,-13,42,-6);g.lineTo(37,-4);
+  g.quadraticCurveTo(48,-6,62,-9);g.quadraticCurveTo(52,3,39,5);
+  g.lineTo(42,2);g.quadraticCurveTo(17,10,0,0);g.closePath();
+  g.lineWidth=1.3;g.strokeStyle=pink;g.stroke();g.fillStyle=odd?ink:'#421b42';g.fill();
+  stroke(g,1,0,57,-7,5,4,odd?plum:wine,pink);
+  stroke(g,2,-1,31,-6,-3,3,rose,paper);
+}
 function wing(g,beat,fold,lite){
-  var h=-10+9*beat,l=48-19*fold,w=h-16+17*beat+12*fold;
-  g.lineJoin='round';g.lineWidth=1.2;g.strokeStyle=pink;g.fillStyle=ink;
-  g.beginPath();g.moveTo(2,2);g.quadraticCurveTo(8,h-6,19,h-3);
-  g.quadraticCurveTo(l-9,h-2,l,w);
-  for(var i=0;i<5;i++){
-    var x=l-i*(4+fold),y=w+i*(6-2*beat);
-    g.quadraticCurveTo(x-2,y+6,x-13,y+8);
-    if(i<4)g.lineTo(x-4-fold,y+6-2*beat);
+  var n=lite?5:7;
+  for(var i=0;i<n;i++){
+    var q=i/(n-1),a=(-.69+1.48*q)*(1-.85*fold)+beat*(.24-.12*q)+.62*fold;
+    place(g,3*q,5*q,a,(.91-.51*q*q)*(1-.53*fold));
+    stamp(g,i%2,-1,-11,65,21,plume,i%2);g.restore();
   }
-  g.quadraticCurveTo(10,10,2,2);g.closePath();g.stroke();g.fill();
-  g.beginPath();
-  for(i=0;i<4;i++){
-    g.moveTo(l-i*4-3,w+i*(6-2*beat)+3);
-    g.quadraticCurveTo(20,h+5+i*3,5,3);g.lineTo(19,h+3+i*4);
-  }
-  g.fillStyle=wine;g.fill();
-  if(!lite)poly(g,plum,[3,2,13,h,23,h,33,h+1,23,h+5,29,h+6,19,h+9,24,h+11,13,5]);
-  stroke(g,3,2,29,h+1,-9,5,rose,paper);
-  if(!lite)stroke(g,9,2,25,h+6,3,2.5,rose,gold);
+  stroke(g,0,2,27,beat*6-5+14*fold,-13,8,rose,gold);
 }
 // 봉한 편지의 덮개가 열릴 때 안쪽의 색이 보이고, 두 귀가 꺾이면서 제비의 날개로 이어진다.
 function letter(g,open,fold,sheet){
@@ -59,21 +57,23 @@ function letter(g,open,fold,sheet){
   }
 }
 function head(v,a){
-  // 여백이 좁은 기술 구경에서도 봉투 윗변은 보이게 하되 그림자와 꽂힌 깃의 자리는 바꾸지 않는다.
-  var k=v.k||1,top=(v.cam&&v.cam.y||0)+24+((v.inset&&v.inset.top)||0)/k;
-  var room=!v.skillPreview&&v.H/k>170?max(40,126/k):26;
-  return max(a.y*16-room,min(top,a.y*16-7));
+  // 기술 이름 아래와 어깨 사이에 봉투를 두어, 화면이 따라올 때도 달과 날개가 떨어지지 않는다.
+  var top=(v.cam&&v.cam.y||0)+29+((v.inset&&v.inset.top)||0)/(v.k||1);
+  return max(a.y*16-18,min(top,a.y*16-7));
 }
 R.start=function(c,big){
   var origin=c.e.from||[c.ux,c.uy],end=c.S.beats[0];
   var a=c.post={x:origin[0],y:origin[1],at:c.V.gclk,mark:c.V.gclk,end:end,n:0,big:big,fin:false,cancel:false};
   c.dim(end+.32).castPose(rose).sfx('swoosh');
+  a.cast=c.v&&c.v.cast;
+  (c.V.scenes||[]).forEach(function(p){
+    if(p.qid===c.qid&&p.caster===c.u.id&&p.sk===c.e.sk){p.post=a;p.field=c.V.sim;}
+  });
   c.fx('narae_wings',{a:a,x:a.x,y:a.y,dur:end+.46});
   if(big)c.fx('narae_letter',{a:a,x:a.x,y:a.y,dur:end+.29});
 };
 R.cancel=function(c){
-  if(c.post)c.post.cancel=true;
-  if(c.V.ultDim&&c.V.ultDim.id===c.u.id)c.V.ultDim=null;
+  if(c.post){c.post.cancel=true;M.cancelPose(c,c.post);}
 };
 R.step=function(c,last){
   var a=c.post,hits=[];
@@ -91,28 +91,33 @@ R.step=function(c,last){
   c.boom('slash').shake(a.big?.24:.15).stop(.05);
   c.fx('narae_arrive',{a:a,x:c.u.x,y:c.u.y,dur:.46});
   if(a.big&&!c.calm&&!(c.V.fxK<1)){
-    (c.V.scenes||[]).forEach(function(p){
-      if(p.qid===c.qid&&p.caster===c.u.id&&p.sk===c.e.sk)p.post=a;
-    });
     c.fx('narae_reply',{a:a,x:a.x,y:a.y,x1:c.u.x,y1:c.u.y,dur:1.2});
   }
 };
+// 봉인이 벗겨지면서 달그늘이 비켜난다. 마지막에 온달 위로 두 날개를 한 번에 내리친다.
+function moon(g,shade,lite){
+  var r=lite?28:33;
+  if(!lite)oval(g,0,0,r+6,r+6,'#ffe5b642');
+  oval(g,0,0,r,r,gold);oval(g,0,0,r-1,r-1,paper);g.save();g.clip();
+  if(!lite){
+    oval(g,-14,-15,5,5,'#fbd99b');oval(g,-7,-20,2,2,'#fbd99b');
+    oval(g,18,9,7,7,'#ffeab0');
+  }
+  if(shade>0)oval(g,r*2-(r*2-11)*shade,9,r-1,r-1,ink);
+  g.restore();
+}
 paint('narae_wings',0,function(g,v,a,p,f,x,y){
   var lite=small(v),calm=v.calmN,t=v.gclk-a.at,dt=v.gclk-a.mark;
-  var u=calm?1:out(t*5),fold=calm?0:a.fin?ramp(dt*3.4):1-u;
-  var beat=calm?-.22:a.fin?sin(10*dt):-.52*cos(8*t)+.45*sin(14*dt)*sat(1-dt*4);
-  var cy=a.big?head(v,a):y-9;
+  var u=calm?1:out(t*6),fold=calm?0:a.fin?ramp((dt-.13)*4):1-u;
+  var lift=ramp((t/a.end-.56)*2.5);
+  var beat=calm?0:a.fin?-1+2*out(dt*8):.5*sin(t*9)*(1-lift)-lift;
+  var cy=a.big?head(v,a):y-10;
   g.globalAlpha*=P.fade(f,.05,.72);
-  place(g,x,cy,0,(a.big?1.08:.9)*(lite?.74:1)*(.62+.38*u));
-  if(a.big){
-    var r=21+2*sin(pi*a.n/5);
-    if(!lite)oval(g,0,0,r+4,r+4,'#ffaebb42');
-    oval(g,0,0,r,r,gold);oval(g,0,0,r-1,r-1,paper);
-    oval(g,0,-3,r-3,r-3,plum);
-    if(!lite)for(var j=-1;j<=1;j+=2)B.spark(g,j*17,-15,3+sin(t*13+j),paper,1);
-  }
+  place(g,x,cy,0,(lite?.83:1)*(.68+.32*u));
+  if(a.big)moon(g,calm?.76:1-ramp((t/a.end-.32)*1.47),lite);
   for(var i=-1;i<=1;i+=2){
-    g.save();g.scale(i,1);g.translate(a.big?9:1,0);wing(g,beat,fold,lite);g.restore();
+    g.save();g.scale(a.big?i:i*1.13,1);g.translate(a.big?12:3,a.big?13:0);
+    wing(g,beat,fold,lite);g.restore();
   }
   g.restore();
 });
@@ -122,17 +127,28 @@ paint('narae_letter',1,function(g,v,a,p,f,x){
   if(a.fin&&!v.calmN&&!(v.fxK<1))g.globalAlpha*=1-ramp((v.gclk-a.mark)*8);
   g.globalAlpha*=P.fade(f,.05,.78);
   place(g,x,head(v,a),0,(small(v)?.79:1.05)*(v.calmN?1:out(t*6)));
+  // 본편에서는 펼쳐진 덮개가 머리 위 기술 이름에 닿기 전에 봉투를 앞으로 기울인다.
+  if(!v.skillPreview&&v.H/v.k>170){g.translate(0,1+4*open);g.scale(1,1-.37*open);}
   letter(g,open,0,sheet);g.restore();
 });
 // 깃촉이 닿은 곳은 원점이다. 바람에 들릴 때만 깃대와 깃촉이 함께 떠오른다.
-function quill(g,r,lite){
-  g.scale(r,r);
+function quill(g,lite){
   g.beginPath();g.moveTo(0,1);g.quadraticCurveTo(-9,-11,1,-24);
   g.lineTo(1,-17);g.lineTo(3,-19);g.quadraticCurveTo(4,-15,3,-11);
   g.lineTo(5,-13);g.quadraticCurveTo(4,-6,0,1);g.closePath();
-  g.lineWidth=1.2;g.strokeStyle=pink;g.stroke();g.fillStyle=ink;g.fill();
+  g.lineWidth=2.2;g.strokeStyle=paper;g.stroke();g.fillStyle=ink;g.fill();
   stroke(g,0,3,0,-20,-4,2.4,rose,paper);
   if(!lite)poly(g,gold,[-3,-7,0,-9,3,-9,-1,-5]);
+}
+// 마지막 편지에서만 그림자 제비가 솟는다. 갈라진 꼬리가 깃촉에 닿았다가 풀린다.
+function shadow(g,f){
+  var u=out(f),w=14-10*sin(pi*u);
+  g.translate(0,-6-20*u);
+  g.beginPath();g.moveTo(0,-9);g.lineTo(2,-5);
+  g.quadraticCurveTo(7,-w,16,-w);g.quadraticCurveTo(10,-w+4,3,0);
+  g.lineTo(5,8);g.lineTo(0,4);g.lineTo(-5,8);g.lineTo(-3,0);
+  g.quadraticCurveTo(-10,-w+4,-16,-w);g.quadraticCurveTo(-7,-w,-2,-5);
+  g.closePath();g.strokeStyle=paper;g.lineWidth=1.5;g.stroke();g.fillStyle=ink;g.fill();
 }
 paint('narae_strike',1,function(g,v,a,p,f){
   var lite=small(v),calm=v.calmN,first=!p.last&&!a.big;
@@ -149,14 +165,20 @@ paint('narae_strike',1,function(g,v,a,p,f){
       stroke(g,x+(hx-x)*arc,y+(hy-y)*arc,x,y,s*11*arc,2.6*arc,'#ff749586','#ffe6afcb');
     }
     place(g,x,y,-k,1);
-    if(!a.big)quill(g,(lite?.62:.82)*(first?1:1.24),lite);
+    if(!a.big){
+      var size=(lite?.68:.9)*(first?1:1.28);
+      g.save();g.scale(size,size);stamp(g,lite?'small':'quill',-6,-26,14,31,quill,lite);g.restore();
+    }
     else{
+      if(p.last&&!lite){
+        g.save();g.scale(.8,.8);shadow(g,f);g.restore();
+      }
       var r=p.last?16:11;
       stroke(g,0,-r*1.6,0,r*.55,-4,7,plum,rose);
       poly(g,paper,[1,-r*1.55,-3,-r*.45,1,r*.5,-1,-r*.45]);
     }
     B.spark(g,0,0,(p.last?9:6)*(1-speed),paper,1);
-    if(p.last&&!lite)stroke(g,-9,-6,9,3,3,3*(1-speed),rose,paper);
+    if(p.last&&!lite&&!a.big)stroke(g,-13,-6,13,3,3,5*(1-speed),rose,paper);
     g.restore();
   }
 });
@@ -166,7 +188,7 @@ paint('narae_arrive',0,function(g,v,a,p,f,x,y){
   place(g,x,y+6,0,1);g.scale(1,.35);
   B.ring(g,0,0,7+u*16,2,pink,1);g.restore();
   if(!small(v))for(var i=-1;i<=1;i+=2){
-    place(g,x+i*(6+11*u),y+8-10*sin(f*pi),i*u,.55);quill(g,1,true);g.restore();
+    place(g,x+i*(6+11*u),y+8-10*sin(f*pi),i*u,.55);quill(g,true);g.restore();
   }
 });
 // 땅을 떠난 곳에서 접힌 종이가 마지막 판정 뒤 실제로 옮긴 곳까지 한 번에 미끄러져 간다.
@@ -174,6 +196,7 @@ D.SKFX.w_narae_x.motion='편지가 제비로 접혀 새 자리로 날아온다';
 var solo=M.solo.narae={};
 solo.delay=0;solo.span=1.2;
 solo.scene=function(g,p){
+  if(p.field&&p.field.result)return;
   stroke(g,p.x-11,p.y+5,p.x+11,p.y+5,4,2,rose,paper);
 };
 function reply(g,v,a,t,lite){
@@ -204,7 +227,7 @@ function reply(g,v,a,t,lite){
   g.restore();
 }
 solo.draw=function(g,p,t,v){
-  if(p.post)reply(g,v,p.post,t,false);
+  if(p.post&&p.post.land&&!p.post.cancel&&!v.sim.result)reply(g,v,p.post,t,false);
 };
 // 자동 절약 중에는 장면을 만들지 않아도 답장은 한 번만 돌려준다.
 paint('narae_reply',1,function(g,v,a,p,f){

@@ -1,8 +1,10 @@
 // 전민 — 기술 표를 고친 뒤 값이 얼마나 달라졌는지 (머리 없이): 고친 기술마다 옛 표(DS.skfx.DEFS[id].was)와 새 표로 같은 무리를 쳐 피해 합 · 보호막 합을 견준다.
 //   node tools/skdmg.js            허수아비(움직이지 않는 적 여섯)에게 — 박자 · 자리를 모두 받은 합
 //   node tools/skdmg.js live [n]   살아 움직이는 적(붙어 싸우는 고블린 여섯)에게 n 번 — 예고 낙하 · 자리를 비켜서는 몫까지 든 평균
+//   ONLY=w_simcheong,w_simcheong_x node tools/skdmg.js live 60 --snapshot   두 판에서 같은 씨앗으로 실행해 각 결과를 대조한다.
 'use strict';
-const D = require('./load.js')(), live = process.argv[2] === 'live', N = +process.argv[3] || 40;
+const snapshot = process.argv.includes('--snapshot'), args = process.argv.slice(2).filter(a => a !== '--snapshot');
+const D = require('./load.js')(), live = args[0] === 'live', N = +args[1] || 40;
 const W = 17, H = 13, rows = []; for (let y = 0; y < H; y++) rows.push('.'.repeat(W));
 function mk(id, cls, L, x, y) {
   const ch = { cls, L, id }, t = D.tierOfL(L); D.stdGear(ch, t); const st = D.charStats(ch), C = D.CLASSES[cls];
@@ -35,8 +37,18 @@ function run(id, seed) {
 }
 const ids = process.env.ONLY ? process.env.ONLY.split(',') : Object.keys(D.skfx.DEFS);
 if (process.env.NODZ) ids.forEach(id => { if (D.SKILLS[id].fall) D.SKILLS[id].fall.dz = 0; });      // 견줌: 예고 칸을 붉은 칸으로 치지 않을 때
-console.log((live ? 'live ×' + N : 'dummies') + '   id            old dmg(hits) → new dmg(hits)   ratio    shield old → new');
+if (!snapshot) console.log((live ? 'live ×' + N : 'dummies') + '   id            old dmg(hits) → new dmg(hits)   ratio    shield old → new');
 for (const id of ids) {
+  if (!D.SKILLS[id]) throw Error(id + ' 기술 없음');
+  if (snapshot) {
+    for (let i = 0; i < (live ? N : 1); i++) {
+      const seed = 11 + i, result = run(id, seed);
+      if (!result.ok || result.left) throw Error(id + ' 시전 또는 종료 실패 ' + seed);
+      console.log(JSON.stringify({ id, seed, ...result }));
+    }
+    continue;
+  }
+  if (!D.skfx.DEFS[id]?.was) throw Error(id + ' 옛 수치표 없음. --snapshot 으로 두 판의 실행 결과를 대조하세요.');
   const S = D.SKILLS[id], cur = JSON.parse(JSON.stringify(S)), was = D.skfx.DEFS[id].was, a = { dmg: 0, hits: 0, shd: 0 }, b = { dmg: 0, hits: 0, shd: 0 }, n = live ? N : 1;
   const set = (o) => { for (const k of ['eff', 'beats', 'fall', 'zone', 'tempo']) { if (o[k] === undefined) delete S[k]; else S[k] = JSON.parse(JSON.stringify(o[k])); } };
   for (let i = 0; i < n; i++) { set(was); const r = run(id, 11 + i); a.dmg += r.dmg; a.hits += r.hits; a.shd += r.shd; set(cur); const q = run(id, 11 + i); b.dmg += q.dmg; b.hits += q.hits; b.shd += q.shd; if (q.left) console.log('  !! ' + id + ' left pending ' + q.left); }

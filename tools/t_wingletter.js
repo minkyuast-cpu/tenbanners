@@ -6,6 +6,7 @@ module.exports=async(page,shot,L)=>{
     const D=DS,cv=document.createElement('canvas'),g=cv.getContext('2d',{willReadFrequently:true});
     cv.width=192;cv.height=160;
     const bad=[],frames=new Set(),counts={},save=JSON.stringify(D.G.save);
+    let endings=0;
     function run(aw,mode,enemy,inherit){
       const base=D.wiUlt('narae',aw),key=inherit?D.ascUltSk(base):base;
       const s=D.skillSample('fly',D.WI.narae,key,true),m=s.sim,u=m.byId[m.heroId];
@@ -27,6 +28,25 @@ module.exports=async(page,shot,L)=>{
       check(a.big===aw&&a.n===0&&!a.land,'준비');
       let n=0,hit=0,total=0,done=false,cut=false,move=false,reply=false;
       const dt=mode==='fast'?.2:1/30;
+      let shaded=0,still;
+      function layer(which){
+        g.clearRect(0,0,192,160);
+        for(const f of v.skfx){
+          if(f.a!==a)continue;
+          if(which==='cast'?f.k==='narae_reply':which&&which!==f.k)continue;
+          D.skfx.KINDS[f.k].draw(g,f,f.t/f.dur,v.time,v,16*f.x+8,16*f.y+8);
+        }
+        if(!which){
+          D.direction.draw(v,g,0);D.direction.draw(v,g,1);D.ultMotion.draw(v,g,1);
+        }
+      }
+      // 봉투 뒤의 달과 양쪽 바깥깃을 따로 잰다. 색이 바뀌어도 명암으로 구별되어야 한다.
+      function light(x,y,w,h){
+        const px=g.getImageData(a.x*16+8+x,a.y*16+8+y,w,h).data;
+        let n=0;
+        for(let i=0;i<px.length;i+=4)if(px[i+3]>180&&px[i]+px[i+1]+px[i+2]>570)n++;
+        return n;
+      }
       for(let i=0;i<2.6/dt;i++){
         if(mode==='cancel'&&n===1&&!cut)u.dead=true;
         m.t+=dt;v.time+=dt;m.seqTick(dt);
@@ -52,21 +72,42 @@ module.exports=async(page,shot,L)=>{
         }
         check(n===a.n&&done===a.fin&&!!a.land===done&&cut===a.cancel,'판정 '+n);
         v.skFrame(dt);
-        g.clearRect(0,0,192,160);
-        for(const f of v.skfx.filter(z=>z.a===a)){
-          if(f.k==='narae_reply')continue;
-          D.skfx.KINDS[f.k].draw(g,f,f.t/f.dur,v.time,v,16*f.x+8,16*f.y+8);
-        }
+        layer('cast');
         if(n!==prev||cut){
           check(g.getImageData(0,0,192,160).data.some(b=>b)!==cut,'중단 그림 '+n);
           if(mode==='full'&&!inherit)frames.add(cv.toDataURL());
         }
         if(done&&m.t-a.end>.45&&m.t-a.end<.7){
-          g.clearRect(0,0,192,160);
-          for(const f of v.skfx.filter(z=>z.a===a&&z.k==='narae_reply'))
-            D.skfx.KINDS[f.k].draw(g,f,f.t/f.dur,v.time,v,16*f.x+8,16*f.y+8);
+          layer('narae_reply');
           D.ultMotion.draw(v,g,1);
           reply=g.getImageData(0,0,192,160).data.some(b=>b);
+        }
+        if(mode==='calm'&&(i===6||i===15)){
+          layer('narae_wings');
+          if(i===6)still=cv.toDataURL();
+          else check(still===cv.toDataURL(),'움직임 줄인 날개와 달');
+        }
+        if(mode==='full'&&!inherit&&!enemy){
+          if(i===6){
+            layer('narae_wings');
+            const side=x=>g.getImageData(a.x*16+8+x,a.y*16-50,22,70).data.filter((b,j)=>j%4===3&&b>180).length;
+            check(side(-61)>480&&side(39)>480,'두 날개의 바깥깃');
+            if(aw)shaded=light(-12,-46,24,24);
+          }
+          if(done&&n!==prev&&aw){
+            layer('narae_wings');
+            check(light(-12,-46,24,24)>shaded+350,'온달');
+          }
+          if(done&&n!==prev){
+            const foe=m.units.find(w=>w.side!==u.side&&!w.dead);
+            m.hurt(u,3,foe,{type:'phys'});v.handle(m.drain());
+            check(v.vu[u.id].hit&&a.fin,'옮긴 자리에서 피격');
+          }
+        }
+        if((i===6||done&&n!==prev||i===37)&&!cut){
+          const result=m.result;m.result='win';layer();
+          check(!g.getImageData(0,0,192,160).data.some(b=>b),'종료 뒤 그림 '+i);
+          m.result=result;endings++;
         }
         check(g.getTransform().isIdentity&&g.globalAlpha===1,'붓');
         if(cut)check(!v.scenes.length&&!v.ultDim,'중단 뒤 잔상');
@@ -80,10 +121,10 @@ module.exports=async(page,shot,L)=>{
       for(const mode of ['full','calm','lite','auto','cancel','fast','leave'])run(aw,mode,false,false);
       for(const enemy of [false,true])run(aw,'full',enemy,true);
     }
-    return {bad:bad.slice(0,8),counts,frames:frames.size,errors:D.skfx.stat.err,same:save===JSON.stringify(D.G.save)};
+    return {bad:bad.slice(0,8),counts,endings,over:D.skfx.stat.over,frames:frames.size,errors:D.skfx.stat.err,same:save===JSON.stringify(D.G.save)};
   });
   console.log(JSON.stringify(result));
-  L.assert(!result.bad.length&&result.frames===7&&!result.errors&&result.same,'두 타와 다섯 타, 빠른 전투, 중단, 절약, 양쪽 계승');
+  L.assert(!result.bad.length&&result.frames===7&&!result.errors&&!result.over&&result.endings>30&&result.same,'두 타와 다섯 타, 빠른 전투, 중단, 절약, 양쪽 계승');
   await page.evaluate(()=>{DS.skillPair('narae');document.querySelector('.sg-pair [data-hold]').click();});
   await L.sleep(360);
   let prev=0;

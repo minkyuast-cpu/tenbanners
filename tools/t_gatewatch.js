@@ -4,7 +4,7 @@ module.exports=async(p,shot,L)=>{
   await L.newGame(p,{cls:'inf',hero:'seongdol'});await L.closeAll(p);
   const report=await p.evaluate(()=>{
     const D=DS,cv=document.createElement('canvas'),g=cv.getContext('2d',{willReadFrequently:true});
-    const save=JSON.stringify(D.G.save),bad=[],modes={},counts={},samples=new Set();
+    const save=JSON.stringify(D.G.save),over=D.skfx.stat.over,bad=[],modes={},counts={},samples=new Set();
     cv.width=192;cv.height=160;
     function run(id,aw,mode,enemy,inherit){
       const base=D.wiUlt(id,aw),key=inherit?D.ascUltSk(base):base;
@@ -23,7 +23,22 @@ module.exports=async(p,shot,L)=>{
       const c=v.skSeq[cast.qid],track=c.watch;
       const prefix=[key,mode,enemy].join('/');
       function check(ok,why){if(!ok)bad.push(prefix+' '+why);}
-      let n=0,cut=false,actual=0,drawn=0,finish=false;
+      let n=0,cut=false,actual=0,drawn=0,finish=false,locked=false;
+      const X=track.x*16+8,Y=track.y*16+8;
+      function filled(dx,dy,w,h){
+        const data=g.getImageData(X+dx,Y+dy,w,h).data;
+        let count=0;
+        for(let i=3;i<data.length;i+=4)if(data[i]>128)count++;
+        return count/(w*h);
+      }
+      function paint(){
+        g.clearRect(0,0,192,160);
+        for(const f of v.skfx){
+          if(f.a!==track)continue;
+          drawnFx.add(f.k);
+          D.skfx.KINDS[f.k].draw(g,f,f.t/f.dur,v.time,v,f.x*16+8,f.y*16+8);
+        }
+      }
       const drawnFx=new Set();
       function step(events){
         for(const e of events){
@@ -40,11 +55,33 @@ module.exports=async(p,shot,L)=>{
         }
         check(track.n===n&&track.fin===finish,'박자 '+n);
         check(track.cancel===cut,'중단');
-        g.clearRect(0,0,192,160);
-        for(const f of v.skfx){
-          if(f.a!==track)continue;
-          drawnFx.add(f.k);
-          D.skfx.KINDS[f.k].draw(g,f,f.t/f.dur,v.time,v,f.x*16+8,f.y*16+8);
+        paint();
+        const age=v.gclk-track.mark;
+        if(!cut&&(!n&&age>.14&&age<.15||n>drawn||finish&&!locked&&age>.19)){
+          if(!aw&&!n)check(filled(-23,-41,46,17)<.05,'열린 돌문');
+          if(!aw&&n===1)check(filled(6,-41,28,17)>.85&&filled(-34,-41,28,17)<.12,'한 짝 닫기');
+          if(aw&&n===5)check(filled(-12,34,24,8)===0,'발구름 전 앞쪽 여백');
+          if(finish&&age>.19){
+            locked=true;
+            check(aw?filled(-38,33,76,7)>.83:filled(-42,-42,84,25)>.9,'성벽과 빗장');
+            const base=cv.toDataURL(),who=v.vu[track.wards[0]].u,shd=who.buffs.shd;
+            who.buffs.shd={...shd};paint();
+            check(cv.toDataURL()!==base,'다른 보호막이면 방패 해제');
+            who.buffs.shd=shd;
+            const hitter=sim.units.find(u=>u.side!==hero.side&&!u.dead),hp=who.hp;
+            sim.hurt(who,shd.p,hitter,{type:'phys'});v.handle(sim.drain());paint();
+            check(!who.buffs.shd&&who.hp===hp&&cv.toDataURL()!==base,'피격으로 깨진 방패');
+            if(aw&&mode==='full'){
+              g.clearRect(0,0,192,160);D.ultMotion.draw(v,g,1);
+              check(filled(45,-13,26,31)>.05&&filled(-71,-13,26,31)>.05,'성벽 양쪽의 깃발');
+            }
+          }
+          const result=sim.result;
+          sim.result='win';paint();
+          D.ultMotion.draw(v,g,1);
+          for(const scene of v.scenes)scene.draw(g,scene);
+          check(!g.getImageData(0,0,192,160).data.some(a=>a),'종료 뒤 그림 '+n);
+          sim.result=result;paint();
         }
         check(g.getTransform().isIdentity&&g.globalAlpha===1,'그림 상태');
         if(cut||drawn<n){
@@ -68,7 +105,7 @@ module.exports=async(p,shot,L)=>{
         step(events);
       }
       check(actual>0&&drawnFx.size===1&&drawnFx.has('gatewatch'),'타격과 전용 그림');
-      check(cut===(mode==='cancel')&&finish!==cut,'마지막');
+      check(cut===(mode==='cancel')&&finish!==cut&&locked===finish,'마지막');
       check(n===(cut?1:aw?6:2),'횟수 '+n);
       check(!v.skSeq[cast.qid]&&!v.skfx.some(f=>f.a===track),'여운 종료');
       if(!cut)counts[key]=n;
@@ -78,10 +115,10 @@ module.exports=async(p,shot,L)=>{
       for(const mode of ['full','auto','lite','calm','cancel'])run(id,aw,mode,false,false);
       for(const enemy of [false,true])run(id,aw,'full',enemy,true);
     }
-    return {bad:bad.slice(0,8),counts,modes,frames:samples.size,errors:D.skfx.stat.err,same:save===JSON.stringify(D.G.save)};
+    return {bad:bad.slice(0,8),counts,modes,over:D.skfx.stat.over-over,frames:samples.size,errors:D.skfx.stat.err,same:save===JSON.stringify(D.G.save)};
   });
   console.log(JSON.stringify(report));
-  L.assert(!report.bad.length&&report.frames===8&&!report.errors&&report.same,'시전·중단·절약·양쪽 계승과 8개 박자');
+  L.assert(!report.bad.length&&report.frames===8&&!report.over&&!report.errors&&report.same,'시전·중단·절약·양쪽 계승과 8개 박자');
   for(const id of ['seongdol']){
     await p.evaluate(id=>{DS.skillPair(id);document.querySelector('.sg-pair [data-hold]').click();},id);
     await L.sleep(360);

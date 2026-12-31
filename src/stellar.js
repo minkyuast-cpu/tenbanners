@@ -145,7 +145,7 @@ function night(g,p,f,x,y) {
   }
 }
 X.kind('stellar', { L:1, draw:function(g,p,f,time,V,x,y) {
-  if (V.calmN || V.lite || f>=1 || f<=0) return;
+  if ((V.sim && V.sim.result) || V.calmN || V.lite || f>=1 || f<=0) return;
   g.save();
   try {
     var directed=DS.direction && DS.direction.book[p.id] && p.id!=='junghyuk';

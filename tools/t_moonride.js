@@ -4,7 +4,7 @@ module.exports=async(p,shot,L)=>{
   await L.newGame(p,{cls:'cav',hero:'dalma'});await L.closeAll(p);
   const report=await p.evaluate(()=>{
     const D=DS,cv=document.createElement('canvas'),g=cv.getContext('2d',{willReadFrequently:true});
-    const save=JSON.stringify(D.G.save),bad=[],modes={},samples=new Set(),lands={};
+    const save=JSON.stringify(D.G.save),bad=[],modes={},samples=new Set(),lands={},leaps={};
     cv.width=192;cv.height=160;
     function run(aw,mode,enemy,inherit){
       const base=D.wiUlt('dalma',aw),key=inherit?D.ascUltSk(base):base;
@@ -17,7 +17,7 @@ module.exports=async(p,shot,L)=>{
       }
       const v=new D.View(cv);
       v.setScene(sim,{rows:s.rows,theme:'grass',seed:61,pois:[],decor:[]});
-      v.W=192;v.H=104;v.cam={x:0,y:10};v.k=v.spd=1;v.onScreen=()=>true;v.sfx=()=>{};v.vu={};
+      v.W=192;v.H=104;v.cam={x:0,y:-4};v.k=v.spd=1;v.onScreen=()=>true;v.sfx=()=>{};v.vu={};
       v.lite=mode==='lite'||mode==='auto';v.lowFx=mode==='auto';v.calmN=mode==='calm';v.fxK=mode==='lite'?.55:1;
       sim.units.forEach(u=>v.vu[u.id]=v.mkVu(u,true));sim.drain();v.skClock();
       hero.busy=0;
@@ -27,6 +27,12 @@ module.exports=async(p,shot,L)=>{
       const track=v.skSeq[cast.qid].moon;
       function check(ok,why){if(!ok)bad.push([key,mode,enemy,why].join('/'));}
       let n=0,cut=false,count=0,hits=0,finish=false,guide=false;
+      const path=[],curve=g.bezierCurveTo;
+      // 기수의 몸통을 그린 좌표를 잰다. 달과 칼빛이 커져도 말의 이동 거리에는 들어가지 않는다.
+      function horse(...args){
+        const m=this.getTransform();path.push([m.e,m.f]);curve.apply(this,args);
+      }
+      function paint(f){D.skfx.KINDS[f.k].draw(g,f,f.t/f.dur,v.time,v,f.x*16+8,f.y*16+8);}
       const dt=mode==='rush'?.2:1/30;
       for(let i=0;i<Math.ceil(2.6/dt);i++){
         if(mode==='cancel'&&n===1&&!cut)hero.dead=true;
@@ -57,12 +63,23 @@ module.exports=async(p,shot,L)=>{
         g.clearRect(0,0,192,160);
         for(const f of v.skfx){
           if(f.a!==track||f.k==='moonGuide')continue;
-          D.skfx.KINDS[f.k].draw(g,f,f.t/f.dur,v.time,v,f.x*16+8,f.y*16+8);
+          if(f.k==='moonRider')g.bezierCurveTo=horse;
+          paint(f);g.bezierCurveTo=curve;
         }
         if(cut||changed){
           const visible=g.getImageData(0,0,192,160).data.some(a=>a!==0);
           check(visible!==cut,'그림 '+n);
           if(mode==='full'&&!inherit)samples.add(cv.toDataURL());
+        }
+        if(changed){
+          const w=v.vu[hero.id],rider=v.skfx.find(f=>f.a===track&&f.k==='moonRider');
+          function pose(){g.clearRect(0,0,192,160);paint(rider);return cv.toDataURL();}
+          const original=pose(),old=w.hit;w.hit={t:.5};
+          if(rider.t>0)check((pose()!==original)===!v.calmN,'피격 자세');
+          w.hit=old;
+          const result=sim.result;sim.result='win';g.clearRect(0,0,192,160);
+          v.skfx.filter(f=>f.a===track).forEach(paint);
+          check(!g.getImageData(0,0,192,160).data.some(a=>a!==0),'전투 종료');sim.result=result;
         }
         const fx=v.skfx.find(f=>f.k==='moonGuide'&&f.a===track);
         if(fx&&fx.t>.4&&fx.t<.8){
@@ -71,8 +88,15 @@ module.exports=async(p,shot,L)=>{
           guide=g.getImageData(0,0,192,160).data.some(a=>a!==0);
         }
         check(g.getTransform().isIdentity&&g.globalAlpha===1,'그림 상태');
-        if(cut)check(!v.scenes.length,'중단 뒤 끝동작');
+        if(cut)check(!v.scenes.length&&!v.vu[hero.id].cast,'중단 뒤 끝동작');
         v.skFrame(dt);
+      }
+      if(v.calmN)check(!path.length,'정지한 달');
+      if(mode==='full'||mode==='lite'){
+        const span=i=>Math.round(Math.max(...path.map(p=>p[i]))-Math.min(...path.map(p=>p[i])));
+        const dx=span(0),dy=span(1);
+        if(!inherit)leaps[mode+(aw?'보름':'반달')]=[dx,dy];
+        check(dx>=(inherit?80:42)&&dy>=(aw?16:9),'도약 '+[dx,dy]);
       }
       check(guide===(aw&&mode==='auto'),'자동 절약 등불');
       check(hits===count&&hits>0&&n===(cut?1:aw?5:2),'판정 '+[n,hits,count]);
@@ -84,7 +108,7 @@ module.exports=async(p,shot,L)=>{
       for(const mode of ['full','auto','lite','calm','cancel','rush','leave'])run(aw,mode,false,false);
       for(const enemy of [false,true])run(aw,'full',enemy,true);
     }
-    return {bad:bad.slice(0,8),lands,modes,frames:samples.size,errors:D.skfx.stat.err,same:save===JSON.stringify(D.G.save)};
+    return {bad:bad.slice(0,8),lands,leaps,modes,frames:samples.size,errors:D.skfx.stat.err,same:save===JSON.stringify(D.G.save)};
   });
   console.log(JSON.stringify(report));
   L.assert(!report.bad.length&&report.frames===7&&!report.errors&&report.same,'시전·중단·절약·양쪽 계승과 7개 박자');
