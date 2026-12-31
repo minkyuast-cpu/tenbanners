@@ -36,7 +36,7 @@ module.exports=async function(page,shot,L,ids,pick,before,prefix){
             if (v.W !== cv.clientWidth || v.H !== cv.clientHeight) v.resize();
             v.k0 = v.kb = v.k = v.W / 176; v.cam.x = 0; v.cam.y = (144 - v.H / v.k) / 2;
             now = 0; v.frame(1 / 30, r.sim.drain());
-            if (DS.SKFX[sid].own && v.skfx.length && (kind || v.skfx.some(p => p.a && v.skLast[r.sim.heroId] && p.a === v.skLast[r.sim.heroId].motionState))) { now += v.skfx.length; seen++; }      // 7.4.0 명품 필살기는 제 조각을 여럿 쓴다 (ultfx.js)
+            if (DS.SKFX[sid].own && v.skfx.length && (kind || (DS.sk2 && DS.sk2.HERO[id]) || v.skfx.some(p => p.a && v.skLast[r.sim.heroId] && p.a === v.skLast[r.sim.heroId].motionState))) { now += v.skfx.length; seen++; }      // 7.4.0 명품 필살기는 제 조각을 여럿 쓴다 · sk2 영웅은 K.reg 로 건 제 조각을 그린다 (ultfx.js)
             if (now) { frames++; if (now > most) most = now; }
           }
         } catch (x) { thrown = thrown || String(x && x.message); }
@@ -90,9 +90,11 @@ module.exports=async function(page,shot,L,ids,pick,before,prefix){
               if(j){sim.t+=.05;sim.seqTick(.05);}
               v.time=sim.t;v.skClock();v.handle(sim.drain());v.skFrame(.05);
               const state=v.skLast[u.id].motionState;
-              for(const p of v.skfx)if(p.a&&p.a===state){
+              const sk2=DS.sk2&&DS.sk2.HERO[id];      // sk2 영웅: K.reg 로 건 제 조각 모두를 제 자리에 그린다
+              for(const p of v.skfx)if(sk2||(p.a&&p.a===state)){
                 n=0;pieces++;
-                X.KINDS[p.k].draw(g,p,p.t/p.dur,v.time,v);
+                if(sk2)X.KINDS[p.k].draw(g,p,p.t/p.dur,v.time,v,(p.x||0)*16+8,(p.y||0)*16+8);
+                else X.KINDS[p.k].draw(g,p,p.t/p.dur,v.time,v);
                 if(n>top){top=n;who=id;}
                 if(g.globalAlpha!==1||!g.getTransform().isIdentity)bad.push(id+':restore');
               }

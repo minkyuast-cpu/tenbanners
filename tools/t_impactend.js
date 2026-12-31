@@ -24,7 +24,7 @@ module.exports=async(page,shot,L)=>{
       blackbeard:['smokeWake','smokeKeel'],arthur:['roundtable'],
       cheokjungyeong:['brokenPikes'],peterpan:['pp_fairy'],captainhook:['gunport','saltflash'],
       valkyrie:['wingLances','wingSeals'],genie:['wishLamp'],
-      odysseus:['signalBed','signalFire'],gandalf:['ashGrain','ashRoots'],
+      odysseus:['signalBed','signalFire'],gandalf:['gd_staff'],
       narae:['narae_wings','narae_letter','narae_strike','narae_arrive','narae_reply']
     };
     const saved=JSON.stringify(D.G.save),errors=D.skfx.stat.err;

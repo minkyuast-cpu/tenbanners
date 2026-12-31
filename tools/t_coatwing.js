@@ -6,7 +6,8 @@ module.exports=async(p,shot,L)=>{
     const D=DS,M=D.ultMotion,before=JSON.stringify(D.G.save),cv=document.createElement('canvas');
     const g=cv.getContext('2d',{willReadFrequently:true});
     let casts=0;
-    for(const id of ['chopper','marco'])for(const big of [false,true])for(const right of [false,true])
+    for(const id of ['marco'])      // 쵸파는 sk2 에서 옷 대신 변신으로 바뀌었다 (h_sk2 · sk2film 이 본다)
+    for(const big of [false,true])for(const right of [false,true])
       for(const mode of ['first','inherit','batch','cancel','auto','lite','calm','dispel','replace','reset','result','death']){
         const base=D.wiUlt(id,big),key=mode==='inherit'?D.ascUltSk(base):base,coat=id==='chopper';
         const check=(ok,why)=>{if(!ok)throw Error([key,mode,right,why].join(' '));};
@@ -127,5 +128,5 @@ module.exports=async(p,shot,L)=>{
       }
     return [casts,D.skfx.stat.err,before===JSON.stringify(D.G.save)];
   });
-  L.assert(report[0]===96&&!report[1]&&report[2],'진료복과 날개 '+report);
+  L.assert(report[0]===48&&!report[1]&&report[2],'진료복과 날개 '+report);
 };
