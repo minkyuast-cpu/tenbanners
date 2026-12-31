@@ -24,7 +24,7 @@ module.exports=async(page,shot,L)=>{
       blackbeard:['smokeWake','smokeKeel'],arthur:['roundtable'],
       cheokjungyeong:['brokenPikes'],peterpan:['pp_fairy'],captainhook:['gunport','saltflash'],
       valkyrie:['wingLances','wingSeals'],genie:['wishLamp'],
-      odysseus:['signalBed','signalFire'],gandalf:['ashGrain','ashRoots'],
+      odysseus:['signalBed','signalFire'],gandalf:['gd_staff'],
       nelson:['oreBasin','oreShower'],wusong:['foldStrike','foldFault'],dokkaebi:['clubfire'],
       medusa:['gazeLight','gazeStone'],earhart:['quillGale','quillEdge'],
       taku:['bankRut','bankCar'],puss:['foilTrail','foilPoint'],
