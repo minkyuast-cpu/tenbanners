@@ -42,19 +42,19 @@ K.state('kg_scare', { every: 0.05, tick: function (sim, u, st) { if (st.n++) ret
 function thump(m, n, g, a) { var L = [], i; for (i = 0; i < n; i++) L.push({ t: 'heal', m: m / n, b: i }); L.push({ t: 'gauge', v: g, b: n - 1 }, { t: 'buff', s: 'atk', p: a[0], dur: a[1], b: n - 1 }); return L; }
 K.hero('king', { arch: 'hymn', c: ['#ffcf4a', '#6a1c1c', '#fff4d8'],
   base: { name: '킹 엔진', tg: 'self', area: 'all', side: 'ally', fx: 'holy', ic: 'horn', beats: [0.5, 1.0, 1.4, 1.8],
-    eff: thump(1.2, 4, 30, [15, 10]).concat([{ t: 'wState', s: 'kg_scare', dur: 0.4, to: 'self' }]),
-    desc: '쿵. 쿵. 가만히 서 있는데 심장 소리가 땅을 울린다. 네 번에 나눠 모든 아군을 마공의 120%만큼 회복, 게이지 +30, 공격 +15% (10초). 둘레 3칸 적은 겁먹고 한 칸 물러선다. (사실 무릎이 떨린다)' },
+    eff: thump(1.1, 4, 30, [15, 10]).concat([{ t: 'wState', s: 'kg_scare', dur: 0.4, to: 'self' }]),
+    desc: '쿵. 쿵. 가만히 서 있는데 심장 소리가 땅을 울린다. 네 번에 나눠 모든 아군을 마공의 110%만큼 회복, 게이지 +30, 공격 +15% (10초). 둘레 3칸 적은 겁먹고 한 칸 물러선다. (사실 무릎이 떨린다)' },
   aw: { name: '연옥무쌍폭열파동포', tg: 'self', area: 'all', side: 'ally', fx: 'holy', ic: 'horn', beats: [0.5, 0.9, 1.3, 1.6, 1.9, 2.2],
-    eff: thump(1.6, 6, 40, [20, 12]).concat([{ t: 'cleanse', b: 5 }, { t: 'wHold', dur: 1, to: 'foe', r: 4, b: 5 }]),
-    desc: '무서운 이름을 외친다. 하늘이 떨리고, 아무것도 안 나간다. 그런데 다들 힘이 난다! 여섯 번에 나눠 마공의 160%만큼 회복, 상태 이상 풀기, 게이지 +40, 공격 +20% (12초). 둘레 4칸 적은 1초 웅크린다.' } });
+    eff: thump(1.5, 6, 40, [20, 12]).concat([{ t: 'cleanse', b: 5 }, { t: 'wHold', dur: 1, to: 'foe', r: 4, b: 5 }]),
+    desc: '무서운 이름을 외친다. 하늘이 떨리고, 아무것도 안 나간다. 그런데 다들 힘이 난다! 여섯 번에 나눠 마공의 150%만큼 회복, 상태 이상 풀기, 게이지 +40, 공격 +20% (12초). 둘레 4칸 적은 1초 웅크린다.' } });
 
 // ───────── 무면 라이더 · 되받기: 쓰러져도 한 번은 다시 일어난다 ─────────
 K.state('mm_stand', { every: 0.1, k: 'mm_stand', tick: function (sim, u, st) { if (!st.n && !u._wEnd) { st.n = 1; st.up = 1; st.until = sim.t + 0.05; } },
   end: function (sim, u, st, why) { if (u.dead || why === 'dead' || sim.result) return; say(sim, u, st.sid, u, 'mm_rise', sub(sim, u, st.sid, u, { r: 1, eff: [H(st.e.m)], push: 1 })); } });
 K.hero('mumen', { arch: 'counter', c: ['#6ab04a', '#3a3a30', '#fff6d0'],
   base: { name: '저스티스 크래시', tg: 'dir', len: 5, dash: true, fx: 'charge', ic: 'charge', beats: [0.75],
-    eff: [H(1.9), { t: 'taunt', dur: 5 }, { t: 'buff', s: 'shd', m: 0.8, stat: 'atk', dur: 10, to: 'self' }, { t: 'wEndure', dur: 5, to: 'self' }, { t: 'wState', s: 'mm_stand', dur: 5, to: 'self', m: 1.3 }],
-    desc: '따르릉! 자전거로 직선 5칸을 들이받아 190%. 두 팔 벌려 선다. 5초 도발, 보호막 80%. 그사이 쓰러질 피해를 한 번 버틴다. 일어나며 둘레 1칸에 130%.' },
+    eff: [H(2), { t: 'taunt', dur: 5 }, { t: 'buff', s: 'shd', m: 0.8, stat: 'atk', dur: 10, to: 'self' }, { t: 'wEndure', dur: 5, to: 'self' }, { t: 'wState', s: 'mm_stand', dur: 5, to: 'self', m: 1.3 }],
+    desc: '따르릉! 자전거로 직선 5칸을 들이받아 200%. 두 팔 벌려 선다. 5초 도발, 보호막 80%. 그사이 쓰러질 피해를 한 번 버틴다. 일어나며 둘레 1칸에 130%.' },
   aw: { name: '저스티스 태클', tg: 'dir', len: 5, dash: true, fx: 'charge', ic: 'charge', beats: [0.55, 1.15, 1.7, 2.35],
     eff: [H(2.8, 0.28), H(2.8, 0.2, 1), H(2.8, 0.2, 2), H(2.8, 0.32, 3), { t: 'wHold', dur: 1.2, b: 3 }, { t: 'taunt', dur: 6, b: 3 }, { t: 'buff', s: 'shd', m: 1.2, stat: 'atk', dur: 12, to: 'self', b: 3 }, { t: 'wEndure', dur: 6, to: 'self' }, { t: 'wState', s: 'mm_stand', dur: 5, to: 'self', m: 0.9, b: 3 }],
     desc: '고장 난 자전거를 던지고 몸으로 민다. 직선 5칸에 모두 270%, 1.2초 묶고 6초 도발, 보호막 120%. 쓰러질 피해를 한 번 버티고, 일어나며 둘레 1칸에 90%.' } });
@@ -141,8 +141,8 @@ K.state('on_field', { every: 2.4, k: 'on_field', tick: function (sim, u, st) { i
 FX.sk1Here = FX.sk1Here || function (sim, u, e) { var st = K.put(sim, u, e.s, { dur: e.dur, by: u, e: e }); if (st) st.at = { x: u.x, y: u.y }; };      // 지금 선 자리에 남는 상태
 K.hero('onyu', { arch: 'field', c: ['#7af0d0', '#1c3048', '#fff8d8'],
   base: { name: '그늘 꽃비', tg: 'self', area: 'all', side: 'ally', fx: 'heal', ic: 'lamp', beats: [0.9],
-    eff: [{ t: 'heal', m: 0.8 }, { t: 'gauge', v: 25 }, { t: 'cleanse' }, { t: 'sk1Here', s: 'on_field', dur: 7.6, n: 3, m: 0.25, r: 3 }],
-    desc: '까치발로 디딘 자리마다 초롱꽃이 켜진다. 모든 아군을 마공의 80%만큼 회복, 상태 이상 풀기, 게이지 +25. 둘레 3칸에 밤 꽃밭이 7초 남아, 그 위의 아군을 세 번 25%씩 더 고친다.' },
+    eff: [{ t: 'heal', m: 0.8 }, { t: 'gauge', v: 25 }, { t: 'cleanse' }, { t: 'sk1Here', s: 'on_field', dur: 7.6, n: 3, m: 0.2, r: 3 }],
+    desc: '까치발로 디딘 자리마다 초롱꽃이 켜진다. 모든 아군을 마공의 80%만큼 회복, 상태 이상 풀기, 게이지 +25. 둘레 3칸에 밤 꽃밭이 7초 남아, 그 위의 아군을 세 번 20%씩 더 고친다.' },
   aw: { name: '그림자 꽃밭', tg: 'self', area: 'all', side: 'ally', fx: 'heal', ic: 'lamp', beats: [1.1],
     eff: [{ t: 'heal', m: 0.9 }, { t: 'gauge', v: 40 }, { t: 'cleanse' }, { t: 'buff', s: 'shd', m: 0.6, dur: 10 }, { t: 'sk1Here', s: 'on_field', dur: 10, n: 4, m: 0.24, r: 5, big: 1 }],
     desc: '해가 가려지고 나무 한 그루가 자란다. 모든 아군을 마공의 90%만큼 회복, 상태 이상 풀기, 게이지 +40, 꽃잎 보호막 60%. 둘레 5칸 꽃밭이 10초 남아, 그 위의 아군을 네 번 25%씩 더 고친다.' } });

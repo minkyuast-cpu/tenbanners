@@ -64,8 +64,8 @@ K.hero('olaf', { arch: 'legion', c: ['#dff4ff', '#4a6a8a', '#ff9a4a'],
     eff: [{ t: 'heal', m: 0.6 }, { t: 'wState', s: 'ol_run', dur: 1.2, to: 'self', n: 3, m: 0.5 }, { t: 'heal', m: 0.2, b: 1 }, { t: 'buff', s: 'def', p: 20, dur: 10, b: 1 }, { t: 'gauge', v: 20, b: 1 }],
     desc: '제 몸의 눈을 떼어 꼬마 눈사람 셋을 만든다. 뒤뚱뒤뚱 달려가 다친 아군부터 꼭 껴안고 녹는다. 한 번에 마공의 50% 회복. 모든 아군도 80% 회복, 방어 +20% (10초), 게이지 +20.' },
   aw: { name: '내 작은 눈구름', tg: 'self', area: 'all', side: 'ally', fx: 'heal', ic: 'lamp', beats: [0.7, 2.7],
-    eff: [{ t: 'heal', m: 0.45 }, { t: 'wState', s: 'ol_run', dur: 1.9, to: 'self', n: 5, m: 0.4 }, { t: 'heal', m: 0.7, b: 1 }, { t: 'cleanse', b: 1 }, { t: 'buff', s: 'def', p: 25, dur: 12, b: 1 }, { t: 'gauge', v: 30, b: 1 }],
-    desc: '머리 위 눈구름에서 꼬마가 자꾸 나온다. 다섯이 차례로 안아 40%씩 고치고, 어깨를 타고 쌓여 큰 눈사람이 되어 모두를 안는다. 모든 아군 115% 회복, 상태 이상 풀기, 방어 +25% (12초), 게이지 +30.' } });
+    eff: [{ t: 'heal', m: 0.45 }, { t: 'wState', s: 'ol_run', dur: 1.9, to: 'self', n: 5, m: 0.33 }, { t: 'heal', m: 0.7, b: 1 }, { t: 'cleanse', b: 1 }, { t: 'buff', s: 'def', p: 25, dur: 12, b: 1 }, { t: 'gauge', v: 30, b: 1 }],
+    desc: '머리 위 눈구름에서 꼬마가 자꾸 나온다. 다섯이 차례로 안아 33%씩 고치고, 어깨를 타고 쌓여 큰 눈사람이 되어 모두를 안는다. 모든 아군 115% 회복, 상태 이상 풀기, 방어 +25% (12초), 게이지 +30.' } });
 
 // ───────── 주디 · 표식: 당근 펜에 녹음해 되감아 들려준다 ─────────
 K.state('ju_rec', { every: 9, k: 'ju_rec', took: function (sim, v, dmg, src, o, st) { var u = by(sim, st); if (u && src && src.side === u.side) st.v += dmg * st.e.p; },
