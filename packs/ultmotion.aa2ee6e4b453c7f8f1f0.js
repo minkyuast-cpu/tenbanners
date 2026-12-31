@@ -381,7 +381,22 @@ function stroke(g,x0,y0,x1,y1,bend,w,c,h) {
 }
 function place(g,x,y,r,s){g.save();g.translate(x,y);g.rotate(r);g.scale(s,s);}
 var dark='#161931',white='#fffbe0';
-M.pen={ramp:ramp,out:out,fade:fade,poly:poly,oval:oval,stroke:stroke,place:place};
+
+
+function stamps(smooth){
+  var cache=Object.create(null);
+  return function(g,key,x,y,w,h,draw,variant){
+    var cv=cache[key];
+    if(!cv){
+      cv=document.createElement('canvas');cv.width=w*3;cv.height=h*3;
+      var c=cv.getContext('2d');c.scale(3,3);c.translate(-x,-y);
+      draw(c,variant);cache[key]=cv;
+    }
+    if(smooth)g.imageSmoothingEnabled=true;
+    g.drawImage(cv,x,y,w,h);
+  };
+}
+M.pen={stamps:stamps,ramp:ramp,out:out,fade:fade,poly:poly,oval:oval,stroke:stroke,place:place};
 M.prepare=function(p,S,e){
   var k=timing[p.kind]; if(!k)return;
   p.hands=k[+p.aw];
