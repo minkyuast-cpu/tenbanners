@@ -4,6 +4,7 @@ const D=require('./load')({checkKinds:true}),A=require('node:assert/strict');let
 for(const w of Object.values(D.WI))for(const s of ['','_x']){
   const id='w_'+w.id+s,S=D.SKILLS[id],F=D.SKFX[id];A.ok(/약점: ./.test(S.desc),id+' 약점');A.ok(!/위력|—|–|대장(?!간|장이)/.test(S.desc),id+' 말');A.ok(S.desc.length<=210,id+' 길이 '+S.desc.length);
   if(!F||!F.own)continue;n++;
+  if(D.sk2&&D.sk2.HERO[w.id])continue;      // 새로 설계한 영웅은 h_sk2.js 가 본다
   const was=D.skfx.DEFS[id]&&D.skfx.DEFS[id].was;if(!was)continue;
   for(const k of ['tg','rng','len','area','side','n','mp','cd','tick'])A.deepEqual(S[k],was[k],id+' '+k);
   const rest=l=>{let kn=0;const o=l.filter(e=>{if(e.t==='knock')kn+=e.n;return e.t!=='dmg'&&e.t!=='knock';}).map(e=>{const q={...e};delete q.b;return JSON.stringify(q);}).sort();return o.join()+'|'+kn;};
