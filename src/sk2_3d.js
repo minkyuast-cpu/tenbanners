@@ -280,7 +280,7 @@ X.kind('cm_volley', { L: 1, draw: function (g, p, f, time, V, x, y) {
   var x1 = tx(p.x1), y1 = tx(p.y1), i, a = f > 0.9 ? (1 - f) / 0.1 : 1;
   g.save();
   for (i = 0; i < 6; i++) { var o = (hs(i, p.s) - 0.5) * 30, o2 = (hs(i, p.s + 3) - 0.5) * 14, q = u01(f - i * 0.03), cx = x + (x1 + o - x) * q, cy = y - 14 + (y1 + o2 - (y - 14)) * q - sin(q * PI) * 50, an = atan2((y1 + o2 - y) - cos(q * PI) * 50 * PI, x1 + o - x);
-    g.save(); g.translate(cx, cy); g.rotate(an); g.globalAlpha = a; g.fillStyle = '#6a4a2a'; g.fillRect(-6, -0.6, 8, 1.2); g.fillStyle = '#ff7a2a'; g.fillRect(2, -1.4, 3, 2.8); g.globalAlpha = a * 0.5; g.fillStyle = '#ffe0a0'; g.fillRect(-12, -0.8, 6, 1.6); g.restore(); }
+    g.save(); g.translate(cx, cy); g.rotate(an); g.scale(1.9, 1.9); g.globalAlpha = a; g.fillStyle = '#6a4a2a'; g.fillRect(-6, -0.6, 8, 1.2); g.fillStyle = '#ff7a2a'; g.fillRect(2, -1.4, 3, 2.8); g.globalAlpha = a * 0.5; g.fillStyle = '#ffe0a0'; g.fillRect(-12, -0.8, 6, 1.6); g.restore(); }
   g.restore();
 } });
 [false, true].forEach(function (big) {
@@ -294,7 +294,7 @@ X.kind('cm_volley', { L: 1, draw: function (g, p, f, time, V, x, y) {
 // ── 척준경: 적 하나를 꿰뚫는 한 줄기와 등 뒤에서 돌아서는 둥근 베기 ──
 X.kind('cj_pierce', { L: 1, draw: function (g, p, f, time, V, x, y) {
   var x1 = tx(p.x1), y1 = tx(p.y1), a = f < 0.3 ? 1 : (1 - f) / 0.7, dx = x1 - x, dy = y1 - y, L = sqrt(dx * dx + dy * dy) || 1, ex = x1 + dx / L * 16, ey = y1 + dy / L * 16;
-  g.save(); beam(g, x, y - 8, ex, ey - 8, 2.4, '#c8b8a0', '#fff0d0', a); g.restore();
+  g.save(); beam(g, x, y - 8, ex, ey - 8, 5, '#c8b8a0', '#fff0d0', a); g.restore();
 } });
 [false, true].forEach(function (big) {
   var S = DS.SKILLS[DS.wiUlt('cheokjungyeong', big)], B = S.beats, n = B.length;
@@ -302,7 +302,7 @@ X.kind('cj_pierce', { L: 1, draw: function (g, p, f, time, V, x, y) {
     cast: function (c) { con(c); c.dim(B[n - 1] + 0.6).sfx('sword'); },
     beat: function (c, i, L) {
       if (!L) { c.fx('cj_pierce', { x: c.ux, y: c.uy, x1: c.cx, y1: c.cy, dur: 0.35 }); if (!c.calm) c.ghost(c.dx * 0.5, c.dy * 0.5, '#fff0d0', 0.2, 0.5); c.hits(function (x, y) { c.burst(x, y, ['#c8b8a0', '#fff0d0'], c.lite ? 2 : 4, { spd: 60, up: 20, life: 0.35 }); }, 2); c.sfx('slash').shake(0.12); return; }
-      c.fx('arc', { x: c.cx, y: c.cy, r: 22, a0: 0, sw: 6.2, w: 4, c: '#fff0d0', dur: 0.45 }); c.hits(function (x, y) { c.burst(x, y, ['#c8b8a0', '#fff0d0', '#2a1a10'], c.lite ? 3 : 6, { spd: 70, up: 30, life: 0.45 }); }, 8);
+      c.fx('arc', { x: c.cx, y: c.cy, r: big ? 40 : 32, a0: 0, sw: 6.2, w: 8, c: '#c8b8a0', dur: 0.5 }); c.fx('arc', { x: c.cx, y: c.cy, r: big ? 38 : 30, a0: 0, sw: 6.2, w: 3, c: '#fff0d0', dur: 0.5 }); c.hits(function (x, y) { c.burst(x, y, ['#c8b8a0', '#fff0d0', '#2a1a10'], c.lite ? 3 : 6, { spd: 70, up: 30, life: 0.45 }); }, 8);
       c.boom('slash').shake(0.24).stop(0.05);
     } });
 });
