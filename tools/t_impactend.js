@@ -33,6 +33,7 @@ module.exports=async(page,shot,L)=>{
     const saved=JSON.stringify(D.G.save),errors=D.skfx.stat.err;
     // 이름이 바뀐 효과가 목록에서 조용히 빠져나가지 않게 한다.
     for(const [id,kinds] of Object.entries(groups))for(const kind of kinds){
+      if(D.sk2&&D.sk2.HERO[id])continue;      // 새로 설계한 위인(sk2)의 옛 조각은 거뒀다. 판이 끝난 뒤의 그림은 틀이 막고 tools/sk2-check.js 가 본다
       if(!D.skfx.KINDS[kind])throw Error(id+' 등록되지 않은 그림 '+kind);
     }
     let checked=0;
