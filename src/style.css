@@ -12554,11 +12554,18 @@ html body #app#app .ov:is(.fv-home,.fv-fight,.fv-ask)>.sheet::after{inset:0}
 .fv-home .fv-line{display:flex;gap:6px;align-items:center;justify-content:space-between;min-height:51px;line-height:1.35}
 .fv-home em{font-style:normal;color:#8ce6dd;margin-left:4px}
 .fv-home .fv-board{display:grid;grid-template-columns:35px repeat(5,minmax(0,1fr));gap:4px;padding:3px 7px 8px 1px;background:linear-gradient(#543b34a1,transparent 45%,#0c363e),repeating-linear-gradient(115deg,#214a4a,#214a4a 12px,#204748 12px,#204748 24px);border:1px solid #638a81;border-radius:10px;isolation:isolate}
+.fv-board .fv-strike{letter-spacing:0;line-height:1.5;font-size:12px}
+.fv-board .fv-scout{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(3,17px);gap:2px 4px;letter-spacing:0;background:repeating-linear-gradient(to right,#291f2677 0 calc(20% - 4px),transparent calc(20% - 4px) 20%) 0 0/calc(100% + 4px) 100%}
+.fv-scout span{line-height:17px;background:#6b4544;color:#ffe0c9;border-radius:4px}
+.fv-scout span.fv-finisher{background:#ffb88d;color:#351809;box-shadow:inset 0 0 0 1px #ffe5b3}
 .fv-board>div{grid-column:2/-1;color:#ffc4a4;font-size:11px;text-align:center;font-weight:700;letter-spacing:1px}
 #app .fv-board>small{align-self:center;text-align:center;font-size:11px;color:#d1e4df}
 #app .fv-board button{display:flex;align-items:center;justify-content:center;position:relative;min-width:0;height:clamp(48px,7.3vh,60px);background:#0c262b75;color:#90bebc;border:1px dashed #54837f;border-radius:6px;font-size:19px;padding:0}
 #app .fv-board button.fv-taken{border:1px solid #5ca9a2;background:linear-gradient(#273e48,#24726b);padding-bottom:12px;box-shadow:0 2px #091e26}
 #app .fv-home canvas,#app .fv-strip canvas{image-rendering:pixelated;max-width:100%;object-fit:contain}
+#app .fv-board button[data-was]:not(.fv-taken){border-color:#ecc68d;background:#49362b88;color:#ffe3ac;font-size:12px;line-height:1.25}
+#app .fv-board button[data-was].fv-taken:not([aria-pressed=true]){border-color:#ecc68d;border-style:dashed}
+#app .fv-pick [data-fv=restore]{flex-shrink:0;padding:4px 9px;min-height:40px;border-color:#76b7ba;color:#b9f5ed}
 #app .fv-board canvas{max-height:100%}
 #app .fv-board button small{position:absolute;bottom:0;line-height:15px;color:#e3fff8;font-size:11px;font-weight:bold}
 #app .fv-home .fv-pick{min-height:47px;color:#b5d4e0;font-size:12px;word-break:keep-all}
@@ -12614,6 +12621,7 @@ html body #app#app .ov:is(.fv-home,.fv-fight,.fv-ask)>.sheet::after{inset:0}
 #app .fv-drills .fv-tactical{display:flex;align-items:center;justify-content:space-between;width:100%;padding:5px 9px;margin-top:6px}
 .fv-tactical span{font-size:12px}
 .fv-tactical[aria-pressed=false] span{color:#aabccc}
+#app .fv-turn{display:block;margin:5px 0;padding:5px 0;border-block:1px solid #65a39961;font-variant-numeric:tabular-nums}
 #app .fv-review b{color:#ffdd94}
 #app .fv-drills p{font-size:12px;color:#9ae1da;line-height:1.45;margin:0;word-break:keep-all}
 .fv-strip .fv-soon::after{content:"★";position:absolute;top:-4px;right:0;color:#ffdb70;font-size:13px;line-height:1;text-shadow:0 1px 2px #35260b}

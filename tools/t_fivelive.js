@@ -53,6 +53,17 @@ module.exports=async function(page,shot,L,{OUT,W,H,errs}){
     const pos=await both(p=>p.evaluate(()=>{
       const f=document.querySelector('.fv-fight:not(.ghost)').five;
       window.ft=f.battle;
+      // 한 창이 상대의 판정을 기다리는 사이 다른 창의 돌파가 끝날 수 있다.
+      // 두 화면의 진행 속도와 관계없이 같은 틱에서 실제 상태와 해시를 남긴다.
+      const step=ft.step;
+      window.phases={};
+      ft.step=function(){
+        const events=step.call(this);
+        if([84,282,330,331,333].includes(this.tick))phases[this.tick]=[
+          !!this.queued('ally'),this.active('ally')?.grade||0,this.active('enemy')?.grade||0,this.hash()
+        ];
+        return events;
+      };
       return [f.view.sim.w,f.view.sim.h, ...f.view.sim.units.map(u=>[u.id,u.x,u.y,u.side])];
     }));
     check(pos[0].length===12 && pos[0][1]>pos[0][0], '맹주 10명과 세로 전장');
@@ -72,8 +83,12 @@ module.exports=async function(page,shot,L,{OUT,W,H,errs}){
       check(await p.evaluate(()=>document.querySelector('.fv-pad p').textContent.includes('정확')),i?'금빛 돌파 입력':'금빛 패링 입력');
     });
     await both(p=>p.waitForFunction(()=>ft.tick>83,null,{timeout:16000}));
-    const orders=await both(p=>p.evaluate(()=>[ft.active('ally')?.grade,ft.active('enemy')?.grade]));
-    check(orders.every(([a,b])=>a===2&&b===3),'두 기기에서 패링과 돌파를 같은 진영에 적용');
+    const aligned=async(tick,queued,a,b)=>{
+      const states=await both(p=>p.evaluate(t=>phases[t],tick));
+      console.log('양쪽 지휘',tick,JSON.stringify(states));
+      return states.every(v=>v&&v[0]===queued&&v[1]===a&&v[2]===b&&v[3]===states[0][3]);
+    };
+    check(await aligned(84,false,2,3),'두 기기에서 패링과 돌파를 같은 진영에 적용');
     check(dropped,'첫 방어 신호 유실 후 복구');
     await shot('clash');
     await both((p,i)=>p.waitForFunction(order=>{
@@ -82,9 +97,10 @@ module.exports=async function(page,shot,L,{OUT,W,H,errs}){
       key.click();return true;
     },i?2:4,{timeout:26000}));
     await both(p=>p.waitForFunction(()=>ft.tick>=282));
-    check((await both(p=>p.evaluate(()=>!!ft.queued('ally')&&!ft.active('ally')&&ft.active('enemy')?.grade===2))).every(Boolean),'양쪽에서 엇박 대기와 패링');
+    check(await aligned(282,true,0,2),'양쪽에서 엇박 대기와 패링');
     await both(p=>p.waitForFunction(()=>ft.tick>=333));
-    check((await both(p=>p.evaluate(()=>ft.active('ally')?.grade===3&&!ft.active('enemy')))).every(Boolean),'양쪽에서 패링이 끝난 뒤 돌파');
+    check(await aligned(330,true,0,2)&&await aligned(331,false,3,0),'양쪽에서 패링 마지막 틱과 엇박 첫 틱이 일치');
+    check(await aligned(333,false,3,0),'양쪽에서 패링이 끝난 뒤 돌파');
     await both(p=>p.waitForFunction(()=>document.querySelector('.fv-report'),null,{timeout:145000}));
     const res=await both(p=>p.evaluate(()=>[ft.hash(),ft.win,ft.tick,ft.ults,ft.guards,DS.liveNet.busy(),DS.G.save.hall.pt,
       document.querySelector('.fv-report h2').textContent]));

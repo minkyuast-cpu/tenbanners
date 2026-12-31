@@ -63,6 +63,7 @@ try {
     for (const e of ev) {
       const u = x.sim.byId[e.id];
       if (u) seen[u.side].add(e.t);
+      if (e.t==='die' && u.generation && x.sim.byId[e.by]?.generation) A.equal(x.defeatedBy[u.id],e.by);
       A.ok(!['reward','lose','win'].includes(e.t));
     }
     if (!(x.tick % 20)) {
@@ -75,6 +76,13 @@ A.ok(x.done && x.win && x.win === y.win);
 A.deepEqual(x.step(),[]); A.equal(x.hash(),y.hash()); A.deepEqual([army,opponent],before);
 for (const side of ['ally','enemy']) {
   for (const name of ['move','skill','ult','atk','second','fiveGuard']) A.ok(seen[side].has(name), side + ' ' + name);
+}
+A.deepEqual(x.defeatedBy,y.defeatedBy);
+{
+  const z=make(army,opponent);
+  z.sim.kill(z.A[0],z.B[3]); z.sim.kill(z.B[2]); z.step();
+  A.equal(z.defeatedBy[z.A[0].id],z.B[3].id);
+  A.ok(!Object.hasOwn(z.defeatedBy,z.B[2].id),'출처 없는 탈락은 상대를 지목하지 않는다');
 }
 const pair = () => make([ten[0]],[ten[0]]);
 // 등급 0은 실패, 1은 자동, 2는 성공. 이미 피하거나 보호막이 다 받은 공격에는 쓰지 않는다.
