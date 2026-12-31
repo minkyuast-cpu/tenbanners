@@ -4799,17 +4799,17 @@ function credit(by, g, damage) { by[g] = (by[g] || 0) + damage; }
 
 
 DS.fiveTrace = function (side, prior, live) {
-  var latest = {}, recent = {}, compared = {}, span = RULE.rally;
+  var latest = { ally: {}, enemy: {} }, recent = {}, compared = {}, span = RULE.rally;
   function summary(by) {
     var ids = Object.keys(by);
     return { by: by, count: ids.length, damage: ids.reduce(function (sum, g) { return sum + by[g]; }, 0) };
   }
   return {
     hit: function (tick, v, src, damage) {
-      if (v.side !== side || src.side === side || src.role !== 'cmd' || damage <= 0) return;
-      var g = v.generation, by = latest[g] || (latest[g] = {});
+      if (src.side === v.side || src.role !== 'cmd' || damage <= 0) return;
+      var g = v.generation, line = latest[v.side], by = line[g] || (line[g] = {});
       by[src.generation] = tick;
-      if (live) return;
+      if (live || v.side !== side) return;
       var ring = recent[g] || (recent[g] = []);
       var i = tick % span, row = ring[i];
       if (!row || row.tick !== tick) row = ring[i] = { tick: tick, by: {} };
@@ -4818,8 +4818,8 @@ DS.fiveTrace = function (side, prior, live) {
         credit(compared, src.generation, damage);
     },
     attackers: function (tick, v) {
-      if (v.side !== side || v.dead) return 0;
-      var by = latest[v.generation], n = 0;
+      if (v.dead) return 0;
+      var by = latest[v.side][v.generation], n = 0;
       for (var g in by) if (by[g] > tick - 20) n++;
       return n;
     },
@@ -5421,7 +5421,7 @@ function finishNote(mine,now,last) {
   }
   return '';
 }
-function reportDiff(b,mine,now,last) {
+function reportDiff(b,mine,foe,now,last) {
   var text=last?changes(now,last):'', prior=last && last.focus && mine.find(function(u){return u.generation===last.focus;});
   var finish=finishNote(mine,now,last);
   if(finish)text+='<div>'+finish+'</div>';
@@ -5432,6 +5432,10 @@ function reportDiff(b,mine,now,last) {
     var result=!prior.dead?'끝까지 생존':!delta?'지난 판과 같음':Math.abs(delta)+'초 '+(delta>0?'더 버팀':'일찍 탈락');
     text+='<b>'+prior.generation+(prior.dead?'대 생존 시간 · ':'대 생존 · ')+result+'</b><br>'+before+'초 → '+(prior.dead?after+'초':'생존');
     if(prior.ult)text+='　필살기 '+last.casts+'회 → '+b.ults[prior.id]+'회';
+
+    var rival=last.attacker && foe.find(function(u){return u.generation===last.attacker;});
+    if(rival && rival.dead && b.defeatedBy[rival.id]===prior.id)
+      text+='<br><b>이번엔 우리 '+prior.generation+'대가 상대 '+rival.generation+'대에 결정타</b> · '+rival.deadT.toFixed(1)+'초';
     var turn=last.peak && now.turns.find(function(t){return t.sec===last.peak.sec;});
     if(turn && turn.taken!=null)text+='<br>'+turn.sec+'초 지휘 뒤 '+D.FIVE_BATTLE.rally/20+'초간<br>'+prior.generation+'대 받은 피해 '+
       amount(last.peak.damage)+' → '+amount(turn.taken.damage)+
@@ -5470,7 +5474,7 @@ function result(b,mine,foe,opt,next,now) {
   return '<div class="fv-report"><h2>'+(draw?'무승부':win?'승리':'패배')+'</h2><p>'+
     (b.how==='time'?'시간 종료 · 생존 수와 남은 체력 비율로 판정':'전멸로 종료')+' · '+b.t.toFixed(1)+'초</p>'+
     '<div class="fv-score"><b>정확한 지휘 '+st.perfect+'회</b><span>막은 피해 '+amount(st.blocked)+'</span><span>추가 피해 '+amount(st.extra)+'</span></div>'+
-    (now?reportDiff(b,mine,now,opt.last):'')+
+    (now?reportDiff(b,mine,foe,now,opt.last):'')+
     '<div class="fv-stats"><span>맹주</span><b>피해</b><b>회복</b><b>방어</b></div>'+
     stats(mine,'우리 진형',false)+stats(foe,opt.foe,true)+'</div>'+
     '<footer><button class="btn" data-close>돌아가기</button>'+
@@ -5662,7 +5666,7 @@ D.fiveField=function(a,b,opt) {
   var lastWatch=-1;
   function labelFighter(c){
     var info=c.solo?' · '+c.life.textContent+(c.u.ult?' · '+c.charge.textContent:''):'';
-    if(c.crowd)info+=' · 최근 1초간 상대 맹주 '+c.crowd+'명에게 피격';
+    if(c.crowd)info+=' · 최근 1초간 '+(c.u.side===side?'상대':'우리')+' 맹주 '+c.crowd+'명에게 피격';
     c.el.setAttribute('aria-label',c.label+info);
   }
   function watch(tick){
@@ -5670,14 +5674,14 @@ D.fiveField=function(a,b,opt) {
     lastWatch=tick;
     var crowded=false;
     cells.forEach(function(c){
-      if(c.u.side!==side)return;
-      var n=tick<0?0:trace.attackers(tick,c.u);
+      var own=c.u.side===side, n=tick<0?0:trace.attackers(tick,c.u);
       if(n<2)n=0;
-      if(n)crowded=true;
+      if(own && n)crowded=true;
       if(c.crowd===n)return;
       c.crowd=n;
-      if(n)c.tag.dataset.crowd=n;
-      else delete c.tag.dataset.crowd;
+      var key=own?'crowd':'assist';
+      if(n)c.tag.dataset[key]=n;
+      else delete c.tag.dataset[key];
       labelFighter(c);
     });
     cue.classList.toggle('fv-lift',crowded);
@@ -5913,12 +5917,92 @@ function open() {
     next.push({g:a.g,p:p,c:a.c});
     keep(next.sort(function(a,b){return a.p-b.p;}));
   }
+
+  var drag=null, skipClick=false;
+  function swapFaces(a,b) {
+    var nodes=Array.from(a.childNodes), occupied=b.classList.contains('fv-taken');
+    a.replaceChildren.apply(a,Array.from(b.childNodes));
+    b.replaceChildren.apply(b,nodes);
+    b.classList.toggle('fv-taken',a.classList.contains('fv-taken'));
+    a.classList.toggle('fv-taken',occupied);
+  }
+  function undoPreview(d){
+    if(!d.to)return;
+    swapFaces(d.from,d.to);
+    d.to.classList.remove('fv-drop');
+  }
+  function cancelDrag(){
+    if(!drag)return;
+    var d=drag;
+    drag=null;
+    undoPreview(d);
+    if(d.active){
+      d.from.classList.remove('fv-origin');
+      d.from.parentNode.classList.remove('fv-drag');
+      d.note.textContent=d.original;
+    }
+    d.pick.removeAttribute('data-drag');
+    window.removeEventListener('resize',cancelDrag);
+    window.removeEventListener('blur',cancelDrag);
+  }
+  box.addEventListener('pointerdown',function(e){
+    if(!e.isPrimary || e.button!==0 || drag)return;
+    skipClick=false;
+    var from=e.target.closest('button[data-slot].fv-taken');
+    if(!from || !from.setPointerCapture || writing || s!==D.G.save)return;
+    from.setPointerCapture(e.pointerId);
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,from:from,who:at(+from.dataset.slot),pick:body.querySelector('.fv-pick')};
+    window.addEventListener('resize',cancelDrag);
+    window.addEventListener('blur',cancelDrag);
+  });
+  function hover(e){
+    var d=drag;
+    if(!d || d.id!==e.pointerId)return;
+    if(!d.active){
+      if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<8)return;
+      d.active=skipClick=true;
+      d.from.classList.add('fv-origin');
+      d.from.parentNode.classList.add('fv-drag');
+      d.note=foot.querySelector('small');
+      d.original=d.note.textContent;
+      d.note.textContent='놓으면 배치 · 판 밖에 놓으면 취소';
+    }
+    var el=document.elementFromPoint(e.clientX,e.clientY);
+    var to=el && el.closest('button[data-slot]');
+    if(to===d.from || !body.contains(to))to=null;
+    if(d.to===to)return;
+    undoPreview(d);
+    d.to=to;
+    var hint='원래 자리 · 이동 취소';
+    if(to){
+      var p=+to.dataset.slot, other=at(p);
+      swapFaces(d.from,to);
+      to.classList.add('fv-drop');
+      hint=d.who.g+'대 '+D.CLASSES[d.who.c.cls].name+'  →  '+spot(p)+(other?' · '+other.g+'대와 교환':'');
+    }
+    d.pick.setAttribute('data-drag',hint);
+  }
+  body.addEventListener('pointermove',hover);
+  body.addEventListener('pointerup',function(e){
+    if(!drag || drag.id!==e.pointerId)return;
+    hover(e);
+    var d=drag;
+    cancelDrag();
+    if(d.to && !writing && s===D.G.save){
+      selected=d.who.g;
+      place(+d.to.dataset.slot);
+    }
+  });
+  body.addEventListener('lostpointercapture',function(e){
+    if(drag && drag.id===e.pointerId)cancelDrag();
+  });
+  body.addEventListener('pointercancel',cancelDrag);
   function rules() {
     return '<details class="fv-rule"><summary>대전 규칙과 지휘</summary>'+
       '<p>세 다리를 사이에 두고 양쪽이 마주 봐요. 이동과 기술은 자동이에요. 낮은 레벨은 기본 능력을 보정하고 11단의 피해는 조정해요. 배운 기술과 장비는 그대로예요.</p>'+
       '<p>추천은 앞뒤로 나눠 서고, 집중은 왼쪽 길을 함께 밀어요. 분산은 양옆으로 간격을 벌려요. 이 세 배치는 빈자리도 채워요. 좌우 반전은 지금 선 맹주만 같은 줄에서 왼쪽과 오른쪽을 바꿔요. 한 번 더 누르면 돌아와요.</p>'+
       '<p>4초부터 10초마다 금빛 칸에서 지휘를 고르세요. 2.5초 동안 패링은 우리 맹주가 직접 맞는 피해를 70% 줄여요. 돌파는 우리 맹주가 상대 맹주를 직접 때릴 때 피해를 80% 늘려요. 엇박 돌파는 처음 2.5초를 막지 않고 기다린 뒤 돌파해요. 상대의 패링이 끝날 때를 노려 보세요.</p>'+
-      '<p>지휘 직전 내 맹주 위에 ‘3명 집중’이 뜨면 최근 1초 동안 상대 맹주 세 명에게 맞았다는 뜻이에요. 얇은 노란 줄은 필살기 준비 정도예요. 지휘 직전에 85% 이상 찬 맹주에게 금빛 별이 떠요. 한쪽에 맹주가 한 명만 남으면 얼굴 옆에 체력과 필살기 준비 정도가 숫자로 나와요.</p>'+
+      '<p>지휘 직전 내 맹주 위에 ‘3명 집중’이 뜨면 최근 1초 동안 상대 맹주 세 명에게 맞았다는 뜻이에요. 상대 아래에 ‘3명 협공’이 뜨면 우리 맹주 세 명이 그 상대를 때린 거예요. 얇은 노란 줄은 필살기 준비 정도예요. 지휘 직전에 85% 이상 찬 맹주에게 금빛 별이 떠요. 한쪽에 맹주가 한 명만 남으면 얼굴 옆에 체력과 필살기 준비 정도가 숫자로 나와요.</p>'+
       '<p>푸른 칸이나 자동 방어는 3.5초 안에 맞는 첫 한 방을 35% 줄여요. 너무 일찍 누르거나 늦으면 실패해요.</p>'+
       '<p>연습전과 등록전에서 지면 먼저 쓰러진 맹주가 지휘 직후 2.5초 동안 가장 크게 다친 때를 짚어 줘요. 두 번 이상 맞아 최대 체력의 10% 이상을 잃었을 때만 나와요. 상대의 출발 칸에는 그때 각 맹주가 직접 준 피해가 나와요. 같은 맹주들로 다시 싸우면 그때를 앞두고 얼굴에 금빛 테가 생겨요. 지난 판 마지막 지휘 때 한 명씩 남았다면 같은 시각에 같은 둘이 남았을 때 지난 지휘와 상대가 끝까지 남긴 체력을 보여 줘요.</p>'+
       '<p>양쪽의 공격 피해는 '+D.FIVE_BATTLE.heat+'초마다 2배, 3배로 커져요. 다음 배율과 남은 시간은 화면 위에서 확인하세요. 상대를 모두 쓰러뜨리면 승리해요. 90초가 지나면 살아남은 맹주 수, 남은 체력 비율의 합 순으로 겨뤄요. 개인전 점수와 본편은 그대로예요.</p></details>';
@@ -5971,15 +6055,10 @@ function open() {
     }
     var pick=record(selected), move=moved[0];
     var change=flip || move && (moved.length===1?move.g+'대 · '+spot(move.from)+' → '+spot(move.to):moved.length+'명의 자리를 바꿨어요.');
-    h+='</div><div class="fv-line fv-pick'+(move || pick?'':' fv-tip')+'">'+(pick?'<b>'+U.esc(label(pick))+'</b>'+
+    h+='</div><div class="fv-line fv-pick'+(move || pick?'':' fv-tip')+'">'+(pick?'<b>'+U.esc(label(pick))+' · '+D.CLASSES[pick.c.cls].name+'</b>'+
       (current(selected)?button('out','편성에서 빼기'):'<span>'+(team.length===5?'교체할 자리 선택':'자리를 골라 주세요')+'</span>'):
       move?'<span>'+change+'</span>'+button('restore','이전 배치',false,writing):
-      '<span>맹주를 고르고 칸을 누르세요. 자리를 맞바꿀 수도 있어요.</span>')+'</div>';
-    if(!trial){
-      h+='<div class="fv-drills"><b>등록전 작전</b><small>상대가 내 진형에 도전할 때</small><div>'+
-        [1,2,3,4].map(function(i){return '<button data-plan="'+i+'" aria-pressed="'+(plan()===i)+'">'+plans[i]+'</button>';}).join('')+
-        '</div><p>'+(plan()===1?'첫 한 방을 줄여요. 10초마다 다시 준비해요.':'4초부터 20초마다 '+plans[plan()]+'해요. 그사이에는 자동으로 막아요.')+'</p></div>';
-    }
+      '<span>맹주를 끌거나, 맹주와 옮길 칸을 차례로 누르세요.</span>')+'</div>';
     h+='<div class="fv-drills"><b>연습 상대</b><small>5 대 5 승리 '+cleared.filter(Boolean).length+' / 3</small><div>'+
       drills.map(function(d,i){
         return '<button data-drill="'+i+'" aria-pressed="'+(drill===i)+'">'+d.name+(cleared[i]?' ✓':'')+'</button>';
@@ -5988,6 +6067,11 @@ function open() {
     if(drill>=0) h+='<button class="fv-tactical" data-fv="tactics" aria-pressed="'+tactical+'">'+
       '<b>상대 지휘 '+(tactical?'켬':'끔')+'</b><span>'+plans[drills[drill].plan]+' · 4초부터 20초마다</span></button>';
     h+='</div>';
+    if(!trial){
+      h+='<div class="fv-drills"><b>등록전 작전</b><small>상대가 내 진형에 도전할 때</small><div>'+
+        [1,2,3,4].map(function(i){return '<button data-plan="'+i+'" aria-pressed="'+(plan()===i)+'">'+plans[i]+'</button>';}).join('')+
+        '</div><p>'+(plan()===1?'첫 한 방을 줄여요. 10초마다 다시 준비해요.':'4초부터 20초마다 '+plans[plan()]+'해요. 그사이에는 자동으로 막아요.')+'</p></div>';
+    }
     h+='<div class="fv-rule">'+(trial?'마지막 물결을 마치고 다음 대로 넘어가면 최종 맹주가 남아요.':'한 대에 한 명씩, 최대 다섯 명까지 출전해요. 편성은 바로 저장돼요.')+'</div>';
     h+=rules()+'<div class="fv-list">';
     book.slice(0,show).forEach(function(m){
@@ -6017,6 +6101,7 @@ function open() {
     return h;
   }
   function draw(top) {
+    cancelDrag();
     if (!box.isConnected) return;
     var scroll=body.scrollTop, placing=tab==='place', row=mine(), registered=same(row);
     box.querySelector('.sr-head span').textContent=trial?'연습용':registered?'등록됨':row?'공개 진형과 다름':'미등록';
@@ -6027,7 +6112,7 @@ function open() {
       !team.length?'출전할 맹주를 골라 주세요.':registered?'다른 사람도 이 진형에 도전할 수 있어요.':'등록하면 맹주의 모습과 장비, 능력, 배치와 작전을 공개해요.');
     if(lastDrill && placing)hint=drills[drill].name+' · 연습전에서 지난 판과 비교해 보세요.';
     if(rematch && placing) hint=rematch.foe+' · '+plans[rematch.plan]+' 상대 재도전';
-    if(placing && selected && (rematch && rematch.last || lastDrill) && current(selected))hint=selected+'대 선택 중 · 옮길 칸을 누르세요.';
+    if(placing && selected && (rematch && rematch.last || lastDrill) && current(selected))hint=selected+'대 선택 · 칸을 누르거나 다른 맹주를 끌어 보세요.';
     foot.innerHTML='<small role="status">'+U.esc(hint)+'</small><div>'+
       button('test',trial?team.length+' 대 '+team.length+' 체험전':'연습전',trial,!team.length)+
       (rematch && placing?button('retry','다시 도전',true,!team.length):'')+
@@ -6074,6 +6159,7 @@ function open() {
       remember:function(last){match.last=last;if(rematch===match)draw();},edit:function(last){edit(match,last);}});
   }
   box.addEventListener('click',function(e) {
+    if(drag || (skipClick && e.detail && e.target.closest('[data-slot]')))return;
     var b=e.target.closest('button'); if (!b || b.disabled || s!==D.G.save) return;
     if (writing && (b.dataset.slot!=null || b.dataset.fv==='out'||layouts[b.dataset.fv])) return;
     if (b.dataset.slot!=null) return place(+b.dataset.slot);
@@ -6111,7 +6197,7 @@ function open() {
     if(k.startsWith('live-')) D.fiveLive.ask(r,team);
     if(k.startsWith('vs-')) challenge({team:r.team,foe:r.name,plan:r.plan,seed:1+Math.floor(Math.random()*2147483646)});
   });
-  box.onclose=function(){D.hallRedraw();};
+  box.onclose=function(){cancelDrag();D.hallRedraw();};
   draw(); if(N.ready()) { D.liveListen(); online('refresh'); }
   return box;
 }
