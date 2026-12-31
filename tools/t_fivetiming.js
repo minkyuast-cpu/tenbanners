@@ -5,7 +5,18 @@ module.exports=async function(p,shot,L){
   await p.setViewportSize({width:320,height:640});
   await L.newGame(p,{cls:'inf',plain:true});await L.closeAll(p);
   await ev(()=>{DS.G.quiet=true;DS.hallMock(window.db={me:'trial',docs:{}});DS.hallOpen();});
-  await tap('[data-hl=five]');await tap('[data-fv=wide]');await tap('[data-fv=tactics]');
+  await tap('[data-hl=five]');
+  // 창이 올라오는 중에 자동 스크롤이 끼어들지 않도록, 다 열린 첫 화면의 좌표를 직접 누른다.
+  await ev(async()=>{
+    const sheet=document.querySelector('.fv-home:not(.ghost) .sheet');
+    await Promise.all(sheet.getAnimations().map(a=>a.finished));
+  });
+  for(const key of ['wide','tactics']){
+    const btn=p.locator('.fv-home:not(.ghost) [data-fv='+key+']');
+    const r=await btn.boundingBox();
+    await p.touchscreen.tap(r.x+r.width/2,r.y+r.height/2);
+  }
+  check(await ev(()=>document.querySelector('.fv-home:not(.ghost) .sr-scroll').scrollTop===0),'첫 화면에서 스크롤 없이 분산과 상대 지휘 선택');
   for(const [width,height] of [[320,640],[390,844],[844,390],[320,640]]){
     await p.setViewportSize({width,height});await L.sleep(300);
     const ok=await ev(()=>{
