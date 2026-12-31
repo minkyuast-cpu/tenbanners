@@ -5,7 +5,9 @@ module.exports=async(page,shot,L)=>{
   const report=await page.evaluate(()=>{
     const D=DS,M=D.ultMotion,save=JSON.stringify(D.G.save);
     const cv=document.createElement('canvas'),g=cv.getContext('2d',{willReadFrequently:true});
-    let count=0;
+    let count=0,peak=0,paths=0,lit=0;
+    const begin=g.beginPath.bind(g);
+    g.beginPath=function(){paths++;begin();};
     for(const big of [false,true])for(const right of [false,true])
       for(const mode of ['full','inherit','lite','auto','calm','batch','boss','shield','cancel','walk','clear','replace','dirty','far']){
         const id=D.wiUlt('gandalf',big),key=mode==='inherit'?D.ascUltSk(id):id;
@@ -25,11 +27,34 @@ module.exports=async(page,shot,L)=>{
         const start=m.drain(),q=start.find(e=>e.t==='skill'&&e.sk===key).qid;
         v.handle(start);const a=v.skSeq[q].staff,w=v.vu[u.id];
         check(a.big===big&&a.wind===(big?.54:.16)&&!M.worn(v,w)&&D.SKFX[id].motion,'준비');
-        function paint(){
+        function paint(all){
+          paths=0;
           g.clearRect(0,0,v.W,v.H);
           for(const p of v.skfx)if(p.a===a)D.skfx.KINDS[p.k].draw(g,p,p.t/p.dur,v.time,v);
+          if(all){
+            if(big)M.solo.gandalf.draw(g,{staff:a},.4,v);
+            const worn=!m.result&&M.worn(v,w);
+            if(worn)M.dress(g,worn,w,v,88,78,true,'','',0,1);
+          }
+          peak=Math.max(peak,paths);
+          check(paths<40,'경로 수 '+paths);
           check(g.globalAlpha===1&&g.getTransform().isIdentity,'그림 복구');
           return g.getImageData(0,0,v.W,v.H).data.some(x=>x);
+        }
+        function finish(){
+          const prev=m.result;
+          for(const result of ['win','lose']){
+            m.result=result;
+            check(!paint(true),result+' 직후 남은 그림');
+          }
+          m.result=prev;
+        }
+        // 지팡이와 적을 빼고 양쪽 벽과 땅에 뻗은 빛의 너비를 잰다.
+        function bright(x,y,dx,dy){
+          const rgba=g.getImageData(x,y,dx,dy).data;
+          for(let j=0;j<rgba.length;j+=4)
+            if(rgba[j]>235&&rgba[j+1]>235&&rgba[j+2]>225&&rgba[j+3]>45)return true;
+          return false;
         }
         function staff(){
           g.clearRect(0,0,v.W,v.H);
@@ -38,6 +63,8 @@ module.exports=async(page,shot,L)=>{
           return cv.toDataURL();
         }
         check(paint(),'내리찍기 전');
+        check(!bright(0,0,48,144)&&!bright(128,0,48,144),'찍기 전에 퍼진 빛');
+        finish();
         const dt=mode==='batch'?.39:.025,hits=[],pushes=[],wards=[],clean=[],knots=[];
         let done=false,ended=false;
         // 긴 한 프레임에서도 연출 시계는 0.25초만 진행한다.
@@ -63,8 +90,14 @@ module.exports=async(page,shot,L)=>{
           v.time=m.t;v.skClock();v.handle(events);v.skFrame(dt);
           check(!!M.worn(v,w)===done&&done===(a.end!=null),'보호막 시점');
           if(a.cut)check(!paint()&&!v.ultDim&&!w.cast&&!v.scenes.length,'중단');
+          if(done&&mode!=='batch'&&Math.abs(v.gclk-a.end-.2)<.001){
+            check(paint(true),'장벽');
+            check(bright(a.x-47,a.y-40,21,26)&&bright(a.x+26,a.y-40,21,26),'지팡이 양쪽의 장벽');
+            check(bright(a.x-74,a.y-3,10,6)===big&&bright(a.x+64,a.y-3,10,6)===big,'각성의 흰 섬광');
+            lit++;finish();
+          }
           if(events.some(e=>e.t==='beat')){
-            check(paint(),'찍은 직후');
+            check(paint(true),'찍은 직후');finish();
             if(a.knots.length)check(!v.skfx.some(f=>f.k==='wi_bind'),'빈칸의 올가미 제거');
             for(const k of a.pushes){
               const z=v.vu[k.id];z.x=k.x+k.dx/2;z.y=k.y+k.dy/2;paint();z.x=k.x+k.dx;z.y=k.y+k.dy;
@@ -72,7 +105,7 @@ module.exports=async(page,shot,L)=>{
           }
           if(knots.length&&m.t>=knots[0][1])check(!paint(),'묶임 해제 뒤');
           if(knots.length&&mode!=='batch'&&m.t>=knots[0][1]-.12&&!ended){
-            check(paint(),'묶임 끝나기 전');
+            check(paint(),'묶임 끝나기 전');finish();
             if(mode==='clear'){a.knots.forEach(k=>delete v.vu[k.id].u._wHoldT);check(!paint(),'풀린 뿌리');}
             ended=true;
           }
@@ -96,9 +129,9 @@ module.exports=async(page,shot,L)=>{
         check(!v.skSeq[q]&&!v.skfx.some(p=>p.a===a)&&!v.scenes.length,'마무리');
         count++;
       }
-    return [count,D.skfx.stat.err,save===JSON.stringify(D.G.save)];
+    return [count,lit,D.skfx.stat.err,save===JSON.stringify(D.G.save),peak];
   });
-  L.assert(report.join()==='56,0,true','물푸레나무 지팡이와 뿌리, 계승, 중단과 저장 '+report);
+  L.assert(report.slice(0,4).join()==='56,48,0,true'&&report[4]<40,'물푸레나무 지팡이와 뿌리, 계승, 중단과 저장 '+report);
   await require('./skill-replay')(page,shot,L,'gandalf',[5,6,7,8,9,10,12,14,18,28],(mark,labels)=>{
     if(mark===14)L.assert(labels.every(x=>x.includes('5명 명중')&&x.includes('4명 2칸 밀침')),'다섯 명 명중, 실제로 밀린 네 명');
   });

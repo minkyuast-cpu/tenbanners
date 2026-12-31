@@ -5,7 +5,9 @@ module.exports=async(page,shot,L)=>{
   const report=await page.evaluate(()=>{
     const D=DS,M=D.ultMotion,save=JSON.stringify(D.G.save);
     const cv=document.createElement('canvas'),g=cv.getContext('2d',{willReadFrequently:true});
-    let count=0;
+    let count=0,peak=0,paths=0,ends=0;
+    const begin=g.beginPath.bind(g);
+    g.beginPath=()=>{paths++;begin();};
     for(const big of [false,true])for(const right of [false,true])
       for(const mode of ['full','inherit','auto','lite','calm','cancel','cut','flee','empty','move','batch','strong','immune','lost','cleanse']){
         const id=D.wiUlt('odysseus',big),key=mode==='inherit'?D.ascUltSk(id):id;
@@ -34,7 +36,11 @@ module.exports=async(page,shot,L)=>{
           return sum;
         }
         function render(on){
-          return fx.map(p=>draw(()=>D.skfx.KINDS[p.k].draw(g,p,p.t/p.dur,v.time,v),on));
+          paths=0;
+          const result=fx.map(p=>draw(()=>D.skfx.KINDS[p.k].draw(g,p,p.t/p.dur,v.time,v),on));
+          peak=Math.max(peak,paths);
+          check(paths<40,'그리기 경로 '+paths);
+          return result;
         }
         render(true);
         if(mode==='empty')foes.forEach((o,i)=>m.moveTo(o,i+1,1));
@@ -62,6 +68,25 @@ module.exports=async(page,shot,L)=>{
           check(marks.join()===a.marks.map(h=>h.id).join()&&crew.join()===a.crew.join(),'표식과 병사');
           if(a.cut)check(a.end==null&&!v.ultDim&&!v.vu[u.id].cast&&!v.scenes.length,'중단 뒤');
           if(i<=2||events.some(ev=>ev.qid===q))render(!a.cut);
+          // 비행 중, 합류, 폭압이 퍼지는 도중 그림 시계가 멎어도 어느 쪽에도 연기가 남지 않는다.
+          if(i===2||i===13||a.end!=null&&Math.abs(v.gclk-a.end-.2)<.001){
+            const result=m.result;
+            for(const end of ['win','lose']){
+              m.result=end;render(false);ends++;
+            }
+            m.result=result;
+          }
+          if(a.end!=null&&Math.abs(v.gclk-a.end-.2)<.001){
+            const p=fx.find(p=>p.k==='signalBed');
+            draw(()=>D.skfx.KINDS[p.k].draw(g,p,p.t/p.dur,v.time,v),true);
+            // 조준점과 합류한 병사의 발밑보다 바깥에 있는 폭압의 앞쪽과 뒤쪽을 따로 본다.
+            const edge=a.x>v.W/2?-1:1;
+            const x=edge<0?0:a.x+40,w=edge<0?a.x-40:v.W-x;
+            for(const y of [a.y-39,a.y+6]){
+              const data=g.getImageData(x,y,w,43).data;
+              check(data.some((c,i)=>i%4===3&&c>32)===(mode!=='empty'),'폭압 '+y);
+            }
+          }
           if(mode==='lost'&&i===13){
             const first=v.vu[crew[0]],visible=render(true)[1];
             first.u.veil=true;const hidden=render(true)[1];
@@ -102,9 +127,9 @@ module.exports=async(page,shot,L)=>{
         }
         count++;
       }
-    return [count,D.skfx.stat.err,save===JSON.stringify(D.G.save)];
+    return [count,D.skfx.stat.err,save===JSON.stringify(D.G.save),peak,ends];
   });
-  L.assert(report.join()==='60,0,true','신호탄과 칼, 표식, 양쪽과 저장 '+report);
+  L.assert(report.slice(0,3).join()==='60,0,true'&&report[3]>0&&report[4]>240,'신호탄과 칼, 표식, 양쪽과 저장 '+report);
   await require('./skill-replay')(page,shot,L,'odysseus',[5,6,7,8,9,10,11,12,13,14,15,16,18,21,25,30],(mark,labels)=>{
     if(mark===15)L.assert(labels[0].includes('2타씩')&&labels[1].includes('6타씩')&&labels.every(t=>t.includes('2명 표식')),'두 명에게 표식');
   });

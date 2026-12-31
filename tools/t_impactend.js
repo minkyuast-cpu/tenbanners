@@ -22,6 +22,9 @@ module.exports=async(page,shot,L)=>{
       sejong:['typePress'],liubei:['oathgarden'],achilles:['bronze'],
       aladdin:['lampWish'],jeongyakyong:['jy_lift','jy_stone','wi_boulder'],
       blackbeard:['smokeWake','smokeKeel'],arthur:['roundtable'],
+      cheokjungyeong:['brokenPikes'],peterpan:['skyCourse'],captainhook:['gunport','saltflash'],
+      valkyrie:['wingLances','wingSeals'],genie:['wishLamp'],
+      odysseus:['signalBed','signalFire'],gandalf:['ashGrain','ashRoots'],
       narae:['narae_wings','narae_letter','narae_strike','narae_arrive','narae_reply']
     };
     const saved=JSON.stringify(D.G.save),errors=D.skfx.stat.err;

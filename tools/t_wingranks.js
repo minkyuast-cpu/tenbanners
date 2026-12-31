@@ -4,7 +4,9 @@ module.exports=async(page,shot,L)=>{
   await L.newGame(page,{cls:'cav',hero:'valkyrie'});await L.closeAll(page);
   const report=await page.evaluate(()=>{
     const D=DS,save=JSON.stringify(D.G.save),cv=document.createElement('canvas'),g=cv.getContext('2d',{willReadFrequently:true});
-    let count=0,saves=0,blocked=0;
+    let count=0,saves=0,blocked=0,paths=0,peak=0;
+    const begin=g.beginPath;
+    g.beginPath=function(){paths++;begin.call(g);};
     for(const big of [false,true])for(const right of [false,true])
       for(const mode of ['full','inherit','blocked','miss','immune','cap','lite','calm','auto','batch','cancel']){
         if(!big&&mode==='cancel')continue;
@@ -49,11 +51,46 @@ module.exports=async(page,shot,L)=>{
           if(n<(big?8:1))check(a.end==null&&!marks.length&&!gifts.length&&!jump,'마지막 타격 전');
           if(a.end!=null&&ev.some(e=>e.t==='beat'||e.t==='skill'))check(a.end===v.gclk,'도착 순간');
         }
-        function draw(){
+        const pixels=()=>new Uint32Array(g.getImageData(0,0,v.W,v.H).data.buffer);
+        function paint(){
+          paths=0;
           g.clearRect(0,0,v.W,v.H);
           for(const p of v.skfx)if(p.a===a)D.skfx.KINDS[p.k].draw(g,p,p.t/p.dur,v.time,v);
           check(g.globalAlpha===1&&g.getTransform().isIdentity,'그림 복구');
-          check(g.getImageData(0,0,v.W,v.H).data.some(x=>x)===!a.cut,'그림 '+m.t);
+          peak=Math.max(peak,paths);
+          check(paths<40,'한 화면에 그린 경로 '+paths);
+          return pixels().some(x=>x);
+        }
+        function draw(){
+          check(paint()===!a.cut,'그림 '+m.t);
+          flight();
+          if(mode!=='full'&&mode!=='inherit')return;
+          const prior=m.result;
+          for(const result of ['win','lose']){
+            m.result=result;
+            check(!paint(),'종료 뒤 남은 말과 창 '+result);
+          }
+          m.result=prior;
+        }
+        // 흰 말의 몸과 날개가 출발점 위에서 내려와 창대 너머에서 펼쳐지는지 본다.
+        function white(x,y,w,h){
+          const data=g.getImageData(x,y,w,h).data;
+          let n=0;
+          for(let i=0;i<data.length;i+=4)if(data[i]>210&&data[i+1]>210&&data[i+2]>210&&data[i+3]>175)n++;
+          return n;
+        }
+        function flight(){
+          if(!['full','inherit','lite','auto','calm'].includes(mode))return;
+          if(!v.calmN&&m.t===(big?.25:.05)){
+            check(white(a.x+(right?-60:-16),a.y-74,76,45)>160,'도약 높이와 크기');
+            v.skillPreview=true;
+            paint();
+            check(white(a.x-32,a.y-68,64,42)>150,'도감의 흰 말');
+            check(!white(0,a.y-78,v.W,9),'도감 위쪽 잘림');
+            v.skillPreview=false;
+          }
+          if(m.t===(big?1:.55))
+            check(white(a.x+(right?-108:36),a.y-67,72,58)>340,'착지 뒤 펼친 흰 날개');
         }
         verify(start);draw();
         const dt=mode==='batch'?.36:.05;
@@ -62,11 +99,21 @@ module.exports=async(page,shot,L)=>{
           m.t=i*dt;m.seqTick(dt);const ev=m.drain();
           v.time=m.t;v.skClock();v.handle(ev);v.skFrame(dt);
           verify(ev);
-          if(m.t<.53||ev.some(e=>e.t==='beat'))draw();
+          if(m.t<=(big?1.15:.6)||ev.some(e=>e.t==='beat'))draw();
           if(a.cut)check(!v.ultDim&&!v.vu[u.id].cast&&!v.scenes.length,'중단 뒤 자세');
           if(mode==='full'&&big&&m.t===1){
             const p=v.scenes[0];g.clearRect(0,0,v.W,v.H);
             p.motion(g,p,.45,v);check(g.getImageData(0,0,v.W,v.H).data.some(x=>x),'표식 날개');
+            for(const result of ['win','lose']){
+              const prior=m.result;m.result=result;g.clearRect(0,0,v.W,v.H);p.motion(g,p,.45,v);
+              check(!pixels().some(x=>x),'종료 뒤 표식 '+result);
+              m.result=prior;
+            }
+            const signs=foes.map(o=>o.st.mark);
+            foes.forEach(o=>o.st.mark={...o.st.mark});g.clearRect(0,0,v.W,v.H);
+            p.motion(g,p,.45,v);check(!pixels().some(x=>x),'다른 표식으로 교체');
+            foes.forEach((o,i)=>{o.st.mark=signs[i];o.st.mark.t=0;});g.clearRect(0,0,v.W,v.H);
+            p.motion(g,p,.45,v);check(!pixels().some(x=>x),'표식 만료');
             foes.forEach(o=>o.st.mark=null);g.clearRect(0,0,v.W,v.H);
             p.motion(g,p,.45,v);check(!g.getImageData(0,0,v.W,v.H).data.some(x=>x),'표식 해제');
           }
@@ -83,8 +130,8 @@ module.exports=async(page,shot,L)=>{
         check(!v.skSeq[q]&&!v.skfx.some(p=>p.a===a)&&!v.scenes.length,'마무리');
         count++;
       }
-    return [count,saves,blocked,D.skfx.stat.err,save===JSON.stringify(D.G.save)];
+    return [count,saves,blocked,D.skfx.stat.err,save===JSON.stringify(D.G.save),peak];
   });
-  L.assert(report.join()==='42,2,4,0,true','돌파, 구출, 계승, 표식, 게이지와 저장 '+report);
+  L.assert(report.slice(0,5).join()==='42,2,4,0,true'&&report[5]>0&&report[5]<40,'돌파, 구출, 계승, 표식, 게이지, 저장과 최대 경로 수 '+report);
   await require('./skill-replay')(page,shot,L,'valkyrie',[5,6,8,10,12,14,17,21]);
 };
