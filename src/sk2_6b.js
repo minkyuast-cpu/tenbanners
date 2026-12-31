@@ -217,16 +217,17 @@ var DP = { red: '#c8102a', blk: '#1a0a0a', fl: '#ffd27a', fl2: '#ff8a2a', st: '#
 X.kind('dp_guns', { L: 1, draw: function (g, p, f, time, V, x, y) {
   var a = fade(f, 0.85), spin = (V.calmN ? 0.3 : f * 5) * PI, i;
   g.save(); g.globalAlpha = a;
-  [0, PI].forEach(function (o) { var an = spin + o, hx = x + cos(an) * 9, hy = y - 8 + sin(an) * 4; frame(g, hx, hy, an, function () { g.fillStyle = DP.blk; poly(g, [0, -1.6, 9, -1.6, 9, 1.2, 3, 1.2, 2, 4, 0, 4]); if (Math.floor(f * 40) % 2 === 0) { g.fillStyle = DP.fl2; poly(g, [9, -3.4, 17, 0, 9, 3]); g.fillStyle = DP.fl; poly(g, [9, -1.6, 14, 0, 9, 1.6]); } }); });      // 돌면서 쏘는 두 자루 총
+  [0, PI].forEach(function (o) { var an = spin + o, hx = x + cos(an) * 16, hy = y - 10 + sin(an) * 7; frame(g, hx, hy, an, function () { g.scale(2, 2); g.fillStyle = DP.blk; poly(g, [0, -1.6, 9, -1.6, 9, 1.2, 3, 1.2, 2, 4, 0, 4]); if (Math.floor(f * 40) % 2 === 0) { g.fillStyle = DP.fl2; poly(g, [9, -3.4, 17, 0, 9, 3]); g.fillStyle = DP.fl; poly(g, [9, -1.6, 14, 0, 9, 1.6]); } }); });      // 돌면서 쏘는 두 자루 총
   for (i = 0; i < 3; i++) { var z = (f * 3 + i / 3) % 1; g.globalAlpha = a * (1 - z); g.fillStyle = DP.blk; g.fillRect(x - 6 + i * 6, y - 6 + z * 14, 3, 5); }      // 떨어지는 탄창
   g.restore();
 } });
-X.kind('dp_shot', { L: 1, draw: function (g, p, f, time, V) { var t = follow(V, p), a = 1 - f; g.save(); g.globalAlpha = a; g.strokeStyle = DP.fl; g.lineWidth = 1.2; g.beginPath(); g.moveTo(p.sx, p.sy); g.lineTo(t[0] + p.ox, t[1] - 6 + p.oy); g.stroke(); g.fillStyle = DP.fl2; el(g, t[0] + p.ox, t[1] - 6 + p.oy, 3 * (1 - f) + 1, 3 * (1 - f) + 1); g.fill(); g.restore(); } });
+X.kind('dp_shot', { L: 1, draw: function (g, p, f, time, V) { var t = follow(V, p), a = 1 - f; g.save(); g.globalAlpha = a; g.strokeStyle = DP.fl; g.lineWidth = 2.6; g.beginPath(); g.moveTo(p.sx, p.sy); g.lineTo(t[0] + p.ox, t[1] - 6 + p.oy); g.stroke(); g.fillStyle = DP.fl2; el(g, t[0] + p.ox, t[1] - 6 + p.oy, 3 * (1 - f) + 1, 3 * (1 - f) + 1); g.fill(); g.restore(); } });
 X.kind('dp_nade', { L: 1, draw: function (g, p, f, time, V, x, y) {
   var q = u01(f / 0.5), a = fade(f, 0.75), t = follow(V, p), bx = x + (t[0] - x) * q, by = y - 8 + (t[1] - y) * q - sin(q * PI) * 30;
   g.save(); g.globalAlpha = a;
-  if (q < 1) { g.fillStyle = '#3a4a2a'; el(g, bx, by, 3.2, 3.6); g.fill(); g.fillStyle = DP.st; g.fillRect(bx - 1, by - 5, 2, 2); }
-  else { var b = u01((f - 0.5) / 0.3), r = 6 + 22 * out(b); g.fillStyle = DP.fl2; el(g, t[0], t[1] - 4, r, r * 0.8); g.fill(); g.fillStyle = DP.fl; el(g, t[0], t[1] - 4, r * 0.5, r * 0.4); g.fill(); }
+  if (q < 1) { g.fillStyle = '#3a4a2a'; el(g, bx, by, 6, 6.8); g.fill(); g.fillStyle = DP.st; g.fillRect(bx - 2, by - 9, 4, 3); }
+  else { var b = u01((f - 0.5) / 0.3), r = 8 + 30 * out(b), k, P = [];      // 붉고 검은 별 모양 폭발 (공용 주황 덩어리와 갈리게)
+    for (k = 0; k < 20; k++) { var an = k / 20 * PI * 2, rr = k % 2 ? r * 0.5 : r; P.push(t[0] + cos(an) * rr, t[1] - 6 + sin(an) * rr * 0.75); } g.fillStyle = '#c8202a'; poly(g, P); g.fillStyle = DP.blk; el(g, t[0], t[1] - 6, r * 0.42, r * 0.32); g.fill(); g.fillStyle = '#ffffff'; el(g, t[0], t[1] - 6, r * 0.18, r * 0.14); g.fill(); }
   g.restore();
 } });
 both('dpool', function (big, S, B) {

@@ -374,7 +374,7 @@ X.kind('ak_fist', { L: 1, draw: function (g, p, f, time, V, x, y) {
 
 // ── 코비: 빠른 주먹 자국이 한 적에게 겹치고, 마지막에 등 뒤의 파도 ──
 X.kind('kb_jab', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a = 1 - f, s = 0.6 + out(f) * 0.8;
+  var a = 1 - f, s = (0.6 + out(f) * 0.8) * (p.L ? 2.6 : 1.8);      // 폰에서 읽히게 키운 주먹 (마지막은 더 크게)
   g.save(); g.translate(x + p.ox2, y - 8 + p.oy2); g.rotate(p.a);
   g.globalAlpha = a * 0.5; g.fillStyle = '#fff5d6'; g.beginPath(); g.moveTo(-14 * s, -3); g.lineTo(6 * s, -5 * s); g.lineTo(6 * s, 5 * s); g.lineTo(-14 * s, 3); g.fill();
   g.globalAlpha = a; g.fillStyle = '#f0c24a'; g.beginPath(); ell(g, 6 * s, 0, 4.5 * s, 4 * s, 0, 0, PI * 2); g.fill(); g.restore();
@@ -392,7 +392,7 @@ X.kind('kb_wave', { L: 1, draw: function (g, p, f, time, V, x, y) {
     cast: function (c) { con(c); c.dim(B[n - 1] + 0.6).sfx('whoosh'); if (!c.calm) c.pose('back', B[0] - 0.05, 2); },
     beat: function (c, i, L) {
       var a = atan2(c.cy - c.uy, c.cx - c.ux);
-      c.hits(function (x, y) { c.fx('kb_jab', { x: x, y: y, ox2: (i % 2 ? 4 : -4), oy2: (i % 3) * 3 - 3, a: a + (i % 2 ? 0.3 : -0.3), dur: 0.25 }); if (L) { c.fx('kb_wave', { x: x - c.dx * 1.2, y: y, dir: c.dx >= 0 ? 1 : -1, dur: 0.8 }); c.burst(x, y, ['#3fa4e8', '#dff4ff', '#f0c24a'], c.lite ? 4 : 10, { spd: 80, up: 40, life: 0.5 }); } }, 2);
+      c.hits(function (x, y) { c.fx('kb_jab', { x: x, y: y, ox2: (i % 2 ? 4 : -4), oy2: (i % 3) * 3 - 3, a: a + (i % 2 ? 0.3 : -0.3), L: L ? 1 : 0, dur: L ? 0.4 : 0.28 }); if (L) { c.fx('kb_wave', { x: x - c.dx * 1.2, y: y, dir: c.dx >= 0 ? 1 : -1, dur: 0.8 }); c.burst(x, y, ['#3fa4e8', '#dff4ff', '#f0c24a'], c.lite ? 4 : 10, { spd: 80, up: 40, life: 0.5 }); } }, 2);
       if (big && !L && !c.calm) c.ghost(c.dx * 0.2 * (i % 2 ? 1 : -1), 0.2, '#f0c24a', 0.2, 0.4);
       c.sfx(L ? 'slam' : 'hit').shake(L ? 0.24 : 0.06); if (L) c.stop(0.06);
     } });

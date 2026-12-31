@@ -379,11 +379,11 @@ X.kind('bl_curse', { L: 1, draw: function (g, p, f, time, V, x, y) {
 
 // ── 트랭크스: 길 위에 남는 칼 자국 셋, 줄 끝에서 돌아서 쏘는 노란 기탄 ──
 X.kind('tr_mark', { L: 0, draw: function (g, p, f, time, V, x, y) {
-  var a = f < 0.8 ? 1 : (1 - f) / 0.2, w = 14 * out(u01(f / 0.1));
-  g.save(); g.translate(x, y); g.rotate(p.a); g.globalAlpha = a * 0.5; g.fillStyle = '#8a6aff'; g.fillRect(-w, -2, w * 2, 4); g.globalAlpha = a; g.fillStyle = '#ffffff'; g.fillRect(-w, -0.6, w * 2, 1.2); g.restore();
+  var a = f < 0.8 ? 1 : (1 - f) / 0.2, w = 24 * out(u01(f / 0.1));
+  g.save(); g.translate(x, y); g.rotate(p.a); g.globalAlpha = a * 0.55; g.fillStyle = '#8a6aff'; g.beginPath(); g.moveTo(-w, 0); g.quadraticCurveTo(0, -7, w, 0); g.quadraticCurveTo(0, 3, -w, 0); g.fill(); g.globalAlpha = a; g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(-w, 0); g.quadraticCurveTo(0, -3.4, w, 0); g.quadraticCurveTo(0, 1, -w, 0); g.fill(); g.restore();      // 초승달 모양의 굵은 칼 자국
 } });
 X.kind('tr_blast', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var x1 = tx(p.x1), y1 = tx(p.y1), q = u01(f / 0.5), cx = x + (x1 - x) * q, cy = y - 8 + (y1 - y) * q, a = f < 0.5 ? 1 : (1 - f) / 0.5, R = f < 0.5 ? 5 : 5 + 20 * out((f - 0.5) / 0.5);
+  var x1 = tx(p.x1), y1 = tx(p.y1), q = u01(f / 0.5), cx = x + (x1 - x) * q, cy = y - 8 + (y1 - y) * q, a = f < 0.5 ? 1 : (1 - f) / 0.5, R = f < 0.5 ? 9 : 9 + 30 * out((f - 0.5) / 0.5);
   g.save(); blob(g, cx, cy, R, R, p.c || '#ffe86a', a * 0.6, 0.12, time * 4, 12); blob(g, cx, cy, R * 0.5, R * 0.5, '#ffffff', a, 0, 0, 10); g.restore();
 } });
 [false, true].forEach(function (big) {
@@ -404,19 +404,19 @@ X.kind('tr_blast', { L: 1, draw: function (g, p, f, time, V, x, y) {
 // ── 베지터: 두 손에서 번갈아 쏟아지는 노란 기탄, 마지막의 큰 빛 덩이 (각성은 굵은 빛줄기) ──
 X.kind('vg_shot', { L: 1, draw: function (g, p, f, time, V, x, y) {
   var x1 = tx(p.x1), y1 = tx(p.y1), q = f, cx = x + (x1 - x) * q, cy = y - 22 + (y1 - 2 - (y - 22)) * q, a = f > 0.9 ? 0 : 1, an = atan2(y1 - y + 20, x1 - x);
-  g.save(); g.translate(cx, cy); g.rotate(an); g.globalAlpha = a * 0.5; g.fillStyle = '#ffe14a'; g.fillRect(-12, -2, 12, 4); g.globalAlpha = a; g.fillStyle = '#fffbe0'; ell(g, 0, 0, 3.4, 3, 0, 0, PI * 2); g.fill(); g.restore();
+  g.save(); g.translate(cx, cy); g.rotate(an); g.globalAlpha = a * 0.5; g.fillStyle = '#ffe14a'; g.fillRect(-22, -3.6, 22, 7.2); g.globalAlpha = a * 0.6; ell(g, 0, 0, 9, 8, 0, 0, PI * 2); g.fill(); g.globalAlpha = a; g.fillStyle = '#fffbe0'; ell(g, 0, 0, 5.4, 4.8, 0, 0, PI * 2); g.fill(); g.restore();
 } });
 X.kind('vg_big', { L: 1, draw: function (g, p, f, time, V, x, y) {
   var x0 = x, y0 = y - 22, x1 = tx(p.x1), y1 = tx(p.y1) - 4, a = f < 0.6 ? 1 : (1 - f) / 0.4;
   g.save();
   if (p.big) beam(g, x0, y0, x1, y1, 7 * (f < 0.3 ? out(f / 0.3) : 1), '#ffe14a', '#ffffff', a);
-  else { var q = u01(f / 0.35), cx = x0 + (x1 - x0) * q, cy = y0 + (y1 - y0) * q, R = 9 + (f > 0.35 ? 18 * out((f - 0.35) / 0.65) : 0); blob(g, cx, cy, R, R, '#ffe14a', a * 0.6, 0.1, time * 3); blob(g, cx, cy, R * 0.55, R * 0.55, '#fffbe0', a, 0, 0); }
+  else { var q = u01(f / 0.35), cx = x0 + (x1 - x0) * q, cy = y0 + (y1 - y0) * q, R = 14 + (f > 0.35 ? 30 * out((f - 0.35) / 0.65) : 0); blob(g, cx, cy, R, R, '#ffe14a', a * 0.6, 0.1, time * 3); blob(g, cx, cy, R * 0.55, R * 0.55, '#fffbe0', a, 0, 0); }
   g.restore();
 } });
 [false, true].forEach(function (big) {
   var S = DS.SKILLS[DS.wiUlt('vegeta', big)], B = S.beats, n = B.length;
   K.reg('vegeta', big, { motion: big ? '기탄을 퍼붓고 두 손을 모아 굵은 빛줄기' : '두 손을 번갈아 기탄을 퍼붓고 큰 빛 덩이',
-    cast: function (c) { con(c); c.dim(B[n - 1] + 0.6).sfx('qi'); for (var k = 0; k < n - 1; k++) c.fx('vg_shot', { x: c.ux + (k % 2 ? 0.3 : -0.3), y: c.uy, x1: c.cx + (hs(k, 3) - 0.5) * 3, y1: c.cy + (hs(k, 7) - 0.5) * 3, d: B[k] - 0.12, dur: 0.12 }); },
+    cast: function (c) { con(c); c.dim(B[n - 1] + 0.6).sfx('qi'); for (var k = 0; k < n - 1; k++) c.fx('vg_shot', { x: c.ux + (k % 2 ? 0.3 : -0.3), y: c.uy, x1: c.cx + (hs(k, 3) - 0.5) * 3, y1: c.cy + (hs(k, 7) - 0.5) * 3, d: B[k] - 0.16, dur: 0.18 }); },
     beat: function (c, i, L) {
       if (!L) { c.hits(function (x, y) { c.burst(x, y, ['#ffe14a', '#fffbe0', '#5a5a66'], c.lite ? 1 : 2, { spd: 40, up: 30, life: 0.3 }); }, 3); c.sfx('hit'); return; }
       c.fx('vg_big', { x: c.ux, y: c.uy, x1: c.cx, y1: c.cy, big: big, d: -0.2, dur: 0.6 });

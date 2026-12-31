@@ -287,7 +287,7 @@ X.kind('cm_volley', { L: 1, draw: function (g, p, f, time, V, x, y) {
   var S = DS.SKILLS[DS.wiUlt('choemuseon', big)], B = S.beats, n = B.length;
   K.reg('choemuseon', big, { motion: big ? '화포 셋을 세워 불화살을 다섯 번' : '화포를 세워 불화살을 세 번 쏘아 올리기',
     cast: function (c) { con(c); c.castPose('#ff7a2a').sfx('fire'); for (var k = 0; k < n; k++) c.fx('cm_volley', { x: c.ux + (big ? (k % 3 - 1) * 0.7 : 0.6), y: c.uy + (big ? 0.6 : 0), x1: c.cx, y1: c.cy, s: k * 5 + 1, d: B[k] - 0.5, dur: 0.5 }); },
-    beat: function (c, i, L) { c.each(function (x, y, k, d) { if (d <= 1 && (k + i) % 2 === 0) c.fx('stain', { x: x, y: y, r: 8, a: 0.4, c: '#3a2010', c2: '#ff7a2a', n: 2, dur: 0.6 }); }, 6);
+    beat: function (c, i, L) { if (i < 3) c.fx('stain', { x: c.cx + (i - 1) * 0.6, y: c.cy + (i % 2 ? 0.3 : -0.2), r: 14, a: 0.45, c: '#3a2010', c2: '#ff7a2a', n: 3, dur: 0.9 });      // 바닥 자국은 박자마다 하나, 셋까지 (상한에 걸려 버려지던 것)
       c.hits(function (x, y) { c.burst(x, y, ['#ff7a2a', '#ffe0a0', '#3a2010'], c.lite ? 2 : 4, { spd: 50, up: 40, life: 0.45 }); }, 8); c.boom(L ? 'boom' : 'emberPop').shake(L ? 0.22 : 0.08); } });
 });
 
@@ -358,7 +358,7 @@ X.kind('dio_roller', { L: 1, draw: function (g, p, f, time, V, x, y) {
   K.reg('dio', big, { motion: big ? '멈춘 시간 속에 칼과 쇠 굴대를 깔기' : '시간을 멈추고 칼을 둘레에 꽂아 두기',
     cast: function (c) { con(c); c.dim(B[n - 1] + 0.6).sfx('dark'); if (!c.calm) c.fx('dio_tint', { x: c.ux, y: c.uy, d: B[0], dur: stop }); },
     beat: function (c, i, L) {
-      if (i < n - 1) { c.hits(function (x, y, k) { c.fx('dio_knife', { x: x, y: y, a: i * 1.3 + k * 0.7, go: (B[0] + stop - B[i]) / (B[0] + stop - B[i] + 0.3), dur: B[0] + stop - B[i] + 0.3 }); }, 6); c.sfx('sword'); return; }
+      if (i < n - 1) { c.hits(function (x, y, k) { c.fx('dio_knife', { x: x, y: y, a: i * 1.3 + k * 0.7, go: (B[0] + stop - B[i]) / (B[0] + stop - B[i] + 0.3), dur: B[0] + stop - B[i] + 0.3 }); }, big ? 6 : 4); c.sfx('sword'); return; }      // 기본은 칼 넷씩: 여섯이면 조각 수 상한에 걸려 끝의 충격 고리가 버려졌다
       if (big) c.fx('dio_roller', { x: c.ux + c.dx * 1.5, y: c.uy + c.dy * 1.5, d: -0.35, dur: 0.6 });
       c.hits(function (x, y) { c.burst(x, y, ['#ffd23a', '#e8e8f0', '#2a1a40'], c.lite ? 3 : 6, { spd: 70, up: 30, life: 0.45 }); }, 8); c.boom(big ? 'quakeHit' : 'slash').shake(big ? 0.32 : 0.2);
     } });
