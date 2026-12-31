@@ -119,7 +119,7 @@ K.hero('liubei', { arch: 'hymn', c: ['#e8c84a', '#3a1a10', '#fff4d0'],
 K.hero('lubu', { arch: 'sweep', c: ['#e8283a', '#2a0808', '#ffd0c0'],
   base: { name: '천하무쌍', tg: 'dir', len: 6, dash: true, fx: 'charge', ic: 'charge', beats: [0.4],
     eff: [D(2.2, 0), { t: 'wTop', m: 1.2 }, { t: 'gauge', v: -30 }],
-    desc: '적토마 위에서 긴 창을 머리 위로 크게 돌리며 직선 6칸을 쓸고 지나간다. 닿은 적 모두에게 220%, 게이지 깎기. 그 가운데 가장 센 적에게 120% 더.' },
+    desc: '적토마 위에서 긴 창을 크게 돌리며 직선 6칸을 쓴다. 닿은 적 모두에게 220%, 게이지 깎기. 가장 센 적에게 120% 더.' },
   aw: { name: '방천화극', tg: 'dir', len: 7, dash: true, fx: 'charge', ic: 'charge', beats: [0.4, 0.8],
     eff: [D(1.35, 0), D(1.35, 1), { t: 'wTop', m: 1.5, b: 1 }, { t: 'gauge', v: -40, b: 1 }],
     desc: '붉은 원이 두 겹으로 돌며 직선 7칸을 두 번 쓸어 낸다. 모두 270%, 게이지 깎기. 가장 센 적에게 150% 더.' } });
@@ -281,7 +281,7 @@ both('saruman', function (big) {
 });
 
 // ── 관우: 칼끝에서 풀려 나와 줄을 따라 굽이치는 푸른 바람 용 ──
-kind('gy_dragon', { L: 1, draw: function (g, p, f, time, V, x, y) {
+kind('gwu_dragon', { L: 1, draw: function (g, p, f, time, V, x, y) {
   var L = p.len, head = out(f) * (L + 40), a = fade(f, 0.08, 0.3), n = 22, i, P2 = [], amp = p.big ? 12 : 9, k = p.kinks;
   for (i = 0; i <= n; i++) { var d = head - i * 5; if (d < 0) break; P2.push([d, sin(d / L * PI * k + (V.calmN ? 0 : time * 3)) * amp * (d < L ? 1 : 0.4)]); }
   frame(g, x, y - 10, p.a, function () { if (P2.length < 2) return; g.lineCap = 'round';
@@ -296,7 +296,7 @@ kind('gy_blade', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 큰 �
 } });
 both('guanyu', function (big) { var Bt = S('guanyu', big).beats;
   return { motion: big ? '바람 용이 네 번 꺾이고 큰 칼로' : '칼끝에서 바람 용을 풀어 보내기',
-    cast: function (c) { open(c, '#3ab878', Bt[Bt.length - 1] + 0.6, 'wind'); c.fx('gy_dragon', { x: c.ux, y: c.uy, a: c.ang, len: c.tiles.length * 16, big: big, kinks: big ? 4 : 2, d: Bt[0], dur: Bt[Bt.length - 1] - Bt[0] + 0.7 }); },
+    cast: function (c) { open(c, '#3ab878', Bt[Bt.length - 1] + 0.6, 'wind'); c.fx('gwu_dragon', { x: c.ux, y: c.uy, a: c.ang, len: c.tiles.length * 16, big: big, kinks: big ? 4 : 2, d: Bt[0], dur: Bt[Bt.length - 1] - Bt[0] + 0.7 }); },
     beat: function (c, i, L) { if (!i || L && big) c.fx('gy_blade', { x: c.ux, y: c.uy, a: c.ang, dur: 0.35 }); c.sfx(L ? 'slam' : 'wind').shake(L ? 0.28 : 0.1);
       c.hits(function (tx, ty) { c.burst(tx, ty - 0.3, ['#3ab878', '#d8ffe8'], 4, { spd: 60, up: 20, life: 0.4 }); }, 8); } };
 });

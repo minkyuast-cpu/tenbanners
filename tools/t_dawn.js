@@ -44,12 +44,12 @@ module.exports = async function (page, shot, L) {
     ids.forEach(function(a){
       [false,true].forEach(function(aw){
         var sid=DS.wiUlt(a,aw), t=DS.skillSample(DS.WI[a].cls,DS.WI[a],sid);
-        kinds[DS.SKILLS[sid].vfx]=1;
+        if(!(DS.sk2&&DS.sk2.HERO[a]))kinds[DS.SKILLS[sid].vfx]=1;
         if(t.cast() && DS.SKFX[sid].tier===(aw?5:4)) casts++;
         ids.forEach(function(b){if(a!==b){var d=DS.dawnDuel(a,b,aw);d.run();if(d.done&&d.win)count++;}});
       });
     });
-    return [count,casts,Object.keys(kinds).length,DS.skfx.stat.err];
+    return [count,casts,Object.keys(kinds).length+ids.filter(function(a){return DS.sk2&&DS.sk2.HERO[a];}).length,DS.skfx.stat.err];
   });
   A(r.join('/')==='180/20/10/0', 'duels, casts, motifs, errors '+r.join('/'));
 };

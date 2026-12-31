@@ -9,6 +9,7 @@ module.exports = async function (page, shot, L) {
   // ① 걸린 것: 서른 명, 기본과 각성 모두 제 연출 (공용 연출은 guest 표시가 없다)
   var ids = await ev(function () { return DS.WI_PARODY_IDS.slice(0, 30); });      // 손님 영웅 목록의 앞 서른 명 (wi_parody · wi_parody2). 뒤에 붙는 묶음은 저마다 제 연출과 검사가 있다
   A(ids.length === 30, 'thirty guest heroes ' + ids.length);
+  ids = await ev(function (L) { return L.filter(function (i) { return !(DS.sk2 && DS.sk2.HERO[i]); }); }, ids);      // 새로 설계한 위인(sk2)은 제 조각이 달라 h_sk2 가 본다
   // 시전 상태를 받아 두 겹으로 그리는 전용 연출도 실제로 등록한 이름으로 검사한다.
   await ev(function () {
     window.__guestKind = function (id) {
@@ -135,7 +136,7 @@ module.exports = async function (page, shot, L) {
   }, ids);
   A(!solo.bad.length && solo.top <= 100, 'every piece draws in all directions and modes, at most ' + solo.top + ' rects (' + solo.who + ') ' + solo.bad.join(','));
   // ④ 눈으로 본다: 기술 구경에서 몇 사람
-  var pick = (process.env.SHOW ? process.env.SHOW.split(',') : ['soro', 'narutto', 'toni', 'toru', 'saita', 'jjangi']);
+  var pick = (process.env.SHOW ? process.env.SHOW.split(',') : ['soro', 'narutto', 'toni', 'toru', 'saita', 'jjangi']).filter(function (i) { return ids.indexOf(i) >= 0; });
   for (var i = 0; i < pick.length; i++) {
     var id = pick[i], aw = i % 2 === 1;
     await ev(function (a) {

@@ -7,27 +7,35 @@ module.exports=async(page,shot,L)=>{
     cv.width=480;cv.height=384;
     const groups={
       yisunsin:['ys_ship','ys_shot'],jeanne:['vowFlag','vowBonds'],
-      zhangfei:['zf_roar'],jumong:['jumong_bow','jumong_arrow'],
+      zhangfei:['bridgecry','bridgepin'],jumong:['jumong_bow','jumong_arrow'],
       davinci:['dav_plan','dav_fly','dav_boom'],napoleon:['np_dawn','np_round'],
       heojun:['hj_leaf','hj_steam'],euljimundeok:['sluice'],
-      simcheong:['sc_lotus'],haesol:['seaStars'],bitna:['dawnbell'],
+      simcheong:['inDang','seaBell'],haesol:['seaStars'],bitna:['dawnbell'],
       seongdol:['gatewatch'],byeol:['seaStars'],
       dalma:['moonRoad','moonRider','moonEdge','moonGuide'],muyeong:['inkshadow'],
       kimyusin:['silla_ridge','silla_edge'],jangbogo:['searoad'],xiangyu:['peakBronze','peakFault'],
       choemuseon:['firewheel','choemuseon_blast'],newton:['nw_pull','nw_apple'],
-      seonnyeo:['sn_threads'],janggeum:['jg_table'],
+      seonnyeo:['silkDance'],janggeum:['jg_table'],
       musashi:['void_draw','void_stamp'],wanggeon:['wanggeon_harbor','wanggeon_guard'],
       jeongpyeonggu:['jp_wing','jp_rock'],leejema:['lj_flags','lj_line'],jeonwoochi:['jw_tags'],
       yangmanchun:['ansi_bow','ansi_sign'],leonidas:['leonidas_wall'],
-      sejong:['sj_glyph','sj_brush','sj_line'],liubei:['lb_banner','lb_mini'],achilles:['bronze'],
-      aladdin:['lampWish'],jeongyakyong:['jk_crane','jk_hook'],
+      sejong:['sj_glyph','sj_brush','sj_line'],liubei:['oathgarden'],achilles:['bronze'],
+      aladdin:['al_ride'],jeongyakyong:['jk_crane','jk_hook'],
       blackbeard:['smokeWake','smokeKeel'],arthur:['roundtable'],
-      cheokjungyeong:['brokenPikes'],peterpan:['skyCourse'],captainhook:['hk_hook','hk_smoke'],
-      valkyrie:['wingLances','wingSeals'],genie:['gn_smoke'],
-      odysseus:['signalBed','signalFire'],gandalf:['ashGrain','ashRoots'],
+      cheokjungyeong:['brokenPikes'],peterpan:['pp_fairy'],captainhook:['gunport','saltflash'],
+      valkyrie:['wingLances','wingSeals'],genie:['wishLamp'],
+      odysseus:['signalBed','signalFire'],gandalf:['gd_staff'],
+      nelson:['oreBasin','oreShower'],wusong:['foldStrike','foldFault'],dokkaebi:['clubfire'],
+      medusa:['gazeLight','gazeStone'],earhart:['quillGale','quillEdge'],
+      taku:['bankRut','bankCar'],puss:['foilTrail','foilPoint'],
       narae:['narae_wings','narae_letter','narae_strike','narae_arrive','narae_reply']
     };
     const saved=JSON.stringify(D.G.save),errors=D.skfx.stat.err;
+    // 이름이 바뀐 효과가 목록에서 조용히 빠져나가지 않게 한다.
+    for(const [id,kinds] of Object.entries(groups))for(const kind of kinds){
+      if(D.sk2&&D.sk2.HERO[id])continue;      // 새로 설계한 위인(sk2)의 옛 조각은 거뒀다. 판이 끝난 뒤의 그림은 틀이 막고 tools/sk2-check.js 가 본다
+      if(!D.skfx.KINDS[kind])throw Error(id+' 등록되지 않은 그림 '+kind);
+    }
     let checked=0;
     function begin(id,awakened){
       const w=D.WI[id],key=D.wiUlt(id,awakened),s=D.skillSample(w.cls,w,key,true),m=s.sim;
@@ -38,8 +46,17 @@ module.exports=async(page,shot,L)=>{
       if(!s.cast())throw Error(key+' 첫 시전');
       return {key,m,v};
     }
-    // sk2: 심청은 연꽃 장면으로 다시 지어 옛 "뛰어오른 몸과 가호" 검사는 뺐다 (src/sk2_5e.js)
+    // 심청이 뛰어오를 때 판이 끝나도 몸과 가호가 마지막 위치에 붙어 있지 않아야 한다.
+    for(const result of ['win','lose']){
+      const {m,v}=begin('simcheong',true);
+      v.handle(m.drain());m.t+=.08;v.skClock();v.skFrame(.08);
+      const actor=v.skPoses.find(o=>o.skp&&o.skp.oy);
+      if(!actor||!v.scenes.length||!v.blessings.length)throw Error('종료 직전 자세 누락');
+      m.result=result;v.skFrame(0);
+      if(actor.skp||v.skPoses.length||v.scenes.length||v.blessings.length)throw Error(result+' 종료 뒤 남은 자세');
+    }
     for(const [id,kinds] of Object.entries(groups))for(const awakened of [false,true]){
+        if(D.sk2&&D.sk2.HERO[id])continue;      // 새로 설계한 위인(sk2)은 조각 이름이 다르다
       const {key,m,v}=begin(id,awakened);
       let seen=false;
       for(let i=0;i<74;i++){
