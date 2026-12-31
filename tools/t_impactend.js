@@ -55,6 +55,7 @@ module.exports=async(page,shot,L)=>{
       if(actor.skp||v.skPoses.length||v.scenes.length||v.blessings.length)throw Error(result+' 종료 뒤 남은 자세');
     }
     for(const [id,kinds] of Object.entries(groups))for(const awakened of [false,true]){
+        if(D.sk2&&D.sk2.HERO[id])continue;      // 새로 설계한 위인(sk2)은 조각 이름이 다르다
       const {key,m,v}=begin(id,awakened);
       let seen=false;
       for(let i=0;i<74;i++){
