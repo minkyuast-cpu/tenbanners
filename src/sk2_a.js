@@ -10,13 +10,13 @@ K.pet('jw_spear', { name: '그림자 창병', base: 'm_pike', sprite: 'sk2_jw_sp
 K.pet('jw_bow', { name: '그림자 궁수', base: 'm_archer', sprite: 'sk2_jw_bow', hp: 0.8, c: ['#8f7dff', '#15102e', '#dfe6ff'] });
 K.hero('jinwoo', { arch: 'legion',
   base: { name: '일어나라', tg: 'self', area: 'adj', side: 'enemy', fx: 'dark', ic: 'mark', beats: [0.55, 1.05],
-    eff: [{ t: 'dmg', m: 1.05, b: 0 }, { t: 'dmg', m: 1.06, b: 1 }, { t: 'wPet', pet: 'jw_spear', n: 2, dur: 18, k: 0.7, ka: 1.1, kh: 0.9, kd: 1.1, b: 1 }, { t: 'wReap', pet: 'jw_spear', dur: 18, max: 1, r: 4, k: 0.7, ka: 1.1, kh: 0.9, kd: 1.1, b: 1 }],
-    desc: '발밑에서 그림자가 번져 둘레 적을 두 번 친다. 모두 190%. 그림자 창병 둘이 일어나 18초 동안 싸운다. 그동안 4칸 안에서 처음 쓰러지는 적도 그림자 창병이 되어 일어난다.' },
+    eff: [{ t: 'dmg', m: 0.8, b: 0 }, { t: 'dmg', m: 0.8, b: 1 }, { t: 'wPet', pet: 'jw_spear', n: 2, dur: 18, k: 0.7, ka: 0.72, kh: 0.9, kd: 1.1, b: 1 }, { t: 'wReap', pet: 'jw_spear', dur: 18, max: 1, r: 4, k: 0.7, ka: 0.72, kh: 0.9, kd: 1.1, b: 1 }],
+    desc: '발밑에서 그림자가 번져 둘레 적을 두 번 친다. 모두 130%. 그림자 창병 둘이 일어나 18초 동안 싸운다. 그동안 4칸 안에서 처음 쓰러지는 적도 그림자 창병이 되어 일어난다.' },
   aw: { name: '임금의 땅', tg: 'self', area: 'adj', side: 'enemy', fx: 'dark', ic: 'mark', beats: [0.5, 0.95, 1.5],
-    eff: [{ t: 'dmg', m: 0.78, b: 0 }, { t: 'dmg', m: 0.78, b: 1 }, { t: 'dmg', m: 1.34, b: 2 }, { t: 'gauge', v: -30, b: 2 },
-      { t: 'wPet', pet: 'jw_spear', n: 1, dur: 22, k: 0.75, ka: 1.2, kh: 0.9, kd: 1.1, b: 2 }, { t: 'wPet', pet: 'jw_bow', n: 1, dur: 22, k: 0.75, ka: 1.2, kh: 0.9, kd: 1.1, b: 2 },
-      { t: 'wReap', pet: 'jw_spear', dur: 22, max: 2, r: 5, k: 0.75, ka: 1.2, kh: 0.9, kd: 1.1, b: 2 }],
-    desc: '그림자의 땅이 넓게 번져 둘레 적을 세 번 친다. 모두 290%, 게이지를 30 깎는다. 그림자 창병과 그림자 궁수가 일어나 22초 동안 싸운다. 그동안 5칸 안에서 쓰러지는 적은 그림자 창병이 되어 일어난다 (둘까지).' } });
+    eff: [{ t: 'dmg', m: 0.6, b: 0 }, { t: 'dmg', m: 0.6, b: 1 }, { t: 'dmg', m: 1.0, b: 2 }, { t: 'gauge', v: -30, b: 2 },
+      { t: 'wPet', pet: 'jw_spear', n: 1, dur: 22, k: 0.75, ka: 0.8, kh: 0.9, kd: 1.1, b: 2 }, { t: 'wPet', pet: 'jw_bow', n: 1, dur: 22, k: 0.75, ka: 0.8, kh: 0.9, kd: 1.1, b: 2 },
+      { t: 'wReap', pet: 'jw_spear', dur: 22, max: 2, r: 5, k: 0.75, ka: 0.8, kh: 0.9, kd: 1.1, b: 2 }],
+    desc: '그림자의 땅이 넓게 번져 둘레 적을 세 번 친다. 모두 170%, 게이지를 30 깎는다. 그림자 창병과 그림자 궁수가 일어나 22초 동안 싸운다. 그동안 5칸 안에서 쓰러지는 적은 그림자 창병이 되어 일어난다 (둘까지).' } });
 
 // 그림자 병사: 검푸른 갑옷의 실루엣, 눈만 푸르게 빛난다. 발밑은 안개
 if (K.art) (function () {

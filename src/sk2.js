@@ -3,12 +3,18 @@
 //   ① 전용 소환수   K.pet(열쇠, { name, base, sprite, … }) 와 효과 wPet { pet, n, dur, at, k, ka, kh, kd, cap }
 //                   base = DS.MERCS 의 종류(걸음, 거리, 치는 법을 빌린다) · sprite = 제 그림(K.art 로 그린다) · 세기는 부른 이의 몫
 //   ② 쓰러진 자리에서   wReap { pet, dur, max, r, k… }  dur 초 동안 둘레 r 칸에서 쓰러진 적의 자리에 소환수가 일어난다 (max 까지)
+//   ③ 소환수의 구실     K.pet 의 still(제자리) · idle(스스로 치지 않는다) · pulse { every, r, eff, aid, push } · end { r, eff, aid, push } · on [상태, 초, 세기]
+//   ④ 맴도는 무기       wOrbit { dur, every, r, eff, k }   쓴 사람을 따라다니며 every 초마다 둘레 r 칸의 적에게 eff
+//   ⑤ 덫               wTrap { n, dur, spread, r, blast, eff, k, at }   겨눈 자리와 그 둘레에 n 개. 적이 밟으면 blast 칸에 eff
+//   ⑥ 변신             wForm { dur, hit, r, k }   dur 초 동안 평타가 맞을 때마다 그 자리 r 칸에 hit. 능력치는 buff 효과로 따로 준다
+//   ⑦ 그 밖            wCull { th }  체력이 th 아래인 보통 적은 쓰러진다 · wSwap { pet }  제 소환수와 자리를 바꾼다
+//   덧효과(eff · aid · hit)는 엔진이 아는 효과 목록이고, 세기는 모두 부른 이의 것으로 잰다 (sim.resolve). eff 는 적에게, aid 는 우리 편에게
 //   모두 엔진 시계와 엔진 난수만 쓴다 (실시간 결투의 두 기기가 같아야 한다). 저장에는 아무것도 남기지 않는다.
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
 var FX = DS.WI_FX2, P = DS.Sim && DS.Sim.prototype; if (!FX || !P) return;
-var K = DS.sk2 = { PET: {}, HERO: {}, n: {} };
+var K = DS.sk2 = { PET: {}, HERO: {}, WAS: {} };
 K.ARCH = { legion: '군단 소환', beast: '수호수 소환', turret: '설치', clone: '분신', flurry: '난무', barrage: '연사', sweep: '휩쓸기', dash: '돌파', snipe: '한 방', fall: '낙하',
   field: '진', chain: '연쇄', gather: '끌어모으기', form: '변신', counter: '반격', mark: '표식', time: '시간', trick: '속임수', heal: '살림', hymn: '북돋움' };
 function keep(f, f0) { for (var k in f0) if (Object.prototype.hasOwnProperty.call(f0, k) && f[k] === undefined) f[k] = f0[k]; return f; }
@@ -25,6 +31,8 @@ K.hero = function (id, spec) {
   [['base', false], ['aw', true]].forEach(function (q) {
     var S = DS.SKILLS[DS.wiUlt(id, q[1])], N = spec[q[0]], k; if (!S || !N) throw Error('sk2 ' + id + ' ' + q[0]);
     var weak = (S.desc || '').split(' 약점:')[1];
+    if (!K.WAS[S.wi + (q[1] ? '_x' : '')]) K.WAS[S.wi + (q[1] ? '_x' : '')] = JSON.parse(JSON.stringify(S));      // 고치기 전의 것: tools/sk2pow.js 가 세기를 견준다
+    if (DS.skfx && DS.skfx.DEFS) delete DS.skfx.DEFS[DS.wiUlt(id, q[1])];      // 옛 한 방과의 견줌(skdmg)은 새 설계에 맞지 않는다
     SHAPE.forEach(function (key) { delete S[key]; });
     for (k in N) S[k] = N[k];
     S.desc = N.desc + (weak ? ' 약점:' + weak : '');
@@ -46,7 +54,11 @@ function spawn(sim, u, D, e, at, life) {
   if (o.kite != null ? o.kite : m.kite) s.kite = o.kite != null ? o.kite : m.kite;
   if (u.side === 'enemy') { s.grp = u.grp; s.summoned = true; s.expMul = 0; }
   s.mhp = s.hp;
-  var nu = sim.add(s); if (nu) { nu.aggro = true; nu.gauge = 40; }
+  var nu = sim.add(s); if (!nu) return null;
+  nu.aggro = true; nu.gauge = 40; nu.sk = sim._sk2id || null;
+  if (D.still) nu.leash = { x: nu.x, y: nu.y, r: 0 };
+  if (D.idle) nu.busy = 1e9;
+  if (D.pulse) nu._pt = D.pulse.first != null ? D.pulse.first : D.pulse.every;
   return nu;
 }
 function mine(sim, u, key) { return sim.units.filter(function (m) { return !m.dead && m.owner === u.id && m.role === 'summon' && (!key || m.pet === key); }); }
@@ -69,6 +81,7 @@ FX.wReap = function (sim, u, e) {
 var kill0 = P.kill;
 P.kill = keep(function (v, by) {
   var was = v && !v.dead, r = kill0.apply(this, arguments), L = this._sk2R, i, w;
+  if (was && v.dead && v.pet && K.PET[v.pet] && K.PET[v.pet].end && !this.result) { var ow = this.byId[v.owner], En = K.PET[v.pet].end; if (ow && !ow.dead && v.sk) this.emit({ t: 'sk2End', pet: v.pet, x: v.x, y: v.y, r: En.r || 1, ids: sub(this, ow, v.sk, v, En) }); }
   if (!was || !v.dead || !L || !L.length || this.result || v.role === 'summon' || v.summoned || v.fled) return r;
   for (i = 0; i < L.length; i++) {
     w = L[i];
@@ -79,6 +92,91 @@ P.kill = keep(function (v, by) {
   return r;
 }, kill0);
 K.pets = mine;
+
+// ───────── 덧효과를 한 자리에 푼다 (소환수의 박자 · 덫 · 맴도는 무기 · 변신한 평타가 함께 쓴다) ─────────
+var res1 = P.resolve;
+P.resolve = keep(function (u, id) { var was = this._sk2id; this._sk2id = id; try { return res1.apply(this, arguments); } finally { this._sk2id = was; } }, res1);      // 덧효과가 제 기술을 알도록
+function near(sim, at, r, u, foe) { return sim.units.filter(function (v) { return !v.dead && v.role !== 'shade' && (foe ? v.side !== u.side && v.side !== 'neutral' : v.side === u.side) && dist(at, v) <= r; }); }
+function away(sim, from, v, n) {      // from 에서 멀어지는 쪽으로 n 칸 (보스와 큰 몸은 밀리지 않는다)
+  if (v.dead) return; if (v.role === 'boss' || v.big) { sim.emit({ t: 'resist', id: v.id, k: 'knock' }); return; }
+  for (var i = 0; i < n; i++) {
+    var dx = v.x - from.x, dy = v.y - from.y, sx = dx > 0 ? 1 : dx < 0 ? -1 : 0, sy = dy > 0 ? 1 : dy < 0 ? -1 : 0, T = Math.abs(dx) >= Math.abs(dy) ? [[sx || 1, 0], [0, sy]] : [[0, sy], [sx, 0]], ok = false;
+    for (var j = 0; j < 2 && !ok; j++) { var d = T[j]; if (!d[0] && !d[1]) continue; var nx = v.x + d[0], ny = v.y + d[1]; if (sim.pass(v.mt || 'foot', nx, ny) && !sim.occ[ny * sim.w + nx]) { sim.moveTo(v, nx, ny); ok = true; } }
+    if (!ok) break;
+  }
+}
+function sub(sim, src, sid, at, q) {
+  if (!src || src.dead || sim.result || !DS.SKILLS[sid]) return [];
+  var R = q.blast != null ? q.blast : q.r || 0, foes = near(sim, at, R, src, true), pals = q.aid ? near(sim, at, R, src, false) : [];
+  if (q.eff && foes.length) sim.resolve(src, sid, null, null, { eff: q.eff, vs: foes });
+  if (q.hit && foes.length) sim.resolve(src, sid, null, null, { eff: q.hit, vs: foes });
+  if (q.aid && pals.length) sim.resolve(src, sid, null, null, { eff: q.aid, vs: pals });
+  if (q.push) foes.forEach(function (v) { away(sim, at, v, q.push); });
+  return foes.concat(pals).map(function (v) { return v.id; });
+}
+// ───────── ④ 맴도는 무기 ─────────
+FX.wOrbit = function (sim, u, e) {
+  if (u.dead || sim.result) return;
+  var L = sim._sk2O || (sim._sk2O = []), i; for (i = L.length - 1; i >= 0; i--) if (L[i].u === u) L.splice(i, 1);
+  L.push({ u: u, e: e, sid: sim._sk2id, until: sim.t + (e.dur || 8), next: sim.t + (e.every || 1) });
+  sim.emit({ t: 'sk2Orbit', id: u.id, dur: e.dur || 8, r: e.r || 1, k: e.k || null, sk: sim._sk2id });
+};
+// ───────── ⑤ 덫 ─────────
+FX.wTrap = function (sim, u, e, T, pw, c, tgt) {
+  if (u.dead || sim.result) return;
+  var at = e.at === 'self' || !c ? u : c, sp = e.spread || 1, cand = [], x, y, out = [], L = sim._sk2T || (sim._sk2T = []);
+  for (y = at.y - sp; y <= at.y + sp; y++) for (x = at.x - sp; x <= at.x + sp; x++) { if (!sim.pass('foot', x, y) || L.some(function (t) { return t.x === x && t.y === y; })) continue; cand.push({ x: x, y: y, d: (Math.abs(x - at.x) + Math.abs(y - at.y)) * 100 + Math.abs(x - u.x) + Math.abs(y - u.y) }); }
+  cand.sort(function (a, b) { return a.d - b.d || a.y - b.y || a.x - b.x; });
+  cand.slice(0, e.n || 3).forEach(function (q) { var t = { id: 't' + (sim._sk2Tn = (sim._sk2Tn || 0) + 1), x: q.x, y: q.y, u: u, e: e, sid: sim._sk2id, until: sim.t + (e.dur || 12) }; L.push(t); out.push({ id: t.id, x: t.x, y: t.y }); });
+  if (out.length) sim.emit({ t: 'sk2Trap', id: u.id, traps: out, dur: e.dur || 12, k: e.k || null, sk: sim._sk2id });
+};
+// ───────── ⑥ 변신 ─────────
+FX.wForm = function (sim, u, e) {
+  if (u.dead || sim.result) return;
+  u.sk2F = { until: sim.t + (e.dur || 10), e: e, sid: sim._sk2id };
+  (sim._sk2F || (sim._sk2F = [])).push(u);
+  sim.emit({ t: 'sk2Form', id: u.id, dur: e.dur || 10, k: e.k || null, sk: sim._sk2id });
+};
+var hurt0 = P.hurt;
+P.hurt = keep(function (v, dmg, src, o) {
+  var r = hurt0.apply(this, arguments), F, D;
+  if (!src || src.dead || this._sk2in || this.result || (o && (o.skill || o.refl || o.soft || o.type === 'poison' || o.type === 'burn' || o.type === 'reflect')) || !(dmg > 0)) return r;
+  F = src.sk2F; D = src.pet && K.PET[src.pet];
+  if (F && F.e.hit && this.t <= F.until) { this._sk2in = 1; try { this.emit({ t: 'sk2FormHit', id: src.id, tid: v.id, ids: sub(this, src, F.sid, v, F.e) }); } finally { this._sk2in = 0; } }
+  else if (D && D.on && !v.dead) this.addStatus(v, D.on[0], D.on[1] || 3, D.on[2] || 0, this.byId[src.owner] || src);
+  return r;
+}, hurt0);
+// ───────── ⑦ 그 밖 ─────────
+FX.wCull = function (sim, u, e, T) {
+  var ids = []; (T || []).forEach(function (v) { if (v.dead || v.side === u.side || v.side === 'neutral' || v.role === 'boss' || v.big || v.hp > v.mhp * (e.th || 0.15)) return; ids.push(v.id); sim.kill(v, u); });
+  if (ids.length) sim.emit({ t: 'sk2Cull', id: u.id, ids: ids });
+};
+FX.wSwap = function (sim, u, e) {
+  if (u.dead || sim.result) return;
+  var L = mine(sim, u, e.pet).filter(function (m) { return !m.big; }); if (!L.length || u.big) return;
+  L.sort(function (a, b) { return dist(b, u) - dist(a, u) || (a.id < b.id ? -1 : 1); });
+  var m = L[0], ux = u.x, uy = u.y, mx = m.x, my = m.y;
+  sim.unplace(u); sim.unplace(m); u.x = mx; u.y = my; m.x = ux; m.y = uy; sim.place(u); sim.place(m); u._stT = m._stT = sim.t; if (m.leash) { m.leash.x = ux; m.leash.y = uy; }
+  sim.emit({ t: 'sk2Swap', id: u.id, pid: m.id, from: [ux, uy], to: [mx, my] }); sim.emit({ t: 'blink', id: u.id, from: [ux, uy], to: [mx, my] });
+};
+// ───────── 박자: 소환수의 구실 · 맴도는 무기 · 덫 · 변신의 끝 (엔진 시계로만) ─────────
+var tick0 = P.tick;
+P.tick = keep(function (dt) {
+  var r = tick0.apply(this, arguments), sim = this, us = this.units, i, m, D, L, w, n;
+  if (this.result) { this._sk2O = this._sk2T = null; return r; }
+  for (i = 0; i < us.length; i++) {
+    m = us[i]; if (m.dead || !m.pet) continue; D = K.PET[m.pet]; if (!D) continue;
+    if (D.idle) m.busy = 1e9;
+    if (D.pulse) { m._pt -= dt; if (m._pt <= 0) { m._pt += D.pulse.every; w = this.byId[m.owner]; if (w && !w.dead && m.sk) this.emit({ t: 'sk2Pulse', id: m.id, pet: m.pet, x: m.x, y: m.y, r: D.pulse.r || 1, ids: sub(this, w, m.sk, m, D.pulse) }); } }
+  }
+  L = this._sk2O; if (L && L.length) { for (i = n = 0; i < L.length; i++) { w = L[i]; if (w.u.dead || this.t > w.until + 1e-6) { this.emit({ t: 'sk2OrbitEnd', id: w.u.id }); continue; } if (this.t + 1e-6 >= w.next) { w.next += w.e.every || 1; this.emit({ t: 'sk2OrbitHit', id: w.u.id, ids: sub(this, w.u, w.sid, w.u, w.e) }); } L[n++] = w; } L.length = n; }
+  L = this._sk2T; if (L && L.length) { for (i = n = 0; i < L.length; i++) { w = L[i];
+      if (w.u.dead || this.t > w.until) { this.emit({ t: 'sk2TrapEnd', tid: w.id }); continue; }
+      if (near(this, w, w.e.r || 0, w.u, true).length) { this.emit({ t: 'sk2TrapGo', tid: w.id, x: w.x, y: w.y, id: w.u.id, k: w.e.k || null, sk: w.sid, ids: sub(this, w.u, w.sid, w, { r: w.e.blast != null ? w.e.blast : w.e.r || 0, eff: w.e.eff, push: w.e.push }) }); continue; }
+      L[n++] = w; } L.length = n; }
+  L = this._sk2F; if (L && L.length) { for (i = n = 0; i < L.length; i++) { w = L[i]; if (w.dead || !w.sk2F || this.t > w.sk2F.until) { if (w.sk2F) { delete w.sk2F; this.emit({ t: 'sk2FormEnd', id: w.id }); } continue; } L[n++] = w; } L.length = n; }
+  return r;
+}, tick0);
 // 그림을 건다: K.reg('jinwoo', 각성인가, { motion, cast, beat, … }). 주인, 단계, 전용 표시, 중단은 여기서 채운다
 K.reg = function (id, big, spec) { spec.guest = id; spec.tier = big ? 5 : 4; spec.own = 1; if (!spec.cancel) spec.cancel = function () {}; return DS.skfx.reg(DS.wiUlt(id, big), spec); };
 
@@ -112,17 +210,71 @@ X.kind('sk2_sink', { L: 0, draw: function (g, p, f, time, W, x, y) {
   g.save(); g.globalAlpha = (1 - f) * 0.6; g.fillStyle = p.c2; g.beginPath(); g.ellipse(x, y + 5, 15 * (1 - f * 0.5), 6 * (1 - f * 0.5), 0, 0, PI2); g.fill();
   g.globalAlpha = (1 - f) * 0.8; g.fillStyle = p.c; for (var i = 0; i < 4; i++) g.fillRect(x + (X.hs(i, 7) - 0.5) * 20, y + 2 - f * 18 * (0.5 + X.hs(i, 3)), 2, 3); g.restore();
 } });
+// 공용 조각: 영웅이 제 조각(k)을 주지 않으면 이것으로 보인다. p.c = [빛깔, 어두운 빛깔, 밝은 빛깔]
+function at(W, p) { var w = p.tid != null && W.vu ? W.vu[p.tid] : null; if (w && !w.gone) { p.lx = w.x; p.ly = w.y; } return [p.lx * 16 + 8, p.ly * 16 + 4]; }
+X.kind('sk2_ring', { L: 0, draw: function (g, p, f, time, W, x, y) {
+  var R = (p.r + 0.5) * 16 * (0.25 + 0.75 * Math.min(1, f / 0.5)), a = f < 0.4 ? 1 : (1 - f) / 0.6;
+  g.save(); g.globalAlpha = a * 0.3; g.fillStyle = p.c[0]; g.beginPath(); g.ellipse(x, y + 4, R, R * 0.5, 0, 0, PI2); g.fill();
+  g.globalAlpha = a; g.strokeStyle = p.c[2]; g.lineWidth = 2.2 * (1 - f) + 0.6; g.beginPath(); g.ellipse(x, y + 4, R, R * 0.5, 0, 0, PI2); g.stroke(); g.restore();
+} });
+X.kind('sk2_spark', { L: 1, draw: function (g, p, f, time, W, x, y) {
+  var o = at(W, p), i, n = W.calmN ? 3 : 6; g.save(); g.globalAlpha = 1 - f; g.strokeStyle = p.c[2]; g.lineWidth = 1.6;
+  for (i = 0; i < n; i++) { var an = i / n * PI2 + (p.sd || 0), r0 = 3 + 9 * f, r1 = 7 + 16 * f; g.beginPath(); g.moveTo(o[0] + Math.cos(an) * r0, o[1] - 6 + Math.sin(an) * r0 * 0.7); g.lineTo(o[0] + Math.cos(an) * r1, o[1] - 6 + Math.sin(an) * r1 * 0.7); g.stroke(); }
+  g.restore();
+} });
+X.kind('sk2_orbit', { L: 1, draw: function (g, p, f, time, W, x, y) {      // 둘레를 도는 날 셋
+  var o = at(W, p), a = Math.min(1, f * p.dur / 0.3, (1 - f) * p.dur / 0.3), t = W.calmN ? 0.4 : time * 3.2, R = (p.r + 0.35) * 16, i;
+  g.save(); g.globalAlpha = a * 0.22; g.strokeStyle = p.c[0]; g.lineWidth = 1; g.beginPath(); g.ellipse(o[0], o[1] + 2, R, R * 0.5, 0, 0, PI2); g.stroke();
+  for (i = 0; i < 3; i++) { var an = t + i * PI2 / 3, bx = o[0] + Math.cos(an) * R, by = o[1] - 6 + Math.sin(an) * R * 0.5; g.globalAlpha = a * (Math.sin(an) > 0 ? 1 : 0.55);
+    g.save(); g.translate(bx, by); g.rotate(an + Math.PI / 2); g.fillStyle = p.c[2]; g.beginPath(); g.moveTo(-8, 0); g.lineTo(0, -2.6); g.lineTo(9, 0); g.lineTo(0, 2.6); g.closePath(); g.fill(); g.fillStyle = p.c[0]; g.fillRect(-10, -1, 3, 2); g.restore(); }
+  g.restore();
+} });
+X.kind('sk2_trap', { L: 0, draw: function (g, p, f, time, W, x, y) {      // 땅에 숨은 덫: 깜빡이는 작은 불
+  var a = Math.min(1, f * p.dur / 0.25, (1 - f) * p.dur / 0.2), bl = W.calmN ? 0.6 : 0.45 + 0.35 * Math.sin(time * 4 + (p.sd || 0));
+  g.save(); g.globalAlpha = a * 0.6; g.fillStyle = p.c[1]; g.beginPath(); g.ellipse(x, y + 4, 6, 3, 0, 0, PI2); g.fill(); g.globalAlpha = a * bl; g.fillStyle = p.c[2]; g.beginPath(); g.ellipse(x, y + 3.4, 2.2, 1.3, 0, 0, PI2); g.fill();
+  g.globalAlpha = a * 0.5; g.strokeStyle = p.c[0]; g.lineWidth = 1; g.beginPath(); g.ellipse(x, y + 4, 7.5, 3.8, 0, 0, PI2); g.stroke(); g.restore();
+} });
+X.kind('sk2_form', { L: 0, draw: function (g, p, f, time, W, x, y) {      // 변신한 몸의 발밑 기운
+  var o = at(W, p), a = Math.min(1, f * p.dur / 0.3, (1 - f) * p.dur / 0.4), t = W.calmN ? 0 : time, i;
+  g.save(); g.globalAlpha = a * 0.34; g.fillStyle = p.c[0]; g.beginPath(); g.ellipse(o[0], o[1] + 5, 13 + Math.sin(t * 5) * 1.5, 5.6, 0, 0, PI2); g.fill();
+  for (i = 0; i < (W.calmN ? 0 : 5); i++) { var q = (t * 0.9 + i / 5) % 1; g.globalAlpha = a * (1 - q) * 0.75; g.fillStyle = i % 2 ? p.c[2] : p.c[0]; g.fillRect(o[0] + (X.hs(i, 11) - 0.5) * 20, o[1] + 4 - q * 28, 1.6, 4); }
+  g.restore();
+} });
+X.kind('sk2_cull', { L: 1, draw: function (g, p, f, time, W, x, y) {      // 한 줄로 긋는 마무리
+  var k = Math.min(1, f / 0.3); g.save(); g.globalAlpha = f < 0.5 ? 1 : (1 - f) * 2; g.strokeStyle = p.c[2]; g.lineWidth = 2.6 * (1 - f) + 0.6; g.beginPath(); g.moveTo(x - 14, y - 16); g.lineTo(x - 14 + 28 * k, y - 16 + 20 * k); g.stroke(); g.restore();
+} });
+function colors(sk, pet) { var S = sk && DS.SKILLS[sk], H = S && K.HERO[S.wi], D = pet && K.PET[pet]; return (D && D.c) || (H && H.c) || ['#9a6aff', '#1a1230', '#efe4ff']; }
+function own(k, tail, base) { return k && X.KINDS[k + tail] ? k + tail : k && !tail && X.KINDS[k] ? k : base; }
 var h1 = V.handle1;
 V.handle1 = function (e, sim) {
   try {
+    var me = this, F = this.skfx, M = this._sk2 || (this._sk2 = { o: {}, t: {}, f: {} }), C, u, p, k;
+    function put(o) { F.push(o); return o; }
+    function cut(map, id) { var q = map[id]; if (q) { q.dur = Math.min(q.dur, Math.max(0.01, q.t) + 0.25); delete map[id]; } }
+    function spark(id, c) { var v = sim.byId[id]; if (v && me.onScreen(v.x, v.y)) put({ k: 'sk2_spark', L: 1, sd: v.x * 3 + v.y, tid: id, lx: v.x, ly: v.y, x: v.x, y: v.y, t: 0, dur: 0.32, c: c }); }
+    if (!F) return h1.apply(this, arguments);
     if (e.t === 'sk2Pet') {
-      var D = K.PET[e.pet] || {}, me = this, C = D.c || ['#9a6aff', '#1a1230', '#efe4ff'];
-      (e.ids || []).forEach(function (id, i) { var u = sim.byId[id]; if (!u || !me.onScreen(u.x, u.y) || !me.skfx) return; var w = me.vu[id]; if (w) w.alpha = 0.02; me.skfx.push({ k: D.rise || 'sk2_rise', L: 1, sd: i + 1, x: u.x, y: u.y, t: -i * 0.09, dur: 0.75, uid: id, c: C[0], c2: C[1], c3: C[2] }); });
+      var D = K.PET[e.pet] || {}; C = colors(null, e.pet);
+      (e.ids || []).forEach(function (id, i) { u = sim.byId[id]; if (!u || !me.onScreen(u.x, u.y)) return; var w = me.vu[id]; if (w) w.alpha = 0.02; put({ k: D.rise || 'sk2_rise', L: 1, sd: i + 1, x: u.x, y: u.y, t: -i * 0.09, dur: 0.75, uid: id, c: C[0], c2: C[1], c3: C[2] }); });
       if (sim === (DS.G && DS.G.sim) || this.liveDuel) try { DS.ui.A(D.snd || 'curse'); } catch (x) {}
     } else if (e.t === 'die') {
-      var v = sim.byId[e.id], Dv = v && v.pet && K.PET[v.pet];
-      if (Dv && this.skfx && this.onScreen(v.x, v.y)) { var Cv = Dv.c || ['#9a6aff', '#1a1230', '#efe4ff']; this.skfx.push({ k: 'sk2_sink', L: 0, sd: 1, x: v.x, y: v.y, t: 0, dur: 0.6, c: Cv[0], c2: Cv[1] }); }
-    }
+      u = sim.byId[e.id]; var Dv = u && u.pet && K.PET[u.pet];
+      if (Dv && this.onScreen(u.x, u.y)) { C = colors(null, u.pet); put({ k: 'sk2_sink', L: 0, sd: 1, x: u.x, y: u.y, t: 0, dur: 0.6, c: C[0], c2: C[1] }); }
+    } else if (e.t === 'sk2Pulse' || e.t === 'sk2End') {
+      var Dp = K.PET[e.pet] || {}, Q = (e.t === 'sk2End' ? Dp.end : Dp.pulse) || {}; C = colors(null, e.pet);
+      if (this.onScreen(e.x, e.y)) put({ k: own(Q.k, '', 'sk2_ring'), L: 0, sd: 1, x: e.x, y: e.y, t: 0, dur: Q.dur || 0.6, r: e.r, c: C, uid: e.id, end: e.t === 'sk2End' });
+      (e.ids || []).forEach(function (id) { spark(id, C); });
+    } else if (e.t === 'sk2Orbit') {
+      u = sim.byId[e.id]; cut(M.o, e.id); if (u) M.o[e.id] = put({ k: own(e.k, '', 'sk2_orbit'), L: 1, sd: 1, tid: e.id, lx: u.x, ly: u.y, x: u.x, y: u.y, t: 0, dur: e.dur + 0.2, r: e.r, c: colors(e.sk) });
+    } else if (e.t === 'sk2OrbitEnd') cut(M.o, e.id);
+    else if (e.t === 'sk2OrbitHit') { p = M.o[e.id]; C = p ? p.c : colors(null); if (p) p.hitT = p.t; (e.ids || []).forEach(function (id) { spark(id, C); }); }
+    else if (e.t === 'sk2Trap') { C = colors(e.sk); (e.traps || []).forEach(function (q, i) { M.t[q.id] = put({ k: own(e.k, '', 'sk2_trap'), L: 0, sd: i * 5 + 1, x: q.x, y: q.y, t: -i * 0.08, dur: e.dur + 0.3, c: C }); }); }
+    else if (e.t === 'sk2TrapEnd') cut(M.t, e.tid);
+    else if (e.t === 'sk2TrapGo') { cut(M.t, e.tid); C = colors(e.sk); if (this.onScreen(e.x, e.y)) put({ k: own(e.k, '_go', 'sk2_ring'), L: 1, sd: 1, x: e.x, y: e.y, t: 0, dur: 0.55, r: 1, c: C }); (e.ids || []).forEach(function (id) { spark(id, C); }); }
+    else if (e.t === 'sk2Form') { u = sim.byId[e.id]; cut(M.f, e.id); if (u) M.f[e.id] = put({ k: own(e.k, '', 'sk2_form'), L: 0, sd: 1, tid: e.id, lx: u.x, ly: u.y, x: u.x, y: u.y, t: 0, dur: e.dur + 0.3, c: colors(e.sk) }); }
+    else if (e.t === 'sk2FormEnd') cut(M.f, e.id);
+    else if (e.t === 'sk2FormHit') { p = M.f[e.id]; C = p ? p.c : colors(null); (e.ids || []).forEach(function (id) { spark(id, C); }); }
+    else if (e.t === 'sk2Cull') (e.ids || []).forEach(function (id) { u = sim.byId[id]; if (u && me.onScreen(u.x, u.y)) put({ k: 'sk2_cull', L: 1, sd: 1, x: u.x, y: u.y, t: 0, dur: 0.4, c: colors(null) }); });
   } catch (x) { if (DS.DEBUG) throw x; }
   return h1.apply(this, arguments);
 };
