@@ -6,14 +6,15 @@ module.exports = async function (page, shot, L) {
   await page.waitForSelector('#btnNew');
   const before = await ev(() => JSON.stringify(DS.G.save));
   // ① 걸려 있는 것: 서른 명 모두 기본과 각성에 제 연출, 그림 조각도 서른 가지
-  let c = await ev(() => { const F = DS.WI_DOOM_FX, bad = [], kinds = {};
+  let c = await ev(() => { const F = DS.WI_DOOM_FX, bad = [], kinds = {}; let sk2 = 0;
     DS.WI_DOOM_IDS.forEach(id => { ['', '_x'].forEach(s => { const sid = 'w_' + id + s, f = DS.SKFX[sid];
       if (f && f.own) return;      // 7.5.0 명품 필살기는 h_ultfx 와 t_skfx 가 본다
       if (!DS.SKILLS[sid] || !f || f.doom !== id || f.tier !== (s ? 5 : 4) || typeof f.cast !== 'function' || typeof f.beat !== 'function') bad.push(sid);
       if (DS.SKILLS[sid] && DS.SKILLS[sid].fall && (!f || typeof f.mark !== 'function')) bad.push(sid + ':mark'); });
+      if (DS.sk2 && DS.sk2.HERO[id]) { sk2++; return; }      // 새로 설계한 위인의 옛 조각은 거뒀다 (tools/h_sk2.js 가 본다)
       const k = F && F.kinds[id]; if (!k || !DS.skfx.KINDS[k] || !DS.WI_VFX['doom_' + id]) bad.push(id + ':kind'); else kinds[k] = 1; });
-    return { n: DS.WI_DOOM_IDS.length, bad, kinds: Object.keys(kinds).length }; });
-  A(c.n === 30 && !c.bad.length && c.kinds === 30, 'thirty guest heroes each have their own effect for both ultimates' + (c.bad.length ? ' BAD ' + c.bad : ''));
+    return { n: DS.WI_DOOM_IDS.length, sk2, bad, kinds: Object.keys(kinds).length }; });
+  A(c.n === 30 && !c.bad.length && c.kinds === 30 - c.sk2, 'thirty guest heroes each have their own effect for both ultimates' + (c.bad.length ? ' BAD ' + c.bad : ''));
   // ② 기술 구경에서 한 명씩: 기본과 각성 모두 제 그림이 그려지고 오류가 없다
   const ids0 = await ev(() => DS.WI_DOOM_IDS.slice()), fall = await ev(() => { const o = {}; DS.WI_DOOM_IDS.forEach(id => { if (DS.SKILLS['w_' + id].fall) o[id] = 1; }); return o; });
   // 사진: [각성인지, 그 그림이 처음 그려진 뒤 몇 ms 에 멈출지]. 멈춤 단추로 미리보기를 세운 뒤 찍는다
@@ -49,7 +50,7 @@ module.exports = async function (page, shot, L) {
     const lite0 = DS.fxLite, g0 = DS.gfxOpt, P = CanvasRenderingContext2D.prototype, fill = P.fillRect, stroke = P.stroke, fillPath = P.fill, image = P.drawImage; let rects = 0, peak = {}, cur = null;
     const cv = document.createElement('canvas'); cv.style.cssText = 'position:fixed;left:0;top:0;width:352px;height:288px;opacity:0;pointer-events:none'; document.body.appendChild(cv);
     const K = DS.skfx.KINDS, wrapped = {};
-    const measured = DS.WI_DOOM_IDS.filter(id => id === 'kurt' || !(DS.SKFX['w_' + id] || {}).own);
+    const measured = DS.WI_DOOM_IDS.filter(id => !(DS.sk2 && DS.sk2.HERO[id]) && (id === 'kurt' || !(DS.SKFX['w_' + id] || {}).own));
     measured.forEach(id => { const k = K[DS.WI_DOOM_FX.kinds[id]], d = k.draw; wrapped[id] = d; k.draw = function () { cur = id; const n0 = rects; d.apply(this, arguments); cur = null; frameN[id] = (frameN[id] || 0) + rects - n0; }; });
     P.drawImage = function () { if (cur) rects++; return image.apply(this, arguments); };
     P.fillRect = function () { if (cur) rects++; return fill.apply(this, arguments); };
@@ -82,7 +83,7 @@ module.exports = async function (page, shot, L) {
     return out;
   });
   console.log('  draw calls per frame (rects, strokes, fills and images of all pieces of one cast), busiest: ' + c.top + ' / reduced: ' + c.topLite);
-  A(c.err === 0 && !c.drawn.length && c.peakFull.kurt > 0 && c.peakLite.kurt > 0, 'dedicated pieces draw in both modes, including the censer' + (c.err ? ' ERR ' + c.last : '') + (c.drawn.length ? ' NOT DRAWN ' + c.drawn : ''));
+  A(c.err === 0 && !c.drawn.length && ((await ev(() => !!(DS.sk2 && DS.sk2.HERO.kurt))) || c.peakFull.kurt > 0 && c.peakLite.kurt > 0), 'dedicated pieces draw in both modes, including the censer' + (c.err ? ' ERR ' + c.last : '') + (c.drawn.length ? ' NOT DRAWN ' + c.drawn : ''));
   A(c.max <= 130 && c.maxLite <= 130, 'the busiest effect stays within ' + Math.max(c.max, c.maxLite) + ' draw calls a frame, all its pieces together');
   A(await ev(() => JSON.stringify(DS.G.save)) === before, 'no save changes');
   console.log('PASS t_guestfx_b');

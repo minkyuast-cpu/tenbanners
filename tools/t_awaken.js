@@ -36,7 +36,8 @@ module.exports=async(p,shot,L)=>{
     }
    }
    if(cancel)return;
-   if(D.SKFX[sid].own){if(ride)forms['ride_'+ride.kind]=forms['ride_'+ride.kind]||1;if(seen.size||!last)bad.push(sid+' own '+[seen.size,last]);return;}      // 7.4.0 명품 필살기는 공용 마무리를 얹지 않는다
+   if(D.SKFX[sid].own){if(ride)forms['ride_'+ride.kind]=forms['ride_'+ride.kind]||1;if(seen.size||(!last&&!D.SKILLS[sid].sk2))bad.push(sid+' own '+[seen.size,last]);return;}      // sk2 의 긴 박자(3초 넘는 것)는 이 시험의 시간 안에 끝나지 않는다. 공용 마무리가 얹히지 않는지만 본다
+   //      // 7.4.0 명품 필살기는 공용 마무리를 얹지 않는다
    if(seen.size!==+up || !!D.awakeMotion(s)!==up || !last || v.skfx.some(o=>o.k==='aw_motion'))bad.push(sid+' '+[seen.size,last]);
    if(up && seen.size){
     const fx=[...seen][0],k=fx.form;

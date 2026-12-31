@@ -273,7 +273,7 @@ kind('ss_monk', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 칼을
 both('seosan', function (big) {
   return { motion: big ? '두 겹 염주 결계와 승병을 세우기' : '염주를 던져 결계 치기',
     cast: function (c) { open(c, '#d8b87a', 1.2, 'chant'); },
-    beat: function (c) { c.fx('ss_beads', { x: c.ux, y: c.uy, r: big ? 3 : 2, big: big, dur: big ? 4.5 : 3.5 });      // 결계는 오래 남지만 그림은 잠깐 (화면을 덮지 않게) c.sfx('shieldUp').light(c.ux, c.uy, 50, '#fff4d8', 0.5, 0.6);
+    beat: function (c) { c.fx('ss_beads', { x: c.ux, y: c.uy, r: big ? 3 : 2, big: big, dur: big ? 16 : 15 }); c.sfx('shieldUp').light(c.ux, c.uy, 50, '#fff4d8', 0.5, 0.6);
       if (big) for (var i = 0; i < 8; i++) { var an = i / 8 * TAU; c.fx('ss_monk', { x: c.ux + cos(an) * 2.6, y: c.uy + sin(an) * 1.6, dur: 3 }); } } };
 });
 
