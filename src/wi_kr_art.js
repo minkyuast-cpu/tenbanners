@@ -22,7 +22,6 @@ function spiky(g, c) { face(g, [15, 22, 11, 10, 18, 11, 20, 3, 26, 8, 31, 1, 36,
 function locks(g, c) { face(g, [16, 20, 14, 32, 18.4, 32, 21, 20], c); face(g, [44, 18, 47, 31, 44, 32, 42, 20], c); }
 // 머리 뒤쪽까지 덮는 조각. 각성해 머리빛이 바뀔 때 본래 머리빛이 비치지 않게 한다
 function nape(g, c) { face(g, [13.6, 31, 15, 10, 22, 5, 24, 14, 21.6, 31], c); }
-function eyes(g, c, r) { dot(g, 30.4, 24.4, r || 1.5, c); dot(g, 39, 24.4, r || 1.5, c); }
 function flame(g, x, y, k, c, c2) {
   face(g, [x - 5 * k, y, x - 6 * k, y - 8 * k, x - 2 * k, y - 5 * k, x, y - 14 * k, x + 3 * k, y - 6 * k, x + 6 * k, y - 9 * k, x + 5 * k, y, x, y + 3 * k], c);
   face(g, [x - 2 * k, y, x - 2 * k, y - 5 * k, x, y - 9 * k, x + 2 * k, y - 4 * k, x + 2 * k, y, x, y + 1.6 * k], c2);
@@ -31,8 +30,6 @@ function fist(g, c, k) { oval(g, 0, -6, 4.6 * k, 4.8 * k, c); line(g, [-2.4 * k,
 function star(g, x, y, r, c) { face(g, [x, y - r, x + r * 0.3, y - r * 0.3, x + r, y - r * 0.2, x + r * 0.45, y + r * 0.3, x + r * 0.6, y + r, x, y + r * 0.55, x - r * 0.6, y + r, x - r * 0.45, y + r * 0.3, x - r, y - r * 0.2, x - r * 0.3, y - r * 0.3], c); }
 // 길게 내려오는 머리
 function longhair(g, c) { face(g, [14, 41, 15, 12, 23, 6, 31, 5, 39, 6, 47, 12, 48, 41, 44.4, 41, 45, 20, 41, 14, 31, 13, 22, 14.6, 19.6, 41], c); }
-// 얼굴을 통째로 덮는 사람(갑옷, 판다, 다른 살빛)의 눈
-function eye2(g, c, r) { dot(g, 30.4, 24.4, r, white); dot(g, 30.7, 24.4, r * 0.55, c); dot(g, 39, 24.4, r, white); dot(g, 39.3, 24.4, r * 0.55, c); }
 function katana(g, c, len) { blade(g, c, len, 1.6); line(g, [-3, -1, 3, -1], ink, 2.6); line(g, [-3, -1, 3, -1], gold, 1.3); }
 function hero(id, hat, back, hand, front) {
   var key = 'par' + id;
@@ -173,9 +170,9 @@ hero('dooly', function (g, S) {
 }, function (g) { chest(g, '#7ac45a'); oval(g, 32, 43, 6.4, 4, white); });
 // ── 창병 ──
 // 성진우: 헝클어진 검은 머리와 푸르게 빛나는 눈, 검은 겉옷, 단검. 등 뒤에 그림자가 일렁인다
+A.eyes('jinwoo', '#6a9aff', '#b08aff');
 hero('jinwoo', function (g, S) {
   face(g, [15, 22, 13, 11, 19, 12, 21, 5, 27, 9, 31, 3.6, 36, 9, 41, 5, 43, 12, 49, 11, 47, 22, 41, 15, 36, 18, 31, 14, 26, 18, 21, 15], black);
-  eyes(g, S.wa ? '#b08aff' : '#6a9aff', 1.2); dot(g, 30.4, 24.4, 0.4, white); dot(g, 39, 24.4, 0.4, white);
   if (S.wa) { curve(g, 27.6, 23, 24, 20, 23, 16, '#b08aff', 0.9); curve(g, 41.6, 23, 45, 20, 46, 16, '#b08aff', 0.9); }
 }, function (g, S) {
   face(g, [22, 22, 12, 12, 13, 22, 6, 18, 9, 30, 4, 34, 10, 40, 8, 47, 22, 47], S.wa ? '#5a3aa8' : '#3a2a5a'); dot(g, 11.6, 24, 0.9, '#b08aff'); dot(g, 14.6, 23, 0.9, '#b08aff');
@@ -184,9 +181,9 @@ hero('jinwoo', function (g, S) {
   if (S.pose === 'atk' || S.wa) { curve(g, -6, -10, -9, -17, -3, -21, '#7a5ad8', 1.2); curve(g, 6, -10, 9, -17, 3, -21, '#7a5ad8', 1.2); }
 }, function (g) { chest(g, '#16161e'); face(g, [28, 38, 36, 38, 35, 47, 29, 47], '#3a3a48'); });
 // 밤: 뒤로 묶은 밤빛 머리와 금빛 눈, 검은 바늘과 푸른 구슬. 각성하면 붉은 가시가 돋는다
+A.eyes('bam', '#f2c84a');
 hero('bam', function (g, S) {
   face(g, [15, 22, 9, 26, 10, 36, 14.6, 33, 17, 25], '#7a4a2c'); hair(g, '#7a4a2c'); face(g, [22, 13.6, 26, 21, 30, 14, 34, 20, 38, 13.6], '#7a4a2c');
-  eyes(g, '#f2c84a', 1);
   if (S.wa) { face(g, [12, 9, 6, 4, 13, 14], '#c8322c'); face(g, [50, 8, 57, 3, 49, 13.6], '#c8322c'); }
 }, null, function (g, S) {
   line(g, [0, 6, 0, -30], ink, 2.2); line(g, [0, 6, 0, -30], '#22222c', 1.1); line(g, [0, -2, 0, -5], gold, 1.6); dot(g, 0, 7, 1.6, gold);
@@ -194,9 +191,10 @@ hero('bam', function (g, S) {
   if (S.pose === 'atk' || S.wa) { line(g, [0, -30, -3, -35], '#c8322c', 1.1); line(g, [0, -30, 3, -35], '#c8322c', 1.1); line(g, [0, -30, 0, -37], '#c8322c', 1.1); }
 }, function (g) { chest(g, white); face(g, [22, 38, 27, 38, 26, 47, 22, 47], black); face(g, [42, 38, 37, 38, 38, 47, 42, 47], black); line(g, [32, 39, 32, 46], '#c8322c', 1); });
 // 차현수: 눈을 덮는 검은 머리와 어두운 모자 옷, 긴 막대 창. 각성하면 한쪽 눈이 검어지고 팔이 날개가 된다
+A.eyes('hyunsu', null, [null, { color: ink, size: 1.9 }]);
 hero('hyunsu', function (g, S) {
   hair(g, black); face(g, [21, 13.6, 22, 22.6, 27, 21, 31, 23, 35, 21, 38, 22.6, 43, 13.6], black);
-  if (S.wa) { dot(g, 39, 24.6, 2.2, ink); dot(g, 39, 24.6, 0.7, white); line(g, [41, 25.6, 44, 28], ink, 0.6); line(g, [40, 27, 41.6, 30.6], ink, 0.6); }
+  if (S.wa) { line(g, [41.6, 26, 44, 28], ink, 0.6); line(g, [40.6, 28.6, 41.6, 30.6], ink, 0.6); }
 }, null, function (g, S) {
   if (S.pose === 'atk' || S.wa) {
     face(g, [-2, 4, -9, -10, -4, -8, -8, -22, -2, -16, -3, -30, 3, -18, 5, -6, 3, 4], '#3a2a4a'); line(g, [-1, 0, -2, -26], '#7a4fa8', 0.8); line(g, [1, -4, 2, -16], '#7a4fa8', 0.6); return;
@@ -205,19 +203,20 @@ hero('hyunsu', function (g, S) {
 }, function (g) { chest(g, '#3a3a48'); line(g, [29, 38, 29, 44], '#22222c', 0.8); line(g, [35, 38, 35, 44], '#22222c', 0.8); face(g, [26, 36, 38, 36, 36, 39.6, 28, 39.6], '#2a2a34'); });
 // ── 궁병 ──
 // 쿤: 하늘빛 머리와 귀고리, 흰 셔츠, 단검과 떠 있는 빛 상자. 각성하면 상자가 셋이 된다
+A.eyes('khun', '#3f6fd0');
 hero('khun', function (g) {
   hair(g, '#8fd0ff'); locks(g, '#8fd0ff'); face(g, [22, 13.6, 27, 21, 31, 14, 35, 20, 39, 13.6], '#8fd0ff'); dot(g, 46.6, 28, 0.8, gold);
-  eyes(g, '#3f6fd0', 0.9);
 }, null, function (g, S) {
   line(g, [0, 3, 0, -11], ink, 2.4); line(g, [0, 3, 0, -11], silver, 1.1); line(g, [-2.4, -1, 2.4, -1], ink, 2); 
   face(g, [-9, -22, -3, -22, -3, -16, -9, -16], '#8fe8ff'); line(g, [-8, -21, -4, -21], white, 0.7); dot(g, -6, -19, 1, white);
   if (S.pose === 'atk' || S.wa) { face(g, [3, -28, 9, -28, 9, -22, 3, -22], '#8fe8ff'); dot(g, 6, -25, 1, white); face(g, [5, -16, 10, -16, 10, -11, 5, -11], '#8fe8ff'); dot(g, 7.6, -13.6, 0.8, white); }
 }, function (g) { chest(g, white); face(g, [22, 38, 27, 38, 26, 47, 22, 47], '#3f6fd0'); face(g, [42, 38, 37, 38, 38, 47, 42, 47], '#3f6fd0'); line(g, [32, 39, 32, 44], '#22222c', 1.2); });
 // 희동이: 머리카락 한 올과 입에 문 젖꼭지, 턱받이, 젖병. 각성하면 울음이 터진다
+A.eyes('huidong', null, 'smile');
 hero('huidong', function (g, S) {
   face(g, [18, 16, 19, 11, 24, 7.6, 31, 6.6, 38, 7.6, 43, 11, 44, 16, 31, 12.6], skin); curve(g, 31, 7, 30, 1.6, 34.6, 2.6, ink, 1.2);
   if (S.wa) {
-    oval(g, 36.6, 30.6, 3.6, 3, '#a83a3a'); line(g, [29, 26, 27.6, 33], sky, 1.6); line(g, [40.6, 26, 42, 33], sky, 1.6); curve(g, 28.6, 23.6, 30.4, 22, 32.2, 23.6, ink, 0.9); curve(g, 37.2, 23.6, 39, 22, 40.8, 23.6, ink, 0.9);
+    oval(g, 36.6, 30.6, 3.6, 3, '#a83a3a'); line(g, [31.6, 26.2, 29.7, 33], sky, 1.6); line(g, [41, 26, 42.6, 33], sky, 1.6);
   } else { dot(g, 36.6, 30.6, 2.8, yellow); dot(g, 36.6, 30.6, 1.3, '#f2a03a'); }
   dot(g, 26.6, 28.6, 1.6, '#ff9db8aa'); dot(g, 43, 28.6, 1.6, '#ff9db8aa');
 }, null, function (g, S) {
@@ -294,14 +293,15 @@ hero('dokja', function (g, S) {
 // 최종인: 붉은 머리와 안경, 검은 양복, 손바닥의 불. 각성하면 불길이 커진다
 hero('jongin', function (g) {
   hair(g, '#c8322c'); face(g, [22, 13.6, 27, 19, 32, 14, 37, 18, 41, 13.6], '#c8322c');
-  dot(g, 30.4, 24.4, 3, ink); dot(g, 30.4, 24.4, 2.2, '#f4f8ffcc'); dot(g, 39, 24.4, 3, ink); dot(g, 39, 24.4, 2.2, '#f4f8ffcc'); dot(g, 30.6, 24.6, 0.8, ink); dot(g, 39.2, 24.6, 0.8, ink); line(g, [33.4, 24.4, 36, 24.4], ink, 0.8);
+  A.glasses(g, ink, '#f4f8ff39', false, white);
 }, null, function (g, S) {
   oval(g, 0, -3, 3.4, 3.2, skin); flame(g, 0, -8, S.pose === 'atk' || S.wa ? 1.05 : 0.7, orange, yellow);
 }, function (g) { chest(g, '#22222c'); face(g, [28, 38, 36, 38, 32, 44.6], white); line(g, [32, 39, 32, 46.6], '#c8322c', 1.6); });
 // 라이: 고운 검은 머리와 붉은 눈, 십자 귀고리, 교복, 손에 든 라면 그릇. 각성하면 등에 붉은 날개가 돋는다
+A.eyes('rai', red);
 hero('rai', function (g) {
   hair(g, black); locks(g, black); face(g, [22, 13.6, 27, 21, 31, 14.6, 34, 20, 38, 13.6], black);
-  eyes(g, red, 1); line(g, [46.6, 27, 46.6, 31], silver, 0.9); line(g, [45.4, 28.4, 47.8, 28.4], silver, 0.9);
+  line(g, [46.6, 27, 46.6, 31], silver, 0.9); line(g, [45.4, 28.4, 47.8, 28.4], silver, 0.9);
 }, function (g, S) {
   if (!S.wa) return;
   face(g, [20, 24, 4, 10, 8, 22, 2, 23, 9, 30, 4, 34, 12, 38, 20, 36], '#c8322c'); line(g, [18, 26, 7, 17], '#ff7a6a', 0.8); line(g, [18, 31, 6, 28], '#ff7a6a', 0.8);
@@ -342,6 +342,7 @@ hero('frank', function (g, S) {
   if (!S.wa) { face(g, [25, 40, 39, 40, 40, 47, 24, 47], '#ff9db8'); line(g, [25, 40, 28, 38], '#ff9db8', 1.2); line(g, [39, 40, 36, 38], '#ff9db8', 1.2); dot(g, 32, 43.6, 1.3, white); }
 });
 // 아귀: 뒤로 넘긴 잿빛 머리와 누런 색안경, 어두운 양복, 손에 쥔 화투 한 장. 각성하면 안경이 번뜩인다
+A.eyes('agwi', 'mask');
 hero('agwi', function (g, S) {
   face(g, [16, 22, 16, 11, 23, 5.6, 31, 4.6, 39, 5.6, 46, 11, 46.6, 20, 41, 13, 31, 11.6, 22, 13.4], '#4a4a58'); line(g, [24, 8, 38, 7], '#6a6a78', 0.7);
   face(g, [26.4, 22, 34, 22, 33.4, 27, 27, 27], S.wa ? '#ffe98a' : '#c8a04a'); face(g, [35.6, 22, 43.4, 22, 42.8, 27, 36.2, 27], S.wa ? '#ffe98a' : '#c8a04a'); line(g, [34, 23, 35.6, 23], ink, 0.8); line(g, [26.4, 22.6, 20, 21.6], ink, 0.7);

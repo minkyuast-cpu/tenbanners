@@ -17,7 +17,6 @@ function chest(g, c) { face(g, [22, 38, 42, 38, 42, 47, 22, 47], c); }
 function hair(g, c) { face(g, [16, 20, 17, 11, 24, 6, 31, 5, 38, 6, 45, 11, 46, 20, 40, 14, 31, 13, 22, 14], c); }
 function longhair(g, c) { face(g, [14, 41, 15, 12, 23, 6, 31, 5, 39, 6, 47, 12, 48, 41, 44.4, 41, 45, 20, 41, 14, 31, 13, 22, 14.6, 19.6, 41], c); }
 function staff(g, c, len) { line(g, [0, 9, 0, -len], ink, 2.8); line(g, [0, 9, 0, -len], c, 1.4); }
-function eye2(g, c, r) { dot(g, 30.4, 24.4, r, white); dot(g, 30.7, 24.4, r * 0.55, c); dot(g, 39, 24.4, r, white); dot(g, 39.3, 24.4, r * 0.55, c); }
 function spark(g, x, y, r, c) { line(g, [x - r, y, x + r, y], c, 0.9); line(g, [x, y - r, x, y + r], c, 0.9); }
 // 얼굴 전체를 다른 살빛으로 덮는다 (밑그림의 얼굴을 가린다)
 function skinFace(g, c) { oval(g, 31.4, 21, 14.8, 14, c); }
@@ -223,10 +222,9 @@ hero('polnareff', ['#e8e8f0', '#22222c', '#141418', '#d8dce8'], function (g) {
 
 // 나이트 킹: 푸른 회색 살빛에 머리 위 얼음 가시, 빛나는 파란 눈, 낡은 검은 갑옷, 얼음 창. 각성하면 발밑에 눈보라가 돌고 창이 길어진다
 var NK = '#a8b8c8';
+A.eyes('nightking', { color: '#1a2a40', pupil: '#5ac8ff', size: 1.9 });
 hero('nightking', [NK, '#3a4a6a', '#1e2a40', '#a8e0f0', NK, '#7a8ca0', null, 'bald'], function (g) {
   [[20, 10], [24, 6.4], [28.6, 4.6], [33.4, 4.4], [38, 5.6], [42, 8.6]].forEach(function (p, i) { face(g, [p[0] - 1.6, p[1] + 2, p[0] + (i - 2.5) * 0.4, p[1] - 4.6, p[0] + 1.6, p[1] + 2], '#d8e8f0'); });
-  oval(g, 30.4, 24.4, 2.2, 1.7, '#1a2a40'); oval(g, 39, 24.4, 2.2, 1.7, '#1a2a40');
-  dot(g, 30.6, 24.4, 1.2, '#5ac8ff'); dot(g, 39.2, 24.4, 1.2, '#5ac8ff');
   line(g, [27, 21.4, 32.6, 22.4], '#5a6a80', 0.9); line(g, [36.4, 22.4, 42, 21.4], '#5a6a80', 0.9);
   line(g, [24, 15, 27, 18], '#8a9ab0', 0.6); line(g, [40, 15, 37, 17], '#8a9ab0', 0.6);
 }, function (g, S) {

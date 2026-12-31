@@ -103,13 +103,13 @@ hero('sanji', function (g, S) {
   line(g, [26, 38, 32, 41, 38, 38], white, 1.4); dot(g, 25.6, 43, 0.8, gold); dot(g, 25.6, 46, 0.8, gold);
 });
 // 이타치: 뒤로 묶은 긴 검은 머리, 줄이 그어진 이마 보호대, 붉은 눈과 눈 밑의 줄, 턱까지 올라온 검은 옷깃, 손에는 까마귀. 각성하면 등 뒤에 주황빛 갈비뼈 기운이 서고 까마귀가 둘이 된다
+A.eyes('narutto', red, { color: red, pupil: ink, size: 1.7 });
 hero('narutto', function (g, S) {
   face(g, [15, 26, 10, 30, 9, 41, 13.6, 42, 16, 32], black); line(g, [14, 30, 17, 31], red, 1.2);
   face(g, [15, 30, 16, 12, 23, 6, 31, 5, 39, 6, 46, 12, 46, 20, 41, 15, 36, 17, 31, 14, 26, 17, 22, 15, 22, 30], black);
   face(g, [17, 13, 45, 13, 45, 17, 17, 17], '#3a3a48'); face(g, [26, 13.4, 38, 13.4, 38, 16.6, 26, 16.6], steel); line(g, [27, 15, 37, 15], ink, 0.9);
-  dot(g, 30.6, 24.6, 1.4, red); dot(g, 38.4, 24.6, 1.4, red);
-  line(g, [32, 26, 30, 31], ink, 0.6); line(g, [36.6, 26, 38.6, 31], ink, 0.6);
-  if (S.wa) { dot(g, 30.6, 24.6, 0.5, ink); dot(g, 38.4, 24.6, 0.5, ink); line(g, [30.6, 26.4, 30.2, 31], '#8e1d22', 0.8); }
+  line(g, [33.3, 28.6, 31.2, 31.5], ink, .6); line(g, [39, 28, 40, 31], ink, .6);
+  if (S.wa) line(g, [32.1, 28.7, 31.2, 31], '#8e1d22', .8);
 }, function (g, S) {
   face(g, [17, 22, 13, 24, 11, 44, 16, 44], black); face(g, [23, 21, 10, 25, 7, 47, 22, 47], '#16161e'); line(g, [11, 27, 9, 46], '#8e1d22', 0.9);
   if (S.wa) {      // 갈비뼈 기운은 옷자락 위에 겹쳐야 왼쪽에서도 보인다
@@ -203,15 +203,15 @@ hero('tanjiru', function (g, S) {
   face(g, [22, 44, 42, 44, 42, 47.4, 22, 47.4], '#8a6a4a'); line(g, [24, 44.6, 25, 47], '#6a4a2c', 0.7); line(g, [30, 44.6, 31, 47], '#6a4a2c', 0.7); line(g, [36, 44.6, 37, 47], '#6a4a2c', 0.7);
 });
 // 영이: 양 갈래로 묶은 머리와 가지런한 앞머리, 깜빡이지 않는 큰 눈, 주황 옷에 노란 깃, 활에는 무궁화 한 송이. 각성하면 두 눈이 붉어지고 눈에서 붉은 빛이 부채꼴로 훑는다
+A.eyes('youngi', { color: white, round: 2.6, pupil: ink }, { color: white, round: 2.6, pupil: red, ray: true });
 hero('youngi', function (g, S) {
   oval(g, 13, 22, 4.6, 7, black); oval(g, 49, 22, 4.6, 7, black);
   dot(g, 16.6, 17, 1.4, pink); dot(g, 45.4, 17, 1.4, pink);
   face(g, [17, 16, 19, 8, 31, 6, 43, 8, 45, 16, 45, 18, 17, 18], black);
   line(g, [18, 18.4, 44, 18.4], '#3a3440', 0.8);
-  dot(g, 37, 24, 2.2, white); dot(g, 37, 24, 1.1, S.wa ? red : ink);
-  if (S.wa) {
-    dot(g, 29.6, 24, 2.2, white); dot(g, 29.6, 24, 1.1, red);
-    al(g, 0.3, function (g) { face(g, [38, 24, 57, 16, 57, 32], red); }); line(g, [38, 24, 57, 16], '#ff7a6a', 0.7); line(g, [38, 24, 57, 32], '#ff7a6a', 0.7);
+  if (S.eyeOrigins) {
+    var x = S.eyeOrigins[1][0], y = S.eyeOrigins[1][1];
+    al(g, .3, function (g) { face(g, [x, y, 57, 16, 57, 32], red); }); line(g, [x, y, 57, 16], '#ff7a6a', .7); line(g, [x, y, 57, 32], '#ff7a6a', .7);
   }
 }, null, function (g) {
   curve(g, 0, 10, 9, -6, 0, -22, ink, 3); curve(g, 0, 10, 9, -6, 0, -22, brown, 1.6);

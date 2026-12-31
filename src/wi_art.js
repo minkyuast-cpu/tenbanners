@@ -230,12 +230,35 @@ var FACE = {}, FRONT = {};      // 2.18: 얼굴(머리 좌표) · 윗몸 앞(윗
 // 바깥 틀 (art2 human 과 같은 자리 · 같은 기울기)
 function frame(S) {
   var pose = S.pose || '', age = S.age || '', child = age === 'child';
-  return { bs: child ? 0.74 : age === 'teen' ? 0.9 : 1, hs: child ? 0.92 : age === 'teen' ? 0.96 : 1, bend: age === 'elder' ? 0.15 : 0,
+  return { bs: child ? 0.74 : age === 'teen' ? 0.9 : 1, hs: child ? 0.92 : age === 'teen' ? 0.96 : 1, bend: S.bend != null ? S.bend : age === 'elder' ? 0.15 : 0,
     lean: pose === 'atk' ? 0.12 : pose === 'hit' ? -0.17 : pose === 'cast' ? -0.05 : 0, dx: pose === 'hit' ? -1.6 : pose === 'atk' ? 1.2 : 0, pose: pose };
 }
 function upperT(g, F) { g.translate(32 + F.dx, 61.5); g.scale(F.bs, F.bs); g.translate(-32, -61.5); g.translate(31, 51); g.rotate(F.lean + F.bend); g.translate(-31, -51); }
 function headT(g, F) { upperT(g, F); g.translate(31, 37); if (F.bend) g.translate(1.2, 1.4); g.rotate((F.pose === 'hit' ? -0.12 : F.pose === 'atk' ? 0.06 : F.bend * 0.4) + (F.nod || 0)); g.scale(F.hs / F.bs, F.hs / F.bs); g.translate(-31, -37); }
-DS.WI_ART = { HAT: HAT, BACK: BACK, PROP: PROP, FACE: FACE, FRONT: FRONT, REPL: REPL, NONW: NONW, HATHEAD: HATHEAD, band: band, el: el, BLACK: BLACK };      // 2.18: 다른 파일이 그림을 더한다
+// 머리 장식이 눈 위에 새 눈을 덧그리지 않도록 기본 얼굴에 모양을 넘긴다.
+// 두 눈이 다르면 [가까운 눈, 먼 눈]. 가면에 그린 눈은 'mask'로 밑그림만 생략한다.
+var eyeStyles = Object.create(null);
+function eyes(id, base, awake) {
+  eyeStyles[id] = [base, awake === undefined ? base : awake];
+}
+// 안경테는 시선이 움직여도 얼굴에 고정한다.
+function glasses(g, rim, glass, square, shine) {
+  g.save();
+  line(g, [22, 23, 29.6, 25.4], rim, .7);
+  line(g, [35.8, 25.5, 37.6, 25.5], rim, .8);
+  g.strokeStyle = rim; g.fillStyle = glass; g.lineWidth = .85;
+  for (var i = 0; i < 2; i++) {
+    var x = i ? 40.2 : 32.8, y = i ? 25.9 : 26.1, r = i ? 2.95 : 3.45;
+    g.beginPath();
+    if (square) T.RR(g, x - r, y - 3.5, r * 2, 7, .65);
+    else E(g, x, y, r, 3.65);
+    g.fill(); g.stroke();
+    if (shine) line(g, [x - r * .59, y - 1.85, x - r * .23, y - 2.44], shine, .65);
+    g.strokeStyle = rim; g.lineWidth = .85;
+  }
+  g.restore();
+}
+DS.WI_ART = { eyes: eyes, glasses: glasses, HAT: HAT, BACK: BACK, PROP: PROP, FACE: FACE, FRONT: FRONT, REPL: REPL, NONW: NONW, HATHEAD: HATHEAD, band: band, el: el, BLACK: BLACK };      // 2.18: 다른 파일이 그림을 더한다
 var H0 = DS.artHuman;
 DS.artHuman = function (g, S) {
   var w = S && okId(S.wi) ? W[S.wi] : null;
@@ -251,6 +274,8 @@ DS.artHuman = function (g, S) {
   if (L.back === 'wings' && items.indexOf('mwing') < 0) items.push('mwing');
   if (L.prop === 'beads' && items.indexOf('beads') < 0) items.push('beads');
   var S2 = mx(S, { pal: pal, items: items, head: L.head || HATHEAD[hat] || '', sx: L.sx === 'f' ? 'f' : 'm', a: null });
+  var pair = eyeStyles[S.wi];
+  if (pair) S2.eyeStyle = pair[S.wa ? 1 : 0];
   if (L.prop && REPL[L.prop]) S2.w = null;
   var F = frame(S2);
   if (S.act) {

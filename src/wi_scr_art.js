@@ -22,7 +22,6 @@ function spiky(g, c) { face(g, [15, 22, 11, 10, 18, 11, 20, 3, 26, 8, 31, 1, 36,
 function locks(g, c) { face(g, [16, 20, 14, 32, 18.4, 32, 21, 20], c); face(g, [44, 18, 47, 31, 44, 32, 42, 20], c); }
 // 머리 뒤쪽까지 덮는 조각. 각성해 머리빛이 바뀔 때 본래 머리빛이 비치지 않게 한다
 function nape(g, c) { face(g, [13.6, 31, 15, 10, 22, 5, 24, 14, 21.6, 31], c); }
-function eyes(g, c, r) { dot(g, 30.4, 24.4, r || 1.5, c); dot(g, 39, 24.4, r || 1.5, c); }
 function flame(g, x, y, k, c, c2) {
   face(g, [x - 5 * k, y, x - 6 * k, y - 8 * k, x - 2 * k, y - 5 * k, x, y - 14 * k, x + 3 * k, y - 6 * k, x + 6 * k, y - 9 * k, x + 5 * k, y, x, y + 3 * k], c);
   face(g, [x - 2 * k, y, x - 2 * k, y - 5 * k, x, y - 9 * k, x + 2 * k, y - 4 * k, x + 2 * k, y, x, y + 1.6 * k], c2);
@@ -31,8 +30,6 @@ function fist(g, c, k) { oval(g, 0, -6, 4.6 * k, 4.8 * k, c); line(g, [-2.4 * k,
 function star(g, x, y, r, c) { face(g, [x, y - r, x + r * 0.3, y - r * 0.3, x + r, y - r * 0.2, x + r * 0.45, y + r * 0.3, x + r * 0.6, y + r, x, y + r * 0.55, x - r * 0.6, y + r, x - r * 0.45, y + r * 0.3, x - r, y - r * 0.2, x - r * 0.3, y - r * 0.3], c); }
 // 길게 내려오는 머리
 function longhair(g, c) { face(g, [14, 41, 15, 12, 23, 6, 31, 5, 39, 6, 47, 12, 48, 41, 44.4, 41, 45, 20, 41, 14, 31, 13, 22, 14.6, 19.6, 41], c); }
-// 얼굴을 통째로 덮는 사람(갑옷, 판다, 다른 살빛)의 눈
-function eye2(g, c, r) { dot(g, 30.4, 24.4, r, white); dot(g, 30.7, 24.4, r * 0.55, c); dot(g, 39, 24.4, r, white); dot(g, 39.3, 24.4, r * 0.55, c); }
 function katana(g, c, len) { blade(g, c, len, 1.6); line(g, [-3, -1, 3, -1], ink, 2.6); line(g, [-3, -1, 3, -1], gold, 1.3); }
 function hero(id, hat, back, hand, front) {
   var key = 'par' + id;
@@ -46,6 +43,7 @@ function hero(id, hat, back, hand, front) {
 }
 // ── 보병 ──
 // 배트맨: 뾰족한 귀가 달린 검은 두건과 흰 눈, 검은 망토, 박쥐 꼴 표창. 각성하면 초승달이 뜬다
+A.eyes('batman', 'mask');
 hero('batman', function (g, S) {
   face(g, [16, 30, 16, 12, 19, 1.4, 24, 8, 31, 6, 38, 8, 43, 1.4, 46, 12, 46, 30, 42, 30, 42, 26, 24, 26, 24, 30], '#2a2a34');
   face(g, [26, 22.6, 32, 24, 31.4, 26, 26.6, 25.6], white); face(g, [36, 24, 42, 22.6, 41.4, 25.6, 36.6, 26], white);
@@ -74,6 +72,7 @@ hero('gimli', function (g) {
 }, function (g) { chest(g, '#7a4a2c'); line(g, [22, 41, 42, 41], '#4a3520', 0.9); line(g, [22, 44, 42, 44], '#4a3520', 0.9); });
 // ── 기병 ──
 // 플래시: 귀 옆에 번개 날개가 달린 붉은 두건, 가슴의 번개. 각성하면 번개가 튄다
+A.eyes('flash', 'mask');
 hero('flash', function (g, S) {
   face(g, [16, 30, 16, 12, 23, 6, 31, 5, 39, 6, 46, 12, 46, 30, 42, 30, 42, 26, 24, 26, 24, 30], '#c8322c');
   face(g, [26, 22.6, 32, 24, 31.4, 26, 26.6, 25.6], white); face(g, [36, 24, 42, 22.6, 41.4, 25.6, 36.6, 26], white);
@@ -102,9 +101,13 @@ hero('donkey', function (g, S) {
 }, function (g) { chest(g, '#8a8a94'); oval(g, 32, 43, 6, 4, '#c8c8d0'); });
 // ── 비병 ──
 // 슈퍼맨: 이마에 내려온 곱슬 한 가닥, 붉은 망토, 가슴의 방패 무늬. 각성하면 눈이 붉게 달아오른다
+A.eyes('superman', null, { color: red, ray: true });
 hero('superman', function (g, S) {
   hair(g, black); curve(g, 33, 13, 37, 14.6, 35, 18.6, ink, 2.4); curve(g, 33, 13, 37, 14.6, 35, 18.6, black, 1.2);
-  if (S.wa) { eyes(g, red, 1.5); line(g, [31, 24.6, 46, 27], '#ff7a6a', 0.9); line(g, [39.6, 24.6, 50, 26], '#ff7a6a', 0.9); }
+  if (S.eyeOrigins) {
+    var e = S.eyeOrigins;
+    line(g, [e[0][0], e[0][1], 46, 29], '#ff7a6a', .9); line(g, [e[1][0], e[1][1], 50, 26], '#ff7a6a', .9);
+  }
 }, function (g) { cape(g, '#c8322c'); }, function (g, S) {
   fist(g, skin, 1.1);
   if (S.pose === 'atk' || S.wa) { line(g, [-7, -12, -10, -16], cream, 1); line(g, [7, -12, 10, -16], cream, 1); line(g, [0, -13, 0, -18], cream, 1); }
@@ -142,6 +145,7 @@ hero('shrek', function (g, S) {
   if (S.pose === 'atk' || S.wa) { curve(g, -8, -10, -11, -17, -4, -20, cream, 1.1); curve(g, 8, -10, 11, -17, 4, -20, cream, 1.1); }
 }, function (g) { chest(g, white); face(g, [22, 38, 27, 38, 26, 47, 22, 47], '#7a5a3c'); face(g, [42, 38, 37, 38, 38, 47, 42, 47], '#7a5a3c'); line(g, [22, 45.4, 42, 45.4], '#4a3520', 1.4); });
 // 인크레더블: 눈가의 검은 가리개와 넘긴 금발, 붉은 옷과 가슴의 둥근 무늬. 각성하면 팔에 힘줄이 선다
+A.eyes('incredible', 'mask');
 hero('incredible', function (g) {
   face(g, [16, 22, 16, 11, 23, 5.6, 31, 4.6, 39, 5.6, 46, 11, 46.6, 20, 41, 13, 31, 11.6, 22, 13.4], '#e8d08a');
   face(g, [24.6, 21.6, 34, 22, 33.4, 27, 26, 26.6], black); face(g, [35.6, 22, 44.6, 21.6, 43.4, 26.6, 36.2, 27], black); line(g, [34, 23.6, 35.6, 23.6], black, 1.4);
@@ -162,6 +166,7 @@ hero('chewie', function (g, S) {
 }, function (g) { chest(g, '#8a5a3c'); line(g, [23, 38, 41, 47], ink, 3.4); line(g, [23, 38, 41, 47], '#4a3a2a', 2.2); for (var i = 0; i < 4; i++) dot(g, 26 + i * 4.2, 39.6 + i * 2.1, 0.8, silver); });
 // ── 창병 ──
 // 로빈: 눈가의 검은 가리개와 삐죽한 검은 머리, 붉은 윗옷과 노란 망토, 긴 봉. 각성하면 봉이 번쩍인다
+A.eyes('robin', 'mask');
 hero('robin', function (g) {
   spiky(g, black);
   face(g, [25, 22, 34, 22.4, 33.4, 26.6, 26, 26.4], black); face(g, [35.6, 22.4, 44.4, 22, 43.4, 26.4, 36.2, 26.6], black); dot(g, 30.2, 24.4, 1.2, white); dot(g, 39.2, 24.4, 1.2, white);
@@ -241,6 +246,7 @@ hero('tailung', function (g, S) {
   if (S.pose === 'atk' || S.wa) { dot(g, -2.6, -15, 1.6, '#8fd0ff'); dot(g, 2.6, -15, 1.6, '#8fd0ff'); dot(g, 0, -19, 0.9, white); }
 }, function (g) { chest(g, '#c9d2e4'); dot(g, 26, 40, 1, '#5a6478'); dot(g, 37, 41, 1, '#5a6478'); face(g, [22, 43.6, 42, 43.6, 42, 47, 22, 47], '#7a4fa8'); line(g, [22, 43.6, 42, 43.6], gold, 1.2); });
 // 엘라스티걸: 짧은 밤빛 머리와 눈가의 가리개, 붉은 옷. 각성하면 팔이 길게 늘어난다
+A.eyes('elasti', 'mask');
 hero('elasti', function (g) {
   hair(g, '#7a4a2c'); face(g, [16, 20, 15, 27, 19.6, 28, 21, 20], '#7a4a2c'); face(g, [44, 18, 46.6, 26, 43, 27, 42, 20], '#7a4a2c');
   face(g, [24.6, 21.6, 34, 22, 33.4, 27, 26, 26.6], black); face(g, [35.6, 22, 44.6, 21.6, 43.4, 26.6, 36.2, 27], black); line(g, [34, 23.6, 35.6, 23.6], black, 1.4);
@@ -281,10 +287,11 @@ hero('grogu', function (g) {
 }, function (g) { chest(g, '#c8a878'); face(g, [24, 36.6, 40, 36.6, 38, 41, 26, 41], '#e8d8b8'); line(g, [32, 41, 32, 47], '#8a6a4a', 0.7); });
 // ── 법사 ──
 // 해리 포터: 헝클어진 검은 머리와 둥근 안경, 이마의 번개 흉터, 붉고 누런 목도리. 각성하면 은빛 사슴이 선다
+A.eyes('harry', '#3f8a4a');
 hero('harry', function (g, S) {
   face(g, [15, 21, 14, 10, 19, 12, 21, 5, 26, 9, 31, 4, 36, 9, 41, 5, 43, 12, 48, 10, 47, 21, 41, 15, 36, 17, 31, 14, 26, 17, 21, 15], black);
   line(g, [37, 14.6, 35.6, 16.6, 37.6, 17.4, 36.2, 19.6], '#c8322c', 0.9);
-  dot(g, 30.4, 24.4, 3.2, ink); dot(g, 30.4, 24.4, 2.4, '#f4f8ffbb'); dot(g, 39, 24.4, 3.2, ink); dot(g, 39, 24.4, 2.4, '#f4f8ffbb'); dot(g, 30.6, 24.6, 0.9, '#3f8a4a'); dot(g, 39.2, 24.6, 0.9, '#3f8a4a'); line(g, [33.6, 24.4, 35.8, 24.4], ink, 0.8);
+  A.glasses(g, ink, '#c0edff1c', false, white);
   if (S.wa) { face(g, [50, 12, 53, 4, 54, 9, 57, 6, 56, 13, 58, 18, 52, 19], '#d8f6ffcc'); line(g, [53, 5, 51, 1], '#d8f6ff', 0.8); line(g, [56.6, 6.6, 58.6, 2], '#d8f6ff', 0.8); }
 }, null, function (g, S) {
   line(g, [0, 4, 2, -16], ink, 2.2); line(g, [0, 4, 2, -16], '#7a4a2c', 1.1);
@@ -305,7 +312,7 @@ hero('dumbledore', function (g, S) {
   face(g, [15, 34, 16, 14, 22, 15, 20.6, 34], '#eef0f4'); face(g, [42, 15, 46, 14, 47, 34, 42, 34], '#eef0f4');
   face(g, [16, 14, 20, 9, 30, 1.6, 40, 5, 46, 14], '#7a5ad8'); star(g, 27, 9, 1.6, gold); star(g, 37, 10, 1.3, gold); line(g, [16, 14, 46, 14], '#5a3a8a', 1.4);
   face(g, [26, 29, 44, 29, 44, 38, 40, 46, 35, 41, 30, 46, 27, 38], '#eef0f4'); line(g, [35, 33, 35, 41], silver, 0.6); line(g, [31, 33, 30.6, 44], silver, 0.5); line(g, [39, 33, 39.6, 44], silver, 0.5);
-  curve(g, 27.6, 25.4, 30.4, 27.6, 33.2, 25.4, gold, 0.9); curve(g, 36.2, 25.4, 39, 27.6, 41.8, 25.4, gold, 0.9);
+  curve(g, 29.6, 27.2, 32.8, 30.4, 36, 27.2, gold, .8); curve(g, 37.4, 27, 40.2, 30.2, 43, 27, gold, .8);
   if (S.wa) { flame(g, 52, 12, 0.5, orange, yellow); flame(g, 10, 14, 0.5, orange, yellow); }
 }, null, function (g, S) {
   line(g, [0, 5, 1, -19], ink, 2.4); line(g, [0, 5, 1, -19], '#d8c8a8', 1.2); dot(g, 0.4, -4, 1.2, '#d8c8a8'); dot(g, 0.7, -11, 1.2, '#d8c8a8');

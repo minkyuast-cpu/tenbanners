@@ -28,7 +28,6 @@ function none() {}
 function cap(g, c, fr, low) { shape(g, [15, low || 28, 16, 12, 23, 6, 31, 5, 39, 6, 46, 12, 46, 19].concat(fr || [41, 15, 36, 17, 31, 14, 26, 17, 22, 15], [22, low || 28]), c); }
 function spikes(g, c, a) { shapes(g, a.map(function (p) { var w = p[4] || 3; return [p[0] - w, p[1], p[2], p[3], p[0] + w, p[1]]; }), c); }      // 삐죽 솟은 가닥: [밑 가운데 x, y, 끝 x, y, 밑 너비]
 function brows(g, w) { seg(g, [[30.2, 21.4, 34.8, 22.8], [38.4, 22.8, 42.6, 21.4]], ink, w || 0.9); }
-function eyes(g, c, r) { dots(g, [[32.8, 27, r], [40.2, 26.8, r * 0.85]], r, c); dots(g, [[32.3, 25, 0.6], [39.8, 24.8, 0.5]], 0.6, white); }      // 빛나는 눈 (눈 자리는 art2 face 와 같다)
 function beads(g, x0, y0, cx, cy, x1, y1, c, r) { g.save(); g.setLineDash([0.01, r * 2.5]); curve(g, x0, y0, cx, cy, x1, y1, ink, r * 2 + 0.9); curve(g, x0, y0, cx, cy, x1, y1, c, r * 2); g.restore(); }      // 구슬 한 줄
 function spark(g, x, y, r, c) { seg(g, [[x - r, y, x + r, y], [x, y - r, x, y + r]], c, 0.9); dot(g, x, y, r * 0.35, white); }
 // 투구의 둥근 몸 · 뒤로 내려온 목가리개 · 이마의 테
@@ -532,6 +531,7 @@ hero('jangyeongsil', { beard: 'short', grip: 'sword', repl: 1,
 
 // ── 신관 ──
 // 손오공: 가운데가 내려온 털 머리와 볼 털, 금 머리테, 붉은 목수건, 호랑이 가죽 치마, 꼬리, 금테 여의봉. 각성하면 긴 꿩 깃 둘의 금관과 금 갑옷, 금빛 눈, 발밑에 구름
+A.eyes('sunwukong', null, '#f0c020');
 hero('sunwukong', { grip: 'staff', wpal: { a: '#e2b848', A: '#a87a24', b: '#c8302e', q: '#c8302e', Q: '#8a1e1c' },
   hat: function (g, S) {
     var f = S._hc;
@@ -539,7 +539,7 @@ hero('sunwukong', { grip: 'staff', wpal: { a: '#e2b848', A: '#a87a24', b: '#c830
     spikes(g, f, [[18.6, 31, 12.6, 34.6, 3], [18, 25, 11.6, 25.6, 3], [44.6, 29, 49.6, 32, 2.4]]);      // 볼 털
     cap(g, f, [45, 22, 43, 15.6, 39.6, 13.8, 36, 18.4, 32.6, 13.6, 28, 14.6, 25, 19.6, 24, 26], 30);      // 가운데가 내려온 털 머리
     band(g, gold); arcs2(g, [[33, 15.6, 36, 10.4, 39.6, 15.4]], gold, 1.2);      // 금 머리테
-    if (S.wa) { shape(g, [27, 9.6, 26.6, 4.4, 29, 6.4, 31, 2.6, 33, 6.4, 35.4, 4.4, 35, 9.6], gold); dot(g, 31, 7.4, 1, red); eyes(g, '#f0c020', 1.3); }
+    if (S.wa) { shape(g, [27, 9.6, 26.6, 4.4, 29, 6.4, 31, 2.6, 33, 6.4, 35.4, 4.4, 35, 9.6], gold); dot(g, 31, 7.4, 1, red); }
   },
   back: function (g, S) {
     arcs2(g, [[24, 52, 7, 56, 9, 43], [9, 43, 10, 38, 14, 40]], S._hc || '#c8803a', 2.4);      // 꼬리
@@ -691,6 +691,7 @@ hero('zhugeliang', { grip: 'fan', repl: 1,
 
 // ── 사교 ──
 // 드라큘라: 이마 가운데가 뾰족한 넘긴 머리, 뾰족한 귀와 송곳니, 머리 양옆으로 높이 선 망토 깃, 흰 셔츠와 붉은 목수건, 금 술잔. 각성하면 박쥐 날개가 펴지고 눈이 붉게 빛나며 박쥐가 난다
+A.eyes('dracula', null, '#ff3040');
 hero('dracula', { grip: 'hold', repl: 1,
   hat: function (g, S) {
     T.part(g, function (g) { T.poly(g, [22, 24.4, 15.4, 18.6, 19.6, 30]); }, S.C('s'), { sd: 0.6, hl: 0.3, ln: 0.65 });      // 뾰족한 귀
@@ -698,7 +699,7 @@ hero('dracula', { grip: 'hold', repl: 1,
     arcs(g, [[19.6, 11, 27, 7, 37, 8], [18.6, 16, 22, 11.6, 27, 10.4]], '#4a4058', 0.75);
     seg(g, [[29.8, 20.6, 35, 22.6], [38.2, 22.6, 43, 20.4]], ink, 1.1);
     shapes(g, [[35.4, 32.2, 36.3, 35, 37.2, 32.2], [38.8, 32.2, 39.6, 34.8, 40.4, 32]], white);      // 송곳니
-    if (S.wa) { eyes(g, '#ff3040', 1.4); flats(g, [[55, 8, 1], [8.6, 9.6, 0.85]].map(function (p) { var x = p[0], y = p[1], k = p[2]; return [x - 7.6 * k, y - 4 * k, x - 3 * k, y - 1.6 * k, x - 1.2 * k, y - 3.6 * k, x, y - 1.8 * k, x + 1.2 * k, y - 3.6 * k, x + 3 * k, y - 1.6 * k, x + 7.6 * k, y - 4 * k, x + 5.6 * k, y + 1.6 * k, x + 3.6 * k, y - 0.4 * k, x + 1.8 * k, y + 1.8 * k, x, y + 0.2 * k, x - 1.8 * k, y + 1.8 * k, x - 3.6 * k, y - 0.4 * k, x - 5.6 * k, y + 1.6 * k]; }), '#1a1620'); }      // 각성: 붉은 눈과 박쥐
+    if (S.wa) { flats(g, [[55, 8, 1], [8.6, 9.6, 0.85]].map(function (p) { var x = p[0], y = p[1], k = p[2]; return [x - 7.6 * k, y - 4 * k, x - 3 * k, y - 1.6 * k, x - 1.2 * k, y - 3.6 * k, x, y - 1.8 * k, x + 1.2 * k, y - 3.6 * k, x + 3 * k, y - 1.6 * k, x + 7.6 * k, y - 4 * k, x + 5.6 * k, y + 1.6 * k, x + 3.6 * k, y - 0.4 * k, x + 1.8 * k, y + 1.8 * k, x, y + 0.2 * k, x - 1.8 * k, y + 1.8 * k, x - 3.6 * k, y - 0.4 * k, x - 5.6 * k, y + 1.6 * k]; }), '#1a1620'); }      // 각성: 붉은 눈과 박쥐
   },
   back: function (g, S) {
     var c = '#1e1a26', r = '#a8202a';

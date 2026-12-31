@@ -21,7 +21,6 @@ function spiky(g, c) { face(g, [15, 22, 11, 10, 18, 11, 20, 3, 26, 8, 31, 1, 36,
 function locks(g, c) { face(g, [16, 20, 14, 32, 18.4, 32, 21, 20], c); face(g, [44, 18, 47, 31, 44, 32, 42, 20], c); }
 // 머리 뒤쪽까지 덮는 조각. 각성해 머리빛이 바뀔 때 본래 머리빛이 비치지 않게 한다
 function nape(g, c) { face(g, [13.6, 31, 15, 10, 22, 5, 24, 14, 21.6, 31], c); }
-function eyes(g, c, r) { dot(g, 30.4, 24.4, r || 1.5, c); dot(g, 39, 24.4, r || 1.5, c); }
 function flame(g, x, y, k, c, c2) {
   face(g, [x - 5 * k, y, x - 6 * k, y - 8 * k, x - 2 * k, y - 5 * k, x, y - 14 * k, x + 3 * k, y - 6 * k, x + 6 * k, y - 9 * k, x + 5 * k, y, x, y + 3 * k], c);
   face(g, [x - 2 * k, y, x - 2 * k, y - 5 * k, x, y - 9 * k, x + 2 * k, y - 4 * k, x + 2 * k, y, x, y + 1.6 * k], c2);
@@ -39,10 +38,10 @@ function hero(id, hat, back, hand, front) {
 }
 // ── 보병 ──
 // 미호크: 깃 달린 넓은 검은 모자, 매 같은 노란 눈, 작은 수염, 십자 날의 검은 큰 칼
+A.eyes('mihawk', { color: yellow, pupil: ink, size: 1.7 });
 hero('mihawk', function (g, S) {
   hair(g, black); face(g, [9, 13.6, 53, 13.6, 49, 9.6, 13, 9.6], '#2a2030'); face(g, [20, 10, 42, 10, 40, 3, 22, 3], '#2a2030');
   curve(g, 40, 5, 47, 1.6, 53, 6, S.wa ? cream : white, 1.8);
-  eyes(g, yellow); dot(g, 30.4, 24.4, 0.5, ink); dot(g, 39, 24.4, 0.5, ink);
   face(g, [35, 33.4, 41, 33.4, 38, 37.6], black); line(g, [25, 26, 27, 31], black, 1);
 }, function (g) { cape(g, '#2a2030'); }, function (g, S) {
   blade(g, '#2a2a34', 34, 3); line(g, [1.2, 0, 1.2, -33], S.wa ? '#7ac45a' : steel, 0.8);
@@ -244,9 +243,10 @@ hero('fern', function (g, S) {
 }, function (g) { chest(g, white); face(g, [22, 38, 26, 38, 25, 47, 22, 47], black); face(g, [42, 38, 38, 38, 39, 47, 42, 47], black); line(g, [32, 39, 32, 46], silver, 0.8); });
 // ── 승려 ──
 // 올마이트: 더듬이처럼 선 금발 두 가닥, 그늘진 눈, 큰 웃음, 치켜든 주먹
+A.eyes('allmight', sky);
 hero('allmight', function (g, S) {
   hair(g, '#f2d25c'); face(g, [26, 13.6, 21.6, 1.4, 26, 2.6, 31.6, 12.6], '#f2d25c'); face(g, [34, 12.6, 41.6, 1, 44.6, 3.4, 38.4, 13.6], '#f2d25c');
-  line(g, [26.6, 24.2, 43.4, 24.2], '#22203988', 4.6); eyes(g, sky, 0.8);
+  line(g, [27.6, 24.4, 42.8, 24.4], '#22203978', 4.8);
   face(g, [32, 30.2, 43, 30.2, 42, 33.8, 33, 33.8], white); line(g, [32.6, 32, 42.6, 32], ink, 0.5);
   if (S.wa) { line(g, [10, 8, 5, 4], cream, 1.2); line(g, [52, 8, 57, 4], cream, 1.2); }
 }, null, function (g, S) {
@@ -268,9 +268,9 @@ hero('jotaro', function (g) {
   line(g, [24, 39, 26.6, 42.4, 30, 43.6], ink, 1.8); line(g, [24, 39, 26.6, 42.4, 30, 43.6], gold, 0.9);
 });
 // 록 리: 바가지 머리와 동그란 눈, 굵은 눈썹, 붕대 감은 주먹. 각성하면 풀빛 기운이 오른다
+A.eyes('rocklee', { color: white, round: 2.6, pupil: ink });
 hero('rocklee', function (g, S) {
   face(g, [16, 23, 17, 11, 24, 6, 31, 5, 38, 6, 45, 11, 46, 23, 43.6, 17.4, 31, 16.4, 18.6, 17.4], black); curve(g, 22, 9.6, 28, 6.4, 36, 8.4, white, 1);
-  dot(g, 30.4, 24.6, 2.3, white); dot(g, 30.7, 24.6, 1, ink); dot(g, 39, 24.6, 2.3, white); dot(g, 39.3, 24.6, 1, ink);
   line(g, [27.6, 20.8, 33, 21], black, 1.8); line(g, [36.4, 21, 41.8, 20.8], black, 1.8);
   if (S.wa) { curve(g, 12, 12, 7, 5, 12, -1, leaf, 1.4); curve(g, 50, 12, 55, 5, 50, -1, leaf, 1.4); }
 }, null, function (g, S) {
@@ -350,30 +350,32 @@ hero('shoto', function (g) {
 }, function (g) { chest(g, navy); line(g, [26, 38, 26, 47], silver, 1.2); line(g, [38, 38, 38, 47], silver, 1.2); line(g, [22, 44.6, 42, 44.6], silver, 1.2); dot(g, 32, 41, 1, silver); });
 // ── 사교 ──
 // 라이토: 앞으로 내려온 밤빛 머리, 검은 공책과 펜. 각성하면 눈이 붉어지고 사과가 떠 있다
+A.eyes('light', null, { color: red, pupil: ink, size: 1.7 });
 hero('light', function (g, S) {
   hair(g, '#a8703c'); face(g, [21, 13, 24.6, 21, 28.6, 14, 32.6, 20.4, 36.6, 14, 40.4, 19.4, 43.4, 13, 31, 11], '#a8703c');
-  if (S.wa) { eyes(g, red, 1.6); dot(g, 30.4, 24.4, 0.5, ink); dot(g, 39, 24.4, 0.5, ink); curve(g, 33, 31.4, 37, 33.8, 41, 30.6, ink, 0.7); }
+  if (S.wa) { curve(g, 33, 31.4, 37, 33.8, 41, 30.6, ink, 0.7); }
 }, null, function (g, S) {
   face(g, [-5.4, -15, 5.4, -15, 5.4, -1, -5.4, -1], '#16161e'); line(g, [-3.2, -11.6, 3.2, -11.6], white, 1); line(g, [-3.2, -9, 1.4, -9], white, 0.6); line(g, [-3.2, -6.6, 2.4, -6.6], white, 0.5);
   line(g, [6.6, -1, 9.6, -12], ink, 1.6); line(g, [6.6, -1, 7.2, -3.4], white, 0.8);
   if (S.pose === 'atk' || S.wa) { dot(g, -8, -21, 2.8, red); dot(g, -9, -22, 0.8, '#ff9a8a'); line(g, [-8, -23.6, -7, -26], brown, 0.9); }
 }, function (g) { chest(g, '#b89a6a'); face(g, [28, 38, 36, 38, 32, 44.6], white); line(g, [32, 39.4, 32, 46.6], red, 1.8); });
 // 디오: 물결치는 금발, 이마의 풀빛 하트, 손가락 사이의 칼. 각성하면 눈이 붉어지고 멈춘 시계가 뜬다
+A.eyes('dio', null, { color: red, pupil: ink, size: 1.7 });
 hero('dio', function (g, S) {
   face(g, [13.6, 27, 15, 10, 22, 5, 31, 3, 40, 5, 47, 10, 49.4, 25, 45.6, 18, 41, 13, 31, 12, 22, 14, 18, 25], '#f2d25c');
   line(g, [20, 9, 26, 6.4], '#c8a868', 0.7); line(g, [36, 6.4, 43, 9.6], '#c8a868', 0.7);
   dot(g, 33.5, 15.6, 1.4, leaf); dot(g, 35.9, 15.6, 1.4, leaf); face(g, [32.2, 16.2, 37.2, 16.2, 34.7, 19.6], leaf);
-  if (S.wa) { eyes(g, red, 1.6); dot(g, 30.4, 24.4, 0.5, ink); dot(g, 39, 24.4, 0.5, ink); face(g, [34, 31.4, 35, 33.6, 36, 31.4], white); face(g, [38.6, 31.4, 39.6, 33.6, 40.6, 31.4], white); }
+  if (S.wa) { face(g, [34, 31.4, 35, 33.6, 36, 31.4], white); face(g, [38.6, 31.4, 39.6, 33.6, 40.6, 31.4], white); }
 }, null, function (g, S) {
   if (S.pose === 'atk' || S.wa) { dot(g, 0, -21, 6.4, '#f5cf3f55'); dot(g, 0, -21, 5, '#22203999'); line(g, [0, -21, 0, -25], cream, 0.9); line(g, [0, -21, 2.8, -19.6], cream, 0.9); dot(g, 0, -21, 0.7, cream); }
   oval(g, 0, -4, 3.6, 3.6, skin);
   for (var i = -1; i <= 1; i++) { line(g, [i * 2, -7, i * 5.4, -15.6], ink, 2); line(g, [i * 2, -7, i * 5.4, -15.6], silver, 1); }
 }, function (g) { chest(g, '#e8c64a'); face(g, [27.6, 38, 36.4, 38, 35, 47, 29, 47], black); dot(g, 31, 45, 1.1, leaf); dot(g, 33, 45, 1.1, leaf); face(g, [30, 45.4, 34, 45.4, 32, 47.6], leaf); });
 // 마다라: 한쪽 눈을 덮는 길고 삐죽한 검은 머리, 붉은 갑옷, 큰 부채. 각성하면 보랏빛 눈과 검은 구슬
+A.eyes('madara', [{ color: red, pupil: ink, size: 1.7 }, 'mask'], [{ color: '#b08ae8', pupil: '#5a3a8a', ring: true, size: 1.8 }, 'mask']);
 hero('madara', function (g, S) {
   face(g, [10, 40, 13, 22, 9, 12, 15, 13, 16, 4, 22, 8, 26, 1, 31, 6, 37, 1, 40, 8, 46, 5, 46.6, 13, 50, 14, 47.6, 22, 49, 37, 46.4, 36, 46, 20, 41, 14, 31, 13, 22, 15, 20, 36], black);
   face(g, [35.6, 14, 46, 14, 46, 27.6, 41, 28.6, 37.6, 20], black);
-  dot(g, 30.4, 24.4, 1.7, S.wa ? '#b08ae8' : red); dot(g, 30.4, 24.4, S.wa ? 1 : 0.6, S.wa ? '#5a3a8a' : ink); if (S.wa) dot(g, 30.4, 24.4, 0.4, '#b08ae8');
 }, null, function (g, S) {
   line(g, [3, 9, 3, -10], ink, 2.8); line(g, [3, 9, 3, -10], '#5a3a26', 1.4);
   oval(g, 3, -15, 5.4, 4.6, '#e8dcc0'); oval(g, 3, -23, 5.4, 4.6, '#e8dcc0'); line(g, [-1.4, -19, 7.4, -19], ink, 0.8);

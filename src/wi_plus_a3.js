@@ -37,7 +37,6 @@ function cap(g, c, fr, low, top) {
   T.part(g, function (g) { g.moveTo(15, y); g.quadraticCurveTo(13.2, t + 0.6, 31, t); g.quadraticCurveTo(47.6, t + 0.6, 46, 19); for (var i = 0; i < f.length; i += 2) g.lineTo(f[i], f[i + 1]); g.lineTo(22, y); g.closePath(); }, c, OPT);
 }
 function spikes(g, c, a) { multi(g, a.map(function (p) { var w = p[4] || 3; return [p[0] - w, p[1], p[2], p[3], p[0] + w, p[1]]; }), c); }
-function eyes(g, c, r) { dot(g, 32.8, 27, r || 1.5, c); dot(g, 40.2, 26.8, (r || 1.5) * 0.85, c); dot(g, 32.3, 25, 0.6, white); dot(g, 39.8, 24.8, 0.5, white); }      // 빛나는 눈 (눈 자리는 art2 face 와 같다)
 function brows(g, c, w) { lines(g, [[30.2, 21.4, 34.8, 22.8], [38.4, 22.8, 42.6, 21.4]], c || ink, w || 0.9); }
 // 둥근 투구: 몸, 이마 띠와 눈썹 가리개, 뒤의 목 가리개
 function helm(g, c, trim, neck) {
@@ -118,6 +117,7 @@ hero('arthur', {
   }
 });
 // 척준경: 붉은 술의 검은 쇠 투구와 비늘 목 가리개, 짙은 눈썹과 수염, 고리 달린 큰 칼, 등에 박힌 화살. 각성하면 투구에 금 뿔이 돋고 눈과 칼이 붉게 탄다
+A.eyes('cheokjungyeong', null, '#ff6a4a');
 hero('cheokjungyeong', {
   wa: { a: '#2a2a32', A: '#16161c', b: '#d8342c' },
   hat: function (g, S) {
@@ -128,7 +128,7 @@ hero('cheokjungyeong', {
     shape(g, [31, 1, 27, 1.4, 24.4, 6, 28, 4.6, 29.6, 7.4, 31, 4.4, 32.4, 7.4, 34, 4.6, 37.6, 6, 35, 1.4], red);
     brows(g, ink, 1.4);
     line(g, [27.6, 29.6, 30.6, 33.6], '#a84a44', 0.9);
-    if (S.wa) { multi(g, [[19.6, 10.6, 13.6, 7.6, 12.4, 1, 16.8, 4.8, 23, 7.2], [42.4, 10.6, 48.4, 7.6, 49.6, 1, 45.2, 4.8, 39, 7.2]], gold); dot(g, 32.8, 26.8, 1.3, '#ff6a4a'); dot(g, 40.2, 26.6, 1.1, '#ff6a4a'); }
+    if (S.wa) { multi(g, [[19.6, 10.6, 13.6, 7.6, 12.4, 1, 16.8, 4.8, 23, 7.2], [42.4, 10.6, 48.4, 7.6, 49.6, 1, 45.2, 4.8, 39, 7.2]], gold); }
   },
   back: function (g, S) {
     shape(g, [23, 21, 9, 25, 4, 45, 8, 48, 10, 43, 13, 48, 16, 43, 19, 48, 22, 47], S.wa ? '#6a1418' : '#4a2026');
@@ -730,6 +730,7 @@ function tail(g, x, y, c, tc) {
   soft(g, [bx, by, bx + dx * 0.45 + nx, by + dy * 0.45 + ny, bx + dx * 0.85 + nx * 0.8, by + dy * 0.85 + ny * 0.8, x, y, bx + dx * 0.85 - nx * 0.8, by + dy * 0.85 - ny * 0.8, bx + dx * 0.45 - nx, by + dy * 0.45 - ny], c);
   dot(g, bx + dx * 0.9, by + dy * 0.9, 2, tc);
 }
+A.eyes('gumiho', '#f0c040', '#8fe0ff');
 hero('gumiho', {
   hat: function (g, S) {
     var hc = S.wa ? '#f4f2ee' : S._hc, inn = S.wa ? '#f08a9a' : pink;
@@ -737,7 +738,7 @@ hero('gumiho', {
     shape(g, [43.6, 15, 46.8, 22, 46.2, 31, 44.6, 34, 43.8, 26], hc);
     multi(g, [[17.6, 12.6, 18.4, 1.4, 26.4, 8], [36.6, 8, 44.8, 1.4, 45.4, 12.6]], hc); multi(g, [[19.8, 10.4, 20, 4.6, 24.2, 8.4], [38.8, 8.4, 43.2, 4.6, 43.6, 10.4]], inn);
     cap(g, hc, [44, 17, 40, 19.6, 36, 16, 32, 19.6, 28, 16.6, 25, 20, 23.6, 27], 30);
-    eyes(g, S.wa ? '#8fe0ff' : '#f0c040'); lines(g, [[34.4, 24.2, 36.6, 22.6], [41.6, 24, 43.6, 22.4]], red, 0.9);
+    lines(g, [[34.4, 24.2, 36.6, 22.6], [41.6, 24, 43.6, 22.4]], red, 0.9);
     dot(g, 22, 15.4, 1.7, red); dot(g, 22, 15.4, 0.7, gold);
     if (S.wa) { shape(g, [37.4, 17, 38.6, 19, 37.4, 21.4, 36.2, 19], red); flame(g, 6, 12, 0.8, '#6ac8ff', white); flame(g, 57, 16, 0.7, '#6ac8ff', white); flame(g, 51, 4.6, 0.5, '#6ac8ff'); }
   },

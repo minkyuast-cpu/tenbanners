@@ -18,7 +18,6 @@ function hero(id, o) { var k = 'rf' + id; A.HAT[k] = function (g, S) { try { dot
 function cap(g, c, fr, low) { shape(g, [15, low || 28, 16, 12, 23, 6, 31, 5, 39, 6, 46, 12, 46, 19].concat(fr || [41, 15, 36, 17, 31, 14, 26, 17, 22, 15], [22, low || 28]), c); }
 // 삐죽 솟은 가닥: [밑 가운데 x, y, 끝 x, y, 밑 너비]
 function spikes(g, c, a) { a.forEach(function (p) { var w = p[4] || 3; shape(g, [p[0] - w, p[1], p[2], p[3], p[0] + w, p[1]], c); }); }
-function eyes(g, c, r) { dot(g, 32.8, 27, r || 1.5, c); dot(g, 40.2, 26.8, (r || 1.5) * 0.85, c); dot(g, 32.3, 25, 0.6, white); dot(g, 39.8, 24.8, 0.5, white); }      // 빛나는 눈 (눈 자리는 art2 face 와 같다)
 function brows(g) { line(g, [30.2, 21.4, 34.8, 22.8], ink, 0.9); line(g, [38.4, 22.8, 42.6, 21.4], ink, 0.9); }
 function glasses(g, c, round) {
   if (round) { g.save(); g.lineWidth = 0.8; g.strokeStyle = c; g.beginPath(); T.E(g, 32.6, 26, 3.6, 3.8); g.stroke(); g.beginPath(); T.E(g, 40.4, 25.8, 3.2, 3.8); g.stroke(); g.restore(); line(g, [36.2, 25.6, 37.2, 25.6], c, 0.7); line(g, [29, 25.4, 21, 24], c, 0.6); return; }
@@ -54,11 +53,10 @@ hero('earhart', {
 
 // ── 해병 ──
 // 후지토라: 짧은 검은 머리, 감은 두 눈 위의 열십자 흉터, 보랏빛 옷과 흰 해군 외투, 지팡이 칼
+A.eyes('nelson', 'closed');
 hero('nelson', {
   hat: function (g, S) {
     cap(g, S._hc, [44, 15, 31, 12, 24, 15], 24);
-    var sk = S.C('s'); T.part(g, A.el(32.8, 26.1, 2.6, 3.5), sk, { sd: 0, hl: 0, ln: 0 }); T.part(g, A.el(40.2, 25.9, 2.2, 3.5), sk, { sd: 0, hl: 0, ln: 0 });      // 감은 눈: 눈을 살빛으로 덮고 줄 하나
-    curve(g, 30.6, 26.4, 32.8, 27.6, 35, 26.4, ink, 0.9); curve(g, 38.4, 26.2, 40.2, 27.4, 42, 26.2, ink, 0.9);
     line(g, [30, 18.6, 43, 30], '#8a3a3a', 1.1); line(g, [42, 18.4, 31, 30.4], '#8a3a3a', 1.1);
     line(g, [34, 30.4, 41.4, 30.2], S._hc, 1);
   },
@@ -197,12 +195,12 @@ hero('donquixote', {
 
 // ── 법사 ──
 // 고죠: 위로 솟은 흰 머리, 검은 눈가리개, 목까지 올라온 남빛 깃. 각성하면 눈가리개를 벗고 하늘빛 눈이 드러난다
+A.eyes('merlin', 'mask', '#4ac8ff');
 hero('merlin', {
   hat: function (g, S) {
     if (S.wa) {
       cap(g, S._hc, [44, 20, 41, 15, 37.6, 20, 34, 14.6, 30.6, 20.6, 27, 15, 23.6, 21], 27);
       spikes(g, S._hc, [[20, 11, 14, 5, 3], [27, 10, 25, 4.6, 3], [35, 10, 37, 4.6, 3], [42, 11, 48, 5.6, 3]]);
-      eyes(g, '#4ac8ff', 1.8);
     } else {
       spikes(g, S._hc, [[17, 16, 8, 9, 3.4], [20, 12, 13, 5, 3.4], [26, 10, 23.6, 4.6, 3.4], [32, 10, 33, 4.6, 3.4], [38, 10, 41.6, 4.6, 3.4], [43, 12, 50, 5.4, 3.4], [46, 17, 54, 11, 2.8]]);
       cap(g, S._hc, [44, 18, 31, 16, 23, 19], 22);
@@ -216,11 +214,11 @@ hero('merlin', {
 
 // ── 사교 ──
 // 쿠라피카: 금빛 단발, 귀의 붉은 귀고리, 푸른 겉옷의 금테, 손등의 사슬. 각성하면 눈이 붉게 빛난다
+A.eyes('faust', null, '#f0302a');
 hero('faust', {
   hat: function (g, S) {
     cap(g, S._hc, [44, 21, 41, 18, 37.6, 21, 34, 17.6, 30, 21, 26.6, 19, 24.6, 26, 24, 33], 34); shape(g, [43.4, 16, 46.6, 22, 46, 30, 44, 24], S._hc);
     dot(g, 21.6, 31.6, 1.2, red);
-    if (S.wa) eyes(g, '#f0302a', 1.7);
   },
   front: function (g) { shape(g, [27, 38, 37, 38, 37, 47, 27, 47], '#2a4a9a'); line(g, [27, 38, 27, 47], gold, 1.1); line(g, [37, 38, 37, 47], gold, 1.1); line(g, [29.6, 42.4, 34.4, 42.4], gold, 1); line(g, [32, 40, 32, 45], gold, 1); },
   prop: function (g) { for (var i = 0; i < 5; i++) { dot(g, (i % 2) * 1.2 - 0.6, 2 + i * 2.4, 1.2, steel); dot(g, (i % 2) * 1.2 - 0.6, 2 + i * 2.4, 0.5, '#4a4f60'); } shape(g, [-1.4, 13.6, 1.4, 13.6, 0, 17.6], steel); }

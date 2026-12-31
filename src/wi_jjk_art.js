@@ -21,7 +21,6 @@ function spiky(g, c) { face(g, [15, 22, 11, 10, 18, 11, 20, 3, 26, 8, 31, 1, 36,
 function locks(g, c) { face(g, [16, 20, 14, 32, 18.4, 32, 21, 20], c); face(g, [44, 18, 47, 31, 44, 32, 42, 20], c); }
 // 머리 뒤쪽까지 덮는 조각. 각성해 머리빛이 바뀔 때 본래 머리빛이 비치지 않게 한다
 function nape(g, c) { face(g, [13.6, 31, 15, 10, 22, 5, 24, 14, 21.6, 31], c); }
-function eyes(g, c, r) { dot(g, 30.4, 24.4, r || 1.5, c); dot(g, 39, 24.4, r || 1.5, c); }
 function flame(g, x, y, k, c, c2) {
   face(g, [x - 5 * k, y, x - 6 * k, y - 8 * k, x - 2 * k, y - 5 * k, x, y - 14 * k, x + 3 * k, y - 6 * k, x + 6 * k, y - 9 * k, x + 5 * k, y, x, y + 3 * k], c);
   face(g, [x - 2 * k, y, x - 2 * k, y - 5 * k, x, y - 9 * k, x + 2 * k, y - 4 * k, x + 2 * k, y, x, y + 1.6 * k], c2);
@@ -55,9 +54,9 @@ hero('ichigo', function (g, S) {
   line(g, [0, 9, 0, 3], ink, 2.8); line(g, [0, 9, 0, 3], white, 1.5); curve(g, 0, 9, 5, 11, 4, 15, white, 1.1);
 }, function (g) { chest(g, black); face(g, [28, 38, 36, 38, 32, 44], white); line(g, [24, 38, 40, 47], '#a8503c', 1.6); });
 // 기유: 낮게 묶은 검은 머리, 반쪽씩 다른 겉옷, 물결이 감긴 칼
+A.eyes('giyu', '#3f6fd0');
 hero('giyu', function (g, S) {
   face(g, [15, 24, 9, 29, 10, 38, 14.6, 35, 17, 26], black); hair(g, black); face(g, [22, 13.6, 25, 20, 29, 14, 33, 19, 36, 13.6], black);
-  eyes(g, '#3f6fd0', 0.9);
   if (S.wa) { curve(g, 9, 14, 4, 7, 11, 2, sky, 1.3); curve(g, 53, 14, 58, 7, 51, 2, sky, 1.3); }
 }, null, function (g, S) {
   katana(g, '#6ab0e8', 27);
@@ -68,12 +67,12 @@ hero('giyu', function (g, S) {
   face(g, [34, 40, 36.4, 40, 36.4, 42.4, 34, 42.4], '#4f8a4a'); face(g, [38, 43, 40.4, 43, 40.4, 45.4, 38, 45.4], '#4f8a4a'); line(g, [32, 38, 32, 47], ink, 0.6);
 });
 // 렌고쿠: 끝이 붉은 불꽃 머리, 갈라진 굵은 눈썹, 불꽃 무늬 망토, 불타는 칼
+A.eyes('rengoku', { color: '#f2c84a', pupil: red, size: 1.7 });
 hero('rengoku', function (g, S) {
   face(g, [15, 22, 12, 9, 19, 11, 21, 3, 26, 8, 31, 1.4, 36, 8, 42, 3, 44, 11, 50, 8, 47, 22, 41, 15, 31, 14, 21, 15], '#f2c84a');
   face(g, [12, 9, 15, 13, 17.6, 10.6], red); face(g, [21, 3, 21.6, 8, 24.4, 6.4], red); face(g, [31, 1.4, 29.4, 6, 32.6, 6], red); face(g, [42, 3, 39.6, 6.4, 42.4, 8], red); face(g, [50, 8, 45.4, 10.6, 47.6, 13], red);
   face(g, [16, 20, 14, 31, 18.4, 31, 21, 20], '#f2c84a'); face(g, [14, 31, 16.2, 27, 18.4, 31], red);
   line(g, [26.6, 20, 30, 21.6, 33.4, 20.4], black, 1.5); line(g, [36.4, 20.4, 39.8, 21.6, 43, 20], black, 1.5);
-  dot(g, 30.4, 24.4, 1.6, '#f2c84a'); dot(g, 30.4, 24.4, 0.7, red); dot(g, 39, 24.4, 1.6, '#f2c84a'); dot(g, 39, 24.4, 0.7, red);
   if (S.wa) { curve(g, 10, 14, 5, 7, 11, 1.4, orange, 1.4); curve(g, 52, 14, 57, 7, 51, 1.4, orange, 1.4); }
 }, function (g) { cape(g, white); face(g, [6, 47, 7.6, 40, 11, 44.6, 13, 38, 16, 44.6, 19, 40, 22, 47], red); face(g, [9, 47, 11, 43, 13.4, 47], yellow); },
 function (g, S) {
@@ -82,13 +81,13 @@ function (g, S) {
 }, function (g) { chest(g, '#2a2a34'); dot(g, 32, 40, 0.9, gold); dot(g, 32, 43, 0.9, gold); dot(g, 32, 46, 0.9, gold); line(g, [22, 38.6, 42, 38.6], white, 1); });
 // ── 기병 ──
 // 젠이츠: 끝이 주황인 노란 단발, 줄줄 흐르는 눈물. 각성하면 눈을 감고 번개가 튄다
+A.eyes('zenitsu', null, 'closed');
 hero('zenitsu', function (g, S) {
   hair(g, '#f2c84a'); face(g, [16, 20, 14.6, 28, 19, 28, 21, 20], '#e8862a'); face(g, [44, 18, 46.4, 27, 43, 28, 42, 20], '#e8862a');
   face(g, [22, 13.6, 25, 19, 28.6, 14, 32, 18.6, 35.6, 14, 39, 18.6, 42, 13.6], '#f2c84a');
   if (S.wa) {
-    dot(g, 30.4, 24.4, 2, skin); dot(g, 39, 24.4, 2, skin); curve(g, 28.6, 24.4, 30.4, 25.8, 32.2, 24.4, ink, 0.8); curve(g, 37.2, 24.4, 39, 25.8, 40.8, 24.4, ink, 0.8);
     line(g, [9, 4, 12, 9, 9, 10, 12, 15], yellow, 1.1); line(g, [53, 3, 50, 8, 53, 9, 50, 14], yellow, 1.1);
-  } else { line(g, [29, 26.4, 28.4, 32], sky, 1.3); line(g, [40.4, 26.4, 41, 32], sky, 1.3); curve(g, 33, 31, 35.6, 29.6, 38, 31, ink, 0.8); }
+  } else { line(g, [32, 28.4, 30.7, 32.4], sky, 1.3); line(g, [40.7, 28.2, 41.4, 32.4], sky, 1.3); curve(g, 33, 31, 35.6, 29.6, 38, 31, ink, 0.8); }
 }, null, function (g, S) {
   katana(g, silver, 26); line(g, [1, -6, -2, -12, 2, -15, -1, -22], yellow, 1);
   if (S.pose === 'atk' || S.wa) { line(g, [6, -20, 9, -25, 6, -27, 9, -32], yellow, 1.1); dot(g, 0, -27, 1.1, white); }
@@ -134,8 +133,9 @@ hero('mikasa', function (g, S) {
   if (S.pose === 'atk' || S.wa) { line(g, [-9, -22, -12, -26], cream, 1); line(g, [9, -22, 12, -26], cream, 1); }
 }, function (g) { chest(g, '#c8a878'); face(g, [21, 36, 43, 36, 43.6, 41.4, 20.4, 41.4], red); face(g, [24, 41, 29.4, 41, 28.4, 47, 24, 47], red); line(g, [22, 38.6, 42, 38.6], '#a82a24', 0.7); });
 // 히츠가야: 삐죽한 흰 머리와 청록 눈, 풀빛 띠. 각성하면 등에 얼음 날개가 돋는다
+A.eyes('hitsugaya', '#3fb0c0');
 hero('hitsugaya', function (g) {
-  spiky(g, white); eyes(g, '#3fb0c0', 1);
+  spiky(g, white);
 }, function (g, S) {
   if (!S.wa) return;
   face(g, [20, 24, 4, 12, 8, 23, 2, 24, 9, 30, 4, 33, 12, 37, 20, 35], sky); line(g, [18, 26, 7, 18], white, 0.8); line(g, [18, 30, 6, 27], white, 0.8); line(g, [18, 33, 9, 34], white, 0.8);
@@ -248,9 +248,9 @@ function (g, S) {
   line(g, [0, -4, 4.6, -4.6], ink, 2.2); line(g, [0, -4, 4.6, -4.6], skin, 1.1);
 }, function (g) { chest(g, '#22222c'); face(g, [28, 38, 36, 38, 32, 44.6], white); line(g, [32, 39, 32, 46.6], black, 1.8); });
 // 이누마키: 일자로 자른 밝은 머리, 입을 가린 높은 깃, 확성기. 각성하면 깃을 내리고 입가의 무늬가 보인다
+A.eyes('inumaki', '#7a5aa8');
 hero('inumaki', function (g, S) {
   face(g, [16, 22, 17, 11, 24, 6, 31, 5, 38, 6, 45, 11, 46, 22, 43.6, 17, 31, 16, 18.6, 17], '#e8e0c8');
-  eyes(g, '#7a5aa8', 0.9);
   if (S.wa) {
     dot(g, 31.4, 31.4, 1.4, '#7a4fa8'); dot(g, 31.4, 31.4, 0.6, skin); dot(g, 41.6, 31.4, 1.4, '#7a4fa8'); dot(g, 41.6, 31.4, 0.6, skin);
     face(g, [34, 31, 35, 33.4, 36, 31], white); face(g, [37, 31, 38, 33.4, 39, 31], white); line(g, [33.4, 31, 39.6, 31], ink, 0.6);
@@ -261,9 +261,9 @@ hero('inumaki', function (g, S) {
 }, function (g) { chest(g, '#2a2a34'); dot(g, 36, 41, 1.3, gold); line(g, [32, 38, 32, 47], '#4a4a58', 0.8); });
 // ── 승려 ──
 // 아카자: 짧은 분홍 머리, 얼굴과 몸의 푸른 줄무늬, 노란 눈. 각성하면 발밑의 눈꽃 나침반이 손에 뜬다
+A.eyes('akaza', { color: '#5a9ad8', pupil: yellow, size: 1.8 });
 hero('akaza', function (g) {
   face(g, [16, 20, 15, 10, 20, 11, 22, 5, 27, 9, 31, 4, 35, 9, 40, 5, 42, 11, 47, 10, 46, 20, 40, 14, 31, 13, 22, 14], '#f08ab0');
-  dot(g, 30.4, 24.4, 1.8, '#5a9ad8'); dot(g, 30.4, 24.4, 0.9, yellow); dot(g, 39, 24.4, 1.8, '#5a9ad8'); dot(g, 39, 24.4, 0.9, yellow);
   line(g, [23, 27.6, 27.6, 27.6], '#2f4fa8', 1); line(g, [23.6, 30, 27, 30], '#2f4fa8', 1); line(g, [41.6, 27.6, 45.4, 27.6], '#2f4fa8', 1); line(g, [41.6, 30, 44.8, 30], '#2f4fa8', 1);
   line(g, [31, 16, 38, 16], '#2f4fa8', 0.9); line(g, [32.4, 18, 36.6, 18], '#2f4fa8', 0.9);
 }, null, function (g, S) {
@@ -271,10 +271,10 @@ hero('akaza', function (g) {
   fist(g, skin, 1); line(g, [-4, -3.4, 4, -3.4], '#2f4fa8', 1); line(g, [-4, -1.4, 4, -1.4], '#2f4fa8', 1);
 }, function (g) { chest(g, skin); face(g, [22, 38, 27, 38, 25.6, 47, 22, 47], '#8a4a8a'); face(g, [42, 38, 37, 38, 38.4, 47, 42, 47], '#8a4a8a'); line(g, [28.6, 41, 35.4, 41], '#2f4fa8', 1); line(g, [28.6, 43.6, 35.4, 43.6], '#2f4fa8', 1); line(g, [32, 38.6, 32, 47], '#2f4fa8', 0.8); });
 // 네즈코: 끝이 주황인 긴 검은 머리, 분홍 리본, 입에 문 대나무. 각성하면 이마에 뿔이 돋는다
+A.eyes('nezuko', '#e86a9a');
 hero('nezuko', function (g, S) {
   longhair(g, black); face(g, [14, 41, 16.8, 35, 19.6, 41], orange); face(g, [44.4, 41, 46.2, 35, 48, 41], orange);
   face(g, [19, 9.6, 14.6, 6, 15.6, 12.6], pink); face(g, [19, 9.6, 23.4, 5.6, 23.6, 12], pink); dot(g, 19, 9.6, 1, '#d86a8a');
-  eyes(g, '#e86a9a', 1);
   face(g, [29.4, 29.4, 44, 29.4, 44, 33, 29.4, 33], leaf); line(g, [34, 29.6, 34, 32.8], green, 0.7); line(g, [39.4, 29.6, 39.4, 32.8], green, 0.7); line(g, [29.4, 31.2, 22.4, 28.6], red, 0.8);
   if (S.wa) { face(g, [39, 13.6, 41.6, 5.6, 43, 13.6], white); line(g, [24.6, 19, 27.6, 21.6], '#c8322c', 0.9); line(g, [42, 19, 45, 21.6], '#c8322c', 0.9); }
 }, function (g) { cape(g, '#3a2a2a'); }, function (g, S) {
@@ -282,10 +282,10 @@ hero('nezuko', function (g, S) {
   flame(g, 0, -8, S.pose === 'atk' || S.wa ? 1 : 0.65, '#ff7ab8', '#ffd0e8');
 }, function (g) { chest(g, '#f4a8bc'); line(g, [26, 38, 32, 44, 38, 38], '#d87a9a', 0.9); face(g, [22, 43, 42, 43, 42, 47, 22, 47], '#c8322c'); dot(g, 26, 45, 1, white); dot(g, 32, 45, 1, white); dot(g, 38, 45, 1, white); });
 // 요르: 가슴까지 내려온 옆머리, 금빛 머리띠와 흰 꽃, 긴 바늘. 각성하면 두 자루를 엇갈려 든다
+A.eyes('yor', '#d8342c');
 hero('yor', function (g, S) {
   hair(g, black); face(g, [16, 20, 13, 38, 18, 38, 21, 20], black); face(g, [44, 18, 47, 38, 43.4, 38, 42, 20], black);
   curve(g, 19, 12.6, 31, 8, 44, 12.6, gold, 1.5); dot(g, 21, 11.6, 2.2, white); dot(g, 21, 11.6, 0.9, '#f4c4d0');
-  eyes(g, '#d8342c', 0.9);
   if (S.wa) { dot(g, 44, 27, 0.9, red); dot(g, 45.6, 29.4, 0.7, red); }
 }, null, function (g, S) {
   line(g, [0, 6, 0, -31], ink, 2); line(g, [0, 6, 0, -31], gold, 0.9); dot(g, 0, 7, 2, ink); dot(g, 0, 7, 1.1, skin); line(g, [-1.6, -4, 1.6, -4], ink, 1.6);
@@ -293,10 +293,10 @@ hero('yor', function (g, S) {
 }, function (g) { chest(g, '#22222c'); face(g, [27, 38, 37, 38, 32, 44.6], skin); dot(g, 32, 45.6, 1.4, red); line(g, [22, 38.6, 26, 38.6], red, 1); line(g, [38, 38.6, 42, 38.6], red, 1); });
 // ── 신관 ──
 // 우노하나: 앞으로 땋아 내린 머리와 감은 눈의 웃음, 손 위의 가오리. 각성하면 머리를 풀고 눈을 뜬다
+A.eyes('unohana', 'smile', null);
 hero('unohana', function (g, S) {
   if (S.wa) { longhair(g, black); line(g, [27, 21.6, 33, 22.6], ink, 1); line(g, [36.6, 22.6, 42.6, 21.6], ink, 1); return; }
   hair(g, black); locks(g, black);
-  dot(g, 30.4, 24.4, 2, skin); dot(g, 39, 24.4, 2, skin); curve(g, 28.6, 24.6, 30.4, 23, 32.2, 24.6, ink, 0.8); curve(g, 37.2, 24.6, 39, 23, 40.8, 24.6, ink, 0.8);
   curve(g, 33, 30.6, 35.6, 32.4, 38.4, 30.6, ink, 0.7);
 }, null, function (g, S) {
   if (S.wa) { katana(g, '#c8322c', 27); line(g, [-5, -22, -8, -26], red, 1); line(g, [5, -22, 8, -26], red, 1); return; }
@@ -308,12 +308,11 @@ hero('unohana', function (g, S) {
   line(g, [32, 36, 32, 47], ink, 3.4); line(g, [32, 36, 32, 47], black, 2.2); line(g, [30.8, 39.4, 33.2, 40.6], '#4a4a58', 0.6); line(g, [30.8, 42.4, 33.2, 43.6], '#4a4a58', 0.6); line(g, [30.8, 45.4, 33.2, 46.6], '#4a4a58', 0.6);
 });
 // 아냐: 분홍 머리 양쪽의 검은 뿔 장식, 풀빛 눈, 손에 든 땅콩. 각성하면 그 얼굴이 된다
+A.eyes('anya', '#4fa86a', { color: '#4fa86a', height: 1.6 });
 hero('anya', function (g, S) {
   hair(g, '#f4a8bc'); locks(g, '#f4a8bc');
   face(g, [18.6, 10, 15, 2.4, 23, 6.4], black); dot(g, 16, 3.6, 1, gold); face(g, [43.4, 10, 47, 2.4, 39, 6.4], black); dot(g, 46, 3.6, 1, gold);
-  eyes(g, '#4fa86a', 1);
   if (S.wa) {
-    face(g, [27.6, 21.6, 33.2, 21.6, 33.2, 24, 27.6, 24], skin); face(g, [36.2, 21.6, 41.8, 21.6, 41.8, 24, 36.2, 24], skin); line(g, [27.8, 24, 33, 24], ink, 0.8); line(g, [36.4, 24, 41.6, 24], ink, 0.8);
     curve(g, 32.4, 30.4, 37, 33.6, 40.6, 29.6, ink, 0.9);
   }
 }, null, function (g, S) {
@@ -321,18 +320,19 @@ hero('anya', function (g, S) {
   if (S.pose === 'atk' || S.wa) { star(g, -6, -15, 2, yellow); star(g, 6, -17, 2.4, yellow); star(g, 0, -21, 1.6, cream); }
 }, function (g) { chest(g, '#22222c'); face(g, [28, 38, 36, 38, 32, 43], white); line(g, [24, 38.6, 32, 46, 40, 38.6], gold, 1.1); dot(g, 32, 44, 1.1, red); });
 // 레오리오: 짧게 세운 머리, 작고 둥근 색안경, 십자 그려진 가방. 각성하면 빛 속에서 주먹이 나온다
+A.eyes('leorio', 'mask');
 hero('leorio', function (g) {
   face(g, [17, 20, 17, 10, 21, 6, 26, 7, 29, 3.6, 33, 7, 37, 3.6, 40, 7, 44, 6, 45.6, 11, 46, 20, 40, 14, 31, 13, 22, 14], black);
-  dot(g, 30.4, 24.6, 2.7, ink); dot(g, 30.4, 24.6, 1.9, '#4a5a7a'); dot(g, 39, 24.6, 2.7, ink); dot(g, 39, 24.6, 1.9, '#4a5a7a'); line(g, [33, 24.4, 36.4, 24.4], ink, 0.8); line(g, [27.8, 24, 21, 22.6], ink, 0.7);
+  A.glasses(g, ink, '#4a5a7a', false, '#9ebad4');
 }, null, function (g, S) {
   face(g, [-7, -11, 7, -11, 7, -1, -7, -1], '#7a4a2c'); curve(g, -3, -11, 0, -15.6, 3, -11, ink, 1.4); line(g, [0, -8.6, 0, -3.4], white, 1.6); line(g, [-2.6, -6, 2.6, -6], white, 1.6);
   if (S.pose === 'atk' || S.wa) { dot(g, 0, -22, 5.6, '#8fd0ff66'); oval(g, 0, -22, 3.4, 3.4, skin); line(g, [-1.6, -24, -1.6, -21], ink, 0.5); line(g, [0.6, -24.4, 0.6, -21], ink, 0.5); }
 }, function (g) { chest(g, '#2f4fa8'); face(g, [28, 38, 36, 38, 32, 44.6], white); line(g, [32, 39, 32, 46.6], '#c8a04a', 1.6); });
 // ── 법사 ──
 // 메구미: 성게처럼 삐죽한 검은 머리, 손 그림자에서 나온 흰 개. 각성하면 검은 개도 함께
+A.eyes('megumi', '#3f6f8a');
 hero('megumi', function (g) {
   face(g, [15, 23, 8, 21, 14, 18, 8, 13, 16, 13, 13, 6, 19, 9, 20, 2, 26, 7, 31, 1, 36, 7, 42, 2, 44, 9, 50, 6, 48, 13, 54, 14, 48, 18, 47, 23, 41, 15, 36, 17.6, 31, 14, 26, 17.6, 21, 15], black);
-  eyes(g, '#3f6f8a', 0.9);
 }, null, function (g, S) {
   if (S.pose === 'atk' || S.wa) { face(g, [2, -6, 1, -14, 5, -11, 9, -14, 13, -8, 15, -6, 11, -3, 5, -2], black); dot(g, 8, -8.6, 0.7, white); face(g, [7, -13, 8.6, -10.6, 9.6, -13], white); }
   face(g, [-7, -4, -8, -12, -4, -9, 0, -12, 4, -6, 6.6, -4, 3, -1, -3, 0], white); dot(g, -1, -6.6, 0.7, ink); dot(g, 5.6, -4.4, 0.7, ink); face(g, [-2, -11, -0.4, -8.6, 0.6, -11], red);
@@ -349,10 +349,10 @@ hero('jogo', function (g, S) {
   flame(g, 0, -8, S.pose === 'atk' || S.wa ? 0.95 : 0.6, orange, yellow);
 }, function (g) { chest(g, '#22222c'); dot(g, 25.6, 41, 1, white); dot(g, 30, 44.6, 1, white); dot(g, 36, 41.6, 1, white); dot(g, 39.6, 45, 1, white); face(g, [24, 36.6, 40, 36.6, 40.6, 39.4, 23.4, 39.4], orange); });
 // 루키아: 끝이 뻗친 검은 단발과 눈 사이로 내려온 한 가닥, 온통 흰 칼. 각성하면 옷이 눈처럼 희어지고 얼음꽃이 핀다
+A.eyes('rukia', '#7a5aa8');
 hero('rukia', function (g, S) {
   hair(g, black); face(g, [15, 20, 11, 30, 17, 31.4, 20.6, 22], black); face(g, [45, 20, 49.6, 29, 44, 31.4, 42, 22], black);
   line(g, [34.4, 13, 35, 23], ink, 1.6);
-  eyes(g, '#7a5aa8', 0.9);
   if (S.wa) { star(g, 21, 10, 3, white); dot(g, 21, 10, 0.9, sky); dot(g, 12, 6, 1, white); dot(g, 51, 6, 1.1, white); dot(g, 8, 16, 0.8, sky); dot(g, 54, 16, 0.8, sky); }
 }, null, function (g, S) {
   blade(g, white, 26, 1.8); line(g, [-3.4, -1, 3.4, -1], ink, 2.6); line(g, [-3.4, -1, 3.4, -1], white, 1.4);
@@ -361,20 +361,20 @@ hero('rukia', function (g, S) {
 }, function (g, S) { chest(g, S.wa ? white : black); line(g, [26, 38, 32, 45, 38, 38], S.wa ? sky : white, 1.4); line(g, [22, 45.6, 42, 45.6], S.wa ? '#c8e8ff' : white, 1.2); });
 // ── 사교 ──
 // 마키마: 뒤로 땋은 붉은 머리, 동그라미가 겹친 눈, 겨눈 손가락. 각성하면 손끝에서 사슬이 늘어진다
+A.eyes('makima', { color: yellow, pupil: '#c85a2a', ring: true, size: 1.87 });
 hero('makima', function (g, S) {
   face(g, [15, 20, 9, 26, 8, 40, 12.4, 44, 14, 32, 17, 24], '#d86a6a'); line(g, [9.6, 29, 13.6, 31], '#a84a4a', 0.7); line(g, [9, 34, 13.4, 36], '#a84a4a', 0.7); line(g, [9.6, 39, 13, 41], '#a84a4a', 0.7);
   hair(g, '#d86a6a'); face(g, [22, 13.6, 25, 20.6, 29, 14, 33, 19.6, 37, 13.6], '#d86a6a'); locks(g, '#d86a6a');
-  dot(g, 30.4, 24.4, 1.9, yellow); dot(g, 30.4, 24.4, 1.2, '#c85a2a'); dot(g, 30.4, 24.4, 0.6, yellow); dot(g, 39, 24.4, 1.9, yellow); dot(g, 39, 24.4, 1.2, '#c85a2a'); dot(g, 39, 24.4, 0.6, yellow);
 }, null, function (g, S) {
   oval(g, 0, -3, 3.4, 3.2, skin); line(g, [0.6, -5, 4, -13], ink, 2.4); line(g, [0.6, -5, 4, -13], skin, 1.2); line(g, [-2, -5, -3, -8.6], ink, 2.2); line(g, [-2, -5, -3, -8.6], skin, 1.1);
   if (S.pose === 'atk' || S.wa) { line(g, [4.6, -15, 6, -19], cream, 1); line(g, [6.6, -13.6, 10, -15.6], cream, 1); for (var i = 0; i < 5; i++) { dot(g, -5 - i * 1.4, -1 + i * 3.4, 1.3, ink); dot(g, -5 - i * 1.4, -1 + i * 3.4, 0.6, grey); } }
 }, function (g) { chest(g, white); line(g, [32, 38.6, 32, 46.6], black, 2); face(g, [22, 45, 42, 45, 42, 47, 22, 47], black); });
 // 마히토: 길게 늘어진 잿빛 푸른 머리, 얼굴을 지나는 꿰맨 자국. 각성하면 손이 뾰족하게 바뀐다
+A.eyes('mahito', ['#5a6a8a', '#3f8fd8']);
 hero('mahito', function (g, S) {
   face(g, [15, 35, 16, 12, 23, 6, 31, 5, 39, 6, 46, 12, 47, 35, 44, 35, 45, 20, 40, 14, 31, 13, 22, 15, 20.6, 35], '#8a9ab8');
   line(g, [22, 18.4, 46, 18.4], ink, 0.6); for (var i = 0; i < 6; i++) line(g, [24 + i * 4, 17.2, 24 + i * 4, 19.6], ink, 0.5);
   line(g, [35, 18.4, 35, 34], ink, 0.6); for (i = 0; i < 4; i++) line(g, [33.8, 21 + i * 3.6, 36.2, 21 + i * 3.6], ink, 0.5);
-  dot(g, 30.4, 24.4, 1, '#5a6a8a'); dot(g, 39, 24.4, 1, '#3f8fd8');
   if (S.wa) curve(g, 32, 30.4, 36, 34, 41, 29.6, ink, 0.9);
 }, null, function (g, S) {
   if (S.pose === 'atk' || S.wa) { face(g, [-4, 0, -7, -16, -3, -8, 0, -22, 3, -9, 7, -17, 4.6, 0], skin); line(g, [0, -18, 0, -4], '#c8a888', 0.6); return; }
@@ -382,10 +382,11 @@ hero('mahito', function (g, S) {
   line(g, [-3, -3.4, 3, -3.4], ink, 0.5); line(g, [-1.6, -4.4, -1.6, -2.4], ink, 0.4); line(g, [1.6, -4.4, 1.6, -2.4], ink, 0.4);
 }, function (g) { chest(g, '#22222c'); line(g, [22, 42, 42, 42], grey, 0.6); line(g, [30, 38, 30, 47], grey, 0.6); for (var i = 0; i < 4; i++) line(g, [29, 39.4 + i * 2.2, 31, 39.4 + i * 2.2], grey, 0.5); face(g, [34, 43, 40, 43, 40, 47, 34, 47], '#3a3a48'); });
 // 히소카: 위로 넘긴 붉은 머리, 볼의 별과 물방울, 부채처럼 편 카드. 각성하면 손끝에 분홍 끈이 늘어진다
+A.eyes('hisoka', '#e8c64a');
 hero('hisoka', function (g, S) {
   face(g, [15, 20, 13, 8, 19, 10, 22, 2, 27, 7, 33, 1, 37, 7, 43, 3, 44, 11, 48, 9, 46, 20, 41, 14, 31, 12, 22, 14], '#e85a7a');
   star(g, 43.4, 29.4, 2, '#ff9db8'); face(g, [26.4, 27, 28, 30.4, 26.4, 32, 24.8, 30.4], '#3fb0c0');
-  eyes(g, '#e8c64a', 0.9); line(g, [27, 22.4, 33, 23], ink, 0.9); line(g, [36.6, 23, 42.6, 22.4], ink, 0.9);
+  line(g, [27, 22.4, 33, 23], ink, 0.9); line(g, [36.6, 23, 42.6, 22.4], ink, 0.9);
   if (S.wa) curve(g, 32, 30.6, 36, 33.6, 40.6, 30, ink, 0.9);
 }, null, function (g, S) {
   for (var i = -1; i <= 1; i++) {
