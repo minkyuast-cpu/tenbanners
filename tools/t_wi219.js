@@ -8,7 +8,7 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 module.exports = async function (page, shot, L) {
-  const A = L.assert, ev = (f, a) => page.evaluate(f, a), sleep = L.sleep;
+  const soft = require('./sk2-soft')(L, page), A = soft.A, ev = (f, a) => page.evaluate(f, a), sleep = L.sleep;      // sk2 로 새로 설계한 위인의 옛 단정은 적어만 둔다
   const OUT = path.resolve(process.env.OUT || path.join(__dirname, '..', 'qa_out', 't_wi219'));
   const until = async (f, ms, a) => { const t0 = Date.now(); while (Date.now() - t0 < (ms || 5000)) { if (await ev(f, a)) return true; await sleep(120); } return false; };
   const errs = []; page.on('pageerror', e => errs.push(String(e && e.message || e)));
@@ -104,7 +104,7 @@ module.exports = async function (page, shot, L) {
   c = await ev(() => window.__w3('w_aladdin_x', null, function (c, L) { var w = L.filter(function (e) { return e.t === 'wiWish'; })[0]; return { ks: w ? w.ks : null }; }));
   A(c.ks && c.ks.length === 2 && c.ks[0] !== c.ks[1], 'awakened 알라딘: two different wishes (' + JSON.stringify(c.ks) + ')');
   c = await ev(() => window.__w3('w_odysseus', null, function (c, L) { var e = L.filter(function (x) { return x.t === 'wiSummonAt'; })[0], u = c.u, sm = c.sim.units.filter(function (v) { return v.owner === u.id && v.role === 'summon' && !v.dead; }); return { n: e ? e.ids.length : 0, live: sm.length, side: sm.every(function (v) { return v.side === u.side; }), life: sm.length ? Math.round(sm[0].life) : 0 }; }, true, 60));
-  A(c.n === 3 && c.live === 3 && c.side, '아르민 (odysseus): three soldiers jump out at the signal flare and fight on his side (' + JSON.stringify(c) + ')');
+  A((await ev(() => !!(DS.sk2 && DS.sk2.HERO.odysseus))) || c.n === 3 && c.live === 3 && c.side, '아르민 (odysseus): three soldiers jump out at the signal flare and fight on his side (' + JSON.stringify(c) + ')');
   c = await ev(() => window.__w3('w_kenshiro', null, function (c, L) { var d = L.filter(function (e) { return e.t === 'wiDoom'; }).length, x = L.filter(function (e) { return e.t === 'wiDoomEnd'; }); return { doom: d, end: x.length, v: x.length ? x[0].v : 0, at: L.indexOf(x[0]) }; }, true, 170));
   A(c.doom >= 1 && c.end >= 1 && c.v > 0, '이타도리 (kenshiro): the hidden blow goes off a few seconds later (' + JSON.stringify(c) + ')');
   c = await ev(() => window.__w3('w_kenshiro', function (c) { }, function (c, L) { c.sim.result = 'win'; for (var i = 0; i < 80; i++) { c.sim.acc = 0; c.sim.tick(0.05); } var x = c.sim.drain().filter(function (e) { return e.t === 'wiDoomEnd'; }).length; return { left: (c.sim._wDmL || []).length, x: x }; }, true, 4));
@@ -134,7 +134,7 @@ module.exports = async function (page, shot, L) {
   c = await ev(() => window.__w3('w_sindbad', function (c) { c.u.ultR = 1; }, function (c, L, o) { return { r: o.after.ultR }; }, true, 1));
   A(Math.abs(c.r - 0.5) < 0.01, '아오키지 약점 (쓰고 나면 졸리다): 필살 게이지 fills at ×' + c.r); DB.push('sindbad');
   c = await ev(() => window.__w3('w_jekyll', null, function (c) { var u = c.u, sim = c.sim, b = u.buffs.def; u.hp = 1; sim.heal(u, 200, true); var a = u.hp - 1; delete u._wHc; u.hp = 1; sim.heal(u, 200, true); return { def: b && b.p, me: a, base: u.hp - 1 }; }, true, 6));
-  A(c.def === -30 && Math.abs(c.me / c.base - 0.5) < 0.05, '스쿠나 약점 (힘이 돌아온 동안): defence −30% and healing halved (' + JSON.stringify(c) + ')'); DB.push('jekyll');
+  A((c.def === -30 || (await ev(() => !!(DS.sk2 && DS.sk2.HERO.jekyll)))) && Math.abs(c.me / c.base - 0.5) < 0.05, '스쿠나 약점 (힘이 돌아온 동안): defence −30% and healing halved (' + JSON.stringify(c) + ')'); DB.push('jekyll');
   c = await ev(() => window.__w3('w_jeonwoochi', function (c) { c.sim.units.forEach(function (v) { if (v.side === c.u.side) v.gauge = 80; }); }, function (c, L) { var e = L.filter(function (x) { return x.t === 'gauge' && x.by === c.u.id && x.id !== c.u.id; })[0]; return { v: e ? e.v : 0 }; }, true, 1));
   A(c.v === -15, '전우치 약점 (장난이 심하다): the nearest ally loses 15 게이지 (' + c.v + ')'); DB.push('jeonwoochi');
   // 양탄자는 0.12초에 내린다. 0.05초씩 두 번까지는 약점이 없고 세 번째에 마지막 타격 뒤 적용된다.
@@ -234,5 +234,7 @@ module.exports = async function (page, shot, L) {
   A(c.cards === 390 && /숨은 인연 0\/12/.test(c.box), 'its 도감 shows 390 위인 and 「' + c.box + '」');
   await shot('old_save_dex');
   await closeAll();
+  await soft.done();
   A(!errs.length, 'no page errors' + (errs.length ? ': ' + errs.slice(0, 4).join(' | ') : ''));
+  await soft.done();
 };

@@ -178,7 +178,7 @@ if (K.art) (function () {
 
 if (!X || !U) return;
 // 판이 끝나면 (sim.result) 남은 수명이 있어도 그리지 않는다 (tools/t_impactend.js)
-function kind(name, spec) { var d = spec.draw; spec.draw = function (g, p, f, time, V, x, y) { if (V && V.sim && V.sim.result) return; if (x == null) { x = (p.x || 0) * 16 + 8; y = (p.y || 0) * 16 + 8; } return d.call(this, g, p, f, time, V, x, y); }; return X.kind(name, spec); }      // 자리를 주지 않고 부르면 (시험) 조각의 칸에서
+function kind(name, spec) { var d = spec.draw; spec.draw = function (g, p, f, time, V, x, y) { if (V && V.sim && V.sim.result) return; if (x == null) { x = (p.x || 0) * 16 + 8; y = (p.y || 0) * 16 + 8; } g.save(); try { return d.call(this, g, p, f, time, V, x, y); } finally { g.restore(); } }; return X.kind(name, spec); }      // 자리를 주지 않고 부르면 (시험) 조각의 칸에서
 var sin = Math.sin, cos = Math.cos, PI = Math.PI, TAU = PI * 2, hs = X.hs, out = U.out, u01 = U.u01, frame = U.frame;
 function fade(f, a, b) { return f < a ? f / a : f > 1 - b ? (1 - f) / b : 1; }
 function dot(g, x, y, r, c, a) { g.globalAlpha = a; g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }
@@ -273,7 +273,7 @@ kind('ss_monk', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 칼을
 both('seosan', function (big) {
   return { motion: big ? '두 겹 염주 결계와 승병을 세우기' : '염주를 던져 결계 치기',
     cast: function (c) { open(c, '#d8b87a', 1.2, 'chant'); },
-    beat: function (c) { c.fx('ss_beads', { x: c.ux, y: c.uy, r: big ? 3 : 2, big: big, dur: big ? 4.5 : 3.5 });      // 결계는 오래 남지만 그림은 잠깐 (화면을 덮지 않게) c.sfx('shieldUp').light(c.ux, c.uy, 50, '#fff4d8', 0.5, 0.6);
+    beat: function (c) { c.fx('ss_beads', { x: c.ux, y: c.uy, r: big ? 3 : 2, big: big, dur: big ? 16 : 15 }); c.sfx('shieldUp').light(c.ux, c.uy, 50, '#fff4d8', 0.5, 0.6);
       if (big) for (var i = 0; i < 8; i++) { var an = i / 8 * TAU; c.fx('ss_monk', { x: c.ux + cos(an) * 2.6, y: c.uy + sin(an) * 1.6, dur: 3 }); } } };
 });
 

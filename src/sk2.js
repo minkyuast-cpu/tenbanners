@@ -24,7 +24,7 @@ function dist(a, b) { return Math.abs(a.x - b.x) + Math.abs(a.y - b.y); }
 
 // ───────── 영웅의 필살기를 새 설계로 바꿔 적는다 ─────────
 //   spec = { arch: '갈래 열쇠', base: { name, tg, …, eff, desc }, aw: { … } }. desc 에는 약점 문장을 적지 않는다 (지금 것을 그대로 잇는다)
-var SHAPE = ['len', 'rng', 'area', 'n', 'r', 'side', 'beats', 'fall', 'zone', 'wx', 'fist', 'vfx', 'dash', 'back', 'row', 'cap', 'tempo', '_wX'];
+var SHAPE = ['len', 'rng', 'area', 'n', 'r', 'side', 'beats', 'fall', 'zone', 'vfx', 'dash', 'back', 'row', 'cap', 'tempo', '_wX'];      // 약점의 덧효과(wx) · 맨손 표시(fist) · 기병 전법(ride)은 적지 않으면 옛것이 이어진다
 var QUIET = { floor: 0, delay: 0, span: 0.01, draw: function () {}, scene: function () {} };
 K.hero = function (id, spec) {
   if (!K.ARCH[spec.arch] && !/^new:/.test(spec.arch || '')) throw Error('sk2 갈래 ' + id);
@@ -223,6 +223,8 @@ if (typeof document === 'undefined' || !DS.skfx || !DS.View) return;
 // ═════════ 화면 ═════════
 var X = DS.skfx, V = DS.View.prototype, PI2 = Math.PI * 2;
 // 승패가 나면 그림 시계가 멎는다. 이 뒤에 실리는 조각(sk2 의 것)은 판이 끝나면 그리지 않는다 (얼어붙어 남지 않게)
+// 엔진의 공용 조각(orb, ring …)도 sk2 기술이 낸 것은 판이 끝나면 걷는다 (skDraw 의 battleOnly)
+if (X.Ctx) { var CP = X.Ctx.prototype, fx0 = CP.fx; CP.fx = function () { var p = fx0.apply(this, arguments); if (p && this.S && this.S.sk2) p.battleOnly = 1; return p; }; }
 var kind0 = X.kind;
 X.kind = function (name, spec) { var d = spec && spec.draw; if (typeof d === 'function' && !d.sk2) { spec.draw = function (g, p, f, time, W) { if (W && W.sim && W.sim.result) return; return d.apply(this, arguments); }; spec.draw.sk2 = 1; } return kind0.call(this, name, spec); };
 // 소환수 그림을 그리는 손 (mon6 의 결: 64×64, 발밑이 y 60, 가운데가 x 32. 자세 '' · atk · hit · cast · die, 걸음 0 · 1 · 2)
@@ -240,12 +242,12 @@ if (N && T && HT) {
   };
 }
 // 일어나는 순간: 발밑에서 빛깔 있는 기둥이 솟고, 몸은 아래에서부터 드러난다. 물러날 때는 가라앉는다
-X.kind('sk2_rise', { L: 1, draw: function (g, p, f, time, W, x, y) {
-  var w = W.vu[p.uid], a = f < 0.7 ? 1 : (1 - f) / 0.3, k = Math.min(1, f / 0.45), i;
-  if (w) w.alpha = Math.min(1, Math.max(0.02, (f - 0.18) / 0.4));
-  g.save(); g.globalAlpha = a * 0.55; g.fillStyle = p.c2; g.beginPath(); g.ellipse(x, y + 5, 13 + 5 * k, 5 + 2 * k, 0, 0, PI2); g.fill();
-  g.globalAlpha = a * (1 - k) * 0.9; g.fillStyle = p.c; g.beginPath(); g.moveTo(x - 9, y + 5); g.quadraticCurveTo(x - 7, y - 20 - 30 * k, x, y - 34 - 26 * k); g.quadraticCurveTo(x + 7, y - 20 - 30 * k, x + 9, y + 5); g.closePath(); g.fill();
-  for (i = 0; i < (W.calmN ? 0 : 6); i++) { var q = (f * 1.4 + i / 6) % 1; g.globalAlpha = a * (1 - q) * 0.8; g.fillStyle = i % 2 ? p.c : p.c3; g.fillRect(x + (X.hs(i, p.sd || 1) - 0.5) * 22, y + 4 - q * 34, 2, 4 + 3 * (1 - q)); }
+X.kind('sk2_rise', { L: 1, draw: function (g, p, f, time, W, x, y) {      // 발밑에 고리가 번지고 빛 가루가 오른다 (큰 기둥은 그리지 않는다: 영웅마다의 장면을 가리지 않게)
+  var w = W.vu[p.uid], a = f < 0.6 ? 1 : (1 - f) / 0.4, k = Math.min(1, f / 0.5), i;
+  if (w) w.alpha = Math.min(1, Math.max(0.02, (f - 0.1) / 0.35));
+  g.save(); g.globalAlpha = a * 0.4 * (1 - k * 0.5); g.fillStyle = p.c2; g.beginPath(); g.ellipse(x, y + 5, 6 + 8 * k, 2.6 + 3 * k, 0, 0, PI2); g.fill();
+  g.globalAlpha = a * 0.9 * (1 - k); g.strokeStyle = p.c; g.lineWidth = 1.6; g.beginPath(); g.ellipse(x, y + 5, 5 + 11 * k, 2.2 + 4.4 * k, 0, 0, PI2); g.stroke();
+  for (i = 0; i < (W.calmN ? 0 : 5); i++) { var q = (f * 1.3 + i / 5) % 1; g.globalAlpha = a * (1 - q) * 0.85; g.fillStyle = i % 2 ? p.c : p.c3; g.fillRect(x + (X.hs(i, p.sd || 1) - 0.5) * 16, y + 4 - q * 20, 1.6, 3); }
   g.restore();
 } });
 X.kind('sk2_sink', { L: 0, draw: function (g, p, f, time, W, x, y) {

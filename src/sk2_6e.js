@@ -95,10 +95,10 @@ hero('napoleon', { arch: 'turret', c: ['#3a3a44', '#2a3a8a', '#ff8a2a'],
 
 // 짱구: 흰 강아지를 타고 달리며 엉덩이를 흔든다. 지나간 길에 똑같이 흔드는 가짜들이 남아 적의 눈길을 다 빼앗는다
 hero('jjangi', { arch: 'clone', c: ['#e8302a', '#ffd23a', '#ffe0c0'],
-  base: { name: '부리부리 돌진', tg: 'dir', len: 6, dash: true, fx: 'charge', ic: 'hoof', beats: [0.3],
+  base: { name: '부리부리 돌진', tg: 'dir', len: 6, ride: null, dash: true, fx: 'charge', ic: 'hoof', beats: [0.3],
     eff: [D(2.3), { t: 'status', s: 'slow', dur: 5 }, { t: 'wPet', pet: 'jj_clone', n: 3, dur: 5, k: 0.5, kh: 0.6, kd: 0.8 }],
     desc: '흰 강아지를 타고 직선 6칸을 달리며 엉덩이를 흔든다. 230%, 5초 느리게. 지나온 자리에 엉덩이를 흔드는 가짜 셋이 5초 남아 둘레 적을 약 올린다. 가짜는 맞으면 사라진다.' },
-  aw: { name: '액션 가면 빔', tg: 'dir', len: 6, dash: true, fx: 'charge', ic: 'hoof', beats: [0.7, 1.4],
+  aw: { name: '액션 가면 빔', tg: 'dir', len: 6, ride: null, dash: true, fx: 'charge', ic: 'hoof', beats: [0.7, 1.4],
     eff: [D(0.9), D(2.0, 1), { t: 'status', s: 'slow', dur: 7, b: 1 }, { t: 'knock', n: 1, b: 1 }, { t: 'wPet', pet: 'jj_clone', n: 5, dur: 6, k: 0.5, kh: 0.6, kd: 0.8, b: 1 }],
     desc: '두 팔을 모아 빔 흉내를 내자 가짜 다섯이 나와 같은 자세를 한다. 반짝이는 빛이 일제히 터지고 달려 나가 모두 290%, 7초 느리게, 한 칸 밀기. 가짜 다섯이 6초 남아 적의 눈길을 빼앗는다.' } });
 

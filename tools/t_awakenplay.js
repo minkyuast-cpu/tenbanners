@@ -3,6 +3,7 @@
 module.exports=async(p,shot,L)=>{
  const ev=(f,a)=>p.evaluate(f,a),wait=L.sleep,A=L.assert;
  for (const id of ['musashi','nol']){
+  if(await ev(i=>!!(DS.sk2&&DS.sk2.HERO[i]),id))continue;      // 새로 설계한 위인(sk2)은 박자가 달라 h_sk2 가 본다
   await L.newGame(p,{cls:id==='musashi'?'inf':'arc',hero:id});await L.closeAll(p);
   await ev(()=>{const s=DS.G.save;s.opt.cine='off';s.opt.hunt=false;s.opt.speed=1;s.cleared[1]=1;});
   for (const up of [false,true]){
