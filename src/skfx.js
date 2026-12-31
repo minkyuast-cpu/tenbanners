@@ -106,7 +106,7 @@ X.mkZap = mkZap;
 
 // ───────── 기술 하나의 연출 맥락 (c) ─────────
 function Ctx(V, e, S, u, v, tier) {
-  var B = X.BUDGET[tier] || X.BUDGET[1], T = e.tiles || [], i, sx = 0, sy = 0, n = 0;
+  var B = X.BUDGET[tier] || X.BUDGET[1], T = e.tiles || [];
   // 물려받은 기술은 원 주인의 동작·각성 연출을 쓴다. 실제 사건과 타격 순서는 그대로 둔다.
   this.id = S.asx || e.sk;
   this.V = V; this.e = e; this.S = DS.SKILLS[this.id]; this.u = u; this.v = v; this.tier = tier; this.B = B; this.qid = e.qid || 0;
@@ -197,7 +197,7 @@ CP.light = function (x, y, r, col, a, life) { if (this.V.onScreen(x, y)) this.V.
 CP.shake = function (a) { a = Math.min(a, this.B.shake); if (a > 0 && this.on && !this.calm) this.V.shake = Math.max(this.V.shake, a); return this; };
 CP.stop = function (s) { s = Math.min(s, this.B.stop); if (s > 0 && this.on && this.mine && !this.calm) this.V.hitStop(s); return this; };
 CP.flash = function (col, a) { a = Math.min(a, this.B.flash) * (this.calm ? 0.5 : 1); if (a > 0 && this.on) { this.V.flashA = Math.max(this.V.flashA || 0, a); this.V.flashC = col; } return this; };
-CP.wash = function (col, a, dur) { a = Math.min(a, this.B.wash) * (this.calm ? 0.5 : 1); if (a > 0 && this.on) this.V.skWash = { c: col, a: a, t: 0, dur: dur || 0.8 }; return this; };
+CP.wash = function (col, a, dur, battleOnly) { a = Math.min(a, this.B.wash) * (this.calm ? 0.5 : 1); if (a > 0 && this.on) this.V.skWash = { c: col, a: a, t: 0, dur: dur || 0.8, battleOnly: battleOnly }; return this; };
 CP.dim = function (dur) { if (this.B.dim && this.v && this.on && this.mine) this.V.ultDim = { t: 0, dur: this.calm ? Math.min(0.4, dur || 0.65) : (dur || 0.65), id: this.u.id }; return this; };
 CP.streak = function (n, ang, col, dur, al) { n = Math.min(n, this.B.streak); if (n > 0 && this.on && !this.calm && !this.lite) this.fx('streak', { n: n, a: ang, c: col, dur: dur || 0.5, al: al || 0.3 }); return this; };
 // 쓰는 이의 몸짓: back 뒤로 당겼다 내지른다 · hop 뛰어올랐다 내려찍는다 · sink 몸을 낮춘다 · rise 떠오른다 · shake 떤다 · spin 제자리에서 돈다. amp = 픽셀
@@ -212,7 +212,7 @@ CP.lunge = function (dx, dy) { if (this.v) this.v.lunge = { dx: dx == null ? thi
 CP.castPose = function (col) { if (this.v) this.v.cast = { t: 0, c: col || '#ffffff' }; return this; };
 // 쓰는 이의 잔상 (제 그림을 한 빛깔로): 지금 자리에서 (dx, dy)칸 비켜서
 CP.ghost = function (dx, dy, tint, dur, a) {
-  var V = this.V, v = this.v, u = this.u, sp, cv, w;
+  var v = this.v, u = this.u, sp, cv, w;
   if (!v || this.gn >= this.B.ghost || this.lite || (u.fw || 1) > 1 || !DS.spriteCanvas) return this;
   try { sp = DS.unitSprite(u); cv = DS.spriteCanvas(v.dn || sp[0], sp[1], { flip: u.face < 0, tint: tint || null, hd: 1 }); } catch (x) { return this; }
   w = cv.lw || cv.width / 2;
@@ -570,18 +570,19 @@ function drawHead(g, p, x, y, vx, vy, time) {
 }
 // 겹마다 그린다: 0 = 땅(유닛 밑 · 자리도 여기서) · 1 = 공중(유닛 위) · 2 = 화면 좌표
 VP.skDraw = function (g, layer) {
-  var L = this.skfx, i, p, f, w;
+  // 판정과 함께 걷기로 한 그림만 마지막 프레임에서 숨긴다. 다른 기술의 여운은 유지한다.
+  var L = this.skfx, i, p, f, w, ended = this.sim && this.sim.result;
   if (!L) return;
   if (layer === 0) this.skZones(g);
   if (DS.direction) {
     try { DS.direction.draw(this,g,layer); } catch (x) { skErr(x,'direction'); this.scenes.length=0; this.blessings.length=0; }
   }
-  for (i = 0; i < L.length; i++) { p = L[i]; if (p.L !== layer || p.t < 0 || p.k === 'emit') continue; f = p.t / p.dur; drawSk(g, p, f, this.time, this); }
+  for (i = 0; i < L.length; i++) { p = L[i]; if (p.L !== layer || p.t < 0 || p.k === 'emit' || (ended && p.battleOnly)) continue; f = p.t / p.dur; drawSk(g, p, f, this.time, this); }
   if (DS.ultMotion && this.scenes && this.scenes.length && layer<2) {
     try { DS.ultMotion.draw(this,g,layer); }
     catch (x) { skErr(x,'ultMotion'); this.scenes.length=0; }
   }
-  if (layer === 2 && (w = this.skWash) && VX.hexA) { f = w.t / w.dur; g.fillStyle = VX.hexA(w.c, w.a * env(f, 0.2, 0.5)); g.fillRect(0, 0, this.W, this.H); }
+  if (layer === 2 && (w = this.skWash) && !(ended && w.battleOnly) && VX.hexA) { f = w.t / w.dur; g.fillStyle = VX.hexA(w.c, w.a * env(f, 0.2, 0.5)); g.fillRect(0, 0, this.W, this.H); }
   g.globalAlpha = 1;
 };
 })();
