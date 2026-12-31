@@ -361,7 +361,7 @@ VP.skFrame = function (fdt) {
   for (i = 0; i < this.skPoses.length; i++) {
     v = this.skPoses[i]; s = v.skp; if (!s) continue;
     s.t += d; f = s.t / s.dur;
-    if (f >= 1 || v.dying >= 0) { v.skp = null; continue; }
+    if (this.skOver || f >= 1 || v.dying >= 0) { v.skp = null; continue; }
     s.ox = 0; s.oy = 0;
     switch (s.k) {
       case 'back': k = f < 0.55 ? -Math.sin(f / 0.55 * 1.5708) : f < 0.7 ? -1 + (f - 0.55) / 0.15 * 2.3 : 1.3 * (1 - (f - 0.7) / 0.3); s.ox = s.dx * k * s.amp; s.oy = s.dy * k * s.amp; break;

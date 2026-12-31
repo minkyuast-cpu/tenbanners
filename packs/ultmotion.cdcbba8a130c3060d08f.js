@@ -832,7 +832,7 @@ function solo(id,delay,span,words,draw){
 }
 
 solo('seongdol',.02,.76,'방패 다섯이 모이면 다 함께 발을 구른다',function(g,p,t){
-  D.gatewatch.flags(g,p.x,p.y,t);
+  D.gatewatch.flags(g,p,t);
 });
 
 solo('dalma',.65,1.03,'달려온 길을 거슬러 동료에게 돌아가는 달빛',function(g,p,t){
