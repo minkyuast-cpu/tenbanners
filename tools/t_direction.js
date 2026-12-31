@@ -12,7 +12,7 @@ module.exports=async function(page,shot,L){
     const custom=new Set();
     // 이 열 동작은 한쪽 기술에서 손짓을 따로 겹치지 않고 시전에 묶인 소품이 손의 움직임까지 그린다.
     // 전장 전체나 공통 섬광 대신 해당 시전의 전용 그림만 따로 검사한다.
-    const props=new Set(['w_hannibal','w_donquixote','w_earhart_x','w_sindbad','w_legolas',
+    const props=new Set(['w_hannibal','w_donquixote','w_earhart_x','w_sindbad',
       'w_tsunade','w_light','w_unohana','w_frodo','w_brienne']);
     const art=document.createElement('canvas'),ink=art.getContext('2d');
     art.width=cv.width;art.height=cv.height;

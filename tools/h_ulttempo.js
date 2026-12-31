@@ -50,7 +50,8 @@ for(const w of Object.values(D.WI)) for(const aw of [false,true]) {
   n++;
 }
 A.equal(n,780);A.ok(kinds.size>=16);
-for(const [id,aw,count] of [['luffy',false,20],['luffy',true,100],['neji',true,128],['saita',true,1],['junghyuk',true,13]]) {
+// 루피는 sk2 에서 다섯 묶음 박자 그대로 친다 (조각 나눔이 없다) → 이 목록에서 뺐다
+for(const [id,aw,count] of [['neji',true,128],['saita',true,1],['junghyuk',true,13]]) {
   const a=fight(id,aw,{std:true});
   A.equal(a.hits.length,count,a.key);
   if(count>=5) {

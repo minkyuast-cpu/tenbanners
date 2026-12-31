@@ -34,13 +34,15 @@ module.exports=async(p,shot,L)=>{
     return {ver:DS.VERSION,n:hits.length,total:hits.at(-1)?.sum,hp:start-target.hp,uc:u.uc,
       numbers:floats.map(f=>[f.strikes,f.text]),error:DS.skfx.stat.err};
   });
-  L.assert(result.n===100 && result.total===result.hp && result.uc<5 && !result.error,'실전 '+JSON.stringify(result));
-  L.assert(result.numbers.length===1 && result.numbers[0][0]===100 && +result.numbers[0][1]===result.hp,'시전별 타수와 합계');
+  // sk2: 루피는 조각 나눔 없이 다섯 묶음 박자를 그대로 친다 (100타 → 5타)
+  //   묶은 숫자(series)는 조각 나눔이 있는 기술만 띄우므로 여기서는 타수와 실제 피해만 본다
+  L.assert(result.n===5 && result.hp>0 && result.uc<5 && !result.error && !result.numbers.length,'실전 '+JSON.stringify(result));
   await shot('strike');
   await ev(()=>DS.wiDexOpen('luffy'));await L.sleep(500);
   await tap('.widet [data-show-wi=luffy]');await tap('.skill-room [data-sr=both]');
-  for(const id of ['luffy','saita','toni','heojun']) {
-    if(id!=='luffy') {await ev(id=>{DS.skillPair(id);},id);await L.sleep(500);}
+  await tap('.sg-pair [data-close]');      // 루피의 나란히 보기는 닫고 남은 셋을 차례로 연다
+  for(const id of ['saita','toni','heojun']) {      // 루피의 「20연타 → 100연타」 비교는 sk2 에서 없어졌다
+    {await ev(id=>{DS.skillPair(id);},id);await L.sleep(500);}
     await tap('.sg-pair [data-hold]');
     const stats=await ev(id=>{
       const r=document.querySelector('.sg-pair'),bar=r.querySelector('.sg-meter i'),step=r.querySelector('[data-step]');
