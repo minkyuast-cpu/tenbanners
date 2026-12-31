@@ -284,6 +284,10 @@ X.kind('sk2_cull', { L: 1, draw: function (g, p, f, time, W, x, y) {      // 한
 } });
 function colors(sk, pet) { var S = sk && DS.SKILLS[sk], H = S && K.HERO[S.wi], D = pet && K.PET[pet]; return (D && D.c) || (H && H.c) || ['#9a6aff', '#1a1230', '#efe4ff']; }
 function own(k, tail, base) { return k && X.KINDS[k + tail] ? k + tail : k && !tail && X.KINDS[k] ? k : base; }
+// 각성에 얹히던 공용 그림(별 그림, 마무리 조각)은 새로 설계한 영웅에게는 얹지 않는다: 제 장면이 주인공이다
+var aw0 = X.awakeStart, aw1 = X.awakeEnd;
+if (aw0) X.awakeStart = function (c) { if (c && c.S && c.S.sk2) return; return aw0.apply(this, arguments); };
+if (aw1) X.awakeEnd = function (c) { if (c && c.S && c.S.sk2) return; return aw1.apply(this, arguments); };
 var h1 = V.handle1;
 V.handle1 = function (e, sim) {
   try {

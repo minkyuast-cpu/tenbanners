@@ -8,7 +8,16 @@ module.exports=async(page,shot,L)=>{
     const g=cv.getContext('2d',{willReadFrequently:true}),v=new D.View(cv);
     const modes=['full','straight','inherit','lite','low','calm','up','down','arena','batch','lost','leave',
       'early','late','shield','immune','strong','resist','boss','empty','replace','expire','over','reset','dead','omit'];
-    let count=0;
+    let count=0,paths=0,peak=0;
+    const begin=g.beginPath.bind(g);
+    g.beginPath=()=>{paths++;begin();};
+    const road=document.createElement('canvas'),beam=road.getContext('2d',{willReadFrequently:true});
+    road.width=432;road.height=400;beam.translate(128,128);
+    const stamps=[],image=beam.drawImage.bind(beam);
+    beam.drawImage=(cv,x,y,w,h)=>{
+      if(w>60)stamps.push(beam.getTransform());
+      image(cv,x,y,w,h);
+    };
     for(const big of [false,true])for(const right of [false,true])for(const mode of modes){
       const id=D.wiUlt('taku',big),key=mode==='inherit'?D.ascUltSk(id):id;
       const check=(ok,msg)=>{if(!ok)throw Error([key,right,mode,msg].join(' '));};
@@ -44,7 +53,7 @@ module.exports=async(page,shot,L)=>{
       check(a.big===big&&fx.length===2&&!snare(foe)&&D.SKFX[id].motion,'출발');
       check(a.path.length===tiles.length*6+1&&a.path[0].x===u.x*16+8&&a.path[0].y===u.y*16+8,'첫 칸');
       check(last.x===tiles.at(-1)[0]*16+8&&last.y===tiles.at(-1)[1]*16+8,'끝 칸');
-      check(a.path.every(h=>Number.isFinite(h.x+h.y+h.ang)),'썰매 자국');
+      check(a.path.every(h=>Number.isFinite(h.x+h.y+h.ang)),'바퀴 자국');
       function pixels(fn){
         g.clearRect(0,0,v.W,v.H);fn();check(g.globalAlpha===1&&g.getTransform().isIdentity,'화면 복구');
         const pix=g.getImageData(0,0,v.W,v.H).data;
@@ -52,7 +61,50 @@ module.exports=async(page,shot,L)=>{
         return sum;
       }
       const draw=()=>pixels(()=>fx.forEach(p=>D.skfx.KINDS[p.k].draw(g,p,p.t/p.dur,v.time,v)));
-      const first=draw(),taps=[],marks=[],push=[];
+      const first=draw(),taps=[],marks=[],push=[],angles=[];
+      const car=fx.find(p=>p.k==='bankCar'),scene=v.scenes[0];
+      check(car&&fx.some(p=>p.k==='bankRut'),'차와 바퀴 자국');
+      function lights(){
+        stamps.length=0;
+        beam.clearRect(-128,-128,road.width,road.height);
+        D.skfx.KINDS[car.k].draw(beam,car,0,v.time,v);
+        if(!stamps.length)return;
+        check(stamps.length===2,'전조등 두 개');
+        const [l,r]=stamps;
+        check(l.a===r.a&&l.b===r.b&&Math.hypot(l.e-r.e,l.f-r.f)>10*Math.hypot(l.a,l.b),'차체 양쪽 전조등');
+        // 양쪽 등 앞을 실제로 비추고 두 갈래 사이에는 틈이 있어야 한다.
+        if(!a.taps.length){
+          const point=m=>m.transformPoint({x:42,y:6}),p=point(l),q=point(r);
+          const alpha=(x,y)=>beam.getImageData(x,y,1,1).data[3];
+          check(alpha(p.x,p.y)>50&&alpha(q.x,q.y)>50&&!alpha((p.x+q.x)/2,(p.y+q.y)/2),'갈라진 빛');
+        }
+        angles.push(Math.atan2(l.b*dx-l.a*dy,l.a*dx+l.b*dy));
+      }
+      function frame(){
+        paths=0;
+        const painted=pixels(()=>{
+          for(const p of fx)D.skfx.KINDS[p.k].draw(g,p,p.t/p.dur,v.time,v);
+          if(scene){
+            scene.draw(g,scene);
+            if(scene.motion)scene.motion(g,scene,.55,v);
+          }
+          for(const o of foes)M.drawTraces(g,v.vu[o.id],v,88,72,'inf_6','',1,1);
+        });
+        peak=Math.max(peak,paths);check(paths<40,'한 화면 경로 '+paths);
+        return painted;
+      }
+      function finish(){
+        const old=m.result;
+        // 같은 순간을 양쪽 결과로 다시 그린다. 앞 검사에서 제동쇠가 지워지므로 매번 복구한다.
+        const saved=foes.map(o=>v.vu[o.id].snare);
+        for(const result of ['win','lose']){
+          m.result=result;check(!frame(),result+' 직후 남은 그림');
+          foes.forEach((o,i)=>{const w=v.vu[o.id];w.snare=saved[i];w.traces=!!w.snare;});
+        }
+        m.result=old;
+      }
+      const watch=['full','straight','lite','low','calm'].includes(mode);
+      if(watch){lights();check(frame(),'첫 화면');finish();}
       check(first,'첫 그림');u.veil=true;check(!draw(),'숨은 시전자');u.veil=false;
       let dash;
       for(let i=1;i<=48;i++){
@@ -70,6 +122,9 @@ module.exports=async(page,shot,L)=>{
           if(e.t==='leap'&&e.id===u.id&&e.dash)dash=[e.x,e.y];
         }
         v.time=m.t;v.skClock();v.handle(list);v.skFrame(dt);
+        if(watch&&i<=28){
+          lights();frame();if(i%4===1||list.length)finish();
+        }
         if(i===1&&!a.cut&&mode!=='batch')check((draw()===first)===v.calmN,'움직임 줄이기');
         if(!list.length)continue;
         if(a.cut){check(!w.cast&&!w.skp&&!v.ultDim&&!v.scenes.length&&!draw()&&!a.end,'중단');continue;}
@@ -87,6 +142,10 @@ module.exports=async(page,shot,L)=>{
             if(!right)check(push.length===3&&a.end.push.every(z=>z.dx===16&&!z.dy),'세 명 한 칸씩');
           }
         }
+      }
+      if(watch){
+        const sweep=Math.max(...angles)-Math.min(...angles);
+        check(v.calmN?sweep===0:angles.length>15&&sweep>(a.corner?2.2:1.45),'전조등 회전 '+sweep);
       }
       const cut=mode==='early'||mode==='late'&&big;
       check(a.cut===cut&&a.taps.length===(cut?mode==='early'?0:2:big?4:1),'타수');
@@ -128,9 +187,10 @@ module.exports=async(page,shot,L)=>{
       }
       count++;
     }
-    return [count,D.skfx.stat.err,D.skfx.stat.over,save===JSON.stringify(D.G.save)];
+    return [count,D.skfx.stat.err,D.skfx.stat.over,save===JSON.stringify(D.G.save),peak];
   });
-  L.assert(report.join()==='104,0,0,true','물길, 둔화, 제동쇠, 저장 '+report);
+  L.assert(report.slice(0,4).join()==='104,0,0,true'&&report[4]>0&&report[4]<40,
+    '물길, 둔화, 제동쇠, 저장, 최대 경로 수 '+report);
   await require('./skill-replay')(page,shot,L,'taku',[5,6,7,8,9,10,12,14,17,21,28],(mark,labels)=>{
     if(mark===28)L.assert(labels[0].includes('3명 명중 · 3명 둔화')&&labels[1].includes('3명 · 4타씩 · 3명 1칸 밀침'),'세 명 둔화와 한 칸 밀침');
   });

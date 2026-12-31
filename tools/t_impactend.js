@@ -25,9 +25,16 @@ module.exports=async(page,shot,L)=>{
       cheokjungyeong:['brokenPikes'],peterpan:['skyCourse'],captainhook:['gunport','saltflash'],
       valkyrie:['wingLances','wingSeals'],genie:['wishLamp'],
       odysseus:['signalBed','signalFire'],gandalf:['ashGrain','ashRoots'],
+      nelson:['oreBasin','oreShower'],wusong:['foldStrike','foldFault'],dokkaebi:['clubfire'],
+      medusa:['gazeLight','gazeStone'],earhart:['quillGale','quillEdge'],
+      taku:['bankRut','bankCar'],puss:['foilTrail','foilPoint'],
       narae:['narae_wings','narae_letter','narae_strike','narae_arrive','narae_reply']
     };
     const saved=JSON.stringify(D.G.save),errors=D.skfx.stat.err;
+    // 이름이 바뀐 효과가 목록에서 조용히 빠져나가지 않게 한다.
+    for(const [id,kinds] of Object.entries(groups))for(const kind of kinds){
+      if(!D.skfx.KINDS[kind])throw Error(id+' 등록되지 않은 그림 '+kind);
+    }
     let checked=0;
     function begin(id,awakened){
       const w=D.WI[id],key=D.wiUlt(id,awakened),s=D.skillSample(w.cls,w,key,true),m=s.sim;

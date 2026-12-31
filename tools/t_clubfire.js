@@ -5,6 +5,7 @@ module.exports=async(p,shot,L)=>{
   const report=await p.evaluate(()=>{
     const D=DS,cv=document.createElement('canvas'),g=cv.getContext('2d',{willReadFrequently:true});
     const save=JSON.stringify(D.G.save),bad=[],samples=new Set(),counts={};
+    let peak=0,ends=0;
     cv.width=192;cv.height=160;
     function run(aw,mode,enemy,inherit){
       const base=D.wiUlt('dokkaebi',aw),key=inherit?D.ascUltSk(base):base;
@@ -24,12 +25,15 @@ module.exports=async(p,shot,L)=>{
       v.handle(start);
       const a=v.skSeq[cast.qid].clubFire,prefix=[key,mode,enemy].join('/');
       function check(ok,why){if(!ok)bad.push(prefix+' '+why);}
+      let paths=0;
+      const begin=g.beginPath;g.beginPath=function(){paths++;return begin.call(this);};
       let prevHeal=0,n=0,cut=false,finished=false,heals=0,grants=0;
       function draw(layer){
-        g.clearRect(0,0,192,160);
+        paths=0;g.clearRect(0,0,192,160);
         for(const f of v.skfx){
           if(f.a===a&&f.L===layer)D.skfx.KINDS[f.k].draw(g,f,f.t/f.dur,v.time,v);
         }
+        peak=Math.max(peak,paths);check(paths<40,'경로 수 '+paths);
         check(g.getTransform().isIdentity&&g.globalAlpha===1,'그림 상태');
         return g.getImageData(0,0,192,160).data.some(x=>x!==0);
       }
@@ -91,25 +95,49 @@ module.exports=async(p,shot,L)=>{
         sim.t+=d;v.time+=d;sim.seqTick(d);
         const events=sim.drain();v.skClock();v.handle(events);v.skFrame(d);
         if(events.length)step(events);
+        if(mode==='full'&&!inherit&&i%6===0&&v.skfx.some(f=>f.a===a)){
+          const prev=sim.result;
+          for(const result of ['win','lose']){
+            sim.result=result;check(!draw(0),result+' 뒤 남은 그림 '+i);ends++;
+          }
+          sim.result=prev;
+          draw(0);
+        }
       }
       check(cut===(mode==='cancel')&&finished!==cut,'마지막');
       check(n===(cut?1:aw?3:2),'횟수 '+n);
       check(heals===(mode==='fullHP'?0:3+(n-1)*(mode==='move'?2:3)),'회복 합계');
       check(!v.skSeq[cast.qid]&&!v.skfx.some(f=>f.a===a)&&!v.scenes.length,'여운 종료');
+      // 여운이 끝난 뒤에는 이번 시전에서 나눠 준 방패만 남고, 같은 수치로 바뀌어도 걷는다.
+      if((mode==='full'||cut)&&!inherit){
+        const w=v.vu[friends[2].id],b=w.u.buffs.shd;
+        check(b&&b.p>0,'살아 있는 동료의 보호막 보존');
+        function flakes(){
+          g.clearRect(0,0,192,160);
+          D.ultMotion.drawTraces(g,w,v,90,80,'','',0,1);
+          return g.getImageData(0,0,192,160).data.filter(x=>x).length;
+        }
+        const whole=flakes();
+        if(cut)check(whole>0,'시전자가 쓰러져도 동료가 받은 보호막은 표시');
+        b.p*=.2;const worn=flakes();
+        check(whole>worn&&worn>0,'흡수 뒤 작아진 눈송이');
+        w.u.buffs.shd={...b};check(!flakes(),'바뀐 방패');
+      }
+      g.beginPath=begin;
       counts[mode]=(counts[mode]||0)+1;
     }
     for(const aw of [false,true]){
       for(const mode of ['full','auto','lite','calm','cancel','move','batch','fullHP'])run(aw,mode,false,false);
       for(const enemy of [false,true])run(aw,'full',enemy,true);
     }
-    return {bad:bad.slice(0,10),counts,frames:samples.size,errors:D.skfx.stat.err,same:save===JSON.stringify(D.G.save)};
+    return {bad:bad.slice(0,10),peak,ends,counts,frames:samples.size,errors:D.skfx.stat.err,same:save===JSON.stringify(D.G.save)};
   });
   console.log(JSON.stringify(report));
-  L.assert(!report.bad.length&&report.frames===5&&!report.errors&&report.same,'첫 불씨·회복·이동·중단·절약·양쪽 계승');
+  L.assert(!report.bad.length&&report.frames===5&&report.ends>=40&&!report.errors&&report.same,'첫 불씨·회복·이동·중단·절약·양쪽 계승');
   await p.evaluate(()=>{DS.skillPair('dokkaebi');document.querySelector('.sg-pair [data-hold]').click();});
   await L.sleep(360);
   let prev=0;
-  for(const i of [5,10,13,19,23]){
+  for(const i of [5,10,13,19,23,27]){
     const data=await p.evaluate(n=>{
       const el=document.querySelector('.sg-pair'),step=el.querySelector('[data-step]');
       for(let j=0;j<n;j++)step.click();
