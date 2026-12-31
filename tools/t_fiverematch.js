@@ -39,18 +39,21 @@ module.exports=async function(p,shot,L){
   await L.newGame(p,{cls:'inf',plain:true});await L.closeAll(p);
   await ev(()=>{DS.G.quiet=true;DS.hallMock(window.drillDB={me:'rematch',docs:{}});DS.hallOpen();});
   await tap('[data-hl=five]');await tap('[data-fv=wide]');await tap('[data-fv=tactics]');
-  const wide=await start(), drive=await first(3);
-  check(drive.extra===12980 && drive.perfect===1,'돌격대와 첫 돌파');
-  check((await end()).includes('결정타 · 상대 3대'),'실제 첫 탈락의 결정타');
-  check(await ev(()=>b.win==='enemy'),'양쪽이 첫 돌파를 고르면 패배');
+  // 8.9.0: 위인의 필살기가 새로 지어져(sk2) 이 대진의 승패가 달라졌다. 분산 진형으로 돌격대(상대 지휘 켬)와 싸우면
+  //   돌파 승 · 패링 승 · 엇박 돌파 패 · 한 번 방어 패 · 실패 패. 그래서 첫 판은 돌파 대신 엇박 돌파로 지고, 패링으로 뒤집는다.
+  const wide=await start(), drive=await first(4);
+  check(drive.extra===7947 && drive.perfect===1,'돌격대와 첫 엇박 돌파 '+JSON.stringify(drive));
+  const lost=await end();
+  check(lost.includes('결정타 · 상대 5대'),'실제 첫 탈락의 결정타 '+JSON.stringify(lost));
+  check(await ev(()=>b.win==='enemy'),'상대의 돌파에 엇박 돌파로 맞서면 패배');
   check(await start('[data-retry]')===wide,'분산 진형 그대로 재도전');
-  check((await note()).includes('지난 판 돌파 +12,980')&&(await note()).includes('상대 돌파 예정'),'내 지난 실적과 상대 예고');
+  check((await note()).includes('지난 판 엇박 돌파 +7,947')&&(await note()).includes('상대 돌파 예정'),'내 지난 실적과 상대 예고 '+await note());
   await shot('recall');
   const parry=await first(2);
   check(parry.blocked===21908 && parry.perfect===1,'돌파에 패링으로 맞서기');
   let text=await end();
   check(text.includes('패배 → 승리')&&text.includes('같은 진형')&&text.includes('4초')&&
-    text.includes('돌파 12,980 추가 피해')&&text.includes('패링 21,908 막음'),'처음 달라진 지휘와 두 실적');
+    text.includes('엇박 돌파 7,947 추가 피해')&&text.includes('패링 21,908 막음'),'처음 달라진 지휘와 두 실적 '+JSON.stringify(text));
   await shot('parry');
   await tap('[data-edit]');await tap('[data-slot="0"]');await tap('[data-slot="1"]');
   check(await ev(()=>document.querySelector('[data-was="5"]').dataset.slot==='0'),'이전 자리 표시');

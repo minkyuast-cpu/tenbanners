@@ -78,11 +78,19 @@ module.exports=async function(p,shot,L){
   const free=await ev(()=>document.querySelector('[data-slot]:not(.fv-taken)').dataset.slot);
   await tap('[data-slot="'+free+'"]');
   check(await ev(x=>document.querySelector('[data-slot="'+x+'"]').textContent,free)===prev.n+'대','한 번 눌러 이동');
-  await tap('[data-fv=test]');await ready();await finish(1,true);
+  await tap('[data-fv=test]');await ready();await finish();
   check(await ev(n=>document.querySelector('.fv-review').innerText.includes(n+'대 생존'),prev.n),'수정 뒤 같은 상대에게 생존 시간 비교');
-  check(await ev(()=>document.querySelector('.fv-review').textContent.includes('5초 더 버팀') &&
-    document.querySelector('.fv-review').textContent.includes('19.0초 → 24.0초')),'표시된 19.0초에서 24.0초까지의 차이');
-  check(await ev(()=>b.win==='ally'),'첫 탈락자 자리를 바꿔 포격대전 역전');
+  // 8.9.0: 숫자는 필살기에 따라 달라지므로 못 박지 않는다. 화면에 보이는 두 시간의 차이와 「더 버팀 · 일찍 탈락」의 초가 0.1초까지 맞는지 본다.
+  const span=await ev(()=>{
+    const t=document.querySelector('.fv-review').textContent, m=/([\d.]+)초 → ([\d.]+)초/.exec(t), d=/([\d.]+)초 (더 버팀|일찍 탈락)/.exec(t);
+    return m && d ? [+m[1],+m[2],+d[1],d[2],b.win] : [t,b.win];
+  });
+  console.log('자리 바꾸기 전후',JSON.stringify(span));
+  check(span.length===5 && Math.abs(Math.abs(span[1]-span[0])-span[2])<0.001 && (span[1]>span[0])===(span[3]==='더 버팀'),'표시된 두 시간과 그 차이가 맞는다 '+JSON.stringify(span));
+  check(span[1]>span[0],'첫 탈락자 자리를 바꾸니 더 오래 버틴다');
+  // 이긴 기록이 남는 흐름은 같은 상대에게 한 번 더 도전해 (상대 체력을 낮춰) 본다.
+  await tap('[data-retry]');await ready();await finish(1,true);
+  check(await ev(()=>b.win==='ally'),'다시 도전해 포격대전 승리');
   await shot('comeback');await tap('[data-edit]');
   check(await ev(()=>document.querySelector('[data-drill="2"]').getAttribute('aria-pressed')==='true'),'진형 수정 후 선택한 상대 유지');
   check(await ev(()=>document.querySelector('.fv-drills small').textContent.includes('1 / 3')),'포격대전 역전도 기록');
