@@ -59,7 +59,7 @@ K.reg('jinwoo', big, { motion: '한 줄 동작 이름', cast: function (c) {…}
 
 소환수 `K.pet(열쇠, { … })`
 - `name` · `base`(걸음과 치는 법을 빌릴 종류: `m_sword` 근접, `m_pike` 두 칸 창, `m_archer` 활, `m2_ballista` 먼 활, `m_griffin` 비행 근접, `m_lancer` 기병, `m_merman` 물길, `m_sister` · `m2_abbess` 신성, `m_spirit` · `m2_ogre` 큰 몸) · `over { rng, mv, mt, atk, dtype, tags, kite }` 로 덮어쓰기 · `sprite` 제 그림 · `c` 빛깔 셋 · `hp`, `at` 배수.
-- 구실: `still` 제자리 · `idle` 스스로 치지 않는다 · `pulse { every, r, eff, aid, push, k }` 박자마다 둘레의 적에게 `eff`, 우리 편에게 `aid` · `end { r, eff, aid, push }` 사라질 때 · `on [상태, 초, 세기]` 평타에 상태 · `leech 0.5` 준 피해의 절반만큼 주인을 고친다 · `taunt { r, dur, every }` 눈길을 끈다 · `clone` 부른 이의 모습 · `rise` 등장 조각 · `bare` 발밑 테 없음.
+- 구실: `still` 제자리 · `idle` 스스로 치지 않는다 · `pulse { every, r, eff, aid, push, k }` 박자마다 둘레의 적에게 `eff`, 우리 편에게 `aid` · `end { r, eff, aid, push }` 사라질 때 · `on [상태, 초, 세기]` 평타에 상태 · `leech 0.5` 준 피해의 절반만큼 주인을 고친다 · `taunt { r, dur, every }` 눈길을 끈다 · `clone` 부른 이의 모습 · `size 1.5` 그려지는 크기 (큰 짐승, 배, 탑. 칸은 그대로 한 칸) · `rise` 등장 조각 · `bare` 발밑 테 없음.
 - 소환수의 덧효과는 모두 **부른 이의 세기**로 잰다. 소환수의 평타만 소환수의 것이다.
 - **지나가기만 하는 것**(달려 지나가는 기병, 솟구쳤다 가는 고래, 줄을 따라 나는 용)은 소환수가 아니다. 박자 타격으로 만들고 그림으로 보인다.
 
