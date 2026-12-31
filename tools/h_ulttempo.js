@@ -67,7 +67,7 @@ A.equal(full.hits.length,50); A.equal(cut.hits.length,15);
 A.ok(cut.sum<full.sum && cut.events.some(e=>e.t==='seqEnd'&&e.cancel));
 A.equal(fight('toni',true,{inherit:true,step:move}).hits.length,15);
 A.equal(fight('toni',true,{step:(i,s,u)=>{if(i===115)s.moveTo(u,1,1);}}).hits.length,15);
-A.equal(fight('heojun',true,{step:move}).heals.length,5);
+A.equal(fight('heojun',true,{step:move}).heals.length,1);      // sk2: 허준은 한 번 고치고 나머지는 약탕관(소환수)의 김이 맡는다 (src/sk2_5a.js)
 const dodge=(i,s,u,foes)=>{if(i===96)s.moveTo(foes[0],1,1);};
 function targetHits(a){return a.hits.filter(e=>e.id===a.foes[0].id).length;}
 A.ok(targetHits(fight('toni',true,{step:dodge}))<10,'범위를 벗어나면 피한다');
