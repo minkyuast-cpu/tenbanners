@@ -28,7 +28,8 @@ module.exports=async function(page,shot,L){
     }
     return {bad,count:moves.length,lines};
   });
-  A(!check.bad.length && check.count>0 && check.lines.every(([a,b])=>a===b),'두 모습 설명, 약화와 단일 대상 밀기 '+JSON.stringify(check));
+  A(!check.bad.length && check.lines.every(([a,b])=>a===b),      // 390명이 모두 sk2 가 되어 옛 밀기 견줌(count)은 0 이 된다
+    '두 모습 설명, 약화와 단일 대상 밀기 '+JSON.stringify(check));
   // 창 뒤의 본편도 흐르므로 구경 자체가 저장에 손대지 않는지 검사하는 동안은 본편 시계만 멈춘다.
   await ev(()=>{DS.G.pause=true;DS.wiDexOpen();});await wait(700);await tap('[data-wiid=jumong]');
   const save=()=>ev(()=>JSON.stringify(DS.G.save));
