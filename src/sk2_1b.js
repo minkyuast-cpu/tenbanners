@@ -87,7 +87,7 @@ K.hero('spartacus', { arch: 'form', c: ['#ffd84a', '#6a3a28', '#fff6c8'],
     desc: '거인이 되어 외치면 둘레 4칸 아군의 나쁜 상태가 끊어지고 공격 +30%, 방어 +15% (14초). 굳은 주먹으로 두 번 치고 높이 뛰어내린다. 둘레 2칸에 모두 250%, 2칸 밀기. 11초 동안 평타가 둘레 1칸까지 닿는다.' } });
 
 // ───────── 아르민 · 군단: 신호탄에 숨은 조사병이 줄을 타고 날아든다 ─────────
-K.pet('od_scout', { name: '조사병', base: 'm_sword', sprite: 'sk2_od_scout', c: ['#6fae5c', '#2c3a24', '#eaf6d8'], rise: 'od_zip' });
+K.pet('od_scout', { name: '조사병', size: 1.2, base: 'm_sword', sprite: 'sk2_od_scout', c: ['#6fae5c', '#2c3a24', '#eaf6d8'], rise: 'od_zip' });
 K.hero('odysseus', { arch: 'legion', c: ['#7fd06a', '#2c3a24', '#f4ffe0'],
   base: { name: '신호탄 작전', tg: 'tile', rng: [2, 6], area: 'r1', fx: 'quake', ic: 'hunt', beats: [0.6, 1.25],
     eff: [H(0.7, 0, 0, { stat: 'atk' }), { t: 'wPet', pet: 'od_scout', n: 3, dur: 10, at: 'aim', cap: 4, k: 0.45, ka: 0.74, kh: 0.5, b: 1 }, H(1.4, 0, 1, { stat: 'atk' }), { t: 'status', s: 'mark', dur: 10, p: 20, b: 1 }],
@@ -131,8 +131,8 @@ K.hero('kenshiro', { arch: 'mark', c: ['#58a8ff', '#1c1c3a', '#ff4a5a'],
 
 // ───────── 윈리 · 설치: 작업대를 세운다. 기계 팔이 곁의 아군을 고친다 ─────────
 K.state('sc_plate', { every: 9, k: 'sc_plate', pre: function (sim, v, dmg, src, o, st) { if (st.n || !src || o.soft) return dmg; st.n = 1; st.until = sim.t; return dmg * 0.6; } });
-K.pet('sc_bench', { name: '정비 작업대', base: 'm_sister', sprite: 'sk2_sc_bench', still: 1, idle: 1, c: ['#ffb84a', '#5a3a22', '#fff0c8'], pulse: { every: 3.2, r: 4, aid: [{ t: 'heal', m: 0.36 }], k: 'sc_fix', dur: 1.1 } });
-K.pet('sc_bench2', { name: '큰 작업대', base: 'm_sister', sprite: 'sk2_sc_bench2', still: 1, idle: 1, c: ['#ffb84a', '#5a3a22', '#fff0c8'], pulse: { every: 3.2, r: 4, aid: [{ t: 'heal', m: 0.36 }], k: 'sc_fix', dur: 1.1 } });
+K.pet('sc_bench', { name: '정비 작업대', size: 1.5, base: 'm_sister', sprite: 'sk2_sc_bench', still: 1, idle: 1, c: ['#ffb84a', '#5a3a22', '#fff0c8'], pulse: { every: 3.2, r: 4, aid: [{ t: 'heal', m: 0.36 }], k: 'sc_fix', dur: 1.1 } });
+K.pet('sc_bench2', { name: '큰 작업대', size: 1.7, base: 'm_sister', sprite: 'sk2_sc_bench2', still: 1, idle: 1, c: ['#ffb84a', '#5a3a22', '#fff0c8'], pulse: { every: 3.2, r: 4, aid: [{ t: 'heal', m: 0.36 }], k: 'sc_fix', dur: 1.1 } });
 K.hero('schweitzer', { arch: 'turret', c: ['#ffb84a', '#5a3a22', '#fff0c8'],
   base: { name: '기계 팔다리 정비', tg: 'self', area: 'all', side: 'ally', fx: 'heal', ic: 'haste', beats: [0.6],
     eff: [{ t: 'heal', m: 0.75 }, { t: 'wMhp', p: 6 }, { t: 'heal', m: 0.2, to: 'foe' }, { t: 'wPet', pet: 'sc_bench', n: 1, dur: 7, cap: 1, kh: 0.8 }],

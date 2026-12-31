@@ -44,8 +44,8 @@ K.hero('makima', { arch: 'trick', c: ['#ffb08a', '#5a1c2a', '#fff2e0'],
     desc: '멀리서 종소리가 난다. 손가락 끝이 가리키면 보이지 않는 무게가 적을 땅에 동그랗게 눌러 찍는다. 빵. 마법 320%. 그 전에 제 편을 두 번 50%씩 치게 한다. 공격 −35% (12초), 게이지 −40. 나는 자리를 옮긴다.' } });
 
 // ───────── 엘사 · 설치: 얼음 탑이 자라 눈꽃을 흩뿌린다 ─────────
-K.pet('el_spire', { name: '얼음 탑', base: 'm_spirit', sprite: 'sk2_el_spire', c: ['#a8ecff', '#2c6a9a', '#ffffff'], over: { mt: 'foot' }, still: true, idle: true, bare: true, hp: 0.9, pulse: { every: 2.2, first: 1.4, r: 2, eff: [M(1, 0.13), { t: 'status', s: 'slow', dur: 3 }], k: 'el_flake' }, end: { r: 2, eff: [M(1, 0.3)], k: 'el_break' } });
-K.pet('el_tower', { name: '궁전의 탑', base: 'm_spirit', sprite: 'sk2_el_spire', c: ['#a8ecff', '#2c6a9a', '#ffffff'], over: { mt: 'foot' }, still: true, idle: true, bare: true, hp: 0.9, pulse: { every: 2.4, first: 1.4, r: 2, eff: [M(1, 0.06), { t: 'status', s: 'slow', dur: 3 }], k: 'el_flake' }, end: { r: 2, eff: [M(1, 0.18)], k: 'el_break' } });
+K.pet('el_spire', { name: '얼음 탑', size: 1.7, base: 'm_spirit', sprite: 'sk2_el_spire', c: ['#a8ecff', '#2c6a9a', '#ffffff'], over: { mt: 'foot' }, still: true, idle: true, bare: true, hp: 0.9, pulse: { every: 2.2, first: 1.4, r: 2, eff: [M(1, 0.13), { t: 'status', s: 'slow', dur: 3 }], k: 'el_flake' }, end: { r: 2, eff: [M(1, 0.3)], k: 'el_break' } });
+K.pet('el_tower', { name: '궁전의 탑', size: 1.5, base: 'm_spirit', sprite: 'sk2_el_spire', c: ['#a8ecff', '#2c6a9a', '#ffffff'], over: { mt: 'foot' }, still: true, idle: true, bare: true, hp: 0.9, pulse: { every: 2.4, first: 1.4, r: 2, eff: [M(1, 0.06), { t: 'status', s: 'slow', dur: 3 }], k: 'el_flake' }, end: { r: 2, eff: [M(1, 0.18)], k: 'el_break' } });
 K.hero('elssa', { arch: 'turret', c: ['#a8ecff', '#2c6a9a', '#ffffff'],
   base: { name: '렛 잇 고', tg: 'tile', rng: [1, 6], area: 'r2', fx: 'frost', ic: 'gust', beats: [0.9],
     eff: [M(1.5), { t: 'status', s: 'slow', dur: 8 }, { t: 'gauge', v: -25 }, { t: 'wPet', pet: 'el_spire', n: 1, at: 'aim', dur: 7, cap: 1, k: 0.6, kh: 0.8 }],
@@ -112,7 +112,7 @@ K.hero('hisoka', { arch: 'chain', c: ['#ff6ab8', '#4a1c5a', '#fff0fa'],
     desc: '하얀 천을 덮었다 걷으면 모두의 등에 껌 줄이 붙어 있다. 하나가 맞으면 피해의 15%가 줄을 타고 간다 (마공의 40%까지). 바위째 당겨 한 점에 쿵. 둘레 3칸에 모두 마법 245%, 게이지 −55, 표식(+20%).' } });
 
 // ───────── 닥터 둠 · 분신: 똑같은 쇠가면 인형이 에워싼다 ─────────
-K.pet('dm_double', { name: '쇠 대역', base: 'm2_abbess', sprite: 'sk2_dm_double', c: ['#6ae07a', '#1c3a24', '#eaffea'], over: { rng: [1, 4], dtype: 'magic' }, hp: 0.9, taunt: { r: 3, dur: 3, every: 4 }, end: { r: 1, eff: [M(1, 0.2)], k: 'dm_gears' } });
+K.pet('dm_double', { name: '쇠 대역', size: 1.25, base: 'm2_abbess', sprite: 'sk2_dm_double', c: ['#6ae07a', '#1c3a24', '#eaffea'], over: { rng: [1, 4], dtype: 'magic' }, hp: 0.9, taunt: { r: 3, dur: 3, every: 4 }, end: { r: 1, eff: [M(1, 0.2)], k: 'dm_gears' } });
 K.state('dm_throne', { every: 9, k: 'dm_throne', pre: function (sim, u, dmg) { return dmg * 0.75; } });
 K.hero('doom', { arch: 'clone', c: ['#6ae07a', '#1c3a24', '#eaffea'],
   base: { name: '둠의 선고', tg: 'tile', rng: [1, 6], area: 'r2', fx: 'dark', ic: 'drain', beats: [1.0, 1.25, 1.5],
@@ -142,7 +142,7 @@ K.hero('hani', { arch: 'dash', c: ['#ff5a4a', '#8a2a1c', '#fff6e8'],
     desc: '비가 와도 달린다. 넘어진다. 1초 동안은 아무도 못 건드린다. 일어나 마지막 한 바퀴! 직선 5칸의 적에게 모두 315%, 두 칸 밀어내고 7초 둔화. 처음 자리로 돌아온다.' } });
 
 // ───────── 훈이 · 수호수: 뒤에 선 쇠 사람이 내 발차기를 따라 한다 ─────────
-K.pet('hn_giant', { name: '쇠 사람', base: 'm2_ogre', sprite: 'sk2_hn_giant', c: ['#5a7ac8', '#2a3048', '#ffe07a'], still: true, idle: true, hp: 1.5, taunt: { r: 2, dur: 3, every: 3 } });
+K.pet('hn_giant', { name: '쇠 사람', size: 1.5, base: 'm2_ogre', sprite: 'sk2_hn_giant', c: ['#5a7ac8', '#2a3048', '#ffe07a'], still: true, idle: true, hp: 1.5, taunt: { r: 2, dur: 3, every: 3 } });
 K.hero('hooni', { arch: 'beast', c: ['#5a7ac8', '#2a3048', '#ffe07a'],
   base: { name: '태권브이 출동', tg: 'self', area: 'r2', side: 'enemy', fx: 'slash', ic: 'brace', beats: [0.8, 1.25, 1.85],
     eff: [H(2.2, 0.25), { t: 'wPet', pet: 'hn_giant', n: 1, dur: 10, cap: 1, k: 0.6, kh: 1 }, H(2.2, 0.25, 1), H(2.2, 0.46, 2), { t: 'knock', n: 2, b: 2 }, { t: 'taunt', dur: 6, b: 2 }, { t: 'buff', s: 'shd', m: 0.9, stat: 'atk', dur: 10, to: 'self', b: 2 }],

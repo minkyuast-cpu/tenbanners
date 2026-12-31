@@ -112,8 +112,8 @@ K.hero('hannibal', { arch: 'flurry', c: ['#7fd4ff', '#1c3a7a', '#f4fdff'],
     desc: '여덟 자리를 번개로 옮겨 다니며 치고, 남은 잔상이 한꺼번에 모여 벼락이 된다. 모두 345%, 2.5초 동안 묶는다. 내 공격 +20% (10초). 그동안 처음 받는 공격 한 번은 저절로 피한다.' } });
 
 // ───────── 나미 · 설치: 먹구름에게 비, 바람, 번개를 차례로 시킨다 ─────────
-K.pet('zh_cloud', { name: '먹구름', base: 'm_griffin', sprite: 'sk2_zh_cloud', still: 1, idle: 1, bare: 1, c: ['#6a7fb0', '#28304e', '#ffb03a'] });
-K.pet('zh_storm', { name: '큰 먹구름', base: 'm_griffin', sprite: 'sk2_zh_storm', still: 1, idle: 1, bare: 1, c: ['#6a7fb0', '#1c2340', '#ffb03a'] });
+K.pet('zh_cloud', { name: '먹구름', size: 1.15, base: 'm_griffin', sprite: 'sk2_zh_cloud', still: 1, idle: 1, bare: 1, c: ['#6a7fb0', '#28304e', '#ffb03a'] });
+K.pet('zh_storm', { name: '큰 먹구름', size: 1.3, base: 'm_griffin', sprite: 'sk2_zh_storm', still: 1, idle: 1, bare: 1, c: ['#6a7fb0', '#1c2340', '#ffb03a'] });
 K.state('zh_sky', { every: 1.9, k: 'zh_sky', tick: function (sim, u, st) {
   var m = K.pets(sim, u, st.e.pet)[0], E = st.e.acts[st.n++], ids; if (!m || !E) return;
   ids = sub(sim, u, st.sid, m, { r: st.e.r, eff: E.eff, push: E.push }); m._zh = { a: E.a, t: sim.t }; say(sim, u, st.sid, m, 'zh_' + E.a, ids);
@@ -158,9 +158,9 @@ K.hero('hippocrates', { arch: 'time', c: ['#ffb347', '#7a3a10', '#fff4d0'],
 
 // ───────── 게토 · 군단: 삼킨 저주를 풀어놓고, 쓰러진 적도 삼켜 부린다 ─────────
 var GC = ['#8a5cc8', '#1c1230', '#ffd84a'], POP = { r: 1, eff: [{ t: 'dmg', m: 0.3, type: 'magic' }], k: 'gt_pop' }, POPX = { r: 1, eff: [{ t: 'dmg', m: 0.6, type: 'magic' }], k: 'gt_swirl', dur: 0.8 };
-K.pet('gt_centi', { name: '눈 지네', base: 'm_sword', sprite: 'sk2_gt_centi', c: GC, end: POP });
+K.pet('gt_centi', { name: '눈 지네', size: 1.4, base: 'm_sword', sprite: 'sk2_gt_centi', c: GC, end: POP });
 K.pet('gt_lamp', { name: '등불 물고기', base: 'm_griffin', sprite: 'sk2_gt_lamp', c: GC, hp: 0.8, end: POP });
-K.pet('gt_centi2', { name: '눈 지네', base: 'm_sword', sprite: 'sk2_gt_centi', c: GC, end: POPX });
+K.pet('gt_centi2', { name: '눈 지네', size: 1.5, base: 'm_sword', sprite: 'sk2_gt_centi', c: GC, end: POPX });
 K.pet('gt_lamp2', { name: '등불 물고기', base: 'm_griffin', sprite: 'sk2_gt_lamp', c: GC, hp: 0.8, end: POPX });
 K.state('gt_leash', { every: 0.4, tick: function (sim, u) { K.pets(sim, u).forEach(function (m) { if (/^gt_/.test(m.pet) && !m.wiPop) m.wiPop = { r: 1, p: 0.06 }; }); } });      // 사라질 때 곁의 아군도 조금 다친다 (약점 그대로)
 K.hero('frankenstein', { arch: 'legion', c: GC,
