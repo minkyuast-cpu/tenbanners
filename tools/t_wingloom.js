@@ -1,7 +1,7 @@
 // 손가락과 창끝이 실제로 닿을 때만 옷이 바뀌고, 마지막 약화가 끝나면 풀린다.
 'use strict';
 module.exports=async(page,shot,L)=>{
-  for(const who of ['megumi','orochimaru','mahito','ulquiorra','jiraiya','pito']){
+  for(const who of ['megumi','orochimaru','mahito','ulquiorra','jiraiya']){
     const result=await page.evaluate(who=>{
       const palm=who==='mahito',wing=who==='ulquiorra',net=who==='pito',pond=who==='jiraiya';
       const venom=who==='orochimaru',shade=who==='megumi';

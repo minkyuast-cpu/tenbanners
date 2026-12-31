@@ -1,6 +1,8 @@
 // 필살기와 계승기에서 실제로 들어간 타수, 피해 합계, 명령과 위치에 따른 차이.
 'use strict';
 const D=require('./load')(), A=require('node:assert/strict');
+// 필살기 대개편(sk2)으로 새로 설계한 위인은 박자를 제 손으로 적는다. 여기서는 옛 박자 틀만 보므로 고치기 전의 기술로 되돌려 잰다
+if(D.sk2)for(const k in D.sk2.WAS){const S=D.SKILLS[D.wiUlt(k.replace(/_x$/,''),/_x$/.test(k))];for(const i in S)delete S[i];Object.assign(S,JSON.parse(JSON.stringify(D.sk2.WAS[k])));}
 function fight(id,aw=true,opts={}) {
   const w=D.WI[id], base=D.wiUlt(id,aw), key=opts.inherit?D.ascUltSk(base):base;
   const s=D.SKILLS[key], t=s.tempo, sample=D.skillSample(w.cls,w,key,true);

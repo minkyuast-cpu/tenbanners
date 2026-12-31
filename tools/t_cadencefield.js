@@ -5,6 +5,7 @@ module.exports=async (page,shot,L)=>{
   const roster=require('./afterstroke-roster');
   const result=await page.evaluate(roster=>{
     const D=DS,G=D.G,cv=document.createElement('canvas'),duelView=new D.View(cv);
+    roster=roster.filter(r=>!(D.sk2&&D.sk2.HERO[r.id]));      // 새로 설계한 위인(sk2)은 겨눔과 박자가 달라 h_sk2 와 sk2pow 가 본다
     G.quiet=true;G.save.opt.cine='full';G.save.opt.speed=1;
     let fields=0,duels=0,inherited=0;
     const counts=[];
@@ -354,8 +355,8 @@ module.exports=async (page,shot,L)=>{
         if(field)fields++;else duels++;
       }
     }
-    return {fields,duels,inherited,errors:D.skfx.stat.err,counts};
+    return {n:roster.length,ex:roster.filter(r=>r.version==='8.7.28'||r.after).length,fields,duels,inherited,errors:D.skfx.stat.err,counts};
   },roster);
   console.log('hits',result.counts.join(','));
-  L.assert(result.fields===622&&result.duels===1244&&result.inherited===1180&&!result.errors,'들판 622회, 전당 양쪽 1244회와 계승 1180회');
+  L.assert(result.fields===result.n*2&&result.duels===result.n*4&&result.inherited===result.ex*4&&!result.errors,'들판 '+result.fields+'회, 전당 양쪽 '+result.duels+'회와 계승 '+result.inherited+'회');
 };
