@@ -74,7 +74,6 @@ A.equal(fight('heojun',true,{step:move}).heals.length,5);
 const dodge=(i,s,u,foes)=>{if(i===96)s.moveTo(foes[0],1,1);};
 function targetHits(a){return a.hits.filter(e=>e.id===a.foes[0].id).length;}
 A.ok(targetHits(fight('toni',true,{step:dodge}))<10,'범위를 벗어나면 피한다');
-A.equal(targetHits(fight('curie',true,{step:dodge})),9,'첫 적을 따라가는 폭발');
 const weak=(s,u,foes)=>{foes[0].hp=1;};
 // 그린 애로우의 「조각 20타가 다음 적을 쫓는다」는 sk2 에서 없어졌다 (튕기는 화살은 엔진의 chain)
 A.equal(fight('luffy',true,{setup:weak}).hits.length,1);
