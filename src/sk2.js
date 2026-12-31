@@ -297,6 +297,15 @@ function own(k, tail, base) { return k && X.KINDS[k + tail] ? k + tail : k && !t
 var aw0 = X.awakeStart, aw1 = X.awakeEnd;
 if (aw0) X.awakeStart = function (c) { if (c && c.S && c.S.sk2) return; return aw0.apply(this, arguments); };
 if (aw1) X.awakeEnd = function (c) { if (c && c.S && c.S.sk2) return; return aw1.apply(this, arguments); };
+// 소환수의 크기: K.pet 의 size (1.5 = 한 배 반). 발밑을 붙박아 키운다. 칸은 그대로 한 칸을 차지한다
+var du0 = V.drawUnit;
+V.drawUnit = function (g, v) {
+  var D = v && v.u && v.u.pet && K.PET[v.u.pet], z = D && D.size;
+  if (!z || z === 1 || v.ds) return du0.apply(this, arguments);
+  var cx = v.x * 16 + 8, cy = v.y * 16 + 15;
+  g.save(); g.translate(cx, cy); g.scale(z, z); g.translate(-cx, -cy);
+  try { return du0.apply(this, arguments); } finally { g.restore(); }
+};
 var h1 = V.handle1;
 V.handle1 = function (e, sim) {
   try {
