@@ -52,7 +52,7 @@ module.exports=async function(page,shot,L){
       modes.add(w.cls+'/'+p.mode);kinds.add(p.kind);
       const time=p.t;v.skFrame(0);if(p.t!==time)bad.push(key+' pause');
       let frames=0;
-      const kind=early[base],prop=kind||props.has(base),castState=v.skLast[p.caster]?.motionState;
+      const s2=D.sk2&&D.sk2.HERO[w.id],kind=s2?null:early[base],prop=!s2&&(kind||props.has(base)),castState=v.skLast[p.caster]?.motionState;      // sk2 로 새로 지은 필살기는 옛 손짓 소품이 없다
       if(prop){
         if(!castState||p.draw!==D.ultMotion.solo[w.id].scene||!Object.values(p).includes(castState))
           throw Error(key+' missing cast');

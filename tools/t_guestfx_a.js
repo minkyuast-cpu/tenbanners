@@ -9,6 +9,7 @@ module.exports = async function (page, shot, L) {
   // ① 걸린 것: 서른 명, 기본과 각성 모두 제 연출 (공용 연출은 guest 표시가 없다)
   var ids = await ev(function () { return DS.WI_PARODY_IDS.slice(0, 30); });      // 손님 영웅 목록의 앞 서른 명 (wi_parody · wi_parody2). 뒤에 붙는 묶음은 저마다 제 연출과 검사가 있다
   A(ids.length === 30, 'thirty guest heroes ' + ids.length);
+  ids = await ev(function (ids) { return ids.filter(function (id) { return !(DS.sk2 && DS.sk2.HERO[id]); }); }, ids);      // sk2 로 새로 지은 필살기는 옛 손님 조각을 쓰지 않는다 (tools/t_sk2_w*.js 가 본다)
   // 시전 상태를 받아 두 겹으로 그리는 전용 연출도 실제로 등록한 이름으로 검사한다.
   await ev(function () {
     window.__guestKind = function (id) {
