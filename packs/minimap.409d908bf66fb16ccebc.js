@@ -2239,6 +2239,8 @@ DS.yrBirth = function (s, pid, se) {
   if (M) lines.push('자라면 ' + (G ? G.name + ' ' : '') + M.name + '. ' + T.birthNote);
   var like = ''; try { like = DS.tmLikeLine ? DS.tmLikeLine(s, p) || '' : ''; } catch (x) { like = ''; }
   if (like) lines.push(like);
+  var kinArt=DS.kinArtOf(s,pid);
+  if (kinArt) lines.push('핏줄 고유기 · '+kinArt.name);
   var f1 = (T.birthN || [])[nth] || '', pool = (T.birth || []).slice(); if (pa.length) pool = pool.concat((T.birthPa || []).map(function (t) { return fill(t, { b: pa[seed % pa.length].name }); })); if (se >= 0 && T.birthSe && T.birthSe[se]) pool.push(T.birthSe[se]);
   return { pid: pid, k: 'birth', tier: 'full', name: name, sx: p.sx, tags: tags, lines: lines, pa: pa, feel: [f1, hpick(pool, seed)].filter(Boolean).join(' '), nth: nth, cls: hc ? hc.cls : '' };
 };

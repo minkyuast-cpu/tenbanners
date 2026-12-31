@@ -805,8 +805,8 @@ DS.partySpecs = function (save) {
   (DS.partySync ? DS.partySync(save) : save.party).forEach(function (id) {
     var ch = save.chars[id]; if (!ch || ch.down || ch.vac) return;
     var who = DS.bearer ? DS.bearer(save, ch) : null; if (DS.bearer && !who) return;
-    out.push(DS.cmdSpec(ch, id === save.hero, who));
-    DS.kinFight(save, id).forEach(function (m) { kin.push(DS.mercSpec(ch, m)); });
+    out.push(DS.partyCmdSpec(save, ch, who));
+    DS.kinFight(save, id).forEach(function (m) { kin.push(DS.partyMercSpec(save, ch, m)); });
   });
   return out.concat(kin);
 };
@@ -3543,6 +3543,7 @@ function birth(s, hp, sp, rnd) {
     var yp = mkP(s, { k: 'm', sn: houseSn(s, ch), n: y.ya.n, sx: y.ya.sx, gen: hp.gen + 1, pa: [hp.id, sp.id], ttl: ttl, type: type, g: g, m: 0, gv: 1, hb: 1 });
     yp.pot = pot; yp.st = 'young'; yp.ya = y.ya; yp.by = y.by; yp.ls = y.ls;      // 2.25.0: 이름은 바꿀 수 없다 (4.0.6 의 첫 한 번 무료 개명은 없어졌다)
     if (DS.tmBirth) DS.tmBirth(s, yp, hp, sp);      // r41 temper: 부모의 기질을 닮는다 (성년에 DS.tmSync 가 부대원에게 옮긴다)
+    DS.kinInherit(s, yp, entOf);
     return { t: 'birth', a: yp.id, young: 1, pa: [hp.id, sp.id], ev: logE(s, 'birth', yp.id, 0, { pa: [hp.id, sp.id], young: 1 }) };
   }
   var m = DS.addMerc(s, type, g, s.hero);
@@ -3550,6 +3551,7 @@ function birth(s, hp, sp, rnd) {
   var p = mkP(s, { k: 'm', sn: m.sn, n: m.n, sx: m.sx, gen: hp.gen + 1, pa: [hp.id, sp.id], ttl: m.ttl, type: type, g: g, m: m.id, gv: 1, hb: 1 });
   m.pid = p.id; m.pot = p.pot = pot;
   if (DS.tmBirth) m.tm = DS.tmBirth(s, p, hp, sp).slice();      // r41 temper
+  DS.kinInherit(s, p, entOf);
   var e = logE(s, 'birth', p.id, 0, { pa: [hp.id, sp.id] });
   return { t: 'birth', a: p.id, mid: m.id, pa: [hp.id, sp.id], ev: e };
 }
@@ -4180,6 +4182,7 @@ DS.linFix = function (s) {
   if (!old) { var zz = DS.ZONES && DS.ZONES[s.zone]; DS.linSettle(s, zz && !zz.town ? zz.name : ''); }      // 싸움 중에 꺼진 판: 쓰러진 지휘관은 그대로 죽음이 확정된다 (자리: 사냥터면 그 지역, 시나리오였으면 비워 둔다 → 글은 「전장」)
   DS.linPrune(s);      // r8 (tech 3): 가계도 밖 용병의 임시 사람 가지치기 (옛 저장에 쌓인 것도 여기서 준다)
   var hc = s.chars[s.hero]; if ((hc && hc.ps) || (s.mercs || []).some(function (m) { return m && m.h; })) DS.surSync(s);      // 2.15.1: 옛 저장의 어긋난 성을 가문 이름에 맞춘다 (본디 성은 osn · 3.x 모양은 DS.bnFix 가 옮긴 뒤 DS.mercTidy 에서)
+  for (k in Lr.P) DS.kinInherit(s, Lr.P[k], entOf);
 
   return s;
 };
@@ -5339,6 +5342,78 @@ DS.tmRankMsg = function (o) {
   return parts.join(' · ');
 };
 })();
+
+
+
+(function (D) {
+'use strict';
+var parts = {
+  tough:    ['태산','hurt', 'front','wall','수호'],
+  keen:     ['칼바람','high', 'mark','cut','쐐기'],
+  guard:    ['철벽','guard','front','brace','되치기'],
+  swift:    ['바람','run', 'both','order','진군'],
+  ward:     ['달빛','arrow','weak','cure','정화'],
+  deadeye:  ['매','low', 'mark','pierce','일침'],
+  brave:    ['사자','big', 'mark','smash','일격'],
+  medic:    ['봄비','aid', 'weak','warm','손길'],
+  survivor: ['불씨','risk', 'weak','escape','구원']
+};
+var fallback = {hp:'tough',atk:'keen',def:'guard',mag:'medic',res:'ward',spd:'swift'};
+function best(s,p) {
+  return D.tmLabel({type:p.type || (p.ya && p.ya.type),tm:D.tmOfP(s,p)}).top;
+}
+function has(o,k) { return typeof k==='string' && Object.prototype.hasOwnProperty.call(o,k); }
+function valid(a) {
+  return Array.isArray(a) && a.length===2 && has(a,'0') && has(a,'1') &&
+    a.every(function(k){ return has(parts,k) || has(fallback,k); });
+}
+D.kinInherit = function (s,p,ent) {
+  if (!p.hb) { delete p.kinArt; return; }
+  if (valid(p.kinArt)) return;
+  delete p.kinArt;
+  if (p.st!=='young' && p.st!=='live') return;
+  var ids=Array.isArray(p.tmpa) && p.tmpa.length===2?p.tmpa:p.pa, P=s.lin.P;
+  if (!Array.isArray(ids) || ids.length<2) return;
+  var a=P[ids[0]], b=P[ids[1]];
+  if (!a || !b || a===b || p===a || p===b || !a.id || !b.id) return;
+  function from(parent) {
+    var e=ent(s,parent);
+    if (parent.c && e) e=e.id===s.hero?e.ps:D.bearer(s,e,true);
+    var t=(e && e.t) || (parent.snap && parent.snap.t);
+
+    return has(parts,t) ? t : best(s,parent);
+  }
+  var swap=typeof p.tmf==='string' && p.tmf.charAt(D.TM_KEYS.indexOf(best(s,p)))==='1';
+  p.kinArt=swap ? [from(b),from(a)] : [from(a),from(b)];
+};
+D.kinArtOf = function (s,id) {
+  var p=id && s.lin && s.lin.P && s.lin.P[id], pair=p && p.hb && p.kinArt;
+  if (!valid(pair)) return null;
+  function part(k) { return parts[has(fallback,k)?fallback[k]:k]; }
+  function label(k) { return has(fallback,k)?D.TM_NAME[k]:D.TRAITS[k].name; }
+  var a=part(pair[0]), b=part(pair[1]);
+  return {id:'kin'+p.id, name:a[0]+'의 '+b[4], when:a[1], aim:b[2], act:b[3],
+    trigger:label(pair[0]), gift:label(pair[1])};
+};
+
+function bind(s,u,pid) {
+  var g=!u.wiSt && D.kinArtOf(s,pid);
+  if (g) u.kinArt=g;
+  return u;
+}
+D.partyCmdSpec = function(s,ch,who) {
+  var hero=ch.id===s.hero;
+  return bind(s,D.cmdSpec(ch,hero,who),hero?ch.pid:who && who.pid);
+};
+D.partyMercSpec = function(s,ch,m) {
+  return bind(s,D.mercSpec(ch,m),m.pid);
+};
+
+
+
+D.kinHits = function(L) { return D.tierOfL(L)>=5?3:4; };
+D.kinCD = function(L) { return D.tierOfL(L)>=8?9:D.SECOND_CD; };
+})(globalThis.DS);
 
 
 

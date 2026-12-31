@@ -769,7 +769,7 @@ function mercInfo(id, parent) {
     else if (ph) html += '<button class="row place pl2" data-goflag="' + ph.id + '">' + crestH(ph, 20) + '<span class="tx"><b>' + esc(pl.t) + '</b><small class="fx2">' + hFx(ph, pl.k === 'fol') + '</small></span><i class="go" aria-hidden="true">›</i></button>';
     html += statHead(key) + statBars(seat, m) + cmpBlock(key, seat, m);
     var bfl = DS.bearsFlag ? DS.bearsFlag(s, m) : null; if (!bfl && pl.k === 'sb' && ph) bfl = ph;      // r27: 태생 병과 (가주·막사면 그 가문과 맞는지)
-    html += trChips(m, bfl) + DS.secondCard(m.wi,m) + ultChip(m, key);
+    html += trChips(m, bfl) + DS.secondCard(m.wi,m) + DS.kinCard(DS.kinArtOf(s,m.pid),DS.pL(m)) + ultChip(m, key);
     html += lgSpouseRow('merc', m.id);      // r4 가문
     var rec = '<dl class="kv tr2"><dt>함께한 전투</dt><dd class="num">' + (m.b || 0) + '</dd><dt>처치</dt><dd class="num">' + (m.k || 0) + '</dd>' + natureRow(m) + (m.osn && !DS.classForHouse(m.osn) ? '<dt>옛 성</dt><dd>' + esc(m.osn) + '</dd>' : '') + (og && og.name ? '<dt>출신</dt><dd><b>' + esc(og.name) + '</b>' + (og.desc ? ' <small class="dim">' + esc(og.desc) + '</small>' : '') + '</dd>' : '') + '</dl>' + agRow(m);
     var parts = pl.k === 'bear' && ph ? DS.powerParts(s, ph, m) : pl.k === 'fol' && ph ? DS.mercParts(s, ph, m) : null;
@@ -802,7 +802,7 @@ function heroInfo(parent) {
     html += vitBars(u, ch.hp, ch.mp, p);
     html += '<button class="row place pl2" data-goflag="' + ch.id + '">' + crestH(ch, 20) + '<span class="tx"><b>' + esc(unitLabel(ch)) + ' 가주</b><small class="fx2">' + hFx(ch, false) + '</small></span><i class="go" aria-hidden="true">›</i></button>';
     html += statHead('h') + statBars(seat, p) + cmpBlock('h', seat, p);
-    html += trChips(p, ch) + DS.secondCard(p.wi,p) + ultChip(p, 'h');
+    html += trChips(p, ch) + DS.secondCard(p.wi,p) + DS.kinCard(DS.kinArtOf(s,ch.pid),DS.pL(p)) + ultChip(p, 'h');
     html += (heroSpouse() ? wedBox() : '') + lgSpouseRow('ch', ch.id);      // r16 person: 혼인 칸 · 2.6.0: 혼인 전에는 집안 줄 하나만 (「배우자 고르기」 단추가 둘이던 것)
     html += personMore('h', seat, p, DS.powerParts(s, ch, p), '<dl class="kv tr2">' + natureRow(p) + '</dl>' + agRow(ch));
     if (DS.rnBtn) html += DS.rnBtn('c', ch.id);
@@ -2074,6 +2074,11 @@ DS.showPromo = function (p, cb) {
   var pgq = DS.gradeOfCh(G.save, ch), pfr = function (spr) { return DS.gfr(pgq, spr, { lord: ch.id === G.save.hero, who: ch.id === G.save.hero ? 'c' + ch.id : bw ? 'm' + bw.id : '', cls: 'x' }); };
   var student = ch.id === G.save.hero ? ch.ps : bw;
   var second = !p.fused && p.from < 2 && p.to >= 2 && student ? DS.secondCard(student.wi,student,true) : '';
+  var art = student && !p.fused && DS.kinArtOf(G.save,ch.id===G.save.hero?ch.pid:student.pid);
+  if (art && (p.from < 5 && p.to >= 5 || p.from < 8 && p.to >= 8)) {
+    var step = p.to >= 8 ? '다시 쓰기까지 12초 → 9초' : '기본 공격 4회 → 3회 적중';
+    second += '<p class="tmb">핏줄 고유기 · <b>'+esc(art.name)+'</b><br>'+step+'</p>';
+  }
   var o = overlay('<div class="result promo res2"><p class="eyebrow">' + (p.fused ? p.fused + ' 합일' : '승급') + '</p><h2>' + p.to + '단 ' + esc(DS.tierName(ch.cls, p.to, ch.tk)) + '</h2>' +
     '<div class="evo' + (pl ? ' keep' : '') + '">' + (p.fused ? '' : pfr(charSpr(ch, 4, p.from)) + '<span class="arr">▶</span>') + pfr(charSpr(ch, 5, p.to)) + '</div>' +
     '<p class="rn">' + esc(DS.charName(ch)) + (p.fused ? '. 두 가주를 받아들여 하나가 되었다' : pl && p.to < 8 ? '. 단이 올랐다' : '. 모습이 바뀌었다') + '</p>' +
@@ -2418,10 +2423,13 @@ function charSheet(id, parent) {
     var weapon = DS.gear(ch.w), asura = DS.asura && weapon && (weapon.core === DS.asura.id || weapon.core === DS.asura.trueId);
     var unique = bw && DS.secondInfo(bw.wi);
     var auto = unique ? ['2단 고유기 · ' + unique.name + (DS.tierOfL(DS.pL(bw)) >= 2 ? ' (자동)' : ' (잠김)')] : [];
+    var kinArt = bw && DS.kinArtOf(s, ch.id===s.hero?ch.pid:bw.pid);
+    if (kinArt) auto.push('핏줄 고유기 · '+kinArt.name+' (자동)');
     if (asura) auto.unshift('무기 필살기 · '+DS.SKILLS[weapon.fx.ult].name);
     html += foldBtn('csk', '기술 ' + nHas + (skl.length > nHas ? ' <i class="own">/ ' + skl.length + '</i>' : ''), pills(auto.concat(skl.filter(function (sk) { return t >= sk[1]; }).map(function (sk) { return DS.SKILLS[sk[0]].name; }))) || '없음');
     if (FOLD.csk) {
       if (unique) html += DS.secondCard(bw.wi, bw);
+      if (kinArt) html += DS.kinCard(kinArt,DS.pL(bw));
       if (asura) html += '<button class="btn small" data-asura-watch>'+esc(DS.SKILLS[weapon.fx.ult].name)+' · 필살기 보기</button>';
       skl.forEach(function (sk) {
         var S = DS.SKILLS[sk[0]], has = t >= sk[1];
@@ -3782,6 +3790,7 @@ function lgCard(id, parent) {
       (!p.alive && R.lw ? '<dt>마지막 말</dt><dd class="lw">「' + esc(R.lw) + '」</dd>' : '') +
       (!p.alive && DS.funeralDl ? DS.funeralDl(G.save, p.id) : '') +      // 2.16.0: 장례에 온 이 (funeral.js)
       (p.m ? '<dt>전공</dt><dd><span class="schips">' + DS.chip('함께한 전투', String(p.m.b || 0)) + DS.chip('쓰러뜨린 적', String(p.m.k || 0)) + (DS.mercTitle && DS.mercTitle(p.m) ? '<span class="sch tag">「' + esc(DS.mercTitle(p.m)) + '」</span>' : '') + '</span></dd>' : '') + '</dl>';
+    if (p.alive) html += DS.kinCard(DS.kinArtOf(G.save,p.id),p.young?0:DS.pL(p.m || p.ch));
     var ev = lgEvents().filter(function (e) { return e.who.indexOf(String(p.id)) >= 0; });
     if (ev.length) html += '<h4>기록</h4>' + lgChronHtml(ev, true);
     if (DS.rnBtn) html += DS.rnBtn('p', p.id);      // r10 social: 개명권 (대장·용병·아이 — 그 밖의 사람은 빈 글)
@@ -4054,7 +4063,9 @@ function lgBirthShow(evs, cb, seen) {
 function tmBirthLine(pid, sm) {
   var L = LS(), p = L && L.P[pid]; if (!p || !DS.tmLikeLine) return '';
   var t = lgTry(function () { return DS.tmLikeLine(G.save, p); }) || '', lb = lgTry(function () { return DS.tmLabel({ type: p.type || (p.ya && p.ya.type), tm: DS.tmOfP(G.save, p) }); });
-  return t ? (sm ? '<small class="tmb">' : '<p class="tmb">') + '<i class="tmk">기질</i>' + esc(t) + (lb && lb.names.length ? ' <b>「' + esc(lb.text) + '」</b>' : '') + (sm ? '</small>' : '</p>') : '';
+  var art = DS.kinArtOf(G.save,pid);
+  var note = !art ? '' : sm ? '<small>핏줄 고유기 · '+esc(art.name)+'</small>' : DS.kinCard(art,0);
+  return note + (t ? (sm ? '<small class="tmb">' : '<p class="tmb">') + '<i class="tmk">기질</i>' + esc(t) + (lb && lb.names.length ? ' <b>「' + esc(lb.text) + '」</b>' : '') + (sm ? '</small>' : '</p>') : '');
 }
 DS.showBirth = function (pidOrEv, cb) { lgBirthShow([typeof pidOrEv === 'object' ? pidOrEv : { a: pidOrEv }], cb); };
 

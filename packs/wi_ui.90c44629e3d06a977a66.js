@@ -275,6 +275,16 @@ DS.secondCard = function (id, who, promo) {
     '<strong>'+esc(t.name)+'</strong><div class="second-if">'+esc(t.when)+'</div>'+
     '<div class="second-do"><span>'+esc(t.aim)+'</span> '+esc(t.effect)+'</div></div>';
 };
+DS.kinCard = function (g,L) {
+  if (!g) return '';
+  var t=DS.kinInfo(g,L || 1), tier=DS.tierOfL(L || 1);
+  var step=tier<5?'5단에 3회로 단축':tier<8?'8단에 9초 간격':'최종 성장';
+  return '<div class="second-card active kin-card"><div class="second-top"><span>핏줄 고유기</span><span>'+
+    (L?'자동':'15살부터 자동')+' · '+t.cd+'초 간격</span></div><strong>'+esc(t.name)+'</strong>'+
+    '<div class="second-if"><b class="kin-from">'+esc(g.trigger)+'</b> '+esc(t.when)+'</div>'+
+    '<div class="second-do"><b class="kin-from">'+esc(g.gift)+'</b> '+esc(t.aim)+' · '+esc(t.effect)+'</div>'+
+    '<div class="kin-step">'+esc(t.backup)+'<br>'+step+'</div></div>';
+};
 function searchKey(r) {
   var w = r.w, sk = DS.SKILLS[DS.wiUlt(w.id,false)], up = DS.SKILLS[DS.wiUlt(w.id,true)];
   var words = [sk.name, up.name, DS.wiSkillText(sk), DS.wiSkillText(up)];
@@ -1996,20 +2006,33 @@ var effects = {
 function defensive(k) { return k === 'save' || k === 'guard' || k === 'arrow' || k === 'aid'; }
 DS.secondInfo = function (id) {
   var g = book[id]; if (!g || !g.name) return null;
+  return describe(g);
+};
+function describe(g) {
   var t = g.when, a = g.aim, w = when[t], aim = aims[a];
   if (a === 'both') aim = defensive(t) ? '나와 맞은 동료' : '나와 가장 가까운 동료';
   if (a === 'mark' && (defensive(t) || /^(hurt|shot|close|risk)$/.test(t))) aim = '때린 적';
   if (!defensive(t) && !/^(hurt|shot|close|risk|cast)$/.test(t)) w = '기본 공격 · ' + w;
   return {name:g.name, when:w, aim:aim, effect:effects[g.act], cd:CD};
+}
+DS.kinInfo = function (g,L) {
+  var info=describe(g);
+  info.cd=DS.kinCD(L);
+  info.backup='조건을 못 채워도 기본 공격 '+DS.kinHits(L)+'회 적중 시 발동';
+  return info;
 };
 function field(s) { return (s.mode === 'scn' || s.mode === 'zone') && s.expRound == null && !s.result; }
 var ME = 'ally', VS = false;      // 7.2.0 도전 결투(sim.vs): 고유기를 쓰는 사람의 편에서 본다. 다른 싸움은 언제나 ally
 function see(s, side, f) { ME = s.vs ? side : 'ally'; VS = !!s.vs; try { return f(); } finally { ME = 'ally'; VS = false; } }
 function friend(a) { return a.side === ME && !a.dead && !a.veil && !a.gone && (VS || !a.arena) && (a.role === 'cmd' || a.role === 'merc'); }
 function foe(s, a) { return a && (VS ? a.side !== ME && a.side !== 'neutral' : a.side === 'enemy') && a.hp > 0 && !a.dead && !a.veil && !a.gone && (VS || !a.arena && a.aggro) && !(a.calmT > s.t || a._invT > s.t); }
-function talent(u) { return u.wiSt && friend(u) && DS.tierOfL(u.L) >= 2 && book[u.wiSt]; }
+function talent(u) {
+  if (u.kinArt && !VS && friend(u)) return u.kinArt;
+  return u.wiSt && friend(u) && DS.tierOfL(u.L) >= 2 && book[u.wiSt];
+}
 function memo(u) {
-  if (!u._second || u._second.id !== u.wiSt) u._second = {id:u.wiSt, n:0, ready:0};
+  var id=u.kinArt?u.kinArt.id:u.wiSt;
+  if (!u._second || u._second.id !== id) u._second = {id:id, n:0, ready:0};
   return u._second;
 }
 function hp(a) { return a.hp / a.mhp; }
@@ -2209,8 +2232,11 @@ function fire(s,u,g,v,mate) {
     if (effect(s,u,b,g.act,1/Math.sqrt(list.length),list[1-i])) done.push(b.id);
   });
   if (!done.length) return;
-  m.ready=s.t+CD;
-  s.emit({t:'second',id:u.id,wi:g.id,ids:done,help:list[0].side===ME});
+  var event={t:'second',id:u.id,wi:g.id,ids:done,help:list[0].side===ME};
+  if (g===u.kinArt) {
+    m.n=0; m.ready=s.t+DS.kinCD(u.L); event.kinArt=g;
+  } else m.ready=s.t+CD;
+  s.emit(event);
 }
 
 function follow(s,u,v) {
@@ -2231,9 +2257,11 @@ function hit2(s,u,v,before) {
   if (!field(s) || !friend(u) || (v.arena && !VS)) return;
   var g=talent(u), t=g && g.when, m=g && memo(u), last=m && m.last, team=v._secondBy && v._secondBy!==u.id && s.t-v._secondAt<=4;
   v._secondBy=u.id; v._secondAt=s.t;
-  if (m) { m.last=v.id; m.n++; }
+  if (m) { m.last=v.id; if (!u.kinArt || m.ready<=s.t) m.n++; }
   if (v._second_seed || v._second_relay || u._second_aim || u._second_firehand) follow(s,u,v);
   if (!g || m.ready>s.t || s.result || u.dead) return;
+
+  if (u.kinArt && m.n>=DS.kinHits(u.L)) { fire(s,u,g,v); return; }
   if (v.dead) { if (t==='kill') fire(s,u,g,null); return; }
   if (!foe(s,v)) return;
   var ok=false;
