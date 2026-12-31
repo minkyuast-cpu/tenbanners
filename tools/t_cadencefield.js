@@ -59,7 +59,8 @@ module.exports=async (page,shot,L)=>{
       tinker:['0.617,0.617,0.802','0.772,0.772,1.004'],
       snape:['1.03,1.03,1.441','1.265,1.265,1.77']
     };
-    for(const {id,cls,version,after} of roster)for(const big of [false,true]){
+    // sk2 로 새로 지은 필살기는 옛 동작 조각(motionState)이 없다. 그 장면은 tools/h_sk2.js 와 tools/sk2film.js 가 본다
+    for(const {id,cls,version,after} of roster.filter(o=>!(D.sk2&&D.sk2.HERO[o.id])))for(const big of [false,true]){
       const base=D.wiUlt(id,big),w=D.WI[id];
       const spec=D.arenaSpec(G.save,'h');
       Object.assign(spec,{cls,ult:base,wiShow:id,wiShowA:big,name:w.n});
@@ -354,8 +355,11 @@ module.exports=async (page,shot,L)=>{
         if(field)fields++;else duels++;
       }
     }
-    return {fields,duels,inherited,errors:D.skfx.stat.err,counts};
+    // 옛 수(들판 622 · 전당 1244 · 계승 1180)에서 sk2 로 옮긴 영웅의 몫을 뺀다
+    const keep=roster.filter(o=>!(D.sk2&&D.sk2.HERO[o.id])),want={f:keep.length*2,d:keep.length*4,i:keep.filter(o=>o.version==='8.7.28'||o.after).length*4};
+    return {fields,duels,inherited,want,errors:D.skfx.stat.err,counts};
   },roster);
   console.log('hits',result.counts.join(','));
-  L.assert(result.fields===622&&result.duels===1244&&result.inherited===1180&&!result.errors,'들판 622회, 전당 양쪽 1244회와 계승 1180회');
+  const W=result.want;
+  L.assert(result.fields===W.f&&result.duels===W.d&&result.inherited===W.i&&!result.errors,'들판 '+W.f+'회, 전당 양쪽 '+W.d+'회와 계승 '+W.i+'회 ('+result.fields+'/'+result.duels+'/'+result.inherited+')');
 };
