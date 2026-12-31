@@ -58,9 +58,10 @@ module.exports = async function (page, shot, L) {
       n++; hits += count;
       if (impact) local++; else skipped.push(id);
       for (const num of v.floats) if (num.ult) durations.push(num.delay);
-      if (w.id === 'jumong' && (marks.size !== 5 || durations.length !== 5 || new Set(durations).size < 4 || Math.max(...durations) > 0.161)) bad.push(id + ' 화살');
+      const sk2 = D.sk2 && D.sk2.HERO[w.id];      // 새로 설계한 위인은 옛 전용 조각(화살 깃, 국경)을 쓰지 않는다
+      if (!sk2 && w.id === 'jumong' && (marks.size !== 5 || durations.length !== 5 || new Set(durations).size < 4 || Math.max(...durations) > 0.161)) bad.push(id + ' 화살');
       // sk2: 이순신은 거북선 소환으로 바뀌어 옛 물결 조각을 쓰지 않는다 (src/sk2_5a.js)
-      if (w.id === 'gwanggaeto' && (!figs.has(aw ? 'gwang_sun' : 'gwang_rear') || count !== marks.size * (aw ? 15 : 6))) bad.push(id + ' 국경');
+      if (!sk2 && w.id === 'gwanggaeto' && (!figs.has(aw ? 'gwang_sun' : 'gwang_rear') || count !== marks.size * (aw ? 15 : 6))) bad.push(id + ' 국경');
       if (figs.size) seen[id] = [count, marks.size, ...figs];
       if (w.id === 'jumong' && aw) {
         const u = sim.units.find(u => u.side === 'enemy');
@@ -71,10 +72,10 @@ module.exports = async function (page, shot, L) {
     }
     for (const w of D.WI_LIST) for (const aw of [false,true]) test(w, aw, '');
     for (const name of ['jumong','gwanggaeto','yisunsin','liubei']) for (const mode of ['lite','calm','fast']) test(D.WI[name], true, mode);
-    return { n, hits, local, skipped, types:[...types], seen, limit, bad, err:X.stat.err, same:before===JSON.stringify(D.G.save) };
+    return { n, hits, local, skipped, types:[...types], seen, want: ['jumong','gwanggaeto'].filter(i => !(D.sk2 && D.sk2.HERO[i])).length * 2, limit, bad, err:X.stat.err, same:before===JSON.stringify(D.G.save) };
   });
   console.log(JSON.stringify(r));
-  L.assert(r.n >= 202 && r.local >= 202 && r.types.length === 4 && Object.keys(r.seen).length === 4 && !r.bad.length && !r.err && r.same, '전용 필살기와 표시 설정');
+  L.assert(r.n >= 202 && r.local >= 202 && r.types.length === 4 && Object.keys(r.seen).length === r.want && !r.bad.length && !r.err && r.same, '전용 필살기와 표시 설정');
   // 도감에서 본 동작 이름으로 실제 비교 창을 찾고, 다시 보기에도 같은 동작이 남는지 본다.
   const shelf = '.sg-layer:not(.ghost) .sg-book ', pair = '.sg-layer:not(.ghost) .sg-pair ';
   const tap = async sel => { await page.locator(sel).first().tap({ timeout: 9000 }); await L.sleep(320); };
