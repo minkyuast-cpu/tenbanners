@@ -27,7 +27,7 @@ module.exports = async function (page, shot, L) {
       if (/[—–]|위력|대장(?!간|장이)|undefined|NaN/.test(txt)) bad.push(id + ':word');
       if (Array.from(w.n).length > 8 || Array.from(w.lw).length > 24 || Array.from(w.ep).length > 40 || w.an.length !== 3) bad.push(id + ':len');
       if (w.cls === 'mar' && (!/^악!/.test(w.q) || !/것(이다|입니다)[.!]$/.test(w.q) || !/것(이다|입니다)[.!]$/.test(w.lw) || w.sk.fl !== w.q)) bad.push(id + ':marine');
-      if (!DS.SKILLS['w_' + id] || !DS.SKILLS['w_' + id + '_x'] || DS.SKILLS['w_' + id].name !== w.sk.name || DS.SKILLS['w_' + id + '_x'].name !== w.sk.aw.name) bad.push(id + ':ult');
+      if (!DS.SKILLS['w_' + id] || !DS.SKILLS['w_' + id + '_x'] || (!(DS.sk2 && DS.sk2.HERO[id]) && (DS.SKILLS['w_' + id].name !== w.sk.name || DS.SKILLS['w_' + id + '_x'].name !== w.sk.aw.name))) bad.push(id + ':ult');      // sk2 로 다시 지은 영웅은 기술 이름이 새것이다
       if (typeof DS.WI_CON[w.con.k] !== 'function' || !/^pOpn[A-Z]/.test(w.con.k)) bad.push(id + ':con');
     });
     return bad;

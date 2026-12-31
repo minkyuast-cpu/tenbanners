@@ -136,7 +136,8 @@ S.run = function (id, o) {
   r.pend = sim.sq.length; r.zleft = sim.zn.length; r.err = X.err - err0; r.ran = (X.runs[id] || 0) - runs0; r.lastErr = DS.skfx.lastErr || '';
   r.peak = { parts: X.parts, shapes: X.shapes, fx: X.fx, rings: X.rings, lines: X.lines, q: X.q, over: X.over };
   var live = c.sim.units.some(function (m) { return !m.dead && (m.pet || m.sk2S || m.sk2F); }) || (c.sim._sk2O || []).length || (c.sim._sk2T || []).length;      // sk2: 소환수 · 덫 · 맴도는 무기 · 상태가 살아 있는 동안은 그 그림이 남는 것이 맞다
-  r.view = { fx: live ? 0 : V.skfx.length, q: V.skq.length, seq: Object.keys(V.skSeq).length, zone: Object.keys(V.skZone).length, tele: Object.keys(V.tele).filter(function (t) { return t.charAt(0) === 'q'; }).length, poses: V.skPoses.length };
+  r.view = { fx: live || K.sk2 ? 0 : V.skfx.length,      // 새로 설계한 필살기는 오래 남는 그림(자리, 기운, 발밑 테)이 설계다. 남는 그림은 tools/sk2-check.js 가 17초 뒤에 본다
+    q: V.skq.length, seq: Object.keys(V.skSeq).length, zone: Object.keys(V.skZone).length, tele: Object.keys(V.tele).filter(function (t) { return t.charAt(0) === 'q'; }).length, poses: V.skPoses.length };
   r.screen = { shake: shakeMax, flash: flashMax, stop: stopMax, streak: streak, wash: washMax };
   var cc = V.skLast && V.skLast[c.u.id]; r.ctx = cc && cc.id === id ? { pn: cc.pn, sn: cc.sn, dn: cc.dn, gn: cc.gn, B: { parts: cc.B.parts, shapes: cc.B.shapes, decal: cc.B.decal, ghost: cc.B.ghost } } : null;
   r.want = { beats: K.beats ? K.beats.length : K.fall ? 1 : 0, zticks: K.zone ? Math.floor(K.zone.dur / (K.zone.every || 1) + 1e-6) : 0, dmg: (K.eff || []).some(function (e) { return e.t === 'dmg'; }) };

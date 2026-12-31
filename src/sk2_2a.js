@@ -112,9 +112,9 @@ hero('skat', { arch: 'legion', c: ['#e05848', '#1c1014', '#ffe8b0'],
 
 // ── 캐시: 한 걸음마다 커져서 길이 넓어진다
 hero('cassie', { arch: 'dash', c: ['#c070e8', '#2c1444', '#ffe8ff'],
-  base: { name: '한 걸음에 한 뼘', tg: 'dir', len: 5, fan: 1, ride: 'split', dash: true, side: 'enemy', fx: 'charge', ic: 'hoof', beats: [0.42, 0.85], eff: [{ t: 'dmg', m: 0.8 }, { t: 'dmg', m: 1.42, b: 1 }, { t: 'knock', n: 2, b: 1 }],
+  base: { name: '한 걸음에 한 뼘', tg: 'dir', len: 5, fan: 1, ride: null, dash: true, side: 'enemy', fx: 'charge', ic: 'hoof', beats: [0.42, 0.85], eff: [{ t: 'dmg', m: 0.8 }, { t: 'dmg', m: 1.42, b: 1 }, { t: 'knock', n: 2, b: 1 }],
     desc: '달릴수록 커져서 발자국도 커진다. 직선 5칸을 밟는데 앞으로 갈수록 옆 칸까지 넓어진다. 두 번 모두 240%, 두 칸 밀어낸다. 멈추는 법은 아직 배우는 중이다.' },
-  aw: { name: '나 좀 봐', tg: 'dir', len: 5, fan: 1, ride: 'split', dash: true, side: 'enemy', fx: 'charge', ic: 'hoof', beats: [0.4, 0.8, 1.35, 1.75], eff: [{ t: 'dmg', m: 0.6 }, { t: 'dmg', m: 0.76, b: 1 }, { t: 'dmg', m: 0.76, b: 2 }, { t: 'dmg', m: 1.12, b: 3 }, { t: 'knock', n: 2, b: 3 }, { t: 'status', s: 'slow', dur: 7, b: 3 }],
+  aw: { name: '나 좀 봐', tg: 'dir', len: 5, fan: 1, ride: null, dash: true, side: 'enemy', fx: 'charge', ic: 'hoof', beats: [0.4, 0.8, 1.35, 1.75], eff: [{ t: 'dmg', m: 0.6 }, { t: 'dmg', m: 0.76, b: 1 }, { t: 'dmg', m: 0.76, b: 2 }, { t: 'dmg', m: 1.12, b: 3 }, { t: 'knock', n: 2, b: 3 }, { t: 'status', s: 'slow', dur: 7, b: 3 }],
     desc: '커진 채로 달려갔다가 온 길을 되밟는다. 앞으로 갈수록 넓어지는 직선 5칸을 네 번 밟아 모두 320%. 두 칸 밀고 7초 느리게 한다. 아빠보다 크다.' } });
 
 // ── 샘: 날개를 접어 동료를 덮고, 막은 만큼 달아오른 깃을 쏜다

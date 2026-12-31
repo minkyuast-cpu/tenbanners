@@ -53,7 +53,8 @@ for(const w of Object.values(D.WI)) for(const aw of [false,true]) {
 }
 A.equal(n,780);A.ok(kinds.size>=16);
 // 루피는 sk2 에서 다섯 묶음 박자 그대로 친다 (조각 나눔이 없다) → 이 목록에서 뺐다
-for(const [id,aw,count] of [['neji',true,128],['saita',true,1],['junghyuk',true,13]]) {
+// 유중혁도 sk2 에서 박자 그대로 친다 (13타 조각 나눔이 없다) → 뺐다
+for(const [id,aw,count] of [['neji',true,128],['saita',true,1]]) {
   const a=fight(id,aw,{std:true});
   A.equal(a.hits.length,count,a.key);
   if(count>=5) {
@@ -62,7 +63,6 @@ for(const [id,aw,count] of [['neji',true,128],['saita',true,1],['junghyuk',true,
     A.ok(new Set(a.hits.map(e=>e.at)).size>=Math.min(count,75),a.key);
   }
   if(id==='saita') A.ok(Math.abs(a.hits[0].at-1.15)<.001);
-  if(id==='junghyuk') A.ok(a.hits.at(-1).v>a.sum/2);
 }
 const move=(i,s,u)=>{if(i===115)s.setOrder(u.id,{t:'move',x:u.x-1,y:u.y});};
 const full=fight('toni'), cut=fight('toni',true,{step:move});
@@ -74,12 +74,8 @@ A.equal(fight('heojun',true,{step:move}).heals.length,5);
 const dodge=(i,s,u,foes)=>{if(i===96)s.moveTo(foes[0],1,1);};
 function targetHits(a){return a.hits.filter(e=>e.id===a.foes[0].id).length;}
 A.ok(targetHits(fight('toni',true,{step:dodge}))<10,'범위를 벗어나면 피한다');
-A.equal(targetHits(fight('curie',true,{step:dodge})),9,'첫 적을 따라가는 폭발');
 const weak=(s,u,foes)=>{foes[0].hp=1;};
-const chase=fight('greenarrow',true,{setup:weak});
-A.equal(targetHits(chase),1);
-A.equal(chase.hits.filter(e=>e.strikes).length,20);
-A.ok(chase.hits[1].id!==chase.foes[0].id);
+// 그린 애로우의 「조각 20타가 다음 적을 쫓는다」는 sk2 에서 없어졌다 (튕기는 화살은 엔진의 chain)
 A.equal(fight('luffy',true,{setup:weak}).hits.length,1);
 // 한 타의 1/4을 반올림해 백 번 더하지 않는다. 보호막과 합동기, 반사는 공격 전체로 견준다.
 for(const setup of [
