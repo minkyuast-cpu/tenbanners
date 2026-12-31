@@ -3,7 +3,9 @@
 module.exports=async(page,shot,L)=>{
   const all=require('../docs/ultimate-progress.json');
   const ids=process.env.IMPACT==='1'&&require('../docs/ultimate-impact.json').releases.at(-1).ids;
-  const roster=ids?all.filter(w=>ids.includes(w.id)):all;
+  // 390명을 다 보면 20분을 넘는다. regress.sh 는 PROL_PART=a (앞 절반) · b (뒤 절반) 로 나눠 돌린다. 값이 없으면 전부.
+  const part=process.env.PROL_PART, cut=Math.ceil(all.length/2);
+  const roster=ids?all.filter(w=>ids.includes(w.id)):part==='a'?all.slice(0,cut):part==='b'?all.slice(cut):all;
   const {width,height}=page.viewportSize();
   L.assert(all.length===390&&roster.length>0&&(!ids||roster.length===ids.length),'검사 대상 '+roster.length+'명');
   await L.newGame(page,{cls:'cav',hero:'drogo'});await L.closeAll(page);

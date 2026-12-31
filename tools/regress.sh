@@ -16,6 +16,6 @@ one() {
   else echo "NONE $n" >> "$O/SUMMARY"; fi
 }
 export -f one; export TB D O
-ls "$TB"/tools/t_*.js | sort | sed -E 's#^(.*/t_prologue\.js)$#\1:a\n\1:b\n\1:c#; s#^(.*/t_portrait\.js)$#\1:a\n\1:b\n\1:c\n\1:d#' | awk -v k="$K" -v n="$N" '(NR - 1) % n == k - 1' | xargs -P "$P" -I{} bash -c 'one {}'
+ls "$TB"/tools/t_*.js | sort | sed -E 's#^(.*/t_prologue\.js)$#\1:a\n\1:b\n\1:c#; s#^(.*/t_portrait\.js)$#\1:a\n\1:b\n\1:c\n\1:d#; s#^(.*/t_afterstroke\.js)$#\1:a\n\1:b#' | awk -v k="$K" -v n="$N" '(NR - 1) % n == k - 1' | xargs -P "$P" -I{} bash -c 'one {}'
 echo DONE >> "$O/SUMMARY"
 echo "$(grep -c '^PASS' "$O/SUMMARY") pass, $(grep -cE '^(FAIL|NONE)' "$O/SUMMARY") not passed"; ! grep -E '^(FAIL|NONE)' "$O/SUMMARY"      # 떨어진 것이 있으면 이름을 보이고 1, 없으면 0 으로 끝난다
