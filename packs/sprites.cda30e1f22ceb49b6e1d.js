@@ -2525,6 +2525,29 @@ function headBack(g, S) {
   if (HAIRLESS[h]) return;
   if (isF(S)) part(g, function (g) { g.moveTo(17, 22); g.quadraticCurveTo(13.5, 34, 16, 43); g.quadraticCurveTo(20, 45.5, 25, 43); g.lineTo(30, 30); g.lineTo(30, 14); g.quadraticCurveTo(20, 13, 17, 22); g.closePath(); }, sh1(hc), { sd: 1.6 });
 }
+
+function specialEye(g, style, x, y, w, ry, sc) {
+  var r = style.round || 2.05, h = style.round || (style.height || 3);
+  var c = style.color || style;
+  g.save(); g.translate(x, y); g.scale(w * sc, ry / 3);
+  g.beginPath(); E(g, 0, 0, r, h); g.fillStyle = '#2a2030'; g.fill();
+  g.clip();
+  if (style.round) {
+    dot(g, 0, 0, r - .41, c);
+    if (style.pupil) dot(g, .23, 0, r * .4, style.pupil);
+  } else {
+    var size = style.size || 1.52, py = style.pupil ? 0 : h * .13;
+    dot(g, 0, py, size, c);
+    if (!style.pupil && h > 2) {
+      dot(g, 0, -.28, size * .55, 'rgba(24,14,36,.57)');
+      curve(g, -.77, 1.28, 0, 1.86, .89, 1.1, 'rgba(255,243,210,.7)', .36);
+    }
+    if (style.pupil) dot(g, 0, style.drop || 0, size * (style.ring ? .66 : .43), style.pupil);
+    if (style.ring) dot(g, 0, 0, size * .31, c);
+  }
+  if ((!style.round || !style.pupil) && h > 1) dot(g, -.61, -h * .46, Math.min(h * .27, .72), '#fffaf0');
+  g.restore();
+}
 function face(g, S, cx, cy, sc) {      // 오른쪽 3/4 얼굴: 눈 둘 · 눈썹 · 입 · 볼
   var pose = S.pose || '', el = S.age === 'elder', f = isF(S), skin = S.C('s');
   if (S.act && !el) pose = S.act.mood || pose;
@@ -2534,13 +2557,22 @@ function face(g, S, cx, cy, sc) {      // 오른쪽 3/4 얼굴: 눈 둘 · 눈�
     ry *= S.act.eye;
     ex[0] += S.act.look; ex2[0] += S.act.look;
   }
-  if (pose === 'hit') { [ex, ex2].forEach(function (e, i) { line(g, [e[0] - 1.7, e[1] - 1.6, e[0] + 1.3 * (i ? -1 : 1) * 0 + 1.2, e[1], e[0] - 1.7, e[1] + 1.6], linec, 1.0); }); curve(g, cx + 4, cy + 7.6, cx + 5.5, cy + 6.2, cx + 7, cy + 7.6, linec, 0.8); return; }
-  if (pose === 'cast' || el && pose !== 'atk') {
-    [ex, ex2].forEach(function (e, i) { var w = i ? 0.82 : 1; curve(g, e[0] - 1.9 * w, e[1] + (el ? 0.2 : 0.6), e[0], e[1] + (el ? 1.4 : -1), e[0] + 1.9 * w, e[1] + (el ? 0.2 : 0.6), linec, 1.0); });
-    if (el) { curve(g, ex[0] - 2.4, ex[1] - 2.8, ex[0], ex[1] - 3.8, ex[0] + 2.4, ex[1] - 2.8, css(mute('#e6e2da')), 1.1); curve(g, ex2[0] - 2, ex2[1] - 2.8, ex2[0], ex2[1] - 3.6, ex2[0] + 2, ex2[1] - 2.8, css(mute('#e6e2da')), 1.0); line(g, [cx - 1.5, cy + 4.8, cx + 0.4, cy + 5.4], css(sh1(skin)), 0.5); }
-  } else {
-    [ex, ex2].forEach(function (e, i) {
-      var w = i ? 0.8 : 1; g.beginPath(); E(g, e[0], e[1], rx * w, ry); g.fillStyle = '#2a2030'; g.fill();
+  var style = S.eyeStyle, shut = pose === 'cast' || el && pose !== 'atk';
+  [ex, ex2].forEach(function (e, i) {
+    var eye = Array.isArray(style) ? style[i] : style, w = i ? .8 : 1;
+    if (eye === 'mask') return;
+    if (pose === 'hit') {
+      line(g, [e[0] - 1.7, e[1] - 1.6, e[0] + 1.2, e[1], e[0] - 1.7, e[1] + 1.6], linec, 1.0);
+      return;
+    }
+    if (shut || eye === 'closed' || eye === 'smile') {
+      var down = el || eye === 'closed', edge = e[1] + (down ? .2 : .6), span = 1.9 * (i ? .82 : 1);
+      curve(g, e[0] - span, edge, e[0], e[1] + (down ? 1.4 : -1), e[0] + span, edge, linec, 1);
+      return;
+    }
+    if (eye) specialEye(g, eye, e[0], e[1], w, ry, sc);
+    else {
+      g.beginPath(); E(g, e[0], e[1], rx * w, ry); g.fillStyle = '#2a2030'; g.fill();
       g.save(); g.beginPath(); E(g, e[0], e[1], rx * w, ry); g.clip(); g.beginPath(); E(g, e[0], e[1] + ry * 0.75, rx * 1.1, ry * 0.7); g.fillStyle = css(iris); g.fill(); g.restore();
       if (S.wi) {
 
@@ -2550,11 +2582,18 @@ function face(g, S, cx, cy, sc) {      // 오른쪽 3/4 얼굴: 눈 둘 · 눈�
         dot(g, px + .8*w, py + .66*sc, .33*sc, '#fff2cb');
       }
       dot(g, e[0] - 0.55 * w, e[1] - ry * 0.42, (S.wi ? .9 : .75) * sc, S.wi ? '#fffaf0' : 'rgba(255,250,240,.92)');
-      if (f) line(g, [e[0] + rx * w * 0.7, e[1] - ry * 0.75, e[0] + rx * w + 0.9, e[1] - ry - 0.2], '#2a2030', 0.6);
-      var by = e[1] - ry - 1.4, tilt = pose === 'atk' ? 0.9 : 0;
-      line(g, [e[0] - 1.8 * w, by - (i ? tilt : -tilt) * 0 - (i ? 0 : 0) + (i ? 0 : -tilt * 0.4), e[0] + 1.8 * w, by + (i ? -tilt : tilt)], el ? css(mute('#e6e2da')) : css(ink(hairCol(S))), 0.9);
-    });
+    }
+    if (f && !(eye && (eye.round || eye.height))) line(g, [e[0] + rx * w * 0.7, e[1] - ry * 0.75, e[0] + rx * w + 0.9, e[1] - ry - 0.2], '#2a2030', 0.6);
+    var by = e[1] - ry - 1.4, tilt = pose === 'atk' ? 0.9 : 0;
+    line(g, [e[0] - 1.8 * w, by - (i ? 0 : tilt * .4), e[0] + 1.8 * w, by + (i ? -tilt : tilt)], el ? css(mute('#e6e2da')) : css(ink(hairCol(S))), .9);
+  });
+  if (pose === 'hit') { curve(g, cx + 4, cy + 7.6, cx + 5.5, cy + 6.2, cx + 7, cy + 7.6, linec, .8); return; }
+  if (shut && el && style !== 'mask') {
+    curve(g, ex[0] - 2.4, ex[1] - 2.8, ex[0], ex[1] - 3.8, ex[0] + 2.4, ex[1] - 2.8, css(mute('#e6e2da')), 1.1);
+    curve(g, ex2[0] - 2, ex2[1] - 2.8, ex2[0], ex2[1] - 3.6, ex2[0] + 2, ex2[1] - 2.8, css(mute('#e6e2da')), 1.0);
+    line(g, [cx - 1.5, cy + 4.8, cx + .4, cy + 5.4], css(sh1(skin)), .5);
   }
+  if (style && style.ray && !shut) S.eyeOrigins = [ex, ex2];
   if (pose === 'atk') { part(g, function (g) { g.moveTo(cx + 4, cy + 6.8); g.quadraticCurveTo(cx + 6, cy + 6.2, cx + 7.6, cy + 6.6); g.quadraticCurveTo(cx + 6.6, cy + 9.4, cx + 4.6, cy + 8.6); g.closePath(); }, '#7a3a3a', { sd: 0, hl: 0, ln: 0.6 }); }
   else curve(g, cx + 4.6, cy + 7.2, cx + 6, cy + 7.9, cx + 7.4, cy + 7.0, linec, 0.75);
   if (S.age !== 'elder') { g.fillStyle = 'rgba(214,110,110,.2)'; g.beginPath(); E(g, ex[0] - 1.2, ex[1] + 4.2, 1.9, 1.0); g.fill(); }

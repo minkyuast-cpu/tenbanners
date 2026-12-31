@@ -230,12 +230,35 @@ var FACE = {}, FRONT = {};      // 2.18: 얼굴(머리 좌표) · 윗몸 앞(윗
 
 function frame(S) {
   var pose = S.pose || '', age = S.age || '', child = age === 'child';
-  return { bs: child ? 0.74 : age === 'teen' ? 0.9 : 1, hs: child ? 0.92 : age === 'teen' ? 0.96 : 1, bend: age === 'elder' ? 0.15 : 0,
+  return { bs: child ? 0.74 : age === 'teen' ? 0.9 : 1, hs: child ? 0.92 : age === 'teen' ? 0.96 : 1, bend: S.bend != null ? S.bend : age === 'elder' ? 0.15 : 0,
     lean: pose === 'atk' ? 0.12 : pose === 'hit' ? -0.17 : pose === 'cast' ? -0.05 : 0, dx: pose === 'hit' ? -1.6 : pose === 'atk' ? 1.2 : 0, pose: pose };
 }
 function upperT(g, F) { g.translate(32 + F.dx, 61.5); g.scale(F.bs, F.bs); g.translate(-32, -61.5); g.translate(31, 51); g.rotate(F.lean + F.bend); g.translate(-31, -51); }
 function headT(g, F) { upperT(g, F); g.translate(31, 37); if (F.bend) g.translate(1.2, 1.4); g.rotate((F.pose === 'hit' ? -0.12 : F.pose === 'atk' ? 0.06 : F.bend * 0.4) + (F.nod || 0)); g.scale(F.hs / F.bs, F.hs / F.bs); g.translate(-31, -37); }
-DS.WI_ART = { HAT: HAT, BACK: BACK, PROP: PROP, FACE: FACE, FRONT: FRONT, REPL: REPL, NONW: NONW, HATHEAD: HATHEAD, band: band, el: el, BLACK: BLACK };      // 2.18: 다른 파일이 그림을 더한다
+
+
+var eyeStyles = Object.create(null);
+function eyes(id, base, awake) {
+  eyeStyles[id] = [base, awake === undefined ? base : awake];
+}
+
+function glasses(g, rim, glass, square, shine) {
+  g.save();
+  line(g, [22, 23, 29.6, 25.4], rim, .7);
+  line(g, [35.8, 25.5, 37.6, 25.5], rim, .8);
+  g.strokeStyle = rim; g.fillStyle = glass; g.lineWidth = .85;
+  for (var i = 0; i < 2; i++) {
+    var x = i ? 40.2 : 32.8, y = i ? 25.9 : 26.1, r = i ? 2.95 : 3.45;
+    g.beginPath();
+    if (square) T.RR(g, x - r, y - 3.5, r * 2, 7, .65);
+    else E(g, x, y, r, 3.65);
+    g.fill(); g.stroke();
+    if (shine) line(g, [x - r * .59, y - 1.85, x - r * .23, y - 2.44], shine, .65);
+    g.strokeStyle = rim; g.lineWidth = .85;
+  }
+  g.restore();
+}
+DS.WI_ART = { eyes: eyes, glasses: glasses, HAT: HAT, BACK: BACK, PROP: PROP, FACE: FACE, FRONT: FRONT, REPL: REPL, NONW: NONW, HATHEAD: HATHEAD, band: band, el: el, BLACK: BLACK };      // 2.18: 다른 파일이 그림을 더한다
 var H0 = DS.artHuman;
 DS.artHuman = function (g, S) {
   var w = S && okId(S.wi) ? W[S.wi] : null;
@@ -251,6 +274,8 @@ DS.artHuman = function (g, S) {
   if (L.back === 'wings' && items.indexOf('mwing') < 0) items.push('mwing');
   if (L.prop === 'beads' && items.indexOf('beads') < 0) items.push('beads');
   var S2 = mx(S, { pal: pal, items: items, head: L.head || HATHEAD[hat] || '', sx: L.sx === 'f' ? 'f' : 'm', a: null });
+  var pair = eyeStyles[S.wi];
+  if (pair) S2.eyeStyle = pair[S.wa ? 1 : 0];
   if (L.prop && REPL[L.prop]) S2.w = null;
   var F = frame(S2);
   if (S.act) {
@@ -1275,13 +1300,13 @@ hero('sanji', function (g, S) {
   line(g, [26, 38, 32, 41, 38, 38], white, 1.4); dot(g, 25.6, 43, 0.8, gold); dot(g, 25.6, 46, 0.8, gold);
 });
 
+A.eyes('narutto', red, { color: red, pupil: ink, size: 1.7 });
 hero('narutto', function (g, S) {
   face(g, [15, 26, 10, 30, 9, 41, 13.6, 42, 16, 32], black); line(g, [14, 30, 17, 31], red, 1.2);
   face(g, [15, 30, 16, 12, 23, 6, 31, 5, 39, 6, 46, 12, 46, 20, 41, 15, 36, 17, 31, 14, 26, 17, 22, 15, 22, 30], black);
   face(g, [17, 13, 45, 13, 45, 17, 17, 17], '#3a3a48'); face(g, [26, 13.4, 38, 13.4, 38, 16.6, 26, 16.6], steel); line(g, [27, 15, 37, 15], ink, 0.9);
-  dot(g, 30.6, 24.6, 1.4, red); dot(g, 38.4, 24.6, 1.4, red);
-  line(g, [32, 26, 30, 31], ink, 0.6); line(g, [36.6, 26, 38.6, 31], ink, 0.6);
-  if (S.wa) { dot(g, 30.6, 24.6, 0.5, ink); dot(g, 38.4, 24.6, 0.5, ink); line(g, [30.6, 26.4, 30.2, 31], '#8e1d22', 0.8); }
+  line(g, [33.3, 28.6, 31.2, 31.5], ink, .6); line(g, [39, 28, 40, 31], ink, .6);
+  if (S.wa) line(g, [32.1, 28.7, 31.2, 31], '#8e1d22', .8);
 }, function (g, S) {
   face(g, [17, 22, 13, 24, 11, 44, 16, 44], black); face(g, [23, 21, 10, 25, 7, 47, 22, 47], '#16161e'); line(g, [11, 27, 9, 46], '#8e1d22', 0.9);
   if (S.wa) {      // 갈비뼈 기운은 옷자락 위에 겹쳐야 왼쪽에서도 보인다
@@ -1375,15 +1400,15 @@ hero('tanjiru', function (g, S) {
   face(g, [22, 44, 42, 44, 42, 47.4, 22, 47.4], '#8a6a4a'); line(g, [24, 44.6, 25, 47], '#6a4a2c', 0.7); line(g, [30, 44.6, 31, 47], '#6a4a2c', 0.7); line(g, [36, 44.6, 37, 47], '#6a4a2c', 0.7);
 });
 
+A.eyes('youngi', { color: white, round: 2.6, pupil: ink }, { color: white, round: 2.6, pupil: red, ray: true });
 hero('youngi', function (g, S) {
   oval(g, 13, 22, 4.6, 7, black); oval(g, 49, 22, 4.6, 7, black);
   dot(g, 16.6, 17, 1.4, pink); dot(g, 45.4, 17, 1.4, pink);
   face(g, [17, 16, 19, 8, 31, 6, 43, 8, 45, 16, 45, 18, 17, 18], black);
   line(g, [18, 18.4, 44, 18.4], '#3a3440', 0.8);
-  dot(g, 37, 24, 2.2, white); dot(g, 37, 24, 1.1, S.wa ? red : ink);
-  if (S.wa) {
-    dot(g, 29.6, 24, 2.2, white); dot(g, 29.6, 24, 1.1, red);
-    al(g, 0.3, function (g) { face(g, [38, 24, 57, 16, 57, 32], red); }); line(g, [38, 24, 57, 16], '#ff7a6a', 0.7); line(g, [38, 24, 57, 32], '#ff7a6a', 0.7);
+  if (S.eyeOrigins) {
+    var x = S.eyeOrigins[1][0], y = S.eyeOrigins[1][1];
+    al(g, .3, function (g) { face(g, [x, y, 57, 16, 57, 32], red); }); line(g, [x, y, 57, 16], '#ff7a6a', .7); line(g, [x, y, 57, 32], '#ff7a6a', .7);
   }
 }, null, function (g) {
   curve(g, 0, 10, 9, -6, 0, -22, ink, 3); curve(g, 0, 10, 9, -6, 0, -22, brown, 1.6);
@@ -1551,11 +1576,11 @@ hero('hunk', function (g, S) {
   else { face(g, [22, 42, 26, 40, 30, 43, 34, 40, 38, 43, 42, 41, 42, 47.4, 22, 47.4], purple); face(g, [22, 38, 26, 38, 24, 42], purple); }
 });
 
+A.eyes('rokki', null, leaf);
 hero('rokki', function (g, S) {
   face(g, [16, 20, 14.6, 33, 19, 33, 21, 21], black); face(g, [45, 19, 47, 31, 44, 32, 42, 20], black);
   curve(g, 20, 11, 6, 13, 9, 4, ink, 3.6); curve(g, 20, 11, 6, 13, 9, 4, gold, 2.2); curve(g, 42, 11, 56, 13, 53, 4, ink, 3.6); curve(g, 42, 11, 56, 13, 53, 4, gold, 2.2);
   face(g, [17, 19, 18, 10, 25, 6, 31, 5, 37, 6, 44, 10, 45, 19, 31, 13.6], gold); line(g, [31, 6, 31, 13.6], '#b8862c', 0.8); line(g, [24, 8, 26, 14.6], '#b8862c', 0.7); line(g, [38, 8, 36, 14.6], '#b8862c', 0.7);
-  if (S.wa) { dot(g, 30.4, 24.4, 0.8, leaf); dot(g, 39, 24.4, 0.8, leaf); }
 }, function (g, S) {
   cape(g, '#3f8a4a'); line(g, [10, 27, 8, 46], '#1f4a2a', 0.9);
   if (S.wa) al(g, 0.4, function (g) { oval(g, 19, 20, 12, 13.6, leaf); curve(g, 11, 12, 5, 12, 8, 5, leaf, 2.2); });
@@ -1570,6 +1595,7 @@ hero('rokki', function (g, S) {
   face(g, [22, 38, 26, 38, 24.6, 41.6, 22, 41.6], gold); face(g, [42, 38, 38, 38, 39.4, 41.6, 42, 41.6], gold);
 });
 
+A.eyes('klintu', 'mask');
 hero('klintu', function (g, S) {
   if (S.wa) { face(g, [14, 33, 15, 11, 22, 5.4, 31, 4, 40, 5.4, 47, 11, 48, 30, 44, 27, 43.6, 17, 31, 14, 21.6, 17, 21, 31], '#2a2a34'); line(g, [21.6, 17, 31, 14, 43.6, 17], gold, 1); }
   else { face(g, [16, 20, 18, 10, 26, 6, 36, 6, 44, 10, 46, 18, 40, 12, 31, 12, 22, 12], '#6a4a30'); face(g, [22, 12, 25, 17, 28, 12.4, 31, 16, 34, 12, 37, 15.6, 40, 12], '#6a4a30'); }
@@ -1819,6 +1845,7 @@ hero('akua', function (g, S) {
   belt(g, '#2f7a5a', gold);
 });
 
+A.eyes('gonan', 'mask');
 hero('gonan', function (g, S) {
   face(g, [16, 22, 17, 11, 24, 6, 30, 7, 33, 3.4, 35, 7, 40, 6, 45, 11, 46, 20, 40, 14, 36, 18, 31, 13, 26, 17, 22, 14], '#1e1a20');
   var lens = S.wa ? white : '#e9f4ff';
@@ -1955,7 +1982,6 @@ function cowl(g, c) { face(g, [16, 30, 16, 12, 23, 6, 31, 5, 39, 6, 46, 12, 46, 
 function slits(g, c) { face(g, [26, 22.6, 32, 24, 31.4, 26, 26.6, 25.6], c); face(g, [36, 24, 42, 22.6, 41.4, 25.6, 36.6, 26], c); }
 
 function helm(g, c) { face(g, [16, 27, 16, 12, 23, 6, 31, 5, 39, 6, 46, 12, 46, 21, 42, 19.6, 31, 18, 24, 19.6, 23, 27], c); }
-function eyes(g, c, r) { dot(g, 30.4, 24.4, r || 1.5, c); dot(g, 39, 24.4, r || 1.5, c); }
 function spark(g, x, y, r, c) { line(g, [x - r, y, x + r, y], c, 0.9); line(g, [x, y - r, x, y + r], c, 0.9); }
 function fist(g, c, k) { oval(g, 0, -6, 4.6 * k, 4.8 * k, c); line(g, [-2.4 * k, -6 - 3 * k, -2.4 * k, -6 + k], ink, 0.6); line(g, [0, -6 - 3.6 * k, 0, -6 + k], ink, 0.6); line(g, [2.4 * k, -6 - 3 * k, 2.4 * k, -6 + k], ink, 0.6); }
 function flame(g, x, y, k, c, c2) {
@@ -2015,6 +2041,7 @@ hero('redg', function (g, S) {
   if (S.pose === 'atk' || S.wa) { line(g, [-10, -17, -13, -20], cream, 1); line(g, [10, -17, 13, -20], cream, 1); line(g, [0, -19, 0, -23], cream, 1); }
 }, function (g) { chest(g, red); face(g, [22, 38, 25.4, 38, 26.4, 47, 22, 47], '#7a1c20'); face(g, [42, 38, 38.6, 38, 37.6, 47, 42, 47], '#7a1c20'); line(g, [22, 45.4, 42, 45.4], white, 1.4); face(g, [30.4, 43.8, 33.6, 43.8, 33.6, 47, 30.4, 47], gold); });
 
+A.eyes('wolvie', null, 'mask');
 hero('wolvie', function (g, S) {
   if (S.wa) {
     cowl(g, yellow); face(g, [17, 16, 8, 3.6, 25, 8], black); face(g, [45, 16, 55, 3.6, 37, 8], black);
@@ -2040,7 +2067,7 @@ hero('cassie', function (g, S) {
   face(g, [15, 22, 9, 26, 8, 36, 12.6, 35, 14, 28, 18, 24], '#6a4a30');
   helm(g, purple); face(g, [27, 6.4, 35, 6.4, 36, 10, 26, 10], '#3a2a5a');
   line(g, [24, 7, 19, 3.6], ink, 1.2); dot(g, 19, 3.6, 1.3, silver); line(g, [38, 7, 43, 3.6], ink, 1.2); dot(g, 43, 3.6, 1.3, silver);
-  al(g, S.wa ? 0.7 : 0.45, function (g) { face(g, [24.6, 20.6, 45.4, 20.6, 44.6, 27, 25.4, 27], S.wa ? red : pink); });
+  al(g, S.wa ? 0.7 : 0.45, function (g) { face(g, [24.6, 20.6, 45.4, 20.6, 44.6, 29.7, 25.4, 29.7], S.wa ? red : pink); });
   line(g, [27, 22, 33, 22], white, 0.7); dot(g, 19.6, 22, 2, silver);
   if (S.wa) { spark(g, 16, 3, 1.6, cream); spark(g, 46, 3, 1.6, cream); }
 }, function (g, S) {
@@ -2080,6 +2107,7 @@ hero('dpool', function (g, S) {
   belt(g, '#5a4a3a', silver); face(g, [24, 43, 27.6, 43, 27.6, 47.6, 24, 47.6], '#3a2d26'); face(g, [36.4, 43, 40, 43, 40, 47.6, 36.4, 47.6], '#3a2d26');
 });
 
+A.eyes('walker', null, 'mask');
 hero('walker', function (g, S) {
   face(g, [15, 27, 14, 33, 20, 33, 21, 27], '#d9b25c');
   helm(g, '#2a2a34'); line(g, [24, 19.6, 31, 18, 42, 19.6], red, 1.6); line(g, [18, 12, 31, 7.6, 44, 12], '#4a4a58', 0.8);
@@ -2097,6 +2125,7 @@ hero('walker', function (g, S) {
 }, function (g) { chest(g, black); line(g, [22, 42, 42, 42], red, 1.6); line(g, [22, 44.6, 42, 44.6], white, 1.2); line(g, [25, 38, 30, 47], '#7a4a2c', 1.6); dot(g, 27.4, 42, 0.9, silver); });
 
 
+A.eyes('sam', 'mask');
 hero('sam', function (g, S) {
   if (S.wa) { helm(g, blue); line(g, [24, 19.6, 31, 18, 42, 19.6], white, 1.2); face(g, [16, 16, 16, 27, 23, 27, 23, 20], white); }
   else hair(g, '#22222c');
@@ -2113,6 +2142,7 @@ hero('sam', function (g, S) {
   chest(g, '#5a5f6e'); face(g, [22, 38, 27, 38, 29, 47, 22, 47], '#c8322c'); face(g, [42, 38, 37, 38, 35, 47, 42, 47], '#c8322c'); line(g, [27, 38, 32, 43, 37, 38], black, 1.2); dot(g, 32, 43.4, 1, silver);
 });
 
+A.eyes('joaquin', 'mask');
 hero('joaquin', function (g, S) {
   hair(g, '#22222c'); face(g, [25, 21.4, 45, 21.4, 44, 26.4, 26, 26.4], leaf); line(g, [25, 22, 17, 21], ink, 1.1); line(g, [28, 22.8, 34, 22.8], white, 0.8);
   dot(g, 19.6, 24, 2, '#4a4a58'); line(g, [20, 26, 26, 31.6, 32, 32], '#4a4a58', 0.9); dot(g, 32.6, 32, 0.9, red);
@@ -2257,10 +2287,10 @@ hero('shuri', function (g, S) {
   face(g, [22, 38, 27, 38, 29, 47, 22, 47], white); face(g, [42, 38, 37, 38, 35, 47, 42, 47], white); line(g, [27, 39, 32, 43, 37, 39], purple, 1.4);
 });
 
+A.eyes('gambit', red, '#ff5aa8');
 hero('gambit', function (g, S) {
   face(g, [15, 24, 14, 10, 20, 12, 22, 5, 27, 10, 31, 4, 35, 10, 40, 5, 42, 12, 48, 10, 47, 24, 41, 16, 31, 15, 21, 16], '#6a3a26');
   face(g, [17, 16, 45, 16, 45.6, 20, 21, 20, 21.6, 32, 17, 32], black); line(g, [21.6, 32, 30, 35.6], black, 1.6);
-  eyes(g, S.wa ? '#ff5aa8' : red, S.wa ? 1.5 : 1);
   if (S.wa) { line(g, [40, 24, 47, 22.6], '#ff9db8', 0.9); line(g, [31.6, 24, 25, 22.6], '#ff9db8', 0.9); }
 }, function (g) { cape(g, '#7a5a3c'); face(g, [18, 37, 12, 25, 22, 32], '#7a5a3c'); face(g, [44, 37, 51, 26, 42, 32], '#7a5a3c'); line(g, [10, 27, 8, 46], '#5a4028', 0.9); },
 function (g, S) {
@@ -2284,6 +2314,7 @@ hero('kate', function (g, S) {
   if (S.wa) { line(g, [-4, -6, 9, -11], cream, 1); dot(g, 10, -11.4, 1.6, red); line(g, [-4, -6, 9, -1], cream, 1); dot(g, 10, -0.6, 1.6, sky); spark(g, 14, -6, 2, cream); }
 }, function (g) { chest(g, purple); line(g, [26, 38, 40, 47], black, 1.6); belt(g, black, silver); });
 
+A.eyes('cyclops', 'mask');
 hero('cyclops', function (g, S) {
   if (S.wa) { face(g, [16, 30, 16, 12, 23, 6, 31, 5, 39, 6, 46, 12, 46, 21, 42, 19.6, 24, 19.6, 23, 30], blue); line(g, [31, 5.6, 31, 19], navy, 0.8); }
   else { hair(g, '#6a4a30'); face(g, [22, 13.6, 26, 18, 30, 14, 35, 17, 38, 13.6], '#6a4a30'); }
@@ -2335,13 +2366,12 @@ hero('shangchi', function (g, S) {
   else if (S.pose === 'atk') { al(g, 0.55, function (g) { dot(g, 0, -24, 2.4, sky); }); dot(g, 6, -14, 1.2, sky); dot(g, -6, -18, 1.2, sky); }
 }, function (g) { chest(g, red); face(g, [22, 38, 28, 38, 32, 43, 28, 47, 22, 47], black); line(g, [28, 38, 32, 43, 28, 47], gold, 0.9); dot(g, 34.6, 40.6, 0.8, gold); dot(g, 34.6, 44.6, 0.8, gold); for (var i = 0; i < 2; i++) curve(g, 36.6 + i * 3, 42, 38 + i * 3, 44, 39.6 + i * 3, 42, '#8e1d22', 0.6); });
 
+A.eyes('beast', 'mask');
 hero('beast', function (g, S) {
   face(g, [14, 24, 9, 12, 18, 13, 20, 4, 27, 9, 31, 3, 35, 9, 42, 4, 44, 13, 53, 12, 48, 24, 41, 16, 31, 15, 21, 16], '#3f6fd0');
   face(g, [16, 22, 9, 20, 15, 29], '#3f6fd0'); line(g, [15, 23, 12, 22], pink, 1);
   face(g, [31, 29, 46, 29, 44, 36, 38, 38, 33, 36], '#3f6fd0'); face(g, [34, 31.6, 35.2, 34.4, 36.4, 31.6], white); face(g, [39.6, 31.6, 40.8, 34.4, 42, 31.6], white);
-  var lens = S.wa ? white : '#e9f4ff';
-  dot(g, 30.6, 26.4, 3, ink); dot(g, 30.6, 26.4, 2.2, lens); dot(g, 38.4, 26.4, 3, ink); dot(g, 38.4, 26.4, 2.2, lens); line(g, [33.6, 26.4, 35.4, 26.4], ink, 0.8);
-  if (S.wa) { line(g, [29, 25, 31, 27.6], sky, 0.8); line(g, [37, 25, 39, 27.6], sky, 0.8); }
+  A.glasses(g, ink, S.wa ? white : '#e9f4ff', false, S.wa ? sky : null);
 }, function (g, S) { if (S.wa) { cape(g, white); line(g, [10, 27, 8, 46], '#c8c8cc', 0.9); } }, function (g, S) {
   if (S.wa) {
     face(g, [-1.6, -17, 1.6, -17, 1.6, -12, 5, -3, -5, -3, -1.6, -12], '#e9f4ff'); face(g, [-3.4, -7.6, 3.4, -7.6, 5, -3, -5, -3], leaf); line(g, [-2.4, -17, 2.4, -17], steel, 1.2);
@@ -2355,9 +2385,10 @@ hero('beast', function (g, S) {
   if (S.wa) { face(g, [22, 38, 27.6, 38, 29.6, 47.4, 22, 47.4], white); face(g, [42, 38, 36.4, 38, 34.4, 47.4, 42, 47.4], white); line(g, [24, 40, 24, 43], blue, 0.8); line(g, [25.6, 40, 25.6, 43], red, 0.8); }
 });
 
+A.eyes('kurt', yellow);
 hero('kurt', function (g, S) {
   hair(g, '#1e2a5a'); face(g, [17, 22, 9, 15, 16, 28], '#2a3a7a'); face(g, [45, 22, 53, 15, 46, 28], '#2a3a7a'); face(g, [24, 13.6, 27, 19, 30, 14, 33, 17.6, 36, 13.6], '#1e2a5a');
-  eyes(g, yellow, 1.7); face(g, [33.6, 31, 34.6, 33.4, 35.6, 31], white); face(g, [38.6, 31, 39.6, 33.4, 40.6, 31], white);
+  face(g, [33.6, 31, 34.6, 33.4, 35.6, 31], white); face(g, [38.6, 31, 39.6, 33.4, 40.6, 31], white);
 }, function (g, S) {
   if (S.wa) {
     curve(g, 20, 44, 6, 44, 9, 24, ink, 2.6); curve(g, 20, 44, 6, 44, 9, 24, '#2a3a7a', 1.3); curve(g, 9, 24, 9, 15, 13, 13, ink, 2.6); curve(g, 9, 24, 9, 15, 13, 13, '#2a3a7a', 1.3);
@@ -2457,11 +2488,12 @@ hero('magneto', function (g, S) {
   if (S.pose === 'atk' || S.wa) { curve(g, -8, -12, 0, -22, 8, -12, '#c9a0ff', 0.9); curve(g, -8, -12, 0, -2, 8, -12, '#c9a0ff', 0.9); }
 }, function (g) { chest(g, '#a8322c'); line(g, [22, 41, 32, 45, 42, 41], '#5a2a6a', 1.8); belt(g, '#5a2a6a', 0); });
 
+A.eyes('sentry', null, yellow);
 hero('sentry', function (g, S) {
   face(g, [15, 34, 16, 12, 23, 6, 31, 5, 39, 6, 46, 12, 46, 20, 40, 14, 31, 13, 22, 15, 22, 34], '#e6c45a'); face(g, [22, 14.6, 26, 21, 30, 14, 34, 18, 38, 13.6], '#e6c45a');
   if (S.wa) {
     face(g, [15, 34, 16, 12, 23, 6, 29, 5, 27, 12, 25, 21, 22, 15, 22, 28, 20, 34, 18.6, 30, 17, 36], '#101018');
-    face(g, [9, 9, 12.6, 10, 12.2, 12, 9.4, 11.4], white); face(g, [14, 10, 17, 9, 16.8, 11.4, 14.4, 12], white); eyes(g, yellow, 1.3);
+    face(g, [9, 9, 12.6, 10, 12.2, 12, 9.4, 11.4], white); face(g, [14, 10, 17, 9, 16.8, 11.4, 14.4, 12], white);
   }
 }, function (g, S) {
   if (S.wa) {
@@ -2508,7 +2540,7 @@ hero('mystique', function (g, S) {
     face(g, [35, 12.6, 46, 16, 46, 26, 43, 32.6, 36, 34.6, 34, 28, 36, 23, 34, 18], skin); face(g, [34.6, 12.4, 40, 13, 46, 20, 46, 12, 39, 6], '#6a4a30');
     dot(g, 39.6, 24.4, 1.4, '#3a2d26'); line(g, [35, 13, 34, 18, 36.6, 20, 36, 23, 38.6, 25, 34, 28, 36.6, 30, 36, 34.4], '#3f6fd0', 1.5);
     dot(g, 30.4, 24.4, 1.6, yellow); dot(g, 30.4, 24.4, 0.5, ink);
-  } else { eyes(g, yellow, 1.6); dot(g, 30.4, 24.4, 0.5, ink); dot(g, 39, 24.4, 0.5, ink); line(g, [34, 31, 39, 31], '#1c3566', 0.9); }
+  } else { dot(g, 30.4, 24.4, 1.6, yellow); dot(g, 39, 24.4, 1.6, yellow); dot(g, 30.4, 24.4, 0.5, ink); dot(g, 39, 24.4, 0.5, ink); line(g, [34, 31, 39, 31], '#1c3566', 0.9); }
   dot(g, 25, 19, 0.7, '#2a4a9a'); dot(g, 27, 17.4, 0.7, '#2a4a9a'); dot(g, 25.6, 29, 0.7, '#2a4a9a'); dot(g, 27.6, 30.6, 0.7, '#2a4a9a');
 }, null, function (g, S) {
   if (S.wa) { oval(g, 5, -13, 5.2, 6.2, '#c89a6a', 0.3); dot(g, 3.6, -14, 1, ink); dot(g, 7, -13, 1, ink); }
@@ -2547,7 +2579,6 @@ function hero(id, o) { var k = 'rf' + id; A.HAT[k] = function (g, S) { try { dot
 function cap(g, c, fr, low) { shape(g, [15, low || 28, 16, 12, 23, 6, 31, 5, 39, 6, 46, 12, 46, 19].concat(fr || [41, 15, 36, 17, 31, 14, 26, 17, 22, 15], [22, low || 28]), c); }
 
 function spikes(g, c, a) { a.forEach(function (p) { var w = p[4] || 3; shape(g, [p[0] - w, p[1], p[2], p[3], p[0] + w, p[1]], c); }); }
-function eyes(g, c, r) { dot(g, 32.8, 27, r || 1.5, c); dot(g, 40.2, 26.8, (r || 1.5) * 0.85, c); dot(g, 32.3, 25, 0.6, white); dot(g, 39.8, 24.8, 0.5, white); }      // 빛나는 눈 (눈 자리는 art2 face 와 같다)
 function brows(g) { line(g, [30.2, 21.4, 34.8, 22.8], ink, 0.9); line(g, [38.4, 22.8, 42.6, 21.4], ink, 0.9); }
 function glasses(g, c, round) {
   if (round) { g.save(); g.lineWidth = 0.8; g.strokeStyle = c; g.beginPath(); T.E(g, 32.6, 26, 3.6, 3.8); g.stroke(); g.beginPath(); T.E(g, 40.4, 25.8, 3.2, 3.8); g.stroke(); g.restore(); line(g, [36.2, 25.6, 37.2, 25.6], c, 0.7); line(g, [29, 25.4, 21, 24], c, 0.6); return; }
@@ -2583,11 +2614,10 @@ hero('earhart', {
 
 
 
+A.eyes('nelson', 'closed');
 hero('nelson', {
   hat: function (g, S) {
     cap(g, S._hc, [44, 15, 31, 12, 24, 15], 24);
-    var sk = S.C('s'); T.part(g, A.el(32.8, 26.1, 2.6, 3.5), sk, { sd: 0, hl: 0, ln: 0 }); T.part(g, A.el(40.2, 25.9, 2.2, 3.5), sk, { sd: 0, hl: 0, ln: 0 });      // 감은 눈: 눈을 살빛으로 덮고 줄 하나
-    curve(g, 30.6, 26.4, 32.8, 27.6, 35, 26.4, ink, 0.9); curve(g, 38.4, 26.2, 40.2, 27.4, 42, 26.2, ink, 0.9);
     line(g, [30, 18.6, 43, 30], '#8a3a3a', 1.1); line(g, [42, 18.4, 31, 30.4], '#8a3a3a', 1.1);
     line(g, [34, 30.4, 41.4, 30.2], S._hc, 1);
   },
@@ -2726,12 +2756,12 @@ hero('donquixote', {
 
 
 
+A.eyes('merlin', 'mask', '#4ac8ff');
 hero('merlin', {
   hat: function (g, S) {
     if (S.wa) {
       cap(g, S._hc, [44, 20, 41, 15, 37.6, 20, 34, 14.6, 30.6, 20.6, 27, 15, 23.6, 21], 27);
       spikes(g, S._hc, [[20, 11, 14, 5, 3], [27, 10, 25, 4.6, 3], [35, 10, 37, 4.6, 3], [42, 11, 48, 5.6, 3]]);
-      eyes(g, '#4ac8ff', 1.8);
     } else {
       spikes(g, S._hc, [[17, 16, 8, 9, 3.4], [20, 12, 13, 5, 3.4], [26, 10, 23.6, 4.6, 3.4], [32, 10, 33, 4.6, 3.4], [38, 10, 41.6, 4.6, 3.4], [43, 12, 50, 5.4, 3.4], [46, 17, 54, 11, 2.8]]);
       cap(g, S._hc, [44, 18, 31, 16, 23, 19], 22);
@@ -2745,11 +2775,11 @@ hero('merlin', {
 
 
 
+A.eyes('faust', null, '#f0302a');
 hero('faust', {
   hat: function (g, S) {
     cap(g, S._hc, [44, 21, 41, 18, 37.6, 21, 34, 17.6, 30, 21, 26.6, 19, 24.6, 26, 24, 33], 34); shape(g, [43.4, 16, 46.6, 22, 46, 30, 44, 24], S._hc);
     dot(g, 21.6, 31.6, 1.2, red);
-    if (S.wa) eyes(g, '#f0302a', 1.7);
   },
   front: function (g) { shape(g, [27, 38, 37, 38, 37, 47, 27, 47], '#2a4a9a'); line(g, [27, 38, 27, 47], gold, 1.1); line(g, [37, 38, 37, 47], gold, 1.1); line(g, [29.6, 42.4, 34.4, 42.4], gold, 1); line(g, [32, 40, 32, 45], gold, 1); },
   prop: function (g) { for (var i = 0; i < 5; i++) { dot(g, (i % 2) * 1.2 - 0.6, 2 + i * 2.4, 1.2, steel); dot(g, (i % 2) * 1.2 - 0.6, 2 + i * 2.4, 0.5, '#4a4f60'); } shape(g, [-1.4, 13.6, 1.4, 13.6, 0, 17.6], steel); }
@@ -2934,7 +2964,6 @@ function spiky(g, c) { face(g, [15, 22, 11, 10, 18, 11, 20, 3, 26, 8, 31, 1, 36,
 function locks(g, c) { face(g, [16, 20, 14, 32, 18.4, 32, 21, 20], c); face(g, [44, 18, 47, 31, 44, 32, 42, 20], c); }
 
 function nape(g, c) { face(g, [13.6, 31, 15, 10, 22, 5, 24, 14, 21.6, 31], c); }
-function eyes(g, c, r) { dot(g, 30.4, 24.4, r || 1.5, c); dot(g, 39, 24.4, r || 1.5, c); }
 function flame(g, x, y, k, c, c2) {
   face(g, [x - 5 * k, y, x - 6 * k, y - 8 * k, x - 2 * k, y - 5 * k, x, y - 14 * k, x + 3 * k, y - 6 * k, x + 6 * k, y - 9 * k, x + 5 * k, y, x, y + 3 * k], c);
   face(g, [x - 2 * k, y, x - 2 * k, y - 5 * k, x, y - 9 * k, x + 2 * k, y - 4 * k, x + 2 * k, y, x, y + 1.6 * k], c2);
@@ -2952,10 +2981,10 @@ function hero(id, hat, back, hand, front) {
 }
 
 
+A.eyes('mihawk', { color: yellow, pupil: ink, size: 1.7 });
 hero('mihawk', function (g, S) {
   hair(g, black); face(g, [9, 13.6, 53, 13.6, 49, 9.6, 13, 9.6], '#2a2030'); face(g, [20, 10, 42, 10, 40, 3, 22, 3], '#2a2030');
   curve(g, 40, 5, 47, 1.6, 53, 6, S.wa ? cream : white, 1.8);
-  eyes(g, yellow); dot(g, 30.4, 24.4, 0.5, ink); dot(g, 39, 24.4, 0.5, ink);
   face(g, [35, 33.4, 41, 33.4, 38, 37.6], black); line(g, [25, 26, 27, 31], black, 1);
 }, function (g) { cape(g, '#2a2030'); }, function (g, S) {
   blade(g, '#2a2a34', 34, 3); line(g, [1.2, 0, 1.2, -33], S.wa ? '#7ac45a' : steel, 0.8);
@@ -3157,9 +3186,10 @@ hero('fern', function (g, S) {
 }, function (g) { chest(g, white); face(g, [22, 38, 26, 38, 25, 47, 22, 47], black); face(g, [42, 38, 38, 38, 39, 47, 42, 47], black); line(g, [32, 39, 32, 46], silver, 0.8); });
 
 
+A.eyes('allmight', sky);
 hero('allmight', function (g, S) {
   hair(g, '#f2d25c'); face(g, [26, 13.6, 21.6, 1.4, 26, 2.6, 31.6, 12.6], '#f2d25c'); face(g, [34, 12.6, 41.6, 1, 44.6, 3.4, 38.4, 13.6], '#f2d25c');
-  line(g, [26.6, 24.2, 43.4, 24.2], '#22203988', 4.6); eyes(g, sky, 0.8);
+  line(g, [27.6, 24.4, 42.8, 24.4], '#22203978', 4.8);
   face(g, [32, 30.2, 43, 30.2, 42, 33.8, 33, 33.8], white); line(g, [32.6, 32, 42.6, 32], ink, 0.5);
   if (S.wa) { line(g, [10, 8, 5, 4], cream, 1.2); line(g, [52, 8, 57, 4], cream, 1.2); }
 }, null, function (g, S) {
@@ -3181,9 +3211,9 @@ hero('jotaro', function (g) {
   line(g, [24, 39, 26.6, 42.4, 30, 43.6], ink, 1.8); line(g, [24, 39, 26.6, 42.4, 30, 43.6], gold, 0.9);
 });
 
+A.eyes('rocklee', { color: white, round: 2.6, pupil: ink });
 hero('rocklee', function (g, S) {
   face(g, [16, 23, 17, 11, 24, 6, 31, 5, 38, 6, 45, 11, 46, 23, 43.6, 17.4, 31, 16.4, 18.6, 17.4], black); curve(g, 22, 9.6, 28, 6.4, 36, 8.4, white, 1);
-  dot(g, 30.4, 24.6, 2.3, white); dot(g, 30.7, 24.6, 1, ink); dot(g, 39, 24.6, 2.3, white); dot(g, 39.3, 24.6, 1, ink);
   line(g, [27.6, 20.8, 33, 21], black, 1.8); line(g, [36.4, 21, 41.8, 20.8], black, 1.8);
   if (S.wa) { curve(g, 12, 12, 7, 5, 12, -1, leaf, 1.4); curve(g, 50, 12, 55, 5, 50, -1, leaf, 1.4); }
 }, null, function (g, S) {
@@ -3263,30 +3293,32 @@ hero('shoto', function (g) {
 }, function (g) { chest(g, navy); line(g, [26, 38, 26, 47], silver, 1.2); line(g, [38, 38, 38, 47], silver, 1.2); line(g, [22, 44.6, 42, 44.6], silver, 1.2); dot(g, 32, 41, 1, silver); });
 
 
+A.eyes('light', null, { color: red, pupil: ink, size: 1.7 });
 hero('light', function (g, S) {
   hair(g, '#a8703c'); face(g, [21, 13, 24.6, 21, 28.6, 14, 32.6, 20.4, 36.6, 14, 40.4, 19.4, 43.4, 13, 31, 11], '#a8703c');
-  if (S.wa) { eyes(g, red, 1.6); dot(g, 30.4, 24.4, 0.5, ink); dot(g, 39, 24.4, 0.5, ink); curve(g, 33, 31.4, 37, 33.8, 41, 30.6, ink, 0.7); }
+  if (S.wa) { curve(g, 33, 31.4, 37, 33.8, 41, 30.6, ink, 0.7); }
 }, null, function (g, S) {
   face(g, [-5.4, -15, 5.4, -15, 5.4, -1, -5.4, -1], '#16161e'); line(g, [-3.2, -11.6, 3.2, -11.6], white, 1); line(g, [-3.2, -9, 1.4, -9], white, 0.6); line(g, [-3.2, -6.6, 2.4, -6.6], white, 0.5);
   line(g, [6.6, -1, 9.6, -12], ink, 1.6); line(g, [6.6, -1, 7.2, -3.4], white, 0.8);
   if (S.pose === 'atk' || S.wa) { dot(g, -8, -21, 2.8, red); dot(g, -9, -22, 0.8, '#ff9a8a'); line(g, [-8, -23.6, -7, -26], brown, 0.9); }
 }, function (g) { chest(g, '#b89a6a'); face(g, [28, 38, 36, 38, 32, 44.6], white); line(g, [32, 39.4, 32, 46.6], red, 1.8); });
 
+A.eyes('dio', null, { color: red, pupil: ink, size: 1.7 });
 hero('dio', function (g, S) {
   face(g, [13.6, 27, 15, 10, 22, 5, 31, 3, 40, 5, 47, 10, 49.4, 25, 45.6, 18, 41, 13, 31, 12, 22, 14, 18, 25], '#f2d25c');
   line(g, [20, 9, 26, 6.4], '#c8a868', 0.7); line(g, [36, 6.4, 43, 9.6], '#c8a868', 0.7);
   dot(g, 33.5, 15.6, 1.4, leaf); dot(g, 35.9, 15.6, 1.4, leaf); face(g, [32.2, 16.2, 37.2, 16.2, 34.7, 19.6], leaf);
-  if (S.wa) { eyes(g, red, 1.6); dot(g, 30.4, 24.4, 0.5, ink); dot(g, 39, 24.4, 0.5, ink); face(g, [34, 31.4, 35, 33.6, 36, 31.4], white); face(g, [38.6, 31.4, 39.6, 33.6, 40.6, 31.4], white); }
+  if (S.wa) { face(g, [34, 31.4, 35, 33.6, 36, 31.4], white); face(g, [38.6, 31.4, 39.6, 33.6, 40.6, 31.4], white); }
 }, null, function (g, S) {
   if (S.pose === 'atk' || S.wa) { dot(g, 0, -21, 6.4, '#f5cf3f55'); dot(g, 0, -21, 5, '#22203999'); line(g, [0, -21, 0, -25], cream, 0.9); line(g, [0, -21, 2.8, -19.6], cream, 0.9); dot(g, 0, -21, 0.7, cream); }
   oval(g, 0, -4, 3.6, 3.6, skin);
   for (var i = -1; i <= 1; i++) { line(g, [i * 2, -7, i * 5.4, -15.6], ink, 2); line(g, [i * 2, -7, i * 5.4, -15.6], silver, 1); }
 }, function (g) { chest(g, '#e8c64a'); face(g, [27.6, 38, 36.4, 38, 35, 47, 29, 47], black); dot(g, 31, 45, 1.1, leaf); dot(g, 33, 45, 1.1, leaf); face(g, [30, 45.4, 34, 45.4, 32, 47.6], leaf); });
 
+A.eyes('madara', [{ color: red, pupil: ink, size: 1.7 }, 'mask'], [{ color: '#b08ae8', pupil: '#5a3a8a', ring: true, size: 1.8 }, 'mask']);
 hero('madara', function (g, S) {
   face(g, [10, 40, 13, 22, 9, 12, 15, 13, 16, 4, 22, 8, 26, 1, 31, 6, 37, 1, 40, 8, 46, 5, 46.6, 13, 50, 14, 47.6, 22, 49, 37, 46.4, 36, 46, 20, 41, 14, 31, 13, 22, 15, 20, 36], black);
   face(g, [35.6, 14, 46, 14, 46, 27.6, 41, 28.6, 37.6, 20], black);
-  dot(g, 30.4, 24.4, 1.7, S.wa ? '#b08ae8' : red); dot(g, 30.4, 24.4, S.wa ? 1 : 0.6, S.wa ? '#5a3a8a' : ink); if (S.wa) dot(g, 30.4, 24.4, 0.4, '#b08ae8');
 }, null, function (g, S) {
   line(g, [3, 9, 3, -10], ink, 2.8); line(g, [3, 9, 3, -10], '#5a3a26', 1.4);
   oval(g, 3, -15, 5.4, 4.6, '#e8dcc0'); oval(g, 3, -23, 5.4, 4.6, '#e8dcc0'); line(g, [-1.4, -19, 7.4, -19], ink, 0.8);
@@ -3318,7 +3350,6 @@ function spiky(g, c) { face(g, [15, 22, 11, 10, 18, 11, 20, 3, 26, 8, 31, 1, 36,
 function locks(g, c) { face(g, [16, 20, 14, 32, 18.4, 32, 21, 20], c); face(g, [44, 18, 47, 31, 44, 32, 42, 20], c); }
 
 function nape(g, c) { face(g, [13.6, 31, 15, 10, 22, 5, 24, 14, 21.6, 31], c); }
-function eyes(g, c, r) { dot(g, 30.4, 24.4, r || 1.5, c); dot(g, 39, 24.4, r || 1.5, c); }
 function flame(g, x, y, k, c, c2) {
   face(g, [x - 5 * k, y, x - 6 * k, y - 8 * k, x - 2 * k, y - 5 * k, x, y - 14 * k, x + 3 * k, y - 6 * k, x + 6 * k, y - 9 * k, x + 5 * k, y, x, y + 3 * k], c);
   face(g, [x - 2 * k, y, x - 2 * k, y - 5 * k, x, y - 9 * k, x + 2 * k, y - 4 * k, x + 2 * k, y, x, y + 1.6 * k], c2);
@@ -3352,9 +3383,9 @@ hero('ichigo', function (g, S) {
   line(g, [0, 9, 0, 3], ink, 2.8); line(g, [0, 9, 0, 3], white, 1.5); curve(g, 0, 9, 5, 11, 4, 15, white, 1.1);
 }, function (g) { chest(g, black); face(g, [28, 38, 36, 38, 32, 44], white); line(g, [24, 38, 40, 47], '#a8503c', 1.6); });
 
+A.eyes('giyu', '#3f6fd0');
 hero('giyu', function (g, S) {
   face(g, [15, 24, 9, 29, 10, 38, 14.6, 35, 17, 26], black); hair(g, black); face(g, [22, 13.6, 25, 20, 29, 14, 33, 19, 36, 13.6], black);
-  eyes(g, '#3f6fd0', 0.9);
   if (S.wa) { curve(g, 9, 14, 4, 7, 11, 2, sky, 1.3); curve(g, 53, 14, 58, 7, 51, 2, sky, 1.3); }
 }, null, function (g, S) {
   katana(g, '#6ab0e8', 27);
@@ -3365,12 +3396,12 @@ hero('giyu', function (g, S) {
   face(g, [34, 40, 36.4, 40, 36.4, 42.4, 34, 42.4], '#4f8a4a'); face(g, [38, 43, 40.4, 43, 40.4, 45.4, 38, 45.4], '#4f8a4a'); line(g, [32, 38, 32, 47], ink, 0.6);
 });
 
+A.eyes('rengoku', { color: '#f2c84a', pupil: red, size: 1.7 });
 hero('rengoku', function (g, S) {
   face(g, [15, 22, 12, 9, 19, 11, 21, 3, 26, 8, 31, 1.4, 36, 8, 42, 3, 44, 11, 50, 8, 47, 22, 41, 15, 31, 14, 21, 15], '#f2c84a');
   face(g, [12, 9, 15, 13, 17.6, 10.6], red); face(g, [21, 3, 21.6, 8, 24.4, 6.4], red); face(g, [31, 1.4, 29.4, 6, 32.6, 6], red); face(g, [42, 3, 39.6, 6.4, 42.4, 8], red); face(g, [50, 8, 45.4, 10.6, 47.6, 13], red);
   face(g, [16, 20, 14, 31, 18.4, 31, 21, 20], '#f2c84a'); face(g, [14, 31, 16.2, 27, 18.4, 31], red);
   line(g, [26.6, 20, 30, 21.6, 33.4, 20.4], black, 1.5); line(g, [36.4, 20.4, 39.8, 21.6, 43, 20], black, 1.5);
-  dot(g, 30.4, 24.4, 1.6, '#f2c84a'); dot(g, 30.4, 24.4, 0.7, red); dot(g, 39, 24.4, 1.6, '#f2c84a'); dot(g, 39, 24.4, 0.7, red);
   if (S.wa) { curve(g, 10, 14, 5, 7, 11, 1.4, orange, 1.4); curve(g, 52, 14, 57, 7, 51, 1.4, orange, 1.4); }
 }, function (g) { cape(g, white); face(g, [6, 47, 7.6, 40, 11, 44.6, 13, 38, 16, 44.6, 19, 40, 22, 47], red); face(g, [9, 47, 11, 43, 13.4, 47], yellow); },
 function (g, S) {
@@ -3379,13 +3410,13 @@ function (g, S) {
 }, function (g) { chest(g, '#2a2a34'); dot(g, 32, 40, 0.9, gold); dot(g, 32, 43, 0.9, gold); dot(g, 32, 46, 0.9, gold); line(g, [22, 38.6, 42, 38.6], white, 1); });
 
 
+A.eyes('zenitsu', null, 'closed');
 hero('zenitsu', function (g, S) {
   hair(g, '#f2c84a'); face(g, [16, 20, 14.6, 28, 19, 28, 21, 20], '#e8862a'); face(g, [44, 18, 46.4, 27, 43, 28, 42, 20], '#e8862a');
   face(g, [22, 13.6, 25, 19, 28.6, 14, 32, 18.6, 35.6, 14, 39, 18.6, 42, 13.6], '#f2c84a');
   if (S.wa) {
-    dot(g, 30.4, 24.4, 2, skin); dot(g, 39, 24.4, 2, skin); curve(g, 28.6, 24.4, 30.4, 25.8, 32.2, 24.4, ink, 0.8); curve(g, 37.2, 24.4, 39, 25.8, 40.8, 24.4, ink, 0.8);
     line(g, [9, 4, 12, 9, 9, 10, 12, 15], yellow, 1.1); line(g, [53, 3, 50, 8, 53, 9, 50, 14], yellow, 1.1);
-  } else { line(g, [29, 26.4, 28.4, 32], sky, 1.3); line(g, [40.4, 26.4, 41, 32], sky, 1.3); curve(g, 33, 31, 35.6, 29.6, 38, 31, ink, 0.8); }
+  } else { line(g, [32, 28.4, 30.7, 32.4], sky, 1.3); line(g, [40.7, 28.2, 41.4, 32.4], sky, 1.3); curve(g, 33, 31, 35.6, 29.6, 38, 31, ink, 0.8); }
 }, null, function (g, S) {
   katana(g, silver, 26); line(g, [1, -6, -2, -12, 2, -15, -1, -22], yellow, 1);
   if (S.pose === 'atk' || S.wa) { line(g, [6, -20, 9, -25, 6, -27, 9, -32], yellow, 1.1); dot(g, 0, -27, 1.1, white); }
@@ -3431,8 +3462,9 @@ hero('mikasa', function (g, S) {
   if (S.pose === 'atk' || S.wa) { line(g, [-9, -22, -12, -26], cream, 1); line(g, [9, -22, 12, -26], cream, 1); }
 }, function (g) { chest(g, '#c8a878'); face(g, [21, 36, 43, 36, 43.6, 41.4, 20.4, 41.4], red); face(g, [24, 41, 29.4, 41, 28.4, 47, 24, 47], red); line(g, [22, 38.6, 42, 38.6], '#a82a24', 0.7); });
 
+A.eyes('hitsugaya', '#3fb0c0');
 hero('hitsugaya', function (g) {
-  spiky(g, white); eyes(g, '#3fb0c0', 1);
+  spiky(g, white);
 }, function (g, S) {
   if (!S.wa) return;
   face(g, [20, 24, 4, 12, 8, 23, 2, 24, 9, 30, 4, 33, 12, 37, 20, 35], sky); line(g, [18, 26, 7, 18], white, 0.8); line(g, [18, 30, 6, 27], white, 0.8); line(g, [18, 33, 9, 34], white, 0.8);
@@ -3545,9 +3577,9 @@ function (g, S) {
   line(g, [0, -4, 4.6, -4.6], ink, 2.2); line(g, [0, -4, 4.6, -4.6], skin, 1.1);
 }, function (g) { chest(g, '#22222c'); face(g, [28, 38, 36, 38, 32, 44.6], white); line(g, [32, 39, 32, 46.6], black, 1.8); });
 
+A.eyes('inumaki', '#7a5aa8');
 hero('inumaki', function (g, S) {
   face(g, [16, 22, 17, 11, 24, 6, 31, 5, 38, 6, 45, 11, 46, 22, 43.6, 17, 31, 16, 18.6, 17], '#e8e0c8');
-  eyes(g, '#7a5aa8', 0.9);
   if (S.wa) {
     dot(g, 31.4, 31.4, 1.4, '#7a4fa8'); dot(g, 31.4, 31.4, 0.6, skin); dot(g, 41.6, 31.4, 1.4, '#7a4fa8'); dot(g, 41.6, 31.4, 0.6, skin);
     face(g, [34, 31, 35, 33.4, 36, 31], white); face(g, [37, 31, 38, 33.4, 39, 31], white); line(g, [33.4, 31, 39.6, 31], ink, 0.6);
@@ -3558,9 +3590,9 @@ hero('inumaki', function (g, S) {
 }, function (g) { chest(g, '#2a2a34'); dot(g, 36, 41, 1.3, gold); line(g, [32, 38, 32, 47], '#4a4a58', 0.8); });
 
 
+A.eyes('akaza', { color: '#5a9ad8', pupil: yellow, size: 1.8 });
 hero('akaza', function (g) {
   face(g, [16, 20, 15, 10, 20, 11, 22, 5, 27, 9, 31, 4, 35, 9, 40, 5, 42, 11, 47, 10, 46, 20, 40, 14, 31, 13, 22, 14], '#f08ab0');
-  dot(g, 30.4, 24.4, 1.8, '#5a9ad8'); dot(g, 30.4, 24.4, 0.9, yellow); dot(g, 39, 24.4, 1.8, '#5a9ad8'); dot(g, 39, 24.4, 0.9, yellow);
   line(g, [23, 27.6, 27.6, 27.6], '#2f4fa8', 1); line(g, [23.6, 30, 27, 30], '#2f4fa8', 1); line(g, [41.6, 27.6, 45.4, 27.6], '#2f4fa8', 1); line(g, [41.6, 30, 44.8, 30], '#2f4fa8', 1);
   line(g, [31, 16, 38, 16], '#2f4fa8', 0.9); line(g, [32.4, 18, 36.6, 18], '#2f4fa8', 0.9);
 }, null, function (g, S) {
@@ -3568,10 +3600,10 @@ hero('akaza', function (g) {
   fist(g, skin, 1); line(g, [-4, -3.4, 4, -3.4], '#2f4fa8', 1); line(g, [-4, -1.4, 4, -1.4], '#2f4fa8', 1);
 }, function (g) { chest(g, skin); face(g, [22, 38, 27, 38, 25.6, 47, 22, 47], '#8a4a8a'); face(g, [42, 38, 37, 38, 38.4, 47, 42, 47], '#8a4a8a'); line(g, [28.6, 41, 35.4, 41], '#2f4fa8', 1); line(g, [28.6, 43.6, 35.4, 43.6], '#2f4fa8', 1); line(g, [32, 38.6, 32, 47], '#2f4fa8', 0.8); });
 
+A.eyes('nezuko', '#e86a9a');
 hero('nezuko', function (g, S) {
   longhair(g, black); face(g, [14, 41, 16.8, 35, 19.6, 41], orange); face(g, [44.4, 41, 46.2, 35, 48, 41], orange);
   face(g, [19, 9.6, 14.6, 6, 15.6, 12.6], pink); face(g, [19, 9.6, 23.4, 5.6, 23.6, 12], pink); dot(g, 19, 9.6, 1, '#d86a8a');
-  eyes(g, '#e86a9a', 1);
   face(g, [29.4, 29.4, 44, 29.4, 44, 33, 29.4, 33], leaf); line(g, [34, 29.6, 34, 32.8], green, 0.7); line(g, [39.4, 29.6, 39.4, 32.8], green, 0.7); line(g, [29.4, 31.2, 22.4, 28.6], red, 0.8);
   if (S.wa) { face(g, [39, 13.6, 41.6, 5.6, 43, 13.6], white); line(g, [24.6, 19, 27.6, 21.6], '#c8322c', 0.9); line(g, [42, 19, 45, 21.6], '#c8322c', 0.9); }
 }, function (g) { cape(g, '#3a2a2a'); }, function (g, S) {
@@ -3579,10 +3611,10 @@ hero('nezuko', function (g, S) {
   flame(g, 0, -8, S.pose === 'atk' || S.wa ? 1 : 0.65, '#ff7ab8', '#ffd0e8');
 }, function (g) { chest(g, '#f4a8bc'); line(g, [26, 38, 32, 44, 38, 38], '#d87a9a', 0.9); face(g, [22, 43, 42, 43, 42, 47, 22, 47], '#c8322c'); dot(g, 26, 45, 1, white); dot(g, 32, 45, 1, white); dot(g, 38, 45, 1, white); });
 
+A.eyes('yor', '#d8342c');
 hero('yor', function (g, S) {
   hair(g, black); face(g, [16, 20, 13, 38, 18, 38, 21, 20], black); face(g, [44, 18, 47, 38, 43.4, 38, 42, 20], black);
   curve(g, 19, 12.6, 31, 8, 44, 12.6, gold, 1.5); dot(g, 21, 11.6, 2.2, white); dot(g, 21, 11.6, 0.9, '#f4c4d0');
-  eyes(g, '#d8342c', 0.9);
   if (S.wa) { dot(g, 44, 27, 0.9, red); dot(g, 45.6, 29.4, 0.7, red); }
 }, null, function (g, S) {
   line(g, [0, 6, 0, -31], ink, 2); line(g, [0, 6, 0, -31], gold, 0.9); dot(g, 0, 7, 2, ink); dot(g, 0, 7, 1.1, skin); line(g, [-1.6, -4, 1.6, -4], ink, 1.6);
@@ -3590,10 +3622,10 @@ hero('yor', function (g, S) {
 }, function (g) { chest(g, '#22222c'); face(g, [27, 38, 37, 38, 32, 44.6], skin); dot(g, 32, 45.6, 1.4, red); line(g, [22, 38.6, 26, 38.6], red, 1); line(g, [38, 38.6, 42, 38.6], red, 1); });
 
 
+A.eyes('unohana', 'smile', null);
 hero('unohana', function (g, S) {
   if (S.wa) { longhair(g, black); line(g, [27, 21.6, 33, 22.6], ink, 1); line(g, [36.6, 22.6, 42.6, 21.6], ink, 1); return; }
   hair(g, black); locks(g, black);
-  dot(g, 30.4, 24.4, 2, skin); dot(g, 39, 24.4, 2, skin); curve(g, 28.6, 24.6, 30.4, 23, 32.2, 24.6, ink, 0.8); curve(g, 37.2, 24.6, 39, 23, 40.8, 24.6, ink, 0.8);
   curve(g, 33, 30.6, 35.6, 32.4, 38.4, 30.6, ink, 0.7);
 }, null, function (g, S) {
   if (S.wa) { katana(g, '#c8322c', 27); line(g, [-5, -22, -8, -26], red, 1); line(g, [5, -22, 8, -26], red, 1); return; }
@@ -3605,12 +3637,11 @@ hero('unohana', function (g, S) {
   line(g, [32, 36, 32, 47], ink, 3.4); line(g, [32, 36, 32, 47], black, 2.2); line(g, [30.8, 39.4, 33.2, 40.6], '#4a4a58', 0.6); line(g, [30.8, 42.4, 33.2, 43.6], '#4a4a58', 0.6); line(g, [30.8, 45.4, 33.2, 46.6], '#4a4a58', 0.6);
 });
 
+A.eyes('anya', '#4fa86a', { color: '#4fa86a', height: 1.6 });
 hero('anya', function (g, S) {
   hair(g, '#f4a8bc'); locks(g, '#f4a8bc');
   face(g, [18.6, 10, 15, 2.4, 23, 6.4], black); dot(g, 16, 3.6, 1, gold); face(g, [43.4, 10, 47, 2.4, 39, 6.4], black); dot(g, 46, 3.6, 1, gold);
-  eyes(g, '#4fa86a', 1);
   if (S.wa) {
-    face(g, [27.6, 21.6, 33.2, 21.6, 33.2, 24, 27.6, 24], skin); face(g, [36.2, 21.6, 41.8, 21.6, 41.8, 24, 36.2, 24], skin); line(g, [27.8, 24, 33, 24], ink, 0.8); line(g, [36.4, 24, 41.6, 24], ink, 0.8);
     curve(g, 32.4, 30.4, 37, 33.6, 40.6, 29.6, ink, 0.9);
   }
 }, null, function (g, S) {
@@ -3618,18 +3649,19 @@ hero('anya', function (g, S) {
   if (S.pose === 'atk' || S.wa) { star(g, -6, -15, 2, yellow); star(g, 6, -17, 2.4, yellow); star(g, 0, -21, 1.6, cream); }
 }, function (g) { chest(g, '#22222c'); face(g, [28, 38, 36, 38, 32, 43], white); line(g, [24, 38.6, 32, 46, 40, 38.6], gold, 1.1); dot(g, 32, 44, 1.1, red); });
 
+A.eyes('leorio', 'mask');
 hero('leorio', function (g) {
   face(g, [17, 20, 17, 10, 21, 6, 26, 7, 29, 3.6, 33, 7, 37, 3.6, 40, 7, 44, 6, 45.6, 11, 46, 20, 40, 14, 31, 13, 22, 14], black);
-  dot(g, 30.4, 24.6, 2.7, ink); dot(g, 30.4, 24.6, 1.9, '#4a5a7a'); dot(g, 39, 24.6, 2.7, ink); dot(g, 39, 24.6, 1.9, '#4a5a7a'); line(g, [33, 24.4, 36.4, 24.4], ink, 0.8); line(g, [27.8, 24, 21, 22.6], ink, 0.7);
+  A.glasses(g, ink, '#4a5a7a', false, '#9ebad4');
 }, null, function (g, S) {
   face(g, [-7, -11, 7, -11, 7, -1, -7, -1], '#7a4a2c'); curve(g, -3, -11, 0, -15.6, 3, -11, ink, 1.4); line(g, [0, -8.6, 0, -3.4], white, 1.6); line(g, [-2.6, -6, 2.6, -6], white, 1.6);
   if (S.pose === 'atk' || S.wa) { dot(g, 0, -22, 5.6, '#8fd0ff66'); oval(g, 0, -22, 3.4, 3.4, skin); line(g, [-1.6, -24, -1.6, -21], ink, 0.5); line(g, [0.6, -24.4, 0.6, -21], ink, 0.5); }
 }, function (g) { chest(g, '#2f4fa8'); face(g, [28, 38, 36, 38, 32, 44.6], white); line(g, [32, 39, 32, 46.6], '#c8a04a', 1.6); });
 
 
+A.eyes('megumi', '#3f6f8a');
 hero('megumi', function (g) {
   face(g, [15, 23, 8, 21, 14, 18, 8, 13, 16, 13, 13, 6, 19, 9, 20, 2, 26, 7, 31, 1, 36, 7, 42, 2, 44, 9, 50, 6, 48, 13, 54, 14, 48, 18, 47, 23, 41, 15, 36, 17.6, 31, 14, 26, 17.6, 21, 15], black);
-  eyes(g, '#3f6f8a', 0.9);
 }, null, function (g, S) {
   if (S.pose === 'atk' || S.wa) { face(g, [2, -6, 1, -14, 5, -11, 9, -14, 13, -8, 15, -6, 11, -3, 5, -2], black); dot(g, 8, -8.6, 0.7, white); face(g, [7, -13, 8.6, -10.6, 9.6, -13], white); }
   face(g, [-7, -4, -8, -12, -4, -9, 0, -12, 4, -6, 6.6, -4, 3, -1, -3, 0], white); dot(g, -1, -6.6, 0.7, ink); dot(g, 5.6, -4.4, 0.7, ink); face(g, [-2, -11, -0.4, -8.6, 0.6, -11], red);
@@ -3646,10 +3678,10 @@ hero('jogo', function (g, S) {
   flame(g, 0, -8, S.pose === 'atk' || S.wa ? 0.95 : 0.6, orange, yellow);
 }, function (g) { chest(g, '#22222c'); dot(g, 25.6, 41, 1, white); dot(g, 30, 44.6, 1, white); dot(g, 36, 41.6, 1, white); dot(g, 39.6, 45, 1, white); face(g, [24, 36.6, 40, 36.6, 40.6, 39.4, 23.4, 39.4], orange); });
 
+A.eyes('rukia', '#7a5aa8');
 hero('rukia', function (g, S) {
   hair(g, black); face(g, [15, 20, 11, 30, 17, 31.4, 20.6, 22], black); face(g, [45, 20, 49.6, 29, 44, 31.4, 42, 22], black);
   line(g, [34.4, 13, 35, 23], ink, 1.6);
-  eyes(g, '#7a5aa8', 0.9);
   if (S.wa) { star(g, 21, 10, 3, white); dot(g, 21, 10, 0.9, sky); dot(g, 12, 6, 1, white); dot(g, 51, 6, 1.1, white); dot(g, 8, 16, 0.8, sky); dot(g, 54, 16, 0.8, sky); }
 }, null, function (g, S) {
   blade(g, white, 26, 1.8); line(g, [-3.4, -1, 3.4, -1], ink, 2.6); line(g, [-3.4, -1, 3.4, -1], white, 1.4);
@@ -3658,20 +3690,20 @@ hero('rukia', function (g, S) {
 }, function (g, S) { chest(g, S.wa ? white : black); line(g, [26, 38, 32, 45, 38, 38], S.wa ? sky : white, 1.4); line(g, [22, 45.6, 42, 45.6], S.wa ? '#c8e8ff' : white, 1.2); });
 
 
+A.eyes('makima', { color: yellow, pupil: '#c85a2a', ring: true, size: 1.87 });
 hero('makima', function (g, S) {
   face(g, [15, 20, 9, 26, 8, 40, 12.4, 44, 14, 32, 17, 24], '#d86a6a'); line(g, [9.6, 29, 13.6, 31], '#a84a4a', 0.7); line(g, [9, 34, 13.4, 36], '#a84a4a', 0.7); line(g, [9.6, 39, 13, 41], '#a84a4a', 0.7);
   hair(g, '#d86a6a'); face(g, [22, 13.6, 25, 20.6, 29, 14, 33, 19.6, 37, 13.6], '#d86a6a'); locks(g, '#d86a6a');
-  dot(g, 30.4, 24.4, 1.9, yellow); dot(g, 30.4, 24.4, 1.2, '#c85a2a'); dot(g, 30.4, 24.4, 0.6, yellow); dot(g, 39, 24.4, 1.9, yellow); dot(g, 39, 24.4, 1.2, '#c85a2a'); dot(g, 39, 24.4, 0.6, yellow);
 }, null, function (g, S) {
   oval(g, 0, -3, 3.4, 3.2, skin); line(g, [0.6, -5, 4, -13], ink, 2.4); line(g, [0.6, -5, 4, -13], skin, 1.2); line(g, [-2, -5, -3, -8.6], ink, 2.2); line(g, [-2, -5, -3, -8.6], skin, 1.1);
   if (S.pose === 'atk' || S.wa) { line(g, [4.6, -15, 6, -19], cream, 1); line(g, [6.6, -13.6, 10, -15.6], cream, 1); for (var i = 0; i < 5; i++) { dot(g, -5 - i * 1.4, -1 + i * 3.4, 1.3, ink); dot(g, -5 - i * 1.4, -1 + i * 3.4, 0.6, grey); } }
 }, function (g) { chest(g, white); line(g, [32, 38.6, 32, 46.6], black, 2); face(g, [22, 45, 42, 45, 42, 47, 22, 47], black); });
 
+A.eyes('mahito', ['#5a6a8a', '#3f8fd8']);
 hero('mahito', function (g, S) {
   face(g, [15, 35, 16, 12, 23, 6, 31, 5, 39, 6, 46, 12, 47, 35, 44, 35, 45, 20, 40, 14, 31, 13, 22, 15, 20.6, 35], '#8a9ab8');
   line(g, [22, 18.4, 46, 18.4], ink, 0.6); for (var i = 0; i < 6; i++) line(g, [24 + i * 4, 17.2, 24 + i * 4, 19.6], ink, 0.5);
   line(g, [35, 18.4, 35, 34], ink, 0.6); for (i = 0; i < 4; i++) line(g, [33.8, 21 + i * 3.6, 36.2, 21 + i * 3.6], ink, 0.5);
-  dot(g, 30.4, 24.4, 1, '#5a6a8a'); dot(g, 39, 24.4, 1, '#3f8fd8');
   if (S.wa) curve(g, 32, 30.4, 36, 34, 41, 29.6, ink, 0.9);
 }, null, function (g, S) {
   if (S.pose === 'atk' || S.wa) { face(g, [-4, 0, -7, -16, -3, -8, 0, -22, 3, -9, 7, -17, 4.6, 0], skin); line(g, [0, -18, 0, -4], '#c8a888', 0.6); return; }
@@ -3679,10 +3711,11 @@ hero('mahito', function (g, S) {
   line(g, [-3, -3.4, 3, -3.4], ink, 0.5); line(g, [-1.6, -4.4, -1.6, -2.4], ink, 0.4); line(g, [1.6, -4.4, 1.6, -2.4], ink, 0.4);
 }, function (g) { chest(g, '#22222c'); line(g, [22, 42, 42, 42], grey, 0.6); line(g, [30, 38, 30, 47], grey, 0.6); for (var i = 0; i < 4; i++) line(g, [29, 39.4 + i * 2.2, 31, 39.4 + i * 2.2], grey, 0.5); face(g, [34, 43, 40, 43, 40, 47, 34, 47], '#3a3a48'); });
 
+A.eyes('hisoka', '#e8c64a');
 hero('hisoka', function (g, S) {
   face(g, [15, 20, 13, 8, 19, 10, 22, 2, 27, 7, 33, 1, 37, 7, 43, 3, 44, 11, 48, 9, 46, 20, 41, 14, 31, 12, 22, 14], '#e85a7a');
   star(g, 43.4, 29.4, 2, '#ff9db8'); face(g, [26.4, 27, 28, 30.4, 26.4, 32, 24.8, 30.4], '#3fb0c0');
-  eyes(g, '#e8c64a', 0.9); line(g, [27, 22.4, 33, 23], ink, 0.9); line(g, [36.6, 23, 42.6, 22.4], ink, 0.9);
+  line(g, [27, 22.4, 33, 23], ink, 0.9); line(g, [36.6, 23, 42.6, 22.4], ink, 0.9);
   if (S.wa) curve(g, 32, 30.6, 36, 33.6, 40.6, 30, ink, 0.9);
 }, null, function (g, S) {
   for (var i = -1; i <= 1; i++) {
@@ -3718,7 +3751,6 @@ function spiky(g, c) { face(g, [15, 22, 11, 10, 18, 11, 20, 3, 26, 8, 31, 1, 36,
 function locks(g, c) { face(g, [16, 20, 14, 32, 18.4, 32, 21, 20], c); face(g, [44, 18, 47, 31, 44, 32, 42, 20], c); }
 
 function nape(g, c) { face(g, [13.6, 31, 15, 10, 22, 5, 24, 14, 21.6, 31], c); }
-function eyes(g, c, r) { dot(g, 30.4, 24.4, r || 1.5, c); dot(g, 39, 24.4, r || 1.5, c); }
 function flame(g, x, y, k, c, c2) {
   face(g, [x - 5 * k, y, x - 6 * k, y - 8 * k, x - 2 * k, y - 5 * k, x, y - 14 * k, x + 3 * k, y - 6 * k, x + 6 * k, y - 9 * k, x + 5 * k, y, x, y + 3 * k], c);
   face(g, [x - 2 * k, y, x - 2 * k, y - 5 * k, x, y - 9 * k, x + 2 * k, y - 4 * k, x + 2 * k, y, x, y + 1.6 * k], c2);
@@ -3727,8 +3759,6 @@ function fist(g, c, k) { oval(g, 0, -6, 4.6 * k, 4.8 * k, c); line(g, [-2.4 * k,
 function star(g, x, y, r, c) { face(g, [x, y - r, x + r * 0.3, y - r * 0.3, x + r, y - r * 0.2, x + r * 0.45, y + r * 0.3, x + r * 0.6, y + r, x, y + r * 0.55, x - r * 0.6, y + r, x - r * 0.45, y + r * 0.3, x - r, y - r * 0.2, x - r * 0.3, y - r * 0.3], c); }
 
 function longhair(g, c) { face(g, [14, 41, 15, 12, 23, 6, 31, 5, 39, 6, 47, 12, 48, 41, 44.4, 41, 45, 20, 41, 14, 31, 13, 22, 14.6, 19.6, 41], c); }
-
-function eye2(g, c, r) { dot(g, 30.4, 24.4, r, white); dot(g, 30.7, 24.4, r * 0.55, c); dot(g, 39, 24.4, r, white); dot(g, 39.3, 24.4, r * 0.55, c); }
 function katana(g, c, len) { blade(g, c, len, 1.6); line(g, [-3, -1, 3, -1], ink, 2.6); line(g, [-3, -1, 3, -1], gold, 1.3); }
 function hero(id, hat, back, hand, front) {
   var key = 'par' + id;
@@ -3869,9 +3899,9 @@ hero('dooly', function (g, S) {
 }, function (g) { chest(g, '#7ac45a'); oval(g, 32, 43, 6.4, 4, white); });
 
 
+A.eyes('jinwoo', '#6a9aff', '#b08aff');
 hero('jinwoo', function (g, S) {
   face(g, [15, 22, 13, 11, 19, 12, 21, 5, 27, 9, 31, 3.6, 36, 9, 41, 5, 43, 12, 49, 11, 47, 22, 41, 15, 36, 18, 31, 14, 26, 18, 21, 15], black);
-  eyes(g, S.wa ? '#b08aff' : '#6a9aff', 1.2); dot(g, 30.4, 24.4, 0.4, white); dot(g, 39, 24.4, 0.4, white);
   if (S.wa) { curve(g, 27.6, 23, 24, 20, 23, 16, '#b08aff', 0.9); curve(g, 41.6, 23, 45, 20, 46, 16, '#b08aff', 0.9); }
 }, function (g, S) {
   face(g, [22, 22, 12, 12, 13, 22, 6, 18, 9, 30, 4, 34, 10, 40, 8, 47, 22, 47], S.wa ? '#5a3aa8' : '#3a2a5a'); dot(g, 11.6, 24, 0.9, '#b08aff'); dot(g, 14.6, 23, 0.9, '#b08aff');
@@ -3880,9 +3910,9 @@ hero('jinwoo', function (g, S) {
   if (S.pose === 'atk' || S.wa) { curve(g, -6, -10, -9, -17, -3, -21, '#7a5ad8', 1.2); curve(g, 6, -10, 9, -17, 3, -21, '#7a5ad8', 1.2); }
 }, function (g) { chest(g, '#16161e'); face(g, [28, 38, 36, 38, 35, 47, 29, 47], '#3a3a48'); });
 
+A.eyes('bam', '#f2c84a');
 hero('bam', function (g, S) {
   face(g, [15, 22, 9, 26, 10, 36, 14.6, 33, 17, 25], '#7a4a2c'); hair(g, '#7a4a2c'); face(g, [22, 13.6, 26, 21, 30, 14, 34, 20, 38, 13.6], '#7a4a2c');
-  eyes(g, '#f2c84a', 1);
   if (S.wa) { face(g, [12, 9, 6, 4, 13, 14], '#c8322c'); face(g, [50, 8, 57, 3, 49, 13.6], '#c8322c'); }
 }, null, function (g, S) {
   line(g, [0, 6, 0, -30], ink, 2.2); line(g, [0, 6, 0, -30], '#22222c', 1.1); line(g, [0, -2, 0, -5], gold, 1.6); dot(g, 0, 7, 1.6, gold);
@@ -3890,9 +3920,10 @@ hero('bam', function (g, S) {
   if (S.pose === 'atk' || S.wa) { line(g, [0, -30, -3, -35], '#c8322c', 1.1); line(g, [0, -30, 3, -35], '#c8322c', 1.1); line(g, [0, -30, 0, -37], '#c8322c', 1.1); }
 }, function (g) { chest(g, white); face(g, [22, 38, 27, 38, 26, 47, 22, 47], black); face(g, [42, 38, 37, 38, 38, 47, 42, 47], black); line(g, [32, 39, 32, 46], '#c8322c', 1); });
 
+A.eyes('hyunsu', null, [null, { color: ink, size: 1.9 }]);
 hero('hyunsu', function (g, S) {
   hair(g, black); face(g, [21, 13.6, 22, 22.6, 27, 21, 31, 23, 35, 21, 38, 22.6, 43, 13.6], black);
-  if (S.wa) { dot(g, 39, 24.6, 2.2, ink); dot(g, 39, 24.6, 0.7, white); line(g, [41, 25.6, 44, 28], ink, 0.6); line(g, [40, 27, 41.6, 30.6], ink, 0.6); }
+  if (S.wa) { line(g, [41.6, 26, 44, 28], ink, 0.6); line(g, [40.6, 28.6, 41.6, 30.6], ink, 0.6); }
 }, null, function (g, S) {
   if (S.pose === 'atk' || S.wa) {
     face(g, [-2, 4, -9, -10, -4, -8, -8, -22, -2, -16, -3, -30, 3, -18, 5, -6, 3, 4], '#3a2a4a'); line(g, [-1, 0, -2, -26], '#7a4fa8', 0.8); line(g, [1, -4, 2, -16], '#7a4fa8', 0.6); return;
@@ -3901,19 +3932,20 @@ hero('hyunsu', function (g, S) {
 }, function (g) { chest(g, '#3a3a48'); line(g, [29, 38, 29, 44], '#22222c', 0.8); line(g, [35, 38, 35, 44], '#22222c', 0.8); face(g, [26, 36, 38, 36, 36, 39.6, 28, 39.6], '#2a2a34'); });
 
 
+A.eyes('khun', '#3f6fd0');
 hero('khun', function (g) {
   hair(g, '#8fd0ff'); locks(g, '#8fd0ff'); face(g, [22, 13.6, 27, 21, 31, 14, 35, 20, 39, 13.6], '#8fd0ff'); dot(g, 46.6, 28, 0.8, gold);
-  eyes(g, '#3f6fd0', 0.9);
 }, null, function (g, S) {
   line(g, [0, 3, 0, -11], ink, 2.4); line(g, [0, 3, 0, -11], silver, 1.1); line(g, [-2.4, -1, 2.4, -1], ink, 2);
   face(g, [-9, -22, -3, -22, -3, -16, -9, -16], '#8fe8ff'); line(g, [-8, -21, -4, -21], white, 0.7); dot(g, -6, -19, 1, white);
   if (S.pose === 'atk' || S.wa) { face(g, [3, -28, 9, -28, 9, -22, 3, -22], '#8fe8ff'); dot(g, 6, -25, 1, white); face(g, [5, -16, 10, -16, 10, -11, 5, -11], '#8fe8ff'); dot(g, 7.6, -13.6, 0.8, white); }
 }, function (g) { chest(g, white); face(g, [22, 38, 27, 38, 26, 47, 22, 47], '#3f6fd0'); face(g, [42, 38, 37, 38, 38, 47, 42, 47], '#3f6fd0'); line(g, [32, 39, 32, 44], '#22222c', 1.2); });
 
+A.eyes('huidong', null, 'smile');
 hero('huidong', function (g, S) {
   face(g, [18, 16, 19, 11, 24, 7.6, 31, 6.6, 38, 7.6, 43, 11, 44, 16, 31, 12.6], skin); curve(g, 31, 7, 30, 1.6, 34.6, 2.6, ink, 1.2);
   if (S.wa) {
-    oval(g, 36.6, 30.6, 3.6, 3, '#a83a3a'); line(g, [29, 26, 27.6, 33], sky, 1.6); line(g, [40.6, 26, 42, 33], sky, 1.6); curve(g, 28.6, 23.6, 30.4, 22, 32.2, 23.6, ink, 0.9); curve(g, 37.2, 23.6, 39, 22, 40.8, 23.6, ink, 0.9);
+    oval(g, 36.6, 30.6, 3.6, 3, '#a83a3a'); line(g, [31.6, 26.2, 29.7, 33], sky, 1.6); line(g, [41, 26, 42.6, 33], sky, 1.6);
   } else { dot(g, 36.6, 30.6, 2.8, yellow); dot(g, 36.6, 30.6, 1.3, '#f2a03a'); }
   dot(g, 26.6, 28.6, 1.6, '#ff9db8aa'); dot(g, 43, 28.6, 1.6, '#ff9db8aa');
 }, null, function (g, S) {
@@ -3990,14 +4022,15 @@ hero('dokja', function (g, S) {
 
 hero('jongin', function (g) {
   hair(g, '#c8322c'); face(g, [22, 13.6, 27, 19, 32, 14, 37, 18, 41, 13.6], '#c8322c');
-  dot(g, 30.4, 24.4, 3, ink); dot(g, 30.4, 24.4, 2.2, '#f4f8ffcc'); dot(g, 39, 24.4, 3, ink); dot(g, 39, 24.4, 2.2, '#f4f8ffcc'); dot(g, 30.6, 24.6, 0.8, ink); dot(g, 39.2, 24.6, 0.8, ink); line(g, [33.4, 24.4, 36, 24.4], ink, 0.8);
+  A.glasses(g, ink, '#f4f8ff39', false, white);
 }, null, function (g, S) {
   oval(g, 0, -3, 3.4, 3.2, skin); flame(g, 0, -8, S.pose === 'atk' || S.wa ? 1.05 : 0.7, orange, yellow);
 }, function (g) { chest(g, '#22222c'); face(g, [28, 38, 36, 38, 32, 44.6], white); line(g, [32, 39, 32, 46.6], '#c8322c', 1.6); });
 
+A.eyes('rai', red);
 hero('rai', function (g) {
   hair(g, black); locks(g, black); face(g, [22, 13.6, 27, 21, 31, 14.6, 34, 20, 38, 13.6], black);
-  eyes(g, red, 1); line(g, [46.6, 27, 46.6, 31], silver, 0.9); line(g, [45.4, 28.4, 47.8, 28.4], silver, 0.9);
+  line(g, [46.6, 27, 46.6, 31], silver, 0.9); line(g, [45.4, 28.4, 47.8, 28.4], silver, 0.9);
 }, function (g, S) {
   if (!S.wa) return;
   face(g, [20, 24, 4, 10, 8, 22, 2, 23, 9, 30, 4, 34, 12, 38, 20, 36], '#c8322c'); line(g, [18, 26, 7, 17], '#ff7a6a', 0.8); line(g, [18, 31, 6, 28], '#ff7a6a', 0.8);
@@ -4038,6 +4071,7 @@ hero('frank', function (g, S) {
   if (!S.wa) { face(g, [25, 40, 39, 40, 40, 47, 24, 47], '#ff9db8'); line(g, [25, 40, 28, 38], '#ff9db8', 1.2); line(g, [39, 40, 36, 38], '#ff9db8', 1.2); dot(g, 32, 43.6, 1.3, white); }
 });
 
+A.eyes('agwi', 'mask');
 hero('agwi', function (g, S) {
   face(g, [16, 22, 16, 11, 23, 5.6, 31, 4.6, 39, 5.6, 46, 11, 46.6, 20, 41, 13, 31, 11.6, 22, 13.4], '#4a4a58'); line(g, [24, 8, 38, 7], '#6a6a78', 0.7);
   face(g, [26.4, 22, 34, 22, 33.4, 27, 27, 27], S.wa ? '#ffe98a' : '#c8a04a'); face(g, [35.6, 22, 43.4, 22, 42.8, 27, 36.2, 27], S.wa ? '#ffe98a' : '#c8a04a'); line(g, [34, 23, 35.6, 23], ink, 0.8); line(g, [26.4, 22.6, 20, 21.6], ink, 0.7);
@@ -4073,7 +4107,6 @@ function spiky(g, c) { face(g, [15, 22, 11, 10, 18, 11, 20, 3, 26, 8, 31, 1, 36,
 function locks(g, c) { face(g, [16, 20, 14, 32, 18.4, 32, 21, 20], c); face(g, [44, 18, 47, 31, 44, 32, 42, 20], c); }
 
 function nape(g, c) { face(g, [13.6, 31, 15, 10, 22, 5, 24, 14, 21.6, 31], c); }
-function eyes(g, c, r) { dot(g, 30.4, 24.4, r || 1.5, c); dot(g, 39, 24.4, r || 1.5, c); }
 function flame(g, x, y, k, c, c2) {
   face(g, [x - 5 * k, y, x - 6 * k, y - 8 * k, x - 2 * k, y - 5 * k, x, y - 14 * k, x + 3 * k, y - 6 * k, x + 6 * k, y - 9 * k, x + 5 * k, y, x, y + 3 * k], c);
   face(g, [x - 2 * k, y, x - 2 * k, y - 5 * k, x, y - 9 * k, x + 2 * k, y - 4 * k, x + 2 * k, y, x, y + 1.6 * k], c2);
@@ -4082,8 +4115,6 @@ function fist(g, c, k) { oval(g, 0, -6, 4.6 * k, 4.8 * k, c); line(g, [-2.4 * k,
 function star(g, x, y, r, c) { face(g, [x, y - r, x + r * 0.3, y - r * 0.3, x + r, y - r * 0.2, x + r * 0.45, y + r * 0.3, x + r * 0.6, y + r, x, y + r * 0.55, x - r * 0.6, y + r, x - r * 0.45, y + r * 0.3, x - r, y - r * 0.2, x - r * 0.3, y - r * 0.3], c); }
 
 function longhair(g, c) { face(g, [14, 41, 15, 12, 23, 6, 31, 5, 39, 6, 47, 12, 48, 41, 44.4, 41, 45, 20, 41, 14, 31, 13, 22, 14.6, 19.6, 41], c); }
-
-function eye2(g, c, r) { dot(g, 30.4, 24.4, r, white); dot(g, 30.7, 24.4, r * 0.55, c); dot(g, 39, 24.4, r, white); dot(g, 39.3, 24.4, r * 0.55, c); }
 function katana(g, c, len) { blade(g, c, len, 1.6); line(g, [-3, -1, 3, -1], ink, 2.6); line(g, [-3, -1, 3, -1], gold, 1.3); }
 function hero(id, hat, back, hand, front) {
   var key = 'par' + id;
@@ -4097,6 +4128,7 @@ function hero(id, hat, back, hand, front) {
 }
 
 
+A.eyes('batman', 'mask');
 hero('batman', function (g, S) {
   face(g, [16, 30, 16, 12, 19, 1.4, 24, 8, 31, 6, 38, 8, 43, 1.4, 46, 12, 46, 30, 42, 30, 42, 26, 24, 26, 24, 30], '#2a2a34');
   face(g, [26, 22.6, 32, 24, 31.4, 26, 26.6, 25.6], white); face(g, [36, 24, 42, 22.6, 41.4, 25.6, 36.6, 26], white);
@@ -4125,6 +4157,7 @@ hero('gimli', function (g) {
 }, function (g) { chest(g, '#7a4a2c'); line(g, [22, 41, 42, 41], '#4a3520', 0.9); line(g, [22, 44, 42, 44], '#4a3520', 0.9); });
 
 
+A.eyes('flash', 'mask');
 hero('flash', function (g, S) {
   face(g, [16, 30, 16, 12, 23, 6, 31, 5, 39, 6, 46, 12, 46, 30, 42, 30, 42, 26, 24, 26, 24, 30], '#c8322c');
   face(g, [26, 22.6, 32, 24, 31.4, 26, 26.6, 25.6], white); face(g, [36, 24, 42, 22.6, 41.4, 25.6, 36.6, 26], white);
@@ -4153,9 +4186,13 @@ hero('donkey', function (g, S) {
 }, function (g) { chest(g, '#8a8a94'); oval(g, 32, 43, 6, 4, '#c8c8d0'); });
 
 
+A.eyes('superman', null, { color: red, ray: true });
 hero('superman', function (g, S) {
   hair(g, black); curve(g, 33, 13, 37, 14.6, 35, 18.6, ink, 2.4); curve(g, 33, 13, 37, 14.6, 35, 18.6, black, 1.2);
-  if (S.wa) { eyes(g, red, 1.5); line(g, [31, 24.6, 46, 27], '#ff7a6a', 0.9); line(g, [39.6, 24.6, 50, 26], '#ff7a6a', 0.9); }
+  if (S.eyeOrigins) {
+    var e = S.eyeOrigins;
+    line(g, [e[0][0], e[0][1], 46, 29], '#ff7a6a', .9); line(g, [e[1][0], e[1][1], 50, 26], '#ff7a6a', .9);
+  }
 }, function (g) { cape(g, '#c8322c'); }, function (g, S) {
   fist(g, skin, 1.1);
   if (S.pose === 'atk' || S.wa) { line(g, [-7, -12, -10, -16], cream, 1); line(g, [7, -12, 10, -16], cream, 1); line(g, [0, -13, 0, -18], cream, 1); }
@@ -4193,6 +4230,7 @@ hero('shrek', function (g, S) {
   if (S.pose === 'atk' || S.wa) { curve(g, -8, -10, -11, -17, -4, -20, cream, 1.1); curve(g, 8, -10, 11, -17, 4, -20, cream, 1.1); }
 }, function (g) { chest(g, white); face(g, [22, 38, 27, 38, 26, 47, 22, 47], '#7a5a3c'); face(g, [42, 38, 37, 38, 38, 47, 42, 47], '#7a5a3c'); line(g, [22, 45.4, 42, 45.4], '#4a3520', 1.4); });
 
+A.eyes('incredible', 'mask');
 hero('incredible', function (g) {
   face(g, [16, 22, 16, 11, 23, 5.6, 31, 4.6, 39, 5.6, 46, 11, 46.6, 20, 41, 13, 31, 11.6, 22, 13.4], '#e8d08a');
   face(g, [24.6, 21.6, 34, 22, 33.4, 27, 26, 26.6], black); face(g, [35.6, 22, 44.6, 21.6, 43.4, 26.6, 36.2, 27], black); line(g, [34, 23.6, 35.6, 23.6], black, 1.4);
@@ -4213,6 +4251,7 @@ hero('chewie', function (g, S) {
 }, function (g) { chest(g, '#8a5a3c'); line(g, [23, 38, 41, 47], ink, 3.4); line(g, [23, 38, 41, 47], '#4a3a2a', 2.2); for (var i = 0; i < 4; i++) dot(g, 26 + i * 4.2, 39.6 + i * 2.1, 0.8, silver); });
 
 
+A.eyes('robin', 'mask');
 hero('robin', function (g) {
   spiky(g, black);
   face(g, [25, 22, 34, 22.4, 33.4, 26.6, 26, 26.4], black); face(g, [35.6, 22.4, 44.4, 22, 43.4, 26.4, 36.2, 26.6], black); dot(g, 30.2, 24.4, 1.2, white); dot(g, 39.2, 24.4, 1.2, white);
@@ -4292,6 +4331,7 @@ hero('tailung', function (g, S) {
   if (S.pose === 'atk' || S.wa) { dot(g, -2.6, -15, 1.6, '#8fd0ff'); dot(g, 2.6, -15, 1.6, '#8fd0ff'); dot(g, 0, -19, 0.9, white); }
 }, function (g) { chest(g, '#c9d2e4'); dot(g, 26, 40, 1, '#5a6478'); dot(g, 37, 41, 1, '#5a6478'); face(g, [22, 43.6, 42, 43.6, 42, 47, 22, 47], '#7a4fa8'); line(g, [22, 43.6, 42, 43.6], gold, 1.2); });
 
+A.eyes('elasti', 'mask');
 hero('elasti', function (g) {
   hair(g, '#7a4a2c'); face(g, [16, 20, 15, 27, 19.6, 28, 21, 20], '#7a4a2c'); face(g, [44, 18, 46.6, 26, 43, 27, 42, 20], '#7a4a2c');
   face(g, [24.6, 21.6, 34, 22, 33.4, 27, 26, 26.6], black); face(g, [35.6, 22, 44.6, 21.6, 43.4, 26.6, 36.2, 27], black); line(g, [34, 23.6, 35.6, 23.6], black, 1.4);
@@ -4332,10 +4372,11 @@ hero('grogu', function (g) {
 }, function (g) { chest(g, '#c8a878'); face(g, [24, 36.6, 40, 36.6, 38, 41, 26, 41], '#e8d8b8'); line(g, [32, 41, 32, 47], '#8a6a4a', 0.7); });
 
 
+A.eyes('harry', '#3f8a4a');
 hero('harry', function (g, S) {
   face(g, [15, 21, 14, 10, 19, 12, 21, 5, 26, 9, 31, 4, 36, 9, 41, 5, 43, 12, 48, 10, 47, 21, 41, 15, 36, 17, 31, 14, 26, 17, 21, 15], black);
   line(g, [37, 14.6, 35.6, 16.6, 37.6, 17.4, 36.2, 19.6], '#c8322c', 0.9);
-  dot(g, 30.4, 24.4, 3.2, ink); dot(g, 30.4, 24.4, 2.4, '#f4f8ffbb'); dot(g, 39, 24.4, 3.2, ink); dot(g, 39, 24.4, 2.4, '#f4f8ffbb'); dot(g, 30.6, 24.6, 0.9, '#3f8a4a'); dot(g, 39.2, 24.6, 0.9, '#3f8a4a'); line(g, [33.6, 24.4, 35.8, 24.4], ink, 0.8);
+  A.glasses(g, ink, '#c0edff1c', false, white);
   if (S.wa) { face(g, [50, 12, 53, 4, 54, 9, 57, 6, 56, 13, 58, 18, 52, 19], '#d8f6ffcc'); line(g, [53, 5, 51, 1], '#d8f6ff', 0.8); line(g, [56.6, 6.6, 58.6, 2], '#d8f6ff', 0.8); }
 }, null, function (g, S) {
   line(g, [0, 4, 2, -16], ink, 2.2); line(g, [0, 4, 2, -16], '#7a4a2c', 1.1);
@@ -4356,7 +4397,7 @@ hero('dumbledore', function (g, S) {
   face(g, [15, 34, 16, 14, 22, 15, 20.6, 34], '#eef0f4'); face(g, [42, 15, 46, 14, 47, 34, 42, 34], '#eef0f4');
   face(g, [16, 14, 20, 9, 30, 1.6, 40, 5, 46, 14], '#7a5ad8'); star(g, 27, 9, 1.6, gold); star(g, 37, 10, 1.3, gold); line(g, [16, 14, 46, 14], '#5a3a8a', 1.4);
   face(g, [26, 29, 44, 29, 44, 38, 40, 46, 35, 41, 30, 46, 27, 38], '#eef0f4'); line(g, [35, 33, 35, 41], silver, 0.6); line(g, [31, 33, 30.6, 44], silver, 0.5); line(g, [39, 33, 39.6, 44], silver, 0.5);
-  curve(g, 27.6, 25.4, 30.4, 27.6, 33.2, 25.4, gold, 0.9); curve(g, 36.2, 25.4, 39, 27.6, 41.8, 25.4, gold, 0.9);
+  curve(g, 29.6, 27.2, 32.8, 30.4, 36, 27.2, gold, .8); curve(g, 37.4, 27, 40.2, 30.2, 43, 27, gold, .8);
   if (S.wa) { flame(g, 52, 12, 0.5, orange, yellow); flame(g, 10, 14, 0.5, orange, yellow); }
 }, null, function (g, S) {
   line(g, [0, 5, 1, -19], ink, 2.4); line(g, [0, 5, 1, -19], '#d8c8a8', 1.2); dot(g, 0.4, -4, 1.2, '#d8c8a8'); dot(g, 0.7, -11, 1.2, '#d8c8a8');
