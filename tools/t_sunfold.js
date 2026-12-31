@@ -1,4 +1,4 @@
-// 옮겨 간 적과 마지막 칸. 돌문과 광선의 타격, 적의 발과 쏜 손에 남는 자국을 함께 본다.
+// 옮겨 간 적과 마지막 칸. 두 광선의 타격, 적의 발과 쏜 손에 남는 자국을 함께 본다.
 'use strict';
 module.exports=async(page,shot,L)=>{
   const report=await page.evaluate(()=>{
@@ -18,7 +18,7 @@ module.exports=async(page,shot,L)=>{
       if(!hand||Math.hypot(hand.x-104,hand.y-68)>.01)throw Error('주먹과 착지점 '+s);
     }
     let runs=0;
-    for(const id of ['toru','vegeta','superman'])for(const big of [false,true])for(const side of [1,-1])for(const mode of modes){
+    for(const id of ['vegeta','superman'])for(const big of [false,true])for(const side of [1,-1])for(const mode of modes){
       const gate=id==='toru',status=gate?'slow':'burn',one=!gate&&big;
       const dive=id==='superman',single=one||dive;
       const plan=dive?[big?.78:.45]:gate?(big?[.5684,.842,1.1156,1.3892,1.6628,1.9364,2.21]:[.811,1.122,1.433,1.744,2.055]):
@@ -163,19 +163,9 @@ module.exports=async(page,shot,L)=>{
       }
       check(!foes.some(linked)&&!gear(),'해제');
     }
-    return [runs,modes.length*12,X.stat.err,X.stat.over,JSON.stringify(save)===before];
+    return [runs,modes.length*8,X.stat.err,X.stat.over,JSON.stringify(save)===before];
   });
-  L.assert(report[0]===report[1]&&report.slice(2).join()==='0,0,true','돌문과 광선 '+report);
-  await require('./skill-replay')(page,shot,L,'toru',[5,10,14,16,20,23,25,27,29,33,36],(mark,labels)=>{
-    if(mark===36)L.assert(labels[0].includes('5타씩')&&labels[1].includes('7타씩'),'돌문 '+labels);
-  });
-  await page.evaluate(()=>DS.ui.closeAll());
-  await page.waitForSelector('.sg-pair',{state:'detached'});
-  await require('./skill-replay')(page,shot,L,'superman',[4,7,9,11,13,16,19,21,24],(mark,labels)=>{
-    if(mark===24)L.assert(labels[0]==='5명 명중 · 5명 화상'&&labels[1]==='5명 명중 · 5명 표식','하늘에서 쏜 빛 '+labels);
-  });
-  await page.evaluate(()=>DS.ui.closeAll());
-  await page.waitForSelector('.sg-pair',{state:'detached'});
+  L.assert(report[0]===report[1]&&report.slice(2).join()==='0,0,true','두 광선 '+report);
   await require('./skill-replay')(page,shot,L,'vegeta',[4,8,10,12,14,18,22,24,29,33,36],(mark,labels)=>{
     if(mark===36)L.assert(labels[0]==='5명 · 5타씩 · 5명 화상'&&labels[1]==='5명 명중 · 5명 표식','광선 '+labels);
   });

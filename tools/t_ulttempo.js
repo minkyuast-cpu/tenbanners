@@ -39,7 +39,7 @@ module.exports=async(p,shot,L)=>{
   await shot('strike');
   await ev(()=>DS.wiDexOpen('luffy'));await L.sleep(500);
   await tap('.widet [data-show-wi=luffy]');await tap('.skill-room [data-sr=both]');
-  for(const id of ['luffy','saita','toni','heojun']) {
+  for(const id of await ev(L=>L.filter(i=>!(DS.sk2&&DS.sk2.HERO[i])),['luffy','saita','toni','heojun'])) {      // 새로 설계한 위인(sk2)은 박자 틀을 쓰지 않는다
     if(id!=='luffy') {await ev(id=>{DS.skillPair(id);},id);await L.sleep(500);}
     await tap('.sg-pair [data-hold]');
     const stats=await ev(id=>{
