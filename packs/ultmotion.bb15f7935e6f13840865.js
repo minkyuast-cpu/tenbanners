@@ -366,6 +366,7 @@ function poly(g,col,a) {
   for(var i=2;i<a.length;i+=2)g.lineTo(a[i],a[i+1]);
   g.closePath();g.fillStyle=col;g.fill();
 }
+function rect(g,x,y,w,h,c){g.fillStyle=c;g.fillRect(x,y,w,h);}
 function oval(g,x,y,w,h,c){
   g.fillStyle=c;g.beginPath();g.ellipse(x,y,w,h,0,0,tau);g.fill();
 }
@@ -396,7 +397,7 @@ function stamps(smooth){
     g.drawImage(cv,x,y,w,h);
   };
 }
-M.pen={stamps:stamps,ramp:ramp,out:out,fade:fade,poly:poly,oval:oval,stroke:stroke,place:place};
+M.pen={stamps:stamps,ramp:ramp,out:out,fade:fade,poly:poly,rect:rect,oval:oval,stroke:stroke,place:place};
 M.prepare=function(p,S,e){
   var k=timing[p.kind]; if(!k)return;
   p.hands=k[+p.aw];
