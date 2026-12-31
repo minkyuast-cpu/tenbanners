@@ -209,7 +209,8 @@ P.tick = keep(function (dt) {
       if (near(this, w, w.e.r || 0, w.u, true).length) { this.emit({ t: 'sk2TrapGo', tid: w.id, x: w.x, y: w.y, id: w.u.id, k: w.e.k || null, sk: w.sid, ids: sub(this, w.u, w.sid, w, { r: w.e.blast != null ? w.e.blast : w.e.r || 0, eff: w.e.eff, push: w.e.push }) }); continue; }
       L[n++] = w; } L.length = n; }
   L = this._sk2S; if (L && L.length) { for (i = n = 0; i < L.length; i++) { w = L[i]; var B = w.sk2S, any = 0, k, st; if (w.dead || !B) continue;
-      for (k in B) { st = B[k]; D = K.STATE[k]; if (this.t > st.until) { K.off(this, w, k, 'time'); continue; } any = 1; if (D && D.tick) { st._t -= dt; if (st._t <= 0) { st._t += D.every || 0.25; this._sk2in = 1; try { D.tick(this, w, st); } finally { this._sk2in = 0; } } } }
+      for (k in B) { st = B[k]; D = K.STATE[k]; if (this.t > st.until) { K.off(this, w, k, 'time'); continue; } if (D && D.tick) { st._t -= dt; if (st._t <= 0) { st._t += D.every || 0.25; this._sk2in = 1; try { D.tick(this, w, st); } finally { this._sk2in = 0; } } } }
+      for (k in B) { any = 1; break; }      // 끝나면서 새 상태를 건 것도 남긴다
       if (any) L[n++] = w; } L.length = n; }
   L = this._sk2F; if (L && L.length) { for (i = n = 0; i < L.length; i++) { w = L[i]; if (w.dead || !w.sk2F || this.t > w.sk2F.until) { if (w.sk2F) { delete w.sk2F; this.emit({ t: 'sk2FormEnd', id: w.id }); } continue; } L[n++] = w; } L.length = n; }
   return r;
@@ -220,6 +221,9 @@ K.reg = function (id, big, spec) { spec.guest = id; spec.tier = big ? 5 : 4; spe
 if (typeof document === 'undefined' || !DS.skfx || !DS.View) return;
 // ═════════ 화면 ═════════
 var X = DS.skfx, V = DS.View.prototype, PI2 = Math.PI * 2;
+// 승패가 나면 그림 시계가 멎는다. 이 뒤에 실리는 조각(sk2 의 것)은 판이 끝나면 그리지 않는다 (얼어붙어 남지 않게)
+var kind0 = X.kind;
+X.kind = function (name, spec) { var d = spec && spec.draw; if (typeof d === 'function' && !d.sk2) { spec.draw = function (g, p, f, time, W) { if (W && W.sim && W.sim.result) return; return d.apply(this, arguments); }; spec.draw.sk2 = 1; } return kind0.call(this, name, spec); };
 // 소환수 그림을 그리는 손 (mon6 의 결: 64×64, 발밑이 y 60, 가운데가 x 32. 자세 '' · atk · hit · cast · die, 걸음 0 · 1 · 2)
 var N = DS.mon6, T = DS.artTools, HT = DS.artHumanTools;
 if (N && T && HT) {

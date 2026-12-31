@@ -9,7 +9,7 @@ for (const id of ids) {
   for (const aw of [false, true]) {
     const sid = D.wiUlt(id, aw), S = D.SKILLS[sid], F = D.SKFX[sid];
     A.ok(S && S.ult && S.wi === id && S.sk2 === H.arch, sid + ' 기술'); A.ok(S.name && S.name.length <= 14, sid + ' 이름');
-    A.ok(/ 약점: ./.test(S.desc), sid + ' 약점 문장'); A.ok(!/위력|—|–|대장(?!간|장이)/.test(S.desc + S.name), sid + ' 말'); A.ok(S.desc.length <= 230, sid + ' 설명이 길다 ' + S.desc.length);
+    A.ok(/ 약점: ./.test(S.desc), sid + ' 약점 문장'); A.ok(!/위력|—|–|대장(?!간|장이)/.test(S.desc + S.name), sid + ' 말'); A.ok(S.desc.length <= 210, sid + ' 설명이 길다 ' + S.desc.length);
     A.ok(['self', 'enemy', 'dir', 'tile', 'multi', 'ally'].includes(S.tg), sid + ' 겨눔 ' + S.tg);
     const last = S.beats ? S.beats.length - 1 : 0; if (S.beats) A.ok(S.beats.every((t, i) => t > 0 && (!i || t > S.beats[i - 1])) && S.beats[last] <= 3.2, sid + ' 박자');
     A.ok(CORE.includes(S.eff[0].t), sid + ' 첫 효과는 엔진의 것이어야 한다 (자동 전투가 그것으로 겨눈다)');
