@@ -121,14 +121,14 @@ K.hero('genghis', { arch: 'legion', c: ['#c8a060', '#4a3020', '#fff0c8'],
     desc: '푸른 늑대 그림자가 앞장선다. 기병이 두 바퀴를 돌며 활을 쏘고 늑대가 덮친다. 적 여섯까지 모두 180%, 8초 둔화. 궁수 셋은 10초 동안 싸운다. 내 행동 소모 −40% (12초).' } });
 
 // ───────── 신비 · 속임: 무엇이 나올지 모르는 도깨비 선물 ─────────
-K.state('q4si_gift', { every: 0.05, tick: function (sim, u, st) { if (st.n++) return; K.near(sim, u, 30, u, false).filter(function (v) { return v.role !== 'summon'; }).sort(ids).forEach(function (v) { var k = Math.min(2, Math.floor(sim.rand() * 3)), g = st.e.gold && sim.rand() < 0.34 ? 2 : 1; say(sim, u, st.sid, v, 'q4si_gift' + k + (g > 1 ? 'g' : ''), sub(sim, u, st.sid, v, { r: 0, aid: [k === 0 ? { t: 'gauge', v: 10 * g } : k === 1 ? { t: 'buff', s: 'def', p: 10 * g, dur: 10 } : { t: 'buff', s: 'shd', m: 0.2 * g, dur: 10 }] })); }); } });
+K.state('q4si_gift', { every: 0.05, tick: function (sim, u, st) { if (st.n++) return; K.near(sim, u, 30, u, false).filter(function (v) { return v.role !== 'summon'; }).sort(ids).forEach(function (v) { var k = Math.min(2, Math.floor(sim.rand() * 3)), g = st.e.gold && sim.rand() < 0.34 ? 2 : 1; say(sim, u, st.sid, v, 'q4si_gift' + k + (g > 1 ? 'g' : ''), sub(sim, u, st.sid, v, { r: 0, aid: [k === 0 ? { t: 'gauge', v: 10 * g } : k === 1 ? { t: 'buff', s: 'def', p: 10 * g, dur: 10 } : { t: 'buff', s: 'shd', m: 0.15 * g, dur: 10 }] })); }); } });
 K.hero('sinbi', { arch: 'trick', c: ['#5ad8ff', '#1c4a6a', '#ffe07a'],
   base: { name: '도깨비 방망이', tg: 'self', area: 'all', side: 'ally', fx: 'buffGold', ic: 'horn', beats: [0.7, 1.2],
     eff: [{ t: 'buff', s: 'atk', p: 20, dur: 12 }, { t: 'gauge', v: 20 }, { t: 'cleanse' }, { t: 'wState', s: 'q4si_gift', dur: 0.4, to: 'self', b: 1 }],
-    desc: '방망이를 뚝딱! 푸른 도깨비불이 아군마다 날아간다. 모든 아군 공격 +20% (12초), 게이지 +20, 상태 이상 풀기. 저마다 선물 하나가 더 나온다. 게이지 +10, 방어 +10%, 보호막 20% 가운데 무엇일까?' },
+    desc: '방망이를 뚝딱! 푸른 도깨비불이 아군마다 날아간다. 모든 아군 공격 +20% (12초), 게이지 +20, 상태 이상 풀기. 저마다 선물 하나가 더 나온다. 게이지 +10, 방어 +10%, 보호막 15% 가운데 무엇일까?' },
   aw: { name: '금 나와라 뚝딱', tg: 'self', area: 'all', side: 'ally', fx: 'buffGold', ic: 'horn', beats: [0.6, 0.95, 1.3, 1.8],
-    eff: [{ t: 'heal', m: 0.34 }, { t: 'heal', m: 0.34, b: 1 }, { t: 'heal', m: 0.34, b: 2 }, { t: 'buff', s: 'atk', p: 25, dur: 14, b: 2 }, { t: 'gauge', v: 30, b: 2 }, { t: 'cleanse', b: 2 }, { t: 'wState', s: 'q4si_gift', dur: 0.4, to: 'self', gold: 1, b: 3 }],
-    desc: '금 나와라 뚝딱 뚝딱 뚝딱! 세 번에 나눠 마공의 100% 회복. 모든 아군 공격 +25% (14초), 게이지 +30, 상태 이상 풀기. 저마다 도깨비 선물 하나. 금빛 불이 나온 아군은 선물이 두 배.' } });
+    eff: [{ t: 'heal', m: 0.32 }, { t: 'heal', m: 0.32, b: 1 }, { t: 'heal', m: 0.32, b: 2 }, { t: 'buff', s: 'atk', p: 25, dur: 14, b: 2 }, { t: 'gauge', v: 30, b: 2 }, { t: 'cleanse', b: 2 }, { t: 'wState', s: 'q4si_gift', dur: 0.4, to: 'self', gold: 1, b: 3 }],
+    desc: '금 나와라 뚝딱 뚝딱 뚝딱! 세 번에 나눠 마공의 95% 회복. 모든 아군 공격 +25% (14초), 게이지 +30, 상태 이상 풀기. 저마다 도깨비 선물 하나. 금빛 불이 나온 아군은 선물이 두 배.' } });
 
 // ───────── 뮬란 · 낙하: 불화살 하나로 산의 눈을 무너뜨린다 ─────────
 K.hero('mulan', { arch: 'fall', c: ['#e8f6ff', '#5a7aa8', '#ff9a5a'],
