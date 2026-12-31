@@ -37,7 +37,7 @@ function row(id, doc) {
   try {
     var h = D.hallRow(id, { v: 1, name: doc.name, al: doc.al });
     var team = h && D.fiveRead(f.team);
-    return team ? { id: id, name: D.hallFam(h) || '상대', team: team } : null;
+    return team ? { id: id, name: D.hallFam(h) || '상대', team: team, plan: f.plan === 2 || f.plan === 3 ? f.plan : 1 } : null;
   } catch (e) { return null; }
 }
 // 최근에 1:1을 한 사람 바깥에서도 등록한 진형을 찾는다. 본인 문서는 목록 한도 밖에서도 확인한다.
@@ -75,11 +75,11 @@ N.refresh = function () {
   return s.read;
 };
 // lvTo와 결투·구경·레이드 소식은 그대로 둔다. 전당이 비었으면 본문을 먼저 만들고 다음 쓰기에서 lv만 바꾼다.
-function write(b, team, check) {
+function write(b, formation, check) {
   var db = b.db, ref = db && db.doc('hall/' + b.me);
   function change(old, tx) {
     check();
-    if (!team && !(old && old.lv && old.lv.five)) return null;
+    if (!formation && !(old && old.lv && old.lv.five)) return null;
     if (!old) {
       var seed = b.seed();
       if (!seed) throw err('offline');
@@ -87,9 +87,9 @@ function write(b, team, check) {
       if (tx) { tx.set(ref, seed); return 'seed'; }
       return (db ? ref.set(seed) : b.put(seed)).then(function () { return 'seed'; });
     }
-    if (team && old.v !== 1) throw err('version');
+    if (formation && old.v !== 1) throw err('version');
     var lv = Object.assign({}, old.lv || {});
-    if (team) lv.five = { v: 1, team: team }; else delete lv.five;
+    if (formation) lv.five = formation; else delete lv.five;
     var patch = { lv: lv, lvTo: old.lvTo || null };
     if (tx) { tx.update(ref, patch); return old; }
     var put = !db ? b.put(patch) : ref.update ? ref.update(patch) : ref.set(Object.assign({}, old, patch));
@@ -106,7 +106,7 @@ function write(b, team, check) {
   function commit() { return save().then(function (v) { return v === 'seed' ? save() : v; }); }
   return b.order ? b.order(commit) : commit();
 }
-N.publish = function (list) {
+N.publish = function (list, plan) {
   var s = owner(), team = null;
   if (!s) return Promise.reject(err('offline'));
   if (s.writing) return Promise.reject(err('busy'));
@@ -115,12 +115,14 @@ N.publish = function (list) {
     try { var clean = D.fiveRead(list); if (clean) team = clone(clean); } catch (e) {}
     if (!team) return Promise.reject(err('invalid-team'));
   }
+  var formation = team && { v: 1, team: team };
+  if (formation && (plan === 2 || plan === 3)) formation.plan = plan;
   s.writing = true;
   return run(s, function (check) {
-    return write(s.b, team, check).then(function (doc) {
+    return write(s.b, formation, check).then(function (doc) {
       check();
       if (doc === 'seed') throw err('missing');
-      var id = s.b.me, mine = team && row(id, { v: 1, name: doc.name, al: doc.al, lv: { five: { v: 1, team: team } } });
+      var id = s.b.me, mine = team && row(id, { v: 1, name: doc.name, al: doc.al, lv: { five: formation } });
       s.rows = s.rows.filter(function (r) { return r.id !== id; });
       if (mine) s.rows.push(mine);
       s.version++;

@@ -1,12 +1,14 @@
-// 다섯 세대의 전투. 두 기기는 같은 차례로 두 부대와 패링을 넣고, 한 번에 0.05초씩 간다.
+// 다섯 세대의 전투. 두 기기는 같은 차례로 두 부대와 지휘을 넣고, 한 번에 0.05초씩 간다.
 // 화면의 위아래와 배속은 이 안으로 들어오지 않는다. 전당에 굳힌 기록만 읽는다.
 var DS = globalThis.DS = globalThis.DS || {};
 (function () {
 'use strict';
 // MEASURE=26 node tools/h_fivebattle.js. 열 병과 중 다섯씩 양쪽 자리를 바꿔 156판.
 // 평균 10단끼리 31.4초, 11단끼리 45.5초, 10단 대 11단은 25.9초에 10단 9승/52판.
-// 아래쪽 72승, 시간 판정 한 판. span은 틱 수, heat와 gap은 초다.
-var RULE = DS.FIVE_BATTLE = { max: 90, hp: 30, heat: 18, asc: 0.43, span: 70, guard: [0, 0.35, 0.7], gap: 0.85 };
+// 아래쪽 72승, 시간 판정 한 판. span과 rally는 틱 수, heat와 gap은 초다.
+// ORDERS=48 node tools/h_fivebattle.js. 상대 자동 방어 고정, 매번 자동 25승·패링 35승·돌파 33승.
+// 같은 48대진에서 패링으로만 이긴 판은 5판, 돌파로만 이긴 판은 3판(두 수동 선택끼리 비교).
+var RULE = DS.FIVE_BATTLE = { max: 90, hp: 30, heat: 18, asc: 0.43, span: 70, rally: 50, drive: 0.8, guard: [0, 0.35, 0.7], gap: 0.85 };
 var half = [
   'FFFFFFFFFFFFF',
   'Fff...r...ffF',
@@ -139,20 +141,43 @@ DS.fiveBattle = function (a, b, opt) {
     }
     return this.aiCmd(u);
   };
+  D.stats = { ally: { blocked: 0, extra: 0, perfect: 0 }, enemy: { blocked: 0, extra: 0, perfect: 0 } };
+  D.active = function (side) {
+    var g = block[side];
+    return !D.done && g && D.tick <= g.until ? g : null;
+  };
   D.guard = function (side, grade) {
-    if (D.done || (side !== 'ally' && side !== 'enemy') || (grade !== 0 && grade !== 1 && grade !== 2)) return false;
-    block[side] = grade ? { grade: grade, until: D.tick + RULE.span } : null;
+    if (D.done || (side !== 'ally' && side !== 'enemy') || !Number.isInteger(grade) || grade < 0 || grade > 3) return false;
+    block[side] = grade ? { grade: grade, until: D.tick + (grade === 1 ? RULE.span : RULE.rally), total: 0 } : null;
+    if (grade >= 2) D.stats[side].perfect++;
     return true;
   };
+  // 회피와 보호막 뒤에 돌파 → 패링 순으로 계산한다. 쓰러진 뒤의 초과 피해는 전과에서 뺀다.
   sim.fiveGuard = function (v, dmg, src, o) {
-    var g = block[v.side];
-    if (!g || D.tick > g.until || v.role !== 'cmd' || !src || src.side === v.side || dmg <= 0 ||
+    if (v.role !== 'cmd' || !src || src.side === v.side || dmg <= 0 ||
         o.refl || o.hz || o.type === 'poison' || o.type === 'burn' || o.type === 'reflect') return dmg;
-    var cut = Math.min(dmg - 1, Math.round(dmg * RULE.guard[g.grade]));
-    if (!cut) return dmg;
-    block[v.side] = null; D.guards[v.id]++;
-    this.emit({ t: 'fiveGuard', id: v.id, grade: g.grade, by: src.id, v: cut });
-    return dmg - cut;
+    var def = D.active(v.side), atk = src.role === 'cmd' && D.active(src.side);
+    var rate = def && RULE.guard[def.grade] || 0;
+    var bonus = atk && atk.grade === 3 ? Math.round(dmg * RULE.drive) : 0;
+    if (!rate && !bonus) return dmg;
+    var hit = dmg + bonus;
+    var final = Math.max(1, hit - Math.round(hit * rate));
+    if (hit > dmg) {
+      var extra = Math.min(v.hp, final) - Math.min(v.hp, Math.max(1, dmg - Math.round(dmg * rate)));
+      if (extra > 0) {
+        D.stats[src.side].extra += extra; atk.total += extra;
+        this.emit({ t: 'fiveDrive', id: src.id, v: extra });
+      }
+    }
+    if (hit > final) {
+      var cut = Math.min(v.hp, hit) - Math.min(v.hp, final);
+      if (def.grade === 1) block[v.side] = null;
+      if (cut > 0) {
+        D.guards[v.id]++; D.stats[v.side].blocked += cut; def.total += cut;
+        this.emit({ t: 'fiveGuard', id: v.id, grade: def.grade, by: src.id, v: cut });
+      }
+    }
+    return final;
   };
   // 열기는 지연 피해나 반사된 한 방에 두 번 붙지 않는다.
   var hurt = sim.hurt, heal = sim.heal;
@@ -192,14 +217,14 @@ DS.fiveBattle = function (a, b, opt) {
     });
     return ev;
   };
-  // 실시간의 두 화면은 그림을 따로 그린다. 좌표와 상태, 남은 패링은 같은 틱마다 같아야 한다.
+  // 실시간의 두 화면은 그림을 따로 그린다. 좌표와 상태, 남은 지휘은 같은 틱마다 같아야 한다.
   D.hash = function () {
     var h = 2166136261;
     function mix(x) { h = Math.imul(h ^ (x | 0), 16777619); }
     function str(k) { for (var i = 0; k && i < k.length; i++) mix(k.charCodeAt(i)); mix(0); }
     mix(seed); mix(D.tick); mix(sim.units.length); mix(sim.sq.length); mix(sim.zn.length); str(D.win);
     ['ally', 'enemy'].forEach(function (side) {
-      var g = block[side]; mix(g && g.grade); mix(g && g.until); mix(Math.round(nextUlt[side] * 20));
+      var g = D.active(side); mix(g && g.grade); mix(g && g.until); mix(Math.round(nextUlt[side] * 20));
     });
     sim.units.forEach(function (u) {
       str(u.id); mix(u.dead); mix(u.x); mix(u.y); mix(u.mhp); mix(Math.round(u.hp * 8));

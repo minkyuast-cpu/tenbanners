@@ -18,9 +18,9 @@ function card(job, level, i, id) {
   return { g: i + 1, p: places[i % 5], c };
 }
 function make(a, b, seed = 78) { return D.fiveBattle(a,b,{seed}); }
-function press(x) {
+function press(x,grade=1) {
   if (x.tick % 200 === 80) {
-    A.ok(x.guard('ally', 1)); A.ok(x.guard('enemy', 1));
+    A.ok(x.guard('ally',grade)); A.ok(x.guard('enemy', 1));
   }
 }
 function end(x) {
@@ -51,7 +51,7 @@ for (let i = 0; i < 5; i++) {
   }
 }
 A.equal(x.hash(), y.hash());
-A.ok(!x.guard('other', 1) && !x.guard('ally',3));
+A.ok(!x.guard('other', 1) && [4,-1,2.2,'3',null].every(n=>!x.guard('ally',n)));
 const seen = { ally:new Set(), enemy:new Set() };
 const random = Math.random;
 try {
@@ -87,8 +87,8 @@ for (const side of ['ally','enemy']) for (const grade of [0,1,2]) {
   z.sim.hurt(v,100,u,{}); A.equal(v.hp,hp);
   z.sim.hurt(v,100,u,{}); z.sim.hurt(v,100,u,{});
   const guards = z.sim.drain().filter(e=>e.t==='fiveGuard');
-  A.equal(v.hp, hp - 200 + 35*grade);
-  A.equal(guards.length,+!!grade);
+  A.equal(v.hp, hp - 200 + (grade===2?140:grade===1?35:0));
+  A.equal(guards.length,grade); A.equal(z.stats[side].blocked,200-(hp-v.hp));
   if (grade) A.deepEqual(guards[0],{t:'fiveGuard',id:v.id,grade,by:u.id,v:35*grade});
 }
 {
@@ -97,6 +97,33 @@ for (const side of ['ally','enemy']) for (const grade of [0,1,2]) {
   for (let i=0; i<72; i++) z.step();
   z.sim.hurt(v,100,u,{}); A.equal(v.hp,v.mhp-100);
 }
+// 돌파와 패링이 겹칠 때 실제 체력에서 더한 양과 덜어 낸 양을 따로 센다.
+for (const side of ['ally','enemy']) {
+  const z = make(army,opponent), s = z.sim, rival = side==='ally'?'enemy':'ally';
+  const u=s.live(side)[0], [v,w]=s.live(rival);
+  z.guard(side,3); z.guard(rival,2);
+  for(const opt of [{refl:true},{hz:true},{type:'poison'},{type:'burn'},{type:'reflect'}]){
+    A.equal(s.fiveGuard(v,100,u,opt),100);
+  }
+  A.equal(s.fiveGuard(v,100,w,{}),100);
+  A.equal(s.fiveGuard(v,100,u,{}),54);
+  A.equal(s.fiveGuard(w,100,u,{}),54);
+  A.equal(z.stats[side].extra,48); A.equal(z.stats[rival].blocked,252);
+  A.equal(z.active(side).total,48); A.equal(z.active(rival).total,252);
+  A.equal(z.stats[side].perfect,1);
+  z.guard(rival,0);
+  A.equal(s.fiveGuard(v,100,u,{}),180);
+  v.hp=110; A.equal(s.fiveGuard(v,100,u,{}),180);
+  A.equal(z.stats[side].extra,138);
+}
+{
+  const z=pair(),u=z.A[0],v=z.B[0];
+  u.busy=v.busy=10; z.guard('ally',3);
+  for(let i=0;i<50;i++)z.step();
+  A.equal(z.sim.fiveGuard(v,100,u,{}),180);
+  z.step(); A.equal(z.active('ally'),null); A.equal(z.sim.fiveGuard(v,100,u,{}),100);
+}
+A.equal(x.active('ally'),null); A.equal(x.guard('enemy',3),false);
 // 정면으로 같은 두 팀. 치료와 소환은 양쪽 모두 자신의 편에게만 가고 주인이 쓰러지면 함께 떠난다.
 {
   const list = [ten[0],ten[6]], z = make(list,list), s = z.sim;
@@ -125,6 +152,28 @@ for (const side of ['ally','enemy']) for (const grade of [0,1,2]) {
   const v = make(ten.slice(0,2),[ten[0]]); v.max = 0.05;
   v.A.forEach(u=>u.hp=1); v.step(); A.equal(v.win,'ally');
   const r = pair(); r.sim.kill(r.A[0]); r.sim.kill(r.B[0]); r.step(); A.equal(r.win,'draw');
+}
+// ORDERS=48 · 같은 열 명, 같은 위치와 전투 씨앗으로 한쪽의 지휘만 바꿔 세 판씩 진행한다.
+if (+process.env.ORDERS) {
+  const n=+process.env.ORDERS, rng=D.rng(881);
+  const wins=[0,0,0], changed=[0,0,0], only=[0,0,0];
+  const lineup=list=>list.slice(0,5).map((m,i)=>({...m,p:places[i]}));
+  for(let i=0;i<n;i++){
+    const list=(i%3?ten:eleven).slice();
+    for(let j=list.length-1;j>0;j--){
+      const k=Math.floor(rng()*(j+1)); [list[j],list[k]]=[list[k],list[j]];
+    }
+    const outcome=[1,2,3].map(grade=>{
+      const z=make(lineup(list),lineup(list.slice(5)),88100+i);
+      while(!z.done){press(z,grade);z.step();}
+      return z.win;
+    });
+    outcome.forEach((v,j)=>{
+      wins[j]+=+(v==='ally');changed[j]+=+(v!==outcome[0]);
+      if(j>0 && v==='ally' && outcome[3-j]!=='ally')only[j]++;
+    });
+  }
+  console.log('대진',n,'자동·패링·돌파 승',wins,'자동과 다른 결과',changed,'패링만 승',only[1],'돌파만 승',only[2]);
 }
 if (+process.env.MEASURE) {
   const n = +process.env.MEASURE;
@@ -155,4 +204,4 @@ if (+process.env.MEASURE) {
     console.log(L[0].c.L,R[0].c.L,'총',n*2,'첫 팀 승',wins,'아래 승',bottom,'아래 선공',first,'평균 초',mean(clock),'필살',mean(ults),'시간 판정',time);
   }
 }
-console.log('PASS 역대 맹주전 · 배치, 자동 기술, 양쪽 패링, 회복과 소환, 같은 판정');
+console.log('PASS 역대 맹주전 · 배치, 자동 기술, 양쪽 패링과 돌파, 회복과 소환, 같은 판정');

@@ -14,6 +14,11 @@ module.exports = async function (page, shot, L) {
     team[0].c.privateNote = '이 기기에서만';
     check(N.ready() && await N.publish(team) === true, '챔프가 없어도 진형을 올린다');
     check(!('privateNote' in docs.one.lv.five.team[0].c), '공개할 수 있는 맹주 정보만 올린다');
+    check(first().plan===1 && !docs.one.lv.five.plan,'작전 없는 기존 진형은 자동 방어');
+    docs.one.lv.five.plan='3';
+    check((await N.refresh())[0].plan===1,'잘못된 작전을 무시하고 진형은 보존한다');
+    await N.publish(team,3);
+    check(first().plan===3 && docs.one.lv.five.plan===3,'등록전 돌파를 공개하고 바로 확인한다');
     const p0 = team[0].p;
     team[0].p = 0;
     const registered = JSON.stringify(docs.one.lv.five);
@@ -79,7 +84,8 @@ module.exports = async function (page, shot, L) {
       if (web) db.runTransaction = async f => f({ get: r => r.get(), set: (r, p) => write(p, false), update: (r, p) => write(p, true) });
       D.Online = { st: 'ready', uid, db, room: web ? null : {} };
       const kind = web ? '웹' : '단독판';
-      await N.publish(team);
+      await N.publish(team,2);
+      check(doc.lv.five.plan===2 && (await N.refresh())[0].plan===2, kind + ' 등록한 패링 작전을 다시 읽는다');
       check(writes.join() === 'hall,lv' && (await N.refresh())[0].team.length === 5, kind + ' 최초 등록의 두 쓰기를 분리한다');
       Object.assign(doc.lv, sig); doc.lvTo = 'peer';
       s.hall.w++;

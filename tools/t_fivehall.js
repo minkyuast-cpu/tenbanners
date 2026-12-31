@@ -70,11 +70,16 @@ module.exports=async function(p,shot,L){
     await shot(k+w);
   }
   await size(320,640,'team');await size(844,390,'team');await size(390,844,'team');
+  await tap('[data-plan="3"]');
   await fv('publish');await p.waitForFunction(()=>db5.docs[db5.me]?.lv?.five?.team.length===5);
   await ev(()=>{db5.docs.rival5={v:1,name:'햇살',al:'햇살',lv:JSON.parse(JSON.stringify(db5.docs[db5.me].lv))};});
-  await fv('place');await slot(2);await slot(7);
+  await fv('place');await tap('[data-plan="2"]');
+  A(await ev(()=>db5.docs[db5.me].lv.five.plan===3&&document.querySelector('[data-fv=publish]').textContent==='다시 등록'),'다시 등록하기 전에는 공개 작전을 유지');
+  await slot(2);await slot(7);
   A(await ev(()=>DS.G.save.five.team.some(m=>m.p===7)&&db5.docs[db5.me].lv.five.team.some(m=>m.p===2)),'직접 다시 등록할 때까지 공개판 유지');
   await fv('find');await fv('refresh');await shot('roster');await fv('vs-0');
+  const initial=()=>ev(()=>document.querySelector('.fv-fight:not(.ghost)').five.battle.hash());
+  const duel=await initial();
   await p.waitForFunction(()=>document.querySelector('.fv-fight:not(.ghost)')?.five?.battle.tick>=1);
   await p.waitForFunction(()=>{
     const b=document.querySelector('.fv-pad button.hit');
@@ -83,8 +88,22 @@ module.exports=async function(p,shot,L){
   },null,{timeout:17000});
   A(await ev(()=>document.querySelector('.fv-pad p').textContent.includes('정확')),'금빛 칸에 맞춘 패링');
   await shot('parry');
+  await p.waitForFunction(()=>document.querySelector('.fv-fight:not(.ghost)').five.battle.tick>81);
+  A(await ev(()=>{const b=document.querySelector('.fv-fight:not(.ghost)').five.battle;return b.active('ally')?.grade===2&&b.active('enemy')?.grade===3;}),'등록한 돌파에 직접 패링으로 대응');
+  await shot('counter');
   await size(844,390,'fight');await size(320,640,'fight');await size(390,844,'fight');
-  await p.locator('.fv-fight:not(.ghost) [data-close]').tap({timeout:5000});
+  await ev(()=>{
+    const b=document.querySelector('.fv-fight:not(.ghost)').five.battle;
+    b.B.forEach(u=>{if(!u.dead)b.sim.kill(u);});
+  });
+  await tap('[data-edit]');
+  await size(320,640,'rematch');
+  // 두 번 맞바꿔서 대진을 원래대로 돌린다. 공개 문서는 이 사이 달라져도 쓰던 상대를 지킨다.
+  await slot(7); await slot(2); await slot(2); await slot(7);
+  await ev(()=>{delete db5.docs.rival5.lv.five;});
+  await fv('retry');
+  A(await initial()===duel,'등록전 진형 수정 뒤에도 같은 상대와 같은 순서로 시작');
+  await L.sleep(410);await p.locator('.fv-fight:not(.ghost) [data-close]').tap({timeout:5000});
   await fv('remove');
   await p.waitForFunction(()=>!db5.docs[db5.me]?.lv?.five);
   A((await team()).length===5&&await ev(()=>{const s=DS.G.save;return base5===JSON.stringify([s.chars,s.hero,s.hall.pt,s.eg]);}),'등록만 해제하고 맹주, 편성, 세대, 개인전 점수 보존');

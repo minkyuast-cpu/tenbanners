@@ -1,4 +1,4 @@
-// 역대 맹주전. 두 기기가 같은 순서로 싸운다. 각자 막은 때만 맞추고, 통신을 기다리는 동안 전투 시계도 멈춘다.
+// 역대 맹주전. 두 기기가 같은 순서로 싸운다. 양쪽의 지휘를 맞추고, 통신을 기다리는 동안 전투 시계도 멈춘다.
 (function (D) {
 'use strict';
 var U = D.ui, N = D.liveNet, cur = null, lastAsk = 0, recent = [], muted = new Map();
@@ -38,7 +38,7 @@ function game(q) {
   if (q.box) { q.box.onclose = null; q.box.close(); q.box = null; }
   q.state = 'play';
   var link = {
-    // 먼저 도착한 쪽은 다음 방어를 미리 정할 수 없다. 판정 전 상태가 다르면 중단한다.
+    // 먼저 도착한 쪽은 다음 지휘를 미리 정할 수 없다. 판정 전 상태가 다르면 중단한다.
     sync:function (i, grade, hash) {
       if (q !== cur) return null;
       if (q.acts.length === i) {
@@ -126,7 +126,7 @@ function hear(id,o,stale) {
   }
   if (x.kind !== 'play' && x.kind !== 'end') return;
   if (q.state !== 'yes' && q.state !== 'play') return;
-  if (typeof x.acts !== 'string' || !/^[0-2]{0,12}$/.test(x.acts) || !x.acts.startsWith(q.theirs) ||
+  if (typeof x.acts !== 'string' || !/^[0-3]{0,12}$/.test(x.acts) || !x.acts.startsWith(q.theirs) ||
       !Array.isArray(x.checks) || x.checks.length !== x.acts.length ||
       !x.checks.every(function (h,i) { return (h>>>0)===h && (i>=q.otherChecks.length || h===q.otherChecks[i]); })) return;
   q.last = t; q.theirs = x.acts; q.otherChecks = x.checks.slice();

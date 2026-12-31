@@ -63,13 +63,17 @@ module.exports=async function(page,shot,L,{OUT,W,H,errs}){
     await Promise.all([shot('host'),second.screenshot({path:path.join(OUT,'guest.png')})]);
     check(true,'양쪽 모두 자기 진형이 아래, 같은 인물과 위치를 반대로 본다');
     // 화면에 보이는 금빛 구간에서 한 번. 그 다음 연타는 앞선 판정을 바꾸지 않는다.
-    await page.waitForFunction(()=>{
-      const b=document.querySelector('.fv-pad button.hit');
-      if(!b)return false;
-      b.click();b.click();return true;
-    },null,{timeout:15000});
-    check(await page.evaluate(()=>document.querySelector('.fv-pad p').textContent.includes('정확')),'금빛 패링 입력');
+    await both(async (p,i)=>{
+      await p.waitForFunction(order=>{
+        const b=document.querySelector('.fv-pad button.hit[data-order="'+order+'"]');
+        if(!b)return false;
+        b.click();document.querySelector('.fv-pad button:not(.chosen)').click();return true;
+      },i?3:2,{timeout:15000});
+      check(await p.evaluate(()=>document.querySelector('.fv-pad p').textContent.includes('정확')),i?'금빛 돌파 입력':'금빛 패링 입력');
+    });
     await both(p=>p.waitForFunction(()=>ft.tick>83,null,{timeout:16000}));
+    const orders=await both(p=>p.evaluate(()=>[ft.active('ally')?.grade,ft.active('enemy')?.grade]));
+    check(orders.every(([a,b])=>a===2&&b===3),'두 기기에서 패링과 돌파를 같은 진영에 적용');
     check(dropped,'첫 방어 신호 유실 후 복구');
     await shot('clash');
     await both(p=>p.waitForFunction(()=>document.querySelector('.fv-report'),null,{timeout:145000}));
