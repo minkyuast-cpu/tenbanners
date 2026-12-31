@@ -26,7 +26,8 @@ const drive = (D, pa, pb, max) => { let paused = 0, froze = true; for (let i = 0
   A(['arA','arB'].every(id => D.ults[id] > 0 && D.ults[id] === casts.filter(e => e.id === id).length && D.dmg[id] === hits[id]),
     '대결 직후의 시전과 첫 피해를 포함해 양쪽 기록이 실제 타격과 일치한다');
 }
-{ const D = mk('inf', 'cav', 1), r = drive(D, 2, 0); A(D.done && r.paused > 0 && r.froze && D.cl.log.length >= 2 && [D.cl.n.arA, D.cl.n.arB].every(n => n > 0 && n <= F.max), '양쪽 필살 대결에서 멈춘다, 한 사람 세 번까지 ' + JSON.stringify([D.cl.n, D.cl.log.length]));
+// sk2: 무사시의 필살기가 바뀌어 씨앗 1에서는 한쪽만 대결을 연다. 두 사람 모두 대결을 여는 씨앗 3으로 본다
+{ const D = mk('inf', 'cav', 3), r = drive(D, 2, 0); A(D.done && r.paused > 0 && r.froze && D.cl.log.length >= 2 && [D.cl.n.arA, D.cl.n.arB].every(n => n > 0 && n <= F.max), '양쪽 필살 대결에서 멈춘다, 한 사람 세 번까지 ' + JSON.stringify([D.cl.n, D.cl.log.length]));
   A(D.cl.log.every(e => e[4] === (e[1] === 'arA' ? 1.3 : 0.5)), '완벽하게 쏘면 1.3배, 완벽하게 막으면 절반'); }
 { const one = p => { const D = mk('inf', 'mag', seedOf('gamble')); D.A.uc = 100; D.A.gauge = 100; let out = null, id = 0; for (let i = 0; i < 60000 && !D.done && out == null; i++) { const q = D.clash; if (q && q.by === 'arA') id = q.id; if (q && q.res == null && q.t > 0.2) { const A1 = q.by === 'arA'; D.clashPick('arA', A1 ? p[0] : 0, q.id); D.clashPick('arB', A1 ? p[1] : 0, q.id); } if (D.rps && D.rps.res == null) { D.rpsPick('arA', 0, D.rps.id); D.rpsPick('arB', 0, D.rps.id); } D.step(0.0125, false, 0.025); if (id && !D.clash) { const v0 = D.B.hp = D.B.mhp; D.B.buffs = {}; D.sim.hurt(D.B, 1000, D.A, {}); out = (v0 - D.B.hp) / D.heat() / (1 + 0.1 * D.mo.arA); } } return out; };
   const n = one([0, 0]), up = one([2, 0]), dn = one([0, 2]); A(n > 0 && Math.abs(up / n - 1.3) < 0.03 && Math.abs(dn / n - 0.5) < 0.03, '필살기 뒤의 피해 ' + [n, up, dn].map(x => x && x.toFixed(0))); }
