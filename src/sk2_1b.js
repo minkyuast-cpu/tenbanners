@@ -53,7 +53,7 @@ K.hero('popeye', { arch: 'form', c: ['#58c8ff', '#8a2a1c', '#ffe08a'],
     eff: [H(2.65, 0, 1), { t: 'buff', s: 'atk', p: 35, dur: 12, to: 'self' }, { t: 'wHealPct', p: 15, to: 'self' }, { t: 'wForm', dur: 12, r: 1, k: 'po_form', hit: [H(1, 0.16)] }, { t: 'knock', n: 3, b: 1 }],
     desc: '악! 콜라를 배에 가득 채운다는 것이다. 체력 15%, 공격 +35% (12초). 쇠주먹을 날려 245%, 3칸 날린다. 12초 동안 큰 쇠팔로 변해 평타가 둘레 1칸까지 조금 더 때린다는 것이다.' },
   aw: { name: '콜라 세 병', tg: 'enemy', rng: [1, 4], fx: 'fist', fist: true, ic: 'brace', beats: [0.6, 1.35],
-    eff: [H(3.3, 0, 1), { t: 'buff', s: 'atk', p: 50, dur: 14, to: 'self' }, { t: 'wHealPct', p: 22, to: 'self' }, { t: 'wForm', dur: 14, r: 1, k: 'po_form', big: 1, hit: [H(1, 0.24)] }, { t: 'knock', n: 4, b: 1 }],
+    eff: [H(3.3, 0, 1), { t: 'buff', s: 'atk', p: 50, dur: 14, to: 'self' }, { t: 'wHealPct', p: 22, to: 'self' }, { t: 'wForm', dur: 14, r: 1, k: 'po_form', big: 1, hit: [H(1, 0.1)] }, { t: 'knock', n: 4, b: 1 }],
     desc: '악! 세 병을 한꺼번에 비워 온몸이 쇠 거인이 된다는 것이다. 체력 22%, 공격 +50% (14초). 가슴에서 별빛을 쏴 300%, 4칸 날린다. 14초 동안 평타가 둘레 1칸까지 함께 때린다는 것이다.' } });
 
 // ───────── 흰 수염 · 반격: 등 뒤의 아군 몫을 대신 받고, 맞을 때마다 허공에 금을 낸다 ─────────

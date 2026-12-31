@@ -535,7 +535,7 @@ X.kind('law_swap', { L: 1, draw: function (g, p, f, time, V, x, y) {
 
 // ── 샹크스: 검붉은 기세 물결 + 한 팔 한 바퀴 베기, 늦게 따라 도는 망토 ──
 X.kind('sh_haki', { L: 0, draw: function (g, p, f, time, V, x, y) {
-  var R = p.r * out(f), a = (1 - f);
+  var R = Math.max(4, p.r * out(f)), a = (1 - f);
   g.save(); g.translate(x, y + 4); g.globalAlpha = a * 0.55; g.strokeStyle = '#c41e2a'; g.lineWidth = 8; g.beginPath(); g.ellipse(0, 0, R, R * 0.5, 0, 0, PI * 2); g.stroke();
   g.globalAlpha = a * 0.95; g.strokeStyle = '#22070c'; g.lineWidth = 3.4; g.beginPath(); g.ellipse(0, 0, R - 2, R * 0.5 - 1, 0, 0, PI * 2); g.stroke();
   for (var i = 0; i < 6; i++) { var an = i / 6 * PI * 2 + 0.3; g.globalAlpha = a * 0.8; g.fillStyle = '#22070c'; g.beginPath(); g.moveTo(cos(an) * R, sin(an) * R * 0.5); g.lineTo(cos(an + 0.08) * (R + 10), sin(an + 0.08) * (R + 10) * 0.5); g.lineTo(cos(an + 0.16) * R, sin(an + 0.16) * R * 0.5); g.fill(); }
