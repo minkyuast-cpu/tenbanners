@@ -12556,7 +12556,7 @@ html body #app#app .ov:is(.fv-home,.fv-fight,.fv-ask)>.sheet::after{inset:0}
 #app .fv-home .sr-scroll{padding:0 12px 12px}
 .fv-home .fv-line{display:flex;gap:6px;align-items:center;justify-content:space-between;min-height:51px;line-height:1.35}
 .fv-home em{font-style:normal;color:#8ce6dd;margin-left:4px}
-.fv-home .fv-board{display:grid;grid-template-columns:35px repeat(5,minmax(0,1fr));gap:4px;padding:3px 7px 8px 1px;background:linear-gradient(#543b34a1,transparent 45%,#0c363e),repeating-linear-gradient(115deg,#214a4a,#214a4a 12px,#204748 12px,#204748 24px);border:1px solid #638a81;border-radius:10px;isolation:isolate}
+.fv-home .fv-board{display:grid;grid-template-columns:35px repeat(5,minmax(0,1fr));gap:4px;padding:3px 4px 8px 1px;background:linear-gradient(#543b34a1,transparent 45%,#0c363e),repeating-linear-gradient(115deg,#214a4a,#214a4a 12px,#204748 12px,#204748 24px);border:1px solid #638a81;border-radius:10px;isolation:isolate}
 .fv-board .fv-strike{letter-spacing:0;line-height:1.5;font-size:12px}
 .fv-board .fv-scout{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(3,17px);gap:2px 4px;letter-spacing:0;background:repeating-linear-gradient(to right,#291f2677 0 calc(20% - 4px),transparent calc(20% - 4px) 20%) 0 0/calc(100% + 4px) 100%}
 .fv-scout span{line-height:17px;background:#6b4544;color:#ffe0c9;border-radius:4px}
@@ -12621,8 +12621,13 @@ html body #app#app .ov:is(.fv-home,.fv-fight,.fv-ask)>.sheet::after{inset:0}
 .fv-strip [data-stance="2"]:not(.down){background:#1e5a67;box-shadow:inset 0 0 0 1px #8af3f4}
 .fv-strip [data-stance="3"]:not(.down){background:#7e3723;box-shadow:inset 0 0 0 1px #ffaf5d}
 #app .fv-drills{border-block:1px solid #385365;margin:0 0 10px;padding:9px 0;font-size:14px}
+.fv-home .fv-arrange>b{font-size:13px;white-space:nowrap}
 .fv-layout{display:flex;gap:4px}
-#app .fv-layout .btn{padding:3px 6px;min-width:45px;min-height:39px;font-size:13px}
+#app .fv-layout .btn{padding:3px 5px;min-width:44px;min-height:44px;font-size:13px;white-space:nowrap}
+#app .fv-layout [data-fv=mirror]{border-color:#76b7ba;color:#b9f5ed}
+@media (max-width:370px),(max-height:370px){
+  .fv-home .fv-arrange em{display:block;text-align:center;margin:0}
+}
 #app .fv-plan{font-size:12px;color:#ffcf82;margin:0 0 6px}
 .fv-drills small{float:right;color:#ffd388}
 .fv-drills div{display:flex;gap:5px;margin:7px 0}
