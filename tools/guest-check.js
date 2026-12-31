@@ -2,6 +2,8 @@
 'use strict';
 module.exports=async function(page,shot,L,ids,pick,before,prefix){
   const A=L.assert,ev=(f,a)=>page.evaluate(f,a);
+  // 새로 설계한 위인(sk2)은 조각 이름과 박자가 달라 h_sk2 · sk2pow 가 본다
+  const fresh=await ev(()=>Object.keys(DS.sk2&&DS.sk2.HERO||{}));ids=ids.filter(i=>!fresh.includes(i));pick=pick.filter(i=>!fresh.includes(i));
   // ⑤ 연출이 걸린 것: 서른 명, 기본과 각성 모두 제 연출
   var reg = await ev(function ({ids,prefix}) {
     var bad = [];
