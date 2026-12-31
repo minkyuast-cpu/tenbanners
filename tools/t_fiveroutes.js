@@ -49,6 +49,16 @@ module.exports=async function(p,shot,L){
     await touch('End');
     check(await places()===moved && await ev(()=>!document.querySelector('.fv-home [data-slot][aria-pressed=true]') &&
       document.querySelector('.fv-home:not(.ghost) .sr-scroll').scrollTop===0),width+' · 이동 한 번, 화면 고정');
+    check(await ev(()=>{
+      const panel=document.querySelector('.fv-home:not(.ghost) .sr-scroll'), box=el=>el.getBoundingClientRect();
+      return [...panel.querySelectorAll('[data-drill],.fv-tactical')].every(b=>
+        box(b).height>=44 && box(b).bottom<=box(panel).bottom && b.scrollWidth<=b.clientWidth);
+    }),width+' · 진형 수정 뒤 상대와 지휘를 한 줄에 표시');
+    await tap('[data-drill="2"]');await tap('[data-fv=place]');
+    check(await ev(()=>{
+      const panel=document.querySelector('.fv-home:not(.ghost)');
+      return !!(panel.querySelector('.fv-strike') && panel.querySelector('[data-was="2"]') && panel.querySelector('[data-fv=restore]'));
+    }),width+' · 같은 상대와 탭을 눌러도 이전 칸과 복기 유지');
     if(width!==320){
       await tap('[data-fv=restore]');check(await places()===base,'이전 배치 복원');
       await tap('[data-slot="12"]');

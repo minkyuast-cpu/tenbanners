@@ -198,6 +198,18 @@ for(const side of ['ally','enemy'])for(const live of [false,true]){
   A.deepEqual(duel.exchange(180),live?null:{start:80,received:211,dealt:422,late:622});
   duel.begin(280);
   A.equal(duel.exchange(400),null);
+  // 지난 탈락 틱 이후, 우리 맹주 본인이 살아서 적 맹주에게 가한 피해만 센다.
+  const extra={tick:358,g:1,damage:0};
+  duel.begin(280,extra);
+  duel.hit(358,a,me,8);
+  duel.hit(359,a,{...me,dead:true},11);
+  duel.hit(360,a,{...me,generation:2},12);
+  duel.hit(361,a,{...me,role:'summon'},13);
+  duel.hit(362,me,a,14);
+  duel.hit(363,a,me,21);duel.hit(480,b,me,25);
+  duel.begin(480);
+  duel.hit(481,a,me,10);
+  A.equal(extra.damage,live?0:46);
   trace.hit(1,v,a,10); trace.hit(2,v,a,20);
   trace.hit(3,v,{...b,side},10); trace.hit(3,v,{...b,role:'summon'},10); trace.hit(3,v,b,0);
   A.equal(trace.attackers(3,v),1);

@@ -112,6 +112,11 @@ function changes(now,last) {
     var before=prev.score, after=turn.score, shift='';
     if(moves && !moves.length && before && after && (before.us!==after.us || before.them!==after.them))
       shift='<br>'+(turn.sec+EVERY/20)+'초 생존　우리 '+before.us+' → '+after.us+'명 · 상대 '+before.them+' → '+after.them+'명';
+    var follow=turn.afterFall;
+    if(before && after && follow && follow.damage>0){
+      var when=(last.focus===follow.g?last.time:follow.tick/20).toFixed(1);
+      shift+='<br><b>지난 판 '+when+'초에 쓰러진 '+follow.g+'대</b><br>이번엔 '+when+'~'+(turn.sec+EVERY/20)+'초에 준 피해 '+amount(follow.damage);
+    }
     return title+'<div class="fv-turn"><b>처음 달라진 지휘 · '+turn.sec+'초</b> · 상대 '+orders[turn.foe]+
       '<br>지난 판　'+effect(prev)+'<br>이번 판　'+effect(turn)+shift+'</div>';
   }
@@ -503,13 +508,16 @@ D.fiveField=function(a,b,opt) {
       if(other==null)return false;
       if(turns){
         settle();
-        if(!past || past.grade!==my || past.foe!==other)replay=false;
         var turn={sec:gate/20,grade:my,foe:other};
+        // 앞선 지휘와 배치가 같고 우리만 지휘를 바꾼 첫 구간에 한한다.
+        if(replay && past && past.grade!==my && past.foe===other && past.score && past.fall && !past.fall.tie)
+          turn.afterFall={g:past.fall.g,tick:past.fall.tick,damage:0};
+        if(!past || past.grade!==my || past.foe!==other)replay=false;
         if(alive(mine)===1 && alive(foe)===1){
           turn.ours=standing(mine).generation;
           turn.rival=standing(foe).generation;
         }
-        hits={}; turns.push(turn); trace.begin(gate);
+        hits={}; turns.push(turn); trace.begin(gate,turn.afterFall);
       }
       battle.guard(side,my,hits); battle.guard(opposite(side),other);
       previous=battle.active(side) || battle.queued(side);
@@ -550,7 +558,7 @@ D.fiveField=function(a,b,opt) {
       sheet.innerHTML=result(battle,mine,foe,opt,next,nowReview);
       if(nowReview && opt.remember)opt.remember(nowReview);
       if(!link){
-        sheet.querySelector('[data-edit]').onclick=function(){o.close();opt.edit(nowReview);};
+        sheet.querySelector('[data-edit]').onclick=function(){o.close();opt.edit(nowReview,seed);};
         sheet.querySelector('[data-retry]').onclick=function(){
           if(!o.isConnected)return;
           o.close();

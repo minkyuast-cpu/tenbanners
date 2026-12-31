@@ -106,7 +106,7 @@ function credit(by, g, damage) { by[g] = (by[g] || 0) + damage; }
 // 양쪽 맹주끼리 마지막으로 직접 때린 틱만 남긴다. 연습·등록전에서는 아군
 // 복기를 위해 최근 50틱과 지난 탈락 시각의 같은 구간도 계산한다.
 DS.fiveTrace = function (side, prior, live) {
-  var period, latest = { ally: {}, enemy: {} }, recent = {}, compared = {}, span = RULE.rally;
+  var period, follow, latest = { ally: {}, enemy: {} }, recent = {}, compared = {}, span = RULE.rally;
   function summary(by) {
     var ids = Object.keys(by);
     return { by: by, count: ids.length, damage: ids.reduce(function (sum, g) { return sum + by[g]; }, 0) };
@@ -114,8 +114,10 @@ DS.fiveTrace = function (side, prior, live) {
   return {
     // 패링과 돌파는 지휘 직후, 엇박 돌파는 그 다음 구간이다. 실제로
     // 맹주끼리 주고받은 피해만 세며 두 구간을 끝까지 봐야 비교한다.
-    begin: function (tick) {
-      if (!live) period = { start: tick, received: 0, dealt: 0, late: 0 };
+    begin: function (tick, afterFall) {
+      if (live) return;
+      follow = afterFall;
+      period = { start: tick, received: 0, dealt: 0, late: 0 };
     },
     exchange: function (tick) {
       if (period && tick >= period.start + 2 * span && (period.received || period.dealt || period.late))
@@ -127,6 +129,9 @@ DS.fiveTrace = function (side, prior, live) {
       var g = v.generation, line = latest[v.side], by = line[g] || (line[g] = {});
       by[src.generation] = tick;
       if (period && tick > period.start) {
+        // 직전 패배에서 쓰러진 틱은 제외한다. 다음 지휘 때 추적을 끝낸다.
+        if (follow && tick > follow.tick && src.side === side && src.generation === follow.g && !src.dead)
+          follow.damage += damage;
         var elapsed = tick - period.start;
         if (elapsed <= span) {
           if (v.side === side) period.received += damage;

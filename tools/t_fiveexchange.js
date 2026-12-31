@@ -51,6 +51,8 @@ module.exports=async function(p,shot,L){
   check(tick>=263 && tick<271,'두 번째 금빛 중 엇박 돌파 '+tick);
   await until(448);
   check(!await p.locator(panel).count(),'직전과 다른 지휘 뒤 과거 피해 숨김');
-  await end();
+  const result=await end();
+  check(result.includes('지난 판 18.9초에 쓰러진 4대') && result.includes('이번엔 18.9~24초에 준 피해 9,538'),
+    '첫 지휘 변경 뒤 4대가 더 버틴 구간의 직접 피해');
   check(await ev(()=>b.win==='ally' && b.tick===665 && b.hash()===1493930797),'14초 엇박 돌파로 역전, 이전 판정 유지');
 };
