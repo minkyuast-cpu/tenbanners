@@ -24,7 +24,7 @@ function dist(a, b) { return Math.abs(a.x - b.x) + Math.abs(a.y - b.y); }
 
 // ───────── 영웅의 필살기를 새 설계로 바꿔 적는다 ─────────
 //   spec = { arch: '갈래 열쇠', base: { name, tg, …, eff, desc }, aw: { … } }. desc 에는 약점 문장을 적지 않는다 (지금 것을 그대로 잇는다)
-var SHAPE = ['len', 'rng', 'area', 'n', 'r', 'side', 'beats', 'fall', 'zone', 'wx', 'fist', 'vfx', 'dash', 'back', 'row', 'cap', 'tempo', '_wX'];
+var SHAPE = ['len', 'rng', 'area', 'n', 'r', 'side', 'beats', 'fall', 'zone', 'vfx', 'dash', 'back', 'row', 'cap', 'tempo', '_wX'];      // 약점의 덧효과(wx) · 맨손 표시(fist) · 기병 전법(ride)은 적지 않으면 옛것이 이어진다
 var QUIET = { floor: 0, delay: 0, span: 0.01, draw: function () {}, scene: function () {} };
 K.hero = function (id, spec) {
   if (!K.ARCH[spec.arch] && !/^new:/.test(spec.arch || '')) throw Error('sk2 갈래 ' + id);

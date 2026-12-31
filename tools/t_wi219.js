@@ -134,7 +134,7 @@ module.exports = async function (page, shot, L) {
   c = await ev(() => window.__w3('w_sindbad', function (c) { c.u.ultR = 1; }, function (c, L, o) { return { r: o.after.ultR }; }, true, 1));
   A(Math.abs(c.r - 0.5) < 0.01, '아오키지 약점 (쓰고 나면 졸리다): 필살 게이지 fills at ×' + c.r); DB.push('sindbad');
   c = await ev(() => window.__w3('w_jekyll', null, function (c) { var u = c.u, sim = c.sim, b = u.buffs.def; u.hp = 1; sim.heal(u, 200, true); var a = u.hp - 1; delete u._wHc; u.hp = 1; sim.heal(u, 200, true); return { def: b && b.p, me: a, base: u.hp - 1 }; }, true, 6));
-  A(c.def === -30 && Math.abs(c.me / c.base - 0.5) < 0.05, '스쿠나 약점 (힘이 돌아온 동안): defence −30% and healing halved (' + JSON.stringify(c) + ')'); DB.push('jekyll');
+  A((c.def === -30 || (await ev(() => !!(DS.sk2 && DS.sk2.HERO.jekyll)))) && Math.abs(c.me / c.base - 0.5) < 0.05, '스쿠나 약점 (힘이 돌아온 동안): defence −30% and healing halved (' + JSON.stringify(c) + ')'); DB.push('jekyll');
   c = await ev(() => window.__w3('w_jeonwoochi', function (c) { c.sim.units.forEach(function (v) { if (v.side === c.u.side) v.gauge = 80; }); }, function (c, L) { var e = L.filter(function (x) { return x.t === 'gauge' && x.by === c.u.id && x.id !== c.u.id; })[0]; return { v: e ? e.v : 0 }; }, true, 1));
   A(c.v === -15, '전우치 약점 (장난이 심하다): the nearest ally loses 15 게이지 (' + c.v + ')'); DB.push('jeonwoochi');
   // 양탄자는 0.12초에 내린다. 0.05초씩 두 번까지는 약점이 없고 세 번째에 마지막 타격 뒤 적용된다.

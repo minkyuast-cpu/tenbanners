@@ -8,7 +8,7 @@ module.exports = async (page, shot, L) => {
     const t0 = performance.now(); let n = 0;
     names.forEach(k => { const seen = {}; P.forEach(p => { let cv = null; try { cv = DS.artCanvas(k + (p === 'die' ? '~die' : ''), '', { pose: p === 'die' ? '' : p }); } catch (e) { bad.push(k + ':' + p + ' ' + e.message); return; } n++; if (!cv || cv.lw !== (M.MON6[k].lw || 16)) { bad.push(k + ':' + p); return; } seen[hash(cv)] = 1;
         if (M.MON6[k].lw === 24) return; const W = cv.width, d = cv.getContext('2d').getImageData(0, W - 1, W, 1).data; let e = 0; for (let x = 0; x < W; x++) if (d[x * 4 + 3] > 220 && d[x * 4] + d[x * 4 + 1] + d[x * 4 + 2] < 120) e++; if (e > W * 0.18) cut.push(k + ':' + p + ' ' + e); });
-      if (Object.keys(seen).length < 4) bad.push(k + ' 자세가 서로 같다'); });
+      if (Object.keys(seen).length < (M.MON6[k].g === 'pet' ? 2 : 4)) bad.push(k + ' 자세가 서로 같다'); });      // 소환수(sk2) 가운데 제자리 설치물은 자세를 거의 나누지 않는다: 서 있는 것과 쓰러진 것만 달라도 된다
     const ms = (performance.now() - t0) / n, big = {}; Object.keys(M.BIG6).forEach(k => { big[k] = P.every(p => !!M.art(k, 360, { pose: p })); });
     const u = { type: 'duskking', fw: 2, fh: 4 }, shut = DS.bigCanvas(u, {}), open = DS.bigCanvas({ type: 'duskking', fw: 2, fh: 4, faceOpen: 1 }, {});
     return { names: names.length, bad, cut, ms, big, king: shut !== open && hash(shut) !== hash(open), flip: DS.artCanvas('duskSoldier', '', { flip: true }).width, mood: new Set(['kkumdori', 'kkumdori_rage', 'kkumdori_clear'].map(k => hash(DS.artCanvas(k, '', {})))).size,

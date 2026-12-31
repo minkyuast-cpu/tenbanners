@@ -206,7 +206,7 @@ X.kind('ho_grab_go', { L: 1, draw: function (g, p, f, time, V, x, y) { [-1, 1].f
 // 쇠몽둥이: 연기를 가르고 내려온다
 X.kind('ho_club_go', { L: 1, draw: function (g, p, f, time, V, x, y) { var q = u01(f / 0.26), a = 1 - u01((f - 0.5) * 2), i; at(g, x - 22, y + 2, -1.9 + 1.75 * q * q, 1, function () { g.globalAlpha = a; box(g, HO.k, -4, -4.4, 52, 8.8); box(g, '#5a6474', -3, -3.2, 50, 6.4); box(g, '#a8b4c4', -3, -2.8, 50, 1.8); box(g, HO.k, -12, -2.4, 9, 4.8); [8, 40].forEach(function (d) { box(g, HO.d, d, -4, 3, 8); }); }); if (q >= 1) for (i = 0; i < 9; i++) { var z = i * 0.7, r = 34 * out((f - 0.26) * 2); puff(g, x + cos(z) * r, y + sin(z) * r * 0.6, 8 * (1 - f) + 2, (1 - f) * 0.8, HO.w); } g.globalAlpha = 1; } });
 both(function (big) { K.reg('hook', big, { motion: big ? '연기가 되어 숨어 다니며 치기' : '연기를 깔고 도로 끌어오기',
-  cast: function (c) { open(c).dim(1).castPose(HO.w).sfx('wind'); for (var i = 0; i < 7; i++) (function (i) { c.at(i * 0.05, function () { c.fx('orb', { x: c.ux, y: c.uy - 0.7, x1: c.cx + (i - 3) * 0.4, y1: c.cy, h: 10, head: 'shield', s: 4, dur: 0.4 }).c = HO.w; }); })(i); c.spray(c.ux, c.uy - 0.8, [HO.w, HO.m], 10, c.ang, 0.6, { spd: 60, up: 6, life: 0.7, size: 3 }); },
+  cast: function (c) { open(c).dim(1).castPose(HO.w).sfx('wind'); for (var i = 0; i < 7; i++) (function (i) { c.at(i * 0.05, function () { var o = c.fx('orb', { x: c.ux, y: c.uy - 0.7, x1: c.cx + (i - 3) * 0.4, y1: c.cy, h: 10, head: 'shield', s: 4, dur: 0.4 }); if (o) o.c = HO.w; }); })(i); c.spray(c.ux, c.uy - 0.8, [HO.w, HO.m], 10, c.ang, 0.6, { spd: 60, up: 6, life: 0.7, size: 3 }); },
   beat: function (c) { c.boom('wind').shake(0.14); c.at(big ? 6.65 : 5.05, function () { c.sfx('slam').shake(0.3); }); } }); });
 
 // ───────── 아오키지 ─────────

@@ -77,6 +77,7 @@ module.exports = async function (page, shot, L) {
   console.log(JSON.stringify(r));
   L.assert(r.n >= 202 && r.local >= 202 && r.types.length === 4 && Object.keys(r.seen).length === r.want && !r.bad.length && !r.err && r.same, '전용 필살기와 표시 설정');
   // 도감에서 본 동작 이름으로 실제 비교 창을 찾고, 다시 보기에도 같은 동작이 남는지 본다.
+  if (await page.evaluate(() => !!(DS.sk2 && DS.sk2.HERO.gwanggaeto))) return;      // 아래는 광개토대왕의 옛 동작 이름(삼족오)으로 찾는 길이다. 새로 설계한 뒤에는 t_skillguide 가 찾기를 본다
   const shelf = '.sg-layer:not(.ghost) .sg-book ', pair = '.sg-layer:not(.ghost) .sg-pair ';
   const tap = async sel => { await page.locator(sel).first().tap({ timeout: 9000 }); await L.sleep(320); };
   await page.evaluate(() => DS.skillHall());

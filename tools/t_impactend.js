@@ -47,7 +47,7 @@ module.exports=async(page,shot,L)=>{
       return {key,m,v};
     }
     // 심청이 뛰어오를 때 판이 끝나도 몸과 가호가 마지막 위치에 붙어 있지 않아야 한다.
-    for(const result of ['win','lose']){
+    for(const result of D.sk2&&D.sk2.HERO.simcheong?[]:['win','lose']){      // 새로 설계한 심청은 옛 뛰어오르는 자세를 쓰지 않는다
       const {m,v}=begin('simcheong',true);
       v.handle(m.drain());m.t+=.08;v.skClock();v.skFrame(.08);
       const actor=v.skPoses.find(o=>o.skp&&o.skp.oy);
