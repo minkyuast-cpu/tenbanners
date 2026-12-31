@@ -49,7 +49,7 @@ function probe(w,aw,mode) {
   if (!active) {
     assert(tiles.every(t=>t[1]===y)); assert.deepEqual([a.x,a.y],[ax,ay]);
   } else {
-    assert(sim.units.slice(3).every((v,i)=>v.hp<start[i+3]),sid+' foes');
+    assert(sim.units.slice(3,start.length).every((v,i)=>v.hp<start[i+3]),sid+' foes');      // 기술이 부른 소환수(sk2)는 뒤에 붙으니 처음 있던 적만 본다
     if (kind==='save') assert.deepEqual([a.x,a.y,u.x,u.y],[x,y,ax,ay]);
     if (kind==='bait') assert(u.x<x && sim.units.slice(3).some(v=>v.hate===u.id && v.hateT>sim.t));
     if (kind==='net') assert.deepEqual([u.x,u.y],[x,y]);

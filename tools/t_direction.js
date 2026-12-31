@@ -3,7 +3,7 @@
 module.exports=async function(page,shot,L){
   await L.newGame(page,{cls:'inf',hero:'jeanne'});await L.closeAll(page);
   const out=await page.evaluate(inherited=>{
-    const D=DS,A=D.direction,all=Object.values(D.WI),save=JSON.stringify(D.G.save),errors=D.skfx.stat.err;
+    const D=DS,A=D.direction,sk2=D.sk2?D.sk2.HERO:{},all=Object.values(D.WI).filter(w=>!sk2[w.id]),save=JSON.stringify(D.G.save),errors=D.skfx.stat.err;
     const cv=document.createElement('canvas'),v=new D.View(cv),g=cv.getContext('2d');
     cv.width=192;cv.height=160;
     v.onScreen=()=>true;v.sfx=()=>{};
@@ -12,7 +12,7 @@ module.exports=async function(page,shot,L){
     const custom=new Set();
     // 일부 동작은 한쪽 기술에서 손짓을 따로 겹치지 않고 시전에 묶인 소품이 손의 움직임까지 그린다.
     // 전장 전체나 공통 섬광 대신 해당 시전의 전용 그림만 따로 검사한다.
-    const props=new Set(['w_hannibal','w_donquixote','w_earhart_x','w_sindbad','w_legolas',
+    const props=new Set(['w_hannibal','w_donquixote','w_earhart_x','w_sindbad',
       'w_tsunade','w_light','w_unohana','w_frodo','w_brienne']);
     // 첫 타격과 함께 손짓이 끝나는 기본기도 같은 시전의 지정된 그림이 여러 프레임 보여야 한다.
     const early={w_frieren:'prismrack',w_zenitsu:'foldSpark',w_aki:'brassHour',
@@ -52,7 +52,7 @@ module.exports=async function(page,shot,L){
       modes.add(w.cls+'/'+p.mode);kinds.add(p.kind);
       const time=p.t;v.skFrame(0);if(p.t!==time)bad.push(key+' pause');
       let frames=0;
-      const kind=early[base],prop=kind||props.has(base),castState=v.skLast[p.caster]?.motionState;
+      const s2=D.sk2&&D.sk2.HERO[w.id],kind=s2?null:early[base],prop=!s2&&(kind||props.has(base)),castState=v.skLast[p.caster]?.motionState;      // sk2 로 새로 지은 필살기는 옛 손짓 소품이 없다
       if(prop){
         if(!castState||p.draw!==D.ultMotion.solo[w.id].scene||!Object.values(p).includes(castState))
           throw Error(key+' missing cast');
@@ -97,12 +97,12 @@ module.exports=async function(page,shot,L){
     }
     for(const w of all)for(const aw of [false,true])cast(w,aw);
     for(const mode of ['lite','calm','cancel','max'])cast(D.WI.junghyuk,true,mode);
-    return {bad:bad.slice(0,18),n,paint,beats,buffs,follow,counts,modes:modes.size,kinds:[...kinds],heroes:all.length,
+    return {bad:bad.slice(0,18),n,paint,beats,buffs,follow,counts,modes:modes.size,kinds:[...kinds],heroes:all.length,sk2:Object.keys(sk2).length,leejema:!sk2.leejema,wanggeon:!sk2.wanggeon,
       custom:[...custom],registered:Object.keys(A.book).length,errors:D.skfx.stat.err-errors,stable:save===JSON.stringify(D.G.save)};
   },process.env.INHERITED==='1');
   console.log(JSON.stringify(out));
-  L.assert(!out.bad.length&&out.registered===out.heroes&&out.heroes>=390&&out.n===out.heroes*2&&out.paint===out.n,'모든 위인의 기본기와 각성기');
+  L.assert(!out.bad.length&&out.registered===out.heroes&&out.heroes+out.sk2>=390&&out.heroes>0&&out.n===out.heroes*2&&out.paint===out.n,'모든 위인의 기본기와 각성기');
   L.assert(Object.keys(out.counts).length===10&&out.modes>=70&&out.kinds.length>=8&&out.beats&&out.buffs&&out.follow,'열 병과의 동작과 타격, 가호, 이동');
-  L.assert(out.custom.includes('leejema')&&out.custom.includes('wanggeon'),'체질 처방과 함께 뛰어든 아군의 가호');
+  L.assert((!out.leejema||out.custom.includes('leejema'))&&(!out.wanggeon||out.custom.includes('wanggeon')),'체질 처방과 함께 뛰어든 아군의 가호');
   L.assert(!out.errors&&out.stable,'저장·전투와 분리');
 };

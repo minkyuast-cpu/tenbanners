@@ -36,7 +36,7 @@ module.exports=async(page,shot,L)=>{
     A(await ev(id=>{
       const s=DS.G.save, o=document.querySelector('.ink-join'), w=DS.WI[id], c=DS.wiLive(s,id).ch;
       return o&&o.querySelector('.ink-face b').textContent===w.n&&o.querySelector('.ink-moment').textContent===DS.wiMoment(w)&&
-        o.querySelectorAll('.ink-bars i').length===5&&o.innerText.includes(w.sk.name)&&o.innerText.includes('장비 없음')&&!c.w&&!c.a;
+        o.querySelectorAll('.ink-bars i').length===5&&o.innerText.includes(DS.SKILLS[DS.wiUlt(id,false)].name)&&o.innerText.includes('장비 없음')&&!c.w&&!c.a;
     },id)&&await fits('.ink-join,.ink-body,.ink-face,.ink-bars,.ink-join footer button'),id+' draws unarmed with the right portrait, story and ultimate');
     await shot(id);
     await tap('.ink-join [data-widex]');
