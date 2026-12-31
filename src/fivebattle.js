@@ -95,6 +95,44 @@ function left(line) {
   line.forEach(function (u) { if (!u.dead) { n++; hp += Math.round(1000000 * u.hp / u.mhp); } });
   return { n: n, hp: hp };
 }
+// 연습·등록전 복기 전용. 각 맹주의 최근 50틱만 돌려 쓰고, 재도전에서는
+// 지난 탈락 시각의 같은 구간을 별도로 합산한다. 전투 객체를 보관하지 않는다.
+DS.fiveTrace = function (side, prior) {
+  var recent = {}, compared = {}, span = RULE.rally;
+  function add(by, g, damage) { by[g] = (by[g] || 0) + damage; }
+  function summary(by) {
+    var ids = Object.keys(by);
+    return { by: by, count: ids.length, damage: ids.reduce(function (sum, g) { return sum + by[g]; }, 0) };
+  }
+  return {
+    hit: function (tick, v, src, damage) {
+      if (v.side !== side || src.role !== 'cmd' || damage <= 0) return;
+      var g = v.generation, ring = recent[g] || (recent[g] = []);
+      var i = tick % span, row = ring[i];
+      if (!row || row.tick !== tick) row = ring[i] = { tick: tick, by: {} };
+      add(row.by, src.generation, damage);
+      if (prior && g === prior.g && tick > prior.tick - span && tick <= prior.tick)
+        add(compared, src.generation, damage);
+    },
+    loss: function (v) {
+      var tick = Math.round(v.deadT * 20), by = {};
+      (recent[v.generation] || []).forEach(function (row) {
+        if (row.tick > tick - span && row.tick <= tick)
+          Object.keys(row.by).forEach(function (g) { add(by, g, row.by[g]); });
+      });
+      var lost = summary(by);
+      if (!lost.count || lost.damage * 10 < v.mhp) return null;
+      lost.tick = tick; lost.g = v.generation;
+      return lost;
+    },
+    compare: function (tick, v) {
+      if (!prior || tick < prior.tick || v.generation !== prior.g ||
+          (v.dead && Math.round(v.deadT * 20) < prior.tick)) return null;
+      return summary(compared);
+    }
+  };
+};
+
 DS.fiveBattle = function (a, b, opt) {
   var A = team(a, 'ally'), B = team(b, 'enemy');
   if (!A || !B) return null;
@@ -168,13 +206,14 @@ DS.fiveBattle = function (a, b, opt) {
     var bonus = atk && atk.grade === 3 ? Math.round(dmg * RULE.drive) : 0;
     var hit = dmg + bonus;
     var final = rate || bonus ? Math.max(1, hit - Math.round(hit * rate)) : dmg;
-    var period = watch[v.side];
+    var period = watch[v.side], taken = Math.min(v.hp, final);
+    if (opt && opt.trace) opt.trace.hit(D.tick, v, src, taken);
     if (period && D.tick <= period.until && v.hp > 0) {
       var entry = period.hits[v.generation] || (period.hits[v.generation] = { count: 0, damage: 0 });
-      entry.count++; entry.damage += Math.min(v.hp, final);
+      entry.count++; entry.damage += taken;
     }
     if (hit > dmg) {
-      var extra = Math.min(v.hp, final) - Math.min(v.hp, Math.max(1, dmg - Math.round(dmg * rate)));
+      var extra = taken - Math.min(v.hp, Math.max(1, dmg - Math.round(dmg * rate)));
       if (extra > 0) {
         D.stats[src.side].extra += extra; atk.total += extra;
         this.emit({ t: 'fiveDrive', id: src.id, v: extra });

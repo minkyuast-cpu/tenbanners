@@ -52,14 +52,16 @@ for (let i = 0; i < 5; i++) {
 }
 A.equal(x.hash(), y.hash());
 A.ok(!x.guard('other', 1) && [5,-1,2.2,'3','4',null].every(n=>!x.guard('ally',n)));
+// 복기 수집을 켠 재도전도 매 틱의 사건과 최종 판정이 같아야 한다.
+const observed = D.fiveBattle(cp(army),cp(opponent),{seed:78,trace:D.fiveTrace('ally',{g:1,tick:381})});
 const seen = { ally:new Set(), enemy:new Set() };
 const random = Math.random;
 try {
   Math.random = () => { throw Error('싸움 중에는 씨앗만 쓴다'); };
   while (!x.done && x.tick < 1800) {
-    press(x); press(y);
+    press(x); press(y); press(observed);
     const ev = x.step();
-    A.deepEqual(y.step(),ev);
+    A.deepEqual(y.step(),ev); A.deepEqual(observed.step(),ev);
     for (const e of ev) {
       const u = x.sim.byId[e.id];
       if (u) seen[u.side].add(e.t);
@@ -67,12 +69,13 @@ try {
       A.ok(!['reward','lose','win'].includes(e.t));
     }
     if (!(x.tick % 20)) {
-      A.equal(x.hash(),y.hash());
+      A.equal(x.hash(),y.hash()); A.equal(x.hash(),observed.hash());
       for (const u of x.sim.live()) A.ok(x.sim.at(u.x,u.y) === u);
     }
   }
 } finally { Math.random = random; }
 A.ok(x.done && x.win && x.win === y.win);
+A.equal(observed.win,x.win); A.equal(observed.hash(),x.hash());
 A.deepEqual(x.step(),[]); A.equal(x.hash(),y.hash()); A.deepEqual([army,opponent],before);
 for (const side of ['ally','enemy']) {
   for (const name of ['move','skill','ult','atk','second','fiveGuard']) A.ok(seen[side].has(name), side + ' ' + name);
@@ -122,6 +125,34 @@ for (const side of ['ally','enemy']) for (const grade of [0,1,2]) {
   z.guard('ally',0,next); u.hp=9; z.sim.hurt(u,100,v,{});
   A.deepEqual(next[u.generation],{count:1,damage:9});
   A.equal(hits[u.generation].count,1);
+}
+// 탈락 직전 50틱. 같은 대수의 상대·아군, 한 틱 연타, 보호막과 넘친 피해를 구별한다.
+for(const side of ['ally','enemy']){
+  const prior={tick:60,g:1}, trace=D.fiveTrace(side,prior);
+  const z=D.fiveBattle(ten.slice(0,2),ten.slice(0,2),{seed:78,trace});
+  const [u,w]=side==='ally'?z.A:z.B, [a,b]=side==='ally'?z.B:z.A;
+  for(const unit of z.sim.units)unit.busy=10;
+  const advance=t=>{while(z.tick<t)z.step();};
+  u.hp=u.mhp=1000;
+  advance(9); z.sim.hurt(u,200,a,{});
+  advance(10); z.sim.hurt(u,100,a,{});
+  advance(11);
+  z.sim.hurt(u,40,a,{}); z.sim.hurt(u,30,a,{});
+  z.sim.hurt(u,20,b,{type:'burn'}); z.sim.hurt(u,15,b,{refl:true});
+  z.sim.hurt(a,30,u,{}); z.sim.hurt(w,90,b,{});
+  trace.hit(11,u,{role:'summon',generation:1},40);
+  advance(59); A.equal(trace.compare(z.tick,u),null);
+  advance(60);
+  u.buffs.shd={p:50,end:z.t+1}; z.sim.hurt(u,80,b,{});
+  A.equal(trace.loss({...u,mhp:1001,deadT:3}),null);
+  A.deepEqual(trace.loss({...u,deadT:3}),{g:1,tick:60,by:{1:70,2:30},damage:100,count:2});
+  advance(61); u.hp=5; z.sim.hurt(u,1000,b,{});
+  A.deepEqual(trace.compare(z.tick,u),{by:{1:70,2:30},damage:100,count:2});
+  A.equal(trace.compare(z.tick,w),null);
+  A.equal(trace.compare(z.tick,{...u,dead:true,deadT:2.95}),null);
+  A.equal(trace.loss(u),null);
+  A.deepEqual(trace.loss({...u,mhp:350}),{g:1,tick:61,by:{2:35},damage:35,count:1});
+  A.deepEqual(D.fiveTrace(side,prior).compare(60,u),{by:{},count:0,damage:0});
 }
 // 돌파와 패링이 겹칠 때 실제 체력에서 더한 양과 덜어 낸 양을 따로 센다.
 for (const side of ['ally','enemy']) {

@@ -12557,6 +12557,10 @@ html body #app#app .ov:is(.fv-home,.fv-fight,.fv-ask)>.sheet::after{inset:0}
 .fv-board .fv-strike{letter-spacing:0;line-height:1.5;font-size:12px}
 .fv-board .fv-scout{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(3,17px);gap:2px 4px;letter-spacing:0;background:repeating-linear-gradient(to right,#291f2677 0 calc(20% - 4px),transparent calc(20% - 4px) 20%) 0 0/calc(100% + 4px) 100%}
 .fv-scout span{line-height:17px;background:#6b4544;color:#ffe0c9;border-radius:4px}
+.fv-board .fv-hits{grid-template-rows:repeat(3,minmax(8px,auto))}
+.fv-hits span{display:flex;min-height:30px;flex-direction:column;justify-content:center;line-height:14px;background:#523b3b}
+.fv-hits span[data-hit]{background:#923f36;color:#fff1d7}
+.fv-hits span[data-hit]::after{content:attr(data-hit);font:700 11px/14px system-ui,sans-serif;font-variant-numeric:tabular-nums}
 .fv-scout span.fv-finisher{background:#ffb88d;color:#351809;box-shadow:inset 0 0 0 1px #ffe5b3}
 .fv-board>div{grid-column:2/-1;color:#ffc4a4;font-size:11px;text-align:center;font-weight:700;letter-spacing:1px}
 #app .fv-board>small{align-self:center;text-align:center;font-size:11px;color:#d1e4df}

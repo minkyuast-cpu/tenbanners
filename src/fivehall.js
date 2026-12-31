@@ -98,12 +98,19 @@ function open() {
   function moves(){return D.fiveMoves(lastMatch(),team) || [];}
   function scout(){
     var last=lastMatch();
-    if(!last || !last.focus || !last.attacker)return '<div>▲ 상대 진영</div>';
+    if(!last || !last.focus || !D.fiveMoves(last,team) || (!last.attacker && !last.loss))return '<div>▲ 상대 진영</div>';
     var foe=rematch?rematch.team:opponentsByDrill[drill].slice(0,team.length);
-    var striker=foe.find(function(m){return m.g===last.attacker;});
-    return '<div class="fv-strike">우리 '+last.focus+'대에 결정타 · 상대 '+last.attacker+'대 '+U.esc(D.CLASSES[striker.c.cls].name)+'</div>'+
-      '<small>상대</small><div class="fv-scout">'+foe.map(function(m){
-        return '<span style="grid-area:'+enemyCell(m.p)+'"'+(m===striker?' class="fv-finisher"':'')+'>'+m.g+'대</span>';
+    var striker=foe.find(function(m){return m.g===last.attacker;}), loss=last.loss;
+    var title=striker?'우리 '+last.focus+'대에 결정타 · 상대 '+striker.g+'대 '+U.esc(D.CLASSES[striker.c.cls].name):'우리 '+last.focus+'대 탈락';
+    if(loss)title+='<br>'+loss.site+' · 탈락 전 '+D.FIVE_BATTLE.rally/20+'초간 준 피해';
+    return '<div class="fv-strike">'+title+'</div>'+
+      '<small>상대</small><div class="fv-scout'+(loss?' fv-hits':'')+'">'+foe.map(function(m){
+        var hit=loss && loss.by[m.g], label='';
+        if(hit){
+          var amount=Math.round(hit).toLocaleString('ko-KR');
+          label=' data-hit="'+(hit>=100000?(hit/10000).toFixed(hit>=1000000?0:1)+'만':amount)+'" aria-label="'+m.g+'대 피해 '+amount+'"';
+        }
+        return '<span style="grid-area:'+enemyCell(m.p)+'"'+(m===striker?' class="fv-finisher"':'')+label+'>'+m.g+'대</span>';
       }).join('')+'</div>';
   }
   function spot(p){return ranks[Math.floor(p/5)]+' '+(p%5+1)+'칸';}

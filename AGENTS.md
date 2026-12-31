@@ -80,7 +80,7 @@
 | `src/pitcave.js` | 갱도의 굴, 층의 성질, 갱도의 위인 |
 | `src/game.js`, `src/ui.js`, `src/view.js`, `src/world3d.js` | 진행과 조작, 창과 메뉴, 그리기 |
 | `src/kinart.js` | 8.8.2 핏줄 고유기. 가계도 사람의 kinArt에 부모 특성 두 개를 고정한다. 본편 부대 사양에서만 연결하고 second.js의 판정을 쓴다. h_kinart, t_kinart, h_second로 검사한다. |
-| `src/five*.js` | 8.9.1 역대 맹주전. 세대마다 최종 맹주 한 명을 기록하고 최대 다섯 명을 편성한다. 전당의 lv.five에 등록한 진형과 실시간 대전 모두 개인전과 점수·진행을 공유하지 않는다. 두 쪽이 같은 순서로 싸우고 손님의 화면만 돌린다. 등록전 작전은 lv.five.plan에 두고 실시간에는 각자 패링, 돌파, 엇박 돌파를 고른다. 연습전·등록전의 직전 배치, 결정타, 지휘별 실적과 첫 탈락자의 집중 피격 기록은 화면에만 남긴다. h_fiveroster, h_fivebattle과 t_fivehall, t_fivenet, t_fivelive, t_fiveriver, t_fiverematch, t_fivepressure로 검사한다. |
+| `src/five*.js` | 8.9.4 역대 맹주전. 세대마다 최종 맹주 한 명을 기록하고 최대 다섯 명을 편성한다. 전당의 lv.five에 등록한 진형과 실시간 대전 모두 개인전과 점수·진행을 공유하지 않는다. 두 쪽이 같은 순서로 싸우고 손님의 화면만 돌린다. 등록전 작전은 lv.five.plan에 두고 실시간에는 각자 패링, 돌파, 엇박 돌파를 고른다. 연습전·등록전의 직전 배치, 결정타, 지휘별 실적과 첫 탈락자의 집중 피격과 탈락 직전 맹주별 직접 피해 기록은 화면에만 남긴다. h_fiveroster, h_fivebattle과 t_fivehall, t_fivenet, t_fivelive, t_fiveriver, t_fiverematch, t_fivepressure, t_fivefocus로 검사한다. |
 | `src/hall.js`, `src/live.js`, `src/arena.js` | 전설의 전당, 실시간 결투, 연무장 |
 | `src/expedition.js`, `src/expfight.js`, `src/expview.js`, `src/expart.js` | 하루 도전 「다섯 고개」. 싸움은 부대의 사본이 하고, 본편에는 기록과 보상만 남긴다(`save.exp5`, `DS.expSettle`) |
 | `src/wi_dawn*.js`, `src/skillhall.js`, `src/signature_*.js`, `src/orders_fx.js` | 새벽 영웅 열 명(위인), 기술 구경과 연습 결투, 기술 연출 |

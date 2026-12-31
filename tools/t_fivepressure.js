@@ -1,42 +1,7 @@
 // 첫 탈락자의 고비를 찾고, 진형과 상대를 고정한 채 그때 한 번만 다르게 지휘한다.
 'use strict';
 module.exports=async function(p,shot,L){
-  const check=L.assert, ev=(f,x)=>p.evaluate(f,x);
-  const tap=sel=>p.locator('.ov:not(.ghost) '+sel).last().tap({timeout:5500});
-  const start=async sel=>{
-    await tap(sel);
-    await p.waitForFunction(()=>document.querySelector('.fv-fight:not(.ghost)')?.five?.battle.tick>0);
-    return ev(()=>{
-      window.b=document.querySelector('.fv-fight:not(.ghost)').five.battle;
-      return b.A.map(u=>u.slot).join();
-    });
-  };
-  // 지휘 처리는 화면의 실제 루프에 맡긴다. 지휘 사이에만 시간을 건너뛴다.
-  const until=t=>ev(async tick=>{
-    while(!b.done && b.tick<tick){
-      if(b.tick%200!==80){b.step();continue;}
-      const n=b.tick;
-      while(n===b.tick)await new Promise(requestAnimationFrame);
-    }
-    await new Promise(requestAnimationFrame);
-  },t);
-  const parry=()=>p.waitForFunction(()=>{
-    const key=document.querySelector('.fv-fight:not(.ghost) .fv-pad button.hit[data-order="2"]');
-    if(!key)return false;
-    key.click();return true;
-  });
-  const end=async()=>{
-    await until(1800);
-    await p.waitForSelector('.fv-fight:not(.ghost) .fv-report');
-    return ev(()=>document.querySelector('.fv-fight:not(.ghost) .fv-review').innerText);
-  };
-  const cue=()=>ev(()=>{
-    const o=document.querySelector('.fv-fight:not(.ghost)'), info=o.querySelector('.fv-land small');
-    const rect=info.getBoundingClientRect(), land=o.querySelector('.fv-land').getBoundingClientRect();
-    return [info.textContent,o.querySelector('.fv-mark b')?.textContent||'',
-      rect.left>=land.left && rect.right<=land.right && rect.bottom<=land.bottom && rect.top>=land.top,
-      o.querySelector('.fv-pad p').textContent];
-  });
+  const check=L.assert, {ev,tap,start,until,parry,end,cue}=require('./fiveplay')(p);
   await p.setViewportSize({width:320,height:640});
   await L.newGame(p,{cls:'inf',plain:true});await L.closeAll(p);
   await ev(()=>{DS.G.quiet=true;DS.hallMock(window.db={me:'drill',docs:{}});DS.hallOpen();});
