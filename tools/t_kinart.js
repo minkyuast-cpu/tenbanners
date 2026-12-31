@@ -45,6 +45,7 @@ module.exports=async function(page,shot,L){
     g.pause=true; sim.combat=true;sim.t=Math.ceil(sim.t)+14;sim.drain();
     sim.moveTo(u,4,16);sim.moveTo(v,5,16);
     v.aggro=true; v.hp=v.mhp=50000;
+    u.buffs={};      // 함께 돌려 느릴 때는 맹주가 먼저 제 기술을 써서 같은 버프가 걸려 있다. 그러면 고유기의 버프가 거절되어 발동으로 치지 않는다
     g.sel=g.view.focus=g.view.sel=u.id;
     sim.units.forEach(x=>g.view.vu[x.id]=g.view.mkVu(x,true));g.view.snap=true;
     DS.renderActs();
