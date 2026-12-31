@@ -56,20 +56,33 @@ var effects = {
 function defensive(k) { return k === 'save' || k === 'guard' || k === 'arrow' || k === 'aid'; }
 DS.secondInfo = function (id) {
   var g = book[id]; if (!g || !g.name) return null;
+  return describe(g);
+};
+function describe(g) {
   var t = g.when, a = g.aim, w = when[t], aim = aims[a];
   if (a === 'both') aim = defensive(t) ? '나와 맞은 동료' : '나와 가장 가까운 동료';
   if (a === 'mark' && (defensive(t) || /^(hurt|shot|close|risk)$/.test(t))) aim = '때린 적';
   if (!defensive(t) && !/^(hurt|shot|close|risk|cast)$/.test(t)) w = '기본 공격 · ' + w;
   return {name:g.name, when:w, aim:aim, effect:effects[g.act], cd:CD};
+}
+DS.kinInfo = function (g,L) {
+  var info=describe(g);
+  info.cd=DS.kinCD(L);
+  info.backup='조건을 못 채워도 기본 공격 '+DS.kinHits(L)+'회 적중 시 발동';
+  return info;
 };
 function field(s) { return (s.mode === 'scn' || s.mode === 'zone') && s.expRound == null && !s.result; }
 var ME = 'ally', VS = false;      // 7.2.0 도전 결투(sim.vs): 고유기를 쓰는 사람의 편에서 본다. 다른 싸움은 언제나 ally
 function see(s, side, f) { ME = s.vs ? side : 'ally'; VS = !!s.vs; try { return f(); } finally { ME = 'ally'; VS = false; } }
 function friend(a) { return a.side === ME && !a.dead && !a.veil && !a.gone && (VS || !a.arena) && (a.role === 'cmd' || a.role === 'merc'); }
 function foe(s, a) { return a && (VS ? a.side !== ME && a.side !== 'neutral' : a.side === 'enemy') && a.hp > 0 && !a.dead && !a.veil && !a.gone && (VS || !a.arena && a.aggro) && !(a.calmT > s.t || a._invT > s.t); }
-function talent(u) { return u.wiSt && friend(u) && DS.tierOfL(u.L) >= 2 && book[u.wiSt]; }
+function talent(u) {
+  if (u.kinArt && !VS && friend(u)) return u.kinArt;
+  return u.wiSt && friend(u) && DS.tierOfL(u.L) >= 2 && book[u.wiSt];
+}
 function memo(u) {
-  if (!u._second || u._second.id !== u.wiSt) u._second = {id:u.wiSt, n:0, ready:0};
+  var id=u.kinArt?u.kinArt.id:u.wiSt;
+  if (!u._second || u._second.id !== id) u._second = {id:id, n:0, ready:0};
   return u._second;
 }
 function hp(a) { return a.hp / a.mhp; }
@@ -269,8 +282,11 @@ function fire(s,u,g,v,mate) {
     if (effect(s,u,b,g.act,1/Math.sqrt(list.length),list[1-i])) done.push(b.id);
   });
   if (!done.length) return;
-  m.ready=s.t+CD;
-  s.emit({t:'second',id:u.id,wi:g.id,ids:done,help:list[0].side===ME});
+  var event={t:'second',id:u.id,wi:g.id,ids:done,help:list[0].side===ME};
+  if (g===u.kinArt) {
+    m.n=0; m.ready=s.t+DS.kinCD(u.L); event.kinArt=g;
+  } else m.ready=s.t+CD;
+  s.emit(event);
 }
 // 일회성 후속타. 새 고유기보다 먼저 꺼내야 심은 사람이 같은 칼질로 터뜨리지 않는다.
 function follow(s,u,v) {
@@ -291,9 +307,11 @@ function hit2(s,u,v,before) {
   if (!field(s) || !friend(u) || (v.arena && !VS)) return;
   var g=talent(u), t=g && g.when, m=g && memo(u), last=m && m.last, team=v._secondBy && v._secondBy!==u.id && s.t-v._secondAt<=4;
   v._secondBy=u.id; v._secondAt=s.t;
-  if (m) { m.last=v.id; m.n++; }
+  if (m) { m.last=v.id; if (!u.kinArt || m.ready<=s.t) m.n++; }
   if (v._second_seed || v._second_relay || u._second_aim || u._second_firehand) follow(s,u,v);
   if (!g || m.ready>s.t || s.result || u.dead) return;
+  // 기본 공격 한 번에 한 칸만 찬다. 지원기는 마지막 적이 쓰러지면 다음 교전까지 기다린다.
+  if (u.kinArt && m.n>=DS.kinHits(u.L)) { fire(s,u,g,v); return; }
   if (v.dead) { if (t==='kill') fire(s,u,g,null); return; }
   if (!foe(s,v)) return;
   var ok=false;

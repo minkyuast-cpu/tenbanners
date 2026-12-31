@@ -611,9 +611,10 @@ function refreshUnits(full) {
   sim.units.forEach(function (u) {
     if (u.side !== 'ally' || u.dead) return;
     var spec = null;
-    if (u.role === 'cmd') { var ch = s.chars[u.ch], who = ch && DS.bearer ? DS.bearer(s, ch) : null; if (ch && (who || !DS.bearer)) spec = DS.cmdSpec(ch, ch.id === s.hero, who); }      // 4.0: 든 사람의 공훈·특성이 얹힌다
-    else if (u.role === 'merc') { var own = sim.byId[u.owner], oc = own && s.chars[own.ch], mm = s.mercs.filter(function (x) { return x.id === u.mid; })[0]; if (oc && mm) spec = DS.mercSpec(oc, mm); }
+    if (u.role === 'cmd') { var ch = s.chars[u.ch], who = ch && DS.bearer ? DS.bearer(s, ch) : null; if (ch && (who || !DS.bearer)) spec = DS.partyCmdSpec(s, ch, who); }      // 4.0: 든 사람의 공훈·특성이 얹힌다
+    else if (u.role === 'merc') { var own = sim.byId[u.owner], oc = own && s.chars[own.ch], mm = s.mercs.filter(function (x) { return x.id === u.mid; })[0]; if (oc && mm) spec = DS.partyMercSpec(s, oc, mm); }
     if (!spec) return;
+    if ((u.kinArt && u.kinArt.id) !== (spec.kinArt && spec.kinArt.id)) { u.kinArt = spec.kinArt; delete u._second; }
     if (u.wiSt !== spec.wiSt) { u.wiSt = spec.wiSt; delete u._second; }      // 2단 고유기는 깃발이 아니라 사람을 따라간다
     var up = spec.L > u.L || full, r = u.hp / u.mhp, rm = u.mmp ? u.mp / u.mmp : 0;
     UNIT_KEYS.concat(DS.UNIT_KEYS || []).forEach(function (k) { if (spec[k] !== undefined && !UNIT_LIVE[k]) u[k] = spec[k]; });
@@ -1938,16 +1939,17 @@ function townRow() {
 // 5.65.0 (주인 요청): 따로 줄을 쓰지 않고 기술 줄의 한 칸이 된다. 필살기 바로 옆 (기술이 넷을 넘어도 늘 보인다). 아래 띠의 높이는 마을 · 들판 · 싸움에서 모두 같다.
 //   위의 작은 표 = 「고유기」 (1단이면 「2단 고유」 · 5.67.0: 「자동」이라고 적었더니 고유기인 줄 알아보지 못했다) · 나가는 순간 칸이 번쩍인다 · 그림 위의 숫자 = 다시 쓸 수 있을 때까지 남은 초 · 누르면 언제 나가고 무엇을 하는지.
 var SEC_IC = { heal: /^(heal|cure|tonic|feast|warm|drink|share)$/, guard: /^(wall|brace|riposte|taunt|tauntGuard|rebound|escape)$/, buff: /^(order|banner|rewind|aim|firehand|rush|spring|wind|adaptAid|copy|relay)$/ };
-function secondIcon(id) { var a = DS.SECOND && DS.SECOND[id] && DS.SECOND[id].act, k; for (k in SEC_IC) if (SEC_IC[k].test(a)) return 'sk_' + k; return 'sk_attack'; }
+function secondIcon(me) { var g = me.kinArt || DS.SECOND[me.wiSt], a = g && g.act, k; for (k in SEC_IC) if (SEC_IC[k].test(a)) return 'sk_' + k; return 'sk_attack'; }
 function secondSlot(row, me, town) {
-  var sim = G.sim, info = !town && me && !me.arena && !me.veil && sim.expRound == null && (sim.mode === 'scn' || sim.mode === 'zone') && DS.secondInfo(me.wiSt);
+  var sim = G.sim, info = !town && me && !me.arena && !me.veil && sim.expRound == null && (sim.mode === 'scn' || sim.mode === 'zone') && (me.kinArt && !sim.vs ? DS.kinInfo(me.kinArt,me.L) : DS.secondInfo(me.wiSt));
   if (!info) return;
-  var b = h('<button type="button" class="act second-slot" style="--k:#58d6b8"><span class="sock"><i class="cring"></i>' + icon(secondIcon(me.wiSt), 22) + '<i class="skcd num" aria-hidden="true"></i></span><b>' + esc(info.name) + '</b><i class="slab"></i></button>');
-  b.setAttribute('aria-label', '2단 고유기 ' + info.name + '. 저절로 나간다. ' + info.when + '. 누르면 설명');
+  var b = h('<button type="button" class="act second-slot" style="--k:#58d6b8"><span class="sock"><i class="cring"></i>' + icon(secondIcon(me), 22) + '<i class="skcd num" aria-hidden="true"></i></span><b>' + esc(info.name) + '</b><i class="slab"></i></button>');
+  var type=me.kinArt?'핏줄 고유기':'2단 고유기';
+  b.setAttribute('aria-label', type + ' ' + info.name + '. 저절로 나간다. ' + info.when + '. 누르면 설명');
   b.addEventListener('click', function () {
     if (G.sim !== sim || G.sel !== me.id) return;
-    DS.ui.sheet('2단 고유기', function () {
-      return '<h4>' + esc(me.name) + '</h4>' + DS.secondCard(me.wiSt, {L:me.L}) +
+    DS.ui.sheet(type, function () {
+      return '<h4>' + esc(me.name) + '</h4>' + (me.kinArt ? DS.kinCard(me.kinArt,me.L) : DS.secondCard(me.wiSt, {L:me.L})) +
         '<p class="hint">들판과 본편 전투에서 조건을 맞추면 자동으로 발동합니다. 마나와 행동 게이지를 쓰지 않습니다.</p>';
     });
   });
@@ -1958,15 +1960,17 @@ function secondSlot(row, me, town) {
   G.actEls.push({second:true, b:b, state:b.querySelector('.skcd'), lab:b.querySelector('.slab')});
 }
 function secondTick(e, me) {
-  var learned = DS.tierOfL(me.L) >= 2, a = me._second;
-  var left = learned && !me.dead && a && a.id === me.wiSt ? Math.max(0, Math.ceil(a.ready - G.sim.t)) : 0;
-  var sig = learned + '|' + left, rd = a && a.id === me.wiSt ? a.ready : 0;
+  var kin=me.kinArt, learned = !!kin || DS.tierOfL(me.L) >= 2, a = me._second;
+  var rd = a && a.id === (kin ? kin.id : me.wiSt) ? a.ready : 0;
+  var left = learned && !me.dead ? Math.max(0, Math.ceil(rd - G.sim.t)) : 0;
+  var count=kin && !left ? Math.min(a?a.n:0,DS.kinHits(me.L))+'/'+DS.kinHits(me.L) : '';
+  var sig = learned + '|' + left + '|' + count;
   if (e.rd != null && rd > e.rd) { e.b.classList.remove('go'); void e.b.offsetWidth; e.b.classList.add('go'); }
   e.rd = rd;
   if (sig === e.last) return;
   e.last = sig;
   e.state.textContent = left || '';
-  e.lab.textContent = learned ? '고유기' : '2단 고유';
+  e.lab.textContent = kin ? count || '핏줄' : learned ? '고유기' : '2단 고유';
   e.b.classList.toggle('learned', learned);
   e.b.classList.toggle('off', !learned);
   e.b.classList.toggle('cool', left > 0);
@@ -3522,7 +3526,7 @@ function refillMercs() {
     var ch = s.chars[id], u = sim.byId['c' + id]; if (!ch || (u && !u.dead) || ch.down || ch.vac) return;
     var who = DS.bearer ? DS.bearer(s, ch) : null; if (!who) return;
     if (u) { sim.remove(u); delete G.view.vu[u.id]; }
-    var sp = DS.cmdSpec(ch, id === s.hero, who); sp.x = lead.x; sp.y = lead.y; sp.auto = !ch.manual;
+    var sp = DS.partyCmdSpec(s, ch, who); sp.x = lead.x; sp.y = lead.y; sp.auto = !ch.manual;
     var nu = sim.add(sp); if (nu) { var vt = vitOf(s, ch); nu.hp = Math.max(1, Math.round(nu.mhp * (vt && vt.hp != null ? vt.hp : 1))); nu.mp = Math.round(nu.mmp * (ch.mp == null ? 1 : ch.mp)); nu.mn = nu.name || ''; setStance(nu, ch.st); G.view.vu[nu.id] = G.view.mkVu(nu, false); }
   });
   sim.cmds().forEach(function (c) {
@@ -3531,7 +3535,7 @@ function refillMercs() {
       var id = 'm' + m.id, u = sim.byId[id];
       if (u && !u.dead) return;
       if (u) { sim.remove(u); delete G.view.vu[id]; }
-      var sp = DS.mercSpec(ch, m); sp.x = c.x; sp.y = c.y;
+      var sp = DS.partyMercSpec(s, ch, m); sp.x = c.x; sp.y = c.y;
       var nu = sim.add(sp); if (nu) { nu.hp = Math.max(1, Math.round(nu.mhp * (m.hp == null ? 1 : m.hp))); nu.mn = m.n || ''; G.view.vu[nu.id] = G.view.mkVu(nu, false); }
     });
   });

@@ -1,0 +1,106 @@
+// 서로 다른 저장 두 개. 전당은 공개한 문서만 주고받고 초대와 방어 신호는 상대 창으로 전한다.
+'use strict';
+const path=require('path');
+module.exports=async function(page,shot,L,{OUT,W,H,errs}){
+  const check=L.assert, ctx=await page.context().browser().newContext({viewport:{width:W,height:H},deviceScaleFactor:1,isMobile:true,hasTouch:true});
+  const second=await ctx.newPage(), pages=[page,second], ids=['fiveSun','fiveMoon'];
+  const both=fn=>Promise.all(pages.map(fn));
+  const get=(p,sel)=>p.locator('.ov:not(.ghost) '+sel).first();
+  let dropped=false,cut=false;
+  try {
+    second.on('pageerror',e=>errs.push(String(e)));
+    await second.goto(page.url());
+    await both(async(p,i)=>{
+      await p.exposeFunction('moveFive',msg=>{
+        const o=JSON.parse(msg);
+        if(!o||cut)return;
+        if(i===0 && !dropped && o.x.kind==='play' && o.x.acts){dropped=true;return;}
+        setTimeout(()=>{if(!pages[1-i].isClosed())pages[1-i].evaluate(([from,msg])=>DS.liveIn(from,msg),[ids[i],msg]).catch(e=>{if(!cut)errs.push(String(e));});},i?140:85);
+      });
+      await L.newGame(p,{cls:'inf',plain:true});await L.closeAll(p);
+      await p.evaluate(([id,i])=>{
+        const D=DS,s=D.G.save;
+        D.G.quiet=true;D.hallMock(window.db5={me:id,docs:{}});
+        D.liveMock({me:id,kind:'db',send:j=>window.moveFive(j)});
+        D.liveListen();
+        s.eg.gen=7;
+        const book=(i?['pike','fly','mar','mon','sha','cav']:['inf','arc','mag','cav','cle','mon']).map((cls,j)=>{
+          const v=D.newSave('연습',cls);D.wiStart(v,cls,()=>i ? .44 : .13);
+          const h=v.chars[v.hero];h.L=h.ps.L=80;D.stdGear(h,8);
+          return {g:j+1,c:D.hallSnap(v,'h')};
+        });
+        s.five={v:1,book,team:[]};D.hallOpen();
+      },[ids[i],i]);
+      await get(p,'[data-hl=five]').click();
+      await get(p,'[data-fv=auto]').click();
+      await p.waitForFunction(()=>DS.fiveTeam(DS.G.save).length===5);
+      await get(p,'[data-fv=publish]').click();
+      await p.waitForFunction(()=>window.db5.docs[db5.me]?.lv?.five?.team.length===5);
+    });
+    const docs=await both(p=>p.evaluate(()=>db5.docs[db5.me]));
+    await both(async(p,i)=>{
+      await p.evaluate(([id,doc])=>{db5.docs[id]=doc;},[ids[1-i],docs[1-i]]);
+      await get(p,'[data-fv=refresh]').click();
+      await get(p,'[data-fv=live-0]').waitFor({timeout:5000});
+    });
+    await shot('rivals');
+    const request=async()=>{
+      await get(page,'[data-fv=live-0]').click();
+      await get(second,'[data-fv-yes]').click({timeout:7500});
+      await both(p=>p.waitForFunction(()=>document.querySelector('.fv-fight:not(.ghost)')?.five?.view.vu.fiveA0,null,{timeout:8000}));
+    };
+    await request();
+    const pos=await both(p=>p.evaluate(()=>{
+      const f=document.querySelector('.fv-fight:not(.ghost)').five;
+      window.ft=f.battle;
+      return [f.view.sim.w,f.view.sim.h, ...f.view.sim.units.map(u=>[u.id,u.x,u.y,u.side])];
+    }));
+    check(pos[0].length===12 && pos[0][1]>pos[0][0], '맹주 10명과 세로 전장');
+    for(let i=2;i<pos[0].length;i++){
+      const [id,x,y,side]=pos[0][i],r=pos[1][i];
+      if(!(r[0]===id && x+r[1]===pos[0][0]-1 && y+r[2]===pos[0][1]-1 && r[3]!==side && (y>10)===(side==='ally')))throw Error('시점 '+JSON.stringify(pos));
+    }
+    await Promise.all([shot('host'),second.screenshot({path:path.join(OUT,'guest.png')})]);
+    check(true,'양쪽 모두 자기 진형이 아래, 같은 인물과 위치를 반대로 본다');
+    // 화면에 보이는 금빛 구간에서 한 번. 그 다음 연타는 앞선 판정을 바꾸지 않는다.
+    await both(async (p,i)=>{
+      await p.waitForFunction(order=>{
+        const b=document.querySelector('.fv-pad button.hit[data-order="'+order+'"]');
+        if(!b)return false;
+        b.click();document.querySelector('.fv-pad button:not(.chosen)').click();return true;
+      },i?3:2,{timeout:15000});
+      check(await p.evaluate(()=>document.querySelector('.fv-pad p').textContent.includes('정확')),i?'금빛 돌파 입력':'금빛 패링 입력');
+    });
+    await both(p=>p.waitForFunction(()=>ft.tick>83,null,{timeout:16000}));
+    const orders=await both(p=>p.evaluate(()=>[ft.active('ally')?.grade,ft.active('enemy')?.grade]));
+    check(orders.every(([a,b])=>a===2&&b===3),'두 기기에서 패링과 돌파를 같은 진영에 적용');
+    check(dropped,'첫 방어 신호 유실 후 복구');
+    await shot('clash');
+    await both((p,i)=>p.waitForFunction(order=>{
+      const key=document.querySelector('.fv-pad button.hit[data-order="'+order+'"]');
+      if(!key)return false;
+      key.click();return true;
+    },i?2:4,{timeout:26000}));
+    await both(p=>p.waitForFunction(()=>ft.tick>=282));
+    check((await both(p=>p.evaluate(()=>!!ft.queued('ally')&&!ft.active('ally')&&ft.active('enemy')?.grade===2))).every(Boolean),'양쪽에서 엇박 대기와 패링');
+    await both(p=>p.waitForFunction(()=>ft.tick>=333));
+    check((await both(p=>p.evaluate(()=>ft.active('ally')?.grade===3&&!ft.active('enemy')))).every(Boolean),'양쪽에서 패링이 끝난 뒤 돌파');
+    await both(p=>p.waitForFunction(()=>document.querySelector('.fv-report'),null,{timeout:145000}));
+    const res=await both(p=>p.evaluate(()=>[ft.hash(),ft.win,ft.tick,ft.ults,ft.guards,DS.liveNet.busy(),DS.G.save.hall.pt,
+      document.querySelector('.fv-report h2').textContent]));
+    console.log('결과',JSON.stringify(res));
+    check(res[0][0]===res[1][0]&&res[0][1]===res[1][1]&&res[0][2]===res[1][2]&&
+      (res[0][1]==='draw'?res[0][7]===res[1][7]:res[0][7]!==res[1][7]),'결과와 진영별 승패 일치');
+    check(!res[0][5]&&!res[1][5]&&res[0][6]===1000&&res[1][6]===1000,'통신 종료, 개인전 점수 유지');
+    check(Object.values(res[0][3]).some(x=>x>0)&&Object.values(res[0][4]).some(x=>x>0),'자동 필살기와 실제 방어 발동');
+    await shot('result');
+    await both(p=>p.evaluate(()=>document.querySelector('.fv-fight:not(.ghost)').close()));
+    await L.sleep(550);
+    await both(p=>p.evaluate(()=>document.querySelector('.fv-home:not(.ghost) [data-fv=live-0]').click()));
+    await both(p=>p.waitForFunction(()=>document.querySelector('.fv-fight:not(.ghost)')?.five?.battle,null,{timeout:8000}));
+    check(true,'동시 도전을 한 판으로 합침');
+    await second.evaluate(()=>document.querySelector('.fv-fight:not(.ghost)').close());
+    await both(p=>p.waitForFunction(()=>!DS.liveNet.busy()&&!document.querySelector('.fv-fight:not(.ghost)'),null,{timeout:6000}));
+    check(true,'재대전과 중도 이탈 정리');
+  } finally {cut=true;await ctx.close();}
+};

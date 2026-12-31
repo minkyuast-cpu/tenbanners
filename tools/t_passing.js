@@ -12,9 +12,9 @@ module.exports = async function (page, shot, L) {
   await page.mouse.click(c.x, c.y); await L.sleep(300); A(await ev(() => /한 해가 지나야/.test(document.querySelector('#toast').textContent) && !document.querySelector('.nkov:not(.ghost)')), 'and it tells why');
   await ev(() => { const s = DS.G.save; delete s.lin.P[s.chars[s.hero].pid].sat; DS.ui.closeAll(); DS.openMenu('party'); }); await L.sleep(600); c = await at(); A(!c.dim, 'ready'); await shot('tab');
   // ② 고른다 → 길게 누른다
-  await page.mouse.click(c.x, c.y); await wait(() => document.querySelector('.nkov:not(.ghost) .nkh') ? 1 : 0, 3000); await L.sleep(1000); await shot('pick');
+  await page.locator('.menu:not(.ghost) .hk.lord [data-nk]').last().click(); await page.waitForSelector('.nkov:not(.ghost) .nkh',{timeout:6000}); await L.sleep(1000); await shot('pick');
   const b4 = await ev(() => { const s = DS.G.save, row = [...document.querySelectorAll('.nkov .nkh')].filter(b => /허준/.test(b.textContent))[0]; row.click(); return { old: DS.charName(s.chars[s.hero], s), hero: s.hero, gold: s.gold }; });
-  await L.sleep(1000); await ev(() => { const b = document.querySelector('#nkNext'); b.scrollIntoView({ block: 'center' }); b.click(); }); await L.sleep(1100);
+  await page.click('#nkNext:enabled'); await page.waitForSelector('#nkHold:enabled');
   const hb = await (await page.$('#nkHold')).boundingBox(); await page.mouse.move(hb.x + hb.width / 2, hb.y + hb.height / 2); await page.mouse.down(); c = await wait(() => DS.passState && DS.passState() ? 1 : 0, 6000); await page.mouse.up(); A(c, 'holding starts the grand scene');
   c = await ev(() => ({ busy: DS.cineBusy(), ov: document.querySelectorAll('#app .ov:not(.ghost)').length, hero: DS.G.save.hero })); A(c.busy && !c.ov && c.hero !== b4.hero, 'every window is gone and the seat has already moved');
   await L.sleep(500); await page.mouse.click(195, 400); A((await ev(() => DS.passState().beat)) === 0, 'an early tap does nothing');

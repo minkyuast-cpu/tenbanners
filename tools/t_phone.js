@@ -51,12 +51,21 @@ module.exports=async(p,shot,L)=>{
   await ev(()=>{localStorage.removeItem('tenbanners_full');DS.autoFullForce=true;});
   const coarse=await ev(()=>matchMedia('(pointer: coarse)').matches);
   if(coarse){
+    // 고정 좌표가 시즌 배너와 겹치면 레이드 창이 열려 다음 단추를 가린다.
+    const touchScene=async()=>{
+      const y=await ev(()=>[.48,.54,.42,.6].map(k=>Math.round(innerHeight*k)).find(y=>{
+        const el=document.elementFromPoint(195,y);
+        return el&&!el.closest('button,a,input,[role="button"]');
+      }));
+      A(y!=null,'첫 화면에서 조작 단추 밖을 누른다');
+      await p.touchscreen.tap(195,y);
+    };
     A(await ev(()=>DS.phone.auto()&&!document.fullscreenElement),'누르기 전에는 전체화면이 아니다');
     await ev(()=>{window.held=[];screen.orientation.lock=k=>{held.push(k+(document.fullscreenElement?'+full':''));return Promise.reject(Error('test'));};});      // 거절돼도 탈이 없어야 한다
-    await p.touchscreen.tap(195,300);await wait(500);A(await ev(()=>!!document.fullscreenElement),'아무 데나 처음 누르면 전체화면');
+    await touchScene();await wait(500);A(await ev(()=>!!document.fullscreenElement),'아무 데나 처음 누르면 전체화면');
     A(await ev(()=>held.length>=1&&held.every(k=>k==='portrait+full')),'전체화면이 되면 세로로 잠가 저절로 돌아가지 않는다');
     await tap(full);A(await ev(()=>!document.fullscreenElement&&localStorage.getItem('tenbanners_full')==='0'),'해제를 누르면 풀리고 기억한다');
-    await p.reload();await p.waitForSelector(home);await wait(600);await ev(()=>{DS.autoFullForce=true;});await p.touchscreen.tap(195,300);await wait(500);
+    await p.reload();await p.waitForSelector(home);await wait(600);await ev(()=>{DS.autoFullForce=true;});await touchScene();await wait(500);
     A(await ev(()=>!document.fullscreenElement&&!DS.phone.auto()),'해제한 사람에게는 다시 켜지 않는다');
     await tap(full);A(await ev(()=>!!document.fullscreenElement&&localStorage.getItem('tenbanners_full')==='1'),'전체화면을 누르면 다시 기본');await tap(full);
   }else console.log('  (손가락 화면이 아니라 첫 터치 전체화면은 건너뜀)');

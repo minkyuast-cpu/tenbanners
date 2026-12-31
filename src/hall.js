@@ -188,26 +188,79 @@ function codeNorm(v) { return String(v || '').toUpperCase().replace(/[^A-Z0-9]/g
 // ───────── 저장소 (hall/{uid}) ─────────
 var MOCK = null;
 var HS = DS.HALL_STATE = { rows: [], at: 0, state: 'idle', werr: '', rerr: '', wSig: '', wAt: 0, fresh: 0, busy: false, waiters: [] };
+function to(p, ms) { return new Promise(function (res, rej) { var t = setTimeout(function () { rej({ code: 'timeout' }); }, ms || 10000); Promise.resolve(p).then(function (v) { clearTimeout(t); res(v); }, function (e) { clearTimeout(t); rej(e); }); }); }
+// 단독판에는 트랜잭션이 없다. 같은 기기에서 겹친 읽기와 쓰기가 서로의 결과를 지우지 않도록 차례로 보낸다.
+var line = null;
+function inOrder(O, work) {
+  var db = O.db, uid = O.uid;
+  if (!line || line.db !== db || line.uid !== uid) line = { db: db, uid: uid, last: Promise.resolve() };
+  var done = line.last.then(function () {
+    var until = Date.now() + 10000;
+    function check() {
+      if (O !== DS.Online || O.uid !== uid || O.db !== db) throw { code: 'account' };
+      if (Date.now() >= until) throw { code: 'timeout' };
+    }
+    check(); return to(work(check));
+  });
+  line.last = done.catch(function () {});
+  return done;
+}
+function readDoc(d) { return d && (typeof d.exists === 'function' ? d.exists() : d.exists !== false) && d.data && d.data(); }
 function onlineBE() {
   var O = DS.Online; if (!O || O.st !== 'ready' || !O.db || !O.uid) return null;
-  var to = function (p, ms) { return new Promise(function (res, rej) { var t = setTimeout(function () { rej({ code: 'timeout' }); }, ms || 10000); Promise.resolve(p).then(function (v) { clearTimeout(t); res(v); }, function (e) { clearTimeout(t); rej(e); }); }); };
   return {
     me: O.uid,
+    order: O.db.runTransaction ? null : function (f) { return inOrder(O, f); },
     list: function () { return to(O.db.collection('hall').orderBy('at', 'desc').limit(H.scanN).get()).then(function (snap) { return ((snap && snap.docs) || []).filter(function (d) { return d.exists !== false; }).map(function (d) { return { id: d.id, d: d.data() }; }); }); },
-    // 웹판은 전당을 다시 올릴 때 챔프와 기록만 교체한다. 실시간 칸에 남은 레이드 정산은 지우지 않는다.
-    put: function (doc) { var ref = O.db.doc('hall/' + O.uid); return to(O.db.runTransaction ? ref.set(doc, { mergeFields: Object.keys(doc) }) : ref.set(doc)); }
+    // 챔프와 기록만 교체한다. 실시간 칸에 남은 레이드 정산과 따로 등록한 다섯 맹주는 그대로 둔다.
+    put: function (doc) {
+      var ref = O.db.doc('hall/' + O.uid);
+      if (O.db.runTransaction) return to(ref.set(doc, { mergeFields: Object.keys(doc) }));
+      if (!ref.get) return to(ref.set(doc));
+      return inOrder(O, function (check) {
+        return Promise.resolve(ref.get()).then(function (d) {
+          check(); var old = readDoc(d);
+          if (!old) return ref.set(doc);
+          return ref.update ? ref.update(doc) : ref.set(Object.assign({}, old, doc));
+        });
+      });
+    }
   };
 }
 function mockBE() {
   return {
     me: MOCK.me,
     list: function () { if (MOCK.fail) return Promise.reject({ code: MOCK.fail }); var a = Object.keys(MOCK.docs).map(function (k) { return { id: k, d: JSON.parse(JSON.stringify(MOCK.docs[k])) }; }); a.sort(function (x, y) { return (+y.d.at || 0) - (+x.d.at || 0); }); return Promise.resolve(a); },
-    put: function (doc) { if (MOCK.wfail) return Promise.reject({ code: MOCK.wfail }); MOCK.docs[MOCK.me] = JSON.parse(JSON.stringify(doc)); MOCK.writes = (MOCK.writes || 0) + 1; return Promise.resolve(); }
+    put: function (doc) { if (MOCK.wfail) return Promise.reject({ code: MOCK.wfail }); MOCK.docs[MOCK.me] = Object.assign({}, MOCK.docs[MOCK.me], JSON.parse(JSON.stringify(doc))); MOCK.writes = (MOCK.writes || 0) + 1; return Promise.resolve(); }
   };
 }
 function be() { return MOCK ? mockBE() : onlineBE(); }
 function meId() { var b = be(); return b ? b.me : null; }
 DS.hallMe = meId;
+// 다섯 맹주 등록도 전당과 같은 계정, 같은 문서를 쓴다. 챔프가 없을 때도 빈 문서를 만들 수 있다.
+DS.hallFiveStore = function () {
+  var b = be();
+  if (!b || !okId(b.me) || (!MOCK && DS.Online.canW === false)) return null;
+  b.mock = MOCK; b.db = MOCK ? null : DS.Online.db;
+  b.seed = function () { return sv() && myDoc(sv(), 'five'); };
+  return b;
+};
+// 단독판에서 방 없이 DB로 결투·구경하는 경우에만 lv를 통째로 쓴다. 보관 중인 진형은 따로 남긴다.
+DS.hallLiveUpdate = function (O, target, msg) {
+  var ref = O.db.doc('hall/' + O.uid);
+  var patch = DS.sunNet && DS.sunNet.liveFields ? DS.sunNet.liveFields(O.db, target, msg) : { lvTo: target, lv: msg };
+  if (O.db.runTransaction || !O.user || !ref.get) return ref.update(patch);
+  return inOrder(O, function (check) {
+    return Promise.resolve(ref.get()).then(function (d) {
+      check(); var doc = readDoc(d), lv = doc && doc.lv;
+      if (lv && (lv.sun || lv.bell || lv.five)) {
+        patch.lv = Object.assign({}, msg || {});
+        ['sun', 'bell', 'five'].forEach(function (k) { if (own(lv, k)) patch.lv[k] = lv[k]; });
+      }
+      return ref.update(patch);
+    });
+  });
+};
 // 시험: 가짜 저장소 { me, docs: { uid: 문서 } } (null 이면 걷는다)
 DS.hallMock = function (m) { MOCK = m || null; HS.plain = 0; HS.rows = []; HS.at = 0; HS.state = 'idle'; HS.werr = ''; HS.rerr = ''; HS.wSig = ''; HS.wAt = 0; HS.fresh = 0; return MOCK; };
 function denied(e) { var c = (e && e.code) || ''; return /denied|unauthenticated|not_granted|invalid/.test(c); }
@@ -227,8 +280,8 @@ DS.hallRow = function (id, d) {
   return { id: id, fc: typeof d.fc === 'string' && /^[A-Z2-9]{6}$/.test(d.fc) ? d.fc : DS.hallCode(id), name: nameOK(nm) ? nm : '', house: allyOK(clean(d.al, 16)) ? clean(d.al, 16) : '', champ: c, r: r, dr: dr, wl: wl, pt: pt, at: at };
 };
 // 내 문서
-function myDoc(s, seed) {      // seed: 전당에 아무것도 없는 사람의 빈 문서 (구경의 통로로만 쓴다 · 저장에는 아무것도 적지 않는다)
-  var b = box(s, false) || (seed ? { pt: H.pt0, r: [], w: 0, l: 0, dw: 0, dl: 0 } : null), me = meId(); if (!b || !me) return null;
+function myDoc(s, seed) {      // 다섯 맹주의 첫 등록 때는 이 기기에만 있던 1:1 챔프나 전적을 올리지 않는다.
+  var b = (seed !== 'five' && box(s, false)) || (seed ? { pt: H.pt0, r: [], w: 0, l: 0, dw: 0, dl: 0 } : null), me = meId(); if (!b || !me) return null;
   var c = null; if (b.c) { c = {}; for (var k in b.c) if (own(b.c, k) && b.c[k] !== undefined) c[k] = b.c[k]; }
   var hero = heroOf(s), nm = clean(DS.charName ? DS.charName(hero, s) : s.name, 12);
   var lvp = DS.liveDoc ? DS.liveDoc() : null, out0 = null;      // 5.3.0: 실시간 결투 중이면 그 칸을 지우지 않는다 (문서를 통째로 다시 쓴다)
@@ -243,7 +296,7 @@ DS.hallSeed = function (to, lv) {
   var s = sv(), B = be(), d = s && B ? myDoc(s, true) : null; if (!d) return Promise.reject({ code: 'none' });
   // 7.4.0: 저장소 규칙은 lv · lvTo 만 바꾸는 쓰기를 따로 허락한다. 문서를 먼저 만들고, 그다음에 두 칸을 싣는다
   if (MOCK) { d.lvTo = to || null; d.lv = lv || null; }
-  try { return Promise.resolve(B.put(d)).then(function (r) { var O = DS.Online; return MOCK || !O || !O.db ? r : O.db.doc('hall/' + O.uid).update(DS.sunNet ? DS.sunNet.liveFields(O.db, to || null, lv) : { lvTo: to || null, lv: lv || null }); }); } catch (e) { return Promise.reject(e); }
+  try { return Promise.resolve(B.put(d)).then(function (r) { var O = DS.Online; return MOCK || !O || !O.db || B.me !== O.uid ? r : DS.hallLiveUpdate(O, to || null, lv || null); }); } catch (e) { return Promise.reject(e); }
 };
 // 접속 목록(watch.js): 이 사람들의 전당 문서만 한 장씩 읽어 챔프가 있는지 안다 (전당 전체 200장을 읽지 않는다). 한 사람에 10분에 한 번
 var PEEK = {};
@@ -536,6 +589,7 @@ function peakLine(label, rows, registered) {
 function bodyHtml() {
   var s = sv(), b = box(s, true), me = meId(), mine = myRow(s), on = !!be();
   var h = DS.sunRaid && DS.sunRaid.entry ? DS.sunRaid.entry() : '';
+  if (DS.fiveHall) h += DS.fiveHall.entry(s);
   if (!on) h += '<p class="hlnote">' + T.off + '</p>';
   else if (HS.werr === 'denied' || HS.rerr === 'denied') h += '<p class="hlnote">' + T.shut + '</p>';
   // ① 내 챔프
@@ -621,6 +675,7 @@ function onClick(e) {
   var k = t.dataset.hl, s = sv(), b = box(s, true);
   if (k !== 'del' && FOLD.del) { FOLD.del = ''; }
   if (k === 'tab') { if (TAB !== t.dataset.t) { TAB = t.dataset.t; A('tap'); DS.hallRedraw(); } return; }
+  if (k === 'five') { DS.fiveHall.open(); return; }
   if (k === 'pick') { A('tap'); pickSheet(); return; }
   if (k === 'retry') { A('tap'); HS.rerr = ''; if (!HS.rows.length) HS.state = 'load'; DS.hallRedraw(); DS.hallRefresh(null, true); return; }
   if (k === 'copy') { copyCode(); return; }
