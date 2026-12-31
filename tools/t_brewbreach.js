@@ -8,7 +8,7 @@ module.exports=async(page,shot,L)=>{
     const begin=g.beginPath.bind(g),M=D.ultMotion;
     g.beginPath=function(){paths++;begin();};
     const sl={atk:'rally',def:'plate',quick:'pace'};
-    for(const id of ['leejema','cheokjungyeong'])for(const big of [false,true])for(const right of [false,true])
+    for(const id of ['cheokjungyeong'])for(const big of [false,true])for(const right of [false,true])      // sk2: 이제마는 새 장면(체질 깃발)이라 옛 약장 시험에서 뺐다 (src/sk2_5b.js)
       for(const mode of ['full','inherit','cancel','batch','empty','calm','auto','lite']){
         const w=D.WI[id],herb=id==='leejema',base=D.wiUlt(id,big),key=mode==='inherit'?D.ascUltSk(base):base;
         const s=D.skillSample(w.cls,w,key,true),m=s.sim,u=m.byId[m.heroId],v=new D.View(cv);
@@ -126,7 +126,7 @@ module.exports=async(page,shot,L)=>{
       }
     return [n,D.skfx.stat.err,save===JSON.stringify(D.G.save),peak];
   });
-  L.assert(result.slice(0,3).join()==='64,0,true'&&result[3]>0&&result[3]<=40,'약탕기와 약장, 해제, 칼과 갑옷, 중단과 저장 '+result);
+  L.assert(result.slice(0,3).join()==='32,0,true'&&result[3]>0&&result[3]<=40,'약탕기와 약장, 해제, 칼과 갑옷, 중단과 저장 '+result);
   for(const id of ['leejema','cheokjungyeong']){
     await page.evaluate(id=>{DS.skillPair(id);document.querySelector('.sg-pair [data-hold]').click();},id);
     let t=0;

@@ -17,7 +17,7 @@ module.exports=async(page,shot,L)=>{
       choemuseon:['firewheel','choemuseon_blast'],newton:['nw_pull','nw_apple'],
       seonnyeo:['silkDance'],janggeum:['jg_table'],
       musashi:['void_draw','void_stamp'],wanggeon:['wanggeon_harbor','wanggeon_guard'],
-      jeongpyeonggu:['jp_wing','jp_rock'],leejema:['fourRemedies'],jeonwoochi:['foldingscreen'],
+      jeongpyeonggu:['jp_wing','jp_rock'],leejema:['lj_flags','lj_line'],jeonwoochi:['jw_tags'],
       yangmanchun:['ansi_bow','ansi_sign'],leonidas:['leonidas_wall'],
       sejong:['sj_glyph','sj_brush','sj_line'],liubei:['oathgarden'],achilles:['bronze'],
       aladdin:['lampWish'],jeongyakyong:['jk_crane','jk_hook'],
