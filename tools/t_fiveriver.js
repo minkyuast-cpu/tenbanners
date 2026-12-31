@@ -7,7 +7,9 @@ module.exports=async function(p,shot,L){
     await p.waitForFunction(()=>document.querySelector('.fv-fight:not(.ghost)')?.five?.battle);
     return ev(()=>{
       window.b=document.querySelector('.fv-fight:not(.ghost)').five.battle;
-      return [b.hash(),b.A.length,b.B.length,b.A.map(u=>u.slot),b.B.map(u=>u.name)];
+      const initial=window.fiveStarts.get(b);
+      if(!initial || initial[5]!==0)throw Error('전투 시작 틱 누락');
+      return initial;
     });
   };
   // 8.9.0: 필살기가 영웅마다 새로 지어져(sk2) 이 대진들의 승패가 달라졌다. 이기는 판이어야 이어지는 흐름(다음 상대, 승리 기록)은
@@ -24,7 +26,18 @@ module.exports=async function(p,shot,L){
     await p.waitForFunction(()=>document.querySelector('.fv-fight:not(.ghost) .fv-report'));
   };
   await L.newGame(p,{cls:'inf',plain:true});await L.closeAll(p);
-  await ev(()=>{DS.G.quiet=true;DS.hallMock(window.db5={me:'river5',docs:{}});DS.hallOpen();});
+  await ev(()=>{
+    // 해시에 현재 틱도 들어간다. 탭 응답을 기다리는 동안 전투가 진행돼도 두 판의 0틱을 대조한다.
+    const create=DS.fiveBattle;
+    window.fiveStarts=new WeakMap();
+    DS.fiveBattle=function(...args){
+      const battle=create(...args);
+      if(battle)fiveStarts.set(battle,[battle.hash(),battle.A.length,battle.B.length,
+        battle.A.map(u=>u.slot),battle.B.map(u=>u.name),battle.tick]);
+      return battle;
+    };
+    DS.G.quiet=true;DS.hallMock(window.db5={me:'river5',docs:{}});DS.hallOpen();
+  });
   await tap('[data-hl=five]');
   await p.setViewportSize({width:320,height:640});await L.sleep(460);
   await shot('drills');

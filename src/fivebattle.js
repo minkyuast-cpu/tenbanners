@@ -99,11 +99,11 @@ function left(line) {
 DS.fiveSawUntil = function (tick, v, until) {
   return tick >= until && (!v.dead || Math.round(v.deadT * 20) >= until);
 };
+function credit(by, g, damage) { by[g] = (by[g] || 0) + damage; }
 // 연습·등록전 복기 전용. 각 맹주의 최근 50틱만 돌려 쓰고, 재도전에서는
 // 지난 탈락 시각의 같은 구간을 별도로 합산한다. 전투 객체를 보관하지 않는다.
 DS.fiveTrace = function (side, prior) {
   var recent = {}, compared = {}, span = RULE.rally;
-  function add(by, g, damage) { by[g] = (by[g] || 0) + damage; }
   function summary(by) {
     var ids = Object.keys(by);
     return { by: by, count: ids.length, damage: ids.reduce(function (sum, g) { return sum + by[g]; }, 0) };
@@ -114,15 +114,15 @@ DS.fiveTrace = function (side, prior) {
       var g = v.generation, ring = recent[g] || (recent[g] = []);
       var i = tick % span, row = ring[i];
       if (!row || row.tick !== tick) row = ring[i] = { tick: tick, by: {} };
-      add(row.by, src.generation, damage);
+      credit(row.by, src.generation, damage);
       if (prior && g === prior.g && tick > prior.tick - span && tick <= prior.tick)
-        add(compared, src.generation, damage);
+        credit(compared, src.generation, damage);
     },
     loss: function (v) {
       var tick = Math.round(v.deadT * 20), by = {};
       (recent[v.generation] || []).forEach(function (row) {
         if (row.tick > tick - span && row.tick <= tick)
-          Object.keys(row.by).forEach(function (g) { add(by, g, row.by[g]); });
+          Object.keys(row.by).forEach(function (g) { credit(by, g, row.by[g]); });
       });
       var lost = summary(by);
       if (!lost.count || lost.damage * 10 < v.mhp) return null;
@@ -212,7 +212,9 @@ DS.fiveBattle = function (a, b, opt) {
     var period = watch[v.side], taken = Math.min(v.hp, final);
     if (opt && opt.trace) opt.trace.hit(D.tick, v, src, taken);
     if (period && D.tick <= period.until && v.hp > 0) {
-      var entry = period.hits[v.generation] || (period.hits[v.generation] = { count: 0, damage: 0 });
+      var entry = period.hits[v.generation] || (period.hits[v.generation] = { count: 0, damage: 0, by: {} });
+      // 소환수가 준 피해도 전체 피격에는 들어간다. 출발 칸에는 맹주 본인의 피해만 적는다.
+      if (src.role === 'cmd' && taken > 0) credit(entry.by, src.generation, taken);
       entry.count++; entry.damage += taken;
     }
     if (hit > dmg) {

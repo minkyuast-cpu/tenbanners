@@ -91,21 +91,23 @@ function open() {
       '<p>4초부터 10초마다 금빛 칸에서 지휘를 고르세요. 2.5초 동안 패링은 우리 맹주가 직접 맞는 피해를 70% 줄여요. 돌파는 우리 맹주가 상대 맹주를 직접 때릴 때 피해를 80% 늘려요. 엇박 돌파는 처음 2.5초를 막지 않고 기다린 뒤 돌파해요. 상대의 패링이 끝날 때를 노려 보세요.</p>'+
       '<p>얇은 노란 줄은 필살기 준비 정도예요. 지휘 직전에 85% 이상 찬 맹주에게 금빛 별이 떠요.</p>'+
       '<p>푸른 칸이나 자동 방어는 3.5초 안에 맞는 첫 한 방을 35% 줄여요. 너무 일찍 누르거나 늦으면 실패해요.</p>'+
-      '<p>연습전과 등록전에서 지면 먼저 쓰러진 맹주가 지휘 직후 2.5초 동안 가장 크게 다친 때를 짚어 줘요. 두 번 이상 맞아 최대 체력의 10% 이상을 잃었을 때만 나와요. 같은 맹주들로 다시 싸우면 그때를 앞두고 얼굴에 금빛 테가 생겨요.</p>'+
+      '<p>연습전과 등록전에서 지면 먼저 쓰러진 맹주가 지휘 직후 2.5초 동안 가장 크게 다친 때를 짚어 줘요. 두 번 이상 맞아 최대 체력의 10% 이상을 잃었을 때만 나와요. 상대의 출발 칸에는 그때 각 맹주가 직접 준 피해가 나와요. 같은 맹주들로 다시 싸우면 그때를 앞두고 얼굴에 금빛 테가 생겨요.</p>'+
       '<p>18초마다 피해가 커져요. 상대를 모두 쓰러뜨리면 승리해요. 90초가 지나면 살아남은 맹주 수, 남은 체력 비율의 합 순으로 겨뤄요. 개인전 점수와 본편은 그대로예요.</p></details>';
   }
   function lastMatch(){return rematch?rematch.last:lastDrill;}
   function moves(){return D.fiveMoves(lastMatch(),team) || [];}
   function scout(){
     var last=lastMatch();
-    if(!last || !last.focus || !D.fiveMoves(last,team) || (!last.attacker && !last.loss))return '<div>▲ 상대 진영</div>';
+    if(!last || !last.focus || !D.fiveMoves(last,team) || (!last.attacker && !last.loss && !last.peak))return '<div>▲ 상대 진영</div>';
     var foe=rematch?rematch.team:opponentsByDrill[drill].slice(0,team.length);
-    var striker=foe.find(function(m){return m.g===last.attacker;}), loss=last.loss;
+    var striker=foe.find(function(m){return m.g===last.attacker;}), loss=last.loss, peak=last.peak;
     var title=striker?'우리 '+last.focus+'대에 결정타 · 상대 '+striker.g+'대 '+U.esc(D.CLASSES[striker.c.cls].name):'우리 '+last.focus+'대 탈락';
     if(loss)title+='<br>'+loss.site+' · 탈락 전 '+D.FIVE_BATTLE.rally/20+'초간 준 피해';
+    if(peak)title+='<br>'+peak.sec+'초 지휘 뒤 '+D.FIVE_BATTLE.rally/20+'초간 맹주별 피해';
+    var detail=peak || loss;
     return '<div class="fv-strike">'+title+'</div>'+
-      '<small>상대</small><div class="fv-scout'+(loss?' fv-hits':'')+'">'+foe.map(function(m){
-        var hit=loss && loss.by[m.g], label='';
+      '<small>상대</small><div class="fv-scout'+(detail?' fv-hits':'')+'">'+foe.map(function(m){
+        var hit=detail && detail.by[m.g], label='';
         if(hit){
           var amount=Math.round(hit).toLocaleString('ko-KR');
           label=' data-hit="'+(hit>=100000?(hit/10000).toFixed(hit>=1000000?0:1)+'만':amount)+'" aria-label="'+m.g+'대 피해 '+amount+'"';

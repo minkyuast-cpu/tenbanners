@@ -115,7 +115,7 @@ for (const side of ['ally','enemy']) for (const grade of [0,1,2]) {
   z.sim.hurt(v,100,u,{}); z.sim.hurt(v,100,u,{});
   const guards = z.sim.drain().filter(e=>e.t==='fiveGuard');
   A.equal(v.hp, hp - 200 + (grade===2?140:grade===1?35:0));
-  A.deepEqual(hits[v.generation],{count:2,damage:hp-v.hp});
+  A.deepEqual(hits[v.generation],{count:2,damage:hp-v.hp,by:{[u.generation]:hp-v.hp}});
   A.equal(guards.length,grade); A.equal(z.stats[side].blocked,200-(hp-v.hp));
   if (grade) A.deepEqual(guards[0],{t:'fiveGuard',id:v.id,grade,by:u.id,v:35*grade});
 }
@@ -136,11 +136,19 @@ for (const side of ['ally','enemy']) for (const grade of [0,1,2]) {
   for(let i=0;i<D.FIVE_BATTLE.rally;i++)z.step();
   z.sim.hurt(u,100,v,{});
   z.step(); z.sim.hurt(u,100,v,{});
-  A.deepEqual(hits[u.generation],{count:1,damage:100});
+  A.deepEqual(hits[u.generation],{count:1,damage:100,by:{[v.generation]:100}});
   const next={};
   z.guard('ally',0,next); u.hp=9; z.sim.hurt(u,100,v,{});
-  A.deepEqual(next[u.generation],{count:1,damage:9});
+  A.deepEqual(next[u.generation],{count:1,damage:9,by:{[v.generation]:9}});
   A.equal(hits[u.generation].count,1);
+}
+// 소환수가 주인과 같은 대수를 가져도 주인의 칸에 대신 적지 않는다.
+for(const side of ['ally','enemy']){
+  const z=make(army,opponent), v=z.sim.live(side)[0], [a,b]=z.sim.foes(v), hits={};
+  z.guard(side,0,hits);
+  for(const [src,n] of [[a,21],[b,33],[a,15],[{side:a.side,role:'summon',generation:a.generation},19]])
+    z.sim.fiveGuard(v,n,src,{});
+  A.deepEqual(hits[v.generation],{count:4,damage:88,by:{[a.generation]:36,[b.generation]:33}});
 }
 // 탈락 직전 50틱. 같은 대수의 상대·아군, 한 틱 연타, 보호막과 넘친 피해를 구별한다.
 for(const side of ['ally','enemy']){

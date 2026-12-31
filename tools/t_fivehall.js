@@ -25,7 +25,7 @@ module.exports=async function(p,shot,L){
     b.click();b.click();
     return true;
   });
-  A(await ev(()=>document.querySelector('.fv-pad p').textContent.includes('놓쳤')),'너무 일찍 누르면 실패하고 연타 불가');
+  A(await ev(()=>document.querySelector('.fv-pad p').textContent.includes('타이밍을 놓쳤어요 · 금빛보다 빨랐어요')),'너무 일찍 누르면 실패하고 연타 불가');
   await p.waitForFunction(()=>document.querySelector('.fv-fight').five.battle.tick>81);
   A(await ev(()=>guardNotes.includes('이번 방어 실패')&&!guardNotes.some(t=>/패링까지 -/.test(t))),'패링이 끝날 때 음수 없이 판정으로 전환');
   await ev(()=>DS.ui.closeAll());

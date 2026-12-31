@@ -46,7 +46,8 @@ module.exports=async function(p,shot,L){
   }
   const win=await end();
   check(win.includes('패배 → 승리 · 좌우 반전 · 4명 이동 · 같은 지휘') &&
-    win.includes('4초 지휘 뒤 2.5초간\n2대 받은 피해 14,420 → 5,222') && win.includes('2대 생존 · 끝까지 생존') &&
+    win.includes('4초 지휘 뒤 2.5초간\n2대 받은 피해 14,420 → 5,222') && win.includes('공격한 맹주 3명 → 1명') &&
+    win.includes('2대 생존 · 끝까지 생존') &&
     await ev(()=>b.tick===708 && b.A.filter(u=>!u.dead).length===4),win);
   check(await ev(()=>!DS.G.save.five && !Object.keys(db.docs).length),'체험 기록과 등록 분리');
   await shot('result');

@@ -12646,9 +12646,12 @@ html body #app#app .ov:is(.fv-home,.fv-fight,.fv-ask)>.sheet::after{inset:0}
 #app .fv-pad button[data-order="3"]{--edge:#ffb362;--fill:#873e27}
 #app .fv-pad button:not(.ready){color:#c5d2d9;filter:saturate(.65) brightness(.85)}
 #app .fv-pad small{font-size:12px;color:var(--edge);font-weight:700}
-#app .fv-pad .hit,#app .fv-pad .chosen{border-color:#ffdf81;box-shadow:inset 0 0 0 1px #ffe697,0 0 7px #ffbd534a}
+#app .fv-pad .chosen{border-color:#ffdf81;box-shadow:inset 0 0 0 1px #ffe697,0 0 7px #ffbd534a}
+#app .fv-pad.fv-miss button{filter:saturate(.5) brightness(.82)}
+#app .fv-pad.fv-gold p{color:#ffe394;font-weight:700}
+#app .fv-pad button.hit{border-color:#fff3ac;box-shadow:inset 0 0 0 2px #ffd35d,inset 0 0 16px #ffde7a66}
 .fv-pad i{position:relative;grid-column:1/-1;height:9px;background:#081a2c;border-radius:3px;box-shadow:0 0 0 1px #43576c}
-.fv-pad.open i{background:linear-gradient(90deg,#081d2c 36%,#509f9a 36% var(--zone),#ffd05f var(--zone) var(--end),#509f9a var(--end) 97%,#081d2c 97%)}
+.fv-pad.open i{background:linear-gradient(90deg,#081d2c var(--safe),#509f9a var(--safe) var(--zone),#ffd05f var(--zone) var(--end),#509f9a var(--end) var(--late),#081d2c var(--late))}
 .fv-pad:not(.open) em{display:block;height:100%;border-radius:3px;background:#46758d}
 .fv-pad:not(.open) em[data-order="2"]{background:#65e6da}
 .fv-pad:not(.open) em[data-order="3"]{background:#ff9b55}
