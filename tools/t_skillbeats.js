@@ -16,7 +16,7 @@ module.exports=async function(page,shot,L){
         if(e.t==='knock'){push+=e.n;row=row||e.row;}
         if(e.t==='buff' && e.p<0 && (e.s==='atk'||e.s==='def') && !tags.includes((e.s==='atk'?'공격':'방어')+' 약화')) bad.push(id+' 약화');
       }
-      if(s.tg!=='enemy' || !push) continue;
+      if(s.tg!=='enemy' || !push || s.sk2) continue;      // 새로 설계한 필살기의 밀기는 박자와 덧효과에 나뉘어 있다 (tools/h_sk2.js)
       const r=DS.skillSample(w.cls,w,id,true), enemies=r.sim.units.filter(u=>u.side==='enemy'), x=enemies[0].x;
       const back=enemies.find(u=>u.y===enemies[0].y && u.x===x+1);
       if(!r.cast()) bad.push(id+' 시전');
@@ -70,7 +70,8 @@ module.exports=async function(page,shot,L){
     await until(()=>parseFloat(document.querySelector('.sg-meter i').style.transform.slice(7))>.42);
     await tap('.sg-pair [data-hold]');
     const text=await pair();
-    const ok=id==='yisunsin'?text[0].includes('5명 · 2타씩') && text[1].includes('5명 · 12타씩') && text[1].includes('공격 강화'):
+    const sk2=await ev(id=>!!(DS.sk2&&DS.sk2.HERO[id]),id);      // 새로 설계한 필살기는 글귀를 정해 두지 않고, 두 칸이 차고 화면에 맞는지만 본다
+    const ok=sk2?text.length===2&&text.every(x=>x&&x.length>3):id==='yisunsin'?text[0].includes('5명 · 2타씩') && text[1].includes('5명 · 12타씩') && text[1].includes('공격 강화'):
       id==='heojun'?text.every(x=>x.includes('회복')) && !text[0].includes('보호막') && text[1].includes('보호막'):
       text[0].includes('3연타') && text[1].includes('5연타') && !text[0].includes('밀침') && text[1].includes('2칸 밀침');
     A(ok && await fit(),id+' 실제 시연 '+text);

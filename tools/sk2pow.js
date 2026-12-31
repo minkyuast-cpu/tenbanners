@@ -3,6 +3,7 @@
 //   node tools/sk2pow.js            새로 설계한 모두. 0.88~1.15 밖이면 FAIL
 //   node tools/sk2pow.js jinwoo …   그 영웅만 (표만 보고 싶으면 SHOW=1)
 //   적이 맞서지 않으니 소환수는 끝까지 산다: 소환수의 몫은 여기서 가장 크게 잡힌다
+//   변신(wForm)과 상태(wState)가 든 기술은 쓴 사람이 평타도 치는 판으로 한 번 더 잰다 (「평타까지」, 1.2 를 넘지 않게)
 'use strict';
 const D = require('./load.js')(), K = D.sk2, W = 17, H = 13, rows = [], SECS = 24, LO = 0.88, HI = 1.15; for (let y = 0; y < H; y++) rows.push('.'.repeat(W));
 function mk(id, cls, L, x, y) {
@@ -10,7 +11,7 @@ function mk(id, cls, L, x, y) {
   return { id: 'c' + id, side: 'ally', role: 'cmd', cls, name: C.name, L, tier: t, look: [cls, t], hp: st.hp * 20, mhp: st.hp * 20, mp: 999, mmp: 999, atk: st.atk, def: st.def, mag: st.mag, res: st.res, spd: st.spd, mv: C.mv, mt: C.mt, rng: st.rng,
     atkKind: C.atk, dtype: C.dtype, kind: C.kind, tags: C.tags || [], basic: C.basic || 1, skills: [], crit: 0, enh: 0, hero: true, x, y, auto: true };
 }
-function run(sid, L) {
+function run(sid, L, ACT) {
   const S = D.SKILLS[sid], cls = D.WI[S.wi].cls, self = S.tg === 'self', d = S.tg === 'dir' ? 1 : self ? 0 : Math.max(S.rng ? S.rng[0] : 1, Math.min(S.rng ? S.rng[1] : 1, 3));
   const cx = 6, cy = 6, tx = cx + d, units = [mk(1, cls, L, cx, cy), mk(2, 'pike', L, cx - 1, cy + 1), mk(3, 'mon', L, cx - 1, cy - 1)];
   const ring = self ? [[1, 0], [-1, 0], [0, 1], [0, -1], [2, 0], [1, 1]] : S.tg === 'dir' ? [[0, 0], [1, 0], [2, 0], [3, 0], [1, 1], [4, 0]] : [[0, 0], [1, 0], [0, 1], [0, -1], [1, 1], [2, 0]];
@@ -23,7 +24,7 @@ function run(sid, L) {
   else if (S.tg === 'tile' || S.tg === 'multi') { let bc = -1; foes.forEach(v => { const c = sim.victims(u, S, sim.areaTiles(u, S, v.x, v.y)).length; if (c > bc && D.fpDist(u, v) <= (S.rng ? S.rng[1] : 9)) { bc = c; tgt = { x: v.x, y: v.y }; } }); }
   else if (S.tg === 'dir') tgt = { x: u.x + 1, y: u.y }; else if (S.tg === 'ally') tgt = sim.byId.c2;
   sim.drain(); u.busy = 0; u.uc = 100; u.ult = sid; u.gauge = 100;
-  const ok = sim.cast(u, sid, tgt, true); u.busy = 1e9;
+  const ok = sim.cast(u, sid, tgt, true); if (!ACT) u.busy = 1e9;
   const r = { ok, me: 0, pet: 0, heal: 0, shd: 0, hits: 0 };
   const eat = () => sim.drain().forEach(e => {
     if (e.t === 'hit' && e.type !== 'burn' && e.type !== 'poison') { const by = sim.byId[e.by]; if (e.by === 'c1') { r.me += e.v; r.hits++; } else if (by && by.owner === 'c1' && by.role === 'summon') r.pet += e.v; }
@@ -31,7 +32,7 @@ function run(sid, L) {
     else if (e.t === 'buff' && e.s === 'shd') r.shd += e.p;
   });
   eat();
-  for (let i = 0; i < SECS * 20; i++) { sim.tick(0.05); sim.units.forEach(v => { if (base.has(v.id)) v.busy = 1e9; if (v.side === 'enemy' && v.hp < v.mhp * 0.5) v.hp = v.mhp; }); eat(); }
+  for (let i = 0; i < SECS * 20; i++) { sim.tick(0.05); sim.units.forEach(v => { if (base.has(v.id) && !(ACT && v === u)) v.busy = 1e9; if (v.side === 'enemy' && v.hp < v.mhp * 0.5) v.hp = v.mhp; }); eat(); }
   r.all = r.me + r.pet; return r;
 }
 function old(sid, fn) {      // 고치기 전의 기술로 잠깐 바꿔 잰다
@@ -44,9 +45,11 @@ console.log('id                옛 합(직접+소환)        새 합(직접+소�
 for (const id of ids) for (const aw of [false, true]) {
   const sid = D.wiUlt(id, aw), rs = [];
   for (const L of [30, 55, 85]) { const a = old(sid, () => run(sid, L)), b = run(sid, L); if (!a.ok || !b.ok) throw Error(sid + ' 시전 실패 L' + L); rs.push([a, b]); }
+  // 변신과 상태는 평타에 값이 실린다: 쓴 사람이 평타도 치는 판으로 한 번 더 잰다 (1.2 를 넘지 않게)
+  let act = null; if (D.SKILLS[sid].eff.some(e => e.t === 'wForm' || e.t === 'wState')) { const a = old(sid, () => run(sid, 55, true)), b = run(sid, 55, true); act = a.all ? b.all / a.all : null; }
   const [a, b] = rs[1], ratio = rs.map(q => q[0].all ? q[1].all / q[0].all : null), aid = rs.map(q => q[0].heal + q[0].shd ? (q[1].heal + q[1].shd) / (q[0].heal + q[0].shd) : null);
-  const out = ratio.some(x => x != null && (x < LO || x > HI)) || (!a.all && aid.some(x => x != null && (x < LO || x > HI)));
-  console.log(sid.padEnd(16) + pad(a.all, 7) + ' (' + pad(a.me, 6) + '+' + pad(a.pet, 6) + ')  ' + pad(b.all, 7) + ' (' + pad(b.me, 6) + '+' + pad(b.pet, 6) + ')  ' + ratio.map(x => x == null ? '  - ' : x.toFixed(2)).join(' ') + '   ' + a.heal + '→' + b.heal + '   ' + Math.round(a.shd) + '→' + Math.round(b.shd) + (out ? '   !!' : ''));
+  const out = ratio.some(x => x != null && (x < LO || x > HI)) || (!a.all && aid.some(x => x != null && (x < LO || x > HI))) || (act != null && act > 1.2);      // 평타까지 잰 것은 위쪽만 본다 (쓴 사람이 서 있는 시간이 기술마다 달라 아래쪽은 뜻이 없다)
+  console.log(sid.padEnd(16) + pad(a.all, 7) + ' (' + pad(a.me, 6) + '+' + pad(a.pet, 6) + ')  ' + pad(b.all, 7) + ' (' + pad(b.me, 6) + '+' + pad(b.pet, 6) + ')  ' + ratio.map(x => x == null ? '  - ' : x.toFixed(2)).join(' ') + '   ' + a.heal + '→' + b.heal + '   ' + Math.round(a.shd) + '→' + Math.round(b.shd) + (act != null ? '   평타까지 ' + act.toFixed(2) : '') + (out ? '   !!' : ''));
   if (out) bad.push(sid);
 }
 if (bad.length && !process.env.SHOW) { console.log('FAIL 세기가 벗어났다 (' + LO + '~' + HI + '): ' + bad.join(', ')); process.exit(1); }

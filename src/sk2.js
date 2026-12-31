@@ -25,11 +25,13 @@ function dist(a, b) { return Math.abs(a.x - b.x) + Math.abs(a.y - b.y); }
 // ───────── 영웅의 필살기를 새 설계로 바꿔 적는다 ─────────
 //   spec = { arch: '갈래 열쇠', base: { name, tg, …, eff, desc }, aw: { … } }. desc 에는 약점 문장을 적지 않는다 (지금 것을 그대로 잇는다)
 var SHAPE = ['len', 'rng', 'area', 'n', 'r', 'side', 'beats', 'fall', 'zone', 'wx', 'fist', 'vfx', 'dash', 'back', 'row', 'cap', 'tempo', '_wX'];
-var QUIET = { floor: 0, delay: 0, span: 0.01, draw: function () {} };
+var QUIET = { floor: 0, delay: 0, span: 0.01, draw: function () {}, scene: function () {} };
 K.hero = function (id, spec) {
   if (!K.ARCH[spec.arch] && !/^new:/.test(spec.arch || '')) throw Error('sk2 갈래 ' + id);
   K.HERO[id] = spec;
-  if (DS.ultMotion && DS.ultMotion.solo) DS.ultMotion.solo[id] = spec.solo || QUIET;      // 옛 마무리 동작은 새 장면과 맞지 않는다 (제 것이 있으면 spec.solo)
+  if (DS.ultMotion && DS.ultMotion.solo) DS.ultMotion.solo[id] = spec.solo || QUIET;
+  if (DS.direction && DS.direction.book) delete DS.direction.book[id];      // 병과의 옛 무기 동작과 소품도 얹지 않는다
+  var w0 = DS.WI && DS.WI[id]; if (w0 && w0.sk && spec.base && spec.aw) { w0.sk.name = spec.base.name; if (w0.sk.aw) w0.sk.aw.name = spec.aw.name; }      // 도감 · 모집 · 기술 구경이 읽는 이름      // 옛 마무리 동작은 새 장면과 맞지 않는다 (제 것이 있으면 spec.solo)
   [['base', false], ['aw', true]].forEach(function (q) {
     var S = DS.SKILLS[DS.wiUlt(id, q[1])], N = spec[q[0]], k; if (!S || !N) throw Error('sk2 ' + id + ' ' + q[0]);
     var weak = (S.desc || '').split(' 약점:')[1];
@@ -207,7 +209,8 @@ P.tick = keep(function (dt) {
       if (near(this, w, w.e.r || 0, w.u, true).length) { this.emit({ t: 'sk2TrapGo', tid: w.id, x: w.x, y: w.y, id: w.u.id, k: w.e.k || null, sk: w.sid, ids: sub(this, w.u, w.sid, w, { r: w.e.blast != null ? w.e.blast : w.e.r || 0, eff: w.e.eff, push: w.e.push }) }); continue; }
       L[n++] = w; } L.length = n; }
   L = this._sk2S; if (L && L.length) { for (i = n = 0; i < L.length; i++) { w = L[i]; var B = w.sk2S, any = 0, k, st; if (w.dead || !B) continue;
-      for (k in B) { st = B[k]; D = K.STATE[k]; if (this.t > st.until) { K.off(this, w, k, 'time'); continue; } any = 1; if (D && D.tick) { st._t -= dt; if (st._t <= 0) { st._t += D.every || 0.25; this._sk2in = 1; try { D.tick(this, w, st); } finally { this._sk2in = 0; } } } }
+      for (k in B) { st = B[k]; D = K.STATE[k]; if (this.t > st.until) { K.off(this, w, k, 'time'); continue; } if (D && D.tick) { st._t -= dt; if (st._t <= 0) { st._t += D.every || 0.25; this._sk2in = 1; try { D.tick(this, w, st); } finally { this._sk2in = 0; } } } }
+      for (k in B) { any = 1; break; }      // 끝나면서 새 상태를 건 것도 남긴다
       if (any) L[n++] = w; } L.length = n; }
   L = this._sk2F; if (L && L.length) { for (i = n = 0; i < L.length; i++) { w = L[i]; if (w.dead || !w.sk2F || this.t > w.sk2F.until) { if (w.sk2F) { delete w.sk2F; this.emit({ t: 'sk2FormEnd', id: w.id }); } continue; } L[n++] = w; } L.length = n; }
   return r;
@@ -218,6 +221,9 @@ K.reg = function (id, big, spec) { spec.guest = id; spec.tier = big ? 5 : 4; spe
 if (typeof document === 'undefined' || !DS.skfx || !DS.View) return;
 // ═════════ 화면 ═════════
 var X = DS.skfx, V = DS.View.prototype, PI2 = Math.PI * 2;
+// 승패가 나면 그림 시계가 멎는다. 이 뒤에 실리는 조각(sk2 의 것)은 판이 끝나면 그리지 않는다 (얼어붙어 남지 않게)
+var kind0 = X.kind;
+X.kind = function (name, spec) { var d = spec && spec.draw; if (typeof d === 'function' && !d.sk2) { spec.draw = function (g, p, f, time, W) { if (W && W.sim && W.sim.result) return; return d.apply(this, arguments); }; spec.draw.sk2 = 1; } return kind0.call(this, name, spec); };
 // 소환수 그림을 그리는 손 (mon6 의 결: 64×64, 발밑이 y 60, 가운데가 x 32. 자세 '' · atk · hit · cast · die, 걸음 0 · 1 · 2)
 var N = DS.mon6, T = DS.artTools, HT = DS.artHumanTools;
 if (N && T && HT) {
@@ -284,6 +290,10 @@ X.kind('sk2_cull', { L: 1, draw: function (g, p, f, time, W, x, y) {      // 한
 } });
 function colors(sk, pet) { var S = sk && DS.SKILLS[sk], H = S && K.HERO[S.wi], D = pet && K.PET[pet]; return (D && D.c) || (H && H.c) || ['#9a6aff', '#1a1230', '#efe4ff']; }
 function own(k, tail, base) { return k && X.KINDS[k + tail] ? k + tail : k && !tail && X.KINDS[k] ? k : base; }
+// 각성에 얹히던 공용 그림(별 그림, 마무리 조각)은 새로 설계한 영웅에게는 얹지 않는다: 제 장면이 주인공이다
+var aw0 = X.awakeStart, aw1 = X.awakeEnd;
+if (aw0) X.awakeStart = function (c) { if (c && c.S && c.S.sk2) return; return aw0.apply(this, arguments); };
+if (aw1) X.awakeEnd = function (c) { if (c && c.S && c.S.sk2) return; return aw1.apply(this, arguments); };
 var h1 = V.handle1;
 V.handle1 = function (e, sim) {
   try {
