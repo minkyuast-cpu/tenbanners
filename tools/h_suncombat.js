@@ -64,8 +64,10 @@ for(const a of Object.values(D.ASC)){
   A.equal(f.me.mp,before-mp);A(!f.use(1,2350));
 }
 // 권역의 실제 좌표로 움직이거나 밀릴 때만 집중이 끊긴다. 행동력이 모자라면 그대로 이어진다.
+// 집중(채널링)은 옛 박자 틀의 것이다. sk2 로 새로 설계한 해솔은 고치기 전의 기술로 되돌려 엔진의 집중 끊김만 본다
+if(D.sk2&&D.sk2.WAS.haesol){const S0=D.SKILLS[D.wiUlt('haesol',false)];for(const k in S0)delete S0[k];Object.assign(S0,JSON.parse(JSON.stringify(D.sk2.WAS.haesol)));}
 for(const mode of ['walk','push','wait']){
-  const cls='mar',wi='blackmanta'      /* 해솔은 sk2 에서 한 박자 기술이 됐다. 새로 설계하면 박자가 여럿인 다른 해병으로 바꾼다 */,ul=D.wiUlt(wi,false),L=95;
+  const cls='mar',wi='haesol',ul=D.wiUlt(wi,false),L=95;
   const hero=D.hallChampRow('ally',{name:'챔프',cls,wi,L,ul,g:5,sk:D.charSkills({cls,L}).join(',')});
   const {f,u}=actor(hero),hit=R.pattern(0,0).hit;
   f.me.uc=100;
