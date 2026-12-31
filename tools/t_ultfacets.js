@@ -59,7 +59,7 @@ module.exports = async function (page, shot, L) {
       if (impact) local++; else skipped.push(id);
       for (const num of v.floats) if (num.ult) durations.push(num.delay);
       if (w.id === 'jumong' && (marks.size !== 5 || durations.length !== 5 || new Set(durations).size < 4 || Math.max(...durations) > 0.161)) bad.push(id + ' 화살');
-      if (w.id === 'yisunsin' && (count !== (aw ? 60 : 10) || !figs.has('yisunsin_wave') || !figs.has('yisunsin_volley'))) bad.push(id + ' 물결');
+      // sk2: 이순신은 거북선 소환으로 바뀌어 옛 물결 조각을 쓰지 않는다 (src/sk2_5a.js)
       if (w.id === 'gwanggaeto' && (!figs.has(aw ? 'gwang_sun' : 'gwang_rear') || count !== marks.size * (aw ? 15 : 6))) bad.push(id + ' 국경');
       if (figs.size) seen[id] = [count, marks.size, ...figs];
       if (w.id === 'jumong' && aw) {
@@ -74,7 +74,7 @@ module.exports = async function (page, shot, L) {
     return { n, hits, local, skipped, types:[...types], seen, limit, bad, err:X.stat.err, same:before===JSON.stringify(D.G.save) };
   });
   console.log(JSON.stringify(r));
-  L.assert(r.n >= 202 && r.local >= 202 && r.types.length === 4 && Object.keys(r.seen).length === 6 && !r.bad.length && !r.err && r.same, '전용 필살기와 표시 설정');
+  L.assert(r.n >= 202 && r.local >= 202 && r.types.length === 4 && Object.keys(r.seen).length === 4 && !r.bad.length && !r.err && r.same, '전용 필살기와 표시 설정');
   // 도감에서 본 동작 이름으로 실제 비교 창을 찾고, 다시 보기에도 같은 동작이 남는지 본다.
   const shelf = '.sg-layer:not(.ghost) .sg-book ', pair = '.sg-layer:not(.ghost) .sg-pair ';
   const tap = async sel => { await page.locator(sel).first().tap({ timeout: 9000 }); await L.sleep(320); };
