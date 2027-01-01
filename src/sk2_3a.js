@@ -313,11 +313,38 @@ X.kind('mh_scar', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
   }
   g.restore();
 } });
+// 둘째 마당에서 더한 것 (붓은 K.G): 겨누는 동안 발밑에 조여 오는 고리와 가라앉는 그늘, 한 칼이 지나간 길의 긴 빛줄과 앞으로 밀려가는 검기, 벌어진 틈 위의 흙먼지와 식어 가는 빛
+X.kind('mh_still', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G) return; var q = G.io(f), c = p.big ? mhGold : mhSilver, a = fade(f, 0.1, 0.12), i;
+  g.save(); g.globalAlpha *= a; G.soft(g, x, y + 4, 30, '#04050a', 0.6, 0.6);
+  G.ring(g, x, y + 5, 44 - 34 * q, c, 0.25 + 0.5 * q, { w: 1 + q }); for (i = 0; i < 2; i++) G.ring(g, x, y + 5, 50 - 42 * ((f * 2.5 + i / 2) % 1), c, 0.3 * (1 - ((f * 2.5 + i / 2) % 1)), { w: 0.8, core: false });
+  if (!V.lite) G.embers(g, x, y + 8, 40, 30, (V.calmN ? 0 : time) * 1.2, 3, c, 6, 0.8 * q);
+  g.restore();
+} });
+X.kind('mh_wave', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G) return; var t = f * p.dur, c = p.big ? mhGold : '#50f4db', ca = cos(p.a), sa = sin(p.a), far = p.dist + (p.big ? 260 : 120), q = out(t / 0.09), al = 1 - u01((t - 0.12) / 0.4), x0 = x, y0 = y - 6, k, i, o, cx, cy;
+  if (al > 0) {
+    G.streak(g, x0, y0, x0 + ca * far * q, y0 + sa * far * q, 3.4 * al + 0.4, c, al);
+    for (i = -1; i <= 1; i += 2) { o = i * 5; G.streak(g, x0 - sa * o + ca * 14, y0 + ca * o + sa * 14, x0 - sa * o + ca * (far * q - 18), y0 + ca * o + sa * (far * q - 18), 0.8, '#ffffff', al * 0.6); }
+    if (!V.lite) G.sparks(g, x0 + ca * p.dist, y0 + sa * p.dist, u01(t / 0.5), 9, '#ffffff', { n: 10, r: 34, up: 0.3, len: 7 });
+  }
+  if (t < 0.1) G.glow(g, x0 + ca * p.dist, y0 + sa * p.dist, 34, '#ffffff', (1 - t / 0.1) * 0.8);
+  k = out(u01(t / 0.7)); cx = x0 + ca * (p.dist - 30 + (p.big ? 150 : 80) * k); cy = y0 + sa * (p.dist - 30 + (p.big ? 150 : 80) * k);      // 앞으로 밀려가는 검기
+  g.save(); g.globalAlpha *= 1 - u01((t - 0.3) / (p.dur - 0.3)); G.slash(g, cx, cy, p.a, (p.big ? 40 : 30) * (1 + 0.3 * k), 0.3, c, { arc: 1.9, w: 0.2, tail: 0.05, stay: 0.6 }); g.restore();
+} });
+X.kind('mh_after', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G) return; var t = f * p.dur, c = p.big ? mhGold : mhSilver, ca = cos(p.a), sa = sin(p.a), len = p.big ? 150 : 58, hot = 1 - u01(t / 1.2), a = u01((p.dur - t) / 0.9) * 0.55, i, k;
+  if (hot > 0) { G.streak(g, x - ca * 18, y + 4 - sa * 18, x + ca * len, y + 4 + sa * len, 1.4 + 2 * hot, c, hot * 0.8); G.glow(g, x, y + 4, 24, c, hot * 0.5, 0.5); }
+  for (i = 0; i < (p.big ? 5 : 3); i++) { k = -0.1 + i / (p.big ? 4 : 2) * 0.9; G.dust(g, x + ca * len * k - sa * (i % 2 ? 7 : -7), y + 8 + sa * len * k + ca * (i % 2 ? 5 : -5), u01(t / p.dur), 3 + i, a * 0.75, false); }
+  if (!V.lite && t < 0.8) G.debris(g, x, y + 4, t / 0.8, 5, '#3a4250', { n: p.big ? 9 : 5, r: p.big ? 46 : 26, h: 18, s: 2.6 });
+  if (!V.lite) G.embers(g, x + ca * len * 0.4, y + 8 + sa * len * 0.4, len * Math.abs(ca) + 30, 36, (V.calmN ? 0 : time) * 1.2, 7, c, 8, hot);
+} });
 [false, true].forEach(function (big) {
   var S = DS.SKILLS[DS.wiUlt('mihawk', big)], B = S.beats;
   K.reg('mihawk', big, { motion: big ? '세상 끝까지 겨누고 한 칼로 가르기' : '가만히 겨누고 단 한 번 내리긋기',
     cast: function (c) { con(c); c.dim(B[1] + 1.2).sfx('dark');
       c.aim = c.fx('mh_aim', { x: c.ux, y: c.uy, x1: c.cx, y1: c.cy, a: c.ang, dist: c.dist * 16, by: c.u.id, big: big, dur: B[0] });
+      c.fx('mh_still', { x: c.ux, y: c.uy, big: big, dur: B[0] }); K.G.buzz(c, big ? [10, 90, 10, 90, 10, 90, 10] : [10, 90, 10, 90, 10]);
       if (!c.calm) c.pose('sink', B[0] - 0.05, 1); },
     cancel: function (c) { if (c.aim) c.aim.t = c.aim.dur; },
     beat: function (c, i) {
@@ -325,10 +352,12 @@ X.kind('mh_scar', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
       if (!i) {
         c.stop(big ? 0.12 : 0.08).sfx('slash');
         c.hits(function (x, y) { c.fx('mh_cut', { x: x, y: y, big: big, a: c.ang, dur: 0.55 }); c.light(x, y, 30, '#e8ecf6', 0.5, 0.25); }, 2);
+        c.fx('mh_wave', { x: c.ux, y: c.uy, a: c.ang, dist: c.dist * 16, big: big, dur: big ? 1.0 : 0.8 }); c.flash('#ffffff', big ? 0.09 : 0.06); K.G.buzz(c, [60, 30, 110]);
         c.shake(big ? 0.3 : 0.2); return;
       }
       c.fx('mh_scar', { x: c.cx, y: c.cy, a: c.ang, big: big, dur: big ? 1.4 : 0.9 });
       if (!c.calm) c.hits(function (x, y) { c.burst(x, y - 0.4, [mhBlack, mhSilver, '#8890a0'], c.lite ? 3 : 7, { spd: 70, up: 20, life: 0.45 }); }, 8);
+      c.fx('mh_after', { x: c.cx, y: c.cy, a: c.ang, big: big, dur: big ? 2.2 : 1.8 }); K.G.buzz(c, big ? [80, 40, 150] : 50); if (big) c.at(0.2, function (c2) { c2.boom('quakeHit').shake(0.2); });
       c.boom('slam').shake(big ? 0.34 : 0.22); if (big) c.wash(mhBlack, 0.12, 0.6, true);
     } });
 });
