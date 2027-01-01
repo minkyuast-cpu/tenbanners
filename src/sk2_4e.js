@@ -531,19 +531,60 @@ function thunderBank(g) {
   box(g,TH.b,4,6,3,1); box(g,'#6550aa',7,2,4,1);
   box(g,'#5c539e',-13,-2,6,1); box(g,'#827cd0',-10,-4,5,1);
 }
+// 8.9.30 다듬기: 먹구름은 화면 위쪽을 넓게 덮는다 (부드러운 세 겹). 구름 속에서 번쩍이고 비가 비스듬히 내린다. 끝나면 천천히 걷힌다.
+//   가벼운 화면과 붓(K.G)이 없을 때는 앞서 그린 층구름(thunderBank)을 쓴다
 X.kind('q4th_cloud', { L:0, ink:true, draw:function (g,p,f,time,V,x,y) {
-  var t=f*p.dur, a=env(t,p.dur,0.34,0.45), drift=V.calmN?0:t*2;
-  y-=54-9*a;
-  g.globalAlpha=a;
-  for (var i=-4;i<=4;i++) {
-    var d=i*20*(1.5-a*0.5)+3*sin(i+drift), h=5*sin(i*3.4+drift*0.63), r=0.74+0.49*hs(i,4);
-    at(g,Math.round(x+d),Math.round(y+h),0,[i%2?-r:r,r],function () { thunderBank(g); });
-    if (!p.lean && !V.calmN) for (var j=0;j<4;j++) {
-      var u=(t*1.7+hs(i,j+1))%1;
-      g.globalAlpha=a*0.56*sin(PI*u); box(g,TH.b,Math.round(x+d+j*5-u*7),Math.round(y+h+10+u*35),1,3+j);
-    }
+  var t=f*p.dur, a=env(t,p.dur,0.34,p.wane||0.45), drift=V.calmN?0:t*2, B=K.G, i, j;
+  if (!B || p.lean || !V.cam) {
+    y-=54-9*a;
     g.globalAlpha=a;
-  } g.globalAlpha=1;
+    for (i=-4;i<=4;i++) {
+      var d=i*20*(1.5-a*0.5)+3*sin(i+drift), h=5*sin(i*3.4+drift*0.63), r=0.74+0.49*hs(i,4);
+      at(g,Math.round(x+d),Math.round(y+h),0,[i%2?-r:r,r],function () { thunderBank(g); });
+    }
+    g.globalAlpha=1; return;
+  }
+  var vk=V.k||2, x0=V.cam.x, wd=V.W/vk, top=V.cam.y, cy=top+52/vk+10, n=9, fl, px, py, u;
+  g.save(); g.globalAlpha*=a;
+  for (j=0;j<3;j++) for (i=0;i<n;i++) {      // 뒤 · 가운데 · 아랫배
+    px=x0+wd*((i+0.5)/n)+(hs(i,j+2)-0.5)*18+sin(drift*0.5+i+j)*4; py=cy+j*7+(hs(i,j+5)-0.5)*9-(1-a)*18;
+    B.soft(g,px,py,(j===2?21:30)+9*hs(i,j+8),j===0?'#0e0c24':j===1?'#262250':'#3c3478',j===2?0.55:0.9,0.5);
+  }
+  for (i=0;i<3;i++) {      // 구름 속의 번쩍임
+    fl=(t*(1.3+0.5*i)+hs(i,3))%1; if (fl>0.16 || V.calmN) continue;
+    px=x0+wd*hs(Math.floor(t*(1.3+0.5*i)+hs(i,3)),i+9); B.glow(g,px,cy+6,34,i%2?TH.v:'#cfe8ff',(1-fl/0.16)*0.8,0.5);
+  }
+  B.glow(g,x0+wd/2,cy+16,wd*0.6,TH.v,0.16,0.3);
+  if (!V.calmN) {      // 비
+    g.strokeStyle='#bfe6ff'; g.lineWidth=0.7; g.globalAlpha*=0.34; g.beginPath();
+    for (i=0;i<34;i++) { u=(t*1.5+hs(i,1))%1; px=x0+wd*hs(i,2)-u*16; py=cy+14+u*(V.H/vk-40); g.moveTo(px,py); g.lineTo(px-2.4,py+8); }
+    g.stroke();
+  }
+  g.restore();
+} });
+// 땅에 남는 것 (한 조각이 모두 그린다): 돌리는 동안 발밑에 전기가 기어 다니고, 망치가 친 자리마다 그을린 금이 남아 끝난 뒤 천천히 식는다
+X.kind('q4th_scar', { L:0, ink:true, draw:function (g,p,f,time,V) {
+  var B=K.G; if (!B) return;
+  var t=f*p.dur, q=F(V,p), st=stOf(V,p,'q4th_hammer'), P=st && st.path, col2=p.big?TH.v:TH.b, tm=B.t(V,time), fk=Math.floor(tm*16), i, m, w, age, al, an, k, fadeAll=u01((p.dur-t)/0.8);
+  g.save(); g.globalAlpha*=fadeAll;
+  if (P) { if (!p.m) p.m=[]; for (i=p.m.length;i<P.length;i++) { w=V.vu[P[i]]; p.m.push(w?[w.x*16+8,w.y*16+8,t]:null); } }
+  if (p.m) for (i=0;i<p.m.length;i++) {
+    m=p.m[i]; if (!m) continue; age=t-m[2]; al=1-u01((age-0.5)/1.6)*0.75;
+    B.soft(g,m[0],m[1],15,'#0a0c1c',0.6*al,0.55);
+    B.crack(g,m[0],m[1]-4,13+5*out(u01(age/0.2)),i+3,0.85*al,age<1.1?col2:null);
+    if (age<0.25) B.ring(g,m[0],m[1],5+22*out(age/0.25),TH.b,Math.pow(1-age/0.25,2),{ w:2.2 });
+    if (!V.lite && age<0.9 && (fk+i)%3===0) { an=hs(fk,i)*PI*2; B.bolt(g,m[0],m[1]-2,m[0]+cos(an)*13,m[1]-2+sin(an)*7,col2,0.8*(1-age/0.9),fk+i,{ w:0.9,jit:3,segs:4,fork:0 }); }
+  }
+  k=t<p.z ? u01(t/0.25) : 1-u01((t-p.z-0.2)/0.9);      // 쓰는 이의 발밑
+  if (k>0) {
+    B.soft(g,q[0],q[1]+4,22,'#0a0c1c',0.5*k,0.55);
+    B.glow(g,q[0],q[1]+4,24,col2,(0.25+0.12*sin(tm*9))*k,0.5);
+    B.ring(g,q[0],q[1]+4,17+2*sin(tm*7),TH.b,0.55*k,{ w:1.2 });
+    if (!V.lite) for (i=0;i<3;i++) { an=hs(fk,i+5)*PI*2; B.bolt(g,q[0],q[1]+3,q[0]+cos(an)*(16+9*hs(fk,i)),q[1]+3+sin(an)*(8+4*hs(fk,i)),i?TH.b:col2,0.85*k,fk*3+i,{ w:1,jit:3.5,segs:5,fork:1 }); }
+    if (t>p.z && t<p.z+0.5) { al=(t-p.z)/0.5; B.ring(g,q[0],q[1]+4,8+(p.big?62:44)*out(al),TH.b,(1-al)*(1-al),{ w:4*(1-al)+1 }); B.crack(g,q[0],q[1],p.big?24:17,11,0.8*(1-al),col2); }
+    if (!V.lite) B.embers(g,q[0],q[1]+6,36,30,tm*1.4,13,TH.b,6,0.8*k);
+  }
+  g.restore();
 } });
 // 상태가 알린 실제 경로만 잇는다. 더 튕길 곳이 없으면 벼락도 멎는다.
 X.kind('q4th_hammer', { L:1, ink:true, draw:function (g,p,f,time,V) {
@@ -558,6 +599,21 @@ X.kind('q4th_hammer', { L:1, ink:true, draw:function (g,p,f,time,V) {
   var u=u01((t-p.when)/0.23), x=p.tip[0], y=p.tip[1], s=n%2?1:-1;
   if (u>=1) return;
   g.globalAlpha=(1-u*u)*(V.calmN?0.58:1);
+  var B=K.G;
+  if (B && !V.calmN) {      // 8.9.30 다듬기: 붓의 번개 (바깥 번짐 · 몸 · 흰 심) 와 섬광. 각성은 먹구름에서 화면을 가로질러 내리친다
+    var top=V.cam?V.cam.y-12:y-150, fk=Math.floor(t*30);
+    g.globalAlpha=1;
+    if (p.prev) { B.bolt(g,p.prev[0],p.prev[1]-6,x,y-6,big?TH.v:TH.d,1-u,n*7+(fk&1),{ w:2.3,jit:8,segs:7,fork:lean?0:2 }); B.bolt(g,p.prev[0],p.prev[1]-6,x,y-6,TH.b,(1-u)*0.9,n*7+3,{ w:1,jit:5,segs:6,fork:0 }); }
+    if (big) {
+      B.pillar(g,x,y+6,9,y-top+10,TH.v,(1-u)*(1-u)*0.8);
+      B.bolt(g,x+s*(22+8*hs(n,2)),top,x,y-4,TH.v,1-u*u,n*5+(fk&1),{ w:3,jit:11,segs:9,fork:lean?1:3 });
+      B.bolt(g,x+s*(22+8*hs(n,2)),top,x,y-4,'#dff6ff',1-u,n*5+2,{ w:1.3,jit:8,segs:9,fork:0 });
+    }
+    B.hit(g,x,y-6,big?19:15,u,big?TH.y:TH.b,n+1);
+    if (u<0.3) B.glow(g,x,y-6,big?30:22,W,(1-u/0.3)*0.85);
+    if (!lean) B.sparks(g,x,y-6,u,n+4,big?TH.y:TH.b,{ n:9,r:24,up:0.6,len:6 });
+    return;
+  }
   if (p.prev) bolt(g,p.prev[0],p.prev[1],x,y,2.5,[big?TH.v:TH.d,TH.b],n,5);
   if (big) {
     var H=max(32,y-p.ly*16+41);
@@ -575,6 +631,8 @@ X.kind('q4th_hammer', { L:1, ink:true, draw:function (g,p,f,time,V) {
   g.fillStyle=W; star(g,x,y,(1-u)*13); g.globalAlpha=1;
 } });
 X.kind('q4th_hammer_hit_go', { L:1, ink:true, draw:function (g,p,f,time,V,x,y) {
+  var B=K.G;
+  if (B && !V.calmN) { B.ring(g,x,y+4,6+20*out(f),TH.b,(1-f)*(1-f),{ w:2 }); if (!V.lite) { B.puff(g,x,y+6,f,5,'#3a4466',0.45,{ n:4,r:13,s:6,rise:7,flat:1 }); B.debris(g,x,y+3,f,7,'#5a6a8a',{ n:5,r:17,h:13,s:2 }); } }
   if (f>0.7) return;
   var u=f/0.7;
   g.globalAlpha=1-u*u;
@@ -630,17 +688,33 @@ X.kind('q4th_wind', { L:1, ink:true, draw:function (g,p,f,time,V) {
     }
     if (v<1 || back>0 && back<1) {
       var ax=back?tx:A, ay=back?ty:B;
-      g.globalAlpha=a; bolt(g,ax,ay,x,y,3.5,[big?TH.v:TH.d,TH.b],8,7);
-      if (!lean) bolt(g,ax,ay,x,y,1.25,[big?TH.y:TH.b,W],5,5);
+      g.globalAlpha=a;
+      if (K.G && !calm) { K.G.bolt(g,ax,ay,x,y,big?TH.v:TH.d,a,8+(Math.floor(t*30)&1),{ w:2.4,jit:8,segs:8,fork:lean?0:2 }); K.G.bolt(g,ax,ay,x,y,TH.b,a*0.9,5,{ w:1,jit:5,segs:7,fork:0 }); }
+      else { bolt(g,ax,ay,x,y,3.5,[big?TH.v:TH.d,TH.b],8,7); if (!lean) bolt(g,ax,ay,x,y,1.25,[big?TH.y:TH.b,W],5,5); }
     }
     if (t>=p.catchAt) {
       var end=u01((t-p.catchAt)/0.32);
       x=h+s*(4-3*sin(PI*end)); y=k-14+end*5; angle=s*(0.29-0.3*sin(PI*end));
       a=1-u01((end-0.42)*1.73);
       g.globalAlpha=a; g.fillStyle=big?TH.y:TH.b; star(g,h,k,15*(1-end));
+      if (K.G && !calm) {      // 8.9.30 다듬기: 받는 순간, 망치에 남은 번개가 하늘로 빠져나간다
+        var te=u01((t-p.catchAt)/0.6), sky=V.cam?V.cam.y-12:k-150, fq=Math.floor(t*28);
+        g.globalAlpha=1;
+        K.G.pillar(g,h+s*4,k-8,big?11:6,k-8-sky,big?TH.v:TH.b,(1-te)*(1-te)*(big?0.95:0.7));
+        K.G.bolt(g,h+s*4,k-14,h+s*(10+6*hs(fq,1)),sky,big?TH.v:TH.d,1-te,fq,{ w:big?3:2.2,jit:10,segs:10,fork:lean?1:3 });
+        K.G.bolt(g,h+s*4,k-14,h+s*(10+6*hs(fq,1)),sky,'#e6faff',(1-te)*0.9,fq+3,{ w:1.1,jit:7,segs:10,fork:0 });
+        K.G.hit(g,h+s*4,k-12,big?20:15,te,big?TH.y:TH.b,6);
+        if (!lean) K.G.sparks(g,h+s*4,k-12,te,9,TH.b,{ n:10,r:26,up:0.7,len:6 });
+      }
     }
   }
   g.globalAlpha=a;
+  if (K.G && !calm && a>0) {      // 8.9.30 다듬기: 망치 머리의 빛과 튀는 전기 (머리 그림 밑에 깐다)
+    var hq=Math.floor(t*22);
+    K.G.glow(g,x,y,big?19:15,big?TH.y:TH.b,0.55*a); K.G.glow(g,x,y,8,W,0.5*a);
+    if (!lean) for (i=0;i<2;i++) { var ha=hs(hq,i+1)*PI*2; K.G.bolt(g,x,y,x+cos(ha)*(11+7*hs(hq,i+4)),y+sin(ha)*(11+7*hs(hq,i+4)),i?TH.b:(big?TH.v:TH.d),0.85*a,hq+i,{ w:0.9,jit:3,segs:4,fork:0 }); }
+    g.globalAlpha=a;
+  }
   at(g,Math.round(x),Math.round(y),angle,scale*(big?1.12:1),function () { thunderHead(g,big); });
   g.globalAlpha=1;
 } });
@@ -648,24 +722,29 @@ both(function (big) { K.reg('thor', big, { motion: big ? '먹구름 아래 망�
   cast: function (c) {
     open(c).dim(c.Z+0.2).castPose(TH.b).sfx('charge');
     var q=tgt(c), lean=c.lite||c.calm;
-    if (big) c.cloud=c.fx('q4th_cloud',{ x:(c.ux+q.x)/2,y:(c.uy+q.y)/2,lean:lean,dur:c.Z+0.27 });
-    c.hammer=c.fx('q4th_wind',on({ id:c.u.id,x:c.ux,y:c.uy },{ q:q,s:c.s,big:big,lean:lean,calm:c.calm,hit:c.T[0],catchAt:c.Z,dur:c.Z+0.32 }));
+    if (big) c.cloud=c.fx('q4th_cloud',{ x:(c.ux+q.x)/2,y:(c.uy+q.y)/2,lean:lean,wane:lean?0.45:1.3,dur:c.Z+(lean?0.27:1.7) });
+    c.scar=c.fx('q4th_scar',on({ id:c.u.id,x:c.ux,y:c.uy },{ big:big,z:c.Z,dur:c.Z+2.3 }));      // 발밑의 전기와 남는 자국 (8.9.30)
+    c.hammer=c.fx('q4th_wind',on({ id:c.u.id,x:c.ux,y:c.uy },{ q:q,s:c.s,big:big,lean:lean,calm:c.calm,hit:c.T[0],catchAt:c.Z,dur:c.Z+0.62 }));
+    c.light(c.ux,c.uy,26,big?TH.v:TH.b,0.5,c.T[0]); K.G.buzz(c,14);
+    if (big) c.at(0.3,function (c2) { if (c.cut) return; c2.boom('thunder').shake(0.14); K.G.buzz(c2,[20,60,20]); });
   },
   cancel: function (c) {
     c.cut=true;
     if (c.hammer) c.hammer.t=c.hammer.dur;
     if (c.cloud) c.cloud.t=c.cloud.dur;
+    if (c.scar) c.scar.t=c.scar.dur;
   },
   beat: function (c,i,L) {
     if (L) {
-      c.boom('guard').shake(0.16).light(c.ux,c.uy,24,big?TH.y:TH.b,0.42,0.22);
+      c.boom('guard').boom('thunder').shake(big?0.42:0.28).stop(big?0.07:0.05).flash(W,big?0.1:0.06).wash(big?TH.v:TH.b,0.06,0.6).light(c.ux,c.uy,44,big?TH.y:TH.b,0.8,0.45);
+      K.G.buzz(c,big?[80,40,150]:[40,30,80]);
       return;
     }
-    c.boom('thunder').shake(big?0.34:0.23).stop(0.04);
+    c.boom('thunder').shake(big?0.34:0.23).stop(0.04).flash(W,0.06); K.G.buzz(c,40);
     for (var j=1;j<=(big?6:4);j++) (function (k) {
       c.at(k*0.2+0.03,function () {
         var st=K.has(c.u,'q4th_hammer');
-        if (!c.cut && st && st.path && st.path[k]!=null) c.boom('thunder').shake(big?0.18:0.1);
+        if (!c.cut && st && st.path && st.path[k]!=null) { c.boom('thunder').shake(big?0.2:0.13); K.G.buzz(c,22); }
       });
     })(j);
   } }); });
