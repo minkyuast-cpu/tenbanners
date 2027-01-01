@@ -563,51 +563,98 @@ X.kind('bl_hold', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {  
     } });
 });
 
-// ── 트랭크스 (8.9.32 다시 그림): 칼을 뽑아 곧게 달리며 세 번 벤다 (보랏빛 큰 초승달, 잔상의 띠). 길에 칼금 셋이 남아 빛나고, 줄 끝에서 돌아서 쏜 노란 기탄에 차례로 터진다.
-//   각성은 불덩이가 굴러 세 번 태운 길을, 달려 큰 초승달 하나로 가른다. 박자와 숫자는 그대로 ──
-var TR = { v: '#8a6aff', l: '#d8ccff', y: '#ffe86a', o: '#ff7a2a', w: '#ffffff' };
-X.kind('tr_dash', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 달리는 자취: 보랏빛 띠와 칼끝의 반짝임
-  var G = K.G; if (!G || p.track.cancel) return; var q = G.out(u01(f / 0.7)), q0 = Math.max(0, q - 0.45), a = 1 - u01((f - 0.6) / 0.4), ex = x + p.ca * p.len, ey = y + p.sa * p.len;
-  G.streak(g, x + (ex - x) * q0, y - 8 + (ey - y) * q0, x + (ex - x) * q, y - 8 + (ey - y) * q, 6, p.col || TR.v, a); G.streak(g, x + (ex - x) * q0, y - 8 + (ey - y) * q0, x + (ex - x) * q, y - 8 + (ey - y) * q, 2, TR.w, a); G.flare(g, x + (ex - x) * q, y - 10 + (ey - y) * q, 9, TR.w, a, time * 4);
+// ── 트랭크스 (8.9.34 다시 그림): 칼을 뽑는 반짝임 → 달리며 세 번, 박자마다 방향이 다른 큰 보랏빛 초승달 (땅에 긴 칼금이 남아 빛난다) → 줄 끝에서 돌아서 한 손에 노란 빛을 모으고
+//   → 쏘면 칼금 셋이 차례로 터지며 가운데에서 큰 빛의 반구와 빛기둥 → 구덩이가 빛나다 식고 연기가 오른다.
+//   각성은 두 손을 휘저어 만든 불덩이가 세 번 구르며 길을 태우고, 그 불길 속을 달려 큰 금빛 초승달 하나로 가르면 불기둥이 솟는다. 박자와 숫자는 그대로 ──
+var TR = { v: '#8a6aff', l: '#d8ccff', y: '#ffe86a', o: '#ff7a2a', r: '#ff4a1c', w: '#ffffff' };
+var TR_A = [0.95, -2.2, 0.1];      // 세 베기의 방향 (서로 크게 엇갈린다)
+function trAt(p, k) { return [p.ca * k * 16, p.sa * k * 16]; }      // 길 위의 자리 (칸 → 픽셀)
+// 여는 장면: 칼을 뽑는 반짝임과 발밑의 고리 (각성은 두 손이 빠르게 오가는 빛)
+X.kind('tr_draw', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G || p.track.cancel) return; var a = G.env(f, 0.1, 0.3), k = G.out(f / 0.6), i, an;
+  G.pool(g, x, y + 4, 22, p.big ? TR.o : TR.v, 0.55 * a); G.ring(g, x, y + 6, 6 + 30 * k, p.big ? TR.o : TR.v, (1 - k) * 0.9, { w: 2.4 * (1 - k) + 0.6 });
+  if (p.big) { for (i = 0; i < 5; i++) { an = i * 1.9 + f * 14; G.flare(g, x + p.s * (7 + 5 * cos(an)), y - 12 + 6 * sin(an * 1.3), 4 + 3 * ((f * 6 + i / 5) % 1), i % 2 ? TR.y : TR.o, a * (1 - (f * 6 + i / 5) % 1), an); } G.orb(g, x + p.s * 10, y - 12, 2 + 6 * k, TR.o, a); }
+  else { G.blade(g, x - p.s * 6, y - 4, p.s > 0 ? -1.1 - 0.5 * (1 - k) : PI + 1.1 + 0.5 * (1 - k), 8 + 14 * k, 1.5, '#dfe6f4', { hilt: '#3a3048', guard: '#c8a84a', glint: a }); G.streak(g, x - p.s * 4, y - 6, x + p.s * 10 * k, y - 26 * k, 1, TR.l, a * 0.8); }
+  if (!V.lite) G.sparks(g, x, y - 10, f, 3, TR.w, { n: 5, r: 16, up: 0.5, len: 4 });
 } });
-X.kind('tr_cut', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 한 번 베기: 큰 초승달과 불티
-  var G = K.G; if (!G || p.track.cancel) return; G.slash(g, x, y - 8, p.a, p.R, f, p.col || TR.v, { arc: 2.7, w: 0.34, dir: p.dir, stay: 0.5 }); G.slash(g, x, y - 8, p.a, p.R * 0.78, f, TR.l, { arc: 2.3, w: 0.2, dir: p.dir, stay: 0.5 });
-  if (f < 0.2) G.glow(g, x, y - 8, p.R, TR.w, (1 - f / 0.2) * 0.6); if (!V.lite) G.sparks(g, x, y - 8, f, p.i + 3, TR.w, { n: p.R > 26 ? 12 : 6, r: p.R * 1.3, up: 0.4, len: 6 });
+// 한 번 베기: 큰 초승달 (바깥 보랏빛 · 속 흰빛), 칼끝의 빛, 불티
+X.kind('tr_cut', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G || p.track.cancel) return; var C = p.col || TR.v;
+  G.slash(g, x, y - 8, p.a, p.R, f, C, { arc: 3.0, w: 0.36, dir: p.dir, stay: 0.5, tail: 0.3, lag: 0.2 }); G.slash(g, x, y - 8, p.a, p.R * 0.8, f, p.col ? TR.w : TR.l, { arc: 2.6, w: 0.22, dir: p.dir, stay: 0.5, tail: 0.3, lag: 0.2 });
+  if (f < 0.18) G.glow(g, x, y - 8, p.R * 0.8, TR.w, (1 - f / 0.18) * 0.5);
+  if (!V.lite) { G.sparks(g, x, y - 8, f, p.i + 3, TR.w, { n: p.R > 44 ? 16 : 9, r: p.R * 1.2, up: 0.4, len: 7 }); G.lines(g, x, y - 8, p.R * 0.5, p.R * (0.9 + 0.5 * f), 7, p.i + 2, C, (1 - f) * 0.5); }
 } });
-X.kind('tr_mark', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {      // 바닥: 길 위의 칼금 셋 (각성은 타는 불길). 끝에 차례로 터지고 그을린 자리가 식는다
-  var a = p.track, G = K.G; if (!G || a.cancel) return; var t = f * p.dur, tm = V.calmN ? 0 : time, now = V.gclk, fo = u01((p.dur - t) / 0.9), end = a.end != null, i, px, py, age, ue, e, an;
+// 달리는 자취
+X.kind('tr_dash', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G || p.track.cancel) return; var q = G.out(u01(f / 0.7)), q0 = Math.max(0, q - 0.5), a = 1 - u01((f - 0.6) / 0.4), e = trAt(p, 4), C = p.col || TR.v, i;
+  for (i = -1; i <= 1; i++) G.streak(g, x + e[0] * q0 - p.sa * i * 5, y - 8 + e[1] * q0 + p.ca * i * 5, x + e[0] * q - p.sa * i * 5, y - 8 + e[1] * q + p.ca * i * 5, i ? 1.2 : 5, i ? TR.w : C, a * (i ? 0.7 : 1));
+  G.flare(g, x + e[0] * q, y - 10 + e[1] * q, 10, TR.w, a, time * 4);
+} });
+// 바닥: 길 위의 긴 칼금 셋 (각성은 타는 불길). 모으는 동안 달아오르고, 끝에 차례로 터진 뒤 가운데의 구덩이가 빛나다 식는다
+X.kind('tr_mark', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var a = p.track, G = K.G; if (!G || a.cancel) return; var t = f * p.dur, tm = V.calmN ? 0 : time, now = V.gclk, fo = u01((p.dur - t) / 0.9), end = a.end != null, ue = end ? now - a.end : -1, hot = a.g != null ? u01((now - a.g) / 0.35) : 0, i, q, an, age, e, m = trAt(p, 2.1), cool = end ? 1 - u01(ue / 2.0) : 0, L;
   g.save(); g.globalAlpha *= fo;
-  for (i = 0; i < Math.min(3, a.n); i++) { px = x + p.ca * (1 + i * 1.1) * 16; py = y + p.sa * (1 + i * 1.1) * 16 + 5; age = now - a.at[i]; an = Math.atan2(p.sa, p.ca) + (i - 1) * 0.5 + PI / 2; ue = end ? now - a.end - (2 - i) * 0.07 : -1;
-    G.soft(g, px, py, 14, '#070403', 0.7, 0.55);
-    if (p.big) { if (ue < 1.3) G.fire(g, px, py + 1, 22, (28 + 10 * hs(i, 3)) * (ue > 0 ? 1.4 : 1), tm * 1.4, i + 2, 0.95 * u01(age * 6) * (1 - u01((ue - 0.5) / 0.8)), ['#ff4a1c', TR.o, TR.y]); }
-    else if (ue < 0) { G.streak(g, px, py, px + cos(an) * 15, py + sin(an) * 9, 1.6, TR.v, 0.6 + 0.3 * sin(tm * 9 + i)); G.streak(g, px, py, px - cos(an) * 15, py - sin(an) * 9, 1.6, TR.v, 0.6 + 0.3 * sin(tm * 9 + i)); }
-    if (ue >= 0) { e = u01(ue / 0.5); if (e < 1) { c3Dome(g, px, py - 8, 20 * G.back(e / 0.45), (1 - e) * 0.95, [TR.w, TR.y, TR.o]); G.ring(g, px, py, 6 + 28 * G.out(e), TR.y, (1 - e) * (1 - e), { w: 3.4 * (1 - e) + 0.8 }); if (!V.lite) { G.sparks(g, px, py - 6, e, i + 9, TR.w, { n: 8, r: 30, up: 0.7, len: 6 }); G.debris(g, px, py, e, i + 5, '#5a4a38', { n: 4, r: 18, h: 14, s: 2.2 }); } }
-      G.glow(g, px, py, 10, TR.o, 0.6 * (1 - u01(ue / 1.5)), 0.55); e = u01((ue - 0.2) / 1.3); if (e > 0 && e < 1 && !V.lite) G.dust(g, px, py - 6 - 12 * e, e, i + 2, 0.4 * (1 - e), 0, ['#3a3430', '#6e6660', '#b0a8a0']); } }
+  if (a.n) c3Scorch(g, x + m[0], y + m[1] + 4, 60 * (end ? 1.2 : 1), 0.55 * u01((now - a.at[0]) * 6));
+  for (i = 0; i < Math.min(3, a.n); i++) { q = trAt(p, 1 + i * 1.1); age = now - a.at[i]; an = TR_A[i] + Math.atan2(p.sa, p.ca) + PI / 2; L = 26 * G.out(age / 0.12);
+    if (p.big) { if (ue < 1.6) G.fire(g, x + q[0], y + q[1] + 6, 24 + 8 * hot, (30 + 10 * hs(i, 3)) * (1 + 0.5 * hot), tm * 1.4, i + 2, 0.95 * u01(age * 6) * (1 - u01((ue - 0.6) / 1.0)), [TR.r, TR.o, TR.y]); G.soft(g, x + q[0], y + q[1] + 5, 16, '#070403', 0.75, 0.55); continue; }
+    g.save(); g.strokeStyle = '#070403'; g.lineWidth = 3; g.lineCap = 'round'; g.globalAlpha *= 0.7 * (end ? cool : 1); g.beginPath(); g.moveTo(x + q[0] - cos(an) * L, y + q[1] + 5 - sin(an) * L * 0.55); g.lineTo(x + q[0] + cos(an) * L, y + q[1] + 5 + sin(an) * L * 0.55); g.stroke(); g.restore();
+    if (ue < 0.3) { G.streak(g, x + q[0], y + q[1] + 5, x + q[0] + cos(an) * L, y + q[1] + 5 + sin(an) * L * 0.55, 1.6 + 1.8 * hot, hot > 0.5 ? TR.y : TR.v, 0.6 + 0.4 * hot); G.streak(g, x + q[0], y + q[1] + 5, x + q[0] - cos(an) * L, y + q[1] + 5 - sin(an) * L * 0.55, 1.6 + 1.8 * hot, hot > 0.5 ? TR.y : TR.v, 0.6 + 0.4 * hot); }
+    e = u01((ue - (2 - i) * 0.06) / 0.45); if (ue >= 0 && e > 0 && e < 1) { c3Dome(g, x + q[0], y + q[1] - 6, 22 * G.back(e / 0.45), (1 - e) * 0.95, [TR.w, TR.y, TR.o]); if (!V.lite) G.sparks(g, x + q[0], y + q[1] - 4, e, i + 9, TR.w, { n: 7, r: 30, up: 0.7, len: 6 }); }
+  }
+  if (end) { G.soft(g, x + m[0], y + m[1] + 4, 30, '#050302', 0.8, 0.7); if (!p.bk) p.bk = c3Crater(50, p.big ? [TR.r, TR.o, TR.y] : [TR.o, TR.y, TR.w], 10); c3Cracks(g, p.bk, x + m[0], y + m[1] + 3, cool, tm);
+    if (cool > 0) { G.glow(g, x + m[0], y + m[1] + 4, 26, TR.o, 0.5 * cool, 0.7); if (!V.lite) G.embers(g, x + m[0], y + m[1] + 12, 90, 46, tm, 21, p.big ? TR.o : TR.y, 10, cool * 0.9); } }
   g.restore();
+  if (ue > 0.25 && !V.lite) for (i = 0; i < 3; i++) { e = u01((ue - 0.25 - i * 0.1) / 1.5); q = trAt(p, 1.2 + i * 0.9); if (e > 0 && e < 1) G.dust(g, x + q[0], y + q[1] - 4 - 14 * e, e, i + 2, 0.32 * (1 - e) * fo, 0, ['#3a3430', '#6e6660', '#b0a8a0']); }
 } });
-X.kind('tr_blast', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 날아가는 빛 덩이 (기탄 · 굴러가는 불덩이): 꼬리와 터짐
-  var G = K.G; if (!G || p.track.cancel) return; var x1 = tx(p.x1), y1 = tx(p.y1), q = Math.pow(u01(f / 0.55), 1.4), q0 = Math.max(0, q - 0.35), cx = x + (x1 - x) * q, cy = y - 8 + (y1 - y) * q, e = u01((f - 0.55) / 0.45), C = p.c || TR.y;
-  if (e <= 0) { G.streak(g, x + (x1 - x) * q0, y - 8 + (y1 - y) * q0, cx, cy, p.R * 0.7, C, 0.9); G.orb(g, cx, cy, p.R, C, 1); if (f < 0.12) G.flare(g, x, y - 8, 14, TR.w, 1 - f / 0.12, 0.4); }
-  else { c3Dome(g, x1, y1 - 8, p.R * 3 * G.back(e / 0.5), 1 - e, [TR.w, C, TR.o]); G.ring(g, x1, y1 + 4, 8 + p.R * 4 * G.out(e), C, (1 - e) * (1 - e), { w: 3.4 * (1 - e) + 0.8 }); if (!V.lite) G.sparks(g, x1, y1 - 6, e, 7, TR.w, { n: 8, r: p.R * 4, up: 0.6, len: 6 }); }
+// 모으기: 줄 끝에서 돌아서 한 손에 노란 빛을 모은다 (각성은 칼날에 금빛이 오른다)
+X.kind('tr_charge', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G || p.track.cancel) return; var tm = V.calmN ? 0 : time, q = G.io(f), R = 2 + 8 * q, hx = x, hy = y - 12, i, an, k;
+  for (i = 0; i < (V.lite ? 5 : 11); i++) { an = hs(i, 6) * PI * 2; k = (f * (1.6 + hs(i, 7)) + hs(i, 8)) % 1; G.streak(g, hx + cos(an) * (R + 14 + 34 * (1 - k)), hy + sin(an) * (R + 14 + 34 * (1 - k)), hx + cos(an) * (R + 4 + 34 * (1 - k)), hy + sin(an) * (R + 4 + 34 * (1 - k)), 0.9, i % 3 ? TR.y : TR.w, 0.9 * sin(PI * k)); }
+  G.ring(g, hx, hy, 30 * (1 - q) + R + 2, TR.y, 0.3 + 0.5 * q, { w: 1.2 + q, sq: 1 }); G.pool(g, x, y + 4, 20 + 8 * q, TR.y, 0.5);
+  if (p.big) G.blade(g, x - p.s * 4, y - 6, p.s > 0 ? -0.5 : PI + 0.5, 24, 1.8, TR.y, { hilt: '#3a3048', guard: '#c8a84a', glint: q });
+  G.orb(g, hx + (p.big ? p.s * 14 : 0), hy - (p.big ? 8 : 0), R * (1 + 0.07 * sin(tm * 40)), TR.y, 1); if (f > 0.8) G.flare(g, hx, hy, R + 30 * (f - 0.8), TR.w, (f - 0.8) * 5, 0.3);
+} });
+// 끝내기: 날아간 기탄이 가운데에서 터진다. 흰 섬광 → 큰 빛의 반구 → 화면 위로 서는 빛기둥, 고리 둘, 돌과 불티 (각성은 길을 따라 솟는 불기둥)
+X.kind('tr_fin', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G || p.track.cancel) return; var t = f * p.dur, tm = V.calmN ? 0 : time, m = trAt(p, 2.1), cx = x + m[0], cy = y + m[1], e0 = trAt(p, 4), fly = 0.09, h = t - fly, e, k, top = Math.max(110, cy - V.cam.y + 20), C = p.big ? [TR.y, TR.o, TR.r] : [TR.w, TR.y, TR.o], i, q;
+  if (h < 0) { if (!p.big) { k = t / fly; G.streak(g, x + e0[0], y + e0[1] - 10, x + e0[0] + (m[0] - e0[0]) * k, y - 10 + e0[1] + (m[1] - e0[1]) * k, 5, TR.y, 1); G.orb(g, x + e0[0] + (m[0] - e0[0]) * k, y - 10 + e0[1] + (m[1] - e0[1]) * k, 7, TR.y, 1); } return; }
+  e = u01(h / 0.6);
+  if (h < 0.14) G.glow(g, cx, cy - 6, 70 + 50 * h, '#ffffff', (1 - h / 0.14) * 0.85);
+  if (p.big) { for (i = 0; i < 4; i++) { q = trAt(p, 0.6 + i * 1.05); if (h < 0.9) G.pillar(g, x + q[0], y + q[1] + 5, (9 + 3 * (i % 2)) * (1 - u01(h / 0.9) * 0.6), top * (0.55 + 0.45 * hs(i, 2)) * G.back(u01((h - i * 0.03) / 0.16)), i % 2 ? TR.o : TR.r, (1 - u01((h - 0.35) / 0.55)) * 0.85); } }
+  else if (h < 0.8) G.pillar(g, cx, cy + 5, 7 + 14 * (1 - u01(h / 0.8)), top * G.back(h / 0.16), TR.y, (1 - u01((h - 0.3) / 0.5)) * 0.9);
+  c3Dome(g, cx, cy - 5, (p.big ? 50 : 58) * G.back(h / 0.24), 1 - u01((h - 0.36) / 0.42), C);
+  G.ring(g, cx, cy + 3, 12 + 92 * G.out(e), C[1], (1 - e) * (1 - e), { w: 6 * (1 - e) + 1 }); if (h > 0.08) { k = u01((h - 0.08) / 0.6); G.ring(g, cx, cy + 3, 8 + 66 * G.out(k), p.big ? TR.r : TR.v, (1 - k) * 0.8, { w: 2.2 }); }
+  if (!V.lite && e < 1) { G.sparks(g, cx, cy - 4, e, 13, TR.w, { n: 18, r: 84, up: 0.6, len: 8, grav: 22 }); G.debris(g, cx, cy, u01(h / 0.9), 17, '#5a4a38', { n: 10, r: 70, h: 30, s: 3 }); }
+} });
+// 굴러가는 불덩이 (각성): 불꼬리를 끌며 다음 자리로 굴러가 터진다
+X.kind('tr_ball', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G || p.track.cancel) return; var tm = V.calmN ? 0 : time, a = trAt(p, p.k0), b = trAt(p, p.k1), q = Math.pow(u01(f / 0.5), 1.3), cx = x + a[0] + (b[0] - a[0]) * q, cy = y - 8 + a[1] + (b[1] - a[1]) * q - sin(PI * q) * 6, e = u01((f - 0.5) / 0.5), i;
+  if (e <= 0) { for (i = 1; i <= 3; i++) G.glow(g, cx - (b[0] - a[0]) * 0.12 * i, cy - (b[1] - a[1]) * 0.12 * i + i, 9 - i * 2, i % 2 ? TR.o : TR.r, 0.7 - i * 0.18); G.orb(g, cx, cy, 9, TR.o, 1); G.ring(g, cx, cy, 11, TR.y, 0.6, { w: 1, sq: 1 }); if (!V.lite) G.sparks(g, cx, cy, (f * 5) % 1, 3 + Math.floor(f * 5), TR.y, { n: 5, r: 14, up: 0.2, len: 4 }); }
+  else { c3Dome(g, x + b[0], y + b[1] - 8, 28 * G.back(e / 0.45), 1 - e, [TR.y, TR.o, TR.r]); G.ring(g, x + b[0], y + b[1] + 4, 8 + 34 * G.out(e), TR.o, (1 - e) * (1 - e), { w: 3.4 * (1 - e) + 0.8 }); if (e < 0.6) G.pillar(g, x + b[0], y + b[1] + 5, 7 * (1 - e), 46 * G.back(e / 0.2), TR.o, (1 - e / 0.6) * 0.8); if (!V.lite) G.sparks(g, x + b[0], y + b[1] - 6, e, p.i + 7, TR.y, { n: 9, r: 34, up: 0.8, len: 6 }); }
 } });
 [false, true].forEach(function (big) {
   var S = DS.SKILLS[DS.wiUlt('trunks', big)], B = S.beats, n = B.length, Z = B[n - 1];
   K.reg('trunks', big, { motion: big ? '불덩이를 굴리고 그 뒤를 달려 베기' : '곧게 달려 세 번 베고 돌아서 기탄',
-    cast: function (c) { var a = c.tr = { n: 0, at: [] }; con(c); c.dim(Z + 0.9).castPose(big ? TR.o : TR.v).sfx(big ? 'fire' : 'sword'); K.G.buzz(c, [14, 30, 14]);
-      c.fx('tr_mark', { x: c.ux, y: c.uy, track: a, ca: c.dx, sa: c.dy, big: big, dur: Z + 2.4 });
-      if (!big) c.fx('tr_dash', { x: c.ux, y: c.uy, track: a, ca: c.dx, sa: c.dy, len: 64, d: B[0] - 0.12, dur: B[2] - B[0] + 0.4 }); else c.pose('back', B[0], 3); },
+    cast: function (c) { var a = c.tr = { n: 0, at: [] }, s = c.dx < -0.05 ? -1 : 1, o = { x: c.ux, y: c.uy, track: a, ca: c.dx, sa: c.dy, big: big, s: s }; a.o = o;
+      con(c); c.dim(Z + 1.0).castPose(big ? TR.o : TR.v).sfx(big ? 'fire' : 'sword'); K.G.buzz(c, [14, 30, 14]);
+      c.fx('tr_mark', Object.assign({ dur: Z + 2.6 }, o)); c.fx('tr_draw', Object.assign({ dur: B[0] + 0.1 }, o));
+      if (!big) c.fx('tr_dash', Object.assign({ d: B[0] - 0.12, dur: B[2] - B[0] + 0.4 }, o)); else c.pose('back', B[0], 3); },
     cancel: function (c) { if (c.tr) c.tr.cancel = true; },
     beat: function (c, i, L) {
-      var a = c.tr || (c.tr = { n: 0, at: [], cancel: true }), an = atan2(c.dy, c.dx), ex = c.ux + c.dx * 4, ey = c.uy + c.dy * 4, px = c.ux + c.dx * (1 + i * 1.1), py = c.uy + c.dy * (1 + i * 1.1);
+      var a = c.tr || (c.tr = { n: 0, at: [], cancel: true }), o = a.o || { x: c.ux, y: c.uy, track: a, ca: c.dx, sa: c.dy, big: big, s: 1 }, an = atan2(c.dy, c.dx), px = c.ux + c.dx * (1 + i * 1.1), py = c.uy + c.dy * (1 + i * 1.1), gap = Z - B[n - 2];
       if (!L) { a.n = i + 1; a.at[i] = c.V.gclk;
-        if (big) c.fx('tr_blast', { x: c.ux + c.dx * i * 1.1, y: c.uy + c.dy * i * 1.1, x1: px, y1: py, track: a, c: TR.o, R: 8, dur: 0.42, d: -0.18 });
-        else c.fx('tr_cut', { x: px, y: py, track: a, a: an + (i % 2 ? -1 : 1) * 1.2, R: 30, dir: i % 2 ? -1 : 1, i: i, dur: 0.4 });
+        if (big) c.fx('tr_ball', Object.assign({ k0: i * 1.1, k1: 1 + i * 1.1, i: i, dur: 0.44, d: -0.2 }, o));
+        else c.fx('tr_cut', { x: px, y: py, track: a, a: an + TR_A[i], R: 40, dir: i % 2 ? -1 : 1, i: i, dur: 0.46 });
         c.hits(function (x, y) { c.burst(x, y - 0.3, big ? [TR.o, TR.y] : [TR.v, TR.l, TR.w], c.lite ? 2 : 3, { spd: 50, up: 26, life: 0.35 }); }, 6);
-        c.sfx(big ? 'fire' : 'slash').shake(0.1 + 0.02 * i).stop(0.02); K.G.buzz(c, 22); return; }
-      if (!big) { c.fx('tr_blast', { x: ex, y: ey, x1: c.ux + c.dx, y1: c.uy + c.dy, track: a, R: 6, dur: 0.4, d: -0.2 }); c.at(0.02, function () { a.end = c.V.gclk; }); }
-      else { a.end = c.V.gclk; c.fx('tr_dash', { x: c.ux, y: c.uy, track: a, ca: c.dx, sa: c.dy, len: 64, col: TR.y, dur: 0.45 }); c.fx('tr_cut', { x: c.ux + c.dx * 2, y: c.uy + c.dy * 2, track: a, a: an - PI / 2, R: 36, dir: 1, col: TR.y, i: 5, dur: 0.55 }); c.wash(TR.o, 0.07, 0.5); }
+        c.sfx(big ? 'fire' : 'slash').boom(big ? 'emberPop' : 'slash').shake(0.14 + 0.03 * i).stop(0.03).light(px, py, 30, big ? TR.o : TR.v, 0.6, 0.25); K.G.buzz(c, 26);
+        if (i === n - 2) c.at(0.08, function (c2) { if (a.cancel) return; a.g = c2.V.gclk; c2.fx('tr_charge', Object.assign({}, o, { x: big ? c.ux : c.ux + c.dx * 4, y: big ? c.uy : c.uy + c.dy * 4, dur: gap - 0.08 - (big ? 0 : 0.09) })); c2.sfx('charge'); K.G.buzz(c2, [12, 70, 12, 70, 12, 70, 12]); });
+        return; }
+      c.at(big ? 0 : 0.001, function () { a.end = c.V.gclk; });
+      c.fx('tr_fin', Object.assign({ dur: 1.1, d: big ? -0.09 : -0.09 }, o));
+      if (big) { c.fx('tr_dash', Object.assign({ col: TR.y, dur: 0.45 }, o)); c.fx('tr_cut', { x: c.ux + c.dx * 2.1, y: c.uy + c.dy * 2.1, track: a, a: an - PI / 2, R: 52, dir: 1, col: TR.y, i: 5, dur: 0.6 }); }
       c.hits(function (x, y) { c.burst(x, y - 0.3, [TR.y, TR.v, TR.w], c.lite ? 3 : 6, { spd: 70, up: 30, life: 0.45 }); }, 6);
-      c.boom('boom').sfx('slash').shake(big ? 0.4 : 0.32).stop(0.07).flash(TR.y, 0.08).light(c.ux + c.dx * 2, c.uy + c.dy * 2, 42, big ? TR.o : TR.y, 0.7, 0.4); K.G.buzz(c, [80, 40, 150]); c.at(0.22, function (c2) { c2.shake(0.16); });
+      c.boom('boom').sfx(big ? 'slash' : 'thunder').shake(big ? 0.45 : 0.4).stop(0.08).flash(TR.y, 0.1).wash(big ? TR.o : TR.y, 0.08, 0.6).light(c.ux + c.dx * 2, c.uy + c.dy * 2, 44, big ? TR.o : TR.y, 0.8, 0.5); K.G.buzz(c, [80, 40, 150]);
+      [0.16, 0.32].forEach(function (d, j) { c.at(d, function (c2) { if (!a.cancel) c2.shake(0.22 - 0.08 * j); }); }); c.at(0.28, function (c2) { c2.boom('quakeHit'); });
     } });
 });
 
