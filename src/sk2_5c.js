@@ -304,25 +304,134 @@ both('saruman', function (big) {
       c.hits(function (tx, ty) { c.burst(tx, ty - 0.3, big ? ['#ff6a2a', '#a87ad8'] : ['#a87ad8', '#f0e8ff'], 4, { spd: 50, up: 30, life: 0.4 }); }, 8); } };
 });
 
-// ── 관우: 칼끝에서 풀려 나와 줄을 따라 굽이치는 푸른 바람 용 ──
-kind('gwu_dragon', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var L = p.len, head = out(f) * (L + 40), a = fade(f, 0.08, 0.3), n = 22, i, P2 = [], amp = p.big ? 12 : 9, k = p.kinks;
-  for (i = 0; i <= n; i++) { var d = head - i * 5; if (d < 0) break; P2.push([d, sin(d / L * PI * k + (V.calmN ? 0 : time * 3)) * amp * (d < L ? 1 : 0.4)]); }
-  frame(g, x, y - 10, p.a, function () { if (P2.length < 2) return; g.lineCap = 'round';
-    for (i = P2.length - 1; i > 0; i--) { var w = 9 * (1 - i / n) + 2; g.globalAlpha = a * 0.55; g.strokeStyle = '#3ab878'; g.lineWidth = w; g.beginPath(); g.moveTo(P2[i][0], P2[i][1]); g.lineTo(P2[i - 1][0], P2[i - 1][1]); g.stroke();
-      if (i % 3 === 0) { g.globalAlpha = a * 0.8; g.strokeStyle = '#d8ffe8'; g.lineWidth = 1; g.beginPath(); g.arc(P2[i][0], P2[i][1], w * 0.4, 0.5, 2.6); g.stroke(); } }
-    var h = P2[0]; g.globalAlpha = a; g.fillStyle = '#3ab878'; g.beginPath(); g.moveTo(h[0] + 12, h[1]); g.lineTo(h[0] - 2, h[1] - 7); g.lineTo(h[0] - 4, h[1] + 6); g.closePath(); g.fill();      // 머리
-    g.strokeStyle = '#d8ffe8'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(h[0], h[1] - 6); g.lineTo(h[0] - 10, h[1] - 12); g.moveTo(h[0] + 4, h[1] - 3); g.lineTo(h[0] + 10, h[1] - 12); g.stroke(); dot(g, h[0] + 3, h[1] - 2, 1.3, '#ffffff', a); });
+// ── 관우: 금빛 초승달 날에서 청룡이 풀려나고, 네 굽이 뒤에 칼이 따라 내리꽂힌다 ──
+var gyInk = '#052438', gyFoam = '#eaffef', gyGold = '#ffcf63', gyJade = '#4fffc8', gyFace;
+function gyPoly(g, col, pts) {
+  g.fillStyle = col; g.beginPath(); g.moveTo(pts[0], pts[1]);
+  for (var i = 2; i < pts.length; i += 2) g.lineTo(pts[i], pts[i+1]);
+  g.closePath(); g.fill();
+}
+function gyAim(g, x, y, a) {
+  g.translate(x, y); g.rotate(a); if (cos(a) < -0.01) g.scale(1, -1);
+}
+// 뿔, 갈기와 송곳니는 한 번만 찍고, 수염과 아랫턱은 박자에 따라 움직인다.
+function gyHead() {
+  var P = { k:gyInk, b:'#096077', t:'#00ad96', j:gyJade, w:gyFoam, o:'#d57928', g:gyGold, r:'#c73927' };
+  var rows = [
+    '  gg    gg',
+    '   wgg  ogg     kk',
+    '    owggggggg  kjk',
+    '       ooowgggkjtk  kk',
+    ' jj       kkogjjtkkkjk',
+    '  jtjjjjkkbtjjtjwwjjtk',
+    '   ktbttbttjtjgggwwjjtkk',
+    'jjjjjjjjtjjjwwwwgggttjjtkk   kk',
+    '  ktttbttjjtkkkrrwwktjjjtkkkjjjk',
+    '    kbttjjtbbkkgggkkbtjjwjjwkbtk',
+    '  kjjjjtjtjtttkkkkbtjjtjtjjjtttk',
+    'kjjttbbtjtjgggtttjtttggwwwwwwgk',
+    '   kbttjjtkgwwwwwwwwwwgkkwkkwk',
+    '  ktjjttbkkkwwkkwwkwkkkrkwkkwk',
+    ' kkjjtbbkoorrwkrwkkkrkkkkwkkk',
+    ' kjttbbkkoorrrrrkkkkk',
+    'kjtkktbkkoorkkkk',
+    'jk  kbkkookk'
+  ];
+  var c = document.createElement('canvas'); c.width = 33; c.height = rows.length;
+  var g = c.getContext('2d');
+  rows.forEach(function (row, j) { for (var i = 0; i < row.length; i++) if (P[row[i]]) { g.fillStyle = P[row[i]]; g.fillRect(i, j, 1, 1); } });
+  return c;
+}
+kind('gwu_dragon', { L: 1, ink:true, draw: function (g, p, f, time, V, x, y) {
+  var t = p.t - p.tick, u = u01(t / p.span), b = p.big, lite = V.lite || V.fxK < 1;
+  var q = p.i + (p.fin ? 0 : u*u*(3-2*u)), k = b ? q : q*3;
+  var head = Math.min(16, p.len) + (p.len-16)*(b ? q/4 : q), a = p.fin ? 1-u*u : 1;
+  var s = (b ? 1 : 0.86) * (0.65 + 0.35*out(p.t/0.18)), amp = V.calmN ? 3 : b ? 8 : 6;
+  var i, d, h, w, top = [], low = [], fin = [], scale = [];
+  gyAim(g, x, y, p.a);
+  if (p.fin && b) a *= 1-0.5*out(t/0.18);
+  if (p.fin) head += (V.calmN ? 6 : 22)*u*u;
+  // 용의 등마루가 각 칸을 지날 때마다 마루와 골을 뒤집는다.
+  for (i = 0; i <= 36; i++) {
+    d = head - 7*s - i*3; if (d < 2) break;
+    w = (b ? 5.5 : 4.6)*Math.min(1,(d-1)/23)*(1-i/50);
+    h = 3 + amp*sin(PI*(d/18-k)) * Math.min(1, i/3);
+    top.push(d,h-w); low.push([d,h+w]); fin.push(d,h-w*0.45);
+    if (i%2 && !lite) scale.push([d,h,w]);
+  }
+  g.globalAlpha = a*0.91;
+  if (low.length > 1) {
+    for (i = low.length-1; i >= 0; i--) { top.push(low[i][0], low[i][1]); fin.push(low[i][0],low[i][1]-1); }
+    gyPoly(g,'#048178',top); g.lineJoin='round'; g.strokeStyle=gyInk; g.lineWidth=1.6; g.stroke();
+    gyPoly(g,'#0b535e',fin);
+    for (i=0; i<scale.length; i++) {
+      d=scale[i][0]; h=scale[i][1]; w=scale[i][2];
+      gyPoly(g,gyJade,[d+2,h-w/2,d-4,h-w-2,d-2,h-w/2,d-3,h+1]);
+      gyPoly(g,gyGold,[d+2,h+w-2,d,h+w,d-2,h+w-2,d,h+w-1]);
+    }
+  }
+  g.globalAlpha = a;
+  g.translate(head, 1 + (V.calmN ? 0 : 4*sin(k*PI))); g.scale(s,s);
+  g.rotate((p.fin ? 0.15 : -0.23*sin(k*PI)));
+  g.translate(-29,-12);
+  g.save(); g.translate(0,V.calmN ? 0 : 1.6*sin(PI*u)-0.7);
+  gyPoly(g,gyInk,[7,13,19,16,30,15,26,20,14,22,8,19,4,22]);
+  gyPoly(g,gyGold,[9,15,18,17,28,16,25,19,13,20]);
+  gyPoly(g,gyFoam,[19,18,21,14,22,18,25,14,25,18]);
+  g.restore();
+  if (!gyFace) gyFace = gyHead();
+  g.imageSmoothingEnabled=false; g.drawImage(gyFace,0,0);
+  if (!lite) {
+    h = V.calmN ? 0 : 3*sin(k*PI);
+    gyPoly(g,gyGold,[27,10,33,10,35,14,29,21,16,23+h,6,28+h,15,22+h,28,20,34,14,32,11]);
+  }
 } });
-kind('gy_blade', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 큰 칼의 반달 궤적
-  var q = out(f), a = 1 - f; frame(g, x, y - 10, p.a, function () { g.globalAlpha = a; g.strokeStyle = '#d8ffe8'; g.lineWidth = 5 * (1 - f) + 1; g.beginPath(); g.arc(0, 0, 22, -1.6 + q * 0.4, -1.6 + q * 3.0); g.stroke();
-    g.strokeStyle = '#3ab878'; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, 26, -1.6 + q * 0.4, -1.6 + q * 3.0); g.stroke(); });
+kind('gy_blade', { L:1, ink:true, draw:function (g,p,f,time,V,x,y) {
+  var wind = u01(p.t/p.raise), t = p.hit == null ? 0 : p.t-p.hit, u = u01(t/0.32), end = p.chop;
+  var q = p.hit == null ? Math.min(0.9,u01((wind-0.63)/0.37)) : 1, a = -1.1 - 0.92*out(wind*1.5) + 1.98*q*q + 0.45*out(u*2);
+  var s = (end ? 1.12+(Math.max(1.12,p.len/36)-1.12)*q*q : 0.92)*(0.68+0.32*out(wind*2)), alpha = Math.min(1,wind*5,1-u*u);
+  gyAim(g, x, y - 3, p.a); g.scale(s,s);
+  if (a > -2+1.8*u) {
+    g.globalAlpha = alpha*(V.calmN ? 0.2 : end ? 0.42 : 0.58);
+    g.fillStyle = end ? gyGold : gyJade; g.beginPath();
+    g.arc(0,0,36,-2+1.8*u,a); g.arc(0,0,26,a,-2+1.8*u,true); g.fill();
+    g.strokeStyle=gyFoam; g.lineWidth=1.2; g.beginPath(); g.arc(0,0,37,-2+1.8*u,a); g.stroke();
+  }
+  if (end && t>0 && u<0.7 && !V.calmN && !V.lite && !(V.fxK < 1)) {
+    g.globalAlpha = 1-u/0.7;
+    gyPoly(g,gyGold,[2,3,30,0,42,2,31,4,39,7,23,4]);
+    gyPoly(g,gyFoam,[5,3,31,1,40,2,29,3]);
+    gyPoly(g,gyGold,[33,3,32,-5,35,0,41,-4,37,3,42,11,35,6,32,11]);
+    gyPoly(g,gyFoam,[31,3,34,2,35,-3,36,2,40,3,36,4,35,8,34,4]);
+  }
+  g.rotate(a); g.globalAlpha=alpha;
+  g.fillStyle=gyInk; g.fillRect(-10,-1.5,30,3);
+  g.fillStyle='#c84021'; g.fillRect(-9,-0.7,27,1.4);
+  g.fillStyle=gyGold; g.fillRect(-10,-1.5,3,3); g.fillRect(9,-1.5,2,3);
+  gyPoly(g,'#ec472a',[13,0,7,6,-1,8,5,5,2,5,9,2]);
+  gyPoly(g,gyInk,[13,-2,18,-3,16,-6,23,-4,30,-4,37,-9,35,-1,32,4,27,7,22,7,15,3,12,3]);
+  gyPoly(g,gyFoam,[16,-1,21,-2,29,-2,36,-7,34,-1,31,3,26,6,22,6,16,3]);
+  gyPoly(g,'#177476',[15,-1,18,-2,18,-4,24,-3,30,-3,34,-5,29,1,25,3,21,3,15,1]);
+  gyPoly(g,gyJade,[17,0,26,0,32,-3,28,1,24,2]);
+  gyPoly(g,gyGold,[11,0,14,-4,19,0,14,4]);
+  g.fillStyle=gyInk; g.fillRect(13,-1,2,2);
 } });
 both('guanyu', function (big) { var Bt = S('guanyu', big).beats;
+  function blade(c,end) {
+    var r = end ? Bt[4]-Bt[3] : Bt[0];
+    c.gyB = c.fx('gy_blade',{x:c.ux,y:c.uy,a:c.ang,len:c.tiles.length*16,chop:end,raise:r,dur:r+0.36});
+  }
   return { motion: big ? '바람 용이 네 번 꺾이고 큰 칼로' : '칼끝에서 바람 용을 풀어 보내기',
-    cast: function (c) { open(c, '#3ab878', Bt[Bt.length - 1] + 0.6, 'wind'); c.fx('gwu_dragon', { x: c.ux, y: c.uy, a: c.ang, len: c.tiles.length * 16, big: big, kinks: big ? 4 : 2, d: Bt[0], dur: Bt[Bt.length - 1] - Bt[0] + 0.7 }); },
-    beat: function (c, i, L) { if (!i || L && big) c.fx('gy_blade', { x: c.ux, y: c.uy, a: c.ang, dur: 0.35 }); c.sfx(L ? 'slam' : 'wind').shake(L ? 0.28 : 0.1);
-      c.hits(function (tx, ty) { c.burst(tx, ty - 0.3, ['#3ab878', '#d8ffe8'], 4, { spd: 60, up: 20, life: 0.4 }); }, 8); } };
+    cast: function (c) { open(c, '#3ab878', Bt[Bt.length - 1] + 0.6, 'wind'); blade(c,false); },
+    beat: function (c, i, L) {
+      if (!i) c.gyD = c.fx('gwu_dragon',{x:c.ux,y:c.uy,a:c.ang,len:c.tiles.length*16,big:big,dur:Bt[Bt.length-1]-Bt[0]+0.52});
+      var p = c.gyD;
+      if (p) { p.tick=p.t; p.i=i; p.fin=L; p.span=L ? 0.4 : Bt[i+1]-Bt[i]; }
+      if (big && i===3) blade(c,true);
+      if (c.gyB && (!i || big && L)) c.gyB.hit=c.gyB.t;
+      c.sfx(L ? 'slam' : 'wind').shake(L ? 0.28 : 0.1);
+      c.hits(function (tx, ty) { c.burst(tx, ty - 0.3, ['#3ab878', '#d8ffe8'], 4, { spd: 60, up: 20, life: 0.4 }); }, 8); },
+    cancel:function(c) { if(c.gyD)c.gyD.t=c.gyD.dur; if(c.gyB)c.gyB.t=c.gyB.dur; } };
 });
 
 // ── 조운: 적진 사이를 오가는 흰 말과 하얗게 빛나는 창끝의 줄 ──

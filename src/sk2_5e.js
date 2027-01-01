@@ -190,15 +190,112 @@ both('seonnyeo', function (big) {
     beat: function (c, i, L) { c.sfx(L ? 'holy' : 'swoosh').shake(0.08); c.hits(function (tx, ty) { c.burst(tx, ty - 0.3, FIVE, 4, { spd: 50, up: 30, life: 0.5 }); }, 8); } };
 });
 
-// ── 심청: 물결 위에 크게 핀 분홍 연꽃과 그 앞의 숙인 몸 ──
-kind('sc_lotus', { L: 0, draw: function (g, p, f, time, V, x, y) { var el = f * p.dur, op = out(u01((el - p.bloom + 0.3) / 0.5)), a = Math.min(1, el / 0.3, (p.dur - el) / 0.4), i, n = 8, k = p.big ? 1.4 : 1;
-  g.save(); g.translate(x, y + 4); g.scale(k, k); g.globalAlpha = a * 0.5; g.strokeStyle = '#8ad0ff'; g.lineWidth = 1.4; for (i = 0; i < 3; i++) { g.beginPath(); g.ellipse(0, 0, 20 + i * 7 + sin(el * 3 + i) * 2, (20 + i * 7) * 0.4, 0, 0, TAU); g.stroke(); }
-  for (i = 0; i < n; i++) { var t = i / n * TAU, L = 8 + 10 * op; g.save(); g.rotate(t * 0.15); g.globalAlpha = a; g.fillStyle = i % 2 ? '#f8a8c0' : '#ffc8d8'; g.beginPath(); g.ellipse(cos(t) * L * 0.6, sin(t) * L * 0.25 - 4 * op, 5, 9 * (0.4 + op * 0.6), t + PI / 2, 0, TAU); g.fill(); g.restore(); }
-  dot(g, 0, -4 * op, 3, '#ffe86a', a); g.restore(); } });
+// ── 심청: 발밑에서 번진 물에 연꽃이 떠오르고, 회복할 때마다 겹꽃이 벌어진다 ──
+// 꽃받침을 축으로 돌리는 한 장. 끝은 희고 접힌 안쪽은 진한 다홍으로 남긴다.
+function scPetal(g, angle, w, h, back) {
+  g.save(); g.rotate(angle); g.scale(w, h);
+  function facet(c, v) {
+    g.fillStyle = c; g.beginPath(); g.moveTo(v[0], v[1]);
+    for (var i = 2; i < v.length; i += 2) g.lineTo(v[i], v[i + 1]);
+    g.fill();
+  }
+  facet('#661e4e', [0,-23, 2,-20, 5,-17, 5,-15, 7,-12, 7,-6, 5,-3, 1,0, -2,0, -6,-4, -7,-10, -6,-14, -3,-18]);
+  facet(back ? '#f2688b' : '#ffa1b3', [0,-21, 4,-17, 4,-15, 6,-12, 6,-6, 2,-2, -2,-1, -5,-5, -6,-10, -5,-14]);
+  facet(back ? '#b13169' : '#ed477b', [-5,-12, -2,-9, 0,-17, 1,-6, 5,-10, 4,-5, 1,-1, -2,-1, -5,-6]);
+  facet(back ? '#ffc6d1' : '#fff1dd', [0,-21, 4,-17, 4,-15, 6,-12, 5,-9, 2,-14, 1,-12, 0,-18, -5,-12, -4,-16]);
+  g.fillStyle = '#fffbea'; g.fillRect(-0.8,-20,1.6,2.6); g.fillRect(1,-18,1.4,2);
+  g.restore();
+}
+kind('sc_lotus', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var t = f * p.dur, calm = V && V.calmN, low = calm || V && V.lite, big = p.big, n = p.n || 0;
+  var a = Math.min(1, t / 0.18, (p.dur - t) / 0.46), dt = t - (p.at || 0);
+  var pulse = n && !calm ? sin(PI * u01(dt / (p.full ? 0.55 : 0.32))) : 0;
+  var op = n ? (n - 1 + out(u01(dt / 0.21))) / (big ? 4 : 2) : 0;
+  var rise = calm ? 1 : out(u01((t - 0.1) / (big ? 0.6 : 0.32)));
+  var k = (big ? 0.93 : 0.78) * (0.65 + 0.35 * rise + 0.13 * pulse), i, j, r;
+  function oval(cx, cy, w, h, c, alpha, fill) {
+    g.globalAlpha = a * alpha; g.beginPath(); g.ellipse(cx, cy, w, h, 0, 0, TAU);
+    if (fill) { g.fillStyle = c; g.fill(); }
+    else { g.strokeStyle = c; g.lineWidth = 0.9; g.stroke(); }
+  }
+  // 물결은 시전자 쪽에서 시작해 연잎 아래까지 닿는다.
+  g.translate(x, y + 8); g.scale(p.dir, 1);
+  var d = p.dist, w = (d / 2 + 31) * (calm ? 1 : 0.55 + 0.45 * out(u01(t / 0.34)));
+  oval(d / 2 - 3, 0, w + 5, 19, '#083452', 0.65, true);
+  oval(d / 2, 1, w, 16, '#148ca4', 0.55, true);
+  oval(d / 2, 1, w, 16, '#82f6e6', 0.65);
+  oval(0, 0, 24 + pulse * 7, 10 + pulse * 3, '#aceffa', 0.72);
+  if (!low) {
+    // 안쪽에서 밀려나간 물마루와 얇게 끊어진 포말
+    for (i = 0; i < 9; i++) {
+      r = i * 2.4;
+      g.lineWidth = i % 2 ? 0.8 : 1.3; g.globalAlpha = a * (0.6 + 0.22 * sin(t * 5 + i));
+      g.strokeStyle = i % 2 ? '#85f6ea' : '#eefffa'; g.beginPath();
+      g.ellipse(d / 2, 1, w - i % 3 * 4, 16 - i % 3 * 2 + pulse, 0, r, r + 0.33); g.stroke();
+    }
+  }
+  if (!low) for (i = 0; i < 25; i++) {
+    r = i * 2.4; g.globalAlpha = a * 0.75; g.fillStyle = i % 3 ? '#5fcbd6' : '#cbfff9';
+    g.fillRect(Math.round(d / 2 + cos(r) * (w - i % 6 * 4) - 3 + sin(t * 4 + i) * 2), Math.round(sin(r) * (17 - i % 8)), 3 + i % 5, 1);
+  }
+  g.translate(d, 4);
+  if (n) oval(0, 0, 17 + op * 7 + pulse * 6, 5 + pulse * 4, '#d9fff4', 0.78);
+  for (i = 0; i < 4; i++) {
+    g.globalAlpha = a * rise * (0.8 - 0.15 * i); g.fillStyle = i % 2 ? '#ffc7c8' : '#ff84b0';
+    g.fillRect(-10 + i * 2 + (calm ? 0 : Math.round(2 * sin(i * 4 + t * 5))), 5 + 2 * i, 20 - 4 * i, 1);
+  }
+  if (big && !low) for (j = -1; j <= 1; j += 2) {
+    g.save(); g.scale(j, 1); g.translate(16, -1); g.rotate(-0.27);
+    oval(0, 0, 9, 3.4, '#0c5059', rise, true);
+    oval(0, -1, 8, 2.5, '#44c59a', rise, true);
+    g.fillStyle = '#d4f592'; g.fillRect(-3, -2, 9, 0.8); g.fillStyle = '#ecfff4'; g.fillRect(2, -3, 2, 1.4);
+    g.restore();
+  }
+  oval(0, 0, 18 * k, 4 * k, '#083d50', 1, true);
+  oval(0, -1, 17 * k, 3.4 * k, '#239575', 1, true);
+  oval(-1, -1, 16 * k, 3.2 * k, '#a9ee85', 0.9);
+  g.translate(0, 1 - (p.full && big ? 5 * pulse : 0)); g.scale(k, k * (0.2 + rise * 0.8));
+  g.globalAlpha = a * rise;
+  scPetal(g, 0, 1, 1.03, true);
+  for (j = -1; j <= 1; j += 2) {
+    scPetal(g, j * (0.13 + 0.52 * op + pulse * 0.08), 0.92, 0.96, false);
+    scPetal(g, j * (0.25 + 0.93 * op + pulse * 0.13), 0.87, 1.03, true);
+    if (big) scPetal(g, j * (0.34 + 1.27 * op + pulse * 0.12), 0.7, 0.86, false);
+  }
+  if (n) {
+    oval(0, -9, 5, 3.2, '#ffb129', 1, true);
+    g.fillStyle = '#fff8ae';
+    for (i = -2; i <= 2; i++) g.fillRect(i * 2 - 0.7, -14 + Math.abs(i), 1.4, 4);
+  }
+  g.globalAlpha = a * rise;
+  for (j = -1; j <= 1; j += 2) scPetal(g, j * (0.15 + 1.06 * op + pulse * 0.12), 0.8, 0.7, false);
+  scPetal(g, 0, 0.85, 0.8 - 0.45 * op, false);
+  if (!low && n) for (i = 0; i < (p.full ? 12 : 6); i++) {
+    r = (i + 0.5) * 2.4; var q = u01(dt / (p.full ? 0.78 : 0.34));
+    var px = Math.round(cos(r) * (12 + 20 * q)), py = Math.round(-9 - (13 + 4 * (i % 4)) * out(q) + sin(r) * 10);
+    g.globalAlpha = a * sin(PI * q); g.fillStyle = i % 3 ? '#fff9a6' : '#ffb3d3';
+    g.fillRect(px - 1, py, 3, 1); g.fillRect(px, py - 2, 1, 5);
+  }
+} });
 both('simcheong', function (big) { var Bt = S('simcheong', big).beats;
   return { motion: big ? '연꽃 봉오리가 떠올라 활짝 피기' : '물결 위에 분홍 연꽃 피우기',
-    cast: function (c) { open(c, '#f8a8c0', Bt[Bt.length - 1] + 0.8, 'heal'); c.fx('sc_lotus', { x: c.ux, y: c.uy, big: big, bloom: Bt[0], dur: Bt[Bt.length - 1] + 0.9 }); if (!c.calm) c.pose('back', 0.2, 1); },
-    beat: function (c) { c.sfx('heal').light(c.ux, c.uy, 50, '#ffc8d8', 0.4, 0.5); } };
+    cast: function (c) {
+      open(c, '#f8a8c0', Bt[Bt.length - 1] + 0.8, 'heal');
+      // 화면 끝에서 꽃이 잘리지 않게 여백이 넓은 쪽을 시전 때 한 번만 고른다.
+      var v = c.V || {}, x = c.ux * 16 + 8 - (v.cam ? v.cam.x : 0), w = v.W / v.k;
+      var dir = w ? (x > w / 2 ? -1 : 1) : (c.ally ? 1 : -1);
+      c.lotus = c.fx('sc_lotus', { x: c.ux, y: c.uy, big: big, dir: dir, dist: w ? Math.max(12, Math.min(53, Math.max(x, w - x) - 29)) : 46, dur: Bt[Bt.length - 1] + 0.9 });
+      if (!c.calm) c.pose('back', 0.2, 1);
+    },
+    beat: function (c, i, L) {
+      c.sfx('heal').light(c.ux, c.uy, 50, '#ffc8d8', 0.4, 0.5);
+      var p = c.lotus;
+      if (p) {
+        p.n = i + 1; p.at = p.t; p.full = L;
+        if (!c.lite && !c.calm) c.light(p.x + p.dir * p.dist / 16, p.y, 29, '#ffd5a8', L ? 0.55 : 0.34, 0.38);
+      }
+    },
+    cancel: function (c) { var p = c.lotus; if (p) p.dur = p.t; } };
 });
 
 // ── 구미호: 부채처럼 펼친 아홉 꼬리의 그림자와 입에 문 푸른 구슬 ──

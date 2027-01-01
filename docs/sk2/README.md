@@ -80,3 +80,4 @@
 
 - `from`은 비교한 원본 소스 커밋이다. 한 배포의 `heroes`에 영웅별로 한 번만 적고, `base`와 `awakened`에 각각 가장 달라진 동작을 남긴다.
 - 첫 여섯 명은 `tools/t_sk2silk.js`로 확인한다. 화면을 켜고 양 진영·간소화·동작 줄이기·시전 중 사망·종료는 `ID=jumong,gangkamchan,janggeum,achilles,jeonwoochi,dracula,todo node tools/shot.js tools/t_sk2_w5.js`로도 대조한다.
+- 8.9.16의 여섯 명은 `tools/t_sk2tide.js`로 첫 시전과 중단, 실제 타격·회복·함포 발동 시점을 대조한다. `tools/t_sk2_w5.js`에서 간소화·자동 절약·동작 줄이기가 시전 중에도 유지되는지 검사한다.

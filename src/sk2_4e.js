@@ -393,16 +393,173 @@ both(function (big) { K.reg('sinbi', big, { motion: big ? '세 번 두드려 금
   beat: function (c, i, L) { if (L) { c.boom('buff').shake(0.1); c.sfx('coin'); return; } c.boom('land').shake(0.22).stop(0.03); var x = c.ux + c.fs * 1.5; c.ring(x, c.uy + 0.4, 24, big ? SI.y : SI.b, { dur: 0.4 }); c.burst(x, c.uy + 0.2, big ? [SI.y, SI.w] : [SI.b, SI.w], 9, { spd: 50, up: 40, life: 0.6, grav: 60 }); if (!big || i === 2) c.who(true, function (X1, Y1, j) { c.fx('q4si_wisp', { x: X1, y: Y1, fx: x, fy: c.uy, i: j, gold: big && j % 3 === 0, dur: 0.52 }); }, 6); } }); });
 
 // ───────── 뮬란 ─────────
-var MU = { w: '#ffffff', b: '#cfe4f4', d: '#7a9cc0', f: '#ff7a2a', y: '#ffd24a', k: '#3a2418', p: '#ff9ab8' };
-X.kind('q4mu_arrow', { L: 1, draw: function (g, p, f, time, V, x, y) { var el = f * p.dur, dr = u01(el / 0.3), u = u01((el - 0.32) / 0.42), i, X0 = x + p.s * 26 * u, Y0 = y - 12 - 150 * u * u; if (u <= 0) at(g, x, y - 12, -PI / 2 + 0.2 * p.s, 1, function () { g.globalAlpha = u01(el * 9); g.fillStyle = MU.k; band(g, [[2 - 4 * dr, -20], [11, -11], [14, 0], [11, 11], [2 - 4 * dr, 20]], function (v) { return 1 + 1.4 * sin(PI * v); }); g.fillStyle = MU.w; band(g, [[2 - 4 * dr, -20], [-13 * dr, 0], [2 - 4 * dr, 20]], function () { return 0.5; }); box(g, MU.k, -13 * dr, -1, 33, 2); }); at(g, u > 0 ? X0 : x + 4 * p.s, u > 0 ? Y0 : y - 31, 0, 1, function () { g.globalAlpha = 1 - u01((u - 0.85) * 7); for (i = 0; i < 6; i++) { ball(g, i % 2 ? MU.f : MU.y, 2.5 * sin(el * 30 + i), i * 7 * u, 6 - i * 0.8, 7 - i * 0.9); } ball(g, MU.w, 0, -1, 2.6); }); g.globalAlpha = 1; } });
-X.kind('q4mu_shade', { L: 0, draw: function (g, p, f, time, V, x, y) { var el = f * p.dur, a = env(el, p.dur, 0.3, 0.12), L = p.len * 16; frame(g, x, y + 5, p.a, function () { g.globalAlpha = a * (0.4 + 0.15 * sin(el * 12)); g.fillStyle = MU.w; poly(g, [8, -9, 8 + L * u01(el * 3), -11, 8 + L * u01(el * 3), 11, 8, 9]); g.globalAlpha = a * 0.9; g.fillStyle = MU.d; g.fillRect(8, -11.6, L * u01(el * 3), 1); g.fillRect(8, 10.6, L * u01(el * 3), 1); }); g.globalAlpha = 1; } });
-// 줄을 따라 쏟아지는 눈사태: 앞머리가 부풀고 눈덩이와 나무가 구른다
-X.kind('q4mu_slide', { L: 1, draw: function (g, p, f, time, V, x, y) { var el = f * p.dur, L = p.len * 16 + 18, q = X.ease(u01(el / 0.42)), a = 1 - u01((el - p.dur + 0.35) * 2.9), i, D = L * q, n = p.lean ? 16 : 34, w = p.w; frame(g, x, y + 3, p.a, function () { for (i = 0; i < n; i++) { var v = hs(i, 3), d = D * (1 - v * v * 0.95), o = (hs(i, 5) - 0.5) * w * 1.7, r = w * (0.36 + 0.3 * hs(i, 7)) * (0.7 + 0.5 * (d / L)); g.globalAlpha = a * 0.95; ball(g, MU.d, d, o + 2, r + 1.6); } for (i = 0; i < n; i++) { v = hs(i, 3); d = D * (1 - v * v * 0.95); o = (hs(i, 5) - 0.5) * w * 1.7; r = w * (0.36 + 0.3 * hs(i, 7)) * (0.7 + 0.5 * (d / L)); g.globalAlpha = a; ball(g, i % 3 ? MU.w : MU.b, d - 1.5, o - 2, r); } for (i = 0; i < 4; i++) at(g, D * (0.3 + 0.2 * i), (hs(i, 9) - 0.5) * w * 1.3, el * 12 + i, 1, function () { g.globalAlpha = a; if (i % 2) { g.fillStyle = MU.k; g.fillRect(-1.4, -9, 2.8, 18); g.fillStyle = '#3a6a4a'; poly(g, [-7, 1, 0, -13, 7, 1]); } else { ball(g, '#6a7488', 0, 0, 5.4); ball(g, '#a4b0c4', -1, -1, 3.6); } }); for (i = 0; i < 9; i++) { var b = (el * 3 + hs(i, 4)) % 1; g.globalAlpha = a * (1 - b) * 0.8; ball(g, MU.w, D + 4 + 16 * b, (hs(i, 6) - 0.5) * w * 2.4 * (0.6 + b), 5 * (1 - b) + 1); } }); g.globalAlpha = 1; } });
-X.kind('q4mu_snow', { L: 0, draw: function (g, p, f, time, V, x, y) { var a = 1 - u01((f - 0.65) * 2.8), i, L = p.len * 16; frame(g, x, y + 6, p.a, function () { for (i = 0; i < 16; i++) { g.globalAlpha = a * 0.7; ball(g, i % 2 ? MU.b : MU.w, 12 + L * i / 16, (hs(i, 3) - 0.5) * 15, 12, 7 + 3 * hs(i, 5)); } }); g.globalAlpha = 1; } });
-X.kind('q4mu_petal', { L: 1, draw: function (g, p, f, time, V, x, y) { for (var i = 0; i < 18; i++) { var v = (f * 1.1 + hs(i, 3) * 0.5) % 1; at(g, x + (hs(i, 5) - 0.5) * 150 + 24 * v + 6 * sin(f * 8 + i), y - 56 + 76 * v, i + f * 6, 1, function () { g.globalAlpha = sin(PI * v) * (1 - u01((f - 0.8) * 5)); g.fillStyle = i % 3 ? MU.p : '#ffd8e4'; g.beginPath(); g.ellipse(0, 0, 3.6, 2.3, 0, 0, 7); g.fill(); }); } g.globalAlpha = 1; } });
+var MU = { w: '#ffffff', b: '#d7f8ff', m: '#83d8f1', d: '#498dbe', k: '#294b79', r: '#172f57', f: '#ff7021', y: '#ffda56' };
+// 화살촉이 닿은 자리에서 설벽이 갈라진다. 눈마루는 유닛의 뒤, 불똥만 앞.
+X.kind('q4mu_arrow', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var t = f * p.dur, u = u01((t - 0.32) / 0.22), pull = u01(t / 0.3) * (1 - u01(u * 6)), n = 14 - 6 * pull + 18 * u;
+  at(g, x + p.s * 3, y - 17, 0, [p.s, 1], function () {
+    frame(g, 0, 0, -0.71, function () {
+      g.globalAlpha = env(t, 0.44, 0.09, 0.11);
+      for (var j = -1; j <= 1; j += 2) at(g, 0, 0, 0, [1, j], function () {
+        col(g, '#421c24', [-8,14, -6,10, -5,6, -2,3, -2,-1, 2,-1, 2,4, -3,8, -4,12]);
+        col(g, '#d55a35', [-6,12, -5,8, 0,1, 1,3, -4,8]); box(g, MU.y, -2, 1, 4, 1.5);
+        col(g, MU.b, [-7,13, n-16,0, n-15,0, -6,13]);
+      });
+      g.globalAlpha = env(t, 0.6, 0.09, 0.08);
+      box(g, '#6f2917', n-17,-1,17,2); box(g, MU.y, n-16,-0.6,16,0.9);
+      col(g, '#ef3925', [n-12,0,n-17,-2,n-19,-2,n-17,0,n-19,2,n-17,2]);
+      frame(g, n, 0, 0, function () {
+        var h = 5 + 11*u + 2*sin(t*41);
+        col(g, '#cb3226', [6,0,1,-4,-h,-3,-4,-1,-h-3,1,-3,3,1,4]);
+        col(g, MU.f, [5,0,1,-3,-h+2,-3,-3,-1,-h,1,0,3]);
+        col(g, MU.y, [4,0,0,-2,-h,0,0,2]); box(g, W, -2,-1,4,2);
+      });
+    });
+  }); g.globalAlpha = 1;
+} });
+function muIce(g, x, y, r, s) {
+  at(g,x,y,r,s,function () {
+    col(g,MU.k,[-5,-1,-1,-5,5,-3,4,3,-2,5,-5,2]);
+    col(g,MU.m,[-4,-1,0,-4,4,-3,3,2,-2,4,-4,2]);
+    col(g,MU.d,[0,0,4,-3,3,2,-2,4]); col(g,W,[-4,-1,0,-4,4,-3,0,0]); box(g,MU.b,-3,0,1,2);
+  });
+}
+// 양쪽 능선이 따로 미끄러지고 마지막으로 빙하 꼭대기가 꺾여 내려온다.
+function muPeak(g, t, x, s, drop, big) {
+  var d = u01((t - drop) / 0.44), h = d*d, z = u01((t - 0.5) * 6);
+  if (d >= 1) return;
+  at(g,x + h*21,4,0,[s,Math.abs(s)*(1-0.91*h)],function () {
+    g.globalAlpha = u01(t * 4) * u01((1-d)*4);
+    col(g,MU.r,[-35,0,-24,-20,-20,-21,-10,-36,-6,-37,-2,-44,3,-44,8,-36,16,-30,23,-17,27,-16,38,0]);
+    col(g,MU.k,[-32,0,-22,-19,-17,-20,-7,-35,1,-43,15,-29,23,-15,27,-14,36,0]);
+    col(g,MU.d,[-32,-1,-12,-25,-13,-20,1,-43,1,-29,6,-22,1,-23,14,-4,-7,-17,-10,-7,-11,-16]);
+    col(g,MU.m,[-32,-2,-19,-21,-15,-22,-9,-35,-1,-43,4,-39,1,-36,5,-27,-1,-32,-4,-22,-6,-24,-18,-10,-15,-17]);
+    col(g,MU.b,[-30,-6,-23,-20,-19,-21,-10,-35,-6,-36,-2,-44,3,-44,8,-36,15,-30,21,-19,10,-29,13,-22,2,-35,-3,-30,0,-36,-15,-20,-14,-24]);
+    col(g,W,[-19,-21,-10,-35,-6,-36,-2,-44,3,-44,6,-38,1,-41,-6,-31,-5,-35]);
+    col(g,MU.m,[9,-31,22,-16,26,-16,35,-3,24,-13,22,-10]);
+    col(g,MU.b,[6,-21,12,-14,17,-13,29,-2,16,-9,15,-7]);
+    col(g,MU.d,[1,-35,3,-38,6,-34,5,-34,10,-27,5,-31,6,-28]);
+    col(g,MU.b,[-16,-13,-7,-25,-8,-22,-2,-27,-8,-18,-7,-21]);
+    box(g,W,-11,-30,4,1); box(g,MU.m,8,-25,2,1); box(g,MU.b,-3,-38,3,1);
+    if (z) {
+      g.globalAlpha *= z;
+      col(g,MU.r,[0,-42,1,-34,-3,-29,4,-25,19,-5,1,-22,-7,-28,-2,-35]);
+      col(g,big ? MU.y : W,[0,-42,0,-34,-4,-29,3,-24,16,-7,1,-23,-6,-29,-1,-34]);
+      col(g,W,[-4,-29,-12,-27,-24,-12,-13,-29]);
+    }
+  });
+}
+X.kind('q4mu_shade', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var t = f*p.dur, L = p.len*16*u01((t-0.42)*3), b = p.big, i;
+  at(g,x,y,0,[p.s,1],function () {
+    if (b) { muPeak(g,t,64,-0.89,0.97,true); muPeak(g,t,7,0.74,0.58,true); }
+    muPeak(g,t,27,b ? 1.17 : 0.9,b ? 1.19 : 0.62,b);
+    var u = u01((t-0.49)*2.4);
+    if (u > 0 && u < 1) {
+      g.globalAlpha = 1-u;
+      for (i=0;i<(p.lean?6:13);i++) {
+        var a = i*2.4, d = (9+hs(i,3)*20)*u;
+        box(g,i%2?MU.y:MU.f,26+d*cos(a),-38+d*sin(a)+16*u*u,2,2);
+      }
+      g.fillStyle = MU.f; star(g,26,-37,16*(1-u)); g.fillStyle = W; star(g,26,-37,10*(1-u));
+    }
+    if (t>0.57) for (i=0;i<(p.lean?4:b?16:9);i++) {
+      var v = (t-0.57-hs(i,2)*(b?0.81:0.35))*2.05;
+      if (v<0 || v>1) continue;
+      g.globalAlpha = sin(v*PI); muIce(g,24+19*cos(i*4)+v*22,-32+39*v*v+8*sin(i),v*5+i,0.4+hs(i,7)*(b?1:0.5));
+    }
+  });
+  if (L>0) frame(g,x,y+5,p.a,function () {
+    g.globalAlpha = env(t-0.42,0.79,0.2,0.19)*0.43;
+    box(g,MU.b,8,-10,L,20); box(g,W,8,10,L,1); box(g,W,8,-11,L,1);
+  }); g.globalAlpha = 1;
+} });
+// 1차의 낮은 눈보라 뒤로 2차의 무거운 얼음이 쌓이고, 마루가 부서져 가루로 흩어진다.
+X.kind('q4mu_slide', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var t=f*p.dur, L=p.len*16, q=u01(t/0.45), D=10+L*q*(1.85-0.72*q), a=env(t,p.dur,0.1,0.39), b=p.big, i;
+  at(g,x,y+5,p.a,[1,p.s],function () {
+    g.globalAlpha = a;
+    col(g,MU.d,[3,4,D*0.7,-16,D,0,D-5,13,D*0.6,17,22,12]);
+    col(g,MU.m,[4,3,D*0.7,-16,D,0,D-7,11,D*0.6,15,21,10]);
+    for (i=0;i<(p.lean?4:7);i++) {
+      var k = (i/(p.lean?4:7)+t*0.76)%1, l = D*(1-k), w = min(1,l/32);
+      at(g,l,4*sin(i*5+t*12),0,[w,(p.last?1.22:0.79)*(b?1.21:1)*w*(0.8+0.23*sin(t*16+i))],function () {
+        col(g,MU.d,[-33,5,-24,1,-22,-6,-16,-9,-14,-15,-10,-18,-4,-18,2,-14,3,-9,8,-8,12,-3,12,4,8,9,-6,12]);
+        col(g,MU.b,[-33,4,-24,-2,-22,-7,-16,-10,-14,-15,-10,-18,-4,-18,2,-14,3,-9,8,-8,12,-3,11,3,5,7,-10,9]);
+        col(g,MU.m,[-31,4,-17,0,-8,1,-13,3,2,2,6,-2,7,3,11,1,8,6,-7,10]);
+        col(g,W,[-26,-1,-22,-7,-16,-10,-14,-15,-10,-18,-4,-18,2,-14,2,-10,-3,-13,-9,-12,-15,-6,-11,-6,-15,-2]);
+        col(g,W,[-10,-1,-5,-6,2,-10,8,-8,11,-4,4,-6,0,-3]); box(g,W,-15,5,13,1);
+      });
+    }
+    for (i=0;i<(p.lean?7:16);i++) {
+      var j = (t*1.7 + hs(i,8))%1;
+      box(g,i%3?W:MU.b,j*D,7+hs(i,6)*(p.last?15:9),min(3+hs(i,4)*7,D*j*0.6),1);
+    }
+    for (i=0;i<(p.lean?3:b?7:5);i++) {
+      j = (t*1.6+hs(i,3))%1; muIce(g,D*((i+t*3.4)%(p.lean?3:b?7:5))/(p.lean?3:b?7:5),10+7*sin(j*7+i),i+t*8,(b?1.18:0.92)*(0.4+0.6*sin(j*PI)));
+    }
+  }); g.globalAlpha = 1;
+} });
+X.kind('q4mu_spray', { L: 1, ink: true, draw: function (g,p,f,time,V,x,y) {
+  var n=p.lean?7:p.big?24:16;
+  for (var i=0;i<n;i++) {
+    var k=hs(i,4), v=u01((f-0.29*k)*1.42), h=4*v*(1-v);
+    if (!h) continue;
+    var d=12+k*(p.len*16-12)+v*17, X0=x+d*cos(p.a), Y0=y+d*sin(p.a)+11;
+    g.globalAlpha = h*0.92;
+    if (i%3) box(g,W,X0,Y0-h*(6+hs(i,5)*28),1.4,1+i%2);
+    else muIce(g,X0,Y0-8*h,i+v*5,(p.big?0.74:0.52)*h);
+  } g.globalAlpha = 1;
+} });
+X.kind('q4mu_snow', { L: 0, ink: true, draw: function (g,p,f,time,V,x,y) {
+  var L=p.len*16;
+  at(g,x,y+6,p.a,[1,p.s],function () {
+    for (var i=0;i<9;i++) {
+      var d=10+L*i/9, h=hs(i,8)*6;
+      g.globalAlpha=0.84*env(f,0.78+hs(i,4)*0.22,0.09,0.35);
+      col(g,MU.m,[d-5,1,d+8,-7,d+21,4,d+15,9+h,d+3,9+h]);
+      col(g,MU.b,[d-5,1,d+8,-8,d+21,3,d+14,7+h,d+1,6+h]);
+      col(g,W,[d-5,1,d+4,-9,d+10,-8,d+16,-1,d+8,-3,d+4,2]);
+      box(g,W,d+4,5+h,7,1);
+    }
+  }); g.globalAlpha=1;
+} });
+X.kind('q4mu_petal', { L: 1, ink: true, draw: function (g,p,f,time,V,x,y) {
+  for (var i=0;i<(p.lean?9:24);i++) {
+    var u=u01((f-0.31*hs(i,3))*1.46), r=i+u*7, d=hs(i,5)*128-64, h=sin(PI*u);
+    if (!h) continue;
+    at(g,x+d*cos(p.a)+p.s*(21*u+10*sin(r)),y+d*sin(p.a)-55+u*71+6*cos(r),r,[0.82,0.64+0.41*sin(r*2)],function () {
+      g.globalAlpha = min(1,h*2);
+      col(g,'#c24675',[-4,-2,-2,-3,1,-3,4,0,2,3,-3,3,-4,2,-3,0]);
+      col(g,'#ff92b2',[-4,-2,-2,-3,1,-3,3,0,1,2,-3,2,-2,0]);
+      box(g,'#ffe4e9',-3,-2,4,1.4);
+    });
+  } g.globalAlpha = 1;
+} });
 both(function (big) { K.reg('mulan', big, { motion: big ? '산 하나를 무너뜨리고 꽃잎 날리기' : '불화살로 눈사태 부르기',
-  cast: function (c) { open(c).castPose(MU.f).sfx('charge'); var s = cos(c.a0) < -0.1 ? -1 : 1; c.fx('q4mu_arrow', { x: c.ux, y: c.uy, s: s, dur: 0.78 }); c.at(0.32, function () { c.sfx('arrow'); }); c.at(0.5, function () { c.sfx('quakeHit').shake(0.12); c.fx('q4mu_shade', { x: c.ux, y: c.uy, a: c.a0, len: c.S.len, dur: c.T[0] - 0.4 }); }); c.T.forEach(function (T, i) { c.at(T - 0.2, function () { c.fx('q4mu_slide', { x: c.ux, y: c.uy, a: c.a0, len: c.S.len, w: i ? 27 : 17, lean: c.lite, dur: i ? 1.05 : 0.8 }); }); }); },
-  beat: function (c, i, L) { c.boom(L ? 'quakeHit' : 'slam').shake(L ? 0.45 : 0.26).stop(L ? 0.06 : 0.03); chips(c, [MU.w, MU.b], 6); if (L) { c.fx('q4mu_snow', { x: c.ux, y: c.uy, a: c.a0, len: c.S.len, dur: big ? 3 : 1.8 }); if (big) c.at(0.5, function () { c.fx('q4mu_petal', { x: c.cx, y: c.cy, dur: 2 }); }); } } }); });
+  cast: function (c) {
+    open(c).castPose(MU.f).sfx('charge');
+    c.flurry = [];
+    function snow(k, dur, i) {
+      if (c.cut) return;
+      var p = c.fx(k, { x:c.ux, y:c.uy, s:c.s, a:c.a0, len:c.S.len, big:big, last:i, lean:c.lite || c.calm, dur:dur });
+      if (p) c.flurry.push(p);
+    }
+    snow('q4mu_shade', big ? 1.68 : 1.24); snow('q4mu_arrow',0.78);
+    c.at(0.32, function () { if (!c.cut) c.sfx('arrow'); }); c.at(0.5, function () { if (!c.cut) c.sfx('quakeHit').shake(0.12); });
+    c.T.forEach(function (T,i) { c.at(T-0.2, function () { snow('q4mu_slide',i ? 1.05 : 0.8,i); snow('q4mu_spray',i ? 0.85 : 0.68,i); }); });
+  },
+  cancel: function (c) {
+    c.cut = true;
+    if (c.flurry) c.flurry.forEach(function (p) { p.t = p.dur; });
+  },
+  beat: function (c,i,L) {
+    c.boom(L ? 'quakeHit' : 'slam').shake(L ? 0.45 : 0.26).stop(L ? 0.06 : 0.03); chips(c,[MU.w,MU.b],6);
+    if (L) {
+      c.fx('q4mu_snow',{ x:c.ux, y:c.uy, a:c.a0, s:c.s, len:c.S.len, dur:big ? 3 : 1.8 });
+      if (big) c.at(0.5,function () { if (!c.cut) c.fx('q4mu_petal',{ x:c.cx, y:c.cy, a:c.a0, s:c.s, lean:c.lite || c.calm, dur:2 }); });
+    }
+  } }); });
 
 // ───────── 검은 수염 ─────────
 var BK = { k: '#14121c', h: '#3a2a24', hl: '#6a4c38', s: '#2a2634', o: '#ff8a3a', y: '#ffe08a', g: '#5a5666', w: '#fff4d8' };

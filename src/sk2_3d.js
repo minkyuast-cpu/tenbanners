@@ -376,21 +376,133 @@ X.kind('cm_volley', { L: 1, draw: function (g, p, f, time, V, x, y) {
       c.hits(function (x, y) { c.burst(x, y, ['#ff7a2a', '#ffe0a0', '#3a2010'], c.lite ? 2 : 4, { spd: 50, up: 40, life: 0.45 }); }, 8); c.boom(L ? 'boom' : 'emberPop').shake(L ? 0.22 : 0.08); } });
 });
 
-// ── 척준경: 적 하나를 꿰뚫는 한 줄기와 등 뒤에서 돌아서는 둥근 베기 ──
-X.kind('cj_pierce', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var x1 = tx(p.x1), y1 = tx(p.y1), a = f < 0.3 ? 1 : (1 - f) / 0.7, dx = x1 - x, dy = y1 - y, L = sqrt(dx * dx + dy * dy) || 1, ex = x1 + dx / L * 16, ey = y1 + dy / L * 16;
-  g.save(); beam(g, x, y - 8, ex, ey - 8, 5, '#c8b8a0', '#fff0d0', a); g.restore();
+// ── 척준경: 칼날을 낮춰 뽑고, 적을 지난 자리에서 손목을 꺾어 되벤다 ──
+(function () {
+var ink = '#281929', gold = '#ffb443', light = '#fffbd7', blood = '#b32630', red = '#ff6033';
+function cut(g, c, a) {
+  g.fillStyle = c; g.beginPath(); g.moveTo(a[0], a[1]);
+  for (var i = 2; i < a.length; i += 2) g.lineTo(a[i], a[i+1]);
+  g.fill();
+}
+// 환두, 감은 자루, 두 갈래 매듭, 두께가 줄어드는 칼등과 도금한 날
+function sword(g, b, t, length) {
+  var d = Math.round(sin(t * 6) * 2);
+  cut(g, blood, [-7,0,-14,d,-20,d+4,-15,d+3,-17,d+5,-10,2]);
+  cut(g, red, [-7,0,-13,d-2,-19,d,-13,d]);
+  g.fillStyle = ink; g.fillRect(-9,-2,11,4); g.fillRect(-1,-5,3,10);
+  g.fillStyle = gold; g.fillRect(-9,-1,2,2); g.fillRect(0,-4,1,8);
+  g.fillStyle = blood; g.fillRect(-6,-1,5,2);
+  g.fillStyle = light; g.fillRect(-5,-1,1,1); g.fillRect(-3,-1,1,1); g.fillRect(0,-3,1,2);
+  g.scale(length / 24, b ? 1.15 : 0.86);
+  cut(g, ink, [1,-3,14,-3,26,-5,21,0,14,2,1,3]);
+  cut(g, b ? blood : '#56617c', [1,-2,14,-2,24,-4,17,0,1,2]);
+  cut(g, b ? gold : '#b6dcf2', [1,0,13,-1,24,-4,19,0,1,2]);
+  cut(g, light, [1,1,15,0,24,-4,20,0,14,1,1,2]);
+  g.fillStyle = gold; g.fillRect(1,-2,2,4);
+}
+// 칼끝을 따라 휘는 날. 안쪽은 비우고 끝에 다가갈수록 짧고 두꺼운 면을 포갠다.
+function edge(g, r, head, span, w, c) {
+  var i, a, t, h;
+  g.fillStyle = c; g.beginPath();
+  for (i = 0; i <= 32; i++) {
+    t = i <= 16 ? i / 16 : 2 - i / 16;
+    a = head - span * (1 - t); h = r - (i <= 16 ? 0 : w * t * Math.min(1, (1-t)*4));
+    g.lineTo(Math.round(cos(a)*h), Math.round(sin(a)*h));
+  }
+  g.fill();
+}
+X.kind('cj_pierce', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  if (p.cancel || V.sim && V.sim.result) return;
+  var b = p.big, hot = b ? red : gold, pale = b ? gold : '#b6dcf2', t, k, r, a, w, i;
+  // 칼날 앞줄과 뒷줄 모두 체력 막대의 두 줄은 남긴다.
+  g.save(); g.beginPath(); g.rect(x-120,y-120,240,240);
+  for (var id in V.vu) {
+    var v = V.vu[id], u = v.u;
+    if (!u || v.dying >= 0 || Math.abs(v.x-p.x)>6 || Math.abs(v.y-p.y)>7) continue;
+    if (u.hp >= u.mhp && !(u.side === 'ally' ? u.role === 'cmd' : u.aggro)) continue;
+    var top = v.y*16 - (u.big ? 13 : 5) - (u.tags && u.tags.indexOf('fly')>=0 ? 3 : 0) - Math.round(38*((v.bz||1)-1))/2;
+    g.rect(v.x*16+(u.big ? 19 : 15), top, u.big ? -22 : -14, 2);
+  }
+  g.clip();
+  g.translate(x, y-1); g.rotate(p.ang); g.scale(1, p.flip);
+  g.globalAlpha = p.calm ? 0.74 : 1;
+  if (p.drawBack) {
+    g.globalAlpha *= u01(f*5); g.translate(6 - out(f)*7, 2);
+    g.rotate(-0.48*(1-out(f))); sword(g, b, f, 11 + out(f)*3);
+  } else if (!p.last) {
+    t = out(f / 0.52); k = out((f-0.5)/0.49);
+    var sx = p.sx * (1-t) + p.ex*t, sy = p.ey*t, h = p.back ? -1 : 1;
+    g.globalAlpha *= 1-u01((f-0.85)*6);
+    g.save(); g.globalAlpha *= 1-k*0.9;
+    cut(g, b ? blood : ink, [p.sx-12,5, -2,-2, p.ex+17,-3, 1,2]);
+    cut(g, pale, [p.sx-12,5,0,-1,p.ex+12,-2,1,1]);
+    cut(g, light, [p.sx-3,3,0,-1,p.ex+11,-2]);
+    if (!p.lite) {
+      cut(g, hot, [p.sx-8,8,-3,3,7,3]);
+      cut(g, light, [p.sx+2,-3,2,-4,10,-6]);
+    }
+    g.restore();
+    g.save(); g.translate(sx+4-k*6, sy + h);
+    g.rotate((p.calm ? 0.35 : 1) * (h*k*1.48 - 0.15));
+    sword(g, b, f, (b ? 23 : 18) - k*5); g.restore();
+    g.globalAlpha *= 1-u01((f-0.25)*2.1);
+    g.scale(1-0.5*f, h*(1-f*0.66));
+    cut(g, hot, [-4,9,-2,1,-9,0,-1,-2,5,-9,3,-2,10,-1,2,1]);
+    cut(g, light, [-3,7,0,0,-6,0,0,-1,4,-7,1,-1,7,-1,1,0]);
+  } else {
+    t = 1 - Math.pow(1-u01(f/0.76), 2);
+    a = -2.75 + (p.calm ? 4.8 : 7.4)*t;
+    r = (b ? 33 : 28) + 6 * t; w = (b ? 13 : 10)*(1-f*f);
+    k = (0.7 + 4.1*out(f*2.6))*(1-u01((f-0.47)/0.51));
+    g.globalAlpha *= 1-u01((f-0.5)*2);
+    g.save(); g.scale(1,0.75);
+    edge(g,r+1,a,k,w+3,ink);
+    edge(g,r,a,k,w+1,b ? blood : '#5c6479');
+    edge(g,r-1,a,k*0.92,w*0.75,pale);
+    edge(g,r-1,a,k*0.76,w*0.42,light);
+    if (b) {
+      edge(g,r-10,a-0.25,k*0.74,w*0.52,red);
+      edge(g,r-10,a-0.25,k*0.6,w*0.26,light);
+    }
+    if (!p.lite) {
+      edge(g,r+4,a-0.5,k*0.46,2,hot);
+      edge(g,r+5,a-1.8,k*0.37,1.5,light);
+      for (i=0; i<11; i++) {
+        var ang = a*0.35 + 2.4*i, d = r + (i%4+1)*f*6;
+        g.fillStyle = i%2 ? hot : light; g.fillRect(Math.round(cos(ang)*d), Math.round(sin(ang)*d), 2, i%3+1);
+      }
+    }
+    g.restore();
+    g.globalAlpha *= 1-u01((f-0.36)*4);
+    g.translate(cos(a)*9, sin(a)*7); g.scale(1,0.75); g.rotate(a+0.13);
+    sword(g, b, f, r-9);
+  }
+  g.restore();
 } });
 [false, true].forEach(function (big) {
-  var S = DS.SKILLS[DS.wiUlt('cheokjungyeong', big)], B = S.beats, n = B.length;
+  var B = DS.SKILLS[DS.wiUlt('cheokjungyeong', big)].beats;
   K.reg('cheokjungyeong', big, { motion: big ? '앞뒤로 두 번 꿰뚫고 둘레를 베기' : '홀로 적을 꿰뚫고 등 뒤에서 둘레 베기',
-    cast: function (c) { con(c); c.dim(B[n - 1] + 0.6).sfx('sword'); },
+    cast: function (c) {
+      con(c); c.dim(B[B.length-1]+0.6).sfx('sword');
+      c.cjx = c.u.x; c.cjy = c.u.y;
+      c.cj = c.fx('cj_pierce', { x: c.cjx, y: c.cjy, ang: c.ang, flip: c.dx < 0 ? -1 : 1, big: big, drawBack: true, calm: c.calm, dur: B[0] });
+    },
+    cancel: function (c) { if (c.cj) c.cj.cancel = true; },
     beat: function (c, i, L) {
-      if (!L) { c.fx('cj_pierce', { x: c.ux, y: c.uy, x1: c.cx, y1: c.cy, dur: 0.35 }); if (!c.calm) c.ghost(c.dx * 0.5, c.dy * 0.5, '#fff0d0', 0.2, 0.5); c.hits(function (x, y) { c.burst(x, y, ['#c8b8a0', '#fff0d0'], c.lite ? 2 : 4, { spd: 60, up: 20, life: 0.35 }); }, 2); c.sfx('slash').shake(0.12); return; }
-      c.fx('arc', { x: c.cx, y: c.cy, r: big ? 40 : 32, a0: 0, sw: 6.2, w: 8, c: '#c8b8a0', dur: 0.5 }); c.fx('arc', { x: c.cx, y: c.cy, r: big ? 38 : 30, a0: 0, sw: 6.2, w: 3, c: '#fff0d0', dur: 0.5 }); c.hits(function (x, y) { c.burst(x, y, ['#c8b8a0', '#fff0d0', '#2a1a10'], c.lite ? 3 : 6, { spd: 70, up: 30, life: 0.45 }); }, 8);
-      c.boom('slash').shake(0.24).stop(0.05);
+      var v = c.ids && c.V.sim && c.V.sim.byId[c.ids[0]], x = v ? v.x : c.cx, y = v ? v.y : c.cy;
+      var dx = x-c.cjx, dy = y-c.cjy, a = atan2(dy,dx), flip = dx<0 ? -1 : 1;
+      var ex = c.u.x-x, ey = c.u.y-y, moved = c.cjx !== c.u.x || c.cjy !== c.u.y;
+      if (c.cj) c.cj.cancel = true;
+      c.cj = c.fx('cj_pierce', { x: x, y: y, x1: c.cjx, y1: c.cjy, ang: a, flip: flip, big: big, back: i===1, last: L,
+        sx: -16*sqrt(dx*dx+dy*dy), ex: moved ? 16*(ex*cos(a)+ey*sin(a)) : -10, ey: moved ? 16*(ey*cos(a)-ex*sin(a))*flip : 0,
+        calm: c.calm, lite: c.lite, dur: L ? big ? 0.79 : 0.67 : B[i+1]-B[i] });
+      c.cjx = c.u.x; c.cjy = c.u.y;
+      c.hits(function (x,y) { c.burst(x,y,[light, gold, big ? red : '#a0b6d4'], c.lite ? 2 : L ? 6 : 4, { spd: L ? 70 : 60, up: 24, life: L ? 0.45 : 0.35 }); }, L ? 8 : 2);
+      if (!L) c.sfx('slash').shake(0.12);
+      else c.boom('slash').shake(0.24).stop(0.05);
     } });
 });
+})();
 
 // ── 죠타로: 등 뒤에서 솟는 푸른 투사의 그림자, 한 적에게 겹치는 주먹 자국 ──
 X.kind('jt_stand', { L: 1, draw: function (g, p, f, time, V, x, y) {
