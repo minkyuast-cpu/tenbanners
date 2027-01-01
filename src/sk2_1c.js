@@ -471,7 +471,9 @@ X.kind('gw_land',{L:0,ink:true,draw:function(g,p,f,time,V,x,y){
 X.kind('gw_charge',{L:1,ink:true,draw:function(g,p,f,time,V,x,y){
   var q=V.calmN?.66:out(f*1.3), r=21+(p.r-5)*q, a=u01((p.dur-p.t)/.2), i;
   for(i=0;i<p.n;i++) {
-    var z=i*2*PI/p.n+p.rot, dx=cos(z), dy=sin(z)*.68;
+    var z=i*2*PI/p.n+p.rot, dx=cos(z), dy=sin(z)*.68, im=V.calmN?null:gwRider(dx<-.01||(Math.abs(dx)<=.01&&i%4===3)), rb=r-23;
+    if (!V.calmN) GWB.puff(g,x+(rb-12)*dx,y+11+(rb-12)*dy,u01(f*1.2),i*3+2,'#c9b38a',.55*a,{n:p.lite?2:4,r:13,s:6,rise:5,flat:1});
+    if (im) { g.globalAlpha=a; g.imageSmoothingEnabled=false; g.drawImage(im,Math.round(x+rb*dx-15),Math.round(y+5+rb*dy-23),30,30); }
     g.save(); g.translate(x+r*dx,y+5+r*dy); g.rotate(Math.atan2(dy,dx));
     g.scale(.8+.2*q,p.fin?1.1:1);
     if (!p.lite && !V.calmN) {
@@ -514,15 +516,66 @@ X.kind('gw_stele',{L:0,ink:true,draw:function(g,p,f,time,V,x,y){
   box(g,GW.k,-17,-5,35,7); box(g,GW.s,-15,-4,31,4); box(g,GW.y,-14,-4,29,1);
   g.restore();
 }});
+// ── 8.9.29 뒤 다듬기: 붉은 금이 먼저 갈라지고 (gw_rift), 창끝 뒤로 철갑 기병이 흙먼지를 끌며 달리고 (gw_charge 안),
+//   박자마다 국경이 밀려나며 맞은 자리가 번쩍이고, 끝 박자에는 국경을 따라 금빛 성벽이 솟았다가 흙먼지로 가라앉는다 (gw_wave). 붓은 sk2_gfx.js 의 K.G
+var GWB = K.G;
+function gwRider(flip) { try { return DS.spriteCanvas('sk2_gw_rider', null, { hd: 1, flip: !!flip }); } catch (x) { return null; } }
+X.kind('gw_rift',{L:0,ink:true,draw:function(g,p,f,time,V,x,y){
+  var t=p.t, T=p.at, n=T.length, last=T[n-1], calm=V.calmN, low=calm||p.lite, R=4+9*(calm?1:out(t/T[0]*1.4)), pulse=0, i, q, r0;
+  for (i=0;i<n;i++) if (t>=T[i]) { r0=i?p.rr[i-1]:13; q=calm?1:out((t-T[i])*6); R=r0+(p.rr[i]-r0)*q; pulse=max(pulse,1-u01((t-T[i])/.45)); }
+  var a=min(1,t/.12)*u01((p.dur-t)/.9), cool=u01((t-last-.3)/1.8), gq=t<last?u01((t-last+.32)/.32):0;
+  if (!(a>0)) return; y+=5;
+  GWB.soft(g,x,y,R*1.55,'#1c0f14',a*.62,.68);                                             // 그을린 땅
+  GWB.crack(g,x,y-4,R*1.02,7,a*(.95-.45*cool),cool<1?'#ff4a2a':null);                        // 붉은 금
+  GWB.crack(g,x,y-4,R*.7,19,a*(.8-.4*cool),cool<1?'#ffbb41':null);
+  GWB.glow(g,x,y,R*(.8+.5*pulse),GW.r,a*(.22+.5*pulse)*(1-cool),.68);
+  if (gq>0 && !calm) {                                                                     // 끝 박자 앞의 숨 고르기: 빛이 가운데로 모인다
+    GWB.lines(g,x,y,R*(1.5-.9*gq),R*(2.2-1.2*gq),10,5,GW.y,a*gq*.8,.68);
+    GWB.orb(g,x,y-9,2.5+5*gq,GW.y,gq);
+  }
+  if (!low && t>T[0]) GWB.embers(g,x,y+2,R*1.7,34,t,5,'#ff7a3a',10,a*(1-cool)*.9);
+}});
+X.kind('gw_wave',{L:1,ink:true,draw:function(g,p,f,time,V,x,y){
+  var t=p.t, R=p.rad, h=R*.68, fin=p.fin, calm=V.calmN, low=calm||p.lite, q=u01(t/.45), i, s, d, a2, q2, n;
+  y+=5;
+  GWB.ring(g,x,y,R*1.3*(.45+.55*out(q)),fin?GW.y:GW.r,(1-q)*.9,{w:3.2*(1-q)+.8,sq:.68});
+  if (fin && t<.3 && !calm) GWB.glow(g,x,y,R*1.5,GW.w,(1-t/.3)*.55,.68);
+  (p.pts||[]).forEach(function(b,k){
+    d=u01(t/.42); if (d>=1) return;
+    GWB.hit(g,b[0],b[1]-4,fin?21:15,d,fin?GW.y:'#ff6a3a',k+3);
+    if (!low) GWB.debris(g,b[0],b[1]+3,d,k+7,'#8a6a4a',{n:4,r:17,h:15,s:2.2,dark:'#3a2a20'});
+  });
+  if (!fin) return;
+  // 국경을 따라 솟는 금빛 성벽
+  a2=1-u01((t-.32)/.95); q2=calm?1:out(t/.22);
+  if (a2>0) {
+    n=Math.ceil(R/(low?9:5));
+    for (i=-n;i<=n;i++) for (s=-1;s<=1;s+=2) {
+      GWB.glow(g,x+i/n*R,y+s*h-9*q2,6.5,s<0?GW.y:'#ffd98a',a2*.5,2.3*q2+.3);
+      if (Math.abs(i)<n*.7) GWB.glow(g,x+s*R,y+i/n*h/.7-9*q2,6.5,GW.y,a2*.5,2.3*q2+.3);
+    }
+    for (s=0;s<4;s++) GWB.flare(g,x+(s%2?R:-R),y+(s<2?-h:h)-10*q2,15*q2,GW.w,a2,.2);
+  }
+  // 여운: 국경에 인 흙먼지가 천천히 가라앉는다
+  d=u01((t-.12)/(p.dur-.12));
+  if (d>0 && !calm) for (i=0;i<(low?6:12);i++) { q=i/(low?6:12)*2*PI; GWB.puff(g,x+R*max(-1,min(1,cos(q)*1.45)),y+h*max(-1,min(1,sin(q)*1.45)),d,i*5+2,'#cbb48c',.5,{n:3,r:13,s:8,rise:12}); }
+}});
 both(function (big) { K.reg('gwanggaeto', big, { motion: big ? '금을 세 번 넓히고 돌기둥 세우기' : '철갑 기병을 사방으로 내보내기',
   cast:function(c){
     open(c).dim(c.Z+.3).castPose(GW.r).pose('hop',c.T[0],8).sfx('shout');
     c.gw=c.fx('gw_land',{x:c.ux,y:c.uy,big:big,lite:c.lite,start:0,from:7,to:15,dur:c.Z+1.6});
+    c.gwR=big?[22,40,58]:[26,42];
+    c.gwAll=[c.fx('gw_rift',{x:c.ux,y:c.uy,at:c.T,rr:c.gwR,lite:c.lite,dur:c.Z+2.7}),
+      c.fx('sk2_say',{x:c.ux,y:c.uy,tid:c.u.id,lx:c.ux,ly:c.uy,T:big?'더 넓혀라!':'넓혀라!',s:c.dx<0?-1:1,c:[GW.k,GW.w,GW.d],dur:.95})];
+    c.sfx('quakeHit'); GWB.buzz(c,16);
   },
   beat:function(c,i,L){
     var p=c.gw;
     if (p) { p.from=p.to; p.to=big?22+18*i:26+16*i; p.start=p.t; p.fin=L; }
-    c.sfx('charge').boom('quakeHit').shake(L?.36:.22).stop(.04);
+    var pts=[]; c.hits(function(tx,ty){ pts.push([tx*16+8,ty*16+8]); },10);
+    (c.gwAll=c.gwAll||[]).push(c.fx('gw_wave',{x:c.ux,y:c.uy,rad:(c.gwR||[26,42,58])[i],pts:pts,fin:L,lite:c.lite,dur:L?2.4:.6}));
+    c.sfx('charge').boom('quakeHit').shake(L?(big?.45:.36):.22).stop(L?.08:.04); GWB.buzz(c,L?[80,40,150]:26);
+    if (L) c.flash(GW.w,big?.1:.07).sfx('thunder');
     c.gwRush=c.fx('gw_charge',{x:c.ux,y:c.uy,n:big&&L?8:4,r:big?[30,48,74][i]:[38,58][i],rot:big&&i===1?PI/4:0,fin:L,lite:c.lite,dur:.44});
     chips(c,[GW.r,GW.y,GW.l],4);
     if (L) {
@@ -530,7 +583,7 @@ both(function (big) { K.reg('gwanggaeto', big, { motion: big ? '금을 세 번 �
       if (big) { c.fx('gw_stele',{x:c.ux-1.3,y:c.uy,dur:2.2}); c.flash(GW.y,.07); }
     }
   },
-  cancel:function(c){ if (c.gw) c.gw.dur=0; if (c.gwRush) c.gwRush.dur=0; }
+  cancel:function(c){ if (c.gw) c.gw.dur=0; if (c.gwRush) c.gwRush.dur=0; (c.gwAll||[]).forEach(function(o){ if (o) o.dur=0; }); }
 }); });
 
 // ───────── 주몽 · 시위에 건 화살을 그대로 날린다 ─────────
