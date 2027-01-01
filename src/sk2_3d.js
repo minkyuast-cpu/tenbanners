@@ -313,6 +313,18 @@ X.kind('gk_break', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   }
   g.restore();
 } });
+// 덧그림 (8.9.31 뒤 · 붓은 K.G): 둑 틈으로 새는 물줄기, 물마루를 따라가는 흰 물안개, 맞은 자리마다 솟는 물보라. 코덱스의 물결 그림 위에 얹는다
+X.kind('gk_spray', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G, t = f * p.dur, i, e, q, fx, fy, E = p.E || []; if (!G) return;
+  if (p.leak) {      // 터지기 전: 둑이 떨고 틈에서 물이 샌다
+    q = u01(t / p.dur); for (i = 0; i < 3; i++) G.sparks(g, x + p.dx * 9 + (i - 1) * p.dy * 6, y - 6 + (i - 1) * p.dx * 6, (t * 2.2 + i * 0.33) % 1, i + 2, mint, { n: 4 + Math.round(4 * q), r: 12 + 10 * q, up: 0.2, len: 4, w: 1 });
+    G.glow(g, x + p.dx * 8, y - 4, 12 + 8 * q, surf, 0.3 + 0.4 * q); return;
+  }
+  q = G.out(t / 0.45); fx = x + (tx(p.x1) - x) * q; fy = y + (tx(p.y1) - y) * q;
+  if (t < 0.6) { e = 1 - u01((t - 0.3) / 0.3); G.glow(g, fx, fy - 8, p.fin ? 30 : 22, foam, 0.55 * e); G.glow(g, fx - p.dx * 14, fy - p.dy * 14 - 4, 18, mint, 0.4 * e); if (!V.lite) G.puff(g, fx, fy - 6, u01(t / 0.6), 3, '#eafcff', 0.45 * e, { n: 5, r: 16, s: 7, rise: 8 }); }
+  for (i = 0; i < E.length; i++) { e = u01((t - 0.06 * i) / 0.55); if (e > 0 && e < 1) G.splash(g, E[i][0], E[i][1] + 2, p.fin ? 20 : 14, e, i + 5, mint, 0.9); }
+  if (p.fin) { e = u01(t / 0.6); G.ring(g, tx(p.x1), tx(p.y1) + 4, 10 + 54 * G.out(e), foam, (1 - e) * (1 - e), { w: 4 * (1 - e) + 0.8 }); if (t > 0.2 && !V.lite) G.embers(g, (x + tx(p.x1)) / 2, (y + tx(p.y1)) / 2 + 10, Math.abs(tx(p.x1) - x) + 30, 34, (V.calmN ? 0 : time) * 1.1, 7, mint, 10, u01((t - 0.2) * 4) * u01((p.dur - t) / 0.7)); }
+} });
 function run(c, kind, dur, side, fin, big, zid) {
   var T = c.tiles, a = T[0], b = T[T.length - 1]; if (!a) return;
   var dx = T.length > 1 ? T[1][0] - a[0] : R(c.dx), dy = T.length > 1 ? T[1][1] - a[1] : R(c.dy);
@@ -322,14 +334,18 @@ function run(c, kind, dur, side, fin, big, zid) {
   var B = DS.SKILLS[DS.wiUlt('gangkamchan', big)].beats;
   K.reg('gangkamchan', big, { motion: big ? '두 갈래 물길을 터뜨려 모으기' : '막은 둑을 터뜨려 물길로 쓸기',
     cast: function (c) {
-      con(c); c.dim(B[B.length - 1] + 0.6).castPose('#3a9ae8').sfx('water');
+      con(c); c.dim(B[B.length - 1] + 0.6).castPose('#3a9ae8').sfx('water').shake(0.06); K.G.buzz(c, [10, 40, 10, 40, 10]);
+      c.fx('gk_spray', { x: c.ux, y: c.uy, dx: c.dx, dy: c.dy, leak: 1, dur: B[0] });
       for (var i = 0; i < (big ? 2 : 1); i++) c.fx('gk_dam', { x: c.ux, y: c.uy, dx: c.dx, dy: c.dy, off: big ? i ? 9 : -9 : 0, hold: B[i], dur: B[i] + 0.32 });
     },
     beat: function (c, i, L) {
       var side = big && !L ? i ? 1 : -1 : 0;
       run(c, 'gk_flood', L ? 0.72 : B[B.length - 1] - B[i] + 0.1, side);
       run(c, 'gk_break', 0.55, side, L, big);
-      c.hits(function (x, y) { c.burst(x, y, ['#3a9ae8', '#dff4ff'], c.lite ? 2 : 4, { spd: 50, up: 40, life: 0.45, grav: 120 }); }, 8); c.sfx('water').shake(L ? 0.22 : 0.12);
+      var E = [], T = c.tiles, a0 = T[0], b0 = T[T.length - 1];
+      c.hits(function (x, y) { E.push([tx(x), tx(y)]); c.burst(x, y, ['#3a9ae8', '#dff4ff'], c.lite ? 2 : 4, { spd: 50, up: 40, life: 0.45, grav: 120 }); }, 8);
+      if (a0) c.fx('gk_spray', { x: a0[0], y: a0[1], x1: b0[0], y1: b0[1], dx: c.dx, dy: c.dy, E: E, fin: L, dur: L ? 1.6 : 0.7 });
+      c.sfx('water').shake(L ? 0.32 : 0.16).stop(L ? 0.06 : 0.02); K.G.buzz(c, L ? [70, 30, 130] : 26); if (L) c.boom('quakeHit').flash('#dff4ff', 0.06).light(c.cx, c.cy, 44, '#3a9ae8', 0.6, 0.4);
     },
     zone: function (c, e) { run(c, 'gk_flood', e.dur, 0, false, big, e.zid); } });
 });
