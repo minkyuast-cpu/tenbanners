@@ -523,14 +523,13 @@ both('panda', function (big) { var Z = last('panda', big);
 
 // ── 노바라: 세 못이 부채꼴로 박힌다. 짚단을 친 박자에만 세 머리가 함께 울린다. ──
 var nbInk = '#210e25', nbPink = '#ff3869', nbGold = '#ffcc55', nbWhite = '#fff9ea';
-function nbSpike(g, x, y, ang, hot, big) {
-  g.save(); g.translate(x, y); g.rotate(ang);
-  g.fillStyle = nbInk; g.fillRect(-15,-4,4,8); g.fillRect(-12,-2,11,4); g.fillRect(-1,-1,2,2);
-  g.fillStyle = hot ? nbPink : '#8c9ac0'; g.fillRect(-11,-1,10,2);
-  g.fillStyle = nbWhite; g.fillRect(-11,-1,8,1); g.fillRect(-3,0,4,1);
-  g.fillStyle = big ? nbPink : nbGold; g.fillRect(-14,-3,2,6);
-  g.fillStyle = nbWhite; g.fillRect(-14,-3,2,2);
-  if (hot) { g.fillRect(-14,-6,1,12); g.fillRect(-18,-1,10,1); }
+function nbRR(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.lineTo(x + w - r, y); g.quadraticCurveTo(x + w, y, x + w, y + r); g.lineTo(x + w, y + h - r); g.quadraticCurveTo(x + w, y + h, x + w - r, y + h); g.lineTo(x + r, y + h); g.quadraticCurveTo(x, y + h, x, y + h - r); g.lineTo(x, y + r); g.quadraticCurveTo(x, y, x + r, y); g.closePath(); }
+function nbSpike(g, x, y, ang, hot, big) {      // 8.9.33 다시 그림 (붓의 결): 못 하나. 끝으로 갈수록 가늘어지는 쇠못과 둥근 못머리, 달아오르면 분홍빛
+  var G = K.G; g.save(); g.translate(x, y); g.rotate(ang); g.lineJoin = 'round';
+  if (hot && G) { G.streak(g, -30, 0, -12, 0, 4, nbPink, 0.7); G.glow(g, -6, 0, 11, nbPink, 0.6); }
+  g.beginPath(); g.moveTo(-12, -2.2); g.lineTo(-2, -1.3); g.lineTo(2.4, 0); g.lineTo(-2, 1.3); g.lineTo(-12, 2.2); g.closePath(); g.strokeStyle = nbInk; g.lineWidth = 1.8; g.stroke(); g.fillStyle = hot ? nbPink : '#8c9ac0'; g.fill();
+  g.fillStyle = nbWhite; g.beginPath(); g.moveTo(-12, -1.6); g.lineTo(-2, -0.9); g.lineTo(1.4, -0.1); g.lineTo(-12, -0.2); g.fill();
+  nbRR(g, -16, -4.6, 4.6, 9.2, 1.6); g.strokeStyle = nbInk; g.lineWidth = 1.8; g.stroke(); g.fillStyle = big ? nbPink : nbGold; g.fill(); g.fillStyle = nbWhite; g.fillRect(-15.2, -3.6, 1.4, 3.4);
   g.restore();
 }
 kind('nb_nail', { L: 1, ink: true, draw: function (g, p, f, time, V) {
@@ -538,8 +537,7 @@ kind('nb_nail', { L: 1, ink: true, draw: function (g, p, f, time, V) {
   g.translate(o[0],o[1]); g.rotate(a);
   g.globalAlpha = u01((p.dur - t) * 5);
   if (!V.calmN && t < 0.16) {
-    g.fillStyle = nbPink; g.fillRect(-27,-1,17,2);
-    g.fillStyle = nbWhite; g.fillRect(-24,-1,14,1);
+    if (K.G) { K.G.streak(g,-30,0,-10,0,4.4,nbPink,0.9); K.G.streak(g,-26,0,-10,0,1.4,nbWhite,0.9); }
     if (p.big && !V.lite) path(g,[[-14,-3],[-18,-8],[-20,-6],[-23,-11]],nbInk,1.5,g.globalAlpha);
   }
   nbSpike(g,-2 - (V.calmN ? 0 : 4 * (1 - out(h * 6))),0,0,h < 0.15,p.big);
@@ -577,20 +575,15 @@ kind('nb_doll', { L: 1, ink: true, draw: function (g,p,f,time,V,x,y) {
     g.lineWidth = 1.4; g.strokeStyle = nbWhite; g.stroke(); g.globalAlpha = a;
   }
   g.rotate(angle);
-  // 쇠망치의 맞날, 황동 쐐기와 손잡이 감개
-  g.fillStyle = nbInk; g.fillRect(-6,-3,24,6); g.fillRect(15,-9,12,18);
-  g.fillStyle = '#b85036'; g.fillRect(-5,-2,21,4);
-  g.fillStyle = nbGold; g.fillRect(-5,-2,2,4); g.fillRect(11,-2,3,4);
-  g.fillStyle = '#ffac79'; for (i = -2; i < 11; i += 3) g.fillRect(i,-2,1,3);
-  g.fillStyle = p.big ? '#492742' : '#697199'; g.fillRect(16,-8,10,16);
-  g.fillStyle = p.big ? nbPink : '#ccedff'; g.fillRect(16,-7,2,14); g.fillRect(19,-7,1,14);
-  g.fillStyle = nbInk; g.fillRect(19,-3,5,6);
-  g.fillStyle = nbGold; g.fillRect(20,-2,3,4);
-  for (i = -1; i <= 1; i += 2) {
-    g.fillStyle = nbInk; g.fillRect(13,i*8-3,16,6);
-    g.fillStyle = p.big ? nbPink : '#8794b5'; g.fillRect(14,i*8-2,14,4);
-    g.fillStyle = nbWhite; g.fillRect(14,i*8-2,11,1); g.fillRect(15,i*8-1,2,2);
-  }
+  // 쇠망치 (8.9.33 붓의 결): 감개 두른 나무 자루와 양쪽으로 벌어진 쇠머리. 어두운 테 · 쇳빛 · 밝은 모서리
+  g.lineJoin = 'round'; var hc = p.big ? '#6a3a62' : '#697199', hl = p.big ? nbPink : '#ccedff';
+  if (K.G && hit) K.G.glow(g, 21, 0, 22, p.big ? nbPink : nbWhite, 0.6 * hit);
+  nbRR(g, -7, -3, 25, 6, 2.4); g.strokeStyle = nbInk; g.lineWidth = 2; g.stroke(); g.fillStyle = '#b85036'; g.fill(); g.fillStyle = '#ffac79'; g.fillRect(-5, -2.2, 21, 1.4);
+  g.fillStyle = nbGold; g.fillRect(-5, -2.4, 2.4, 4.8); g.fillRect(10, -2.4, 3, 4.8); g.fillStyle = nbInk; for (i = -1; i < 9; i += 3) g.fillRect(i, -2.4, 0.9, 4.8);
+  g.beginPath(); g.moveTo(16, -7); g.lineTo(13, -9); g.lineTo(13, -13.4); g.lineTo(29, -13.4); g.lineTo(29, -9); g.lineTo(26.4, -7); g.lineTo(26.4, 7); g.lineTo(29, 9); g.lineTo(29, 13.4); g.lineTo(13, 13.4); g.lineTo(13, 9); g.lineTo(16, 7); g.closePath();
+  g.strokeStyle = nbInk; g.lineWidth = 2.2; g.stroke(); g.fillStyle = hc; g.fill();
+  g.fillStyle = hl; g.fillRect(14, -12.4, 14, 1.8); g.fillRect(14, 9.6, 14, 1.4); g.fillRect(17, -7, 2, 14); g.fillStyle = nbInk; g.globalAlpha *= 0.35; g.fillRect(23, -12, 5, 24); g.globalAlpha /= 0.35;
+  nbRR(g, 18.6, -3.4, 6, 6.8, 1.6); g.fillStyle = nbInk; g.fill(); nbRR(g, 19.6, -2.4, 4, 4.8, 1); g.fillStyle = nbGold; g.fill();
 } });
 // 타격점에서 울리는 세 겹의 파문. 각성의 두 번째 벼락은 밀려난 몸까지 이어진다.
 kind('nb_echo', { L: 1, ink: true, draw: function (g,p,f,time,V,x,y) {
