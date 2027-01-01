@@ -227,15 +227,39 @@ function ddHand(g, flip) {      // 빛으로 된 손바닥 하나 (얼굴이나 
 // 바닥: 쓰는 이와 아군 발밑의 짙은 풀빛 자리, 퍼지는 고리, 아군마다 차례로 돋는 새싹. 끝나면 떡잎이 떨어져 떠오른다
 X.kind('d3dd_ground', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
   var a = p.track, G = K.G; if (!G || a.cancel) return;
-  var t = f * p.dur, tm = V.calmN ? 0 : time, now = V.gclk, al = u01(t * 6) * u01((p.dur - t) / 0.8), end = a.end != null, ue = end ? Math.max(0, now - a.end) : 0, i, k, q, S = a.A || [];
-  g.save(); g.globalAlpha *= al;
-  G.soft(g, x, y + 6, 34, DD.k, 0.62, 0.6); G.soft(g, x, y + 6, 18, DD.k, 0.3, 0.6); G.glow(g, x, y + 6, 24, DD.g, 0.4, 0.6);
+  var t = f * p.dur, tm = V.calmN ? 0 : time, now = V.gclk, al = u01(t * 6) * u01((p.dur - t) / 0.8), end = a.end != null, ue = end ? Math.max(0, now - a.end) : 0, i, j, k, k2, k3, kf, q, S = a.A || [], fy, sx, s, an, r, bx, by, h, sw, pass, n = V.lite ? 6 : 10;
+  g.save(); g.globalAlpha *= al; g.lineCap = 'round';
+  G.soft(g, x, y + 6, 40, DD.k, 0.62, 0.6); G.soft(g, x, y + 6, 18, DD.k, 0.3, 0.6); G.glow(g, x, y + 6, 26, DD.g, 0.4, 0.6);
   for (i = 0; i < 2; i++) { k = (t * 0.7 + i * 0.5) % 1; G.ring(g, x, y + 6, 8 + 44 * k, DD.g, (1 - k) * 0.5, { w: 1.2, core: false }); }
-  for (i = 0; i < S.length; i++) { q = S[i]; k = u01((now - q.t) / 0.35); if (k <= 0) continue;
-    G.soft(g, q.x, q.y + 14, 19, DD.k, 0.62 * k, 0.6); G.soft(g, q.x, q.y + 14, 11, DD.k, 0.3 * k, 0.6); G.glow(g, q.x, q.y + 14, 13, DD.g, 0.45 * k, 0.6);
-    if (!end || ue < 0.25) { var sx = q.x + (i % 2 ? 9 : -9), sa = end ? 1 - ue / 0.25 : 1, k2 = u01((now - q.t - 0.45) / 0.5); ddSprout(g, G, sx, q.y + 18, 1.7 + 0.5 * k2, k, sa);
-      if (k2 > 0) { g.save(); g.translate(sx, q.y + 18 - 4 * (1.7 + 0.5 * k2)); g.globalAlpha *= sa; ddLeaf(g, 7 * G.back(k2), -PI / 2 + sin(tm * 2 + i) * 0.12, 1); g.restore(); } } }      // 떡잎 사이로 작은 잎이 하나 더 편다
+  for (i = 0; i < S.length; i++) { q = S[i]; k = u01((now - q.t) / 0.35); if (k <= 0) continue; fy = q.y + 16;
+    G.soft(g, q.x, fy - 2, 25, DD.k, 0.7 * k, 0.6); G.soft(g, q.x, fy - 2, 12, DD.k, 0.3 * k, 0.6); G.glow(g, q.x, fy - 2, 17, DD.g, 0.45 * k, 0.6);
+    k3 = u01((now - q.t - 0.12) / 0.7);      // 발밑에 둥글게 돋는 풀 포기: 어두운 테 위에 풀빛, 끝은 옅은 빛. 바람에 조금 흔들린다
+    if (k3 > 0) for (pass = 0; pass < 3; pass++) { g.fillStyle = pass === 2 ? '#f4ffd0' : pass ? '#a4f08c' : DD.d; g.strokeStyle = DD.d; g.lineWidth = 1.6; g.lineJoin = 'round'; g.beginPath();
+      for (j = 0; j < n; j++) { h = (5 + 5 * hs(j, i + 4)) * G.back(u01(k3 * 1.5 - hs(j, i + 2) * 0.5)) * (q.me ? 1.2 : 1); if (!(h > 0.5)) continue; an = j / n * PI * 2 + i * 1.3; r = (q.me ? 15 : 10) + 9 * hs(j, i + 1); bx = q.x + cos(an) * r; by = fy + sin(an) * r * 0.5; sw = sin(tm * 2 + j + i) * 1.3 + (hs(j, i + 7) - 0.5) * 6;
+        if (pass === 2) { g.moveTo(bx + sw * 0.6 - 0.5, by - h * 0.7); g.lineTo(bx + sw, by - h); g.lineTo(bx + sw * 0.6 + 0.5, by - h * 0.7); } else { g.moveTo(bx - 1.5, by); g.quadraticCurveTo(bx - 0.6 + sw * 0.3, by - h * 0.6, bx + sw, by - h); g.quadraticCurveTo(bx + 1 + sw * 0.3, by - h * 0.55, bx + 1.5, by); g.closePath(); } }
+      if (!pass) g.stroke(); g.fill(); }
+    if (q.me) continue;
+    sx = q.x + (i % 2 ? 9 : -9); k2 = u01((now - q.t - 0.45) / 0.5); s = 1.7 + 0.5 * k2 + (end ? 0.5 * G.out(ue / 0.5) : 0); ddSprout(g, G, sx, q.y + 18, s, k, 1);      // 새싹은 끝까지 남아 자란다
+    if (k2 > 0) { g.save(); g.translate(sx, q.y + 18 - 4 * s); ddLeaf(g, 7 * G.back(k2), -PI / 2 + sin(tm * 2 + i) * 0.12, 1); g.restore(); }      // 떡잎 사이로 작은 잎이 하나 더 편다
+    kf = end ? G.back(u01((ue - 0.1 - i * 0.06) / 0.45)) : 0;      // 끝나면 잎 끝에 빛의 꽃이 핀다
+    if (kf > 0) { bx = sx + sin(tm * 2 + i) * 0.8; by = q.y + 18 - 4 * s - 7.5; kf *= 1.45; G.glow(g, bx, by, 11 + 2 * sin(tm * 4 + i), DD.w, 0.75);
+      for (j = 0; j < 5; j++) { an = j / 5 * PI * 2 - PI / 2 + tm * 0.5; g.fillStyle = '#2a6a32'; g.beginPath(); ell(g, bx + cos(an) * 2.7 * kf, by + sin(an) * 2.7 * kf, 2.5 * kf, 1.7 * kf, an, 0, PI * 2); g.fill(); g.fillStyle = j % 2 ? DD.w : '#ffffff'; g.beginPath(); ell(g, bx + cos(an) * 2.7 * kf, by + sin(an) * 2.7 * kf, 1.9 * kf, 1.1 * kf, an, 0, PI * 2); g.fill(); }
+      g.fillStyle = '#ffd86a'; g.beginPath(); g.arc(bx, by, 1.3 * kf, 0, PI * 2); g.fill(); } }
   g.restore();
+} });
+// 두 손에서 펴지는 큰 빛의 잎 (얼굴이나 몸은 그리지 않는다): 손 높이에서 양옆으로 벌어져 머물다가 빛 방울로 흩어진다. 머리 위로는 올라가지 않는다
+X.kind('d3dd_wings', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G || p.track.cancel) return;
+  var t = f * p.dur, tm = V.calmN ? 0 : time, k = G.back(u01((t - 0.1) / 0.45)), a = u01((p.dur - t) / 0.55), hx = x + p.dir * 9, hy = y - 8, s, i, L = (p.big ? 58 : 48) * k, W, gr, u;
+  if (!(k > 0) || !(a > 0)) return;
+  for (s = -1; s <= 1; s += 2) { g.save(); g.translate(hx + s * 5, hy); g.scale(s, 1); g.rotate(-0.34 + sin(tm * 1.8 + s) * 0.06); W = L * 0.3;
+    function leaf(m) { g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(L * 0.42, -W - m, L + m, -W * 0.25); g.quadraticCurveTo(L * 0.5, W * 0.9 + m, 0, 0); g.closePath(); }
+    g.save(); g.globalAlpha *= 0.42 * a; g.fillStyle = '#0c4a20'; leaf(2.2); g.fill(); g.restore();
+    g.save(); g.globalCompositeOperation = 'lighter'; gr = g.createLinearGradient(0, 0, L, 0); gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.35, DD.l); gr.addColorStop(1, '#7ae07a40'); g.fillStyle = gr; g.globalAlpha = a * 0.78; leaf(0); g.fill();
+    g.strokeStyle = '#ffffff'; g.lineCap = 'round'; g.lineWidth = 1.3; g.globalAlpha = a * 0.9; g.beginPath(); g.moveTo(1, 0); g.quadraticCurveTo(L * 0.5, -W * 0.25, L * 0.96, -W * 0.25); g.stroke();
+    g.lineWidth = 0.7; g.globalAlpha = a * 0.6; g.beginPath(); for (i = 1; i < 5; i++) { u = i / 5; g.moveTo(L * u, -W * 0.22 * u - 0.5); g.lineTo(L * (u + 0.1), -W * (0.25 + 0.55 * sin(PI * u))); g.moveTo(L * u, -W * 0.22 * u + 0.5); g.lineTo(L * (u + 0.1), W * 0.5 * sin(PI * u)); } g.stroke(); g.restore();
+    if (!V.lite) for (i = 0; i < 4; i++) { u = (tm * 0.7 + i / 4) % 1; d3ddDrop(g, L * (0.5 + 0.5 * u) + 4 * u, -W * 0.3 - 12 * u * u + (i % 2 ? 3 : -3), 1.5 * (1 - u) + 0.3, a * (1 - u)); }      // 잎 끝에서 흩어지는 빛 방울
+    g.restore(); }
 } });
 // 모은 두 손과 그 사이의 빛의 씨앗
 X.kind('dd_hands', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
@@ -323,13 +347,14 @@ X.kind('dd_bless', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   var S = DS.SKILLS[DS.wiUlt('dende', big)], B = S.beats, n = B.length, Z = B[n - 1];
   K.reg('dende', big, { motion: big ? '신전의 빛을 세 번 내리기' : '두 손을 내밀어 위급한 아군부터 고치기',
     cast: function (c) { con(c); var a = c.dd = { dir: c.dx >= 0 ? 1 : -1, A: [] }; c.castPose(DD.g).sfx('holy'); K.G.buzz(c, 16);
-      c.ddp = [c.fx('d3dd_ground', { x: c.ux, y: c.uy, track: a, dur: Z + 2.0 }), c.fx('dd_hands', { x: c.ux, y: c.uy, dir: a.dir, track: a, dur: Z + 0.7 })]; },
+      a.A.push({ x: tx(c.ux), y: tx(c.uy) - 7, t: c.V.gclk + 0.1, me: 1 });      // 쓰는 이 발밑에도 풀이 돋는다 (새싹은 아군 자리에만)
+      c.ddp = [c.fx('d3dd_ground', { x: c.ux, y: c.uy, track: a, dur: Z + 4.4 }), c.fx('dd_hands', { x: c.ux, y: c.uy, dir: a.dir, track: a, dur: Z + 0.7 }), c.fx('d3dd_wings', { x: c.ux, y: c.uy, dir: a.dir, big: big, track: a, dur: Z + 1.5 })]; },
     cancel: function (c) { if (c.dd) c.dd.cancel = true; (c.ddp || []).forEach(function (p) { if (p) p.t = p.dur; }); },
     beat: function (c, i, L) {
       var a = c.dd || (c.dd = { dir: 1, A: [], cancel: true }), A = [], w = null, wr = 2, now = c.V.gclk, px = tx(c.ux), py = tx(c.uy) - 7;
       c.who(true, function (x, y, k, u) { var r = u.hp / u.mhp, d = Math.abs(x - c.ux) + Math.abs(y - c.uy); A.push([tx(x), tx(y) - 7, Math.min(0.4, d * 0.07)]); if (r < wr) { wr = r; w = [x, y]; } }, 10);      // 가까운 아군부터 차례로
       if (!i && !big) { if (w) { c.fx('dd_ray', { x: c.ux, y: c.uy, x1: w[0], y1: w[1], dir: a.dir, track: a, dur: 0.8 }); a.A.push({ x: tx(w[0]), y: tx(w[1]) - 7, t: now + 0.2 }); } c.sfx('heal'); K.G.buzz(c, 18); return; }
-      if (!a.sown) { a.sown = 1; A.forEach(function (q) { a.A.push({ x: q[0], y: q[1], t: now + q[2] }); }); }
+      if (!a.sown) { a.sown = 1; A.forEach(function (q) { if (!a.A.some(function (o) { return Math.abs(o.x - q[0]) < 3 && Math.abs(o.y - q[1]) < 3; })) a.A.push({ x: q[0], y: q[1], t: now + q[2] }); }); }
       if (L) a.end = now + 0.5;
       c.fx('dd_bless', { x: c.ux, y: c.uy, A: A, col: big, fin: L, bi: i, track: a, dur: L ? 2.0 : 1.0 });
       c.who(true, function (x, y) { c.burst(x, y - 0.5, [DD.g, DD.w], c.lite ? 1 : 2, { spd: 14, up: 36, life: 0.6 }); }, 10);
