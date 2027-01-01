@@ -299,22 +299,108 @@ both('mera', function (big, S, B) {
 });
 
 // ── 로빈 후드: 꽂힌 화살에서 튀어 가는 화살 (각성은 둘째 화살이 첫 화살을 가른다) ──
-var RH = { g: '#5aa83a', w: '#e8d8a0', k: '#3a2a14', f: '#c8302a' };
-function arrow(g, x, y, a) { frame(g, x, y, a, function () { g.scale(1.8, 1.8); g.fillStyle = RH.k; g.fillRect(-12, -0.6, 16, 1.2); g.fillStyle = '#c8ccd4'; poly(g, [4, -2, 9, 0, 4, 2]); g.fillStyle = RH.f; poly(g, [-12, 0, -15, -2.6, -9, 0]); poly(g, [-12, 0, -15, 2.6, -9, 0]); }); }
-X.kind('rh_shot', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var P = [[x + 6, y - 10]], i; p.to.forEach(function (id) { var q = px(V, id); if (q) P.push([q[0], q[1] - 8]); });
-  var a = fade(f, 0.8), run = u01(f / 0.6) * (P.length - 1), seg = Math.min(P.length - 2, Math.floor(run)), z = run - seg;
-  g.save();
-  g.globalAlpha = a * 0.8; g.strokeStyle = RH.g; g.lineWidth = 2.4; g.setLineDash && g.setLineDash([5, 4]); g.beginPath(); g.moveTo(P[0][0], P[0][1]); for (i = 1; i <= seg + 1 && i < P.length; i++) { var zz = i <= seg ? 1 : z; g.lineTo(P[i - 1][0] + (P[i][0] - P[i - 1][0]) * zz, P[i - 1][1] + (P[i][1] - P[i - 1][1]) * zz); } g.stroke(); g.setLineDash && g.setLineDash([]);      // 화살이 지난 길
-  if (P.length > 1) { g.globalAlpha = a; var A0 = P[seg], A1 = P[seg + 1]; arrow(g, A0[0] + (A1[0] - A0[0]) * z, A0[1] + (A1[1] - A0[1]) * z, Math.atan2(A1[1] - A0[1], A1[0] - A0[0])); }      // 튀어 가는 화살
-  if (p.split && f > 0.75 && P.length > 1) { var q2 = u01((f - 0.75) / 0.15), T = P[1]; g.globalAlpha = 1 - u01((f - 0.9) / 0.1); arrow(g, T[0] - 8 + 4 * q2, T[1] - 3, -0.3); arrow(g, T[0] - 8 + 4 * q2, T[1] + 3, 0.3); }      // 갈라진 첫 화살
+var RH = { k:'#112332', g:'#158367', l:'#baff69', w:'#fffde0', o:'#e37a28', y:'#ffcf43' };
+// 촉을 원점으로 둔다. 둘째 화살이 들어오면 깃을 단 채로 화살대가 양쪽으로 벌어진다.
+function rhShaft(g, gold, split) {
+  var i, c=gold?RH.o:RH.g, h=gold?RH.y:RH.l;
+  for(i=-1;i<=1;i+=2) {
+    g.save(); g.scale(1,i); g.rotate(-split);
+    g.fillStyle=RH.k; g.fillRect(-31,0,26,1.8);
+    poly(g,[-23,0,-28,5,-35,5,-32,0]);
+    g.fillStyle=c; poly(g,[-24,0,-28,4,-33,4,-30,0]);
+    g.fillStyle=h; g.fillRect(-32,3,4,1); g.fillRect(-30,2,4,1);
+    g.fillStyle=i<0?RH.w:RH.y; g.fillRect(-31,0,26,.85);
+    g.fillStyle=RH.o; g.fillRect(-22,0,2,1.6); g.fillRect(-9,0,2,1.6);
+    g.restore();
+  }
+  if(split) return;
+  g.fillStyle=RH.k; poly(g,[2,0,-10,-5,-8,0,-10,5]);
+  g.fillStyle=h; poly(g,[0,0,-8,-3,-6,0,-8,3]);
+  g.fillStyle=RH.w; poly(g,[0,0,-8,-3,-6,0]);
+}
+X.kind('rh_bow', { L:1, ink:true, draw:function(g,p,f,time,V,x,y) {
+  var w=V.vu[p.uid], t=p.tid!=null&&px(V,p.tid);
+  if(!w||w.gone||w.u.dead||(p.tid!=null&&(!t||V.vu[p.tid].gone||V.vu[p.tid].u.dead))) return;
+  x=w.x*16+8; y=w.y*16+6;
+  var dx=(t?t[0]:p.x1*16+8)-x, dy=(t?t[1]+2:p.y1*16+6)-y;
+  var pull=V.calmN?1:out(f/.56), fly=V.calmN?0:u01((f-.56)/.44), nock=5-pull*12;
+  var d=Math.sqrt(dx*dx+dy*dy), reach=Math.min(10,d*.14), tip=nock+31+reach, i;
+  g.save(); g.translate(x,y); g.rotate(Math.atan2(dy,dx));
+  g.save(); g.translate(reach,0); g.globalAlpha*=Math.min(1,f*6)*fade(f,.72);
+  for(i=-1;i<=1;i+=2) {
+    g.save(); g.scale(1,i);
+    g.strokeStyle=RH.w; g.lineWidth=.8; g.beginPath(); g.moveTo(nock+(11-nock)*out(fly*3),0); g.lineTo(8,24); g.stroke();
+    g.fillStyle=RH.k; poly(g,[15,0,14,8,7,20,9,27,4,23,4,17,9,7,10,0]);
+    g.fillStyle=p.gold?RH.o:RH.g; poly(g,[14,0,13,8,6,20,7,24,5,22,5,17,10,7,11,0]);
+    g.fillStyle=p.gold?RH.w:RH.l; poly(g,[13,8,6,20,7,16,12,7]);
+    g.fillStyle=RH.y; g.fillRect(10,3,5,2); g.fillRect(5,19,3,2);
+    g.restore();
+  }
+  g.restore();
+  tip+=(d-tip)*fly;
+  if(fly>0&&!V.lite) {
+    g.fillStyle=p.gold?RH.y:RH.l;
+    poly(g,[5,-3,tip-8,-1,tip,0,5,3,14,0]);
+  }
+  rhShaftAt(g,tip,0,0,1,p.gold);
+  g.restore();
+} });
+function rhShaftAt(g,x,y,a,s,gold) {
+  g.save(); g.translate(x,y); g.rotate(a); g.scale(s,s); rhShaft(g,gold,0); g.restore();
+}
+// 길은 판정 때의 자리로 고정한다. 쓰러진 적이 사라져도 지나온 길이 펴지지 않는다.
+X.kind('rh_shot', { L:1, ink:true, draw:function(g,p,f,time,V,x,y) {
+  var P=p.pts, T=P[0], tx=T[0]*16+8, ty=T[1]*16+6, i, dx, dy, run=V.calmN?P.length:p.t/.084;
+  var h=p.gold?RH.y:RH.l, c=p.gold?RH.o:RH.g, a=p.hold?1:fade(f/.8,.45), k=V.calmN?.8:out(p.t/.28);
+  g.save(); g.translate(tx,ty); g.globalAlpha=a;
+  g.save(); g.rotate(p.a);
+  if(!V.calmN) {
+    g.globalAlpha*=1-u01(p.t/.34);
+    g.fillStyle=c; poly(g,[-p.dist,0,-2,-4,10,0,-2,4]);
+    g.fillStyle=RH.w; poly(g,[-p.dist,0,-1,-1,12,0,-1,1]); g.globalAlpha=a;
+  }
+  if(p.split) { g.globalAlpha*=fade(f,.15); rhShaft(g,false,.62*k); g.globalAlpha=a; }
+  rhShaft(g,p.gold,0); g.restore();
+  for(i=1;i<P.length&&run>i-1;i++) {
+    var q=u01(run-i+1), A=P[i-1], B=P[i];
+    dx=(B[0]-A[0])*16; dy=(B[1]-A[1])*16;
+    g.save(); g.translate((A[0]-T[0])*16,(A[1]-T[1])*16);
+    g.beginPath(); g.moveTo(0,0); g.lineTo(dx*q,dy*q);
+    g.lineWidth=3.3; g.strokeStyle=c; g.stroke();
+    g.lineWidth=1.3; g.strokeStyle=h; g.stroke();
+    if(q<1||i===P.length-1) rhShaftAt(g,dx*q,dy*q,Math.atan2(dy,dx),.51,p.gold);
+    g.restore();
+  }
+  g.globalAlpha=fade(f,.52);
+  if(!V.calmN) for(i=0;i<(V.lite?3:p.gold?10:7);i++) {
+    var b=i*2.4, r=(12+hs(i,5)*19)*k+6*f;
+    g.save(); g.translate(cos(b)*r,sin(b)*r+17*f*f); g.rotate(b+f*4);
+    g.fillStyle=c; poly(g,[-4,0,-1,-2,4,0,1,2]);
+    g.fillStyle=h; poly(g,[-4,0,-1,-2,4,0]); g.restore();
+  }
   g.restore();
 } });
 both('robinhood', function (big, S, B) {
   var last = B[B.length - 1];
+  function drawBow(c,d,t) {
+    c.bow=c.fx('rh_bow',{x:c.ux,y:c.uy,x1:t?t.x:c.cx,y1:t?t.y:c.cy,uid:c.u.id,tid:t&&t.id,gold:!!t,dur:d,battleOnly:true});
+  }
   K.reg('robinhood', big, { motion: big ? '화살로 화살을 가르기' : '멀리 한 발 꽂아 튕기기',
-    cast: function (c) { open(c).dim(last + 0.7).castPose(RH.g).pose('back', B[0], 2).sfx('swoosh'); },
-    beat: function (c, i, L) { var to = []; c.hits(function (x, y, k, u) { if (u) to.push(u.id); }, 4); if (!to.length) { var t = tgt(c); if (t.id != null) to.push(t.id); } c.fx('rh_shot', { x: c.ux, y: c.uy, to: to, split: big && L, dur: 0.75 }); c.sfx('arrow').shake(L ? 0.24 : 0.12); } });
+    cast: function (c) { open(c).dim(last + 0.7).castPose(RH.g).pose('back', B[0], 2).sfx('swoosh'); drawBow(c,B[0]); },
+    beat: function (c, i, L) {
+      var t=tgt(c), prev=c.shot, gold=big&&L;
+      if(c.bow) c.bow.t=c.bow.dur;
+      c.shot=null;
+      if(t.id==null) return;
+      if(prev) prev.t=prev.dur;
+      c.shot=c.fx('rh_shot',{x:t.x,y:t.y,pts:[[t.x,t.y]],tid:t.id,gold:gold,split:!!prev&&prev.tid===t.id,
+        a:Math.atan2(t.y-c.uy,t.x-c.ux),dist:c.dist*16,hold:!L,dur:L?1.05:B[1]-B[0]+.12,battleOnly:true});
+      if(!L) drawBow(c,B[1]-B[0],t);
+      c.sfx('arrow').shake(L ? 0.24 : 0.12);
+    },
+    chain: function (c,a,b) { if(c.shot) c.shot.pts.push(b); },
+    cancel: function (c) { if(c.bow) c.bow.t=c.bow.dur; if(c.shot) c.shot.t=c.shot.dur; c.shot=null; }
+  });
 });
 
 // ── 나이팅게일: 첫 불은 손잡이에 달린 한 등. 각성하면 빛살 사이로 작은 등이 갈라진다 ──

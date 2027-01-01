@@ -230,16 +230,120 @@ both(function (big) { K.reg('allmight', big, { motion: big ? '받아 내고 하�
   beat: function (c, i, L) { var q = tgt(c), s = c.fs; if (!L) { c.boom('guard').shake(0.24).stop(0.06); chips(c, [AM.y, AM.w], 6); return; } bang(c, true, 'quakeHit', q.x, q.y, AM.w, [AM.y, AM.w, AM.b], big ? -PI / 2 : (s > 0 ? 0 : PI), big ? 3 : 1.4); c.fx('am_sky', { x: q.x, y: q.y, dur: 1.4 }); c.fx('crack', { x: q.x, y: q.y + 0.3, r: big ? 46 : 32, n: 10, c: AM.y, dur: 1.6 }); if (big) c.fx('shock', { x: q.x, y: q.y + 0.2, r0: 10, r: 64, w: 7, c: AM.w, dust: AM.y, dur: 0.5 }); } }); });
 
 // ───────── 쇼토 ─────────
-var SH = { i: '#8fdcff', id: '#2f6fa8', iw: '#f4fcff', f: '#ff6a2a', fd: '#a8240c', fy: '#ffd24a', st: '#fbf6f2' };
-function flame(g, x, y, h, w, t, sd) { [[SH.fd, 1.12], [SH.f, 0.9], [SH.fy, 0.55]].forEach(function (C, j) { var m = C[1], s = sin(t * 9 + sd + j) * w * 0.35; g.fillStyle = C[0]; g.beginPath(); g.moveTo(x - w * m, y); g.quadraticCurveTo(x - w * 1.2 * m, y - h * 0.5 * m, x + s, y - h * m); g.quadraticCurveTo(x + w * 1.2 * m, y - h * 0.45 * m, x + w * m, y); g.closePath(); g.fill(); }); }
-function icep(g, x, y, h, w, l) { g.fillStyle = SH.id; poly(g, [x - w - 1, y, x + l, y - h - 2, x + w + 1, y]); g.fillStyle = SH.i; poly(g, [x - w, y, x + l, y - h, x + w, y]); g.fillStyle = SH.iw; poly(g, [x - w * 0.7, y, x + l, y - h, x - w * 0.05, y]); }
-X.kind('sh_half', { L: 0, draw: function (g, p, f, time, V) { var st = stOf(V, p, 'sh_half'), el = f * p.dur, a = env(el, p.dur, 0.3, 0.4), i, t = V.calmN ? 0.3 : time; if (!st || !st.at) return; var x = st.at.x * 16 + 8, y = st.at.y * 16 + 10, d = st.dir, R = 41, lo = 1 - 0.4 * u01((el - 1.5) * 2); at(g, x, y, 0, [d, 0.64], function () { g.globalAlpha = a * 0.5 * lo; g.fillStyle = SH.id; g.beginPath(); g.arc(0, 0, R, PI / 2, PI * 1.5); g.fill(); g.fillStyle = SH.fd; g.beginPath(); g.arc(0, 0, R, -PI / 2, PI / 2); g.fill(); g.globalAlpha = a * 0.45 * lo; g.fillStyle = SH.i; g.beginPath(); g.arc(0, 0, R - 5, PI / 2, PI * 1.5); g.fill(); g.fillStyle = SH.f; g.beginPath(); g.arc(0, 0, R - 5, -PI / 2, PI / 2); g.fill(); }); g.globalAlpha = a * lo; for (i = 0; i < 6; i++) { var z = PI / 2 + (i + 0.5) / 6 * PI; icep(g, x + d * cos(z) * R * 0.92, y + sin(z) * R * 0.6, 9 + 6 * hs(i, 3), 3.4, 2); z = -PI / 2 + (i + 0.5) / 6 * PI; flame(g, x + d * cos(z) * R * 0.92, y + sin(z) * R * 0.6, 11 + 5 * hs(i, 4), 4, t, i); } for (i = 0; i < 7; i++) { var v = (t * 0.6 + i / 7) % 1; g.globalAlpha = a * (1 - v) * 0.6; ball(g, SH.st, x + 3 * sin(v * 7 + i), y - R * 0.6 + i * R * 0.2 - 20 * v, 3 + 5 * v, 2.6 + 4 * v); } g.globalAlpha = 1; } });
-X.kind('sh_steam_go', { L: 1, draw: function (g, p, f, time, V, x, y) { for (var i = 0; i < 12; i++) { var z = i * 0.52, r = 30 * out(f * 1.8); g.globalAlpha = (1 - f) * 0.9; ball(g, i % 2 ? SH.st : '#e4dcd8', x + cos(z) * r, y - 5 + sin(z) * r * 0.7 - 14 * f, 8 * (1 - f * 0.6), 7 * (1 - f * 0.6)); } g.globalAlpha = 1; } });
-X.kind('sh_run', { L: 1, draw: function (g, p, f, time, V, x, y) { var el = f * p.dur, a = 1 - u01((el - p.dur + 0.3) * 3.4), i, t = V.calmN ? 0.3 : el, X1 = p.tx * 16 + 8, Y1 = p.ty * 16 + 10; for (i = 0; i < 9; i++) { var v = (i + 1) / 9, b = el - v * p.go; if (b < 0) continue; var cx = x + (X1 - x) * v, cy = y + 6 + (Y1 - y - 6) * v, nx = -(Y1 - y), ny = X1 - x, D = Math.sqrt(nx * nx + ny * ny) || 1, o = 7 + 13 * v; g.globalAlpha = a; icep(g, cx - nx / D * o * p.sd, cy - ny / D * o * p.sd * 0.7, (12 + 26 * v) * out(b * 8), 5 + 3 * v, 5); flame(g, cx + nx / D * o * p.sd, cy + ny / D * o * p.sd * 0.7, (12 + 24 * v) * out(b * 8), 5 + 3 * v, t, i); } g.globalAlpha = 1; } });
-X.kind('sh_berg', { L: 1, draw: function (g, p, f, time, V, x, y) { var el = f * p.dur, up = out(el * 4), b = el - p.hit, i, warm = u01((el - 0.55) / (p.hit - 0.55)); if (b < 0) { g.globalAlpha = 0.8; [[-28, 52, 13, -5], [27, 48, 13, 6], [-13, 78, 16, -3], [15, 72, 15, 4], [1, 98, 17, 0]].forEach(function (q) { icep(g, x + q[0], y + 14, q[1] * up, q[2], q[3]); }); g.globalAlpha = warm * 0.85; g.fillStyle = SH.f; poly(g, [x - 22, y + 14, x - 4, y + 14 - 64 * warm, x + 4, y + 14 - 84 * warm, x + 22, y + 14]); g.fillStyle = SH.fy; poly(g, [x - 11, y + 14, x, y + 14 - 54 * warm, x + 11, y + 14]); if (warm > 0) { g.globalAlpha = 1; g.fillStyle = SH.iw; star(g, x, y + 10, 10 + 5 * sin(el * 30)); } } else { var a = 1 - u01((b - 0.2) * 2.4); for (i = 0; i < 24; i++) { var z = i * 2.4, r = (40 + 90 * hs(i, 3)) * out(b * 2.2); at(g, x + cos(z) * r, y - 14 + sin(z) * r * 0.66 - 30 * b + 90 * b * b, i + b * 7, 1, function () { g.globalAlpha = a; if (i % 2) col(g, i % 4 === 1 ? SH.i : SH.iw, [-6, 5, 0, -9, 6, 4]); else { ball(g, SH.f, 0, 0, 5); ball(g, SH.fy, 0, 0, 2.6); } }); } g.globalAlpha = a * 0.8; ball(g, SH.st, x, y - 6, 58 * out(b * 3), 40 * out(b * 3)); } g.globalAlpha = 1; } });
+var SH = { i: '#73eaff', iw: '#f4ffff', f: '#ff5229', fy: '#ffdc58' }, shRound = Math.round;
+// 얼음은 면을 깎고, 불길은 두 갈래로 갈랐다. 같은 줄의 같은 빛은 한 번에 칠한다.
+function shRows(rows) {
+  var spans = [];
+  rows.forEach(function (r, y) { for (var i = 0, j; i < r.length; i = j) {
+    for (j = i + 1; r[j] === r[i]; j++) {}
+    if (+r[i]) spans.push([i - 6, j - 6, y, +r[i]]);
+  } });
+  return spans;
+}
+var shIce = shRows(['000005500000','000054520000','000544552000','005444533200','054444533320','544445523332','554455322332','145553322321','145533322211','153333322211','153333222311','153332223311','143322233321','143222333211','012223322110','001222211100']);
+var shFire = shRows(['000000020000','000000220000','000002200000','000023200000','000223320000','000233320020','002334332020','202334432220','222344433320','123344343332','123443344332','123443454332','123444554321','012345554321','001234443210','000122222100']);
+var shBlue = ['', '#163775', '#2868bc', '#39c3ef', '#92f9ff', SH.iw], shRed = ['', '#9c1740', '#f33621', '#ff8417', SH.fy, '#fffcd2'];
+function shDraw(g, fire, x, y, w, h, lean, t, heat) {
+  var A = fire ? shFire : shIce, i, q, v, dx, top, btm, l, r;
+  for (i = 0; i < A.length; i++) {
+    q = A[i]; v = 1 - q[2] / 16; top = shRound(y - v * h); btm = shRound(y - (v - 1 / 16) * h);
+    if (top === btm) continue;
+    dx = x + lean * v + (fire ? w * v * sin(t - v * 7) * 0.44 : 0);
+    l = shRound(dx + q[0] * w / 6); r = shRound(dx + q[1] * w / 6);
+    if (r > l) box(g, (fire || v < heat ? shRed : shBlue)[q[3]], l, top, r - l, btm - top);
+  }
+}
+// 뜨거운 쪽과 찬 쪽은 맞은 칸의 실제 방향을 따른다. 경계는 적의 발밑까지 보이게 둔다.
+X.kind('sh_half', { L: 0, ink: true, draw: function (g, p, f, time, V) {
+  var u = V.sim.byId[p.tid], st = K.has(u, 'sh_half'); if (!st || !st.at || u.dead) return;
+  var x = st.at.x * 16 + 8, y = st.at.y * 16 + 10, d = st.dir, a = env(p.t, p.dur, 0.22, 0.45), t = V.calmN ? 0 : p.t, i, w, j, v;
+  g.globalAlpha = a * 0.34;
+  for (i = -26; i < 26; i += 2) {
+    w = shRound(40 * Math.sqrt(1 - (i + 1) * (i + 1) / 676));
+    box(g, '#46beff', x, y + i, -w * d, 2); box(g, SH.f, x, y + i, w * d, 2);
+    box(g, SH.iw, x - w * d, y + i, 2 * d, 2); box(g, SH.fy, x + w * d, y + i, -2 * d, 2);
+  }
+  g.globalAlpha = a * 0.75; box(g, SH.iw, x, y - 26, 1, 52);
+  for (i = -2; i <= 2; i += V.lite ? 2 : 1) {
+    j = i * 11; w = (38 - i * i * 4) * d;
+    shDraw(g, 0, x - w, y + j, 4, 11 + 5 * hs(i, 3), -4 * d);
+    shDraw(g, 1, x + w, y + j, 5, 13 + 2 * sin(t * 8 + i), 3 * d, t * 10 + i);
+    v = (t + (i + 2) * 0.37) % 1; g.globalAlpha = a * 0.55 * (1 - v);
+    box(g, SH.iw, x - 2 + shRound(3 * sin(7 * v)), y + j - shRound(v * 14), 4, 3); g.globalAlpha = a * 0.75;
+  }
+  g.globalAlpha = 1;
+} });
+// 발밑에서부터 달린 얼음이 솟고, 그 뒤로 불길이 휘돌아 반대편을 덮는다.
+X.kind('sh_run', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  if (p.owner.dead) return;
+  var i, j, n = V.lite ? 4 : 7, t = V.calmN ? 0 : p.t * 12, v, b, d, cx, cy;
+  for (j = 0; j < 2; j++) for (i = 1; i <= n; i++) {
+    v = i / n; b = p.t - (j ? p.go + (p.hit - p.go) * v : p.go * v) + 0.09;
+    if (b <= 0 || b > 0.53) continue;
+    d = (j ? 1 : -1) * p.dir;
+    cx = x + (p.tx * 16 + 8 - x) * v + d * (j ? 17 : 8) * v * v;
+    cy = y + 6 + (p.ty * 16 + 5 - y) * v + d * 13 * sin(PI * v);
+    g.globalAlpha = u01((0.53 - b) * 3.8);
+    if (!j && i === n) {
+      shDraw(g, 0, cx + d * 14, cy - 3, 9, 32 * out(b * 9), d * 13);
+      shDraw(g, 0, cx, cy, 10, 47 * out(b * 8), d * 5);
+      shDraw(g, 0, cx + d * 7, cy + 3, 6, 21 * out(b * 6), d * 5);
+    } else shDraw(g, j, cx, cy, 4 + 5 * v, (10 + (j ? 26 : 15) * v) * out(b * 7), d * v * 8, t + i);
+  }
+  g.globalAlpha = 1;
+} });
+// 산을 세운 뒤 불씨가 날아와 닿은 곳부터 얼음 속의 금을 밝힌다.
+var shPeaks = [[-18, 46, 12, -12], [18, 42, 11, 10], [0, 68, 16, 2], [-26, 27, 9, -14], [25, 30, 10, 14], [-10, 33, 10, -6], [9, 23, 10, 4]];
+X.kind('sh_berg', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  if (p.owner.dead) return;
+  var v = (p.t - p.go) / (p.hit - p.go), heat = u01((v - 0.37) * 1.7), i, q, up, w, cx, cy;
+  for (i = 0; i < shPeaks.length; i++) {
+    q = shPeaks[i]; up = out(p.t / p.go - i * 0.045);
+    shDraw(g, 0, x + q[0] * up, y + 13 - Math.abs(q[0]) * 0.24, q[2] * up, q[1] * up, q[3] * up, 0, heat - Math.abs(q[0]) / 40);
+  }
+  if (v <= 0) return;
+  for (i = V.calmN || V.lite ? 0 : 5; i >= 0; i--) {
+    w = u01(v / 0.37 - i * 0.045); cx = shRound(x + (p.tx - p.x) * 16 * (1 - w)); cy = shRound(y + (p.ty - p.y) * 16 * (1 - w) + 10 * w - 20 * sin(w * PI));
+    box(g, i ? SH.f : SH.fy, cx - 2, cy - 2, 4 - i * 0.5, 4 - i * 0.5);
+  }
+  shDraw(g, 1, cx, cy + 3, 5 + 8 * heat, 13 + 33 * heat, 0, V.calmN ? 0 : v * 14);
+  K.G.orb(g, cx, cy - heat * 17, 9 + heat * 18, SH.f, 0.85);
+} });
+// 김은 경계를 넘은 칸에서만 짧게 터진다. 마지막 타격은 양옆으로 터지고 눈과 불티가 늦게 떨어진다.
+function shBurst(g, p, f, time, V, x, y) {
+  var big = p.big, steam = p.k === 'sh_steam_go', n = V.lite || V.calmN ? 7 : big ? 17 : 12, i, z, cx, cy, w, r, a = out(f * 2.2), d = V.calmN ? 0.6 : 1;
+  if (!steam) K.G.glow(g, x, y - 4, big ? 46 : 32, SH.fy, u01(1 - f * 4));
+  for (i = 0; i < n; i++) {
+    z = PI * 2 * i / n; r = (0.17 + 0.83 * a) * d * (steam ? 22 : (big ? 61 : 40) * (0.65 + hs(i, 4) * 0.65));
+    cx = shRound(x + r * cos(z)); cy = shRound(y - 3 + r * sin(z) * 0.55 - 21 * a);
+    g.globalAlpha = u01(1 - f * (steam ? 1 : 2.5)) * 0.78;
+    w = shRound(3 + a * 4); box(g, '#b9ddfa', cx - w, cy, w * 2, 3);
+    box(g, SH.iw, cx - w + 2, cy - 3, w * 2 - 2, 4); box(g, SH.iw, cx - 1, cy - 5, 3, 2);
+    if (steam) continue;
+    g.globalAlpha = u01((1 - f) * 2); w = (big ? 6 : 4) * (1 - f) * (0.5 + 0.8 * hs(i, 5));
+    cy += (big ? 82 : 53) * f * f - 19 * hs(i, 2) * a;
+    shDraw(g, big ? i % 2 : cos(z) * p.dir > 0, cx, cy, w, w * 2.6, cos(z) * w * 2, V.calmN ? i : i + f * 8);
+  }
+  g.globalAlpha = 1;
+}
+X.kind('sh_steam_go', { L: 1, ink: true, draw: shBurst });
+X.kind('sh_burst', { L: 1, ink: true, draw: shBurst });
 both(function (big) { K.reg('shoto', big, { motion: big ? '얼음 산에 불씨를 대어 터뜨리기' : '땅을 반으로 갈라 얼리고 태우기',
-  cast: function (c) { open(c).dim(c.Z + 0.3).castPose(SH.i).pose('sink', 0.4, 3).sfx('iceShot'); var s = c.cx < c.ux ? -1 : 1; if (big) c.fx('sh_berg', { x: c.cx, y: c.cy, hit: c.Z, dur: c.Z + 0.65 }); else c.fx('sh_run', { x: c.ux, y: c.uy, tx: c.cx, ty: c.cy, sd: s, go: c.T[0], dur: 1.35 }); },
-  beat: function (c, i, L) { if (big && L) { bang(c, true, 'boom', c.cx, c.cy, SH.iw, [SH.f, SH.i, SH.fy], -PI / 2, 3); c.sfx('iceBreak'); return; } c.boom(i ? 'fire' : 'freeze').shake(0.2).stop(0.04); chips(c, i ? [SH.f, SH.fy] : [SH.i, SH.iw], 5); c.light(c.cx + (i ? 1.4 : -1.4), c.cy, 32, i ? SH.f : SH.i, 0.6, 0.4); } }); });
+  cast: function (c) {
+    open(c).dim(c.Z + 0.3).castPose(SH.i).pose('sink', 0.4, 3).sfx('iceShot');
+    c.shDir = c.cx < c.u.x ? -1 : 1;
+    c.sh = c.fx(big ? 'sh_berg' : 'sh_run', { x: big ? c.cx : c.ux, y: big ? c.cy : c.uy, tx: big ? c.ux : c.cx, ty: big ? c.uy : c.cy, owner: c.u, dir: c.shDir, go: c.T[0], hit: c.Z, dur: c.Z + 0.25 });
+  },
+  cancel: function (c) { if (c.sh) c.sh.dur = 0; },
+  beat: function (c, i, L) {
+    if (L) {
+      if (c.sh) c.sh.dur = 0;
+      c.fx('sh_burst', { x: c.cx, y: c.cy, big: big, dir: c.shDir, dur: big ? 0.96 : 0.64 });
+      if (big) { bang(c, true, 'boom', c.cx, c.cy, SH.iw, [SH.f, SH.i, SH.fy], -PI / 2, 3); c.sfx('iceBreak'); return; }
+    }
+    c.boom(i ? 'fire' : 'freeze').shake(0.2).stop(0.04); chips(c, i ? [SH.f, SH.fy] : [SH.i, SH.iw], 5); c.light(c.cx + (i ? 1.4 : -1.4) * c.shDir, c.cy, 32, i ? SH.f : SH.i, 0.6, 0.4);
+  }
+}); });
 
 // ───────── 이이다 ─────────
 var II = { b: '#4aa0ff', d: '#1c3c7a', w: '#f8fbff', s: '#c8d4e4', k: '#1a2234', y: '#ffd24a' };

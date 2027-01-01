@@ -500,24 +500,113 @@ X.kind('pr_snow', { L: 1, draw: function (g, p, f, time, V, x, y) {
     } });
 });
 
-// ── 크롱: 꼬리가 남기는 초록 둥근 바람 자국, 발 구르기 흔들림 ──
-X.kind('cr_tail', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a = f < 0.7 ? 1 : (1 - f) / 0.3, sp = out(f) * PI * 2 * p.dir, R = p.r;
-  g.save(); g.translate(x, y - 2); g.scale(1, 0.6);
-  moon(g, 0, 0, R, p.a0 + sp, 2.4, R * 0.34, '#5ac85a', a * 0.7); moon(g, 0, 0, R - 2, p.a0 + sp, 1.8, 5, '#e0ffd8', a);
-  var ex = cos(p.a0 + sp + 1.1 * p.dir) * (R - 2), ey = sin(p.a0 + sp + 1.1 * p.dir) * (R - 2); g.globalAlpha = a; g.fillStyle = '#3a9a3a'; ell(g, ex, ey, 10, 10, 0, 0, PI * 2); g.fill();      // 꼬리 끝
+// ── 크롱: 발밑의 잔디가 들리고, 꼬리 바람을 탄 잎이 마지막에 바깥으로 풀린다 ──
+(function () {
+var M = DS.ultMotion;
+function dot(g, x, y, w, h, col) {
+  g.fillStyle = col; g.fillRect(Math.round(x - w / 2), Math.round(y - h / 2), w, h);
+}
+function leaf(g, x, y, t, gold) {
+  var d = cos(t) < 0 ? -1 : 1, k = sin(t) < 0 ? -1 : 1;
+  dot(g, x, y + 1, 6, 3, '#124736');
+  dot(g, x, y, 5, 4, gold ? '#ff9031' : '#43bd48');
+  dot(g, x + d, y + k, 5, 2, gold ? '#ffce48' : '#b4f442');
+  dot(g, x + d * 3, y + k * 2, 2, 1, '#fff975');
+  dot(g, x - d, y, 2, 1, '#fffed8');
+}
+// 발구름은 곁의 땅만 뒤집는다. 쓸고 난 자리에는 흙과 잘린 풀의 단면이 내려앉는다.
+X.kind('cr_turf', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  if (!M.visibleCaster(V, p.a)) return;
+  var t = V.calmN ? 0.35 : f, lite = M.compact(V), n = p.step ? 9 : p.a.big ? 16 : 12;
+  g.save(); g.translate(x, y + 5);
+  for (var i = 0; i < n; i++) {
+    var z = (i + p.i * 0.35 + hs(i, 6) * 0.69) * 2 * PI / n, dx = cos(z), dy = sin(z);
+    // 가까운 조각부터 일어서고 무거운 덩이는 늦게 내려앉는다.
+    var depth = hs(i, 4), mass = hs(i, 3), u = u01((t - depth * 0.14) / (0.53 + 0.36 * mass));
+    if (!u) continue;
+    var r = p.r * (0.74 + 0.29 * depth) * (0.7 + 0.3 * out(u * 2));
+    var h = Math.round((p.step ? 7 + p.i + mass * 6 : 4 + mass * (p.a.big ? 14 : 7)) * 4 * u * (1 - u));
+    var px = dx * r, py = dy * r * 0.63, w = Math.round(4 + 7 * mass), lean = dx * h * (0.35 + depth * 0.43);
+    g.globalAlpha = u01((1 - f) * 3) * (0.48 + 0.51 * sin(PI * u));
+    dot(g, px, py + 1, w + 3, 3, '#302322');
+    for (var j = 0; j < h; j += 2) {
+      var bx = px + lean * j / h, width = Math.round(w * (0.55 + 0.45 * j / h));
+      dot(g, bx, py - j, width + 1, 3, j < 3 ? '#4c2a27' : '#844329');
+      dot(g, bx - width * 0.27, py - j, Math.ceil(width / 3), 2, j + 4 < h ? '#ae5427' : '#ee9b42');
+    }
+    for (j = -1; j <= 1; j++) {
+      var sy = py - h + j * dx * Math.min(3, h * 0.26), sx = px + lean + j * w / 3;
+      dot(g, sx, sy, Math.ceil(w / 3) + 1, 3, '#438132');
+      dot(g, sx, sy - 1, Math.ceil(w / 3), j ? 1 : 2, '#d9f154');
+    }
+    if (!lite && h) dot(g, px + dx * h, py - h * 1.4, 2, 2, '#ffe37e');
+  }
+  g.restore();
+} });
+// 갈수록 넓어지는 바람의 등은 짙은 녹색, 날은 햇빛이 비치게 얇게 그린다.
+X.kind('cr_tail', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  if (!M.visibleCaster(V, p.a)) return;
+  var calm = V.calmN, lite = M.compact(V), t = calm ? 0.3 : f, d = p.dir;
+  var a = p.pre ? sin(f * PI) : u01((1 - f) * 4), r = p.r * (p.pre ? 1 - t * 0.54 : 0.83 + 0.17 * out(t * 4));
+  var tip = d * (p.pre ? 1.1 - 1.7 * t : PI * 2 * (1.25 - 0.25 * t) * t);
+  var n = lite ? 38 : 76, span = p.pre ? 1.6 : p.fin ? 4.2 : 3.1, big = p.a.big;
+  g.save(); g.translate(x, y - 2);
+  // 같은 색은 한꺼번에 칠해 바람이 겹치는 곳도 뒤가 비치게 한다.
+  var cols = ['#084738', '#0abc78', '#96f02e', big ? '#ffdc44' : '#efff8f', '#fffde6'];
+  for (var j = 0; j < (lite ? 4 : 5); j++) {
+    g.beginPath();
+    for (var i = 0; i <= n; i++) {
+      var u = i / n, z = tip - d * (1 - u) * span;
+      var w = (p.pre ? 4 : p.fin ? 12 : 9) * u * sqrt(u01((1 - u) * 7));
+      var rr = r + (j === 4 ? w + 4 : (j - 1) * w * 0.29) - 7 * u * u * u;
+      var m = Math.round(j < 3 ? 2 + w * (1.1 - j * 0.21) : j === 3 ? 2 + w * 0.14 : 2);
+      if (j === 4 && i % 17 < 6) continue;
+      g.rect(Math.round(rr * cos(z) - m / 2), Math.round(rr * sin(z) * 0.6 - m / 2), m, m);
+    }
+    g.globalAlpha = a * (j === 0 ? 0.54 : 0.8); g.fillStyle = cols[j]; g.fill();
+  }
+  for (i = 1; i < (lite ? 3 : 5); i++) {
+    z = tip - d * span * i / 5;
+    leaf(g, cos(z) * (r - 12), sin(z) * (r - 12) * 0.6, z, big);
+  }
+  g.restore();
+} });
+// 잎은 접선 방향으로 휘어 나간 뒤 속도를 잃고 흩어져 떨어진다.
+X.kind('cr_leaves', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  if (!M.visibleCaster(V, p.a)) return;
+  var big = p.a.big, n = M.compact(V) ? 6 : big ? 18 : 11;
+  g.save(); g.translate(x, y + 4);
+  for (var i = 0; i < n; i++) {
+    var t = V.calmN ? 0.44 : u01(f * (1.28 - hs(i, 3) * 0.28));
+    var z = i * 2 * PI / n + p.dir * out(t) * 1.5, r = 18 + (big ? 46 : 31) * out(t) - i % 4 * 3;
+    var h = sin(t * PI) * (8 + hs(i, 7) * (big ? 33 : 18));
+    g.globalAlpha = fade(f, 0.12, 0.36) * (1 - t * t);
+    leaf(g, r * cos(z), r * sin(z) * 0.56 - h, z + t * 9, !(i % 3));
+  }
   g.restore();
 } });
 [false, true].forEach(function (big) {
-  var S = DS.SKILLS[DS.wiUlt('crong', big)], B = S.beats, n = B.length, R = 2.4 * 16;
+  var B = DS.SKILLS[DS.wiUlt('crong', big)].beats;
   K.reg('crong', big, { motion: big ? '쿵쿵쿵 발 구르고 꼬리 세 바퀴' : '꼬리를 크게 두 바퀴 휘두르기',
-    cast: function (c) { con(c); c.dim(B[n - 1] + 0.5).sfx('swoosh'); if (!c.calm) c.pose('shake', B[0] - 0.05, 1); },
+    cast: function (c) {
+      con(c); c.dim(B[B.length - 1] + 0.5).sfx('swoosh');
+      M.windup(c, 'shake', B[0] - 0.05, 1);
+      var a = M.bindCast(c, 'cr', null, { big: big });
+      c.fx('cr_tail', { a: a, x: c.ux, y: c.uy, r: 25, pre: true, dir: 1, dur: B[0] });
+    },
     beat: function (c, i, L) {
-      if (big && i < 3) { c.fx('shock', { x: c.ux, y: c.uy, r0: 4, r: 20, w: 2, c: '#5ac85a', dust: '#8a7a5a', dur: 0.35 }); c.sfx('slam').shake(0.1); return; }
-      c.fx('cr_tail', { x: c.ux, y: c.uy, r: R * (big ? 0.8 + 0.12 * (i - 3) : 1), a0: 0, dir: i % 2 ? -1 : 1, dur: 0.4 });
+      var a = c.cr, step = big && i < 3, d = i % 2 ? -1 : 1;
+      var r = step ? 17 + i * 2 : big ? 30 + (i - 3) * 6 : L ? 39 : 35;
+      if (step || L) c.fx('cr_turf', { a: a, x: c.ux, y: c.uy, r: r, i: i, step: step, dur: step ? 0.26 : 0.79 });
+      if (step) { c.sfx('slam').shake(0.1); return; }
+      c.fx('cr_tail', { a: a, x: c.ux, y: c.uy, r: r, dir: d, fin: L, dur: L ? 0.43 : B[i + 1] - B[i] });
+      if (L) c.fx('cr_leaves', { a: a, x: c.ux, y: c.uy, dir: d, dur: big ? 0.94 : 0.78 });
       c.hits(function (x, y) { c.burst(x, y, ['#5ac85a', '#e0ffd8'], c.lite ? 2 : 4, { spd: 60, up: 30, life: 0.4 }); }, 8); c.sfx(L ? 'slam' : 'whirl').shake(L ? 0.22 : 0.1);
-    } });
+    },
+    cancel: function (c) { M.cancelCast(c); }
+  });
 });
+})();
 
 // ── 도라에몽: 주머니에서 튀어나오는 것들, 높이 든 도구 (상태 조각), 작은 나무 문 ──
 X.kind('dr_items', { L: 1, draw: function (g, p, f, time, V, x, y) {
@@ -544,7 +633,7 @@ X.kind('dr_door', { L: 1, draw: function (g, p, f, time, V, x, y) {
 [false, true].forEach(function (big) {
   var S = DS.SKILLS[DS.wiUlt('doraeng', big)], B = S.beats;
   K.reg('doraeng', big, { motion: big ? '작은 나무 문을 열어 도구 둘을 꺼내기' : '배 주머니를 뒤져 도구 하나를 꺼내기',
-    cast: function (c) { con(c); c.castPose('#3aa0ff').sfx('pop' in {} ? 'pop' : 'spawn'); c.fx(big ? 'dr_door' : 'dr_items', big ? { x: c.ux + (c.dx >= 0 ? 1 : -1) * 0.8, y: c.uy, dur: B[1] + 1.0 } : { x: c.ux, y: c.uy, dur: B[1] + 0.2 }); },
+    cast: function (c) { con(c); c.castPose('#3aa0ff').sfx('spawn'); c.fx(big ? 'dr_door' : 'dr_items', big ? { x: c.ux + (c.dx >= 0 ? 1 : -1) * 0.8, y: c.uy, dur: B[1] + 1.0 } : { x: c.ux, y: c.uy, dur: B[1] + 0.2 }); },
     beat: function (c, i) { c.who(true, function (x, y) { c.burst(x, y - 0.5, ['#3aa0ff', '#ffffff', '#ffe14a'], c.lite ? 1 : 3, { spd: 14, up: 30, life: 0.5 }); }, 10); c.sfx(i ? 'buff' : 'heal'); } });
 });
 

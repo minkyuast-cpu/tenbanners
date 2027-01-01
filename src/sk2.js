@@ -222,6 +222,33 @@ K.reg = function (id, big, spec) { spec.guest = id; spec.tier = big ? 5 : 4; spe
 if (typeof document === 'undefined' || !DS.skfx || !DS.View) return;
 // ═════════ 화면 ═════════
 var X = DS.skfx, V = DS.View.prototype, PI2 = Math.PI * 2;
+// 갬빗과 라이토의 표식은 연출 시간이 아닌 전투의 예약 한 건을 따라간다.
+// riftFlow가 같은 예약의 wiDoomEnd를 받으면 breakAt과 터진 자리를 남기고 burst를 부른다.
+K.trackDoom = function (c, big, kind, burst) {
+  c.readBeat = function (ctx, events, i) {
+    var pending = ctx.V.sim._wDmL || [];
+    while (++i < events.length) {
+      var e = events[i];
+      if (DS.ultMotion.beatBoundary(e.t)) break;
+      if (e.t !== 'wiDoom' || e.by !== ctx.u.id) continue;
+      for (var j = pending.length - 1; j >= 0; j--) {
+        var mark = pending[j];
+        if (mark.by !== ctx.u || mark.v.id !== e.id) continue;
+        ctx.fx(kind, { x: mark.v.x, y: mark.v.y, tid: e.id, mark: mark, ctx: ctx, burst: burst,
+          a: { seed: e, big: big }, dur: e.dur + 1.36 });
+        break;
+      }
+    }
+  };
+};
+// 이미 심은 힘은 시전자가 쓰러져도 남는다. 취소되거나 대상이 사라지면 거둔다.
+K.doomPoint = function (V, p) {
+  if (p.a.breakAt != null) return [p.a.x, p.a.y];
+  var w = V.vu[p.tid], list = V.sim._wDmL;
+  if (!w || w.gone || w.u.veil || w.u.dead || !list || list.indexOf(p.mark) < 0) return null;
+  return [w.x * 16 + 8, w.y * 16 + 8];
+};
+
 // 승패가 나면 그림 시계가 멎는다. 이 뒤에 실리는 조각(sk2 의 것)은 판이 끝나면 그리지 않는다 (얼어붙어 남지 않게)
 // 엔진의 공용 조각(orb, ring …)도 sk2 기술이 낸 것은 판이 끝나면 걷는다 (skDraw 의 battleOnly)
 if (X.Ctx) { var CP = X.Ctx.prototype, fx0 = CP.fx; CP.fx = function () { var p = fx0.apply(this, arguments); if (p && this.S && this.S.sk2) p.battleOnly = 1; return p; }; }

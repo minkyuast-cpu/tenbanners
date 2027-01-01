@@ -239,40 +239,97 @@ function blob(g, x, y, rx, ry, col, al, wob, t, n) {
   g.fill();
 }
 
-// ── 미호크: 적까지 그어지는 검은 선, 그리고 내리긋는 검은 초승달 ──
-X.kind('mh_aim', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var x1 = tx(p.x1), y1 = tx(p.y1) - 4, k = out(u01(f / 0.7)), a = f < 0.85 ? 1 : (1 - f) / 0.15, dx = x1 - x, dy = y1 - y, L = sqrt(dx * dx + dy * dy) || 1;
-  g.save(); g.globalAlpha = a * 0.25; g.fillStyle = '#ffffff'; g.translate(x, y - 4); g.rotate(atan2(dy, dx));
-  g.fillRect(0, -1.5, L * k, 3); g.globalAlpha = a; g.fillStyle = '#05050a'; g.fillRect(0, -0.5, L * k, 1);
-  if (p.far) { g.globalAlpha = a * 0.6; g.fillRect(L * k, -0.5, 180 * k, 1); }
-  g.globalAlpha = a * (0.4 + 0.6 * (f > 0.6 ? 1 : 0)); g.fillStyle = '#e8ecf6'; g.fillRect(L * k - 2, -2, 4, 4);
+// ── 미호크: 팽팽한 검은 선에 날이 한 번 지나가고, 한 박자 늦게 땅이 벌어진다 ──
+var mhBlack = '#060810', mhSilver = '#c5eeff', mhGold = '#ffda80';
+X.kind('mh_aim', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var w = V.vu[p.by]; if (!w || w.gone || w.u && w.u.dead) return;
+  var k = V.calmN ? 1 : out(u01(f * 2)), d = p.dist * k, len = d + (p.big ? 200 * k : 0);
+  var gap = V.calmN ? 4 : Math.round(8 - 7 * f * f), c = p.big ? mhGold : mhSilver, i, j;
+  g.save(); g.translate(x, y - 4); g.rotate(p.a); g.globalAlpha = u01((1 - f) * 10);
+  g.fillStyle = c; g.fillRect(1, -1, len, 2); g.fillStyle = mhBlack; g.fillRect(0, -0.65, len, 1.3);
+  g.translate(d, 0);
+  // 위아래 두 날이 닫히며 조준점 하나만 남는다.
+  for (i = 0; i < 2; i++) {
+    g.scale(1, -1);
+    for (j = 0; j < (p.big ? 6 : 4); j++) {
+      g.fillStyle = mhBlack; g.fillRect(-j * 2 - 3, gap + j - 1, 5, 2); g.fillRect(j * 2 - 2, gap + j - 1, 5, 2);
+      g.fillStyle = j < 2 ? '#ffffff' : c; g.fillRect(-j * 2 - 2, gap + j, 3, 1); g.fillRect(j * 2 - 1, gap + j, 3, 1);
+    }
+  }
+  g.fillStyle = '#ffffff'; g.fillRect(-1, -2, 2, 4); g.fillRect(-2, -1, 4, 2);
+  if (!V.calmN && !V.lite) K.G.flare(g, 0, 0, 3 + 12 * f * f, c, f);
   g.restore();
 } });
-X.kind('mh_cut', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a = f < 0.15 ? f / 0.15 : (1 - f) / 0.85, sw = 2.2 * out(u01(f / 0.2)), R = p.r;
-  g.save(); g.translate(x, y - 8);
-  moon(g, 0, 0, R + 6, p.a, sw, R * 0.4, '#e8ecf6', a * 0.25);
-  moon(g, 0, 0, R, p.a, sw, R * 0.34, '#05050a', a);
-  moon(g, 0, 0, R - 2, p.a, sw * 0.9, 2, '#ffffff', a * 0.9);
+X.kind('mh_cut', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var r = p.big ? 43 : 32, q = V.calmN ? 0.45 : out(f), a = u01((1 - f) * 2);
+  var top = V.calmN ? -1 : -1 + 1.6 * u01((f - 0.48) * 2), tip = V.calmN ? 1 : 0.08 + 0.92 * out(u01(f * 4));
+  // 날끝과 등 사이의 비율로 검은 쇠와 빛을 받는 면을 깎는다. 등은 끝이 닿고 나서 따라간다.
+  function bevel(lo, hi, col, start, end) {
+    var i, u, t, n = V.lite ? 12 : 24;
+    g.fillStyle = col; g.beginPath();
+    for (i = 0; i <= n * 2 + 1; i++) {
+      u = start + (end - start) * (i <= n ? i : n * 2 + 1 - i) / n;
+      t = (u - top) / (tip - top);
+      g.lineTo(Math.round(r * (0.32 * u - 0.77 * u * u - (i <= n ? lo : hi) * 4 * t * (1 - t) * a)), Math.round(u * r));
+    }
+    g.fill();
+  }
+  g.save(); g.translate(x, y - 4); g.rotate(p.a); g.scale(1, cos(p.a) < 0 ? -1 : 1);
+  g.translate(Math.round(r * (0.05 + q * (p.big ? 1.14 : 0.95))), 0); g.globalAlpha = a;
+  if (!V.lite && !V.calmN) K.G.glow(g, 0, 0, r * 0.6, '#62e8ef', 0.64, 1.65);
+  bevel(-0.04, 0.4, '#ffffff', top, tip);
+  bevel(0.01, 0.39, p.big ? '#50f4db' : mhSilver, top, tip);
+  bevel(0.06, 0.38, '#304762', top, tip);
+  bevel(0.12, 0.38, mhBlack, top, tip);
+  if (p.big) bevel(0.29, 0.32, mhGold, top + (tip - top) * 0.1, tip - (tip - top) * 0.1);
+  if (!V.calmN && !V.lite) {
+    var v = top + (tip - top) * u01(q * 1.5);
+    K.G.flare(g, r * (0.32 * v - 0.77 * v * v), v * r, 11, mhSilver, a);
+  }
   g.restore();
 } });
-X.kind('mh_scar', { L: 0, draw: function (g, p, f, time, V, x, y) {
-  var a = f < 0.5 ? 1 : (1 - f) / 0.5, L = p.len * out(u01(f / 0.12));
-  g.save(); g.translate(x, y + 4); g.rotate(p.a); g.globalAlpha = a * 0.7; g.fillStyle = '#05050a'; g.fillRect(-4, -1.5, L, 3);
-  g.globalAlpha = a * 0.5; g.fillStyle = '#e8ecf6'; g.fillRect(-4, -0.3, L, 0.8); g.restore();
+X.kind('mh_scar', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var q = V.calmN ? 1 : out(u01(f * 8)), a = u01((1 - f) * 2), len = (p.big ? 154 : 60) * q;
+  var c = p.big ? mhGold : mhSilver, i, j, d, h, w, r = (p.big ? 10 : 3) * q * a;
+  g.save(); g.translate(x, y + 4); g.rotate(p.a); g.globalAlpha = a;
+  g.fillStyle = mhBlack; g.beginPath(); g.moveTo(-21, 0); g.lineTo(2, -r); g.lineTo(len, 0); g.lineTo(2, r); g.fill();
+  // 각성 때에는 깎인 돌의 윗면과 안쪽 벽을 나눠, 적이 밀려난 뒤에도 틈의 깊이가 보이게 한다.
+  if (p.big) for (i = 0; i < 2; i++) {
+    g.scale(1, -1);
+    for (j = -15; j < len; j += w) {
+      d = hs(j, i + 3); w = (V.lite ? 11 : 6) + Math.round(d * 6);
+      h = Math.round(r * (1 - (j < 0 ? -j / 20 : j / len)) * (0.7 + d * 0.5));
+      if (h < 1) continue;
+      g.fillStyle = mhBlack; g.beginPath(); g.moveTo(j - 3, h); g.lineTo(j, 0); g.lineTo(j + w, 0); g.lineTo(j + w - 1, h * 0.8); g.fill();
+      g.fillStyle = '#334052'; g.beginPath(); g.moveTo(j - 2, h); g.lineTo(j + 2, h * 0.35); g.lineTo(j + w - 1, h * 0.8); g.fill();
+      g.fillStyle = d > 0.5 ? '#92adad' : '#5f7782'; g.beginPath(); g.moveTo(j - 3, h); g.lineTo(j + 2, h + 3 * a); g.lineTo(j + w, h * 0.8); g.fill();
+      g.fillStyle = c; g.fillRect(j, h, 3, 1);
+    }
+  }
+  g.globalAlpha = a * (1 - f); g.fillStyle = c; g.fillRect(-17, -0.5, len + 17, 1);
+  if (!V.calmN && !V.lite) {
+    K.G.glow(g, 6, 0, 34, c, 0.76, p.big ? 0.32 : 0.15);
+    K.G.streak(g, -19, 0, len, 0, 3, c, u01(1 - f * 4));
+  }
+  g.restore();
 } });
 [false, true].forEach(function (big) {
   var S = DS.SKILLS[DS.wiUlt('mihawk', big)], B = S.beats;
   K.reg('mihawk', big, { motion: big ? '세상 끝까지 겨누고 한 칼로 가르기' : '가만히 겨누고 단 한 번 내리긋기',
     cast: function (c) { con(c); c.dim(B[1] + 1.2).sfx('dark');
-      c.fx('mh_aim', { x: c.ux, y: c.uy, x1: c.cx, y1: c.cy, far: big, dur: B[0] });
+      c.aim = c.fx('mh_aim', { x: c.ux, y: c.uy, x1: c.cx, y1: c.cy, a: c.ang, dist: c.dist * 16, by: c.u.id, big: big, dur: B[0] });
       if (!c.calm) c.pose('sink', B[0] - 0.05, 1); },
-    beat: function (c, i, L) {
-      if (!i) { var a = atan2(c.cy - c.uy, c.cx - c.ux); c.stop(big ? 0.12 : 0.08).sfx('slash');
-        c.hits(function (x, y) { c.fx('mh_cut', { x: x, y: y, r: big ? 40 : 30, a: a - PI / 2 + 0.5, dur: 0.55 }); c.light(x, y, 30, '#e8ecf6', 0.5, 0.25); }, 2);
-        c.fx('mh_scar', { x: c.cx, y: c.cy, a: a, len: big ? 140 : 70, dur: big ? 1.4 : 0.9 }); c.shake(big ? 0.3 : 0.2); return; }
-      c.hits(function (x, y) { c.burst(x, y - 0.4, ['#05050a', '#e8ecf6', '#8890a0'], c.lite ? 3 : 7, { spd: 70, up: 20, life: 0.45 }); }, 8);
-      c.boom('slam').shake(big ? 0.34 : 0.22); if (big) c.wash('#05050a', 0.12, 0.6);
+    cancel: function (c) { if (c.aim) c.aim.t = c.aim.dur; },
+    beat: function (c, i) {
+      if (c.u.dead) return;
+      if (!i) {
+        c.stop(big ? 0.12 : 0.08).sfx('slash');
+        c.hits(function (x, y) { c.fx('mh_cut', { x: x, y: y, big: big, a: c.ang, dur: 0.55 }); c.light(x, y, 30, '#e8ecf6', 0.5, 0.25); }, 2);
+        c.shake(big ? 0.3 : 0.2); return;
+      }
+      c.fx('mh_scar', { x: c.cx, y: c.cy, a: c.ang, big: big, dur: big ? 1.4 : 0.9 });
+      if (!c.calm) c.hits(function (x, y) { c.burst(x, y - 0.4, [mhBlack, mhSilver, '#8890a0'], c.lite ? 3 : 7, { spd: 70, up: 20, life: 0.45 }); }, 8);
+      c.boom('slam').shake(big ? 0.34 : 0.22); if (big) c.wash(mhBlack, 0.12, 0.6, true);
     } });
 });
 

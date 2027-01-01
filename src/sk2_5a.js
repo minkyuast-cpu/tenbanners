@@ -1479,24 +1479,151 @@ both('jeongyakyong', function (big) { var Bt = S('jeongyakyong', big).beats;
     } };
 });
 
-// ── 정평구: 땅에 드리운 나무 날개 수레의 그림자와 떨어지는 돌 ──
-kind('jp_wing', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 하늘을 도는 비거 (나무 날개 둘, 수레)
-  var a = fade(f, 0.15, 0.2), t = f * (p.big ? 1.4 : 1) * PI, bx = x + cos(t) * 26, by = y - 30 - sin(t) * 5, fl = V.calmN ? 0 : sin(time * 14) * 0.15;
-  g.save(); g.globalAlpha = a * 0.3; g.fillStyle = '#000'; g.beginPath(); g.ellipse(bx, y + 4, 22, 5, 0, 0, TAU); g.fill();
-  g.translate(bx, by); g.scale(1.35, 1.35); g.globalAlpha = a; for (var s = -1; s <= 1; s += 2) { g.save(); g.scale(s, 1); g.rotate(fl); g.fillStyle = '#b8946a'; g.beginPath(); g.moveTo(4, 0); g.lineTo(26, -6); g.lineTo(24, 2); g.lineTo(4, 4); g.fill(); g.strokeStyle = '#5a3a20'; g.lineWidth = 0.8; g.stroke(); g.restore(); }
-  g.fillStyle = '#7a5030'; g.fillRect(-6, -2, 12, 8); g.fillStyle = '#3a2414'; g.beginPath(); g.arc(-4, 7, 2, 0, TAU); g.arc(4, 7, 2, 0, TAU); g.fill(); g.restore();
+// ── 정평구: 나무 날개를 펴고 성벽을 선회하는 비거 ──
+(function () {
+var G=K.G, M=DS.ultMotion, r=M.pen.rect, round=Math.round, heavySpan=0.33;
+var ink='#261b30', wood='#8a4028', gold='#ffbc49', silk='#fff4bb', jade='#56f6dc', red='#ec392c';
+// 날개 끝까지 이어지는 대나무 살. 오른쪽과 왼쪽이 따로 기울고 땅에도 같은 모양이 비친다.
+function cart(g,big,t,bank,shadow,low) {
+  for (var s=-1;s<=1;s+=2) {
+    g.save(); g.scale(s,1);
+    for (var i=0;i<9;i++) {
+      var x=6+3*i, y=round(-3-i*(0.74+bank*s+0.43*sin(t*11))), h=10-Math.floor(i*i/10);
+      r(g,x,y,4,h+2,ink);
+      if (shadow) continue;
+      r(g,x,y+1,3,h,wood); r(g,x,y+1,3,1,gold);
+      r(g,x,y+2,i%2?3:2,h-2,i>=7?red:big&&i%3===0?jade:silk);
+      r(g,x,y+h-1,3,1,big?'#188e93':'#e37b2c');
+    }
+    if (shadow) r(g,0,-4,8,14,ink);
+    else {
+      if (big&&!low) for (var j=0;j<6;j++) {
+        var z=y+5+2*j, dx=28+round(2*sin(t*9-j*0.88));
+        r(g,dx,z,3,2,j===4?gold:'#8d2236'); r(g,dx,z,2,2,j===4?silk:red);
+      }
+      r(g,0,-5,7,13,ink); r(g,0,-2,9,7,ink);
+      r(g,0,-4,6,9,wood); r(g,0,0,8,2,gold); r(g,0,3,6,1,'#de7432');
+      r(g,2,-7,3,11,ink); r(g,3,-6,1,9,gold); r(g,0,-7,4,3,red);
+      r(g,3,5,6,4,ink); r(g,4,4,4,6,ink); r(g,4,6,4,2,gold); r(g,5,5,2,4,gold);
+      r(g,5,6,2,2,wood); r(g,0,-2,2,5,big?jade:silk);
+    }
+    g.restore();
+  }
+}
+function stone(g,x,y,size) {
+  g.save(); g.translate(round(x),round(y)); g.scale(size,size);
+  r(g,-5,-2,10,5,ink); r(g,-4,-4,8,8,ink); r(g,-2,-5,4,10,ink);
+  r(g,-3,-3,6,6,'#444361'); r(g,-4,-1,8,3,'#515779');
+  r(g,-3,-2,5,3,'#8997bc'); r(g,-2,-4,4,2,'#b7c6dc');
+  r(g,-3,-2,2,1,silk); r(g,2,-2,1,3,'#33344c');
+  if (size>1) {
+    r(g,-2,-2,2,2,'#bec9da'); r(g,-3,0,2,1,'#737c9c'); r(g,-2,1,1,1,ink);
+    r(g,-3,2,4,1,jade); r(g,1,1,2,1,jade); r(g,3,-1,1,2,jade);
+  }
+  g.restore();
+}
+// 돌이 떠나는 순간의 수레 자리에서 출발한다. 예고가 끝날 때가 첫 타다.
+function flight(a,t,calm) {
+  if (calm) return [0,-39,0];
+  var q=t*(a.big?4.5:3.2), up=out(t/0.7), exit=out((t-a.last+0.15)/0.75);
+  return [round(a.dir*((a.big?16:11)*sin(q)-24*(1-up)+exit*24)),
+    round(-18-(a.big?23:20)*up+3*cos(q)-exit*16),a.dir*0.42*cos(q)];
+}
+kind('jp_wing',{L:1,ink:true,draw:function (g,p,f,time,V,x,y) {
+  var a=p.rig,t=V.gclk-a.at,calm=V.calmN,b=flight(a,t,calm),alpha=fade(f,0.11,0.22);
+  if (a.cut||a.u.dead) return;
+  if (!p.L) {
+    if (a.big) {
+      g.globalAlpha=alpha*0.69;
+      for (var i=-5;i<=5;i++) {
+        var d=i*7+x,h=y-15-(Math.abs(i)===5?5:0);
+        r(g,d-3,h,7,y-h-7,ink); r(g,d-3,h,5,3,'#6183a5'); r(g,d-3,h,5,1,jade);
+        r(g,d-3,h+4,7,1,'#a4b3c2'); r(g,d-3,h+5,6,3,'#556078');
+        if (Math.abs(i)===5) {
+          r(g,d-3,h-4,6,5,ink); r(g,d-2,h-3,4,3,red); r(g,d-1,h-3,2,3,gold);
+          r(g,d-6,h-5,12,2,ink); r(g,d-4,h-6,8,2,'#258e91'); r(g,d-2,h-7,4,1,jade);
+        }
+      }
+    }
+    g.globalAlpha=alpha*0.48; g.translate(x+b[0],y+4); g.scale(1,0.55);
+    cart(g,a.big,calm?0:t,b[2],true); return;
+  }
+  g.globalAlpha=alpha; g.translate(x+b[0],y+b[1]);
+  if (!M.compact(V)) G.glow(g,0,0,31,a.big?jade:gold,0.34,0.47);
+  cart(g,a.big,calm?0:t,b[2],false,M.compact(V));
+  if (a.big&&t<a.last-heavySpan&&a.step<a.n-1) {
+    r(g,-5,8,1,11,gold); r(g,4,8,1,11,gold); stone(g,0,19,1.7);
+    if (!M.compact(V)) G.flare(g,5,21,9,jade,u01((t-a.last+0.67)*3),0.13);
+  }
 } });
-kind('jp_rock', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 떨어지는 돌 (큰 바위는 p.big)
-  var q = f * f, r = p.big ? 11 : 5, by = y - 30 * (1 - q); if (f > 0.95) return; g.save(); g.globalAlpha = 1; g.fillStyle = '#6a6460'; g.beginPath(); g.ellipse(x + p.ox, by, r, r * 0.85, f * 3, 0, TAU); g.fill();
-  g.fillStyle = '#9a948e'; g.beginPath(); g.ellipse(x + p.ox - r * 0.3, by - r * 0.3, r * 0.4, r * 0.25, 0, 0, TAU); g.fill(); g.restore();
+kind('jp_rock',{L:1,ink:true,draw:function (g,p,f,time,V,x,y) {
+  var a=p.rig, calm=V.calmN;
+  if (a.cut||a.u.dead||a.step>=p.i||V.gclk-a.at<p.release) return;
+  var b=flight(a,p.release,calm), q=calm?0.68:u01((V.gclk-a.at-p.release)/p.span);
+  var sx=x+b[0]+(p.heavy?0:p.side*12),sy=y+b[1]+(p.heavy?19:8);
+  var dx=x+p.dx-sx,dy=y-sy,px=sx+q*dx,py=sy+q*q*dy;
+  if (!calm) {
+    var z=Math.max(0,q-0.53);
+    G.streak(g,sx+dx*z,sy+dy*z*z,px,py,p.heavy?6:2.5,a.big?jade:gold,0.86);
+  }
+  stone(g,px,py,p.heavy?1.7:1);
 } });
-both('jeongpyeonggu', function (big) { var Bt = S('jeongpyeonggu', big).beats;
+// 착지한 돌 대신 잘게 갈라진 조각만 남기고, 마지막 타에 먼지를 양옆으로 밀어낸다.
+kind('jp_land',{L:1,ink:true,draw:function (g,p,f,time,V,x,y) {
+  if (p.rig.cut) return;
+  var calm=V.calmN,low=M.compact(V),R=p.fin?p.rig.big?36:26:13,col=p.rig.big?jade:gold;
+  var q=calm?0.52:out(f),k=1-f;
+  g.translate(x+p.dx,y+3);
+  if (!low) G.puff(g,0,0,f,p.i,'#efbd81',0.64,{flat:true,r:R,s:11});
+  if (p.fin&&!calm) {
+    G.ring(g,0,0,R*q,col,k,{sq:0.36});
+    G.lines(g,0,-2,4,R*1.25,12,5,col,k*k,0.75);
+  }
+  for (var s=-1;s<=1;s+=2) {
+    g.save(); g.scale(s,1); g.globalAlpha=u01(k*2.2);
+    if (p.fin&&k>0.3) for (var j=0;j<4;j++) {
+      var dx=round((R-6*j)*q),h1=round((6+j%2*5)*(k-0.3)),dy=round(3*sin(j*4+s));
+      r(g,dx-4,dy,8,2,'#884539'); r(g,dx-3,dy-h1,6,h1+1,'#db9758');
+      r(g,dx-2,dy-h1-2,4,3,'#ffca84'); r(g,dx-1,dy-h1-2,2,1,silk);
+    }
+    for (var i=0;i<(low?3:p.fin?8:4);i++) {
+      var w=i%3+1,d=round(2+R*q*(0.34+0.7*hs(i,4+s)));
+      var h=calm?3:round((0.14+0.68*hs(i,7+s))*R*4*f*k);
+      r(g,d,-h,w+1,w+1,ink); r(g,d,-h,w,w,'#879ac1'); r(g,d,-h,w,1,i%2?col:silk);
+    }
+    g.restore();
+  }
+} });
+both('jeongpyeonggu',function (big) {
+  var B=S('jeongpyeonggu',big).beats, n=B.length;
   return { motion: big ? '비거로 성벽 위를 돌며 큰 바위 떨구기' : '비거를 띄워 돌 떨구기',
-    cast: function (c) { open(c, '#b8946a', 2.6, 'wind'); },
-    mark: function (c, e) { c.fx('jp_wing', { x: c.cx, y: c.cy, big: big, dur: e.dur + Bt[Bt.length - 1] + 0.6 }); },
-    beat: function (c, i, last2) { var bigRock = big && last2; c.fx('jp_rock', { x: c.cx, y: c.cy, ox: bigRock ? 0 : (hs(i, 3) - 0.5) * 18, big: bigRock, dur: 0.3 });
-      c.at(0.28, function () { c.sfx(bigRock ? 'slam' : 'hit').shake(bigRock ? 0.36 : 0.14); c.burst(c.cx, c.cy - 0.2, ['#9a948e', '#6a6460', '#b8946a'], bigRock ? 12 : 5, { spd: 50, up: 30, life: 0.4 }); if (last2) c.light(c.ux, c.uy, 46, '#f0e4c8', 0.4, 0.5); }); } };
+    cast:function (c) {
+      open(c,'#b8946a',2.6,'wind');
+      M.bindCast(c,'jp',null,{big:big,u:c.u,dir:c.dx<0?-1:1,n:n,step:-1,drops:[]});
+    },
+    mark:function (c,e) {
+      var a=c.jp,d=e.dur-B[0],x=round(c.cx),y=round(c.cy);
+      a.last=d+B[n-1];
+      for (var j=0;j<2;j++) c.fx('jp_wing',{x:x,y:y,L:j,rig:a,dur:a.last+0.45});
+      for (var i=0;i<n;i++) {
+        var heavy=big&&i===n-1,side=i%2?1:-1,span=heavy?heavySpan:0.29,release=d+B[i]-span;
+        a.drops[i]=i===n-1?0:side*(i<2?9:5);
+        c.fx('jp_rock',{x:x,y:y,rig:a,i:i,side:side,dx:a.drops[i],heavy:heavy,release:release,span:span,d:release,dur:span+0.13});
+      }
+    },
+    beat:function (c,i,fin) {
+      var a=c.jp,x=round(c.cx),y=round(c.cy);
+      a.step=i;
+      c.fx('jp_land',{x:x,y:y,rig:a,i:i,dx:a.drops[i],fin:fin,dur:fin?0.62:0.27});
+      c.sfx(fin?'slam':'hit').shake(fin?big?0.36:0.25:0.12);
+      if (fin&&!M.compact(c.V)) c.light(c.ux,c.uy,46,'#f0e4c8',0.4,0.5);
+    },
+    cancel:function (c) {
+      M.cancelCast(c);
+      c.V.skfx.forEach(function (p) { if (p.rig===c.jp) p.t=p.dur; });
+    } };
 });
+})();
 
 // ── 안용복: 줄을 따라 오가는 흰 물결 위의 작은 고깃배 ──
 kind('ay_wave', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 줄을 따라 밀려가는 (p.back 이면 돌아오는) 물결과 고깃배

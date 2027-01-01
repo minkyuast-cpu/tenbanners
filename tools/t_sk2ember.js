@@ -380,9 +380,109 @@ module.exports = async function (page, shot, L) {
           check(p?.fin === e.last && e.last === (i === 4), '끝에만 손바닥 ' + i);
         });
       },
+      jeongpyeonggu({big, all, at, beats, check}) {
+        const wings = all('jp_wing'), rocks = all('jp_rock');
+        check(wings.length === 2 && wings[0].rig === wings[1].rig && wings[0].rig.big === big, '비거와 그림자');
+        check(rocks.length === beats.length, '박자마다 한 발씩 싣기');
+        beats.forEach((e, i) => {
+          const rock = rocks.find(p => p.i === i), [land] = at(i, 'jp_land');
+          check(rock && land?.rig === rock.rig && land.dx === rock.dx && land.fin === e.last &&
+            rock.heavy === (big && e.last), '돌의 낙하 지점과 막타 ' + i);
+        });
+      },
+      robinhood({big, all, at, beats, history, check}) {
+        const shots = all('rh_shot'), bows = all('rh_bow');
+        check(bows.length === beats.length && shots.length === beats.length, '활을 당기고 놓은 횟수');
+        check(shots.reduce((n, p) => n + p.pts.length - 1, 0) === history.filter(e => e.t === 'chain').length,
+          '실제 연쇄 수');
+        beats.forEach((e, i) => {
+          const [shot] = at(i, 'rh_shot');
+          check(shot?.tid === e.ids[0] && shot.gold === (big && e.last) &&
+            shot.split === (i > 0 && shots[i - 1].tid === shot.tid), '같은 표적에 꽂힌 화살만 쪼개기 ' + i);
+        });
+      },
+      giyu({big, all, at, beats, check}) {
+        check(all('gy_drop').length === 1 && at(0, 'gy_calm').length === 1, '물방울과 반격 자세');
+        check(at(1, 'gy_dragon').length === +big, '각성 연타의 물살');
+        check(at(beats.length - 1, 'gy_cut')[0]?.big === big && all('gy_cut').length === 1, '물가르기 한 번');
+      },
+      shoto({big, all, at, skill, frames, check}) {
+        const [front] = all(big ? 'sh_berg' : 'sh_run'), [burst] = at(1, 'sh_burst');
+        check(front?.go === skill.beats[0] && front.hit === skill.beats[1], '빙벽과 발화 시점');
+        check(burst?.big === big && burst.dir === front.dir && all('sh_burst').length === 1, '갈라진 방향으로 터지기');
+        const [half] = at(1, 'sh_half');
+        const state = frames[1].find(e => e.t === 'sk2State' && e.s === 'sh_half' && e.on);
+        check(state && state.dur === skill.eff.find(e => e.s === 'sh_half').dur &&
+          half?.tid === state.id && half.dur === state.dur + 0.2, '반쪽 땅의 수명과 화면 여유 시간');
+      },
+      mihawk({big, all, at, skill, check}) {
+        const [aim] = all('mh_aim'), [cut] = at(0, 'mh_cut'), [scar] = at(1, 'mh_scar');
+        check(aim?.big === big && aim.dur === skill.beats[0], '칼끝이 닿기 전까지 겨누기');
+        check(cut?.big === big && scar?.big === big && scar.a === cut.a && !at(0, 'mh_scar').length, '두 번째 박자에 바닥이 갈라짐');
+      },
+      sasha({big, all, at, beats, check}) {
+        const [bait] = all('ss_bait'), rain = all('ss_rain');
+        check(bait?.pot === big && rain.length === beats.length - 1, '감자와 솥, 화살비 횟수');
+        rain.forEach((p, i) => {
+          check(at(i, 'ss_rain')[0] === p && p.land != null && p.fin === beats[i + 1].last, '다음 박자에 꽂히는 화살 ' + i);
+        });
+      },
+      gambit({big, all, at, beats, check}) {
+        const [deck] = all('gb_cards');
+        const waves = beats.slice(0, big ? 3 : 2), targets = waves.flatMap(e => e.ids);
+        check(deck?.big === big && deck.dealt === waves.length - 1 &&
+          targets.every(id => deck.ctx.hand[id] === targets.filter(t => t === id).length), '실제 표적마다 꽂힌 카드 수');
+        check(at(2, 'gb_fall').length === +big && all('gb_fall').length === +big, '각성의 마지막 한 장');
+      },
+      grogu({big, all, at, beats, frames, check}) {
+        const [lift] = all('gg_lift');
+        check(lift?.big === big && all('gg_still').length === +big, '공중에 멈춘 물체');
+        beats.forEach((e, i) => {
+          const heals = frames[i].filter(v => v.t === 'heal' && v.v > 0);
+          const glow = at(i, 'gg_glow');
+          check(glow.filter(p => p.heal).length === heals.length &&
+            heals.every(v => glow.some(p => p.heal && p.tid === v.id)), '체력을 받은 자리 ' + i);
+          check(glow.every(p => p.focus === !!i && p.ward === (!i && lift.a.party.includes(p.tid))), '보호막과 후속 회복');
+        });
+        check(lift?.a.party.length > 0, '처음 보호한 동료');
+      },
+      maitogai({big, all, at, zone, skill, check}) {
+        const [coil] = all('mg_coil'), [gust] = at(0, 'mg_steam'), [haze] = all('mg_haze');
+        check(coil?.big === big && coil.dur === skill.beats[0] && gust?.big === big && gust.len > 0, '출발과 돌파');
+        check(big ? zone && haze?.zid === zone.zid && haze.dur === zone.dur && haze.tiles.length === zone.tiles.length :
+          !haze && !zone, '각성의 열기가 머무는 칸');
+      },
+      crong({big, all, at, beats, check}) {
+        const swings = all('cr_tail').filter(s => !s.pre);
+        check(swings.length === (big ? 3 : 2) && swings.every((p, i) => !i || p.dir === -swings[i - 1].dir),
+          '번갈아 휘두르는 방향과 횟수');
+        beats.forEach((e, i) => {
+          const stomp = big && i < 3;
+          check(at(i, 'cr_turf').length === +(stomp || e.last) && at(i, 'cr_tail').length === +!stomp &&
+            at(i, 'cr_leaves').length === +e.last, '발 구르기와 마지막 낙엽 ' + i);
+        });
+      },
+      light({big, all, beats, check}) {
+        const [page] = all('lt_book');
+        check(page?.big === big && page.fin > 0 && (page.turn != null) === big, '종이가 넘어가는 박자');
+        check(all('lt_sand').length >= beats.length, '모래가 흐르는 예약마다 한 개');
+      },
+      mori({big, all, at, beats, check}) {
+        const [wind] = all('mr_gale'), [air] = all('mr_air');
+        const [land] = at(beats.length - 1, 'mr_break');
+        check(wind && wind.a === air?.a && wind.a.tid === beats.at(-1).ids[0] && wind.a.done, '마지막 타격까지 쫓는 돌풍');
+        check(land?.big === big && all('mr_break').length === 1 &&
+          at(beats.length - 1, 'mr_scale')[0]?.n === (big ? 4 : 2), '착지 충격과 비늘');
+      },
     };
 
     const cancelled = [
+      'jp_land', 'rh_shot', 'gy_cut', 'gy_dragon',
+      'sh_burst', 'sh_half', 'mh_cut', 'mh_scar', 'ss_rain',
+      'gb_fall', 'gb_charge',
+      'gg_glow', 'mg_steam', 'mg_print', 'mg_haze',
+      'cr_leaves', 'cr_turf', 'lt_sand',
+      'mr_break', 'mr_scale',
       'ym_build', 'ym_bow', 'ym_shot', 'zg_wind', 'zg_stones', 'jb_strait',
       'jb_wake', 'gj_cut', 'gj_ghost', 'dk_land', 'dv_walk', 'dv_step',
       'wd_thread', 'wd_crows', 'fl_bolt', 'fl_return', 'po_snap', 'po_ring',
@@ -410,12 +510,13 @@ module.exports = async function (page, shot, L) {
       v.W = cv.width = 320; v.H = cv.height = 232;
       v.trans = v.focus = null; v.onScreen = () => true;
       const seen = new Set(), history = [], pulses = [], beats = [], batch = [], frames = [], turns = [];
+      const delayed = [];
       const check = (ok, label) => { if (!ok) bad.add(sid + (cancel ? ' 중단 ' : ' ') + label); };
       v.sfx = name => check(D.Audio.has(name), '효과음 ' + name);
       const all = kind => [...seen].filter(p => p.k === kind);
       const at = (i, kind) => (batch[i] || []).filter(p => p.k === kind);
       let stopped = false, zone;
-      const end = id === 'curie' ? 185 : 115;
+      const end = id === 'curie' || id === 'light' ? 185 : 115;
       for (let frame = -10; frame <= end; frame++) {
         m.update(.04);
         if (!frame) check(s.cast(), '첫 시전');
@@ -425,6 +526,7 @@ module.exports = async function (page, shot, L) {
         const fresh = v.skfx.filter(p => !seen.has(p));
         fresh.forEach(p => seen.add(p));
         for (const e of events) {
+          if (e.t === 'wiDoom' || e.t === 'wiDoomEnd') delayed.push([e, v.gclk]);
           if (e.t === 'sk2Pulse') pulses.push(e);
           if (e.id !== m.heroId) continue;
           history.push(e);
@@ -441,6 +543,18 @@ module.exports = async function (page, shot, L) {
       if (id === 'kimyusin' && !cancel) {
         check(caster.x === start + (openLane ? skill.len : 0) &&
           history.filter(e => e.t === 'leap').length === +openLane, '막힌 끝칸과 열린 끝칸');
+      }
+      if (!cancel && (id === 'light' || id === 'gambit')) {
+        const marks = all(id === 'light' ? 'lt_sand' : 'gb_charge');
+        const started = delayed.filter(([e]) => e.t === 'wiDoom');
+        const ended = delayed.filter(([e]) => e.t === 'wiDoomEnd');
+        check(started.length && marks.length === started.length && ended.length === started.length, '예약 수와 종료 수');
+        check(new Set(marks.map(p => p.mark)).size === started.length, '겹친 표식도 예약별로 분리');
+        for (const [seed] of started) {
+          const mark = marks.find(p => p.a.seed === seed);
+          check(mark?.tid === seed.id && mark.a.big === big &&
+            ended.some(([e, t]) => e.id === seed.id && t === mark.a.breakAt), '예약이 터진 자리와 시각 ' + seed.id);
+        }
       }
       if (!cancel) tests[id]({big, all, at, skill, beats, history, pulses, check, zone, frames, turns, v, wearer:v.vu[m.heroId]});
       else {

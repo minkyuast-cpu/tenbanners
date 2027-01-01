@@ -238,25 +238,177 @@ both('dpool', function (big, S, B) {
       var t2 = tgt(c); c.boom('boom').shake(0.36).light(t2.x, t2.y, 30, DP.fl2, 0.6, 0.3); c.burst(t2.x, t2.y, [DP.fl, DP.fl2, DP.blk], 10, { spd: 90, up: 50, life: 0.5, size: 3 }); } });
 });
 
-// ── 갬빗: 적마다 꽂혀 분홍빛으로 깜빡이는 카드, 손가락을 튕기면 펑 ──
-var GB = { pk: '#ff5ab8', pk2: '#ffb8e0', cd: '#f4f0f4', bk: '#2a0a2a', rd: '#c8102a' };
-function card(g, x, y, a, s, glow) { frame(g, x, y, a, function () { g.scale(s, s); if (glow) { g.fillStyle = GB.pk; g.globalAlpha *= 0.5; poly(g, [-5, -7, 5, -7, 5, 7, -5, 7]); g.globalAlpha *= 2; } g.fillStyle = GB.cd; poly(g, [-3.4, -5, 3.4, -5, 3.4, 5, -3.4, 5]); g.fillStyle = GB.rd; poly(g, [0, -2.4, 1.6, 0, 0, 2.4, -1.6, 0]); }); }
-X.kind('gb_cards', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a = fade(f, 0.97), i, j;
-  g.save();
-  if (f < 0.25) { g.globalAlpha = 1 - f / 0.25; for (i = 0; i < 7; i++) card(g, x + 8 + (i - 3) * 3.4, y - 14 - Math.abs(i - 3) * -1.2, (i - 3) * 0.22, 1.3, true); }      // 부채로 편 카드
-  p.to.forEach(function (id, k) { var w = V.vu && V.vu[id]; if (!w) return; var tx = w.x * 16 + 8, ty = w.y * 16 - 6;
-    for (j = 0; j < p.per; j++) { var z = u01((f - j * p.gap - k * 0.02) / 0.12); if (z <= 0) continue; var sx = x + 8, sy = y - 14, cx = sx + (tx + (j - 1) * 4 - sx) * z, cy = sy + (ty - sy) * z - sin(z * PI) * 14, bl = z >= 1 && (V.calmN ? 1 : sin(time * 14 + j) > 0);
-      g.globalAlpha = a * (f > p.boom ? 0 : 1); card(g, cx, cy, z < 1 ? f * 20 : (j - 1) * 0.4, 1, bl); } });      // 날아가 꽂힌 카드 (분홍으로 깜빡인다)
-  if (p.drop) { var q = u01((f - p.drop[0]) / (p.drop[1] - p.drop[0])); if (q > 0 && q < 1) { var tt = follow(V, p); g.globalAlpha = 1; card(g, tt[0] + sin(q * 6) * 8, tt[1] - 60 + 60 * q, sin(q * 9) * 0.8, 1.6, true); } }      // 천천히 떨어지는 마지막 한 장
+// ── 갬빗: 부채에서 뽑은 카드와 실제로 꽂힌 카드는 따로 센다 ──
+var GB = { pk:'#ff4aa5', rim:'#ff9edb', ink:'#280e31', red:'#d21862', gold:'#ffce60' };
+// 흰 앞면의 붉은 마름모와 자줏빛 뒷면. 뒤집히는 도중에도 종이 두께는 남긴다.
+function gbCard(g,x,y,angle,size,face,ace) {
+  g.save(); g.translate(Math.round(x),Math.round(y)); g.rotate(angle);
+  g.scale(size*Math.max(0.15,Math.abs(face)),size);
+  g.fillStyle=GB.ink; g.fillRect(-4,-7,8,14); g.fillRect(-5,-6,10,12);
+  g.fillStyle=ace?GB.gold:GB.pk; g.fillRect(-4,-6,8,12);
+  g.fillStyle=face<0?'#66154e':'#fff6ea'; g.fillRect(-3,-5,6,10);
+  g.fillStyle=face<0?GB.rim:GB.red; g.fillRect(-3,-5,1,1); g.fillRect(2,4,1,1);
+  g.fillRect(-1,-3,2,6); g.fillRect(-2,-2,4,4); g.fillRect(-3,-1,6,2);
+  g.fillStyle=face<0?GB.ink:ace?GB.gold:GB.pk; g.fillRect(-1,-1,2,2);
+  if (ace) { g.fillStyle=W; g.fillRect(-1,-1,1,1); g.fillRect(-4,-6,4,1); g.fillRect(-4,-6,1,3); }
   g.restore();
+}
+function gbPins(g,x,y,count,hot) {
+  for (var j=0;j<count;j++) {
+    var d=j-(count-1)*0.5;
+    gbCard(g,x+5*d,y+6+Math.abs(d)*2-hot*2,d*0.52,0.61+hot*0.12,j===0?-1:1,false);
+  }
+  g.fillStyle=hot>0.6?W:GB.pk; g.fillRect(Math.round(x)-3,Math.round(y)+9,6,1);
+}
+// 겨눈 칸은 시전 순간에 있고 맞은 대상은 박자 때 정해진다.
+X.kind('gb_cards', { ink:true, L:1, draw:function(g,p,f,time,V,x,y) {
+  var c=p.ctx, j=p.dealt, q=u01((V.gclk-p.start)/p.gap), b=p.big, still=V.calmN;
+  var i,k,w,n,z,a,dx,dy,tx,ty,side,lean=still||V.lite||V.fxK<1;
+  if (c.u.dead||c.u.veil||j>=(b?3:2)) return;
+  x+=c.dx*8; y-=12;
+  for (i in c.hand) {
+    w=V.vu[i]; if (w&&!w.gone&&!w.u.dead&&!w.u.veil) gbPins(g,w.x*16+8,w.y*16+8,c.hand[i],still?0:1-out(q));
+  }
+  n=(b?3:2)-j;
+  if (q<0.82) {
+    g.save(); g.globalAlpha*=u01((0.82-q)*3);
+    for (k=-n;k<=n;k++) {
+      a=k*(still?0.28:0.37*out(j?1:q*3));
+      gbCard(g,x+sin(a)*16,y+10-cos(a)*16,a,1.07,k%2?-1:1,false);
+    }
+    g.restore();
+  }
+  q=u01((q-0.28)/0.72); if (!q||still) return;
+  for (k=0;k<c.tiles.length;k++) {
+    dx=c.tiles[k][0]*16+8-x; dy=c.tiles[k][1]*16+13-y;
+    side=(j%2?-1:1)*(k-1);
+    for (i=lean?0:10;i>=0;i--) {
+      z=q-i*0.031; if (z<0) continue;
+      a=sin(z*PI); tx=x+dx*z+side*12*a; ty=y+dy*z-(15+7*side)*a;
+      if (b) { tx+=a*12*cos(z*6+j*2); ty+=a*10*sin(z*6+j*2); }
+      if (i) {
+        g.fillStyle=i<4?W:i<8?GB.pk:GB.rim;
+        g.fillRect(Math.round(tx),Math.round(ty),i<5?3:2,i<7?2:1);
+      } else gbCard(g,tx,ty,(z*PI+side*0.45)*(j%2?-1:1),0.88,cos(z*6),false);
+    }
+  }
 } });
+// 살아 있는 첫 예약 하나에만 마지막 카드를 내린다.
+function gbLead(c) {
+  var list=c.V.skfx, m;
+  for (var i=0;i<list.length;i++) {
+    m=list[i];
+    if (m.k==='gb_charge'&&m.ctx===c&&m.a.breakAt==null&&K.doomPoint(c.V,m)) return m;
+  }
+}
+function gbFlare(g,x,y,r) {
+  g.fillStyle=GB.pk; g.fillRect(x-r,y-1,r*2,3);
+  g.fillRect(x-r*0.67,y-2,r*1.34,5); g.fillRect(x-r*0.36,y-3,r*0.72,7);
+  g.fillStyle=GB.rim; g.fillRect(x-r+2,y-1,r*2-4,3);
+  g.fillStyle=W; g.fillRect(x-r-2,y,r*2+4,1);
+}
+X.kind('gb_fall', { ink:true, L:1, draw:function(g,p,f,time,V) {
+  var i,m=gbLead(p.ctx), at=m&&K.doomPoint(V,m);
+  // 마지막 박자에서 눌린 종이 끝만 잠깐 남긴다. 폭발은 따로 온 끝 사건에서 그린다.
+  if (!at) {
+    m=p.floor;
+    if (!m||m.a.breakAt!=null||m.mark.v.dead||m.mark.v.veil||V.gclk-m.mark.t>0.1) return;
+    at=p.spot;
+  }
+  var q=u01(1-(m.mark.t-V.gclk)/m.a.seed.dur), still=V.calmN, a=still?0:sin(q*PI*2);
+  var x=Math.round(at[0]), y=Math.round(at[1]), r=Math.round(10-5*q);
+  g.fillStyle=GB.ink; g.fillRect(x-r,y+6,r*2,2);
+  g.fillStyle=GB.gold; g.fillRect(x-r,y+6,2,1); g.fillRect(x+r-2,y+6,2,1);
+  if (!still&&!V.lite&&V.fxK>=1) for (i=1;i<16;i++) {
+    g.fillStyle=i%3?GB.pk:GB.gold;
+    g.fillRect(x+(i%2?1:-1)*(2+i%4),y-4-Math.round(i*3*(1-q)),1,2);
+  }
+  if (!still&&q>0.86) {
+    r=Math.round(6+18*out((q-0.86)/0.14));
+    gbFlare(g,x,y+6,r);
+    g.fillStyle=GB.gold; g.fillRect(x-r+1,y+3,2,2); g.fillRect(x+r-3,y+3,2,2);
+  }
+  gbCard(g,x+a*6,y-7-47*(1-q)*(1+0.32*q),a*0.33,1.9,1-0.19*a*a,true);
+} });
+X.kind('gb_charge', { ink:true, L:1, draw:function(g,p,f,time,V) {
+  var at=K.doomPoint(V,p); if (!at) return;
+  var b=p.a.big, still=V.calmN, lean=still||V.lite||V.fxK<1, x=at[0], y=at[1];
+  if (p.a.breakAt==null) {
+    var q=u01(1-(p.mark.t-V.gclk)/p.a.seed.dur);
+    gbPins(g,x,y,p.ctx.hand[p.tid]||1,still?q:q+0.3*(1-q)*sin(q*PI*6));
+    return;
+  }
+  var t=V.gclk-p.a.breakAt, n=lean?3:b?8:6, i,a,r,u,h,tx,ty;
+  if (t>0.93) return;
+  g.save(); g.translate(Math.round(x),Math.round(y+4));
+  // 분홍빛이 바닥을 훑고 종이의 양쪽이 갈라진다. 숫자가 뜨는 위쪽은 짧게.
+  if (t<0.36) {
+    g.globalAlpha*=u01((0.36-t)*5);
+    r=still?8:Math.round((b?29:21)*out((t+0.035)*5));
+    h=still?4:Math.round((b?13:10)*u01(1-t*3));
+    gbFlare(g,0,0,r);
+    if (h>2) {
+      g.fillStyle=GB.rim; g.fillRect(-h,-h+2,2*h,2*h-4); g.fillRect(2-h,-h,2*h-4,2*h);
+      g.fillStyle=W; g.fillRect(1-h,-h+3,2*h-2,2*h-6); g.fillRect(3-h,1-h,2*h-6,2*h-2);
+      g.fillRect(-1,-h-3,2,2*h+6);
+    }
+  }
+  g.restore();
+  if (still) return;
+  for (i=0;i<n;i++) {
+    u=u01(t/(0.56+0.37*hs(i,4))); if (u>=1) continue;
+    a=i*PI*2/n+p.sd; h=4*u*(1-u); r=(b?41:31)*out(u);
+    tx=x+cos(a)*r; ty=y+5+sin(a)*r*0.52-h*(4+15*hs(i,3));
+    g.save(); g.translate(Math.round(tx),Math.round(ty)); g.rotate(a+u*7);
+    g.globalAlpha*=u01((1-u)*3);
+    if (i%2) {
+      g.fillStyle=b?GB.gold:GB.rim; g.fillRect(-1,-3,2,6);
+      g.fillStyle=W; g.fillRect(-2,-1,4,2);
+    } else {
+      g.fillStyle=GB.ink; g.fillRect(-3,-4,5,7); g.fillRect(-3,3,3,2);
+      g.fillStyle=b?GB.gold:GB.pk; g.fillRect(-2,-3,3,5);
+      g.fillStyle=W; g.fillRect(-1,-3,2,4); g.fillRect(-2,1,2,2);
+      g.fillStyle=GB.red; g.fillRect(0,-2,1,2);
+    }
+    g.restore();
+  }
+} });
+function gbBurst(c,w,a) {
+  if (!c.snapped) {
+    c.snapped=true; c.sfx('flip').boom('boom');
+    if (!c.V.calmN) c.shake(a.big?0.4:0.24).stop(a.big?0.065:0.04);
+  }
+  if (!c.V.calmN) c.light(w.x,w.y,a.big?39:29,GB.pk,a.big?0.82:0.67,0.39);
+}
 both('gambit', function (big, S, B) {
-  var last = B[B.length - 1], tot = big ? last + 0.4 : 2.9;
+  var last=B[B.length-1], shots=big?3:2;
   K.reg('gambit', big, { motion: big ? '마지막 한 장으로 판을 뒤집기' : '카드를 꽂아 두고 손가락 튕기기',
-    cast: function (c) { open(c).dim(big ? last + 0.6 : 1).castPose(GB.pk).sfx('swoosh'); var t = tgt(c); c.fx('gb_cards', { x: c.ux, y: c.uy, to: ids(c, 3), per: big ? 3 : 2, gap: big ? 0.11 : 0.09, boom: big ? last / tot : 2.6 / tot, drop: big ? [B[2] / tot, last / tot] : null, tid: t.id, lx: t.x, ly: t.y, dur: tot }); c.o = c.ids && c.ids.slice(0, 3); },
-    beat: function (c, i, L) { c.sfx(L && big ? 'boom' : 'swoosh').shake(L && big ? 0.4 : 0.06); if (L && big) c.hits(function (x, y) { c.burst(x, y - 0.4, [GB.pk, GB.pk2, W], 12, { spd: 90, up: 40, life: 0.5, size: 3 }); c.light(x, y, 26, GB.pk, 0.6, 0.3); }, 3); } });
+    cast:function(c) {
+      open(c).dim(big?last+0.6:1).castPose(GB.pk).sfx('swoosh');
+      K.trackDoom(c,big,'gb_charge',gbBurst);
+      c.hand={};
+      c.deck=c.fx('gb_cards',{x:c.ux,y:c.uy,ctx:c,big:big,start:c.V.gclk,gap:B[0],dealt:0,dur:B[shots-1]+0.2});
+    },
+    beat:function(c,i) {
+      var p=c.deck, m, at;
+      if (i>=shots) {
+        m=c.fall&&gbLead(c);
+        if (m) {
+          c.fall.floor=m; at=c.fall.spot=K.doomPoint(c.V,m);
+          if (!c.V.calmN) c.light(at[0]/16-0.5,at[1]/16-0.2,31,GB.pk,0.8,0.15);
+        }
+        return;
+      }
+      if (p&&i+1===shots) p.t=p.dur;
+      else if (p) { p.dealt=i+1; p.start=c.V.gclk; p.gap=B[i+1]-B[i]; }
+      (c.ids||[]).forEach(function(id) { c.hand[id]=(c.hand[id]||0)+1; });
+      if (c.ids&&c.ids.length) c.sfx('flip').shake(0.06);
+      if (big&&i===2) c.fall=c.fx('gb_fall',{ctx:c,dur:last-B[i]+0.4});
+    },
+    cancel:function(c) { if (c.deck) c.deck.t=c.deck.dur; }
+  });
 });
+
 // ── 사이클롭스: 부채꼴로 앞을 쓸고 지나가는 굵은 붉은 빛줄기 ──
 var CY = { r: '#ff2a2a', core: '#ffd0c0', dk: '#7a0808', vis: '#c8102a' };
 X.kind('cy_sweep', { L: 1, draw: function (g, p, f, time, V, x, y) {

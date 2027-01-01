@@ -218,13 +218,131 @@ two('jessie', function (id, big, B) { reg(id, big, { motion: big ? '산을 셋 �
 // ───────── 모리 ─────────
 var MR = { ink: '#1c2838', w: '#ffffff', b: '#70b8f8', lit: '#e0f4ff', pant: '#3c5c98', skin: '#f8d0b0', d: '#2c4c80', foe: '#34285c', foeL: '#a890d8', cl: '#f4f8ff' };
 kind('mr_air', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 적을 차올리고 따라 오르며 도는 발. 하얀 나선이 감긴다. 마지막은 발뒤꿈치로 내리꽂기. 큰 적은 뜨지 않는다
-  var q = U.follow(V, p), el = f * p.dur, n = p.ts.length, L = p.ts[n - 1], up = X.ease(sg(el, p.ts[0], p.ts[0] + 0.24)) * (1 - Math.pow(sg(el, L - 0.12, L), 2)), vu = V.vu[p.tid], bigf = vu && vu.u && (vu.u.big || vu.u.role === 'boss'), H = up * p.H, a = min(1, f * 9) * min(1, (1 - f) * 6), t = V.calmN ? 0 : el, i, k, spin = el > p.ts[0] && el < L - 0.22, X0 = q[0], Y0 = q[1] + 6; if (up > 0.05) { for (k = 0; k < 2; k++) { var P = [], m = 40; for (i = 0; i <= m; i++) { var v = i / m, b = v * PI * 5 + k * PI + t * 9, r = 9 + v * 13; P.push([X0 + cos(b) * r, Y0 - v * (H + 18) + sin(b) * r * 0.34]); } g.globalAlpha = a * 0.85; bf(g, p.big ? MR.b : MR.w, P, function (v) { return (p.big ? 4.4 : 3.2) * v + 0.4; }); bf(g, W, P, function (v) { return 1.4 * v; }); } } if (p.big && up > 0.5) for (i = 0; i < 6; i++) { g.globalAlpha = a * (up - 0.5) * 1.8; disc(g, MR.cl, X0 + (i - 2.5) * 17, Y0 - H * 0.72 + (i % 2) * 6, 13, 8); } if (!bigf && up > 0.02) put(g, X0, Y0 - H - 6, 1, 1, el > L - 0.12 ? 2.8 : sin(t * 9) * 0.9, function () { g.globalAlpha = a; sil(g, [['p', [[-7, 8], [-7, -6], [7, -6], [7, 8]]], ['d', 0, -12, 5.4, 6], ['l', [[-6, -4], [-15, -9]], 2.2], ['l', [[6, -4], [14, -10]], 2.2], ['l', [[-4, 8], [-8, 16]], 2.4], ['l', [[4, 8], [9, 15]], 2.4]], MR.foe, MR.foeL, 1.2); }); var fall = sg(el, L - 0.22, L), fx0 = X0 - p.s * 13, fy = Y0 - H - 14 - (1 - fall) * 0; if (!spin && !fall) { var b0 = X.ease(sg(el, p.ts[0] - 0.2, p.ts[0])); U.frame(g, X0 - p.s * 24, Y0 - 5, 0, function () { g.scale(p.s, 1); g.rotate(1.1 - b0 * 2.1); g.globalAlpha = a * (1 - sg(el, p.ts[0] + 0.06, p.ts[0] + 0.2)); leg(g); }); } else if (spin) { var th = t * 21 * p.s; for (i = 0; i < 2; i++) U.frame(g, X0, Y0 - H - 3, th + i * PI, function () { g.globalAlpha = a; g.translate(4, 0); g.scale(0.86, 0.8 * (Math.abs(sin(th)) * 0.5 + 0.5)); leg(g); }); g.globalAlpha = a * 0.8; g.strokeStyle = W; g.lineWidth = 5; g.beginPath(); g.ellipse(X0, Y0 - H - 3, 35, 14, 0, th - 2, th); g.stroke(); } else { g.globalAlpha = a; if (p.big) { var T = []; for (i = 0; i <= 20; i++) { var w = i / 20; T.push([X0 + sin(w * 9 + t * 8) * 15 * (1 - w), Y0 - H - 12 - (1 - w) * 92]); } bf(g, MR.d, T, function (v) { return 13 * v + 2; }); bf(g, MR.b, T, function (v) { return 10 * v + 1; }); for (i = 3; i < 19; i += 2) poly(g, MR.lit, [[T[i][0] - 5, T[i][1]], [T[i][0], T[i][1] - 9], [T[i][0] + 5, T[i][1]]]); } bf(g, W, [[X0, Y0 - H - 70], [X0, Y0 - H - 14]], function (v) { return 8 * v; }); U.frame(g, X0 - p.s * 4, Y0 - H - 50, 0, function () { g.scale(p.s, 1); g.rotate(1.45); g.globalAlpha = a; leg(g); }); } g.globalAlpha = 1;
+  if (!mrActive(V, p.a)) return;
+  p.tid = p.a.done ? null : p.a.tid;
+  var q = U.follow(V, p), el = f * p.dur, n = p.ts.length, L = p.ts[n - 1], up = X.ease(sg(el, p.ts[0], p.ts[0] + 0.24)) * (1 - Math.pow(sg(el, L - 0.12, L), 2)), vu = V.vu[p.a.tid], bigf = vu && vu.u && (vu.u.big || vu.u.role === 'boss'), H = up * p.H, a = min(1, f * 9) * min(1, (1 - f) * 6), t = V.calmN ? 0 : el, i, spin = el > p.ts[0] && el < L - 0.22, X0 = q[0], Y0 = q[1] + 6;
+  if (!bigf && up > 0.02) put(g, X0, Y0 - H - 6, 1, 1, el > L - 0.12 ? 2.8 : sin(t * 9) * 0.9, function () { g.globalAlpha = a; sil(g, [['p', [[-7, 8], [-7, -6], [7, -6], [7, 8]]], ['d', 0, -12, 5.4, 6], ['l', [[-6, -4], [-15, -9]], 2.2], ['l', [[6, -4], [14, -10]], 2.2], ['l', [[-4, 8], [-8, 16]], 2.4], ['l', [[4, 8], [9, 15]], 2.4]], MR.foe, MR.foeL, 1.2); }); var fall = sg(el, L - 0.22, L); if (!spin && !fall) { var b0 = X.ease(sg(el, p.ts[0] - 0.2, p.ts[0])); U.frame(g, X0 - p.s * 24, Y0 - 5, 0, function () { g.scale(p.s, 1); g.rotate(1.1 - b0 * 2.1); g.globalAlpha = a * (1 - sg(el, p.ts[0] + 0.06, p.ts[0] + 0.2)); leg(g); }); } else if (spin) { var th = t * 21 * p.s; for (i = 0; i < 2; i++) U.frame(g, X0, Y0 - H - 3, th + i * PI, function () { g.globalAlpha = a; g.translate(4, 0); g.scale(0.86, 0.8 * (Math.abs(sin(th)) * 0.5 + 0.5)); leg(g); }); g.globalAlpha = a * 0.8; g.strokeStyle = W; g.lineWidth = 5; g.beginPath(); g.ellipse(X0, Y0 - H - 3, 35, 14, 0, th - 2, th); g.stroke(); } else { g.globalAlpha = a; if (p.big) { var T = []; for (i = 0; i <= 20; i++) { var w = i / 20; T.push([X0 + sin(w * 9 + t * 8) * 15 * (1 - w), Y0 - H - 12 - (1 - w) * 92]); } bf(g, MR.d, T, function (v) { return 13 * v + 2; }); bf(g, MR.b, T, function (v) { return 10 * v + 1; }); for (i = 3; i < 19; i += 2) poly(g, MR.lit, [[T[i][0] - 5, T[i][1]], [T[i][0], T[i][1] - 9], [T[i][0] + 5, T[i][1]]]); } bf(g, W, [[X0, Y0 - H - 70], [X0, Y0 - H - 14]], function (v) { return 8 * v; }); U.frame(g, X0 - p.s * 4, Y0 - H - 50, 0, function () { g.scale(p.s, 1); g.rotate(1.45); g.globalAlpha = a; leg(g); }); } g.globalAlpha = 1;
 } });
 function leg(g) { pk(g, MR.ink, MR.pant, [[-4, -7], [22, -6], [23, 5], [-4, 8]], 2.6); bf(g, W, [[-2, -3], [21, -2.4]], 1); pk(g, MR.ink, MR.skin, [[22, -4], [28, -4], [28, 3.4], [22, 4]], 1.8); pk(g, MR.ink, W, [[27, -5], [34, -13], [39, -11], [38, 3], [34, 6], [27, 5]], 2.4); bf(g, MR.b, [[37, -10], [36, 4]], 1.2); }
-kind('mr_scale', { L: 0, draw: function (g, p, f, time, V, x, y) { var i, k, a = 1 - sg(f, 0.5, 1); for (k = 1; k <= p.n; k++) { var u = X.ease(sg(f, k * 0.03, k * 0.03 + 0.18)); if (!u) continue; for (i = 0; i < k * 7; i++) { var b = i / (k * 7) * PI * 2 + k * 0.4, r = k * 13 * u; g.globalAlpha = a * 0.8; g.strokeStyle = k % 2 ? MR.b : MR.lit; g.lineWidth = 1.7; g.beginPath(); g.arc(x + cos(b) * r, y + 6 + sin(b) * r * 0.6, 5, b - 1.4, b + 1.4); g.stroke(); } } g.globalAlpha = 1; } });
+kind('mr_scale', { L: 0, draw: function (g, p, f, time, V, x, y) { var i, k, a = 1 - sg(f, 0.5, 1), n = DS.ultMotion.compact(V) ? 2 : p.n; for (k = 1; k <= n; k++) { var u = V.calmN ? 1 : X.ease(sg(f, k * 0.03, k * 0.03 + 0.18)); if (!u) continue; for (i = 0; i < k * 7; i++) { var b = i / (k * 7) * PI * 2 + k * 0.4, r = k * 13 * u; g.globalAlpha = a * (V.calmN ? 0.45 : 0.8); g.strokeStyle = k % 2 ? MR.b : MR.lit; g.lineWidth = 1.7; g.beginPath(); g.arc(x + cos(b) * r, y + 6 + sin(b) * r * 0.6, 5, b - 1.4, b + 1.4); g.stroke(); } } g.globalAlpha = 1; } });
+// 바람과 구름은 같은 박자를 읽는다. 마지막에 떨어진 자국은 밀리는 적을 따라가지 않는다.
+function mrActive(V, a) {
+  var w = V.vu[a.tid];
+  return !a.cut && (a.done || (DS.ultMotion.visibleCaster(V, a) && (a.tid == null || (w && !w.gone && !w.u.dead))));
+}
+// 구름의 감긴 속과 푸른 아랫면. 꼭대기에서 갈라진 두 덩이가 땅을 치면 옆으로 흩어진다.
+function mrCloud(g, x, y, s) {
+  g.save(); g.translate(Math.round(x), Math.round(y)); g.scale(s, Math.abs(s));
+  function row(c, r) { g.fillStyle = c; for (var j = 0; j < r.length; j += 4) g.fillRect(r[j], r[j + 1], r[j + 2], r[j + 3]); }
+  row('#234570', [-17,0,30,4,-11,-3,26,7,-4,-7,13,13,-1,-9,7,2,12,-1,6,4,-8,4,19,2]);
+  row('#6ea9e1', [-16,0,33,2,-10,-3,24,6,-3,-6,11,11,-7,3,17,2]);
+  row('#c4eeff', [-13,0,29,1,-10,-3,23,4,-3,-6,11,8,-1,-8,7,4,1,2,6,2,-5,2,4,1]);
+  row(W, [-9,-3,7,1,-6,-1,9,1,-3,-6,3,5,-1,-8,6,3,4,-6,3,2,6,-4,2,3,9,-3,4,1,13,-1,3,1,0,0,4,2]);
+  row('#6296d2', [-1,-4,5,2,3,-2,2,3,1,1,3,1]); g.restore();
+}
+kind('mr_gale', { L: 1, ink: true, draw: function (g, p, f, time, V) {
+  var a = p.a, calm = V.calmN, low = DS.ultMotion.compact(V);
+  if (a.done || !mrActive(V, a)) return;
+  p.tid = a.tid;
+  var q = U.follow(V, p), t = V.gclk - a.at, rise = X.ease(sg(t, a.first - .1, a.first + .27));
+  var fall = sg(t, a.last - .32, a.last), z = fall * fall, pulse = 1 - sg(t - a.hit, 0, .22);
+  var h = (a.big ? 51 : 40) * rise, r = (a.big ? 33 : 27) * (1 - .72 * z);
+  var i, j, u, b, x, y, w, s, n = low ? 13 : 22;
+  g.save(); g.translate(Math.round(q[0]), Math.round(q[1] + 5)); g.scale(a.s, 1);
+  g.globalAlpha = min(1, t * 6) * (calm ? .58 : .91);
+  // 구름 위로 솟은 꼬리의 비늘이 한 줄로 접히며 마지막 박자에 땅에 닿는다.
+  if (rise > .1) {
+    var tail = [], bend = calm ? 0 : 7 * t;
+    for (i = 0; i <= n; i++) {
+      u = i / n;
+      x = Math.round((a.big ? 13 : 8) * sin(bend + 7 * u) * u * (1 - z));
+      y = Math.round(-rise * ((1 - z) * 22 + u * (a.big ? 59 : 36)));
+      tail.push([x, y]);
+    }
+    bf(g, MR.d, tail, function (v) { return (1 + 4 * v + 3 * fall) * rise; });
+    bf(g, a.big ? '#39defa' : MR.lit, tail, function (v) { return (3 * v + 2 * fall) * rise; });
+    if (a.big && !low) for (i = 2; i < n; i += 3) {
+      x = tail[i][0]; y = tail[i][1]; w = 2 + i / 5;
+      poly(g, W, [[x-w,y-3],[x,y],[x+w,y-3],[x,y+3]]);
+    }
+  }
+  if (a.big && rise > .2) for (s = -1; s <= 1; s += 2)
+    mrCloud(g, s * (22 + 13 * rise + 9 * z), -h * .77 + s * 4 + z * 23, s * rise);
+  // 각 타격이 활꼴의 바람 한 겹을 밀어 올린다. 압축된 앞날은 희고 뒷면은 깊은 남색이다.
+  for (i = 0; i < (rise ? (a.big && !low ? 3 : 2) : 1); i++) {
+    var u0 = i / 3, rad = r * (.61 + .33 * rise - .14 * i + .27 * pulse);
+    var tilt = calm ? .2 : .18 * sin(t * 9 + i * 2), phase = calm ? 0 : t * 8 + i * 2;
+    var P = [], R = [];
+    for (j = 0; j <= n; j++) {
+      u = j / n; b = (u - .5) * 4.4 + phase;
+      x = Math.round(rad * sin(b));
+      y = Math.round(x * tilt + rad * cos(b) * .22 - (1 - z) * h * (.82 - u0 + .4 * (u - .5)));
+      w = (a.big ? 4 : 3) * sin(PI * u) * (.36 + u);
+      P.push([x, y]); R.unshift([x, y + Math.round(w + 1)]);
+    }
+    poly(g, a.big ? '#1454aa' : MR.d, P.concat(R));
+    bf(g, a.big ? '#39defa' : '#acf1ff', P, function (v) { return 2.25 * sin(PI * v); });
+    bf(g, W, P, function (v) { return 1.06 * sin(PI * v); });
+  }
+  if (!calm) for (i = 0; i < (low ? 4 : 13); i++) {
+    u = (t * .93 + hs(i, 27)) % 1; b = u * 8 + i * 3;
+    x = Math.round((r + 6) * cos(b)); y = Math.round(-u * (h + 9) + z * u * h);
+    g.fillStyle = i % 3 ? W : '#73efff'; g.fillRect(x, y, 2, fall ? 3 + Math.round(12 * z) : 2);
+  }
+  g.restore();
+} });
+// 내리꽂힌 바람이 좌우로 쪼개지며 흙을 들어 올린다. 흙은 먼저 떨어지고 구름은 뒤늦게 풀린다.
+kind('mr_break', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var low = DS.ultMotion.compact(V), t = V.calmN ? .36 : f, k = X.ease(sg(t, 0, .55)), s, i;
+  var r = (p.big ? 54 : 40) * k, h = (p.big ? 61 : 38) * (1 - sg(t, 0, .48));
+  // 멈칫하는 동안에도 꼬리와 구름을 남겨 둔다. 지면을 치는 순간은 폭이 0이 되는 부채보다 굵게 그린다.
+  var catchup = 1 - sg(t, 0, .22), cloud = p.big ? catchup : 0;
+  if (catchup) {
+    g.save(); g.translate(x, y + 5); g.globalAlpha = catchup;
+    pk(g, MR.d, p.big ? '#38dffc' : MR.b, [[-7,-h],[-4,-10],[0,0],[4,-10],[7,-h]], 2);
+    poly(g, W, [[-4,-h],[0,-h+7],[4,-h],[0,-2]]);
+    for (i = 1; i <= 3; i++) {
+      var top = -h + i * (h - 9) / 4;
+      poly(g, W, [[-5,top-3],[0,top],[5,top-3],[0,top+4]]);
+    }
+    g.restore();
+  }
+  for (s = -1; s <= 1; s += 2) {
+    g.save(); g.translate(x, y + 5); g.scale(s, 1); g.globalAlpha = 1 - sg(f, .28, 1);
+    if (h > 0 && r > 1) {
+      var P = [[0,-h],[3,-h*.52],[6,-h*.3],[r*.63,-h*.73],[r*.46,-h*.22],[r,-h*.36],[r*.66,-2],[0,3]];
+      pk(g, MR.d, p.big ? '#24c4ff' : MR.b, P, 2);
+      poly(g, W, [[0,0],[0,-h*.74],[4,-h*.14],[r*.46,-h*.48],[r*.3,-3],[r*.88,-h*.26],[0,1]]);
+    }
+    mrCloud(g, r + (44 - r) * cloud, -3 - 9 * sin(PI * t) - (13 - 4 * s) * cloud, (.4 + .7 * k + .6 * cloud) * (p.big ? 1 : .73));
+    if (!V.calmN) for (i = 0; i < (low ? 3 : 8); i++) {
+      var u = min(1, t * (1.1 + hs(i, 3))), d = Math.round(r * (.32 + hs(i, s) * .9));
+      if (u >= 1) continue;
+      var v = -Math.round((12 + 26 * hs(i, 59)) * 4 * u * (1 - u));
+      g.fillStyle = '#293251'; g.fillRect(d - 1, v, 4, 3); g.fillStyle = i % 2 ? '#c6a779' : MR.lit; g.fillRect(d, v - 1, 3, 2);
+    }
+    g.restore();
+  }
+} });
 two('mori', function (id, big, B) { reg(id, big, { motion: big ? '구름 위에서 용꼬리처럼 떨어지기' : '차올려 돌고 발뒤꿈치로 꽂기',
-  cast: function (c) { con(c); var q = marks(c)[0] || [c.cx, c.cy, null], e = B[B.length - 1]; c.dim(e + 0.7).castPose(MR.b).sfx('step').fx('mr_air', { x: q[0], y: q[1], tid: q[2], lx: q[0], ly: q[1], s: c.s0, big: big, H: big ? 76 : 52, ts: B, dur: e + 0.25 }); c.at(e - 0.24, function () { c.sfx('fallWhistle'); }); },
-  beat: function (c, i, L) { var q = marks(c)[0] || [c.cx, c.cy, null]; c.sfx(L ? 'slam' : 'kick').shake(L ? (big ? 0.46 : 0.34) : 0.13).stop(L ? 0.09 : 0.02); if (L) { c.boom('slam').light(q[0], q[1], 42, MR.b, 0.6, 0.4).fx('mr_scale', { x: q[0], y: q[1], n: big ? 4 : 2, dur: 2 }); c.fx('shock', { x: q[0], y: q[1] + 0.3, r0: 8, r: big ? 60 : 42, w: 5, c: MR.lit, dust: '#d8d0b8', dur: 0.42 }); if (big) c.flash(W, 0.09); bits(c, q[0], q[1], ['#c8b890', W, MR.b], 10); } else c.shape({ k: 'impact', x: q[0], y: q[1] - (i ? (big ? 4.4 : 3) : 0.4), dur: 0.16, c: W, r: 10 }); } }); });
+  cast: function (c) {
+    con(c);
+    var q = marks(c)[0] || [c.cx, c.cy], e = B[B.length - 1];
+    c.dim(e + 0.7).castPose(MR.b).sfx('step');
+    var a = DS.ultMotion.bindCast(c, 'mr', null, { first: B[0], last: e, big: big, s: c.s0, tid: DS.ultMotion.castTarget(c), hit: -1 });
+    c.fx('mr_gale', { a: a, x: q[0], y: q[1], tid: a.tid, lx: q[0], ly: q[1], dur: e + .08 });
+    c.fx('mr_air', { a: a, x: q[0], y: q[1], tid: a.tid, lx: q[0], ly: q[1], s: c.s0, big: big, H: big ? 76 : 52, ts: B, dur: e + 0.25 });
+    c.at(e - 0.24, function () { if (!a.done && mrActive(c.V, a)) c.sfx('fallWhistle'); });
+  },
+  cancel: function (c) { DS.ultMotion.cancelCast(c); },
+  beat: function (c, i, L) {
+    if (!c.ids || !c.ids.length) { DS.ultMotion.cancelCast(c); return; }
+    if (c.mr.cut) return;
+    var q = marks(c)[0] || [c.cx, c.cy, null];
+    c.mr.tid = c.ids[0]; c.mr.done = L;
+    c.mr.hit = c.V.gclk - c.mr.at;
+    if (L) c.fx('mr_break', { x: q[0], y: q[1], big: big, dur: big ? .84 : .67 });
+    c.sfx(L ? 'slam' : 'kick').shake(L ? (big ? 0.46 : 0.34) : 0.13).stop(L ? 0.09 : 0.02); if (L) { c.boom('slam').light(q[0], q[1], 42, MR.b, 0.6, 0.4).fx('mr_scale', { x: q[0], y: q[1], n: big ? 4 : 2, dur: 2 }); c.fx('shock', { x: q[0], y: q[1] + 0.3, r0: 8, r: big ? 60 : 42, w: 5, c: MR.lit, dust: '#d8d0b8', dur: 0.42 }); if (big) c.flash(W, 0.09); bits(c, q[0], q[1], ['#c8b890', W, MR.b], 10); } else c.shape({ k: 'impact', x: q[0], y: q[1] - (i ? (big ? 4.4 : 3) : 0.4), dur: 0.16, c: W, r: 10 }); } }); });
 
 // ───────── 대위 ─────────
 var DW = { ink: '#183448', b: '#58b0e8', d: '#2c70a8', lit: '#e8faff', c: '#6c98b8', l: '#a8cce0', bell: '#f0c040', cl: '#f0f8ff' };

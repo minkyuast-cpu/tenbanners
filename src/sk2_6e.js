@@ -216,7 +216,6 @@ function tgt(c) { var id = c.ids && c.ids[0], p = id != null ? c.pos(id) : null;
 function fade(f, a) { return f > a ? Math.max(0, (1 - f) / (1 - a)) : 1; }
 function el(g, x, y, rx, ry) { g.beginPath(); g.ellipse(x, y, Math.max(0.1, rx), Math.max(0.1, ry), 0, 0, PI * 2); }
 function poly(g, a) { g.beginPath(); g.moveTo(a[0], a[1]); for (var i = 2; i < a.length; i += 2) g.lineTo(a[i], a[i + 1]); g.closePath(); g.fill(); }
-function follow(V, p) { var w = p.tid != null && V.vu ? V.vu[p.tid] : null; if (w && !w.gone) { p.lx = w.x; p.ly = w.y; } return [p.lx * 16 + 8, p.ly * 16 + 4]; }
 function open(c) { if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c); return c; }
 function both(id, fn) { [false, true].forEach(function (big) { var S = DS.SKILLS[DS.wiUlt(id, big)]; if (S) fn(big, S, S.beats || [0.3]); }); }
 function px(V, id) { var w = V.vu && V.vu[id]; return w ? [w.x * 16 + 8, w.y * 16 + 4] : null; }
@@ -317,23 +316,160 @@ both('seondeok', function (big, S, B) {
     cancel: function (c) { if (c.sky) c.sky.dur = c.sky.t; } });
 });
 
-// ── 라이토: 펼친 검은 공책과 적 머리 위의 작은 모래시계 (글자 없음) ──
-var LT = { k: '#0a0a0a', pg: '#f4f0e0', r: '#c8102a', s: '#e8c890' };
-X.kind('lt_book', { L: 1, draw: function (g, p, f, time, V, x, y) { var a = fade(f, 0.7), o = out(u01(f / 0.2)), fl = V.calmN ? 0 : sin(time * 8) * 0.3; g.save(); g.globalAlpha = a; frame(g, x + 10, y - 26, -0.2, function () { g.fillStyle = LT.k; poly(g, [0, 0, -12 * o, -2 + fl, -12 * o, 12, 0, 14]); poly(g, [0, 0, 12 * o, -2 - fl, 12 * o, 12, 0, 14]); g.fillStyle = LT.pg; poly(g, [0, 1, -10 * o, -0.5, -10 * o, 11, 0, 13]); poly(g, [0, 1, 10 * o, -0.5, 10 * o, 11, 0, 13]); g.strokeStyle = '#8a8a8a'; g.lineWidth = 0.6; g.beginPath(); for (var i = 0; i < 4; i++) { g.moveTo(2, 3 + i * 2.4); g.lineTo(8 * o, 2.4 + i * 2.4); } g.stroke(); }); g.restore(); } });      // 펼친 검은 공책 (줄만, 글자 없음)
-X.kind('lt_glass', { L: 1, draw: function (g, p, f, time, V) {
-  var t = follow(V, p), a = f < 0.95 ? 1 : (1 - f) / 0.05, s = 1 - f, x = t[0], y = t[1] - 30;
-  g.save(); g.globalAlpha = a;
-  g.fillStyle = LT.k; g.fillRect(x - 6, y - 10, 12, 1.6); g.fillRect(x - 6, y + 8.4, 12, 1.6);
-  g.strokeStyle = LT.k; g.lineWidth = 1; g.beginPath(); g.moveTo(x - 5, y - 8.4); g.lineTo(x + 5, y - 8.4); g.lineTo(x, y); g.lineTo(x + 5, y + 8.4); g.lineTo(x - 5, y + 8.4); g.lineTo(x, y); g.closePath(); g.stroke();
-  g.fillStyle = LT.s; poly(g, [x - 4 * s, y - 8 + 8 * (1 - s), x + 4 * s, y - 8 + 8 * (1 - s), x, y]); poly(g, [x - 4 * (1 - s), y + 8, x + 4 * (1 - s), y + 8, x, y + 8 - 7 * (1 - s)]);      // 떨어지는 모래
-  if (!V.calmN) { g.fillRect(x - 0.4, y, 0.8, 6); }
+// ── 라이토: 펜 끝에서 튄 먹이 유리 안에 차고, 마지막 모래알과 함께 터진다 ──
+var ltInk = '#130f20', ltRed = '#ea1939', ltGold = '#ffbc45', ltPage = '#fff5d4';
+function ltBox(g, x, y, w, h, c) {
+  g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h);
+}
+X.kind('lt_book', { L: 1, ink: true, draw: function (g, p, f, time, V) {
+  var w = DS.ultMotion.visibleCaster(V, p); if (!w) return;
+  var still = V.calmN, b = ltBox, t = p.t, big = p.big, i, j, x, y;
+  var close = p.fin == null ? 0 : u01((t - p.fin - 0.23) / 0.24);
+  var r = Math.round((big ? 21 : 18) * (still ? 1 : out(t / 0.22) * (1 - close)));
+  if (!r) return;
+  g.save(); g.translate(Math.round(w.x*16+8+p.dir*13),Math.round(w.y*16-14));
+  g.globalAlpha *= 1-close;
+  // 한 줄씩 굽혀 그린 겹장과 책등. 각성은 첫 박자 뒤에 장이 들려 반대편으로 넘어간다.
+  for (i = -r; i <= r; i++) {
+    j = Math.abs(i); y = Math.round(-6-3*sin(2.3*j/r));
+    b(g,i,y-2,2,22,ltInk);
+    if (j > r-2) continue;
+    b(g,i,y,2,18,big ? ltGold : '#ba7960');
+    b(g,i,y,2,16,j < 2 ? '#ac7866' : j < 5 ? '#ead0a5' : ltPage);
+    if (j > 3 && j < r-4) {
+      b(g,i,y+4,2,1,i < 0 && big ? ltRed : '#ad907a');
+      b(g,i,y+10,2,1,'#ad907a');
+      if (i < -5 && i%6) b(g,i,y+7,1,1,'#705065');
+    }
+  }
+  if (r > 6) { b(g,-6,5,4,11,ltInk); b(g,-5,5,2,10,ltRed); b(g,-5,5,1,8,'#ff8654'); }
+  var age = p.turn == null ? -1 : t-p.turn;
+  if (age >= 0 && age < 0.36 && !still) {
+    for (j = 1; j >= 0; j--) {
+      var q = PI*u01((age-j*0.07)/0.29);
+      for (i = 1; i < r-2; i++) {
+        x = i*cos(q); y = -6-3*sin(2.3*i/r)-sin(q)*i*0.82;
+        b(g,x,y-1,2,18,ltInk); b(g,x,y,2,15,j ? '#edc389' : '#fffde9');
+        if (i>3) b(g,x,y+5,1,1,'#b78671');
+      }
+    }
+  }
+  // 펜촉이 지나간 자리에 번진 먹만 남긴다.
+  var write = still ? 1 : u01(age < 0 ? (t-0.16)/0.32 : (age-0.24)/0.16);
+  x = Math.round(3+write*(r-6)); y = (write > .4 && write < .63 ? 1 : 0);
+  if (r > 7 && (age < 0 || age > .24)) {
+    for (i = 3; i < x; i++) b(g,i,i%5===0?1:0,1,2,i>x-4 ? ltRed : ltInk);
+  }
+  if (!still && age>=0 && age<.25) y-=7*sin(age*12);
+  for (i = 0; i < 22; i++) {
+    var h = i<6 ? 0 : Math.min(4,Math.ceil((22-i)/2),Math.floor((i-4)/2));
+    j = x+i*.74;
+    b(g,j-h-1,y-i-1,3+2*h,2,ltInk);
+    b(g,j-h,y-i,1+h*2,1,i<6 ? ltGold : i===12||i===16 ? ltInk : ltRed);
+    if (i>6) b(g,j,y-i,1,1,big ? ltGold : '#ff8975');
+  }
   g.restore();
 } });
+// 두 표식이 같은 적에게 들어갈 수 있다. 남은 예약끼리만 자리를 나눈다.
+function ltGlass(g, p, V) {
+  var b=ltBox, list=V.sim._wDmL, n=0, slot=0, i, j, r, a=p.a, big=a.big;
+  var k=u01(1-(p.mark.t-V.gclk)/a.seed.dur), still=V.calmN, c=p.ctx;
+  for (i=0;i<list.length;i++) if (list[i].v===p.mark.v && list[i].by===p.mark.by) {
+    if (list[i]===p.mark) slot=n;
+    n++;
+  }
+  var x=Math.round((slot-(n-1)*.5)*14), y=-33, h=big ? 5 : 6;
+  // 바로 앞줄에 시계가 있으면 옆으로 비켜서 두 적의 체력 막대를 남긴다.
+  var target=V.vu[p.tid];
+  for (i=0;i<list.length;i++) {
+    var t=V.vu[list[i].v.id];
+    if(t && list[i].by===p.mark.by && Math.abs(t.x-target.x)<.8 && target.y-t.y>.6 && target.y-t.y<1.4) {
+      x-=17*c.motionState.dir; y=-26; break;
+    }
+  }
+  var w=c.v, q=out(p.t/.31), small=DS.ultMotion.compactCast(V);
+  if (!still && q<1 && w && !w.gone && !w.u.dead && !w.u.veil && !c.motionState.cut) {
+    var dx=(w.x-target.x)*16+13*c.motionState.dir+11-x, dy=(w.y-target.y)*16-22-y;
+    for (i=0;i<=(small?5:16);i++) {
+      j=1-q*(1-i/(small?6:17)*.68);
+      r=Math.round(2*(1-q)+1);
+      var xx=x+dx*j, yy=y+dy*j-13*sin(j*PI);
+      b(g,xx-r,yy-r,r*2+1,r*2+1,ltInk); b(g,xx-1,yy,2,1,i%3?ltRed:ltGold);
+    }
+  }
+  g.translate(x,y);
+  var sand=big ? '#ff4351' : ltGold, rim=big ? ltGold : '#fae1b4';
+  for (i=-1;i<=1;i+=2) {
+    for (j=1;j<=h;j++) {
+      r=Math.min(j,4);
+      b(g,-r-1,i*j,2*r+3,1,ltInk); b(g,-r,i*j,r*2+1,1,'#493051');
+      b(g,-r,i*j,1,1,ltPage); b(g,r,i*j,1,1,'#a4bbdb');
+      if (i<0 ? j<=Math.ceil(h*Math.sqrt(1-k)) : j>h-Math.round(h*k)) {
+        b(g,1-r,i*j,2*r-1,1,sand);
+        if (r>2) b(g,2-r,i*j,2,1,big ? '#ffab57' : ltPage);
+      }
+    }
+    b(g,-6,i*(h+2)-1,13,3,ltInk); b(g,-5,i*(h+2),11,1,rim);
+    b(g,-2,i*(h+2),5,1,k>.88?ltPage:ltRed);
+  }
+  b(g,-2,0,5,1,ltInk); b(g,0,0,1,1,sand);
+  if (!still) b(g,0,1+Math.floor(V.gclk*14)%4,1,1,W);
+  if (big) { b(g,-1,-10,3,2,ltInk); b(g,0,-10,1,2,ltGold); }
+}
+function ltBreak(g,t,big,small,still) {
+  var b=ltBox, i, j, x, y, r, m=still ? .52 : out((t+.04)/.24), u=u01((t-.16)/.36);
+  g.globalAlpha*=fade(t,.52);
+  // 유리가 깨진 자리에 모래시계 모양으로 먹이 번진다.
+  if (u<1) for (i=-14;i<=14;i++) {
+    j=Math.abs(i); y=i-3;
+    r=Math.round((3+j*1.09+1.6*sin(j*1.6))*m*(big?1.38:1)*(1-u));
+    if (r<1) continue;
+    var edge=big ? Math.round(7*m*j/14) : 0;
+    b(g,-r-edge,y,2*(r+edge)+1,2,ltInk);
+    b(g,-r,y,2*r+1,2,ltRed);
+    b(g,-r*.56,y,Math.ceil(1.12*r),2,big ? ltGold : ltPage);
+    if(big) b(g,-r*.28,y,Math.ceil(.56*r),2,ltInk);
+  }
+  if (still) return;
+  for (i=0;i<(small?9:big?24:16);i++) {
+    var q=u01(t/(.54+.45*hs(i,7))), s=i%2?1:-1;
+    if(q>=1)continue;
+    x=s*(12+hs(i,15)*(big?32:21))*out(q);
+    y=-7-(3+26*hs(i,1))*q+38*q*q+Math.round(22*hs(i,23)-11);
+    r=Math.ceil((1-q)*(big && i%4===1 ? 4 : 2));
+    b(g,x-r,y-r,r*2+1,r*2+1,ltInk);
+    b(g,x-r+1,y-r,r*2-1,r*2,i%4===1 ? ltPage : i%3 ? ltRed : ltGold);
+    if(r>2) { b(g,x-r+1,y-1,r*2-2,1,ltRed); b(g,x+r-1,y-r,2,2,ltInk); }
+  }
+}
+X.kind('lt_sand',{L:1,ink:true,draw:function(g,p,f,time,V){
+  var at=K.doomPoint(V,p); if(!at)return;
+  g.save(); g.translate(Math.round(at[0]),Math.round(at[1]));
+  if(p.a.breakAt==null)ltGlass(g,p,V);
+  else ltBreak(g,u01(V.gclk-p.a.breakAt),p.a.big,DS.ultMotion.compactCast(V),V.calmN);
+  g.restore();
+}});
+function ltBurst(c,w,a){
+  // 한 예약의 같은 조각을 전투 정보 아래로 옮겨, 뒤에 선 적과 피해 숫자가 가리지 않게 한다.
+  var fx=c.V.skfx;
+  for(var i=0;i<fx.length;i++) if(fx[i].a===a) { fx[i].L=0; break; }
+  c.boom('frost');
+  if(!c.V.calmN)c.shake(a.big ? .21 : .15).light(w.x,w.y,27,ltRed,.44,.27);
+}
 both('light', function (big, S, B) {
   var last = B[B.length - 1];
   K.reg('light', big, { motion: big ? '둘의 이름을 적고 계획대로' : '공책에 적고 모래시계를 띄우기',
-    cast: function (c) { open(c).dim(last + 0.6).castPose(LT.r).sfx('dark'); c.fx('lt_book', { x: c.ux, y: c.uy, dur: last + 0.5 }); var t = tgt(c); c.fx('lt_glass', { tid: t.id, lx: t.x, ly: t.y, d: B[0], dur: big ? 5 : 4 }); },
-    beat: function (c, i) { var t = tgt(c); c.sfx(i ? 'darkWave' : 'slash').shake(0.12); if (i && big) c.near(t.x, t.y, 1, function (x, y, k, u) { if (u) c.fx('lt_glass', { tid: u.id, lx: x, ly: y, dur: 5.5 }); }, 3); } });
+    cast: function (c) {
+      open(c).dim(last + 0.6).castPose(ltRed).sfx('dark');
+      K.trackDoom(c,big,'lt_sand',ltBurst);
+      var a=c.motionState={ id:c.u.id, cast:c.v&&c.v.cast, dir:c.dx<0?-1:1, big:big, dur:last+.5 };
+      c.fx('lt_book',a);
+    },
+    beat: function (c, i, end) {
+      var a=c.motionState;
+      if(end)a.fin=a.t; else a.turn=a.t;
+      c.sfx(i ? 'curse' : 'slash').shake(0.12);
+    }, cancel: DS.ultMotion.cancelCast });
 });
 
 // ── 류크: 공중의 빨간 사과와 덮치는 검은 날개 그림자 ──
