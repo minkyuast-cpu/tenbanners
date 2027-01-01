@@ -1104,8 +1104,11 @@ two('caesar',function(id,big,B) { reg(id,big,{
     c.dim(B[B.length-1]+.62).castPose(CS.y).sfx('splash');
     show('river',1.34); show('cape',q.hit+.27);
     if(big) { c.sfx('coinLand'); show('dice',q.hit+.3); }
+    // 8.9.32 잔손질: 달릴 길이 붉은 금빛으로 먼저 깔린다. 찌른 자리마다 붉은 호, 끝에는 금빛 고리와 흙먼지가 남는다
+    K.G.buzz(c, 16); e5fx(c, 'e5_zone', { x: c.o[0], y: c.o[1], a: c.a0, D: q.D + 8, wd: 11, c1: CS.y, c2: CS.lit, dk: '#2a0c14', al: 0.8, dur: q.hit + 0.35 });
+    c.fx('sk2_say', { x: c.ux, y: c.uy, tid: c.u.id, lx: c.ux, ly: c.uy, T: big ? '던졌다!' : '건넌다!', s: c.s0, dur: 0.9 });
   },
-  cancel:function(c) { if(c.cs) c.cs.cancel=true; },
+  cancel:function(c) { if(c.cs) c.cs.cancel=true; e5cut(c); },
   beat:function(c,i,L) {
     var q=c.cs;
     if(!q || q.cancel) return;
@@ -1120,6 +1123,9 @@ two('caesar',function(id,big,B) { reg(id,big,{
       c.fx('uf_slit',{x:x,y:y,lx:x,ly:y,jx:0,jy:-5,a:q.a,len:33,w:3,core:W,c:i?CS.y:CS.r,dur:.22});
       bits(c,x,y,[CS.r,CS.y,CS.w],3);
     },6);
+    e5hit(c, i, L, { m: 'slash', c1: i ? CS.y : CS.r, c2: CS.lit, R: 13 });
+    if (L) { var ex = big ? c.cx : c.o[0] + cos(q.a) * (q.D / 16 - 1), ey = big ? c.cy : c.o[1] + sin(q.a) * (q.D / 16 - 1);
+      e5fx(c, 'e5_burst', { x: ex, y: ey, R: big ? 44 : 36, c1: CS.y, c2: CS.lit, deb: CS.br, sd: 5, dur: 0.7 }); e5fx(c, 'e5_scar', { x: ex, y: ey, R: 42, c1: CS.hot, dk: '#1c0c10', dust: 1, big: big, hot: 1.6, dur: 2.4 }); e5end(c, CS.y, 0.22); }
   }
 }); });
 
