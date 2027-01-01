@@ -739,12 +739,12 @@ X.kind('pr_boom', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   if (e < 1) {
     G.hit(g, x, y - 2, 24 + 8 * p.big, e, PR.bl, 3); G.splash(g, x, y + 2, 26 + 10 * p.big, e, 7, PR.w, 1);
     G.ring(g, x, y + 4, 12 + (50 + 16 * p.big) * out(e), PR.w, (1 - e) * (1 - e), { w: 4 * (1 - e) + 1, sq: 0.7 });
-    for (i = 0; i < (V.lite ? 4 : 7); i++) { an = i / 7 * PI * 2 + 0.3; d = (24 + 26 * out(e)) * (1 + 0.3 * p.big); G.dust(g, x + cos(an) * d, y + 8 + sin(an) * d * 0.6, e, i + 2, 0.55 * (1 - e * 0.5), false, PR.sn); }      // 가운데는 비워 적이 보이게
+    for (i = 0; i < (V.lite ? 3 : 5); i++) { an = i / 5 * PI * 2 + 0.3; d = (30 + 26 * out(e)) * (1 + 0.3 * p.big); G.dust(g, x + cos(an) * d, y + 8 + sin(an) * d * 0.6, e, i + 2, 0.4 * (1 - e * 0.6), false, PR.sn); }      // 가운데는 비워 적이 보이게
     if (!V.lite) G.debris(g, x, y + 2, e, 11, '#ffffff', { n: 9 + 4 * p.big, r: 46 + 14 * p.big, h: 26, s: 3, dark: '#9cc0e4' });
   }
   if (p.pile) {      // 눈더미: 쌓였다가 (0.5초) 옆으로 무너진다
-    h = t < 0.3 ? G.back(t / 0.3) : 1 - 0.75 * G.io(u01((t - 0.55) / 0.6)); m = u01((t - 0.55) / 0.6); g.save(); g.globalAlpha *= 1 - u01((t - 1.1) / 0.5);
-    [[0, 0, 15 + 8 * m, 12 * h], [-9 - 8 * m, 2, 10, 8 * h], [10 + 8 * m, 2, 10, 8 * h], [0, -10 * h, 9, 8 * h]].forEach(function (q, j) { G.soft(g, x + q[0] + 1.5, y + 4 + q[1] + 2, q[2] * 1.5, PR.sn[0], 0.9, q[3] / q[2] / 1.2 + 0.3); G.soft(g, x + q[0], y + 2 + q[1], q[2] * 1.4, '#ffffff', 1, q[3] / q[2] / 1.2 + 0.3); });
+    h = t < 0.3 ? G.back(t / 0.3) : 1 - 0.75 * G.io(u01((t - 0.55) / 0.6)); m = u01((t - 0.55) / 0.6); g.save(); g.globalAlpha *= 0.9 * (1 - u01((t - 0.8) / 0.5));
+    [[0, 0, 10 + 6 * m, 8 * h], [-7 - 7 * m, 2, 7, 6 * h], [8 + 7 * m, 2, 7, 6 * h], [0, -7 * h, 6.4, 6 * h]].forEach(function (q, j) { G.soft(g, x + q[0] + 1.5, y + 4 + q[1] + 2, q[2] * 1.5, PR.sn[0], 0.9, q[3] / q[2] / 1.2 + 0.3); G.soft(g, x + q[0], y + 2 + q[1], q[2] * 1.4, '#ffffff', 1, q[3] / q[2] / 1.2 + 0.3); });
     if (t < 0.5) G.flare(g, x + 5, y - 14 * h, 7 * sin(PI * t / 0.5), PR.w, 1, 0.4); g.restore();
   }
   if (t > 0.15 && !V.lite) G.drift(g, x, y + 10, 100, 90, tm, 13, ['#ffffff', '#e4f2ff'], 16, u01((t - 0.15) * 4) * u01((p.dur - t) / 0.8), { round: 1, s: 1.8, fall: 0.28, sway: 5 });
@@ -1692,7 +1692,7 @@ X.kind('np_hit', { L: 1, ink: true, draw: function (g, p, f, time, V) {
   if (p.cut) return; var G = K.G, Q = p.Q, t = f * p.dur, e = u01(t / 0.4), j, px, py; if (!G) return;
   for (j = 0; j < Q.length; j++) {
     px = Q[j][0] * 16 + 8; py = Q[j][1] * 16 + 4;
-    if (e < 1) { G.hit(g, px, py, 17, e, p.big ? '#78eeff' : '#ffb040', j + 1); G.glow(g, px, py - 2, 10 + 8 * e, '#ff7a2a', (1 - e) * 0.8); if (!V.lite) G.debris(g, px, py + 4, e, j + 5, '#6a5a4a', { n: 4, r: 18, h: 14, s: 2.2 }); }
+    if (e < 1) { G.hit(g, px, py, 21, e, p.big ? '#78eeff' : '#ffb040', j + 1); G.glow(g, px, py - 2, 12 + 10 * e, '#ff7a2a', (1 - e) * 0.85); G.ring(g, px, py + 6, 5 + 20 * out(e), '#ffc754', (1 - e) * (1 - e), { w: 2.2 }); if (!V.lite) G.debris(g, px, py + 4, e, j + 5, '#6a5a4a', { n: 4, r: 18, h: 14, s: 2.2 }); }
     if (j % 2 === 0) G.dust(g, px, py - 2, u01(t / p.dur), j + 9, 0.32 * u01(t * 6) * u01((p.dur - t) / 0.7), false, ['#2a2630', '#6a6470', '#b0aab4']);      // 연기는 한 자리 걸러, 옅게 (적을 가리지 않게)
   }
 } });
@@ -1703,11 +1703,11 @@ X.kind('np_burn', { L: 0, ink: true, draw: function (g, p, f, time, V) {
 // 끝내기의 덧그림: 퍼지는 고리와 튀는 돌, 둥글게 밀려나 천천히 걷히는 흙먼지. 각성은 화면 위까지 서는 별빛 기둥과 떠오르는 빛가루
 X.kind('np_after', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   if (p.cut) return; var G = K.G; if (!G) return;
-  var t = f * p.dur, e = u01(t / 0.55), big = p.big, R = big ? 78 : 54, i, an, d;
+  var t = f * p.dur, e = u01(t / 0.55), big = p.big, R = big ? 78 : 64, i, an, d;
   if (t < 0.1) G.glow(g, x, y - 4, R * 0.7, '#ffffff', (1 - t / 0.1) * 0.6);
   if (big && t < 0.75) G.pillar(g, x, y + 4, 9 + 9 * (1 - t / 0.75), Math.max(100, y - V.cam.y + 16) * G.back(t / 0.14), '#c060e0', (1 - t / 0.75) * 0.75);
   if (e < 1) {
-    G.ring(g, x, y + 4, 12 + R * out(e), big ? '#78eeff' : '#ffc754', (1 - e) * (1 - e), { w: 5 * (1 - e) + 1, sq: 0.6 }); G.hit(g, x, y - 2, big ? 32 : 24, e, '#ffb040', 4);
+    G.ring(g, x, y + 4, 12 + R * out(e), big ? '#78eeff' : '#ffc754', (1 - e) * (1 - e), { w: 5 * (1 - e) + 1, sq: 0.6 }); G.hit(g, x, y - 2, big ? 32 : 28, e, '#ffb040', 4); if (!V.lite) G.lines(g, x, y - 2, 24 + 20 * e, 40 + 40 * e, 10, 5, '#fff6c0', (1 - e) * 0.5, 0.7);
     if (!V.lite) { G.debris(g, x, y + 2, e, 7, '#6a5a4a', { n: big ? 12 : 8, r: R * 0.9, h: big ? 34 : 24, s: 3.2 }); G.sparks(g, x, y - 4, e, 9, big ? '#78eeff' : '#ffe4a0', { n: big ? 16 : 10, r: R * 0.9, up: 0.7, len: 8 }); }
   }
   for (i = 0; i < (V.lite ? 4 : 6); i++) { an = i / 6 * PI * 2 + 0.2; d = R * (0.6 + 0.5 * out(u01(t / 0.7))); G.dust(g, x + cos(an) * d, y + 8 + sin(an) * d * 0.58, u01(t / p.dur), i + 3, 0.36 * u01((p.dur - t) / 1.0) * u01(t * 8)); }
