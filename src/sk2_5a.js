@@ -1497,63 +1497,37 @@ both('janggeum', function (big) {
 
 // ── 정약용: 거중기 네 다리 뒤로 적이 숨지 않도록 틀은 땅에, 줄과 짐은 그 앞에 놓는다 ──
 var jkInk = '#211626', jkGold = '#ffbd44', jkPale = '#fff4bb', jkJade = '#78ffdf', jkPrint = [];
-// 기둥의 나뭇결과 쇠띠, 화성의 단청을 두 틀에 한 번씩만 새긴다.
+// 8.9.33 다시 그림 (붓의 결): 점으로 새기던 거중기 틀과 성돌을 부드러운 꼴로. 틀은 네 배로 구워 두고 (43 × 56 칸) 그릴 때 줄여 쓴다.
 function jkFrame(big) {
   var n = big ? 1 : 0;
   if (jkPrint[n]) return jkPrint[n];
-  var cv = document.createElement('canvas'), g = cv.getContext('2d'), i, x, y;
-  cv.width = 43; cv.height = 56; g.translate(21, 0);
-  function r(c, x, y, w, h) { g.fillStyle = c; g.fillRect(x,y,w,h); }
+  var cv = document.createElement('canvas'), g = cv.getContext('2d'), i, wood = big ? '#981c31' : '#92411f', lit = big ? '#ff6031' : '#f39642';
+  cv.width = 172; cv.height = 224; g.scale(4, 4); g.translate(21.5, 0); g.lineJoin = 'round'; g.lineCap = 'round';
   for (var s = -1; s <= 1; s += 2) {
-    g.save(); g.scale(s,1);
-    for (i = 0; i < 45; i++) {
-      x = 7 + (i >> 3); y = 4 + i;
-      r(jkInk,x,y,3,2); r('#824431',x+1,y,1,1);
-      x = 9 + Math.floor(i / 6);
-      r(jkInk,x-1,y,5,3); r(big ? '#981c31' : '#92411f',x,y,3,1);
-      r(i % 14 < 11 ? (big ? '#ff6031' : '#f39642') : '#ce4426',x+1,y,1,1);
-      if (i % 11 < 3) { r('#53313c',x,y,3,1); if (i % 11 === 1) r(jkGold,x,y,3,1); }
-    }
-    r(jkInk,10,46,10,8); r('#563448',11,47,8,5); r(jkGold,12,48,6,1);
-    r(jkInk,13,43,7,6); r('#934628',14,44,5,4); r(jkGold,15,45,3,2); r(jkPale,15,45,1,1);
-    r(jkInk,0,3,15,6); r('#88392a',0,4,14,4); r(jkGold,0,4,14,1);
-    r(jkInk,8,2,4,8); r(jkGold,9,3,2,6); r(jkPale,9,4,2,2);
-    if (big) {
-      r(jkInk,13,6,3,8); r(jkGold,14,7,1,4); r('#f83622',13,11,3,5); r('#ffb12d',14,11,1,3);
-      for (i = 0; i < 18; i++) {
-        y = i > 15 ? 0 : i > 12 ? 1 : 2;
-        r(jkInk,i,y,1,5); r('#168584',i,y+1,1,2); r(i % 3 ? jkJade : '#347984',i,y+1,1,1);
-      }
-    }
+    g.save(); g.scale(s, 1);
+    g.strokeStyle = jkInk; g.lineWidth = 3.4; g.beginPath(); g.moveTo(8, 6); g.lineTo(13.4, 47); g.stroke(); g.strokeStyle = '#824431'; g.lineWidth = 1.6; g.stroke();      // 안쪽 버팀대
+    g.strokeStyle = jkInk; g.lineWidth = 5.6; g.beginPath(); g.moveTo(10.4, 6); g.lineTo(17.4, 47); g.stroke(); g.strokeStyle = wood; g.lineWidth = 3.6; g.stroke(); g.strokeStyle = lit; g.lineWidth = 1.1; g.beginPath(); g.moveTo(11.2, 6); g.lineTo(18, 46); g.stroke();      // 기둥
+    for (i = 0; i < 4; i++) { var q = 0.14 + i * 0.24, bx = 10.4 + 7 * q, by = 6 + 41 * q; g.fillStyle = jkInk; g.fillRect(bx - 3, by - 1.4, 6.2, 2.8); g.fillStyle = jkGold; g.fillRect(bx - 2.4, by - 0.8, 5, 1.4); }      // 쇠띠
+    g.fillStyle = jkInk; g.fillRect(10, 45.4, 11, 9); g.fillStyle = '#563448'; g.fillRect(11, 46.4, 9, 7); g.fillStyle = jkGold; g.fillRect(12, 47.4, 7, 1.2);      // 주춧돌
+    g.fillStyle = jkInk; g.fillRect(-0.4, 2.6, 16, 6.8); g.fillStyle = '#88392a'; g.fillRect(0, 3.6, 15, 4.8); g.fillStyle = jkGold; g.fillRect(0, 3.6, 15, 1.2);      // 들보
+    g.fillStyle = jkInk; g.fillRect(8, 1.6, 4.4, 8.8); g.fillStyle = jkGold; g.fillRect(9, 2.6, 2.4, 6.8); g.fillStyle = jkPale; g.fillRect(9, 3.4, 2.4, 2);
+    if (big) { g.fillStyle = jkInk; g.fillRect(13, 6, 3.4, 10); g.fillStyle = '#f83622'; g.fillRect(13.6, 10.6, 2.2, 5); g.fillStyle = jkGold; g.fillRect(14, 7, 1.2, 4);      // 붉은 술
+      g.fillStyle = jkInk; g.beginPath(); g.moveTo(-0.4, 3); g.quadraticCurveTo(9, 1.4, 19, -0.8); g.lineTo(19, 3.6); g.quadraticCurveTo(9, 6, -0.4, 7.6); g.closePath(); g.fill();      // 화성의 옥빛 처마
+      g.fillStyle = '#168584'; g.beginPath(); g.moveTo(0, 3.8); g.quadraticCurveTo(9, 2.4, 18.2, 0.2); g.lineTo(18.2, 2.8); g.quadraticCurveTo(9, 5, 0, 6.6); g.closePath(); g.fill(); g.strokeStyle = jkJade; g.lineWidth = 0.9; g.beginPath(); g.moveTo(0, 4.2); g.quadraticCurveTo(9, 2.8, 18, 0.6); g.stroke(); }
     g.restore();
   }
   return jkPrint[n] = cv;
 }
-function jkStone(g, n) {
-  var slate = '#646784', rim = '#e8f3e7', face = '#acb5c6', i;
-  function r(c,x,y,w,h) { g.fillStyle = c; g.fillRect(x,y,w,h); }
-  if (!n) {
-    r(jkInk,-11,-4,22,9); r(jkInk,-9,-7,18,14); r(jkInk,-5,-9,11,17);
-    r('#46415b',-8,-5,16,11); r(slate,-10,-3,20,7); r(slate,-8,-6,13,10);
-    r(face,-7,-6,13,6); r(face,-5,-8,10,4); r(rim,-5,-8,8,2); r(rim,-8,-6,6,2);
-    r('#858ba1',-9,-3,8,5); r(face,-9,-3,4,2); r('#46415b',5,-1,5,5);
-    r('#342b45',-1,3,2,4); r('#46415b',-2,1,2,2); r(slate,-3,-1,2,2);
-  } else {
-    r(jkInk,-12,-6,24,12); r(slate,-11,-5,22,10); r(face,-11,-5,19,8);
-    r(rim,-11,-5,20,2); r('#8d97ab',-10,-2,18,1);
-    for (i = -7; i <= 7; i += 7) {
-      r('#4c4762',i-1,-2,1,6); r(rim,i,-1,1,3);
-      if (n === 2) {
-        r(jkInk,i-3,-10,6,5); r(slate,i-2,-9,4,4); r(rim,i-2,-9,4,1);
-        r(jkInk,i-1,-8,2,2);
-      }
-    }
-    r(jkInk,-12,2,24,3); r(n === 2 ? jkJade : jkGold,-11,3,22,1);
-  }
-  for (i = -6; i <= 6; i += 12) {
-    r('#4a2731',i-1,-6,3,12); r(jkGold,i,-6,1,11); r(jkPale,i,-5,1,3);
-    r(jkInk,i-2,-1,5,4); r('#df6031',i-1,0,3,2); r(jkPale,i,0,1,1);
-  }
+function jkStone(g, n) {      // 매달린 짐: 0 거친 바위 · 1 다듬은 성돌 · 2 여장 (성가퀴 돌). 어두운 테 · 돌빛 · 밝은 윗면, 줄을 무는 금빛 쇠
+  var slate = '#646784', rim = '#e8f3e7', face = '#acb5c6', i; g.lineJoin = 'round';
+  if (!n) { g.beginPath(); g.moveTo(-11, 0); g.lineTo(-8, -7); g.lineTo(-1, -9.4); g.lineTo(7, -7); g.lineTo(11, -1); g.lineTo(9, 6); g.lineTo(1, 8); g.lineTo(-8, 6); g.closePath(); g.strokeStyle = jkInk; g.lineWidth = 2.2; g.stroke(); g.fillStyle = slate; g.fill();
+    g.fillStyle = face; g.beginPath(); g.moveTo(-9.4, -0.6); g.lineTo(-7, -6); g.lineTo(-1, -8.2); g.lineTo(6, -6); g.lineTo(2, -2); g.lineTo(-5, -1); g.fill(); g.fillStyle = rim; g.beginPath(); g.moveTo(-6.4, -5.6); g.lineTo(-1, -7.6); g.lineTo(3.4, -6.4); g.lineTo(-3, -4.6); g.fill();
+    g.strokeStyle = '#46415b'; g.lineWidth = 1; g.beginPath(); g.moveTo(-2, -1.6); g.lineTo(0, 2); g.lineTo(-1, 6.6); g.moveTo(4, -1); g.lineTo(8, 2.6); g.stroke(); }
+  else { g.fillStyle = jkInk; g.fillRect(-12.4, -6.4, 24.8, 12.8); g.fillStyle = slate; g.fillRect(-11.2, -5.2, 22.4, 10.4); g.fillStyle = face; g.fillRect(-11.2, -5.2, 22.4, 7); g.fillStyle = rim; g.fillRect(-11.2, -5.2, 22.4, 1.8);
+    g.fillStyle = '#4c4762'; for (i = -7; i <= 7; i += 7) g.fillRect(i - 0.6, -3, 1.2, 7.6);
+    if (n === 2) for (i = -7; i <= 7; i += 7) { g.fillStyle = jkInk; g.fillRect(i - 3.4, -10.6, 6.8, 5.6); g.fillStyle = face; g.fillRect(i - 2.4, -9.6, 4.8, 4.6); g.fillStyle = rim; g.fillRect(i - 2.4, -9.6, 4.8, 1.2); }
+    g.fillStyle = jkInk; g.fillRect(-12.4, 2.4, 24.8, 3); g.fillStyle = n === 2 ? jkJade : jkGold; g.fillRect(-11.2, 3.2, 22.4, 1.2); }
+  for (i = -6; i <= 6; i += 12) { g.fillStyle = '#4a2731'; g.fillRect(i - 1.4, -6.4, 3.2, 12.4); g.fillStyle = jkGold; g.fillRect(i - 0.5, -6, 1.4, 11.4); g.fillStyle = jkInk; g.beginPath(); g.arc(i + 0.2, 0.6, 2.8, 0, TAU); g.fill(); g.fillStyle = '#df6031'; g.beginPath(); g.arc(i + 0.2, 0.6, 1.7, 0, TAU); g.fill(); }
 }
 function jkRope(g,x,y,u,v,bend,col) {
   g.beginPath(); g.moveTo(x,y); g.quadraticCurveTo((x+u)/2+bend,(y+v)/2+Math.abs(bend),u,v);
@@ -1564,10 +1538,10 @@ kind('jk_crane', { L: 1, ink: true, draw: function (g,p,f,time,V,x,y) {
   var s=p.side, ax=s*20, top=6-h, i, j;
   // 첫 충격으로 그림이 멈춰도 다음 성돌은 실제 두 번째 박자에 닿는다.
   var q=u01(1+(Math.max(t,V.gclk-a.at)-p.drop)/0.23);
-  g.translate(x,y); g.imageSmoothingEnabled=false;
+  g.translate(x,y); g.imageSmoothingEnabled=true;
   g.globalAlpha=u01(t/0.11)*u01((p.dur-t)/0.26);
-  if (!p.L) { g.drawImage(jkFrame(a.big),ax-21,top,43,h+2); return; }
-  if (up===1) g.drawImage(jkFrame(a.big),0,0,43,10,ax-21,top,43,10);
+  if (!p.L) { g.drawImage(jkFrame(a.big),ax-21.5,top,43,h+2); return; }
+  if (up===1) g.drawImage(jkFrame(a.big),0,0,172,40,ax-21.5,top,43,10);
   // 1타는 왼쪽 성돌, 2타는 여장. 줄을 당겨 안쪽으로 휘두른 뒤 정중앙에 놓는다.
   if (a.step < p.order) {
     var swing=calm?0:out(q), bx=Math.round(ax*(1-swing));
@@ -1575,21 +1549,15 @@ kind('jk_crane', { L: 1, ink: true, draw: function (g,p,f,time,V,x,y) {
     for (i=-1;i<=1;i+=2) {
       jkRope(g,ax+i*3,top+6,bx+i*6,by-5,0,jkGold);
       if (!calm && q>0.45 && !DS.ultMotion.compact(V)) {
-        g.fillStyle=p.order===2?jkJade:jkPale;
-        for (j=0;j<3;j++) g.fillRect(bx+i*(9+2*j),by-3*j-11*q,1,Math.round(q*10));
+        if (K.G) for (j=0;j<3;j++) K.G.streak(g,bx+i*(9+2*j),by-3*j-11*q-q*10,bx+i*(9+2*j),by-3*j-11*q,1.4,p.order===2?jkJade:jkPale,0.8);
       }
     }
     g.save(); g.translate(bx,by); jkStone(g,a.big?p.order:0); g.restore();
   }
   g.translate(ax,top+6);
-  g.fillStyle=jkInk; g.fillRect(-6,-3,12,6); g.fillRect(-3,-6,6,12); g.fillRect(-5,-5,10,10);
-  g.fillStyle=jkGold; g.fillRect(-5,-3,10,6); g.fillRect(-3,-5,6,10); g.fillRect(-4,-4,8,8);
-  g.fillStyle='#572539'; g.fillRect(-3,-3,6,6); g.fillRect(-4,-2,8,4); g.fillRect(-2,-4,4,8);
-  for (i=0;i<4;i++) {
-    var an=i*PI/2+(calm?0:(s||1)*(up*3+q*5+t*4));
-    g.fillStyle=jkPale; g.fillRect(Math.round(cos(an)*3)-1,Math.round(sin(an)*3)-1,2,2);
-  }
-  g.fillStyle=a.big?jkJade:jkGold; g.fillRect(-1,-1,2,2);
+  g.fillStyle=jkInk; g.beginPath(); g.arc(0,0,6.6,0,TAU); g.fill(); g.fillStyle=jkGold; g.beginPath(); g.arc(0,0,5.4,0,TAU); g.fill(); g.fillStyle='#572539'; g.beginPath(); g.arc(0,0,3.8,0,TAU); g.fill();      // 도르래
+  g.strokeStyle=jkPale; g.lineWidth=1.1; g.beginPath(); for (i=0;i<2;i++) { var an=i*PI/2+(calm?0:(s||1)*(up*3+q*5+t*4)); g.moveTo(cos(an)*3.6,sin(an)*3.6); g.lineTo(-cos(an)*3.6,-sin(an)*3.6); } g.stroke();
+  g.fillStyle=a.big?jkJade:jkGold; g.beginPath(); g.arc(0,0,1.3,0,TAU); g.fill();
 } });
 // 첫 박자 ids는 피해 범위(1칸)다. 끌기는 셋째 칸까지 닿으므로 실제로 움직인 적을 따로 읽는다.
 function jkPull(c,ev,i) {
@@ -1613,9 +1581,8 @@ kind('jk_hook', { L:1, ink:true, draw:function (g,p,f,time,V,x,y) {
     var sx=x+(a.big?-side*20:side*3), sy=y-42, ex=Math.round(sx+(tx-sx)*q), ey=Math.round(sy+(w.y*16+5-sy)*q);
     jkRope(g,sx,sy,ex,ey,taut||V.calmN?0:side*10*sin(q*PI),taut?jkPale:a.big?jkJade:jkGold);
     g.save(); g.translate(ex,ey); g.scale(side,1);
-    g.fillStyle=jkInk; g.fillRect(-2,-4,4,7); g.fillRect(-2,1,7,4); g.fillRect(3,-1,3,5);
-    g.fillStyle='#eaf6ff'; g.fillRect(-1,-2,2,5); g.fillRect(0,2,4,1); g.fillRect(4,0,1,3);
-    g.fillStyle=jkGold; g.fillRect(-2,-4,4,2); g.restore();
+    g.lineCap='round'; g.lineJoin='round'; g.strokeStyle=jkInk; g.lineWidth=3.6; g.beginPath(); g.moveTo(0,-3); g.lineTo(0,1.6); g.quadraticCurveTo(0.4,4.4,3,4); g.quadraticCurveTo(5,3.4,4.6,0.4); g.stroke(); g.strokeStyle='#eaf6ff'; g.lineWidth=1.6; g.stroke();      // 쇠갈고리
+    g.fillStyle=jkInk; g.fillRect(-2.4,-5,4.8,3); g.fillStyle=jkGold; g.fillRect(-1.6,-4.4,3.2,1.6); g.restore();
   }
 } });
 kind('jk_land', { L:1, ink:true, draw:function (g,p,f,time,V,x,y) {
@@ -1623,34 +1590,12 @@ kind('jk_land', { L:1, ink:true, draw:function (g,p,f,time,V,x,y) {
   var r=p.fin?28:19, col=p.big&&p.fin?jkJade:jkGold;
   g.translate(x,y+4);
   if (!p.fin) { g.globalAlpha=a; g.save(); g.translate(0,-4); jkStone(g,1); g.restore(); }
-  for (var s=-1;s<=1;s+=2) {
-    g.save(); g.scale(s,1);
-    g.globalAlpha=a;
-    // 돌조각을 서로 다른 각도로 날리고 흙먼지는 땅을 따라 낮게 흩는다.
-    for (i=0;i<4;i++) {
-      var d=Math.round(3+(r-i*5)*u), h=Math.round((6+(i*3+s+2)%5)*(1-f)), w=4+(i%2);
-      g.fillStyle='#80443c'; g.fillRect(d-w,2-h,w*2,h); g.fillRect(d-w-1,0,w*2,2);
-      g.fillStyle='#ca8046'; g.fillRect(d-w+1,1-h,w*2-2,h);
-      g.fillStyle='#ffce78'; g.fillRect(d-2,-h,5,h); if (h>3) g.fillRect(d-3,3-h,6,h-3);
-      g.fillStyle=jkPale; g.fillRect(d-2,-h,4,2);
-    }
-    if (!V.calmN) for (i=0;i<(low?3:7);i++) {
-      var seed=(i+2)*(i+7)+s*5, size=i%3===1?3:1;
-      var dx=Math.round(5+(r-13+seed%19)*u),dy=Math.round(2-4*(6+(seed*3)%19)*f*(1-f));
-      g.fillStyle=jkInk; g.fillRect(dx-1,dy,size+1,size+1);
-      g.fillStyle=i%2?col:'#939ab2'; g.fillRect(dx,dy,size,size);
-      g.fillStyle=jkPale; g.fillRect(dx,dy,size,1);
-    }
-    if (!low && f<0.52) for (j=0;j<3;j++) {
-      var len=Math.round((r-j*5)*(1-f*1.9));
-      for (i=0;i<len;i++) {
-        g.fillStyle=i<len*0.52?jkPale:col;
-        var v=Math.round(-i*(0.18+j*0.65));
-        g.fillRect(4+i,v,1,2+Math.round(4*(1-i/len)));
-      }
-    }
-    g.restore();
-  }
+  var G=K.G; if (!G) return;      // 8.9.33: 내려앉은 자리의 돌 튐과 흙먼지를 붓으로
+  g.globalAlpha=a; G.soft(g,0,0,r*1.1,'#140e0a',0.7,0.5); G.crack(g,0,0,8+r*0.8*u,5,1,col); 
+  for (i=0;i<2;i++) { var q2=u01((f-i*0.12)/0.8); if (q2>0&&q2<1) G.ring(g,0,0,6+(r+14)*out(q2),i?jkPale:col,(1-q2)*(1-q2),{ w:(5-i*2)*(1-q2)+1 }); }
+  if (f<0.3) G.flare(g,0,-6,(p.fin?13:9)*(1-f),jkPale,(1-f/0.3)*0.85,0.3);
+  if (!V.calmN) { G.debris(g,0,0,f,7,'#939ab2',{ n:low?5:(p.fin?12:8),r:r*1.3,h:p.fin?28:18,s:3,dark:jkInk }); if (!low) for (i=-1;i<=1;i+=2) G.dust(g,i*r*0.7,2,f,i+4,0.5,0); }
+  if (p.fin&&f<0.6) { G.pillar(g,0,0,(p.big?20:14)*(1-f/0.6),y+4-(V.cam.y-14),col,0.7*(1-f/0.6)); G.pillar(g,0,0,5*(1-f/0.6),y+4-(V.cam.y-14),jkPale,0.85*(1-f/0.6)); }
 } });
 both('jeongyakyong', function (big) { var Bt = S('jeongyakyong', big).beats;
   return { motion: big ? '거중기 둘로 끌어모아 성돌 떨어뜨리기' : '거중기로 끌어모아 바위 떨어뜨리기',
