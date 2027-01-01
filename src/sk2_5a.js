@@ -1590,7 +1590,7 @@ kind('jk_land', { L:1, ink:true, draw:function (g,p,f,time,V,x,y) {
   var r=p.fin?28:19, col=p.big&&p.fin?jkJade:jkGold;
   g.translate(x,y+4);
   if (!p.fin) { g.globalAlpha=a; g.save(); g.translate(0,-4); jkStone(g,1); g.restore(); }
-  var G=K.G; if (!G) return;      // 8.9.33: 내려앉은 자리의 돌 튐과 흙먼지를 붓으로
+  var G=K.G; if (!G) return;      // 8.9.33: 내려앉은 자리에 튀는 돌과 흙먼지를 붓으로
   g.globalAlpha=a; G.soft(g,0,0,r*1.1,'#140e0a',0.7,0.5); G.crack(g,0,0,8+r*0.8*u,5,1,col); 
   for (i=0;i<2;i++) { var q2=u01((f-i*0.12)/0.8); if (q2>0&&q2<1) G.ring(g,0,0,6+(r+14)*out(q2),i?jkPale:col,(1-q2)*(1-q2),{ w:(5-i*2)*(1-q2)+1 }); }
   if (f<0.3) G.flare(g,0,-6,(p.fin?13:9)*(1-f),jkPale,(1-f/0.3)*0.85,0.3);
