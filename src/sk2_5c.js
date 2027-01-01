@@ -434,22 +434,130 @@ both('guanyu', function (big) { var Bt = S('guanyu', big).beats;
     cancel:function(c) { if(c.gyD)c.gyD.t=c.gyD.dur; if(c.gyB)c.gyB.t=c.gyB.dur; } };
 });
 
-// ── 조운: 적진 사이를 오가는 흰 말과 하얗게 빛나는 창끝의 줄 ──
-kind('zy_trail', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 지나간 줄 위에 남는 흰 빛 (되돌아오면 반대쪽에서)
-  var q = out(u01(f / 0.35)), a = 1 - u01((f - 0.4) / 0.6), L = p.len; frame(g, x, y - 8, p.a, function () { var s0 = p.back ? L * (1 - q) : 0, s1 = p.back ? L : L * q;
-    g.globalAlpha = a * 0.5; g.fillStyle = '#ffffff'; g.fillRect(s0, -5, s1 - s0, 10); g.globalAlpha = a; g.fillStyle = '#e8f0ff'; g.fillRect(s0, -1, s1 - s0, 2);
-    var hx = p.back ? s0 : s1; g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(hx + (p.back ? -10 : 10), 0); g.lineTo(hx, -4); g.lineTo(hx, 4); g.fill(); });
+// ── 조운: 흰 말 무늬가 창술에서 풀려나고 되짚는 길마다 창끝에 다시 모인다 ──
+var zyWhite, zyBlue='#2879ed', zyIce='#81edff', zyInk='#10234e', zyGold='#ffbe45';
+function zySilk() {
+  return luStamp([
+    '                              k  k',
+    '                    iiiiiikkkkwkkw',
+    '              iiwwwwwwwwwwwwwwwwwk',
+    '                 iiiiiiwwwwwwwwkwwk',
+    '           iiiwwwwwwiibwwwwwwwwwwwwk',
+    '                iiiibbwwwwwwbkkwwwwk',
+    '              iiiiibwwwwwwwsk  kksk',
+    '      iiiii      ibwwwwwwwsk',
+    '    iwwwwwwikiiibwwwwwwwwsk',
+    '  iwwiiiibwwwwwwwwwwwwwwwwk',
+    ' iiiibbbwwwwwwwwwwwwwwwwwsk     kkk',
+    'iib   kwwwwwwwwwwwwwwwwwsswwwwwwwwkb',
+    '      kwwsswwwsssssssswwkbsssssskk  kb',
+    '     kwwskkswwkbbbbbbbkwskkkkkkk',
+    '   kwwsk  kswsk        kwssswk',
+    ' kwwsk   ksssk          kkkkwwk',
+    'kskk    kssk                 kwwk',
+    'bb     kwsk                   kkbb',
+    '      kwsk',
+    '     bbb'
+  ],{i:zyIce,b:zyBlue,k:zyInk,s:'#aed6ff',w:'#ffffff'});
+}
+// 창날 가운데의 하얀 능선과 붉은 술이 방향을 짚어 준다.
+function zySpear(g,big,wind) {
+  g.fillStyle=zyInk; g.fillRect(-23,-2,39,4);
+  g.fillStyle=zyBlue; g.fillRect(-22,-1,37,2);
+  g.fillStyle=zyGold; g.fillRect(-22,-1,4,2); g.fillRect(6,-2,2,4);
+  var w=wind*9;
+  gyPoly(g,'#9e153b',[12,-1,4,1,-6,5+w,-16,4+w,-10,8+w,-14,9+w,-4,10+w,6,6,13,2]);
+  gyPoly(g,'#ff4654',[12,0,5,2,-5,6+w,-12,6+w,-6,8+w,-10,9+w,-4,9+w,6,5]);
+  gyPoly(g,zyGold,[12,0,5,4,-3,6+w,5,2]);
+  gyPoly(g,zyInk,[9,0,15,-6,20,-4,35,0,20,4,15,6]);
+  gyPoly(g,'#fff',[10,0,15,-5,21,-3,33,0,21,3,15,5]);
+  gyPoly(g,big ? zyGold : zyIce,[12,0,16,-3,29,0,16,3]);
+  gyPoly(g,zyBlue,[12,0,30,0,16,3]);
+  g.fillStyle=zyGold; g.fillRect(10,-3,3,6);
+}
+// 돌진의 길이는 맞은 적 수와 무관하다. 첫 겨눔을 간직해야 돌아올 때도 같은 길을 탄다.
+kind('zy_horse',{L:1,ink:true,draw:function(g,p,f,time,V,x,y) {
+  var calm=V.calmN, thin=calm || V.lite || V.fxK<1, ready=p.tick==null, leap=p.big && p.fin;
+  var t=ready ? 0 : p.t-p.tick, u=u01(t/p.span), wind=ready ? u01(p.t/p.span) : 1;
+  var q=ready ? 0 : calm ? 0.86 : u01(t/(leap ? 0.32 : 0.24)), run=q+0.1*sin(q*PI), d=p.len*run;
+  var inset=Math.min(21,p.len*0.2), pos=d+inset*((p.i ? 1-run : 0)-run);
+  var arch=calm ? 0 : (leap ? 28 : 2)*4*q*(1-q), turn=p.fin || calm ? 0 : u01((u-0.7)/0.3);
+  var a=Math.min(1,p.t*16,p.fin ? 1-u*u : 1), edge=p.big ? zyGold : zyIce, i,j;
+  // 창에 부딪친 빛은 그 박자에 실제로 맞은 적에게만 남긴다.
+  if (!thin && t<0.18 && !ready) for(i=0;i<p.pts.length;i++) {
+    var h=(1-t/0.18)*(p.fin ? 1.45 : 1);
+    g.save(); g.translate(p.pts[i][0],p.pts[i][1]); g.rotate(p.a+(p.back ? -0.46 : 0.46));
+    g.scale(h,h);
+    gyPoly(g,edge,[-18,0,-3,-2,0,-14,3,-2,18,0,3,2,0,14,-3,2]);
+    gyPoly(g,'#fff',[-15,0,-1,-1,0,-10,1,-1,15,0,1,1,0,10,-1,1]);
+    g.restore();
+  }
+  g.translate(x,y-7); g.rotate(p.a);
+  if(cos(p.a)<-0.01)g.scale(1,-1);
+  if(p.back){g.translate(p.len,0);g.scale(-1,1);}
+  if (!ready) {
+    var k=1-u*u, len=p.len, s=calm ? 0 : len*u*u*0.8;
+    g.globalAlpha=k*(calm ? 0.4 : 0.85);
+    gyPoly(g,'#1343ad',[s,0,d*0.7,-6,len+7,0,d*0.8,6]);
+    gyPoly(g,zyIce,[s,0,d*0.8,-3,len+7,0,d*0.8,4]);
+    gyPoly(g,'#fff',[s,0,len*0.88,-1.5,len+8,0,len*0.88,1.5]);
+    if (!thin) {
+      // 마지막 도약은 땅에 남은 날빛과 갈라져 휘고 착지할 때 다시 닿는다.
+      for(i=-1;i<=1;i+=2) {
+        g.save(); g.scale(1,i);
+        var bend=leap && i<0 ? 31 : p.big ? 14 : 10, mid=s+(d-s)*0.46, rim=s+(d-s)*0.78;
+        gyPoly(g,edge,[s,4,mid,bend,rim,bend-2,d+6,2,rim,bend-6,mid,bend-3]);
+        gyPoly(g,'#fff',[s,4,mid,bend,rim,bend-2,mid,bend-1.5]);
+        g.restore();
+      }
+      for(i=0;i<12;i++) {
+        j=hs(i,14); g.fillStyle=i%3 ? '#fff' : edge;
+        g.fillRect(Math.round(j*d),Math.round((i%2 ? -1 : 1)*(6+hs(i,3)*16*u)),2+Math.round(j*7*k),1);
+      }
+    }
+  }
+  var pull=ready ? 7*out(wind*1.8) : 0;
+  g.translate(Math.round(pos-pull),-Math.round(arch));
+  g.globalAlpha=a*(calm ? 0.65 : 1);
+  if(turn>0) g.scale((turn>0.5 ? -1 : 1)*(1-0.33*sin(turn*PI)),1);
+  if(!ready) {
+    g.save(); g.translate(-4,leap ? -7 : -4);
+    if (leap) g.rotate((q-0.5)*0.68);
+    if(p.big) {
+      gyPoly(g,zyGold,[-2,0,-13,-13,-30,-16,-22,-10,-29,-12,-20,-6,-24,-6,-17,0]);
+      gyPoly(g,'#fffbd9',[-4,-1,-13,-11,-26,-15,-18,-9,-24,-10,-14,-5]);
+    }
+    if(!zyWhite)zyWhite=zySilk();
+    g.imageSmoothingEnabled=false; g.drawImage(zyWhite,-19,-12);
+    g.restore();
+  }
+  g.translate(ready ? 3 : 0,ready ? 2 : 5);
+  if (!ready)g.scale(0.8,0.85);
+  if (!calm) g.rotate(ready ? -0.9+0.85*wind*wind : -0.25*turn);
+  zySpear(g,p.big,ready ? 1-wind : turn);
+  if (ready && !thin) {
+    g.translate(32,0); g.scale(wind,wind);
+    gyPoly(g,edge,[-12,0,-2,-2,1,-11,2,-2,12,0,2,2,-1,11,-2,2]);
+    gyPoly(g,'#fff',[-11,0,-1,-1,1,-8,1,-1,11,0,1,1,-1,8,-1,1]);
+  }
 } });
-kind('zy_horse', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 줄을 따라 달리는 흰 말 그림자
-  var q = out(f), d = p.back ? p.len * (1 - q) : p.len * q, b = V.calmN ? 0 : sin(time * 20) * 1.5, a = fade(f, 0.08, 0.2) * 0.75;
-  frame(g, x, y + 2, p.a, function () { g.translate(d, b); if (p.back) g.scale(-1, 1); g.globalAlpha = a; g.fillStyle = '#f4f8ff'; g.beginPath(); g.ellipse(0, -6, 11, 4.5, 0, 0, TAU); g.fill(); g.fillRect(-8, -4, 2, 8); g.fillRect(6, -4, 2, 8);
-    g.beginPath(); g.moveTo(9, -8); g.lineTo(15, -15); g.lineTo(14, -6); g.fill(); g.fillStyle = '#c8d0e0'; g.fillRect(-2, -16, 5, 9); });
-} });
-both('zhaoyun', function (big) {
+both('zhaoyun',function(big) {
+  var B=S('zhaoyun',big).beats, L=B[B.length-1];
   return { motion: big ? '흰 말로 직선 8칸을 세 번 꿰뚫기' : '흰 말로 적진을 오가며 뚫기',
-    cast: function (c) { open(c, '#e8f0ff', last('zhaoyun', big) + 0.6, 'swoosh'); },
-    beat: function (c, i, L) { var back = i % 2 === 1, len = c.tiles.length * 16; c.fx('zy_trail', { x: c.ux, y: c.uy, a: c.ang, len: len, back: back, dur: 0.7 }); c.fx('zy_horse', { x: c.ux, y: c.uy, a: c.ang, len: len, back: back, dur: 0.3 });
-      c.sfx(L ? 'slam' : 'charge').shake(L ? 0.24 : 0.1); c.hits(function (tx, ty) { c.burst(tx, ty - 0.3, ['#ffffff', '#e8f0ff'], 4, { spd: 60, up: 20, life: 0.4 }); }, 10); } };
+    cast:function(c) {
+      open(c,'#e8f0ff',L+0.6,'swoosh');
+      c.zy=c.fx('zy_horse',{x:c.ux,y:c.uy,a:c.ang,len:c.tiles.length*16,big:big,span:B[0],dur:L+0.55});
+    },
+    beat:function(c,i,fin) {
+      var p=c.zy, pts=[];
+      if(p) { p.tick=p.t; p.i=i; p.span=fin ? 0.5 : B[i+1]-B[i]; p.fin=fin; p.back=i%2===1; p.pts=pts; }
+      c.sfx(fin ? 'slam' : 'charge').shake(fin ? 0.24 : 0.1);
+      c.hits(function(tx,ty) {
+        pts.push([tx*16+8,ty*16]);
+        c.burst(tx,ty-0.3,['#ffffff','#e8f0ff'],4,{spd:60,up:20,life:0.4});
+      },10);
+    },
+    cancel:function(c) { if(c.zy)c.zy.t=c.zy.dur; } };
 });
 
 // ── 제갈량: 땅에 줄지어 선 돌무더기 여덟과 그 사이를 휘감는 붉은 바람 ──

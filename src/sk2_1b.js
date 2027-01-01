@@ -239,15 +239,99 @@ both(function (big) { K.reg('popeye', big, { motion: big ? '쇠 거인이 되어
 
 // ───────── 흰 수염 ─────────
 var HE = { w: '#fbfdff', b: '#bcd2f4', d: '#33446e', k: '#161c30', y: '#ffe9b0' };
-function crackAir(g, x, y, r, u, sd, a) { var i, j; for (i = 0; i < 9; i++) { var z = i / 9 * PI * 2 + sd, L = r * (0.6 + 0.6 * hs(i, sd + 2)) * u, P = [[x, y]]; for (j = 1; j <= 4; j++) { var t = j / 4, o = (hs(i * 5 + j, sd + 3) - 0.5) * 0.7; P.push([x + cos(z + o * t) * L * t, y + sin(z + o * t) * L * t * 0.85]); } g.globalAlpha = a * 0.7; g.fillStyle = HE.b; band(g, P, function (v) { return 3.4 * (1 - v) + 0.4; }); g.globalAlpha = a; g.fillStyle = HE.w; band(g, P, function (v) { return 1.7 * (1 - v) + 0.3; }); if (i % 2) { var A = P[2], z2 = z + 1; g.fillStyle = HE.w; band(g, [A, [A[0] + cos(z2) * L * 0.4, A[1] + sin(z2) * L * 0.34]], function (v) { return 1.2 * (1 - v) + 0.2; }); } } [0.45, 0.8].forEach(function (k) { g.globalAlpha = a * 0.6; g.fillStyle = HE.w; ring(g, x, y, r * k * u, r * k * 0.85 * u, 1.1); }); }
-X.kind('he_quake', { L: 1, draw: function (g, p, f, time, V, x, y) { var el = f * p.dur, u = out(el * 5), a = 1 - u01((el - p.dur + 0.4) * 2.6); if (el < 0) return; crackAir(g, x + p.s * 22, y - 14, p.r, u, 1, a); if (p.big) crackAir(g, x - p.s * 22, y - 14, p.r, u, 4, a); g.globalAlpha = (1 - u01(el * 3)) * 0.8; ball(g, HE.w, x + p.s * 22, y - 14, 10); g.globalAlpha = 1; } });
-X.kind('he_crack_go', { L: 1, draw: function (g, p, f, time, V, x, y) { crackAir(g, x, y - 8, 22, out(f * 4), p.x + p.y, 1 - f); g.globalAlpha = 1; } });
-// 넓은 등과 외투 그림자: 아군들을 뒤에 둔다
-X.kind('he_back', { L: 0, draw: function (g, p, f, time, V) { var q = F(V, p), el = f * p.dur, a = env(el, p.dur, 0.3, 0.6) * 0.62, t = V.calmN ? 0 : time, x = q[0], y = q[1] + 8, w = 4 * sin(t * 2), i; g.globalAlpha = a; col(g, HE.k, [x - 15, y - 62, x + 15, y - 62, x + 33, y - 50, x + 40 + w, y + 2, x + 20, y - 3, x + 6, y + 4, x - 12, y - 3, x - 38 + w, y + 3, x - 33, y - 50]); g.globalAlpha = a * 0.85; col(g, HE.d, [x - 13, y - 59, x + 13, y - 59, x + 29, y - 48, x + 34 + w, y - 2, x + 18, y - 7, x + 5, y, x - 11, y - 7, x - 32 + w, y - 1, x - 29, y - 48]); g.globalAlpha = a; ball(g, HE.k, x, y - 68, 9, 10); for (i = -1; i <= 1; i += 2) { g.fillStyle = HE.w; g.beginPath(); g.moveTo(x, y - 61); g.quadraticCurveTo(x + i * 11, y - 63, x + i * 23, y - 78); g.quadraticCurveTo(x + i * 14, y - 57, x, y - 57); g.fill(); } g.globalAlpha = 1; } });
+// 같은 금을 따라 먼저 실금이 달리고 양쪽이 엇갈려 벌어진다. 매번 다시 뽑으면 금이 떨린다.
+var heFault = [[-78,54,1],[-45,24,5],[-32,28,8],[-19,8,6],[-11,12,12],[0,0,8],[9,4,6],[20,-12,11],[26,-8,6],[42,-24,4],[57,-21,3],[82,-53,0]];
+var heFork = [[0,0,17,-1,25,6,46,-1,54,1,93,-10],[0,0,-12,-10,-22,-8,-33,-23,-58,-25,-85,-44],
+  [8,-19,-4,-23,-9,-39,-26,-62],[-12,20,-22,17,-41,31,-55,28,-86,47],[4,9,19,21,31,19,44,31,78,36],
+  [28,-32,46,-21,56,-29,80,-30],[-33,-23,-37,-37,-53,-45],[25,6,34,11,59,8],[-41,31,-43,46,-62,60],[46,-1,63,-14,82,-16],
+  [19,21,28,17,25,6],[31,19,38,10,35,3],[17,-1,12,8,19,21],[-12,20,-24,9,-21,1,-22,-8],[-24,9,-35,4,-44,8]];
+function heGlass(g, scale, reach, gap, a, lite) {
+  var i,j,x,y,n,k,v,w,h,b,r = Math.round;
+  // 1픽셀 계단으로 가는 가지를 긋고 굵은 틈이 그 뿌리를 덮는다.
+  for (i = 0; i < (lite ? 6 : heFork.length); i++) {
+    var p = heFork[i], u = u01((reach - (i > 5 ? 0.58 : i > 1 ? 0.22 : 0)) * (i > 5 ? 2.4 : 1.35));
+    for (j = 2; j < p.length && j < 2 + u * (p.length - 2); j += 2) {
+      var dx = p[j] - p[j-2], dy = p[j+1] - p[j-1];
+      n = max(Math.abs(dx), Math.abs(dy));
+      g.fillStyle = i > 5 ? '#aff6ff' : HE.w;
+      g.globalAlpha = a * (i > 5 ? 0.78 : 1);
+      for (k = 0; k < n * min(1, u * (p.length/2 - 1) - j/2 + 1); k++) {
+        x = r((p[j-2] + dx*k/n)*scale); y = r((p[j-1] + dy*k/n)*scale);
+        w = j < 6 && i < 5 && scale > 0.5 ? 2 : 1;
+        g.fillRect(x,y,w,w);
+      }
+    }
+  }
+  // 확대할 때 행 사이로 배경이 비치지 않도록 다음 줄에 살짝 포갠다.
+  for (i = 1; i < heFault.length; i++) {
+    var l = heFault[i-1], m = heFault[i];
+    for (y = l[0]; y < m[0]; y++) {
+      if (Math.abs(y) > reach * 85) continue;
+      v = (y-l[0])/(m[0]-l[0]); x = r(l[1]+(m[1]-l[1])*v);
+      if (scale < 1) { g.globalAlpha = a; box(g,HE.w,r(x*scale),r(y*scale),1,1); continue; }
+      w = r((l[2]+(m[2]-l[2])*v)*gap); h = w > 4 ? 2 : 1; b = x-w;
+      g.globalAlpha = a * 0.45; box(g,'#258aed',b-5,y,2*w+11,1.48);
+      g.globalAlpha = a; box(g,'#69eaff',b-3,y,2*w+7,1.48);
+      box(g,HE.w,b-2,y,2*w+5,1.48);
+      if (w < 2) continue;
+      box(g,'#3767ce',b,y,w*2+1,1.48); box(g,'#0a1030',b+h,y,2*w-2*h+1,1.48);
+      if (hs(y,2) < 0.26) box(g,hs(y,5)<0.5 ? HE.y : HE.b,x+r((hs(y,4)-0.5)*w),y,1,1);
+    }
+  }
+}
+X.kind('he_quake', { L: 1, ink: true, draw: function (g,p,f,time,V,x,y) {
+  var t = f*p.dur, a = u01((p.dur-t)*2.2), u = out(5*t+0.08), gap = (p.big ? 1.25 : 0.74) * out((t-0.045)*3) * a;
+  g.save(); g.translate(x,y-16); g.scale(p.s,1); g.translate(22,0);
+  heGlass(g,1,u,gap,a,V.lite);
+  if (!V.lite && !V.calmN) for (var i=0;i<22;i++) {
+    var d = i%2 ? -1 : 1, h = hs(i,3)*72-35, j = Math.round(h - 28*t + 48*t*t);
+    var b = Math.round(-h*0.6+d*(7+(10+hs(i,9)*35)*out(t*1.6))), w = 2+i%4;
+    g.globalAlpha = a; box(g,'#83dfff',b,j,w,2); box(g,HE.w,b,j,w-1,1); box(g,'#3987bf',b,j+2,1,1);
+  }
+  g.restore();
+} });
+X.kind('he_crack_go', { L: 1, ink: true, draw: function (g,p,f,time,V,x,y) {
+  g.save(); g.translate(x,y-8); heGlass(g,0.28,out(f*4),0,1-f,true); g.restore();
+} });
+// 물마루는 적이 밀리는 쪽으로 넘어가고, 바닥의 금은 물이 빠진 뒤에도 남는다.
+X.kind('he_back', { L: 0, ink: true, draw: function (g,p,f,time,V,x,y) {
+  var a = env(p.t,p.dur,0.22,0.6), t = p.hit == null ? 0 : max(0,p.t-p.hit), u = u01(p.t/p.wait);
+  var q = out(3*t)*u01((p.dur-p.t)/0.95), r = Math.round, i,b,h,d,z;
+  g.save(); g.translate(x,y); g.scale(p.s,1);
+  for (i=-32;i<12;i++) {
+    h = r((96+24*u-0.069*(i+11)*(i+11))*(0.4+0.6*out(u)));
+    g.globalAlpha = a*(0.75-0.0014*(i+11)*(i+11));
+    box(g,HE.k,-h+r(hs(i,4)*12),i*2,2*h-r(hs(i,9)*10),2);
+  }
+  if (!V.lite) for (i=0;i<55;i++) {
+    g.globalAlpha = a*0.72; b = r(22+(hs(i,6)-0.5)*(114+74*u)); h = r(hs(i,8)*45)-50;
+    box(g,i%4 ? HE.b : HE.y,b,h,i%5 ? 1 : 4,1);
+  }
+  if (p.big && q) {
+    z = V.calmN ? 0 : 34*t;
+    for (i=-96;i<128;i+=2) {
+      d = i-z; h = r(41-q*(41-i*0.38+8*sin(d*0.12)+3*sin(d*0.27)+hs(i,3)*3));
+      g.globalAlpha = a*q*0.93;
+      box(g,'#123871',i,h,2.4,max(1,63-h)); box(g,'#146fa3',i,h,2.4,13+r(sin(d*0.3)*3));
+      box(g,'#26c1d5',i,h,2.4,7); box(g,'#caffff',i,h,2.4,2+r(hs(i,6)*2));
+      if (!V.lite && i%6===0) { box(g,HE.w,i,h-r(hs(i,4)*5),3,1); box(g,'#48b8ce',i,h+6,4,1); }
+    }
+    if (!V.lite) for (i=0;i<82;i++) {
+      b = r((hs(i,4)*224+z*1.8)%224)-96; h = r(45-q*(35-b*0.38)+hs(i,7)*22);
+      box(g,i%3 ? '#2988ba' : '#8defff',b,h,2+i%7,1);
+    }
+  }
+  if (p.hit == null) {
+    g.translate(22,-16); heGlass(g,0.38,u,0,a,true);
+    g.globalAlpha = a; h = r(10-8*u); box(g,HE.y,-h,0,h*2+1,1); box(g,HE.w,0,-h,1,h*2+1);
+  }
+  g.restore();
+} });
 X.kind('he_son', { L: 0, draw: function (g, p, f, time, V) { var q = F(V, p), a = env(f * p.dur, p.dur, 0.3, 0.3) * 0.6; g.globalAlpha = a; g.fillStyle = HE.y; ring(g, q[0], q[1] + 5, 11, 5, 1.2); g.globalAlpha = 1; } });
 both(function (big) { K.reg('hector', big, { motion: big ? '허공을 움켜쥐어 싸움터 기울이기' : '허공에 금을 내고 앞을 막기',
-  cast: function (c) { open(c).dim(1.2).castPose(HE.w).pose('back', c.Z, 5).sfx('charge'); c.fx('he_back', on({ id: c.u.id, x: c.ux, y: c.uy }, { dur: big ? 2.9 : 2.4 })); },
-  beat: function (c) { var s = c.v && c.v.u && c.v.u.face < 0 ? -1 : 1; bang(c, big, 'quakeHit', c.ux, c.uy - 1, HE.w, [HE.w, HE.b, HE.y], -PI / 2, 3); c.sfx('iceBreak'); c.fx('he_quake', { x: c.ux, y: c.uy, s: s, r: big ? 74 : 58, big: big, dur: 1.15 }); c.fx('crack', { x: c.ux, y: c.uy + 0.3, r: 44, n: 10, c: HE.w, dur: 1.6 }); if (big) { c.shake(0.45); c.streak(9, s > 0 ? 0.25 : PI - 0.25, HE.w, 0.5, 0.4); } } }); });
+  cast: function (c) { open(c).dim(1.2).castPose(HE.w).pose('back', c.Z, 5).sfx('charge'); c.sea = c.fx('he_back', { x: c.ux, y: c.uy, s: c.u.face < 0 ? -1 : 1, big: big, wait: c.Z, dur: big ? 2.9 : 2.4, battleOnly: true }); },
+  cancel: function (c) { if (c.sea) c.sea.t = c.sea.dur; },
+  beat: function (c) { var s = c.u.face < 0 ? -1 : 1; if (c.sea) { c.sea.hit = c.sea.t; c.sea.s = s; } bang(c, big, 'quakeHit', c.ux, c.uy - 1, HE.w, [HE.w, HE.b, HE.y], -PI / 2, 3); c.sfx('iceBreak'); c.fx('he_quake', { x: c.ux, y: c.uy, s: s, big: big, dur: big ? 1.46 : 1.15, battleOnly: true }); c.fx('crack', { x: c.ux, y: c.uy + 0.3, r: 44, n: 10, c: HE.w, dur: 1.6 }); if (big) { c.shake(0.45); c.streak(9, s > 0 ? 0.25 : PI - 0.25, HE.w, 0.5, 0.4); } } }); });
 
 // ───────── 마키 ─────────
 var LA = { g: '#7fe0b8', d: '#1c4a3a', w: '#f6fff9', s: '#dfe8ee', k: '#1a2024', wood: '#8a4a34', r: '#c23a4a' };

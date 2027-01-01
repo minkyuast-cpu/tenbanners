@@ -336,21 +336,118 @@ function run(c, kind, dur, side, fin, big, zid) {
 })();
 
 // ── 왕건: 배에서 뛰어내리는 수군, 상륙 자리의 물보라 (병사는 소환수 그림) ──
-X.kind('wg_ship', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a = fade(f, 0.15, 0.35), bob = sin(time * 4) * 1.5;
-  g.save(); g.translate(x - p.dir * 22, y - 8 + bob); g.scale(p.dir, 1); g.globalAlpha = a;
-  g.fillStyle = '#5a3a20'; g.beginPath(); g.moveTo(-22, 0); g.lineTo(22, 0); g.lineTo(16, 8); g.lineTo(-18, 8); g.fill();
-  g.fillStyle = '#7a5030'; g.fillRect(-1, -26, 2, 26); g.fillStyle = '#e8e0c8'; g.beginPath(); g.moveTo(1, -24); g.lineTo(16, -14); g.lineTo(1, -6); g.fill();
-  g.fillStyle = '#3a6ac8'; for (var i = 0; i < 4; i++) g.fillRect(-16 + i * 8, -4, 3, 4);
-  g.globalAlpha = a * 0.6; g.fillStyle = '#dff4ff'; g.fillRect(-24, 8, 48, 2);
+(function () {
+var R = Math.round, ink = '#21172a', gold = '#ffbd4d', sky = '#64eff7', white = '#f5ffff', sea = '#1176b7';
+function px(g, x, y, w, h, c) { g.fillStyle = c; g.fillRect(R(x), R(y), w, h); }
+// 대나무 살을 댄 돛. 바람에 앞쪽이 부풀고 깃발 끝이 뒤따라 휜다.
+function sail(g, x, h, w, t, royal) {
+  var i, u, y, a, b, trim = royal ? gold : '#bf8052';
+  px(g,x-1,-h-5,3,h-12,ink); px(g,x,-h-4,1,h-12,trim);
+  for (i=0; i<13; i++) {
+    y = -h-4 + sin(i*.45-t*12);
+    px(g,x-i-1,y,1,i>9 ? 2 : 4,'#bc2132'); px(g,x-i-1,y,1,1,i<8 ? gold : '#ff6352');
+  }
+  px(g,x-1,-h-6,3,2,gold);
+  for (i=0; i<h-15; i++) {
+    u = i/(h-16); y = i-h;
+    a = x-R(w*(.28+.15*u)) + R(2*sin(PI*u));
+    b = x+R(w*(.43+.18*u)+sin(PI*u)*(3+sin(t*9)));
+    px(g,a-1,y,b-a+2,1,ink);
+    if (!i || i===h-16) continue;
+    px(g,a,y,b-a,1,royal ? '#2051b2' : '#ffe4a0');
+    px(g,a+2,y,b-a-5,1,royal ? '#3286d0' : '#fffcdf');
+    px(g,b-2,y,2,1,royal ? '#15387e' : '#e8ae68');
+    if (i%5===1) px(g,a-1,y,b-a+2,1,trim);
+  }
+}
+function hull(g, big, t, lite) {
+  var i, w = big ? 59 : 45, x;
+  sail(g,big ? -36 : -25,big ? 42 : 35,big ? 21 : 19,t,big);
+  if (big) sail(g,-15,32,13,t+.15,false);
+  for (i=0; i<12; i++) {
+    x = -w + R(i*.45);
+    px(g,x,-12+i,-x-R(i*.76),1,ink);
+    if (i<10) px(g,x+2,-12+i,-x-R(i*.76)-4,1,i===0 ? gold : i===1 ? '#ba6131' : i%3 ? '#783731' : '#411e29');
+  }
+  for (i=0; i<4; i++) {
+    px(g,-w+i*2,-16+i,7,1,i ? '#8e4530' : gold);
+    px(g,-6-i*2,-16+i,7,1,i ? '#a64d32' : gold);
+  }
+  for (i=0; i<(big ? 5 : 3); i++) {
+    x = -13-i*8;
+    px(g,x-3,-14,6,9,ink); px(g,x-2,-13,4,7,big ? gold : '#47c0ea');
+    px(g,x-2,-12,4,5,'#19488a'); px(g,x-1,-11,2,2,white);
+    if (!lite) for (var j=0; j<6; j++) px(g,x-j-2+sin(t*11)*j*.5,-5+j,2,1,'#ffcb7d');
+  }
+  for (i=0; i<(lite ? 6 : 13); i++) {
+    x = -i*5;
+    px(g,x-8,0,12,2,sea); px(g,x-6,2+3*hs(i,4),5,1,sky);
+    px(g,x-5,-1+sin(t*18+i),5,2,white);
+  }
+  // 뱃머리가 걷어 올리는 파도
+  for (i=0; i<10; i++) {
+    var h = R((6+sin(t*18))*sin(PI*i/10));
+    px(g,i-10,1-h,2,h+1,sea); px(g,i-11,-h,3,3,sky);
+    px(g,i-10,-h-1,2,2,white);
+  }
+  px(g,1,-8+sin(t*19)*2,2,2,white);
+}
+X.kind('wg_ship', { L: 0, ink: true, draw: function (g,p,f,time,V,x,y) {
+  var q = p.land ? 0 : 1-u01(p.t/p.hold), t = V.calmN ? 0 : p.t+(p.land ? p.hold : 0);
+  var run = V.calmN ? 7*q : (p.big ? 39 : 36)*q*(1.25-.25*q);
+  var dip = V.calmN ? 0 : p.land ? 3*sin(PI*u01(f*3))+6*f*f : -2*sin(q*PI);
+  g.save(); g.translate(R(x),R(y+4)); g.scale(p.dir,1);
+  g.globalAlpha *= p.land ? 1-u01((f-.14)/.86) : .6+.4*u01(p.t/.09);
+  g.save(); g.translate(-R(run),R(dip-p.slope*q)); hull(g,p.big,t,V.lite); g.restore();
+  if (p.big) {
+    g.translate(-R(run*1.13+10),R(dip+24-p.slope*q)); g.scale(.76,.76);
+    hull(g,false,t+.12,true);
+  }
+  g.restore();
+} });
+// 충돌 때 두 갈래로 솟는 물살과 발밑에 남는 포말
+X.kind('wg_surf', { L: 0, ink: true, draw: function (g,p,f,time,V,x,y) {
+  var i, j, a, r, h, k, u = out(f), n = V.lite ? 27 : 58, size = p.big ? 40 : 31;
+  g.save(); g.translate(R(x),R(y+4)); g.globalAlpha *= 1-f*f;
+  for (i=0; i<n; i++) {
+    a = 2*PI*i/n;
+    r = 7+size*u-4*hs(i,7);
+    k = r*cos(a); h = r*sin(a)*.52;
+    px(g,k-3,h,7,2,sea); px(g,k-2,h-1,6,1,i%3 ? sky : white);
+    if (!V.lite && i%2) px(g,k*.72,h*.72+2,3,1,white);
+  }
+  for (i=0; i<(V.lite ? 6 : 12); i++) {
+    a = u01(f*(1.4+hs(i,6)));
+    if (a===1) continue;
+    k = (i%2 ? 1 : -1)*(9+size*out(a)*(.6+hs(i,1)*.44));
+    h = (V.calmN ? 6 : size)*4*a*(1-a)*(.27+.51*hs(i,3));
+    for (j=0; j<h; j++) {
+      var z = j/h, edge = k*(.57+.43*z*z);
+      px(g,edge,i-5-j,6-R(z*3),2,z<.5 ? sea : sky);
+      px(g,edge+(k>0 ? -1 : 4),i-6-j,2,2,z<.5 ? sky : white);
+    }
+    px(g,k,i-7-h,4,3,white); px(g,k*1.13,i-11-h,2,2,white);
+  }
   g.restore();
 } });
 [false, true].forEach(function (big) {
-  var S = DS.SKILLS[DS.wiUlt('wanggeon', big)], B = S.beats;
+  var B = DS.SKILLS[DS.wiUlt('wanggeon', big)].beats;
   K.reg('wanggeon', big, { motion: big ? '수군 다섯과 함께 적진에 상륙하기' : '수군 셋과 함께 적 한가운데 상륙하기',
-    cast: function (c) { con(c); c.dim(B[0] + 0.8).sfx('shout'); c.fx('wg_ship', { x: c.cx, y: c.cy, dir: c.dx >= 0 ? 1 : -1, dur: B[0] + 1.0 }); if (!c.calm) c.pose('hop', B[0], 3); },
-    beat: function (c) { c.fx('shock', { x: c.cx, y: c.cy, r0: 6, r: 28, w: 3, c: '#3a6ac8', dust: '#dff4ff', dur: 0.5 }); c.hits(function (x, y) { c.burst(x, y, ['#3a6ac8', '#dff4ff', '#e8e0c8'], c.lite ? 3 : 6, { spd: 60, up: 50, life: 0.5, grav: 120 }); }, 8); c.boom('slam').shake(0.24); } });
+    cast: function (c) {
+      con(c); c.dim(B[0]+.8).sfx('shout');
+      c.ship = c.fx('wg_ship', { x:c.cx, y:c.cy, dir:c.dx>=0 ? 1 : -1, slope:c.calm ? 0 : c.dy*27, big:big, hold:B[0], dur:B[0]+.6 });
+      if (!c.calm) c.pose('hop', B[0], 3);
+    },
+    cancel: function (c) { if (c.ship) c.ship.t = c.ship.dur; },
+    beat: function (c) {
+      var p = c.ship;
+      if (p) { p.land = true; p.x = c.cx; p.y = c.cy; p.t = 0; p.dur = big ? .62 : .5; }
+      c.fx('wg_surf', { x:c.cx, y:c.cy, big:big, dur:big ? 1.12 : .91 });
+      c.hits(function (x,y) { c.burst(x,y,[sky,white,gold],c.lite || c.calm ? 3 : 6,{ spd:60, up:50, life:.5, grav:120 }); },8);
+      c.boom('slam').shake(big ? .28 : .21);
+    } });
 });
+})();
 
 // ── 최무선: 화포에서 쏘아 올린 불화살 묶음이 정해 둔 자리에 쏟아진다 (화포는 소환수 그림) ──
 // 첫 박자가 와야 소환수가 생긴다. 그 전의 쏘는 모습에도 같은 수레를 쓴다.

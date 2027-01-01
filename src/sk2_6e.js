@@ -402,21 +402,146 @@ both('jeanne', function (big, S, B) {
     beat: function (c, i, L) { c.sfx(L ? 'shield' : 'holy'); } });
 });
 
-// ── 나폴레옹: 안개 너머로 떠오르는 해와, 같은 땅에 떨어지는 포탄 ──
-var NP = { k: '#2a2a34', f: '#ff8a2a', y: '#ffd27a', sm: '#c8c8d0', sun: '#ffb84a' };
-X.kind('np_barrage', { L: 1, draw: function (g, p, f, time, V) {
-  var x = p.lx * 16 + 8, y = p.ly * 16 + 4, a = fade(f, 0.88), i;
-  g.save();
-  var su = u01(f / 0.6); g.globalAlpha = a * 0.5; g.fillStyle = NP.sun; el(g, x - 60, y - 40 - su * 20, 16, 16); g.fill(); g.globalAlpha = a * 0.35 * (1 - su * 0.7); g.fillStyle = NP.sm; for (i = 0; i < 5; i++) { el(g, x - 90 + i * 40, y - 40 + (i % 2) * 6, 30, 8); g.fill(); }      // 안개 너머로 떠오르는 해
-  p.at.forEach(function (t0) { var q = u01((f - t0 + 0.25) / 0.25); if (q <= 0) return; if (q < 1) { var bx = x - 80 * (1 - q), by = y - 6 - 80 * sin(q * PI * 0.5 + PI * 0.5) * (1 - q); g.globalAlpha = a; g.fillStyle = NP.k; el(g, bx, by, 3.4, 3.4); g.fill(); g.globalAlpha = a * 0.5; g.fillStyle = NP.sm; el(g, bx - 6, by - 2, 2.4, 2.4); g.fill(); }      // 날아드는 포탄
-    else { var b = u01((f - t0) / 0.35); g.globalAlpha = a * (1 - b); g.fillStyle = NP.f; el(g, x, y - 4, 12 + 22 * b, (12 + 22 * b) * 0.6); g.fill(); g.fillStyle = NP.y; el(g, x, y - 4, 6 + 8 * b, (6 + 8 * b) * 0.6); g.fill(); } });      // 터지는 불
+// ── 나폴레옹: 해 뜰 때 안개를 가르고 한 줄로 굴러 나오는 포대 ──
+var NP = { k: '#191728', f: '#ff7723', y: '#ffd354' };
+X.kind('np_barrage', { L: 1, ink: true, draw: function (g, p, f, time, V) {
+  var t = p.t, big = p.big, calm = V.calmN, lean = calm || V.lite || V.fxK < 1;
+  var k = NP.k, gold = NP.y, hot = NP.f, sun = '#fffbc1', red = '#b53726', smoke = '#53465b';
+  var fin = p.count === p.at.length, age = p.count ? t - p.hit : 1, a = fin ? 1 - u01(age / 0.34) : 1;
+  var i, j, d, r, q, x, y, b, n = big ? 5 : 3;
+  function rect(x, y, w, h, c) {
+    g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+  }
+  function puff(x, y, r, c) {
+    rect(x-r, y-r/2, 2*r, r, c); rect(x-r/2, y-r, r, 2*r, c);
+    rect(x-r*0.8, y-r*0.8, r*1.6, r*1.6, c);
+  }
+  g.save(); g.translate(Math.round(p.lx * 16 + 8), Math.round(p.ly * 16 + 8)); g.scale(p.dir, 1);
+  // 낮은 안개를 먼저 깔고, 각성하면 두 번째 일제 사격 때까지 햇살이 길어진다.
+  if (a > 0) {
+    var rise = calm ? 1 : out(t / (big ? 1.24 : 0.8)), sy = Math.round(-21 - rise * 14), sx = -18;
+    r = big ? 14 : 10;
+    g.globalAlpha = a * 0.23; puff(sx, sy, r+5, hot);
+    if (big && !lean) for (i = 0; i < 16; i++) {
+      g.globalAlpha = a * 0.64;
+      for (j = r; j < r+rise*(i%2 ? 6 : 12); j += 2) rect(sx + j*cos(i*PI/8), sy + j*sin(i*PI/8), 2, 2, gold);
+    }
+    g.globalAlpha = a;
+    for (i = -r; i <= r; i++) {
+      d = Math.round(Math.sqrt(r*r - i*i + 4));
+      rect(sx-d, sy+i, d*2, 1, i < -r/3 ? sun : i < 2 ? gold : i < r*0.6 ? hot : red);
+    }
+    for (i = 0; i < (lean ? 3 : 7); i++) {
+      x = sx - 41 + hs(i, 4)*42 + (calm ? 0 : (i%2 ? 1 : -1)*t*12); y = -34 + i*2;
+      g.globalAlpha = a * (0.78 - rise*0.38);
+      rect(x, y, 25+i*4, 2, '#b9abb3'); rect(x+6, y-1, 14+i*3, 1, sun);
+    }
+  }
+  // 포마다 발사 시각과 탄도가 다르지만 모두 실제 박자에 한 점으로 떨어진다.
+  var salvo = p.count, transfer = salvo ? (calm || salvo > 1 ? 1 : out(age / 0.17)) : 0;
+  if (salvo) n = p.ports.length;
+  for (i = 0; i < n && a > 0; i++) {
+    var j0 = i - (n-1)/2, roll = calm ? 1 : out((t-i*0.035)/0.4);
+    var span = (salvo ? 0.39 : 0.48) - i*0.029, fire = fin ? age + span : t - p.at[salvo] + span;
+    var heat = u01(1+fire/0.16), kick = calm ? 0 : fire < 0 ? (age < 0.12 ? 2 : 0) : 4*(1-out(fire/0.19));
+    x = -41 + j0*19 - 21*(1-roll); y = 36 - j0*2;
+    if (salvo) {
+      x += (p.ports[i][0]-x)*transfer; y += (p.ports[i][1]-y)*transfer;
+    }
+    if (transfer < 1) {
+      g.globalAlpha = a * (1-transfer) * 0.52; rect(x-10,y,19,2,k);
+      g.globalAlpha = a * (1-transfer);
+      rect(x-8,y-6,15,5,k); rect(x-7,y-5,13,2,'#b46131');
+      for (j = 0; j < 6; j++) {
+        b = big && (j === 1 || j === 5);
+        rect(x-8+j*2-kick,y-9-j,6,7,k);
+        rect(x-7+j*2-kick,y-8-j,4,2,b ? gold : '#617098');
+      }
+      rect(x+3-kick,y-16,5,8,k); rect(x+4-kick,y-15,2,6,big ? gold : '#9195ac');
+      for (j = -5; j <= 3; j += 8) {
+        puff(x+j,y-3,4,k); puff(x+j,y-3,3,'#aa582b');
+        rect(x+j-2,y-6,4,1,gold); rect(x+j-1,y-4,2,2,k);
+      }
+    }
+    if (fin) continue;
+    x += 8; y -= 13;
+    if (fire < 0) {
+      if (heat) { g.globalAlpha = a*heat; puff(x-1,y,2,hot); rect(x,y-2,1,3,sun); }
+      continue;
+    }
+    q = u01(fire / span);
+    if (fire < 0.19 && !calm) {
+      g.globalAlpha = 1-fire/0.19;
+      puff(x+4,y-5,6,hot); puff(x+3,y-4,4,sun); rect(x+6,y-11,2,4,gold);
+    }
+    var tail = lean ? 4 : 13;
+    for (j = tail; j >= 0; j--) {
+      b = Math.max(0, q-j*0.32/tail);
+      var tx = x*(1-b), ty = y*(1-b) - b*(1-b)*(salvo ? 119-i*10+y*1.4 : 148-i*16);
+      g.globalAlpha = (calm ? 0.54 : 1)*(1-j/(tail+1));
+      if (j) rect(tx-1, ty-1, 3, 3, j > tail/2 ? hot : gold);
+      else { puff(tx,ty,3,k); rect(tx-2,ty-2,3,1,sun); rect(tx,ty+1,2,1,hot); }
+    }
+  }
+  // 1차 뒤에는 중앙을 빨리 비워 다음 포탄이 보이게 한다. 마지막엔 불기둥이 갈라져 연기만 남는다.
+  if (age < 0.59) {
+    var crown = big && fin, u = u01(age/(fin ? 0.59 : 0.33)), open = calm ? 0.6 : out(u*1.8);
+    var size = crown ? 42 : 32, flash = 1-u01(3.5*u);
+    g.globalAlpha = (calm ? 0.5 : 1)*(1-u*u);
+    // 재는 바람을 타고 남고, 튀어 오른 흙은 불보다 먼저 떨어진다.
+    if (!lean) for (i = 0; i < 14; i++) {
+      d = i%2 ? -1 : 1;
+      x = d*size*(0.22+hs(i,6)*0.74)*open;
+      y = -(7+hs(i,5)*21)*open;
+      r = 2+hs(i,7)*5;
+      puff(x+u*6,y-u*10,r,smoke); puff(x+u*5,y-u*11,r*0.72,'#987882');
+      rect(x*1.16,y*1.7+u*u*48,3,3,k); rect(x*1.16,y*1.7+u*u*48,2,1,hot);
+    }
+    for (i = -5; i <= 5; i++) {
+      var ang = i*0.31 + (hs(i,9)-0.5)*0.19;
+      d = size * (i === 0 ? 1.14 : 0.5+hs(i,4)*0.54);
+      for (j = 9; j >= 0; j -= lean ? 3 : 1) {
+        b = j/9;
+        q = d*open*(b+(1-b)*u01(u*2.3));
+        x = sin(ang)*q; y = -cos(ang)*q;
+        r = (1-b*0.88)*(1-u01(u*1.6))*(crown ? 9 : 7);
+        if (r < 0.7) continue;
+        puff(x,y,r+1,b > 0.55 ? red : hot);
+        puff(x,y,r,b > 0.7 ? hot : b > 0.35 ? gold : sun);
+      }
+    }
+    if (flash) {
+      puff(0,0,flash*15,sun); rect(-size,-2,size*2,flash*4,sun);
+    }
+  }
   g.restore();
 } });
 both('napoleon', function (big, S, B) {
-  var dl = 0.8, last = B[B.length - 1], dur = dl + last + 0.6;
+  var at = B.map(function (b) { return S.fall.delay + b; }), dur = at[at.length - 1] + 0.6;
   K.reg('napoleon', big, { motion: big ? '대포 다섯으로 같은 땅을 두 번' : '대포 셋을 줄지어 세워 포격',
-    cast: function (c) { open(c).dim(dur).castPose(NP.f).sfx('shout'); c.fx('np_barrage', { lx: c.cx, ly: c.cy, at: B.map(function (b) { return (dl + b) / dur; }), dur: dur }); },
-    beat: function (c, i, L) { c.boom('boom').shake(L ? (big ? 0.44 : 0.36) : 0.24).stop(0.06); c.fx('crack', { x: c.cx, y: c.cy + 0.3, r: 28, n: 8, c: NP.k, dur: 1.6 }); c.burst(c.cx, c.cy, [NP.f, NP.y, NP.k], 12, { spd: 90, up: 60, grav: 150, life: 0.6, size: 3 }); } });
+    cast: function (c) {
+      open(c).dim(dur).castPose(NP.f).sfx('shout');
+      c.guns = c.fx('np_barrage', { lx: c.cx, ly: c.cy, dir: c.dx < 0 ? -1 : 1, big: big, at: at, count: 0, ports: [], dur: dur });
+    },
+    beat: function (c, i, L) {
+      var p = c.guns;
+      if (p) {
+        p.hit = p.t; p.count = i+1;
+        // 처음 터질 때 실제로 자리 잡은 포대에 포신을 포개고 다음 포탄은 그 자리에서 쏜다.
+        if (!i) {
+          var units = c.V.sim && c.V.sim.units;
+          for (var j = units ? units.length-1 : -1; j >= 0 && p.ports.length < (big ? 5 : 3); j--) {
+            var u = units[j];
+            if (u.pet === 'np_cannon' && u.owner === c.u.id && !u.dead) p.ports.push([(u.x-p.lx)*16*p.dir, (u.y-p.ly)*16+6]);
+          }
+          p.ports.sort(function (v,w) { return v[0]-w[0]; });
+        }
+      }
+      c.boom('boom').shake(L ? (big ? 0.44 : 0.36) : 0.24).stop(0.06);
+      c.fx('crack', { x: c.cx, y: c.cy + 0.3, r: 28, n: 8, c: NP.k, dur: 1.6 });
+      if (!c.calm) c.burst(c.cx, c.cy, [NP.f, NP.y, NP.k], 12, { spd: 90, up: 60, grav: 150, life: 0.6, size: 3 });
+    },
+    cancel: function (c) { if (c.guns) c.guns.dur = c.guns.t; } });
 });
 
 // ── 짱구: 흰 강아지와 엉덩이를 흔드는 작은 실루엣, 각성은 빔 흉내의 반짝임 ──

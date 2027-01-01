@@ -474,30 +474,125 @@ X.kind('wk_fur', { L: 1, draw: function (g, p, f, time, V, x, y) {
       c.hits(function (x, y) { c.burst(x, y, ['#ffc040', '#c84a1a', '#fff0c0'], c.lite ? 2 : 5, { spd: 60, up: 30, life: 0.45 }); }, 8); c.boom('slam').shake(0.22); } });
 });
 
-// ── 무사시: 적 몸에 십자로 겹쳐 남는 두 칼 자국 (상태 조각), 터지는 먹 동그라미 ──
-X.kind('ms_cut', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a = f < 0.2 ? 1 : (1 - f) / 0.8, L = 18 * out(u01(f / 0.15));
-  g.save(); g.translate(x, y - 8); g.rotate(p.a); g.globalAlpha = a * 0.4; g.fillStyle = '#1a1a1a'; g.fillRect(-L, -2.4, L * 2, 4.8); g.globalAlpha = a; g.fillStyle = '#f4ecd8'; g.fillRect(-L, -0.6, L * 2, 1.2); g.restore();
+// ── 무사시: 칼날의 흰 선, 먹이 밴 자국, 뒤늦게 갈라지는 먹방울 ──
+var msBlack = '#100e20', msPaper = '#fffce1', msRed = '#fa502c', msGold = '#ffd35b';
+function msDot(g, x, y, w, h, col) {
+  g.fillStyle = col; g.fillRect(Math.round(x - w / 2), Math.round(y - h / 2), w, h);
+}
+// 붓을 누른 쪽에 먹이 고이고, 끝으로 갈수록 갈라진다.
+function msStroke(g, dir, len, width, col, split) {
+  for (var i = -len; i <= len; i++) {
+    var t = i / len, y = dir * i * 0.82, w = Math.ceil((1 - t * t) * width);
+    if (split && Math.abs(i) < split) continue;
+    msDot(g, i, y, 1, w + 2, msBlack);
+    if (w > 1) msDot(g, i, y, 1, Math.ceil(w / 2), col);
+    if (w >= 5) {
+      msDot(g, i, y - 1, 1, 2, msPaper);
+      if (hs(i, 3) > 0.4) msDot(g, i, y + dir * (w + 1), 1, 1 + Math.abs(i % 2), msBlack);
+    }
+  }
+}
+function msCircle(g, r, span, thick) {
+  var n = Math.ceil(6.3 * r);
+  for (var ink = 0; ink < 2; ink++) for (var i = 0; i < n * span; i++) {
+    var t = i / n, a = t * PI * 2 - 0.9, x = cos(a), y = sin(a);
+    var k = Math.ceil(thick * sin(PI * (0.06 + t * 0.94)) * (1.2 - t * 0.6)), d = r + hs(i, 7);
+    if (!ink) msDot(g, x * d, y * d, k + 1, k + 1, msBlack);
+    else {
+      var edge = d + k * 0.44, inner = r - k * 0.84;
+      if (t < 0.63 && i % 11 < 8) msDot(g, x * edge, y * edge, 1, 1, t < 0.42 ? msRed : msGold);
+      if (k > 1 && i % 7) msDot(g, x * inner, y * inner, 1, 1, msBlack);
+      if (k >= 3 && sin(t * 33) > 0) msDot(g, x * r, y * r, 1, 1, '#553145');
+    }
+  }
+}
+function msSpark(g, x, y, r) {
+  msDot(g, x, y, 5, 5, msGold); msDot(g, x, y, r * 2, 1, msPaper); msDot(g, x, y, 1, r * 2, msPaper); msDot(g, x, y, 3, 3, msPaper);
+}
+X.kind('ms_ready', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  if (p.a.cut) return;
+  g.save(); g.translate(Math.round(x + p.side * 10), Math.round(y - 3));
+  var t = V.calmN ? 0.6 : out(f);
+  for (var d = -1; d <= 1; d += 2) {
+    for (var pass = 0; pass < 2; pass++) for (var i = -13; i <= 15; i++) {
+      var j = i * d, h = -i * (p.big ? 0.45 - t * 0.36 : 1.3 - t * 0.6) - i * i * 0.009;
+      if (!pass) { msDot(g, j, h, 2, i === -7 ? 10 : 5, msBlack); continue; }
+      msDot(g, j, h, 1, i === -7 ? 8 : 3, i <= -6 ? (i % 2 ? msGold : msBlack) : p.big ? msRed : '#6c90bb');
+      if (i > -6) msDot(g, j, h - 1, 1, 1, msPaper);
+    }
+  }
+  msSpark(g, 0, 0, 3 + Math.round(t * 4)); g.restore();
 } });
-X.kind('ms_cross', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a = f < 0.9 ? 0.85 : (1 - f) / 0.1;
-  g.save(); g.translate(x, y - 8); g.globalAlpha = a; g.fillStyle = '#1a1a1a'; g.rotate(0.7); g.fillRect(-10, -1, 20, 2); g.rotate(-1.4); g.fillRect(-10, -1, 20, 2); g.restore();
+X.kind('ms_cut', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  if (p.a.cut) return;
+  var t = V.calmN ? 0.35 : f, len = Math.round((p.big ? 29 : 24) * (1 - 0.6 * t * t));
+  g.save(); g.translate(Math.round(x), Math.round(y - 4)); g.globalAlpha *= u01((1 - f) * 2.2);
+  msStroke(g, p.dir, len, 9 - 5 * t, p.big ? msRed : '#87d9f9');
+  if (p.big && p.dir > 0) msStroke(g, -1, len, 8 - 5 * t, msGold);
+  if (!V.lite && !V.calmN) for (var i = 0; i < 18; i++) {
+    var j = (i % 2 ? -1 : 1) * (8 + 25 * out(t)) * hs(i, 2);
+    msDot(g, j, p.dir * j * 0.82 + (hs(i, 9) - 0.5) * 24, 2, 2, i % 3 ? msBlack : msPaper);
+  }
+  msSpark(g, 0, 0, Math.ceil(11 - 8 * t)); g.restore();
 } });
-X.kind('ms_ink', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a = f < 0.2 ? 1 : (1 - f) / 0.8, R = 8 + 18 * out(f), i;
-  g.save(); g.translate(x, y - 8); g.globalAlpha = a; g.strokeStyle = '#1a1a1a'; g.lineWidth = 3 * (1 - f) + 1; g.beginPath();
-  for (i = 0; i <= 20; i++) { var an = i / 20 * PI * 1.9 - 0.4, rr = R * (1 + 0.08 * sin(i * 1.7)); g[i ? 'lineTo' : 'moveTo'](cos(an) * rr, sin(an) * rr); } g.stroke();
-  blob(g, 0, 0, R * 0.4, R * 0.4, '#1a1a1a', a * 0.4, 0.2, 2, 10);
-  g.restore();
+X.kind('ms_cross', { L: 1, ink: true, draw: function (g, p, f, time, V) {
+  var w = V.vu[p.tid], s = w && K.has(w.u, 'musashi_x');
+  if (!s || w.u.dead || w.gone) return;
+  if (!p.mark) p.mark = s;
+  if (s !== p.mark) return;
+  var t = V.calmN ? 0.55 : u01(1 - (s.until - V.sim.t)), k = t * t * t;
+  var len = Math.round((w.msBig ? 15 : 12) - k * 7);
+  g.save(); g.translate(tx(w.x), tx(w.y) - 4);
+  if (w.msBig) msCircle(g, 21 - k * 12, 0.15 + 0.84 * out(t), 3);
+  msStroke(g, 1, len, 4, w.msBig ? msRed : msPaper);
+  msStroke(g, -1, len, 4, w.msBig ? msGold : '#a3e9ff');
+  msSpark(g, 0, 0, 3 + Math.round(k * 3)); g.restore();
 } });
+X.kind('ms_ink', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var w = V.vu[p.tid];
+  if (p.big == null) { p.big = !!(w && w.msBig); p.mx = w ? tx(w.x) : x; p.my = w ? tx(w.y) : y; }
+  var b = p.big, t = V.calmN ? 0.32 : f, r = Math.round((b ? 36 : 25) * (0.39 + 0.61 * out(u01(t * 2))));
+  g.save(); g.translate(p.mx, p.my - 4); g.globalAlpha *= u01((1 - f) * 1.45);
+  if (b) msCircle(g, r, 0.96, 5 - t * 3);
+  for (var d = -1; d <= 1; d += 2) msStroke(g, d, r, 10 - 6 * t, b ? msGold : '#9fd6df', Math.floor(r * t));
+  if (!V.calmN) for (var i = 0; i < (V.lite ? 9 : 32); i++) {
+    var a = i * 2.4, dist = r * (0.39 + hs(i, 4) * 0.93), z = 1 + Math.round((1 - f) * hs(i, 3) * 4);
+    msDot(g, cos(a) * dist, sin(a) * dist + 10 * t * t, z, z, i % 4 ? msBlack : b ? msRed : msPaper);
+  }
+  if (t < 0.42) msSpark(g, 0, 0, Math.round(16 - 32 * t)); g.restore();
+} });
+// 실제로 되친 쪽에만 새 자국이 난다.
+function msGuard(g, a, w, V, front) {
+  if (!front) return;
+  var q = w.attire.riposte, t = q && (V.gclk - q.at) / 0.32;
+  if (!q || t >= 1) return;
+  g.translate(q.dx * 16 * (w.u.face < 0 ? -1 : 1), q.dy * 16 - 12);
+  g.globalAlpha *= 1 - t;
+  msStroke(g, 1, 11, 5, msRed); msStroke(g, -1, 11, 5, msGold);
+}
+function msRead(c, events, i) {
+  if (!events[i].last) return;
+  for (var j = i + 1; j < events.length; j++) {
+    var e = events[j], w = c.V.vu[e.id];
+    if (DS.ultMotion.beatBoundary(e.t)) break;
+    if (e.t === 'sk2State' && e.s === 'musashi_x' && e.on && w) w.msBig = c.ms.big;
+    if (c.ms.big) DS.ultMotion.wearEvent(c, events, j, 'ctr', msGuard);
+  }
+}
 [false, true].forEach(function (big) {
-  var S = DS.SKILLS[DS.wiUlt('musashi', big)], B = S.beats;
+  var B = DS.SKILLS[DS.wiUlt('musashi', big)].beats;
   K.reg('musashi', big, { motion: big ? '빈손처럼 서 있다 두 칼로 동시에 긋기' : '두 칼로 십자를 긋고 늦게 터뜨리기',
-    cast: function (c) { con(c); c.dim(B[1] + 1.4).sfx('sword'); if (!c.calm) c.pose(big ? 'sink' : 'back', B[0] - 0.05, 1); },
+    cast: function (c) {
+      con(c); c.dim(B[1] + 1.4).sfx('sword');
+      DS.ultMotion.bindCast(c, 'ms', msRead, { big: big });
+      c.fx('ms_ready', { x: c.ux, y: c.uy, big: big, side: c.dx < 0 ? -1 : 1, a: c.ms, dur: B[0] });
+    },
     beat: function (c, i) {
-      c.hits(function (x, y) { c.fx('ms_cut', { x: x, y: y, a: big ? (i ? -0.7 : 0.7) : (i ? -0.8 : 0.8), dur: 0.45 }); if (big && !i) c.fx('ms_cut', { x: x, y: y, a: -0.7, dur: 0.45 }); c.burst(x, y, ['#1a1a1a', '#f4ecd8'], c.lite ? 1 : 3, { spd: 50, up: 20, life: 0.35 }); }, 1);
+      c.hits(function (x, y) { c.fx('ms_cut', { x: x, y: y, dir: i ? -1 : 1, big: big, a: c.ms, dur: 0.33 }); }, 1);
       c.sfx('slash').shake(i ? 0.14 : 0.08); if (i) c.stop(0.05);
-    } });
+    },
+    cancel: function (c) { DS.ultMotion.cancelCast(c); }
+  });
 });
 
 // 철구 가장자리를 비추는 빛은 각성하면 차갑게 바뀐다.

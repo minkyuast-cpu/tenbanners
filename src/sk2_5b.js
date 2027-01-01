@@ -216,25 +216,133 @@ function open(c, col, dur, sfx) { if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(
 function both(id, fn) { [false, true].forEach(function (big) { K.reg(id, big, fn(big)); }); }
 function follow(V, p) { var w = p.tid != null && V.vu ? V.vu[p.tid] : null; if (w && !w.gone) { p.lx = w.x; p.ly = w.y; } return [p.lx * 16 + 8, p.ly * 16 + 4]; }
 
-// ── 이제마: 둘레에 꽂힌 네 빛깔 깃발과 아군마다 다른 빛깔의 줄 ──
-var FOUR = ['#e84a3a', '#3a8ae8', '#e8c83a', '#f0f0f0'];
-kind('lj_flags', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, a = Math.min(1, (p.dur - el) / 0.4), i, wave = V.calmN ? 0 : sin(time * (p.big ? 9 : 6));
-  g.save();
-  for (i = 0; i < 4; i++) { var an = i / 4 * TAU + PI / 4, up = out(u01((el - i * 0.08) / 0.25)), bx = x + cos(an) * 30, by = y + 4 + sin(an) * 14;
-    g.globalAlpha = a; g.strokeStyle = '#4a3420'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(bx, by); g.lineTo(bx, by - 30 * up); g.stroke();
-    g.fillStyle = FOUR[i]; g.beginPath(); g.moveTo(bx, by - 30 * up); g.quadraticCurveTo(bx + 7, by - 30 * up + wave * 2, bx + 14, by - 27 * up + wave * 3); g.lineTo(bx + 13, by - 19 * up + wave * 3); g.quadraticCurveTo(bx + 7, by - 21 * up + wave * 2, bx, by - 20 * up); g.fill(); }
-  if (p.big) { var op = out(u01(el / 0.4)); g.globalAlpha = a; g.fillStyle = '#8a5a2a'; g.beginPath(); g.ellipse(x, y + 2, 9, 4, 0, 0, TAU); g.fill(); g.fillStyle = '#e8d0a0'; g.beginPath(); g.ellipse(x, y + 1 - op * 2, 7 * op, 3 * op, 0, 0, TAU); g.fill(); }
-  g.restore();
+// ── 이제마: 병과마다 정해진 깃발의 빛을 두 번, 각성은 보따리를 풀며 네 번 보낸다. ──
+var ljSilk = [['#8a1938','#f54142','#ff9882'],['#23378d','#3188fb','#8ae6ff'],['#ac5017','#ffb71c','#fff780'],['#62688e','#d4e9ff','#ffffff']];
+var ljInk = '#2a182f', ljGold = '#ffc45b', ljLight = '#fffacd';
+// wi3의 fourOf와 같은 차례. 같은 병과는 박자가 바뀌어도 같은 실을 받는다.
+function ljType(v) {
+  var j = { inf:1, pike:1, mar:1, cav:2, fly:2, arc:2, cle:0, sha:0, mon:3, mag:3 }[v.cls];
+  if (j == null) j = { m_sword:1, m_pike:1, m_lancer:2, m_archer:2, m_templar:3, m_sister:3 }[v.type];
+  if (j != null) return j;
+  var h = 0, s = String(v.type || v.id || '');
+  for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
+  return Math.abs(h) % 4;
+}
+function ljPx(g, c, x, y, w, h) { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); }
+function ljCross(g, x, y, c, r) { ljPx(g,c,x-r,y-1,2*r,2); ljPx(g,c,x-1,y-r,2,2*r); }
+function ljPole(j) { return [(j % 2 ? -1 : 1) * (j < 2 ? 28 : 23), j < 2 ? -10 : -36]; }
+kind('lj_flags', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var a = p.a, t = f * p.dur, calm = V.calmN, lite = DS.ultMotion.compact(V);
+  if (a.cut) return;
+  var b = t - a.at, beat = calm ? 0 : sin(PI * u01(b * 3)), big = p.big, i, j, col;
+  var fadeOut = u01((p.dur - t) / 0.36), wind = calm ? 0 : t * (big ? 9 : 6);
+  g.translate(x,y);
+  for (i = 3; i >= 0; i--) {
+    var pole = ljPole(i), s = i % 2 ? -1 : 1, foot = i < 2 ? 21 : 5, age = t - (3-i)*0.04;
+    var up = calm ? 1 : out(age*5), fly = calm ? 1 : out((age-0.08)*4)*out(fadeOut);
+    if (!up) continue;
+    var top = Math.round(foot + (pole[1]-foot)*up), h = foot-top;
+    g.save(); g.translate(pole[0],top); g.scale(s,1); g.globalAlpha = fadeOut * up;
+    col = ljSilk[i];
+    ljPx(g,ljInk,-2,-4,3,h+5); ljPx(g,ljGold,-1,-4,1,h+4);
+    ljPx(g,ljInk,-3,h-2,5,3); ljPx(g,ljGold,-3,h-2,5,1);
+    ljPx(g,ljInk,-3,-5,5,4); ljPx(g,ljGold,-2,-6,3,6); ljPx(g,ljLight,-1,-7,1,5);
+    // 비단처럼 접히는 천을 한 줄씩 짠다. 끝 두 갈래는 맥이 뛸 때마다 더 멀리 펴진다.
+    var n = Math.round(((big ? 21 : 17) + (big ? 4 : 2)*beat) * fly);
+    for (j = 1; j <= n; j++) {
+      var u = j/n, wave = sin(j*0.38-wind+i*0.7), v = Math.round(u*(wave*(big ? 4 : 2)-5*beat)+1);
+      var r = Math.max(0, j-n+5), glow = wave > 0.45 || beat > 0.85;
+      ljPx(g,ljInk,j,v-1,1.4,16);
+      ljPx(g,col[0],j,v,1.4,14);
+      ljPx(g,col[1],j,v+1,1.4,wave < -0.5 ? 8 : 11);
+      ljPx(g,col[2],j,v,1.4,glow ? 4 : 1);
+      ljPx(g,ljGold,j,v+12,1.4,1);
+      if (r) {
+        ljPx(g,ljInk,j,v+7-r,1,2*r-1);
+      }
+    }
+    if (n >= 11) {
+      var mid = Math.round(8 + 7/n*(sin(2.66-wind+i*0.7)*(big ? 4 : 2)-5*beat));
+      for (j = -3; j <= 3; j++) ljPx(g,col[0],7+j,mid-4+Math.abs(j),1,9-2*Math.abs(j));
+      ljCross(g,7,mid,ljLight,2);
+    }
+    if (beat && !lite) ljCross(g,0,-3,ljLight,2+Math.round(beat*3));
+    g.restore();
+  }
+  if (!big) return;
+  // 표지와 회복 숫자를 비켜 발치에 보따리를 놓는다. 매 박자 약초가 솟고 첫 정화 때는 흰 꽃가루가 날린다.
+  var op = calm ? 1 : out((t-0.29)*4), w = 9+Math.round(3*op);
+  g.translate(0,24+Math.round(calm ? 0 : (1-out(t*5))*10-2*beat));
+  g.globalAlpha = fadeOut*out(t*6);
+  ljPx(g,ljInk,2-w,6,w*2-4,4); ljPx(g,ljInk,-w,-4,w*2,12);
+  ljPx(g,'#065367',1-w,-3,w*2-2,10); ljPx(g,'#11aaa2',3-w,-2,w*2-6,10);
+  ljPx(g,ljGold,3-w,-5,w*2-6,2); ljPx(g,ljInk,2-w,-3,w*2-4,4);
+  for (i=-1;i<=1;i+=2) {
+    g.save(); g.scale(i,1);
+    for (j=0;j<10;j++) {
+      var dx = 1+j+(j+3)*op, dy = 1-j+(j-4)*op - beat*j;
+      ljPx(g,ljInk,dx,dy-1,3,9-j/2);
+      ljPx(g,'#29d9bc',dx,dy,2,6-j/2);
+      ljPx(g,ljGold,dx,dy,2,1);
+      if (op) {
+        var leaf = Math.round((5+j*0.7+beat*4)*op), k = 7-Math.abs(5-j);
+        ljPx(g,'#215946',j,-leaf,2,k+1); ljPx(g,'#bff655',j,-leaf,2,k/2);
+      }
+    }
+    ljPx(g,'#7ef2d4',2,3,5,1); ljPx(g,ljGold,5,5,2,2);
+    ljPx(g,'#922545',1,0,5,3); ljPx(g,'#f74c46',2,0,4,2); g.restore();
+  }
+  if (op) {
+    var lift = Math.round((12+beat*5)*op);
+    ljPx(g,'#72a946',-1,-lift,2,lift);
+    ljPx(g,'#dd4532',-3,-lift,6,4); ljPx(g,'#ff9152',-1,-lift-2,3,3);
+    ljPx(g,ljLight,0,-lift-1,1,1);
+  }
+  ljPx(g,'#8e2846',-3,-1,6,9); ljPx(g,'#ff5443',-2,-1,4,8); ljCross(g,0,3,ljLight,2);
+  if (!lite && b < 0.37) for (j=0;j<8;j++) {
+    var z = (j-3.5)*0.36, d = out(b/0.37);
+    g.globalAlpha = 1-d*d;
+    ljCross(g,sin(z)*29*d,-4-cos(z)*22*d,a.clean ? ljLight : ljGold,2);
+  }
 } });
-kind('lj_line', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 깃발에서 아군에게 가는 빛줄기
-  var o = follow(V, p), q = out(u01(f / 0.4)), a = 1 - u01((f - 0.6) / 0.4), ex = p.sx + (o[0] - p.sx) * q, ey = p.sy + (o[1] - 10 - p.sy) * q;
-  path(g, [[p.sx, p.sy], [(p.sx + ex) / 2, Math.min(p.sy, ey) - 10], [ex, ey]], p.col, 2, a * 0.85); dot(g, ex, ey, 3, p.col, a);
+kind('lj_line', { L: 1, ink: true, draw: function (g, p, f, time, V) {
+  var v = V.vu && V.vu[p.tid];
+  if (p.a.cut || !v || v.gone || v.dying >= 0 || v.u.dead || v.u.veil) return;
+  var c = ljSilk[p.j], x = v.x*16+13, y = v.y*16+2, calm = V.calmN, lite = DS.ultMotion.compact(V);
+  var q = calm ? 1 : out(f*2.5), n = lite ? 18 : 54, dx = x-p.sx, dy = y-p.sy, i, u, px, py;
+  var alpha = u01((1-f)*2.2);
+  for (i=0;i<=n;i++) {
+    u = q*i/n;
+    px = p.sx+u*dx; py = p.sy+u*dy-38*u*(1-u);
+    g.globalAlpha = alpha*(0.16+0.45*u);
+    ljPx(g,c[1],px-1,py-1,2,2);
+    ljPx(g,c[2],px,py,1,1);
+  }
+  g.globalAlpha = alpha;
+  if (q < 1) ljCross(g,px,py,ljLight,3);
+  else {
+    px = x; py = y-(calm?2:7*f);
+    ljCross(g,px,py,c[0],4); ljCross(g,px,py,ljLight,3);
+  }
 } });
 both('leejema', function (big) { var L = last('leejema', big);
   return { motion: big ? '약 보따리를 열고 깃발 빛 네 번 보내기' : '네 빛깔 체질 깃발을 꽂기',
-    cast: function (c) { open(c, '#e8b84a', L + 0.8, 'chant'); c.fx('lj_flags', { x: c.ux, y: c.uy, big: big, dur: L + 0.9 }); },
-    beat: function (c, i) { var k = 0; (c.ids || []).slice(0, c.lite ? 4 : 8).forEach(function (id) { var q = c.pos(id), j = (k++ + i) % 4, an = j / 4 * TAU + PI / 4; if (q) c.fx('lj_line', { x: q[0], y: q[1], tid: id, lx: q[0], ly: q[1], sx: c.ux * 16 + 8 + cos(an) * 30 + 7, sy: c.uy * 16 - 18 + sin(an) * 14, col: FOUR[j], dur: 0.6 }); }); c.sfx('heal'); } };
+    cast: function (c) {
+      open(c, '#e8b84a', L + 0.8, 'chant');
+      var a = c.lj = { cast:c.v && c.v.cast, at:-1, x:c.ux, y:c.uy };
+      c.flags = c.fx('lj_flags', { x:c.ux, y:c.uy, big:big, dur:L+0.69, a:a });
+    },
+    cancel: function (c) { if (c.lj) { c.lj.cut = true; DS.ultMotion.cancelPose(c,c.lj); } },
+    beat: function (c, i, fin) {
+      var a = c.lj; if (!a || a.cut) return;
+      if (c.flags) { a.at = c.flags.t; a.clean = big && !i; }
+      c.hits(function (x,y,n,v) {
+        if (v.dead || v.veil || v.role === 'shade' || v.side !== c.u.side) return;
+        var j = ljType(v), pole = ljPole(j);
+        c.fx('lj_line', { x:x, y:y, tid:v.id, j:j, a:a, sx:a.x*16+8+pole[0], sy:a.y*16+14+pole[1], dur:fin?0.55:big?0.38:0.46 });
+      }, c.lite ? 4 : 8);
+      c.sfx('heal');
+    } };
 });
 
 // ── 전우치: 비처럼 붙은 노란 부적과 펑 하고 바뀌는 두 연기 ──
