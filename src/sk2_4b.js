@@ -995,35 +995,45 @@ kind('zt_pop', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
 });
 
 // ───────── 레이븐 · 숙인 두건 둘레로 피어나는 큰 검은 새 날개 ─────────
-function wings(g, x, y, W, e, a, eyes) {
-  [-1, 1].forEach(function (k) { var P = [[x, y - 14]]; for (var i = 0; i <= 5; i++) { var u = i / 5; P.push([x + k * W * sin(u * 1.5) * e, y - 14 - cos(u * 1.4) * W * 0.55 * e + (i % 2 ? 6 : 0)]); } P.push([x + k * W * 0.4 * e, y + 2]); g.globalAlpha = a * 0.9; poly(g, P, '#0a0614'); var Q = P.map(function (q) { return [x + (q[0] - x) * 0.72, y - 10 + (q[1] - y + 10) * 0.7]; }); g.globalAlpha = a * 0.75; poly(g, Q, '#2a1a4a'); g.globalAlpha = a * 0.8; g.strokeStyle = '#8a6ae0'; g.lineWidth = 1; g.beginPath(); P.forEach(function (q, i2) { if (i2 > 0 && i2 < P.length - 1) g[i2 > 1 ? 'lineTo' : 'moveTo'](q[0], q[1]); }); g.stroke(); });
-  g.globalAlpha = a * 0.5; ob(g, x, y - 12, W * 0.25 * e, W * 0.3 * e, '#5a3aa8');
-  if (eyes) for (var j = 0; j < 4; j++) { g.globalAlpha = a; ob(g, x + (j < 2 ? -1 : 1) * (W * 0.32 + (j % 2) * 7) * e, y - 22 - (j % 2) * 4, 2.4, 1.4, '#ff3a4a'); }
+//   둘째 마당 다시 그리기 (붓은 K.G). 날개는 뾰족한 한 덩이가 아니라 깃털이 두 줄로 겹친 날개다 (뒷줄의 긴 칼깃, 앞줄의 짧은 덮깃, 앞 가장자리의 보랏빛 테).
+//   차례: 발밑에서 검은 기운이 고여 솟는다 (rv_pool) → 날개가 몸들 뒤에서 펼쳐진다 (rv_wing, 각성은 붉은 눈 넷이 뜬다) → 맞은 적마다 휘어진 발톱 자국 셋과 튀는 깃털 (rv_rake)
+//   → 끝 박자 뒤에는 검은 깃털이 흔들리며 내려앉아 땅에 잠깐 남는다. 흰 번쩍임은 쓰지 않는다
+function rvFeather(g, x, y, s, rot, a, k) { if (!(a > 0)) return; fr(g, x, y, rot, function () { g.globalAlpha = a; poly(g, [[-s, 0], [-s * 0.4, -s * 0.34], [s * 0.5, -s * 0.3], [s, 0], [s * 0.5, s * 0.3], [-s * 0.4, s * 0.34]], '#07040e'); poly(g, [[-s * 0.8, 0], [-s * 0.35, -s * 0.22], [s * 0.45, -s * 0.2], [s * 0.82, 0]], k ? '#3a2470' : '#241640'); g.fillStyle = '#8a6ae0'; g.fillRect(-s * 0.8, -0.35, s * 1.6, 0.7); }); }      // 깃털 하나: 검은 몸, 보랏빛 윗면, 깃대
+function wings(g, x, y, W, e, a, eyes, t) {
+  var k, i; if (!(a > 0) || !(e > 0)) return; t = t || 0;
+  for (k = -1; k <= 1; k += 2) { g.save(); g.translate(x, y - 12); g.scale(k, 1);
+    var bx = function (u) { return W * (0.12 + 0.88 * u) * e; }, by = function (u) { return -sin(u * 2.2) * W * 0.42 * e + u * u * W * 0.22 * e; };      // 날개 뼈대의 길
+    for (i = 6; i >= 0; i--) { var u = 0.25 + i * 0.125, rot = 0.55 + u * 1.25 - 0.35 * e + sin(t * 2 + i) * 0.03, len = W * (0.42 + 0.26 * u) * e; fr(g, bx(u), by(u), rot, function () { g.globalAlpha = a; poly(g, [[0, -2.4], [len * 0.6, -3.2], [len, 0], [len * 0.6, 3.2], [0, 2.4]], '#07040e'); poly(g, [[1, -1.6], [len * 0.6, -2.2], [len * 0.92, 0], [1, 0]], '#1a1030'); g.strokeStyle = '#3a2470'; g.lineWidth = 0.6; g.beginPath(); g.moveTo(1, 0); g.lineTo(len * 0.9, 0); g.stroke(); }); }      // 뒷줄: 긴 칼깃
+    for (i = 6; i >= 0; i--) { var u2 = 0.12 + i * 0.13, rot2 = 0.75 + u2 * 1.05 - 0.3 * e, len2 = W * (0.2 + 0.1 * u2) * e; fr(g, bx(u2), by(u2), rot2, function () { g.globalAlpha = a; poly(g, [[0, -2.8], [len2 * 0.7, -3], [len2, 0], [len2 * 0.7, 3], [0, 2.8]], '#07040e'); poly(g, [[0.8, -2], [len2 * 0.7, -2.1], [len2 * 0.9, 0], [0.8, 0]], '#2a1a4a'); }); }      // 앞줄: 짧은 덮깃
+    g.globalAlpha = a; g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = '#07040e'; g.lineWidth = 4.6; g.beginPath(); for (i = 0; i <= 10; i++) g[i ? 'lineTo' : 'moveTo'](bx(i / 10), by(i / 10)); g.stroke(); g.strokeStyle = '#8a6ae0'; g.lineWidth = 1.2; g.beginPath(); for (i = 0; i <= 10; i++) g[i ? 'lineTo' : 'moveTo'](bx(i / 10), by(i / 10) - 1.2); g.stroke();      // 앞 가장자리의 보랏빛 테
+    g.restore(); }
+  if (eyes) { g.save(); for (i = 0; i < 4; i++) { var ex = x + (i < 2 ? -1 : 1) * (7 + (i % 2) * 9) * e, ey = y - 27 - (i % 2) * 5 - W * 0.12 * e, bl = 0.75 + 0.25 * sin(t * 5 + i); K.G.glow(g, ex, ey, 6.5, '#ff3a4a', a * 0.75 * bl); g.globalAlpha = a; poly(g, [[ex - 4, ey], [ex, ey - 1.8], [ex + 4, ey], [ex, ey + 1.8]], '#ff3a4a'); poly(g, [[ex - 1.6, ey], [ex, ey - 0.8], [ex + 1.6, ey], [ex, ey + 0.8]], '#ffd0c0'); } g.restore(); }      // 붉은 눈 넷
 }
-kind('rv_claw', { L: 0, draw: function (g, p, f, time, V, x, y) { var o = at(V, p), a = env(f, 0.03, 0.06) * 0.45, br = V.calmN ? 1 : 0.9 + 0.1 * sin(time * 3); g.save(); wings(g, o[0], o[1], 20 * br, 1, a, false); g.restore(); } });      // 변신하는 동안 등 뒤의 옅은 날개
-kind('rv_wing', { L: 1, draw: function (g, p, f, time, V, x, y) { var e = out(u01(f / 0.35)), a = 1 - u01((f - 0.6) / 0.4); g.save(); wings(g, x, y, (p.big ? 44 : 34), e, a, p.big); g.restore(); } });
-// 둘째 마당 다듬기: 발밑에서 검은 기운이 고여 솟고 (rv_pool), 날개가 펼쳐질 때 맞은 적마다 세 줄의 보랏빛 할퀸 자국과 번쩍임,
-//   끝 박자 뒤에는 검은 깃털이 천천히 내려앉는다 (rv_rake). 붓은 K.G
+kind('rv_claw', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) { var o = at(V, p), a = env(f, 0.03, 0.06) * 0.5, br = V.calmN ? 1 : 0.92 + 0.08 * sin(time * 3); g.save(); wings(g, o[0], o[1], 21 * br, 1, a, false, V.calmN ? 0 : time); g.restore(); } });      // 변신하는 동안 등 뒤의 옅은 날개
+kind('rv_wing', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) { var e = V.calmN ? 1 : K.G.back(u01(f / 0.3)) * (1 + 0.06 * sin(PI * u01((f - 0.3) / 0.3))), a = 1 - u01((f - 0.62) / 0.38), W = p.big ? 46 : 36;      // 몸들 뒤에서 펼쳐지는 날개
+  K.G.soft(g, x, y + 5, W * 1.1 * e, '#07040e', a * 0.6, 0.45); g.save(); wings(g, x, y, W, e, a, p.big, V.calmN ? 0 : time); g.restore(); } });
 kind('rv_pool', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
-  var G = K.G, el = f * p.dur, a = Math.min(1, el / 0.12, (p.dur - el) / 0.7), R = 34 * (V.calmN ? 1 : out(el / 0.35)); y += 5;
+  var G = K.G, el = f * p.dur, a = Math.min(1, el / 0.12, (p.dur - el) / 0.7), R = 34 * (V.calmN ? 1 : out(el / 0.35)), i; y += 5;
   if (!(a > 0)) return;
   G.soft(g, x, y, R * 1.35, '#07040e', a * 0.75, 0.5); G.glow(g, x, y, R, '#5a3aa8', a * (0.22 + 0.1 * sin(el * 5)), 0.5); G.ring(g, x, y, R, '#8a6ae0', a * 0.6, { w: 1.6, sq: 0.5 });
+  if (!V.calmN && el < p.rise) for (i = 0; i < (V.lite ? 3 : 6); i++) { var q = (el / p.rise * 1.4 + hs(i, 3)) % 1, an = i / 6 * PI2 + 0.3; G.soft(g, x + cos(an) * R * 0.5 * (1 - q * 0.6), y - 2 + sin(an) * R * 0.25 - q * 30, 6 - 3 * q, '#1a1030', a * (1 - q) * 0.8); }      // 발밑에서 솟아 등으로 모이는 검은 기운
   if (!V.calmN && !V.lite) G.embers(g, x, y, R * 1.5, 34, time, 5, p.big ? '#ff3a4a' : '#8a6ae0', 10, a * 0.9);
 } });
 kind('rv_rake', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
-  var G = K.G, el = f * p.dur, low = V.calmN || V.lite || V.fxK < 1, q = u01(el / 0.5), i;
+  var G = K.G, el = f * p.dur, low = V.calmN || V.lite || V.fxK < 1, q = u01(el / 0.5), i, tail = 1 - u01((el - (p.dur - 0.6)) / 0.6);
   G.ring(g, x, y + 4, 8 + (p.big ? 54 : 38) * out(q), '#8a6ae0', (1 - q) * 0.9, { w: 3.4 * (1 - q) + 0.8, sq: 0.5 });
-  (p.pts || []).forEach(function (b, k) { var h = u01(el / 0.4), s2 = b[0] < x ? -1 : 1, g0 = Math.min(1, h * 3); if (h >= 1) return;
-    for (i = -1; i <= 1; i++) G.streak(g, b[0] - s2 * 8, b[1] - 15 + i * 4, b[0] - s2 * 8 + s2 * 18 * g0, b[1] - 15 + i * 4 + 14 * g0, 1.7, i ? '#8a6ae0' : '#ff3a4a', (1 - h) * 0.95);
-    if (!V.calmN) G.flare(g, b[0], b[1] - 6, 8 * (1 + h), '#e0d0ff', (1 - h) * 0.8, k); });
-  q = u01((el - 0.2) / (p.dur - 0.2)); if (q > 0 && !V.calmN && p.fin) G.drift(g, x, y + 12, 100, 70, time * 0.7, 9, ['#0a0614', '#2a1a4a', '#5a3aa8'], low ? 6 : 14, Math.min(1, (1 - q) * 1.8), { s: 3.2, fall: 0.4, sway: 8 });      // 내려앉는 검은 깃털
+  (p.pts || []).forEach(function (b, k) { var h = u01(el / 0.42), s2 = b[0] < x ? -1 : 1, g0 = Math.min(1, h * 3.5), j; if (h >= 1) return;
+    g.save(); g.lineCap = 'round'; for (i = -1; i <= 1; i++) { var x0 = b[0] - s2 * 9, y0 = b[1] - 16 + i * 4.4, x1 = x0 + s2 * 19 * g0, y1 = y0 + 15 * g0;      // 휘어진 발톱 자국 셋: 어두운 테, 보랏빛, 붉은 속
+      [['#07040e', 3.6, 0.7], ['#8a6ae0', 2.1, 1], [i ? '#e0d0ff' : '#ff3a4a', 0.8, 1]].forEach(function (C) { g.strokeStyle = C[0]; g.lineWidth = C[1]; g.globalAlpha = (1 - h * h) * C[2]; g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo((x0 + x1) / 2 + s2 * 4, (y0 + y1) / 2 - 4, x1, y1); g.stroke(); }); } g.restore();
+    if (!V.calmN) for (j = 0; j < (low ? 1 : 3); j++) { var fa = hs(j, k + 3) * PI2; rvFeather(g, b[0] + cos(fa) * 14 * out(h), b[1] - 8 + sin(fa) * 9 * out(h) - 8 * sin(PI * h), 4, fa + h * 5, 1 - h * h, j % 2); } });      // 튀는 깃털
+  if (p.fin && !V.calmN) for (i = 0; i < (low ? 5 : 12); i++) { var d = el - 0.1 - hs(i, 2) * 0.5, T = 1.1 + hs(i, 4) * 0.5, u = u01(d / T); if (d <= 0) continue; var fx2 = x + (hs(i, 5) - 0.5) * (p.big ? 120 : 90) + sin(u * 6 + i) * 7 * (1 - u), gy = y + 4 + (hs(i, 6) - 0.5) * 34, fy2 = gy - 46 * (1 - u) * (1 - u); rvFeather(g, fx2, fy2, 4.4 + 1.6 * hs(i, 7), u < 1 ? sin(u * 7 + i) * 0.7 + 0.3 : hs(i, 8) * 0.5, tail * Math.min(1, d / 0.1) * (u < 1 ? 1 : 0.75), i % 2); }      // 흔들리며 내려앉아 땅에 잠깐 남는 깃털
 } });
 [false, true].forEach(function (big) {
   K.reg('raven', big, { motion: big ? '붉은 눈 넷의 날개를 두 번 펴기' : '검은 새 날개를 펼쳐 할퀴기',
-    cast: function (c) { var B = start(c, '#5a3aa8', 'sink'); c.sfx('dark'); c.rvP = c.fx('rv_pool', { x: c.ux, y: c.uy, big: big, dur: B[B.length - 1] + 1.6 }); K.G.buzz(c, 14); },
-    cancel: function (c) { if (c.rvP) c.rvP.dur = 0; },
+    cast: function (c) { var B = start(c, '#5a3aa8', 'sink'); c.sfx('dark'); c.rvAll = [c.fx('rv_pool', { x: c.ux, y: c.uy, big: big, rise: B[1] || 0.45, dur: B[B.length - 1] + 1.6 })]; K.G.buzz(c, 14); },
+    cancel: function (c) { (c.rvAll || []).forEach(function (o) { if (o) o.dur = 0; }); },
     beat: function (c, i, L) { if (!i) return; var pts = []; c.hits(function (tx, ty) { pts.push([tx * 16 + 8, ty * 16 + 8]); }, 8);
-      c.fx('rv_wing', { x: c.ux, y: c.uy, big: big, dur: 0.9 }); c.fx('rv_rake', { x: c.ux, y: c.uy, pts: pts, big: big, fin: L, dur: L ? 2.2 : 0.5 });
-      c.boom('curse').shake(L ? (big ? 0.4 : 0.32) : 0.18).stop(L ? 0.07 : 0.03); K.G.buzz(c, L ? [80, 40, 150] : 26); if (L) c.boom('quakeHit').flash('#e0d0ff', 0.06); c.hits(function (tx, ty) { c.burst(tx, ty - 0.4, ['#5a3aa8', '#0a0614', '#ff3a4a'], c.lite ? 2 : 4, { spd: 60, up: 20, life: 0.4 }); }, 8); } });
+      (c.rvAll = c.rvAll || []).push(c.fx('rv_wing', { x: c.ux, y: c.uy, big: big, dur: L ? 1.3 : 0.6 }), c.fx('rv_rake', { x: c.ux, y: c.uy, pts: pts, big: big, fin: L, dur: L ? 2.6 : 0.5 }));
+      c.boom('curse').shake(L ? (big ? 0.4 : 0.32) : 0.18).stop(L ? 0.07 : 0.03); K.G.buzz(c, L ? [80, 40, 150] : 26); if (L) c.boom('quakeHit').flash('#5a3aa8', 0.05); c.hits(function (tx, ty) { c.burst(tx, ty - 0.4, ['#5a3aa8', '#0a0614', '#ff3a4a'], c.lite ? 2 : 3, { spd: 60, up: 20, life: 0.4 }); }, 8); } });
 });
 })();
