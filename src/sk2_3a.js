@@ -1125,12 +1125,51 @@ X.kind('law_swap', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
 X.kind('law_snap', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   var G = K.G; if (!G) return; var hx = x + p.s * 7, hy = y - 12; G.flare(g, hx, hy, 12 * (1 - f) + 2, LW.w, 1 - f, 0.4); G.ring(g, hx, hy, 3 + 26 * out(f), LW.b, (1 - f) * 0.9, { w: 1.4, sq: 1 }); G.ring(g, hx, hy, 2 + 16 * out(f), LW.w, (1 - f) * 0.6, { w: 0.8, sq: 1, core: false });
 } });
+// 넷째 손질 (본보기와 한 장에 놓고 다시 매긴 뒤): 막 안의 바닥에 눈금 고리가 엇돌고 살피는 빛이 한 바퀴씩 훑는다. 긴 칼은 막 둘레를 크게 감아 긋고,
+//   바닥에는 곧은 칼자국이 남는다. 막이 깨진 뒤 유리 조각이 바닥에 꽂혀 반짝이다, 칼을 거두는 소리에 한꺼번에 빛나고 사라진다.
+X.kind('a3lw_floor', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var a = p.track, G = K.G; if (!G || a.cancel) return;
+  var t = f * p.dur, now = V.gclk, tm = V.calmN ? 0 : time, end = a.end != null, ue = end ? now - a.end - 0.22 : -1, R = p.r * G.back(u01(t / 0.3)), al = u01((p.dur - t) / 0.7), live = ue < 0 ? 1 : 1 - u01(ue / 0.5), i, an, k, age, A, px, py, h, tw;
+  g.save(); g.translate(x, y + 4); A = g.globalAlpha;
+  G.soft(g, 0, 0, R * 1.25, LW.d, 0.5 * al * u01(t * 5), 0.5);
+  if (live > 0) {
+    g.strokeStyle = LW.w; g.lineWidth = 1.5;
+    for (i = 0; i < 24; i++) { an = i / 24 * PI * 2 + tm * 0.5; g.globalAlpha = A * live * (i % 6 ? 0.6 : 1); g.beginPath(); g.moveTo(cos(an) * R * 0.9, sin(an) * R * 0.45); g.lineTo(cos(an) * R * (i % 6 ? 0.97 : 1.04), sin(an) * R * (i % 6 ? 0.485 : 0.52)); g.stroke(); }
+    for (i = 0; i < 8; i++) { an = i / 8 * PI * 2 - tm * 0.8; g.globalAlpha = A * live * 0.5; g.beginPath(); g.moveTo(cos(an) * R * 0.5, sin(an) * R * 0.25); g.lineTo(cos(an) * R * 0.6, sin(an) * R * 0.3); g.stroke(); }
+    g.globalAlpha = A; G.ring(g, 0, 0, R * 0.55, LW.b, 0.3 * live, { w: 0.8, sq: 0.5, core: false });
+    an = tm * 2.6; for (i = 0; i < 5; i++) G.streak(g, 0, 0, cos(an - i * 0.09) * R * 0.98, sin(an - i * 0.09) * R * 0.49, 1.6 - i * 0.25, LW.p, live * (0.55 - i * 0.1));
+  }
+  g.globalAlpha = A;
+  // 바닥의 곧은 칼자국
+  for (i = 0; i < a.cuts.length; i++) { age = now - a.cuts[i][0]; k = out(u01(age / 0.14)); py = i ? 7 : -5; h = (i ? 0.16 : -0.04);
+    g.save(); g.globalAlpha = A * 0.8 * al; g.strokeStyle = '#03101c'; g.lineWidth = 1.8; g.beginPath(); g.moveTo(-R * 1.4, py - h * R); g.lineTo(-R * 1.4 + R * 2.8 * k, py - h * R + h * 2 * R * k); g.stroke(); g.restore();
+    if (age < 1.8) G.streak(g, -R * 1.4, py - h * R, -R * 1.4 + R * 2.8 * k, py - h * R + h * 2 * R * k, 0.6 + 2 * (1 - age / 1.8), LW.p, (1 - age / 1.8) * al); }
+  g.restore();
+} });
+X.kind('a3lw_shard', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var a = p.track, G = K.G; if (!G || a.cancel || a.end == null) return;
+  var t = f * p.dur, now = V.gclk, tm = V.calmN ? 0 : time, ue = now - a.end - 0.22, al = u01((p.dur - t) / 0.7), i, an, k, A, px, py, h, tw;
+  g.save(); g.translate(x, y + 4); A = g.globalAlpha;
+  // 꽂힌 유리 조각
+  if (ue > 0.35) { k = u01((ue - 0.35) / 0.2); tw = p.glint != null && now > a.end + p.glint ? 1 - u01((now - a.end - p.glint) / 0.5) : 0;
+    for (i = 0; i < (V.lite ? 5 : 8); i++) { an = hs(i, 11) * PI * 2; h = 0.35 + 0.9 * hs(i, 12); px = cos(an) * p.r * h; py = sin(an) * p.r * h * 0.5; h = (8 + 8 * hs(i, 13)) * k;
+      g.globalAlpha = A * al * 0.9; g.fillStyle = LW.b; g.beginPath(); g.moveTo(px - 3.2, py); g.lineTo(px + (hs(i, 14) - 0.5) * 11, py - h); g.lineTo(px + 3.2, py); g.fill(); g.fillStyle = LW.w; g.beginPath(); g.moveTo(px - 3.2, py); g.lineTo(px + (hs(i, 14) - 0.5) * 11, py - h); g.lineTo(px - 0.4, py); g.fill(); g.globalAlpha = A;
+      var s2 = Math.max(tw, 0.5 + 0.5 * sin(tm * 5 + i * 1.7)); if (!V.calmN) G.flare(g, px + (hs(i, 14) - 0.5) * 11, py - h, 3 + 7 * s2 * (tw > 0 ? 1.6 : 0.6), LW.w, al * s2 * 0.9, i); }
+    if (tw > 0) G.ring(g, 0, 0, p.r * (0.3 + 1.2 * out(1 - tw)), LW.w, tw * 0.8, { w: 1.4, sq: 0.5 }); }
+  g.restore();
+} });
+X.kind('a3lw_sweep', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G || p.track.cancel) return; var yy = y + 4 - p.h;
+  G.slash(g, x, yy, PI / 2, p.r * 1.22, f, LW.b, { arc: 3.6, w: 0.2, dir: p.s, sq: 0.5, stay: 0.4, tail: 0.5 });
+  G.slash(g, x, yy, PI / 2, p.r * 1.16, f, '#ffffff', { arc: 3.6, w: 0.07, dir: p.s, sq: 0.5, stay: 0.4, tail: 0.3 });
+} });
 [false, true].forEach(function (big) {
   var S = DS.SKILLS[DS.wiUlt('law', big)], B = S.beats, Z = B[B.length - 1], Rr = 2.6 * 16;
   K.reg('law', big, { motion: big ? '막 안의 적과 아군을 뒤섞어 옮기기' : '푸른 막을 펴고 먼 적을 앞으로 옮기기',
     cast: function (c) {
       var a = c.lw = { cuts: [] }, s = c.dx < 0 ? -1 : 1; c.ls = s; con(c);
-      c.dim(Z + 0.8).castPose(LW.b).sfx('ward').wash(LW.d, 0.07, Z); K.G.buzz(c, [16, 40, 16]);
+      c.dim(Z + 2.3).castPose(LW.b).sfx('ward').wash(LW.d, 0.07, Z); K.G.buzz(c, [16, 40, 16]);
+      c.fx('a3lw_floor', { x: c.cx, y: c.cy, r: Rr, track: a, dur: Z + 3.0 }); c.fx('a3lw_shard', { x: c.cx, y: c.cy, r: Rr, track: a, glint: 1.35, dur: Z + 3.0 });
       c.fx('law_dome', { x: c.cx, y: c.cy, r: Rr, track: a, dur: Z + 1.25 });
       c.at(Math.max(0, B[0] - 0.1), function (c2) { if (!a.cancel) { c2.fx('law_snap', { x: c.ux, y: c.uy, s: s, dur: 0.35 }); c2.sfx('tellTick'); } });
     },
@@ -1141,9 +1180,11 @@ X.kind('law_snap', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
       if (!i) { c.sfx('blink').shake(0.1).light(c.cx, c.cy, 40, LW.b, 0.5, 0.3); K.G.buzz(c, 24); c.hits(function (x, y) { c.burst(x, y, [LW.b, LW.w], c.lite ? 2 : 4, { spd: 30, up: 30, life: 0.4 }); }, 8); return; }
       var h = i === 1 ? Rr * 0.34 : Rr * 0.62; a.cuts.push([c.V.gclk, h]);
       c.fx('law_cut', { x: c.cx, y: c.cy, r: Rr, h: h, s: i === 2 ? -s : s, tilt: i === 2 ? 0.25 : 0, track: a, dur: 0.55 });
+      c.fx('a3lw_sweep', { x: c.cx, y: c.cy, r: Rr, h: h, s: i === 2 ? -s : s, track: a, dur: 0.5 });
       c.hits(function (x, y) { c.burst(x, y - 0.3, [LW.w, LW.b], c.lite ? 2 : 5, { spd: 70, up: 20, life: 0.4 }); }, 8);
       c.sfx('slash').shake(L ? 0.3 : 0.16).stop(L ? 0.06 : 0.03).flash(LW.w, L ? 0.07 : 0.03); K.G.buzz(c, L ? [70, 40, 130] : 36);
       if (L) c.at(0.22, function (c2) { if (!a.cancel) { c2.sfx('iceBreak').shake(0.16); } });
+      if (L) c.at(1.35, function (c2) { if (!a.cancel) { c2.sfx('tellTick').light(c.cx, c.cy, 44, LW.w, 0.5, 0.4); K.G.buzz(c2, 30); } });
     } });
 });
 
