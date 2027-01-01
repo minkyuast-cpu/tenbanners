@@ -236,14 +236,144 @@ kind('sy_lines', { L: 1, draw: function (g, p, f, time, V, x, y) { var o = at(V,
 });
 
 // ───────── 이설화 · 하늘에서 깨지는 약병과 초록 약비 ─────────
-kind('sh_flask', { L: 1, draw: function (g, p, f, time, V, x, y) { var up = u01(f / 0.4), by = y - 20 - sin(up * PI * 0.5) * 50, a = f < 0.4 ? 1 : 0, i; g.save(); if (a) { g.globalAlpha = 1; fr(g, x, by, up * 6, function () { ob(g, 0, 2, 4, 5, '#7ae87a'); g.fillStyle = '#c8d8c8'; g.fillRect(-1.6, -6, 3.2, 4); }); }
-  else { var e = u01((f - 0.4) / 0.3), b = 1 - u01((f - 0.7) / 0.3); for (i = 0; i < 8; i++) { var an = i * PI / 4; g.globalAlpha = b; ob(g, x + cos(an) * e * 26, y - 70 + sin(an) * e * 12, 7, 5, '#a8f0a8'); } } g.restore(); } });      // 깨져 퍼지는 초록 구름
-kind('sh_rain', { L: 1, draw: function (g, p, f, time, V, x, y) { var a = env(f, 0.1, 0.2), i, n = p.lean ? 10 : 24; g.save(); for (i = 0; i < n; i++) { var q = (f * 2.5 + hs(i, 3)) % 1, rx = x + (hs(i, 5) - 0.5) * 90, ry = y - 70 + q * 80; g.globalAlpha = a * 0.85; stroke(g, '#7ae87a', 1.6, [[rx, ry], [rx - 1, ry + 6]]); } g.restore(); } });
+// 병을 띄울 때만 마개와 병을 따로 움직인다. 구름은 시전 위치에 남고 약비는 매 박자 실제로 회복한 이에게 내린다.
+var shInk = '#103946', shMint = '#56ffad', shLight = '#f5ffda', shGold = '#ffd369';
+function shBar(g, x, y, w, h, c) { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); }
+function shCross(g, x, y, r, c) {
+  shBar(g, x - r, y, 1 + 2 * r, 1, c); shBar(g, x, y - r, 1, 1 + 2 * r, c);
+}
+kind('sh_flask', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var still = V.calmN, lean = still || V.lite || V.fxK < 1, t = p.t, d = p.dir, aw = p.big;
+  var u = still ? 1 : out((t - 0.06) / 0.28), a = env(f, 0.04, 0.19), i, h, r, j;
+  function b(x, y, w, h, c) { shBar(g, x, y, w, h, c); }
+  g.save(); g.globalAlpha = a;
+  g.translate(Math.round(x + d * (10 + 14 * u)), Math.round(y - 17 - u * 20));
+  if (t < 0.36) {
+    var pop = still ? 0 : out((t - 0.14) / 0.22);
+    if (!lean) {
+      for (i = 0; i < 4; i++) b(-d * (6 + i * 2), 4 + i * 3, 1, 2, i % 2 ? shLight : shMint);
+      shCross(g, 10, -3, 2, shLight);
+    }
+    g.save(); g.translate(Math.round(d * pop * 12), Math.round(-11 - sin(pop * PI) * 4 + 5 * pop));
+    b(-3, -2, 7, 4, shInk); b(-2, -1, 5, 3, '#ad512f'); b(-2, -1, 4, 1, shGold); g.restore();
+    b(-4,-10,9,4,shInk); b(-3,-9,7,2,shLight); b(-3,-6,7,4,shInk); b(-2,-7,5,5,'#66d4d7');
+    b(-5,-4,11,13,shInk); b(-7,-2,15,9,shInk); b(-8,0,17,5,shInk);
+    b(-4,-3,9,11,'#97fff5'); b(-6,-1,13,7,'#5197b2'); b(-7,0,15,5,'#88d4dc');
+    b(-5,0,11,6,'#009772'); b(-4,6,9,1,'#007676'); b(-4,0,8,5,'#3ee67a');
+    b(-4,-1,5,1,'#aaff67'); b(1,0,5,1,shMint); b(-6,0,1,3,shLight); b(-4,-2,2,2,shLight);
+    b(-4,-6,9,2,aw ? shGold : '#0a948a'); b(-2,-6,3,1,shLight);
+    if (aw) {
+      b(-7,5,3,2,shGold); b(5,5,3,2,shGold); b(-4,7,9,1,shGold);
+      b(-5,-1,11,5,'#007766'); b(-4,-1,3,2,shGold); b(2,-1,3,2,shGold);
+      b(-4,1,9,2,shGold); b(-3,3,7,1,shGold); b(-2,4,5,1,shGold);
+      b(-1,5,3,1,'#ff9a50'); b(0,6,1,1,shGold); b(-3,0,2,2,shLight);
+    } else shCross(g,0,3,2,shLight);
+  } else {
+    var z = still ? 1 : out((t - 0.36) / 0.28), kick = still ? 0 : u01(1 - (t - p.strike) / 0.24);
+    // 구름 아래를 물들이는 박자마다 물방울이 맺힌다.
+    for (i = -3; i <= 3; i++) {
+      j = i * (aw ? 8 : 10) - d * 18; r = 10 - Math.abs(i);
+      h = (aw ? 4 - i*i*0.8 : i*i*0.45 - 2) + (still ? 0 : sin(2*i + 5*t)) + kick;
+      b(j*z-r,h-2,2*r,5,shInk); b(j*z-r+2,h-5,2*r-4,9,'#087669');
+      b(j*z-r+4,h-7,2*r-8,9,'#2ac288'); b(j*z-r+5,h-7,2*r-10,2,shMint);
+      b(j*z-r+2,h-5,3,2,shLight); b(j*z-3,h+3,7,1,aw ? shGold : shMint);
+      if (!lean) {
+        b(j*z,h+4,2,1+Math.round(3*kick),shLight);
+        b(j*z-4,h,7,1,'#14a784'); b(j*z+1,h-2,3,1,shMint);
+      }
+    }
+    if (aw) {
+      // 양쪽 약줄기가 바깥으로 솟고 다시 안으로 말린다.
+      g.save(); g.translate(Math.round(-18*d*z),0);
+      for (i = -1; i <= 1; i += 2) {
+        for (j = 0; j <= 18*z; j += lean ? 2 : 1) {
+          var arc = (j-6)*0.42;
+          r = i*(j <= 6 ? j*3 : 18+7*sin(arc)+arc);
+          h = (j <= 6 ? 4-j : -7+(5-arc*0.45)*cos(arc))-kick*2;
+          b(r-2,h-1,5,3,'#06999b'); b(r-2,h-2,5,2,j%5 ? shGold : shLight);
+        }
+      }
+      b(-3,-2,7,8,shGold); b(-4,-1,9,5,shGold); b(-3,-1,7,5,shInk);
+      shCross(g,0,1,2,shLight);
+      g.restore();
+    }
+    if (!lean && t < 0.72) {
+      g.globalAlpha = a * u01((0.72-t)*6);
+      for (i = 0; i < 11; i++) {
+        j = i*PI2/11; r = cos(j)*z*25; h = sin(j)*z*13 + 9*z*z;
+        b(r,h,3,2,i % 3 ? '#86fff9' : shGold); b(r+1,h-1,2,1,shLight);
+      }
+      shCross(g,0,0,Math.round(9*(1-z)),shLight);
+    }
+  }
+  g.restore();
+} });
+kind('sh_pool', { L: 0, ink: true, draw: function (g, p, f, time, V) {
+  var q = V.calmN ? 0.7 : out(f*1.6), r = 4 + q*(p.fin ? 8 : 6);
+  g.save();
+  for (var i = 0; i < p.pts.length; i++) {
+    var o = at(V, p.pts[i]), x = o[0], y = o[1]+8;
+    g.globalAlpha = (1-f*f)*0.55; ob(g,x,y,r,r*0.5,'#00c980');
+    g.globalAlpha = 1-f*f; ring(g,x,y,r,p.fin && p.big ? shGold : shMint,1);
+    if (p.fin && p.big && !V.calmN) {
+      ring(g,x,y,r-2,shLight,0.7);
+      if (!V.lite && !(V.fxK < 1)) for (var j = -1; j <= 1; j += 2)
+        shCross(g,x+j*(r-1),y-10*q,1,shGold);
+    }
+  }
+  g.restore();
+} });
+kind('sh_rain', { L: 1, ink: true, draw: function (g, p, f, time, V) {
+  var calm = V.calmN, lean = calm || V.lite || V.fxK < 1, t = p.t, n = lean ? 2 : 5;
+  g.save();
+  for (var i = 0; i < p.pts.length; i++) {
+    var o = at(V,p.pts[i]), x = o[0], y = o[1]+7, dir = (i+p.i)%2 ? -1 : 1;
+    var j, q, dx, dy, h = Math.min(50,Math.max(26,y-p.top));
+    for (j = 0; j < n; j++) {
+      q = calm ? 0.72 : (t - j*0.027) / 0.21 + 0.17;
+      if (q < 0 || q > 1) continue;
+      dx = x + dir * ((j%2 ? 1 : -1)*(7-j*0.55)+3*(1-q)); dy = y - h*(1-q*q);
+      g.globalAlpha = calm ? 0.4*(1-f) : 0.68;
+      shBar(g,dx,dy-6,1,6,'#35dc94'); shBar(g,dx-1,dy-2,3,3,shMint);
+      shBar(g,dx,dy-2,1,2,shLight);
+    }
+    // 첫 방울은 독을 씻어 하얗게 띄우고, 각성의 마지막 웅덩이에서만 방패가 솟는다.
+    q = calm ? 0.6 : out(f); dx = x + dir*6; dy = y-1-8*q;
+    g.globalAlpha = 1-f*f;
+    if (p.big && p.fin) {
+      shBar(g,dx-4,dy-4,9,8,shInk); shBar(g,dx-3,dy-3,7,6,shGold);
+      shBar(g,dx-2,dy+3,5,1,shGold); shBar(g,dx-1,dy+4,3,1,shGold);
+      shBar(g,dx-2,dy-2,5,4,'#009574'); shBar(g,dx-1,dy+2,3,1,'#009574');
+      shCross(g,dx,dy,1,shLight);
+    } else {
+      shCross(g,dx,dy,p.fin ? 3 : 2,!p.i && f<0.36 ? '#bf75f8' : shLight);
+    }
+    if (!lean) {
+      shCross(g,x-dir*7,y-2-5*q,1,!p.i && f<0.3 ? '#c280ff' : p.big ? shGold : shMint);
+      shBar(g,x-dir*(4+q*5),y+1-4*sin(q*PI),2,2,shLight);
+    }
+  }
+  g.restore();
+} });
 [false, true].forEach(function (big) {
-  var B = DS.SKILLS[DS.wiUlt('seolhwa', big)].beats;
   K.reg('seolhwa', big, { motion: big ? '약비를 네 번 내리기' : '약병을 깨 약비 내리기',
-    cast: function (c) { start(c, '#7ae87a', 'rise'); c.sfx('magic'); c.fx('sh_flask', { x: c.ux, y: c.uy, dur: B[0] + 0.6 }); c.at(B[0] - 0.05, function () { c.fx('sh_rain', { x: c.ux, y: c.uy, lean: c.lite, dur: B[B.length - 1] - B[0] + 0.6 }); }); },
-    beat: function (c) { c.sfx('heal'); c.who(true, function (x, y) { c.burst(x, y - 0.5, ['#7ae87a', '#ffffff'], c.lite ? 1 : 3, { spd: 10, up: 20, life: 0.5 }); }, 8); } });
+    cast: function (c) {
+      var B = start(c, '#7ae87a', 'rise'), V = c.V; c.dim(B[0]+0.25).sfx('magic');
+      var d = V.cam && c.ux*16+8 > V.cam.x+V.W/V.k/2 ? -1 : 1;
+      c.flask = c.fx('sh_flask', { x: c.ux, y: c.uy, dir: d, big: big, strike: -1, dur: B[B.length-1]+0.34 });
+      c.drops = [c.flask]; c.rainTop = c.uy*16-23;
+    },
+    beat: function (c, i, L) {
+      var pts = []; c.sfx('heal');
+      // 비가 내리기 시작하면 구름을 체력 막대와 회복 숫자 뒤로 보낸다.
+      if (c.flask) { c.flask.L = 0; c.flask.strike = c.flask.t; }
+      c.hits(function (x, y, n, w) { pts.push({ tid: w.id, lx: x, ly: y }); }, c.ids.length);
+      if (!pts.length) return;
+      ['sh_rain','sh_pool'].forEach(function (k) {
+        c.drops.push(c.fx(k, { pts: pts, i: i, big: big, fin: L, top: c.rainTop, dur: L ? (big ? 0.94 : 0.68) : 0.38 }));
+      });
+    },
+    cancel: function (c) { c.drops.forEach(function (p) { if (p) p.t = p.dur; }); } });
 });
 
 // ───────── 성돌 · 쿵 닫히는 돌문 두 짝 ─────────

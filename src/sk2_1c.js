@@ -650,17 +650,185 @@ both(function(big){ K.reg('euljimundeok',big,{ motion: big ? '깃발 셋으로 �
 }); });
 
 // ───────── 온달 ─────────
-var ON = { b: '#e6d6b4', bl: '#d8a868', d: '#4a2e18', k: '#241810', s: '#d8e0ea', w: '#f8f0d8', g: '#6fae5c', e: '#8a6a44', el: '#b8946a' };
-function steed(g, st, big) {      // 말과 사람: st 0 매달림 · 1 섬 · 2 바로 앉아 칼을 겨눔
-  g.fillStyle = ON.k; g.beginPath(); g.moveTo(-25, 6); g.lineTo(-21, -7); g.quadraticCurveTo(-6, -13, 11, -9); g.lineTo(19, -23); g.lineTo(31, -17); g.lineTo(29, -11); g.lineTo(21, -8); g.lineTo(20, 3); g.lineTo(33, 10); g.lineTo(29, 13); g.lineTo(14, 6); g.lineTo(-9, 7); g.lineTo(-27, 16); g.lineTo(-30, 12); g.closePath(); g.fill(); g.fillStyle = ON.b; poly(g, [-20, 4, -17, -5, -4, -10, 10, -7, 19, -20, 27, -15.6, 18, -9, 17, 3, 4, 5]); g.fillStyle = ON.d; poly(g, [10, -10, 17, -23, 13, -9]); poly(g, [-21, -5, -36, 1, -33, 9, -23, 2]);
-  at(g, st === 0 ? -8 : -2, st === 0 ? -8 : st === 1 ? -14 : -9, st === 0 ? 0.9 : st === 1 ? 0.12 : 0.3, 1, function () { g.fillStyle = ON.k; poly(g, [-6, 2, -5, -15, 5, -15, 6, 2]); g.fillStyle = big ? ON.s : ON.w; poly(g, [-4.6, 1, -4, -13.6, 4, -13.6, 4.6, 1]); ball(g, ON.k, 0, -19, 5.6); ball(g, big ? '#8a94a4' : '#6a4a30', 0, -19.4, 4.4); }); at(g, st === 0 ? 4 : 4, st === 0 ? -16 : st === 1 ? -26 : -17, st === 0 ? -1.4 : st === 1 ? -0.8 : -0.06, big ? 1.35 : 1, function () { box(g, ON.k, -6, -3, 44, 6); if (big) col(g, ON.s, [-4, -2, 34, -2, 40, 0, 34, 2, -4, 2]); else { box(g, ON.b, -5, -2, 42, 4); box(g, ON.bl, -5, -1.6, 42, 1.2); } box(g, ON.d, -9, -2, 7, 4); });
+var ON={k:'#251c2d',d:'#683945',e:'#ac6040',b:'#f29e4f',g:'#ffda75',w:'#fffae3',r:'#ed3f30',s:'#88dae7'};
+// 안장과 갈기까지 한 장으로 찍고, 네 다리와 칼은 걸음에 맞춰 따로 움직인다.
+var onPony=[
+'                        k  k',
+'                 kkk   krkkwk',
+'              kkkrrrkkkrrwgwk',
+'            kkrrrbbrrrkrgwwwwk',
+'                kkkrrkwgwkkbwk',
+'           kkkkkrrkkwwrgwwwwwrk',
+'         kkrrbrkkkwbwwwgrrrrwkkk',
+'            kkkrkwwwwbbdkkrkwbbk',
+'      kkkkkkkrkwwwwbbbdk  kkkkk',
+'   kkkwwwwkkkkkwwwbbbdk',
+'  kwwwwwbkrgggrkwwbbgdk',
+' kwwwwwwbkgrrrgkwbggbdk',
+' kwwwbbwbkgrwrgkggdbdk',
+' kwwbbbbbkrgggrkddbbdk',
+' kbwbbddbbkkkkkbbbddk',
+'  kbbdkkddbbdbddbbdk',
+'   kdk  kkkkkkkkddk',
+'    k           kk'
+].map(function(row){
+  var a=[];row.replace(/([^ ])\1*/g,function(run,c,i){a.push([c,i-11,run.length]);});return a;
+});
+function onGallop(g,p,r,q){
+  var i,j,h=p.big,st=p.st;
+  for(i=0;i<4;i++){
+    var s=i%2?1:-1,x=s*8,y=4,t=cos(r+i*2.1),dx=Math.round(t*7),dy=Math.round(3*Math.abs(t));
+    for(j=0;j<2;j++){
+      var d=j?dx:2*s;
+      at(g,x,y,Math.atan2(-d,4+dy),1,function(){
+        box(g,ON.k,-2,-2,4,8+dy);box(g,i<2?ON.d:ON.b,-1,-1,2,6+dy);
+        if(j)box(g,ON.g,-2,3+dy,4,1);
+      });
+      x+=d;y+=4+dy;
+    }
+  }
+  for(i=0;i<17;i++){
+    var v=Math.round(sin(r+i*.32)*(1+i*.15)+i*.25);
+    box(g,ON.k,-10-i,v-4,1,6);box(g,i<12?ON.r:ON.d,-10-i,v-3,1,4);
+    box(g,ON.b,-10-i,v-3,1,1);
+  }
+  for(i=0;i<onPony.length;i++)for(j=0;j<onPony[i].length;j++){
+    var b=onPony[i][j];
+    box(g,h&&b[0]==='b'?ON.s:ON[b[0]],b[1],i-12,b[2],1);
+  }
+  // 등에 맨 나무칼이 처음엔 하늘을 보다가 세 번째 돌진에서는 곧장 앞을 겨눈다.
+  box(g,ON.w,13,-6,3,1);box(g,ON.g,17,-4,2,1);
+  at(g,-1,1,-(1.24-st*.56)*(1-out((q-.72)*4))+.22*q,h?1.05:.78,function(){
+    box(g,ON.k,-9,-2,41,5);box(g,ON.k,32,-1,3,3);
+    box(g,h?ON.s:ON.e,3,-1,30,3);box(g,ON.w,3,-2,27,1);box(g,h?W:ON.g,3,-1,28,1);
+    box(g,h?ON.w:ON.b,11,0,23,1);box(g,ON.r,-8,0,8,2);
+    box(g,ON.k,-1,-5,4,11);box(g,ON.g,0,-4,2,9);
+    g.fillStyle=W;star(g,7+24*q,-1,4);
+  });
 }
-function ride(p, q) { var w = (p.st === 0 ? 19 : p.st === 1 ? 8 : 0) * sin(q * PI * 3); return [q * p.len * 16, w]; }
-X.kind('on_ride', { L: 1, draw: function (g, p, f, time, V, x, y) { var el = f * p.dur, q = X.ease(u01(el / p.go)), a = env(el, p.dur, 0.04, 0.2), i, s = cos(p.a) < -0.1 ? -1 : 1; frame(g, x, y + 2, p.a, function () { for (i = 0; i < 16; i++) { var t = i / 16; if (t > q) break; var A = ride(p, t), b = q - t; g.globalAlpha = a * (1 - b * 0.7) * 0.5; ball(g, ON.el, A[0], A[1] * s + 8 - 9 * b, 5 + 7 * b, 3.4 + 4 * b); if (i % 3 === 1) { g.globalAlpha = a; ball(g, i % 2 ? '#ffd9e4' : '#fff2a8', A[0], A[1] * s + 11, 2); } } }); var n1 = p.len * 2 + 1; frame(g, x, y + 6, p.a, function () { for (i = 0; i <= n1; i++) { var h = i / n1; if (h > q) break; var B = ride(p, h), B2 = ride(p, min(1, h + 0.03)), hz = Math.atan2((B2[1] - B[1]) * s, B2[0] - B[0]); at(g, B[0] + 6, B[1] * s + (i % 2 ? 6 : -6), hz + (p.st === 0 ? (hs(i, 4) - 0.5) * 1.3 : p.st === 1 ? (hs(i, 4) - 0.5) * 0.4 : 0), 1, function () { g.globalAlpha = a; [[ON.k, 6.4, 3.2], [ON.bl, 5.4, 3.7]].forEach(function (C) { g.fillStyle = C[0]; g.beginPath(); g.arc(0, 0, C[1], -2.4, 2.4); g.arc(0, 0, C[2], 2.4, -2.4, true); g.closePath(); g.fill(); }); }); } }); var P = ride(p, q), P2 = ride(p, min(1, q + 0.05)), X0 = x + cos(p.a) * P[0] - sin(p.a) * P[1] * s, Y0 = y - 2 + sin(p.a) * P[0] + cos(p.a) * P[1] * s, tl = p.st === 0 ? 0.2 * sin(q * 19) : p.st === 1 ? 0.07 * sin(q * 15) : 0; at(g, X0, Y0 - 3 * Math.abs(sin(el * 22)), tl + (Math.abs(sin(p.a)) > 0.7 ? 0.5 * (sin(p.a) > 0 ? 1 : -1) : 0), [s * 0.86, 0.86], function () { g.globalAlpha = a; steed(g, p.st, p.big); }); g.globalAlpha = 1; } });
-// 산비탈과 뒤따르는 산사태
-X.kind('on_slide', { L: 0, draw: function (g, p, f, time, V, x, y) { var el = f * p.dur, a = env(el, p.dur, 0.12, 0.45), i, L = p.len * 16, q = u01(el / p.go), t = V.calmN ? 0.3 : el; frame(g, x, y + 8, p.a, function () { g.globalAlpha = a * 0.9; g.fillStyle = ON.e; g.beginPath(); g.moveTo(-46, -30); g.lineTo(-20, -34); g.lineTo(L * q, -13); g.lineTo(L * q + 14, 0); g.lineTo(L * q, 14); g.lineTo(-20, 28); g.lineTo(-46, 22); g.closePath(); g.fill(); g.fillStyle = ON.el; g.beginPath(); g.moveTo(-44, -26); g.lineTo(-20, -29); g.lineTo(L * q, -8); g.lineTo(L * q, -2); g.lineTo(-30, -4); g.closePath(); g.fill(); }); g.globalAlpha = 1; } });
-X.kind('on_rocks', { L: 1, draw: function (g, p, f, time, V, x, y) { var el = f * p.dur, i, L = p.len * 16, a = 1 - u01((el - p.dur + 0.3) * 3.4), t = V.calmN ? 0.3 : el; frame(g, x, y, p.a, function () { for (i = 0; i < (p.lean ? 14 : 26); i++) { var v = u01((el - hs(i, 3) * 0.2) / p.go), X0 = -30 + (L + 34) * v, o = (hs(i, 5) - 0.5) * (34 - 8 * v), r = 5 + 6 * hs(i, 7); at(g, X0, o - 12 * Math.abs(sin(v * 9 + i)), t * 9 + i, 1, function () { g.globalAlpha = a; if (i % 5 === 4) { ball(g, '#3a5a2c', 0, 0, r * 0.9, r * 0.5); ball(g, ON.g, 0, -1, r * 0.7, r * 0.3); } else { ball(g, ON.d, 0, 0, r + 1, r); ball(g, i % 2 ? ON.e : ON.el, 0, 0, r - 0.4, r - 1); } }); } for (i = 0; i < 8; i++) { var u = u01(el / p.go) * L - i * 12; if (u < -20) continue; g.globalAlpha = a * 0.45; ball(g, ON.w, u, (hs(i, 9) - 0.5) * 40, 12, 9); } }); g.globalAlpha = 1; } });
-both(function (big) { K.reg('ondal', big, { motion: big ? '산비탈을 타고 산사태 몰고 오기' : '쓸수록 곧아지는 나무칼 돌진',
-  cast: function (c) { open(c).castPose(ON.bl).dim(0.8).sfx('step'); var n = c.u._wiN || 1, st = n <= 1 ? 0 : n === 2 ? 1 : 2, go = big ? c.T[0] : 0.46; if (big) { c.sfx('quakeHit'); c.fx('on_slide', { x: c.o[0], y: c.o[1], a: c.a0, len: 6, go: go, dur: c.Z + 0.7 }); c.at(c.T[0] - 0.05, function () { c.sfx('boom'); c.fx('on_rocks', { x: c.o[0], y: c.o[1], a: c.a0, len: 6, go: 0.55, lean: c.lite, dur: 1 }); }); } c.fx('on_ride', { x: c.o[0], y: c.o[1], a: c.a0, len: big ? 6 : 5, st: big ? 2 : st, big: big, go: go, dur: go + 0.4 }); },
-  beat: function (c, i, L) { c.boom(big && L ? 'quakeHit' : 'slash').shake(L ? 0.34 : 0.26).stop(0.05); chips(c, [ON.bl, ON.w, ON.e], 5); if (big && L) c.fx('crack', { x: c.cx, y: c.cy + 0.3, r: 40, n: 10, c: ON.bl, dur: 1.4 }); } }); });
+function onRun(p){var t=u01((p.t/p.go-.22)/.78);return t*(.65+.35*t);}
+function onBend(p,q){return (2-p.st)*5.5*sin(3*PI*q);}
+X.kind('on_ride',{L:0,ink:true,draw:function(g,p,f,time,V,x,y){
+  var q=onRun(p),t=p.t,hold=u01(t/p.go*4)*(1-q),s=cos(p.a)<-.1?-1:1,w=onBend(p,q),
+    r=V.calmN?0:q*14,a=env(t,p.dur,.08,.18),d=q*p.len-5*hold;
+  var X0=x+cos(p.a)*d-sin(p.a)*w,Y0=y+sin(p.a)*d+cos(p.a)*w-24-(p.big?11:0)*hold-2*sin(r);
+  at(g,X0,Y0,sin(p.a)*.64,[s,1],function(){
+    g.globalAlpha=a;
+    if(!p.lite&&!V.calmN&&q>0)for(var i=0;i<8;i++){
+      var z=hs(i,22);
+      box(g,i%2?ON.g:ON.w,-18-30*z,-7+20*hs(i,32),5+16*q*z,1);
+    }
+    g.rotate(V.calmN?0:-.3*hold+.02*w);onGallop(g,p,r,q);
+  });
+}});
+// 길이 꺾여도 말발굽은 늘 달린 자리 뒤에 찍힌다. 발을 뗀 자리에서 들꽃이 핀다.
+X.kind('on_tracks',{L:0,ink:true,draw:function(g,p,f,time,V,x,y){
+  var q=onRun(p),n=Math.ceil(p.len/9),a=env(p.t,p.dur,.06,.42);
+  frame(g,x,y+14,p.a,function(){
+    for(var i=0;i<=n;i++){
+      var u=i/n,h=u01((q-u)*5+max(0,p.t-p.go)*6);
+      if(!h)break;
+      var w=onBend(p,u),d=Math.round(p.len*u),v=Math.round(w+(i%2?4:-4));
+      g.globalAlpha=a*h;
+      at(g,d,v,Math.atan2(onBend(p,u+.04)-w,p.len*.04),1,function(){
+        box(g,ON.k,-4,-4,6,3);box(g,ON.k,-4,1,6,3);box(g,ON.k,1,-3,3,6);
+        box(g,ON.b,-3,-4,5,2);box(g,ON.b,-3,2,5,2);box(g,ON.g,2,-2,2,4);
+        box(g,ON.w,-3,-4,3,1);
+      });
+      if(p.big||i%(p.lite?4:2)||h<.65)continue;
+      box(g,'#407347',d-4,v+11,9,2);box(g,'#acdc58',d-3,v+10,3,2);
+      box(g,i%3?'#ff8094':ON.w,d-1,v+4,3,7);box(g,ON.w,d-3,v+6,7,3);
+      box(g,ON.b,d,v+7,2,2);
+    }
+  });
+}});
+// 비탈의 켜를 드러낸 뒤, 첫 타격에서 돌이 굴러간다. 다음 타격에서만 깨뜨린다.
+X.kind('on_slide',{L:0,ink:true,draw:function(g,p,f,time,V,x,y){
+  var q=out(p.t/p.go),L=q*p.len;
+  frame(g,x,y+5,p.a,function(){
+    g.globalAlpha=.94*env(p.t,p.dur,.1,.5);
+    col(g,ON.k,[-39,-24,-13,-34,12,-21,L,5,L+8,15,L*.45,17,10,22,-12,15,-34,21]);
+    col(g,ON.d,[-36,-22,-13,-32,L,6,L+5,13,14,19,-16,10,-31,17]);
+    col(g,ON.e,[-36,-22,-14,-31,L,6,L+6,13,-13,-7,-30,9]);
+    col(g,ON.b,[-36,-22,-14,-31,L,6,-12,-23,-31,-14]);
+    for(var i=0;i<10;i++){
+      var u=i/10,d=-17+(L+20)*u,z=hs(i,4),r=.45+.8*z,w=16+6*sin(i*5);
+      if(i<4){
+        var h=-25+u*35;
+        col(g,'#475037',[d-16,h+6,d-4,h-8,d+17,h+8,d+2,h+4]);
+        col(g,'#c9d861',[d-12,h+2,d-4,h-8,d+10,h+2,d-5,h-3]);
+      }
+      col(g,ON.k,[d-7,w-12,d-2,w-21*z,d+12,w-10,d+3,w-12,d+2,w-4]);
+      at(g,d,w,z*2,[r*1.44,r*.68],function(){onStone(g);});
+    }
+  });
+}});
+function onStone(g){
+  col(g,ON.k,[-10,-4,-4,-10,5,-9,10,-4,9,5,4,10,-6,9,-11,4]);
+  col(g,ON.d,[-9,-4,-4,-8,5,-8,9,-3,8,5,4,8,-6,8,-9,4]);
+  col(g,ON.e,[-9,-4,0,-7,6,-1,4,6,-3,7,-6,2]);
+  col(g,ON.b,[-9,-4,-4,-9,4,-8,8,-4,1,-2,-4,1]);
+  col(g,ON.g,[-9,-4,-4,-9,3,-8,-4,-6]);
+  col(g,ON.k,[2,-8,0,-3,2,-2,-2,4,-1,-1,-3,-2]);
+}
+X.kind('on_rocks',{L:0,ink:true,draw:function(g,p,f,time,V,x,y){
+  var t=p.t,q=u01(t/p.go),a=env(t,p.dur,.06,.15);
+  frame(g,x,y,p.a,function(){
+    for(var i=0;i<(p.lite?5:10);i++){
+      var z=hs(i,6),k=u01((q-z*.22)/.78),d=-20+(p.len+20-p.len*i/(p.lite?5:10))*k,
+        w=16+hs(i,11)*13-31*(1-k)-(V.calmN?0:8*Math.abs(sin(PI*k*2)));
+      g.globalAlpha=a*.6;
+      box(g,ON.b,d-21,w+6,25,4);box(g,ON.w,d-18,w+4,17,2);
+      g.globalAlpha=a;
+      if(!p.lite&&!V.calmN){
+        var leaf=w-16-18*sin(PI*k)*z;
+        col(g,'#d6f266',[d-6,leaf+3,d-3,leaf-1,d+4,leaf-2,d,leaf+2]);
+      }
+      at(g,d,w,V.calmN?0:k*8+i,(i===0?1.5:.56+z*.64)*a,function(){onStone(g);});
+    }
+  });
+}});
+X.kind('on_break',{L:1,ink:true,draw:function(g,p,f,time,V){
+  var t=out(f),a=u01((1-f)*1.6);
+  p.pts.forEach(function(P,i){
+    at(g,P[0],P[1],0,1,function(){
+      g.globalAlpha=a;
+      if(!p.rock){
+        col(g,ON.b,[-15,9,-3,-2,16,-7,4,3]);
+        col(g,ON.w,[-12,7,1,-2,15,-7,1,2]);
+      }
+      for(var j=0;j<(p.lite?2:p.rock?6:3);j++){
+        var k=i*6+j,z=hs(k,7),X0=(z-.5)*31*t,Y0=8+20*t-4*f*(1-f)*(V.calmN?0:9+hs(k,5)*22);
+        if(p.rock&&j%2===0)at(g,X0,Y0,V.calmN?0:t*5,.25+.3*(1-t),function(){onStone(g);});
+        else box(g,j%2?ON.g:ON.w,X0,Y0,2+2*z,2);
+      }
+    });
+  });
+}});
+both(function(big){K.reg('ondal',big,{motion:big?'산비탈을 타고 산사태 몰고 오기':'쓸수록 곧아지는 나무칼 돌진',
+  cast:function(c){
+    open(c).castPose(ON.b).dim(.19).sfx('step');
+    var st=big?2:min(2,(c.u._wiN||1)-1),go=c.T[0];
+    c.onPieces=[];
+    c.onPiece=function(k,span,dur){
+      var p=c.fx(k,{x:c.o[0],y:c.o[1],a:c.a0,len:16*(c.tiles.length||c.S.len),st:st,big:big,lite:c.lite,go:span,dur:dur,battleOnly:true});
+      if(p)c.onPieces.push(p);
+      return p;
+    };
+    if(big){c.sfx('quakeHit');c.onPiece('on_slide',go,c.Z+.66);}
+    c.onPiece('on_tracks',go,big?c.Z+.3:go+.86);
+    c.onPiece('on_ride',go,go+.22);
+  },
+  beat:function(c,i,L){
+    var pts=[],rock=big&&L;
+    c.boom(rock?'quakeHit':'slash').shake(L ? .34 : .26).stop(.05);
+    if(big&&!L){c.sfx('boom');c.onRocks=c.onPiece('on_rocks',c.Z-c.T[0],c.Z-c.T[0]+.25);}
+    if(rock&&c.onRocks)c.onRocks.dur=c.onRocks.t+.15;
+    c.hits(function(x,y){pts.push([16*x+8,16*y+8]);},6);
+    var mark=c.fx('on_break',{pts:pts,rock:rock,lite:c.lite||c.calm,dur:rock ? .55 : .31,battleOnly:true});
+    if(mark)c.onPieces.push(mark);
+    if(rock)c.fx('crack',{x:c.cx,y:c.cy+.3,r:40,n:10,c:ON.b,dur:1.4,battleOnly:true});
+  },
+  cancel:function(c){c.onPieces.forEach(function(p){p.dur=p.t;});}
+});});
 })();

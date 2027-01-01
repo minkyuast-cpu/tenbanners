@@ -366,26 +366,146 @@ both('yisunsin', function (big) { var L = last('yisunsin', big);
     cancel: function (c) { if (c.ship) c.ship.stop = true; if (c.shot) c.shot.stop = true; } };
 });
 
-// ── 장영실: 부채꼴로 하늘을 덮는 불화살 꼬리와 바퀴 달린 수레 ──
-kind('jy_cart', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 화차: 바퀴 둘 위의 벌집 상자
-  var a = fade(f, 0.1, 0.2); frame(g, x, y + 2, 0, function () { g.scale(p.s, 1); g.globalAlpha = a;
-    g.fillStyle = '#3a2414'; g.beginPath(); g.arc(-8, 0, 4.4, 0, TAU); g.arc(8, 0, 4.4, 0, TAU); g.fill(); g.fillStyle = '#7a5030'; g.save(); g.translate(0, -8); g.rotate(-0.6); g.fillRect(-12, -7, 24, 13);
-    g.fillStyle = '#1a1008'; for (var i = 0; i < 12; i++) g.fillRect(-10 + (i % 6) * 3.6, -5 + (i > 5 ? 5 : 0), 2, 2.4); g.restore(); });
+// ── 장영실: 벌집 화차의 심지부터 땅에 박히는 대신기전까지 ──
+var jyInk = '#211727', jyRed = '#dc3926', jyFire = '#ff7823', jyGold = '#ffbf43', jyLit = '#fff6b0';
+function jyBox(g, c, x, y, w, h) {
+  g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h);
+}
+// 체력 막대 뒤에 수레를 놓는다. 수레가 멈추면 심지 끝 불이 포구로 옮겨 붙는다.
+kind('jy_cart', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  if (p.stop) return;
+  var r = jyBox, t = f * p.dur, a = fade(f, 0.08, 0.23), back = 0, lit = 0, i, j, q, u;
+  for (i = 0; i < p.fire.length; i++) {
+    q = t - p.fire[i];
+    if (q < -0.2 || q > 0.22) continue;
+    if (q >= 0) back = Math.max(back, 1 - out(q / 0.22));
+    if (q < 0.08) lit = Math.max(lit, 1 - Math.abs(q) / 0.2);
+  }
+  g.translate(Math.round(x), Math.round(y)); g.scale(p.s, 1);
+  g.translate(V.calmN ? 0 : -Math.round(12 * (1 - out(u01(t / 0.23))) + 3 * back), 0);
+  g.globalAlpha = a * 0.46; r(g, jyInk, -11, 5, 22, 3);
+  g.globalAlpha = a; r(g, jyInk, -13, -2, 24, 5); r(g, '#ac4820', -12, -1, 22, 2);
+  r(g, jyGold, -12, -1, 22, 1);
+  // 빗면을 한 칸씩 올리고 쇠테 안에 세 줄씩 뚫는다.
+  for (i = 0; i < 3; i++) {
+    u = i * 2;
+    r(g, jyInk, -10 + u, -8 - u, 18, 9);
+    r(g, '#9d3025', -9 + u, -7 - u, 16, 7);
+    r(g, jyGold, -9 + u, -7 - u, 16, 1);
+  }
+  r(g, jyInk, -4, -13, 16, 12); r(g, '#bd6024', -3, -12, 14, 10);
+  r(g, jyGold, -3, -12, 14, 1);
+  for (i = 0; i < 4; i++) for (j = 0; j < 3; j++) {
+    u = -2 + 3 * i; q = -11 + 3 * j;
+    r(g, jyGold, u, q + 1, 2, 2); r(g, lit > 0.8 ? jyFire : jyInk, u, q, 2, 2);
+  }
+  for (i = -6; i <= 6; i += 12) {
+    r(g, jyInk, i - 5, 1, 11, 5); r(g, jyInk, i - 4, 0, 9, 7); r(g, jyInk, i - 2, -1, 5, 9);
+    for (j = -3; j <= 3; j++) {
+      u = Math.round(Math.sqrt(13 - j * j));
+      r(g, j < 0 ? jyGold : '#bb592a', i - u, 3 + j, 2 * u + 1, 1);
+      r(g, jyInk, i - u + 1, 3 + j, 2 * u - 1, 1);
+    }
+    r(g, '#ac4820', i - 3, 3, 7, 1); r(g, '#ac4820', i, 0, 1, 7);
+    r(g, jyGold, i - 1, 2, 3, 3); r(g, jyLit, i, 2, 1, 1);
+  }
+  if (lit > 0) {
+    q = -10 + lit * 12; r(g, jyFire, q - 1, -9, 4, 4); r(g, jyLit, q, -10, 2, 5);
+    if (!V.calmN && !V.lite) for (j = -1; j <= 1; j++) {
+      u = q + j * (1 + 6 * lit);
+      r(g, jyFire, u, -10 - 7 * lit, 2, 4); r(g, jyLit, u, -11 - 7 * lit, 1, 2);
+      r(g, jyGold, u + j * 2, -13 - 8 * lit, 1, 1);
+    }
+  }
 } });
-kind('jy_fan', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 수레에서 부채꼴로 솟아 겨눈 자리로 쏟아지는 불화살
-  var n = p.lean ? 10 : 20, i; g.save();
-  for (i = 0; i < n; i++) { var q = u01(f * 1.4 - hs(i, 4) * 0.35); if (q <= 0 || q >= 1) continue; var sp = (i / (n - 1) - 0.5) * 1.6, mx = x + (p.tx - x) * 0.5 + sp * 40, my = Math.min(y, p.ty) - 70 - Math.abs(sp) * -10,
-      ex = p.tx + sp * 18, ey = p.ty, u = q, bx = (1 - u) * (1 - u) * x + 2 * u * (1 - u) * mx + u * u * ex, by = (1 - u) * (1 - u) * (y - 10) + 2 * u * (1 - u) * my + u * u * ey;
-    var u2 = Math.max(0, q - 0.06), cx2 = (1 - u2) * (1 - u2) * x + 2 * u2 * (1 - u2) * mx + u2 * u2 * ex, cy2 = (1 - u2) * (1 - u2) * (y - 10) + 2 * u2 * (1 - u2) * my + u2 * u2 * ey;
-    lineTo(g, [[cx2, cy2], [bx, by]], '#ff8a3a', 1.6, 0.9); dot(g, bx, by, 1.6, '#ffe8b0', 1); }
-  g.restore();
+kind('jy_fan', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  if (p.stop) return;
+  var r = jyBox, big = p.giant, n = big ? 1 : V.calmN || p.lean ? 3 : 6, i, j;
+  for (i = 0; i < n; i++) {
+    var k = big ? 0 : i / (n - 1) - 0.5, delay = Math.abs(k) * 0.24;
+    var u = u01((f - delay) / (1 - delay));
+    if (!u) continue;
+    // 포구에선 벌어지고, 꼭대기를 지나면 한 줄씩 속도를 올려 내리꽂힌다.
+    var sx = p.sx + k * 9, sy = p.sy, dx = x + k * 48 - sx, dy = y - sy + (big ? 0 : i % 2 ? 6 : -6);
+    var bow = k * 54, h = (V.calmN ? 42 : 115) + Math.max(-36, -dy) + k * 34;
+    var bx = sx + dx * u + bow * u * (1 - u), by = sy + dy * u - h * u * (1 - u);
+    var angle = Math.atan2(dy - h * (1 - 2 * u), dx + bow * (1 - 2 * u));
+    g.save(); g.translate(Math.round(bx), Math.round(by)); g.rotate(angle);
+    g.globalAlpha = u01(u * 8) * (V.calmN ? 0.76 : 1) * (big ? 1 : 1 - u01((u - 0.78) * 3));
+    if (big) {
+      g.scale(Math.min(1, u * 3), Math.min(1, u * 3));
+      r(g, jyInk, -19, -3, 17, 7); r(g, jyRed, -18, -2, 14, 5);
+      r(g, jyGold, -17, -2, 13, 1); r(g, jyGold, -11, -2, 2, 5);
+      for (j = 0; j < 6; j++) r(g, jyInk, -6 + j, -5 + j, 1, 11 - 2 * j);
+      for (j = 0; j < 5; j++) {
+        r(g, '#95c1cd', -6 + j, -4 + j, 1, 9 - 2 * j);
+        r(g, '#fffcec', -6 + j, -4 + j, 1, 5 - j);
+        r(g, jyFire, -19 + j, -6 + j, 1, 13 - j * 2);
+      }
+      r(g, jyGold, -19, -2, 5, 5);
+      if (!V.calmN) { r(g, jyRed, -34, -2, 15, 5); r(g, jyFire, -29, -3, 10, 7); r(g, jyLit, -26, -1, 7, 3); }
+    } else {
+      if (!V.calmN) { r(g, jyRed, -15, 0, 9, 1); r(g, jyFire, -11, -1, 6, 3); }
+      r(g, jyLit, -9, 0, 7, 1); r(g, jyInk, -5, -1, 4, 3);
+      r(g, jyGold, -5, 0, 4, 1); r(g, jyLit, -2, -1, 1, 3); r(g, '#ffffff', -1, 0, 2, 1);
+    }
+    g.restore();
+  }
+} });
+kind('jy_hit', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var r = jyBox, i, q, u = out(f), s, n = p.lean || V.calmN ? 8 : 16;
+  g.globalAlpha = fade(f, 0.06, 0.6);
+  for (i = 0; i < p.pts.length; i++) {
+    q = p.pts[i];
+    for (s = -1; s <= 1; s += 2) {
+      var a = q[0] + s * (V.calmN ? 5 : 2 + u * 6);
+      r(g, jyRed, a - 2, q[1] - 5 * u, 4, 6); r(g, jyGold, a - 1, q[1] - 7 * u, 2, 6);
+      r(g, jyLit, a + s, q[1] - 9 * u, 1, 3);
+    }
+  }
+  if (!p.giant) return;
+  // 큰 화살은 한가운데서 갈라지고 불기둥이 바깥쪽으로 번진다.
+  for (i = 0; i < n; i++) {
+    q = TAU * i / n;
+    var l = 1 - f, h = Math.round(l * (i % 2 ? 12 : 24)), d = V.calmN ? 22 : u * 37;
+    var px = x + cos(q) * d, py = y + sin(q) * d * 0.54;
+    var drift = cos(q) * h * 0.24;
+    r(g, jyRed, px - 5, py - h * 0.4, 10, h * 0.4 + 3);
+    r(g, jyFire, px - 3, py - h * 0.7, 6, h * 0.7 + 2);
+    r(g, jyFire, px + drift - 1, py - h - 4, 2, 3);
+    r(g, jyGold, px + drift * 0.5 - 2, py - h, 4, h * 0.6);
+    r(g, jyLit, px - 2, py - h * 0.5, 4, h * 0.5);
+    r(g, jyLit, px - 1 + drift * 0.5, py - h * 0.75, 2, h * 0.5);
+  }
 } });
 both('jangyeongsil', function (big) {
   return { motion: big ? '화차 셋으로 불화살 하늘 덮기' : '화차를 끌어와 불화살 쏘기',
-    cast: function (c) { open(c, '#ff8a3a', 2.2, 'fire'); var s = c.dx < -0.01 ? -1 : 1, n = big ? 3 : 1, i; for (i = 0; i < n; i++) c.fx('jy_cart', { x: c.ux - s * 0.4, y: c.uy + (i - (n - 1) / 2) * 1.2, s: s, dur: 2.4 }); },
-    mark: function (c, e) { var s = c.dx < -0.01 ? -1 : 1, n = big ? 3 : 1; for (var i = 0; i < n; i++) c.fx('jy_fan', { x: c.ux, y: c.uy + (i - (n - 1) / 2) * 1.2, tx: c.cx * 16 + 8, ty: c.cy * 16 + 4, lean: c.lite, dur: e.dur + 0.3 + i * 0.15 }); },
-    beat: function (c, i, last2) { c.hits(function (tx, ty) { c.burst(tx, ty - 0.2, ['#ffe8b0', '#ff8a3a', '#3a1a0a'], last2 ? 6 : 3, { spd: 50, up: 30, life: 0.4 }); }, 8); c.sfx(last2 ? 'boom' : 'emberPop').shake(last2 ? (big ? 0.34 : 0.2) : 0.08);
-      if (last2 && big) c.fx('shock', { x: c.cx, y: c.cy, r: 44, c: '#ff8a3a', c2: '#ffe8b0', w: 3, dur: 0.5 }); } };
+    cast: function (c) { open(c, '#ff8a3a', 2.2, 'fire'); },
+    mark: function (c, e) {
+      var s = c.dx < -0.01 ? -1 : 1, beats = c.S.beats, i, carts = [], flight = 0.72;
+      c.jy = [];
+      for (i = big ? -1 : 0; i <= (big ? 1 : 0); i++) {
+        var cart = { x: c.ux + s * 1.1, y: c.uy + i * 1.4, s: s, fire: [], dur: 2.15 };
+        carts.push(cart); c.jy.push(c.fx('jy_cart', cart));
+      }
+      for (i = 0; i < beats.length; i++) {
+        var from = carts[big ? (i === 3 ? 1 : i) : 0], fire = e.dur + beats[i] - beats[0] - flight;
+        from.fire.push(fire);
+        c.jy.push(c.fx('jy_fan', { x: c.cx, y: c.cy, sx: from.x * 16 + 8 + 4 * s, sy: from.y * 16,
+          giant: big && i === 3, lean: c.lite, d: fire, dur: flight }));
+      }
+    },
+    beat: function (c, i, last2) {
+      var pts = [], giant = big && last2;
+      c.hits(function (tx, ty) {
+        pts.push([tx * 16 + 8, ty * 16 + 11]);
+        c.burst(tx, ty - 0.2, ['#ffe8b0', '#ff8a3a', '#3a1a0a'], last2 ? 6 : 3, { spd: 50, up: 30, life: 0.4 });
+      }, 8);
+      c.fx('jy_hit', { x: c.cx, y: c.cy, pts: pts, giant: giant, lean: c.lite, dur: giant ? 0.56 : 0.27 });
+      c.sfx(last2 ? 'boom' : 'emberPop').shake(last2 ? (big ? 0.34 : 0.2) : 0.08);
+      if (giant) c.fx('shock', { x: c.cx, y: c.cy, r: 44, c: '#ff8a3a', c2: '#ffe8b0', w: 3, dur: 0.5 });
+    },
+    cancel: function (c) { if (c.jy) c.jy.forEach(function (p) { if (p) p.stop = true; }); } };
 });
 
 // ── 서산대사: 바닥에 둥글게 놓인 큰 염주 알과 반투명 결계 ──

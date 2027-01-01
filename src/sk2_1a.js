@@ -268,18 +268,122 @@ both(function (big) { K.reg('icarus', big, { motion: big ? '땀방울 구슬을 
   beat: function (c, i, L) { var q = tgt(c), dive = big ? L : !i; if (dive) { bang(c, big, 'boom', q.x, q.y, IC.y, [IC.o, IC.y, IC.d], -PI / 2, 3); c.fx('ic_blast', { x: q.x, y: q.y, sz: big ? 46 : 32, sd: 1.3, dur: 0.6 }); c.fx('crack', { x: q.x, y: q.y + 0.3, r: 26, n: 8, c: IC.o, dur: 1.6 }); } else c.sfx('emberPop').shake(0.14); } }); });
 
 // ───────── 후지토라 ─────────
-var NE = { v: '#a67cff', d: '#3a2470', k: '#1c1030', p: '#e6d8ff', r: '#6a4a3c', r2: '#a67856', r3: '#3a261e', f: '#ff9a3a', fy: '#ffe08a' };
-function rock(g, R, sd) { var i, z, P = [], P2 = []; for (i = 0; i < 11; i++) { z = i / 11 * PI * 2; var q = R * (0.82 + 0.3 * hs(i, sd)); P.push(cos(z) * q, sin(z) * q * 0.92); P2.push(cos(z) * q * 0.72 - R * 0.14, sin(z) * q * 0.62 - R * 0.18); } col(g, NE.r3, P.map(function (v) { return v * 1.08; })); col(g, NE.r, P); col(g, NE.r2, P2); ball(g, NE.r, R * 0.22, R * 0.1, R * 0.2, R * 0.15); ball(g, NE.r3, -R * 0.2, -R * 0.12, R * 0.15, R * 0.1); }
-// 무게가 눌러 풀이 바깥으로 눕는다. 보랏빛 고리가 누를 때마다 납작하게 조인다
-X.kind('ne_press', { L: 0, draw: function (g, p, f, time, V, x, y) { var el = f * p.dur, a = env(el, p.dur, 0.2, 0.4), i, R = 44, s = 0; p.at.forEach(function (T) { var b = el - T; if (b > -0.08 && b < 0.3) s = max(s, 1 - Math.abs(b) * 3); }); g.globalAlpha = a * (0.42 + 0.2 * s); ball(g, NE.d, x, y + 4, R, R * 0.6); [1, 0.68, 0.36].forEach(function (k, j) { var q = k * (1 - 0.12 * s) * (V.calmN ? 1 : 1 + 0.04 * sin(el * 9 + j)); g.globalAlpha = a * (0.6 + 0.4 * s); g.fillStyle = j ? NE.v : NE.p; ring(g, x, y + 4, R * q, R * 0.6 * q, 2.4 + 2 * s); }); g.fillStyle = '#2f5a34'; for (i = 0; i < 26; i++) { var z = i * 2.4, r = R * Math.sqrt((i + 1) / 27); at(g, x + cos(z) * r, y + 4 + sin(z) * r * 0.6, Math.atan2(sin(z) * 0.6, cos(z)), 1, function () { g.globalAlpha = a * 0.75; lens(g, 0, 7 + 5 * s, 1.3); g.fill(); }); } for (i = 0; i < 7; i++) { g.globalAlpha = a * 0.5; box(g, NE.p, x - 38 + i * 13, y - 34 + 30 * ((el * 1.7 + hs(i, 3)) % 1), 1.1, 11); } g.globalAlpha = 1; } });
-X.kind('ne_rock', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, q = u01(el / p.fly), i, tw = p.again ? el - p.fly : -1, X0 = x + 74 * (1 - q * q), Y0 = y - 150 * (1 - q * q) - 8, a = 1; if (p.again) { if (tw > 0) { var lift = p.again; Y0 = y - 8 - 26 * sin(PI * min(1, tw / lift)) * (1 - 0) ; if (tw > lift) Y0 = y - 8; } }
-  var done = p.again ? p.fly + p.again : p.fly, b = el - done; a = 1 - u01((b - 0.35) * 3.4); g.globalAlpha = 0.35 * q * a; ball(g, NE.k, x, y + 6, 30 * q, 15 * q); if (q < 1) { for (i = 0; i < 5; i++) at(g, X0 + 6, Y0 - 10, -1.12 + (i - 2) * 0.1, 1, function () { g.globalAlpha = 0.8; g.fillStyle = i % 2 ? NE.f : NE.fy; lens(g, 8, 74 - 9 * Math.abs(i - 2), 8 - 2 * Math.abs(i - 2)); g.fill(); }); } g.globalAlpha = a; at(g, X0, Y0, q < 1 ? el * 3 : 0.4, p.sz / 26, function () { rock(g, 26, 5); if (q < 1) { g.globalAlpha = 0.5; g.fillStyle = NE.f; ring(g, 0, 0, 28, 26, 4); } });
-  if (p.again) for (i = 0; i < 8; i++) { var z = i * 0.8, h = tw < 0 ? 24 * u01(el * 2) : 24 + 12 * sin(PI * u01(tw / p.again)); if (b > 0) h = 0; at(g, x + cos(z) * 38, y + 4 + sin(z) * 22 - h, i + el, 0.17 + 0.1 * hs(i, 4), function () { g.globalAlpha = a; rock(g, 26, i); }); } g.globalAlpha = 1;
+var NE = { v: '#aa78ff', d: '#502d98', k: '#190f2b', p: '#ecdeff', r: '#674264', r2: '#c5806b', f: '#ff8432', fy: '#ffe584' };
+// 식은 겉돌은 남보라, 갈라진 안쪽과 공기를 가르는 아랫면만 달아오른다.
+function neStone(g, hot) {
+  var c = hot ? NE.fy : NE.p;
+  col(g, NE.k, [-16,-3,-13,-10,-7,-14,1,-15,4,-13,8,-13,14,-7,16,1,14,7,9,12,1,15,-7,14,-14,8,-16,3]);
+  col(g, '#4b3553', [-15,-3,-12,-9,-6,-13,1,-14,8,-11,14,-5,11,3,5,6,0,3,-5,5,-14,3]);
+  col(g, '#916782', [-14,-4,-11,-9,-6,-13,1,-14,-2,-11,-7,-10,-9,-6]);
+  col(g, '#735372', [0,-9,5,-12,9,-10,12,-6,6,-7,4,-3,-1,-3,-3,-6]);
+  col(g, NE.k, [-11,-2,-8,-7,-3,-9,-5,-4,-3,-1,-7,1]);
+  col(g, '#a45b54', [-12,0,-8,2,-4,1,-1,4,-7,9,-10,8]);
+  col(g, hot ? '#dc4332' : NE.d, [-15,-2,-10,8,-6,10,-3,7,1,6,3,11,8,9,10,4,14,2,12,8,7,12,-2,14,-8,12,-14,6]);
+  col(g, hot ? NE.f : NE.v, [-16,0,-12,6,-8,11,-5,11,-2,7,3,5,5,0,10,-2,8,0,6,1,5,6,0,8,-2,12,6,12,11,8,8,12,0,15,-7,14,-14,8]);
+  col(g, c, [-15,5,-9,11,-3,13,3,13,0,15,-7,14,-12,10]);
+  col(g, c, [-5,12,-2,7,3,6,-1,8]);
+  col(g, '#35283e', [1,-1,6,-2,4,2,2,4,-1,3]);
+  col(g, '#90617a', [7,3,13,-2,11,2,9,3,8,6,5,8]);
+  box(g, '#c993a1', -12,-6,3,1); box(g, NE.k, -3,-12,2,1); box(g, NE.r2, 2,-10,2,1);
+  box(g, NE.p, -7,-12,4,1); box(g, NE.v, -10,-9,2,1); box(g, NE.k, 3,-6,3,2);
+  box(g, NE.r2, 7,-9,2,1); box(g, c, -9,4,2,1); box(g, c, 10,4,1,2);
+}
+// 한 번 누를 때마다 바깥 풀잎이 엎어지고, 안쪽 테는 커지는 운석 그림자에 잠긴다.
+X.kind('ne_press', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var t = p.t, a = env(t, p.dur, 0.15, 0.45), s = u01(1 - min(Math.abs(t - p.at[0]), Math.abs(t - p.at[1])) * 4);
+  var q = out(t * 4), R = 42 * q, r = R * (0.87 - 0.24 * s), i, z, dx, dy, h, lite = V.lite || V.fxK < 1;
+  y += 6; g.globalAlpha = a * 0.66; ball(g, NE.d, x, y, R, R * 0.55);
+  g.globalAlpha = a; g.fillStyle = NE.v; ring(g, x, y, R, R * 0.55, 1.5);
+  g.fillStyle = NE.p; ring(g, x, y, r, r * 0.55, 1 + s);
+  if (p.big) { g.fillStyle = NE.v; ring(g, x, y, r - 5, r * 0.55 - 3, 1); }
+  for (i = 0; i < 16; i += lite ? 2 : 1) {
+    z = i * PI / 8; dx = x + cos(z) * R; dy = y + sin(z) * R * 0.55;
+    h = 4 + (V.calmN ? 0 : 6 * s);
+    col(g, i % 2 ? '#a2b370' : '#638354', [dx - 1,dy,dx + 2,dy,dx + h * cos(z),dy - 4 + h * 0.5 * sin(z) + 4 * s]);
+    if (i % 2 || t > p.at[1] + 0.4) continue;
+    g.globalAlpha = a * u01((p.at[1] + 0.4 - t) * 3);
+    dy -= V.calmN ? 3 : 18 * (1 - s);
+    box(g, NE.v, dx - 1, dy - 6, 2, 6);
+    col(g, NE.p, [dx - 4,dy - 3,dx,dy - 1,dx + 4,dy - 3,dx,dy + 3]); g.globalAlpha = a;
+  }
+  r = 37 * u01((t - p.at[0]) / (p.at[2] - p.at[0]));
+  g.globalAlpha = a * 0.82; ball(g, NE.k, x, y, r, r * 0.5); g.globalAlpha = 1;
+} });
+function neChip(g, x, y, r, c) {
+  col(g, NE.k, [x-r,y,x-r*.6,y-r,x+r*.6,y-r*.7,x+r,y+r*.4,x,y+r,x-r*.8,y+r*.6]);
+  col(g, NE.r, [x-r*.8,y,x-r*.5,y-r*.8,x+r*.5,y-r*.5,x+r*.2,y+r*.3]);
+  box(g, c, x-r*.6,y-r*.7,r,.32*r);
+}
+// 실제 착지 박자에서만 단계를 바꾼다. 각성은 잠깐 매달린 뒤 남은 거리를 가속해 떨어진다.
+X.kind('ne_rock', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var t = p.t, fly = !p.stage, rise = p.stage === 1, lite = V.lite || V.fxK < 1, calm = V.calmN;
+  var q = fly ? u01(1 - (p.hit - t) / 0.62) : 1, u = rise ? u01(t / p.again) : 0;
+  var d = u01((u - 0.68) / 0.32), h = out((u - 0.1) * 2.35) * (1 - d * d);
+  var a = p.stage === 2 ? 1 - u01((t - 0.09) * 4) : 1, i, z, r, dx, dy;
+  if (!a || (fly && (t < 0.46 || (!q && !p.big)))) return;
+  if (p.big) for (i = 0; i < 8; i += lite ? 2 : 1) {
+    z = i * PI / 4 + 0.27;
+    r = 4 + 2 * hs(i, 3); dx = x + cos(z) * (38 + h * 5); dy = y + 4 + sin(z) * 18;
+    var lift = fly ? out((t - 0.57 - 0.05 * i) * 2) : rise ? 1 - out(t * 9) : 0;
+    dy -= (calm ? 0.55 : 1) * ((14 + hs(i, 7) * 9) * lift + h * (28 + hs(i, 9) * 15));
+    g.globalAlpha = 0.6 * a;
+    if (!calm) box(g, NE.v, dx - 1, dy, 2, d ? -18 * d : lift * 8 + h * 12);
+    g.globalAlpha = a; neChip(g, dx, dy, fly ? r * u01((t - 0.46) * 5) : r, NE.p);
+  }
+  if (!q) return;
+  dx = x + (calm ? 15 : 44) * (1 - q*q); dy = y - 11 - 53 * (1 - q*q) - h * (calm ? 14 : 26);
+  r = (p.big ? 1.55 : 1.4) * (0.58 + 0.42 * q);
+  g.save(); g.translate(dx, dy);
+  if (fly || d) {
+    g.save(); if (fly) g.rotate(0.67);
+    g.globalAlpha = 0.85 * q;
+    var len = calm ? 22 : 32 + 33 * q;
+    col(g, fly ? '#d93827' : NE.d, [-24,5,-21,-41,-14,-22,-10,-len,1,-33,10,-len*.9,13,-19,22,-45,24,4,16,19,-4,25,-19,16]);
+    col(g, fly ? NE.f : NE.v, [-24,0,-16,-29,-8,-14,1,-len,9,-12,19,-27,23,5,10,23,-9,23,-21,13]);
+    col(g, fly ? NE.fy : NE.p, [-22,6,-16,-9,0,-21,19,-6,22,9,12,22,-3,26,-16,19]);
+    g.restore();
+  }
+  var sink = p.stage === 2 ? 1-a : 0;
+  g.globalAlpha = a; g.translate(0, sink * 14);
+  if (!calm) g.rotate((q-1) * 1.1 + 0.45 * h);
+  g.scale(r, r * (1 - 0.65 * sink)); neStone(g, !rise); g.restore(); g.globalAlpha = 1;
+} });
+// 충돌로 솟은 파편은 무게가 돌아오면 한꺼번에 꺾여 땅에 박힌다.
+X.kind('ne_crush', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var k = out(f * 2), a = 1 - u01((f - 0.5) * 2), n = V.lite || V.fxK < 1 || V.calmN ? 6 : 12;
+  var i, z, dx, dy, d, u = u01((f - 0.44) * 4), r = p.fin ? 53 : 42;
+  for (i = 0; i < n; i++) {
+    z = i * 2.4; d = (0.6 + hs(i,7) * 0.4) * r;
+    dx = x + cos(z) * d * k; dy = y + 6 + sin(z) * d * k * 0.5;
+    if (k < 1) {
+      var tip = x + cos(z) * d * 1.2, peak = dy - 6 - 27 * hs(i,4);
+      g.globalAlpha = a * (1 - k);
+      col(g, '#ef5926', [x-11,y+7,x+11,y+7,tip,peak]);
+      col(g, i % 2 ? NE.fy : '#ffffcf', [x-6,y+8,x+6,y+8,tip,peak+6]);
+    }
+    g.globalAlpha = a;
+    neChip(g, dx, dy - (V.calmN ? 6 : 12 + hs(i,3)*21) * k * (1-u*u), 2+hs(i,8)*3, NE.fy);
+  }
+  g.globalAlpha = 1;
 } });
 both(function (big) { K.reg('nelson', big, { motion: big ? '무게를 뒤집어 운석을 두 번 내리박기' : '무게로 누르고 운석 떨어뜨리기',
-  cast: function (c) { open(c).dim(c.Z + 0.5).castPose(NE.v).sfx('dark'); c.fx('ne_press', { x: c.cx, y: c.cy, at: c.T.slice(0, 2), dur: c.Z + 0.6 }); var fly = 0.62, t0 = (big ? c.T[2] : c.Z) - fly; c.at(t0, function () { c.sfx('fallWhistle'); c.fx('ne_rock', { x: c.cx, y: c.cy, fly: fly, sz: big ? 32 : 27, again: big ? c.T[3] - c.T[2] : 0, dur: fly + (big ? c.T[3] - c.T[2] : 0) + 0.65 }); }); },
-  beat: function (c, i, L) { var x = c.cx, y = c.cy; if (i < 2) { c.boom('quakeHit').shake(0.18); c.ring(x, y + 0.2, 44, NE.v, { dur: 0.35, w: 3, inv: 1 }); return; } bang(c, L, 'meteorHit', x, y, NE.f, [NE.r2, NE.r, NE.f], -PI / 2, 3); c.fx('crack', { x: x, y: y + 0.3, r: 44, n: 11, c: NE.f, dur: 1.8 }); c.fx('shock', { x: x, y: y + 0.2, r0: 8, r: 56, w: 5, c: NE.fy, dust: NE.r2, dur: 0.5 }); if (L) c.sfx('press'); } }); });
+  cast: function (c) {
+    open(c).dim(c.Z + 0.5).castPose(NE.v).sfx('dark');
+    c.press = c.fx('ne_press', { x: c.cx, y: c.cy, at: c.T, big: big, dur: c.Z + 0.52 });
+    c.rock = c.fx('ne_rock', { x: c.cx, y: c.cy, hit: c.T[2], again: c.Z - c.T[2], big: big, dur: c.Z + 0.4 });
+    c.at(c.T[2] - 0.62, function () { if (!c.neCut) c.sfx('fallWhistle'); });
+  },
+  cancel: function (c) { c.neCut = true; if (c.press) c.press.t = c.press.dur; if (c.rock) c.rock.t = c.rock.dur; if (c.crush) c.crush.t = c.crush.dur; },
+  beat: function (c, i, L) {
+    var x = c.cx, y = c.cy, p = c.rock;
+    if (i < 2) { c.boom('quakeHit').shake(0.18); c.ring(x, y + 0.2, 44, NE.v, { dur: 0.35, w: 3, inv: 1 }); return; }
+    if (p) { p.stage = L ? 2 : 1; p.t = 0; p.dur = L ? 0.35 : p.again + 0.4; }
+    bang(c, L, 'meteorHit', x, y, NE.f, [NE.r2, NE.r, NE.f], -PI / 2, 3);
+    c.fx('crack', { x: x, y: y + 0.3, r: 44, n: 11, c: NE.f, dur: 1.8 });
+    c.fx('shock', { x: x, y: y + 0.2, r0: 8, r: L ? 56 : 43, w: 5, c: NE.fy, dust: NE.r2, dur: 0.5 });
+    c.crush = c.fx('ne_crush', { x: x, y: y, fin: L, dur: 0.61 });
+    if (L) c.sfx('press');
+  } }); });
 
 // ───────── 곤 ─────────
 var WU = { g: '#ffd24a', d: '#a4660e', w: '#fffbe0', wood: '#8a5a2c', wood2: '#4a2e14', line: '#f4f7ff', red: '#ff4a3a', green: '#4fae4a' };

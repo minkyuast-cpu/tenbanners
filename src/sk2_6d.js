@@ -314,22 +314,130 @@ both('nightingale', function (big, S, B) {
     beat: function (c, i, L) { c.sfx('heal'); } });
 });
 
-// ── 뉴턴: 가운데로 끌려와 부딪히는 적과 떨어지는 큰 사과 ──
-var NT = { r: '#e8302a', r2: '#ff6a5a', g: '#5aa83a', k: '#5a3a1a' };
-X.kind('nt_apple', { L: 1, draw: function (g, p, f, time, V) {
-  var x = p.lx * 16 + 8, y = p.ly * 16 + 4, a = fade(f, 0.9), i;
-  g.save();
-  g.globalAlpha = a * 0.75; g.strokeStyle = '#7a6aa8'; g.lineWidth = 2.4; for (i = 0; i < 4; i++) { var z = (f * 2 + i / 4) % 1; el(g, x, y + 4, 48 * (1 - z), 19 * (1 - z)); g.stroke(); }      // 가운데로 오므라드는 끌림의 고리
-  p.at.forEach(function (t0, j) { var q = u01((f - t0 + 0.25) / 0.25), S = p.sz[j]; if (q <= 0) return;
-    if (q < 1) { var ay = y - 120 * (1 - q * q) - 6; g.globalAlpha = 0.35 * q; g.fillStyle = '#000'; el(g, x, y + 4, 10 * S * q, 4 * S * q); g.fill(); g.globalAlpha = a; frame(g, x, ay, q * 2, function () { g.scale(S, S); g.fillStyle = NT.r; el(g, -2.4, 0, 5, 6); g.fill(); el(g, 2.4, 0, 5, 6); g.fill(); g.fillStyle = NT.r2; el(g, -2.6, -2, 1.6, 2); g.fill(); g.fillStyle = NT.k; g.fillRect(-0.5, -9, 1, 4); g.fillStyle = NT.g; poly(g, [0, -7, 5, -10, 3, -6]); }); }      // 떨어지는 큰 사과
-    else { var b = u01((f - t0) / 0.4); g.globalAlpha = a * (1 - b); frame(g, x, y - 6 + b * 3, 0, function () { g.scale(S, S); g.fillStyle = NT.r; el(g, -2.4, 0, 5, 6); g.fill(); el(g, 2.4, 0, 5, 6); g.fill(); g.fillStyle = NT.r2; el(g, -2.6, -2, 1.6, 2); g.fill(); g.fillStyle = NT.g; poly(g, [0, -7, 5, -10, 3, -6]); }); for (var k = 0; k < 6; k++) { var an = k / 6 * PI * 2; g.fillStyle = NT.r2; el(g, x + cos(an) * (8 + 18 * b) * S * 0.5, y + 2 + sin(an) * (8 + 18 * b) * S * 0.2, 2, 2); g.fill(); } } });
+// ── 뉴턴: 끌려가는 땅의 눈금과 사과. 껍질과 잘린 단면을 같은 팔레트로 찍는다 ──
+var ntSkin = ['#29162d','#851239','#d7233e','#ff4434','#ff8155','#ffdc7d','#fffde2','#71411d','#227343','#89c92c','#dcff68'];
+function ntPrint(rows, small) {
+  var key=small ? 'gold' : 'red';
+  if (rows[key]) return rows[key];
+  var c = document.createElement('canvas'), i, j, g = c.getContext('2d');
+  c.width=rows[0].length; c.height=rows.length;
+  for (i=0;i<rows.length;i++) for (j=0;j<rows[i].length;j++) {
+    var k=rows[i][j]; if (k==='.') continue;
+    g.fillStyle = (small && ['','#ad3923','#ef721d','#ffb322','#ffdb50','#fff895'][k]) || ntSkin[parseInt(k,11)];
+    g.fillRect(j,i,1,1);
+  }
+  rows[key]=c; return c;
+}
+var ntFruit = [
+  '.............0000000.',
+  '......00....09aaa90..',
+  '......070..09aa9980..',
+  '.......070.0998880...',
+  '.......0700880000....',
+  '....000077000.000....',
+  '..00444407010033300..',
+  '.0455544311234444320.',
+  '.0544433322333333320.',
+  '045663333333333433210',
+  '046643333333333333210',
+  '046433333333333332210',
+  '044333333333333322210',
+  '043333333333233222110',
+  '023333333332222222140',
+  '.0233333222222221140.',
+  '.0123222222222211140.',
+  '..01222222222111130..',
+  '..01122222111111330..',
+  '...011111111113330...',
+  '....0333110113300....',
+  '.....00000.0000......'
+];
+var ntCut = ['..00000.','.0256650','01566660','02666660','02665560','02660550','02667550','03566660','.0366650','..03550.','...000..'];
+// 눈금이 안으로 갈수록 가라앉는다. 끌림이 끝나면 바깥 테도 함께 오므린다.
+X.kind('nt_well', { L:0, ink:true, draw:function (g,p,f,time,V,x,y) {
+  var calm=V.calmN, a=u01(f*12)*fade(f,0.73), r=p.r*(calm ? 0.85 : 1-0.36*out(u01((p.t-0.3)*2))), i, z;
+  g.save(); g.translate(x,y+4);
+  for (i=0;i<5;i++) {
+    z=1-i*0.19;
+    el(g,0,8*(1-z),r*z,r*z*0.42);
+    g.fillStyle=i ? '#151035' : '#332563'; g.globalAlpha=a*0.53; g.fill();
+    g.strokeStyle=i ? '#bba5ff' : '#86ffee'; g.globalAlpha=a*(i ? 0.64 : 0.95); g.lineWidth=i ? 0.7 : 1.6; g.stroke();
+  }
+  if (!p.lean) {
+    g.beginPath();
+    for (i=0;i<12;i++) {
+      var u=cos(i*PI/6)*r, v=sin(i*PI/6)*r*0.42;
+      g.moveTo(u,v); g.quadraticCurveTo(u*0.35,v*0.35,0,9);
+    }
+    g.strokeStyle='#c0cbff'; g.globalAlpha=a*0.38; g.stroke();
+  }
+  g.globalAlpha=a; g.fillStyle='#fff6a1';
+  for(i=0;i<8;i++) {
+    z=calm ? 0.88 : 1-0.73*((p.t*2+(i%2)*0.5)%1);
+    g.save(); g.translate(r*z*cos(i*PI/4),r*z*sin(i*PI/4)*0.42+6*(1-z)); g.rotate(i*PI/4);
+    g.fillRect(-2,-1,3,2); g.fillRect(0,-3,2,2); g.fillRect(0,1,2,2); g.restore();
+  }
+  g.restore();
+} });
+// 첫 사과는 잠시 매달렸다 떨어지고 각성의 작은 사과는 부딪힌 자리에서 튀어 오른다.
+X.kind('nt_apple', { L:1, ink:true, draw:function (g,p,f,time,V,x,y) {
+  var q=u01(p.t/p.flight), b=p.small, calm=V.calmN, h=b ? 4*q*(1-q) : 1-Math.pow(u01((q-0.22)/0.78),2);
+  if (calm) h=0.86;
+  var dx=(b ? 30 : -21)*h, dy=-(b ? 5+32*h : 8+27*h), s=(b ? 0.94 : 1.36)*(calm ? 1 : out(u01(q*5)));
+  g.save(); g.translate(x+dx,y+dy);
+  if (!p.lean && !calm && q>0.5) {
+    g.globalAlpha=q-0.46; g.fillStyle='#ffeb94';
+    for (var i=-1;i<=1;i+=2) { g.save(); g.translate(i*s*8,-5); g.rotate(b ? 0.6 : -0.6); g.fillRect(0,-17*q,1.3,17*q); g.restore(); }
+  }
+  g.globalAlpha=calm ? 0.85 : 1; g.rotate(calm ? 0 : (b ? 0.55 : -0.34)*(1-q));
+  g.imageSmoothingEnabled=false; g.scale(s,s);
+  g.drawImage(ntPrint(ntFruit,b),-10,-13);
+  g.restore();
+} });
+// 두 쪽이 갈라져 씨가 드러나고 과즙이 튄다. 한가운데는 바로 비워 다음 타격이 보이게 한다.
+X.kind('nt_split', { L:1, ink:true, draw:function (g,p,f,time,V,x,y) {
+  var b=p.small, a=fade(f,0.45), z=V.calmN ? 0.72 : out(f), s=(b ? 1.13 : 1.71)*(1-z*0.46);
+  g.save(); g.translate(x,y); g.imageSmoothingEnabled=false;
+  for (var i=-1;i<=1;i+=2) {
+    g.save(); g.scale(i,1); g.globalAlpha=a;
+    if (!V.calmN && z<0.84) {
+      var r=(b ? 28 : 39)*(0.51+z), d=r*z, w=6*(1-z);
+      g.fillStyle=b ? ntSkin[3] : ntSkin[2];
+      poly(g,[d,3,r*0.85,-w,r,0,d,8]);
+      g.fillStyle=ntSkin[5];
+      poly(g,[d,2,r*0.67,-3*w,r*0.48,-w,r+3,-w,d,5]);
+      g.fillStyle=ntSkin[6];
+      poly(g,[d,3,r*0.74,-w,r*0.60,0,r,0,d,4]);
+    }
+    if (!p.lean && !V.calmN) for(var j=0;j<6;j++) {
+      var u=(12+hs(j,3+i)*32)*z, v=(j-3)*z*6;
+      g.fillStyle=j%2 ? '#ffe485' : '#fffbdc';
+      g.fillRect(u,v-8*sin(f*PI),3,1.7);
+    }
+    g.translate(6+(b ? 29 : 39)*z,V.calmN ? 2 : 17*f-12*sin(f*PI));
+    g.rotate(V.calmN ? 0 : f*2.8); g.scale(-s,s); g.drawImage(ntPrint(ntCut,b),-4,-6);
+    g.restore();
+  }
   g.restore();
 } });
 both('newton', function (big, S, B) {
-  var last = B[B.length - 1], dur = last + 0.6;
+  var last=B[B.length-1], dur=last+0.6;
   K.reg('newton', big, { motion: big ? '끌어 모으고 사과를 두 번 떨어뜨리기' : '끌어당겨 부딪히게 하고 사과 떨어뜨리기',
-    cast: function (c) { open(c).dim(dur).castPose('#7a6aa8').sfx('magic'); c.fx('nt_apple', { lx: c.cx, ly: c.cy, at: B.slice(1).map(function (b) { return b / dur; }), sz: big ? [2.2, 1.4] : [2.2], dur: dur }); },
-    beat: function (c, i, L) { c.boom(i ? 'meteorHit' : 'slam').shake(i ? 0.36 : 0.18).stop(i ? 0.06 : 0.02); c.burst(c.cx, c.cy, i ? [NT.r, NT.r2, NT.g] : ['#c8c0e0'], i ? 10 : 6, { spd: 80, up: 50, grav: 150, life: 0.5, size: 2 }); } });
+    cast:function (c) {
+      open(c).dim(dur).castPose('#7a6aa8').sfx('magic');
+      c.well=c.fx('nt_well',{x:c.cx,y:c.cy,r:big ? 64 : 48,lean:c.lite,dur:dur});
+    },
+    beat:function (c,i,L) {
+      c.boom(i ? 'meteorHit' : 'slam').shake(i ? 0.36 : 0.18).stop(i ? 0.06 : 0.02);
+      if (c.apple) c.apple.t=c.apple.dur;
+      if (i) c.fx('nt_split',{x:c.cx,y:c.cy,small:i===2,lean:c.lite,dur:0.55});
+      if (!L) {
+        var flight=B[i+1]-B[i];
+        c.apple=c.fx('nt_apple',{x:c.cx,y:c.cy,small:i===1,lean:c.lite,flight:flight,dur:flight+0.1});
+      }
+      if (!c.calm) c.burst(c.cx,c.cy,i ? [ntSkin[2],ntSkin[4],ntSkin[9]] : ['#c8c0e0'],i ? 10 : 6,{spd:80,up:50,grav:150,life:0.5,size:2});
+    },
+    cancel:function (c) { if (c.apple) c.apple.t=c.apple.dur; if (c.well) c.well.t=c.well.dur; } });
 });
 
 // ── 아서: 바위에서 뽑은 금빛 칼의 빛 베기, 각성은 땅의 둥근 빛 고리 ──
