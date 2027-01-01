@@ -1328,24 +1328,22 @@ kind('gj_silk', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
   for (var j = 0; j < n; j++) {
     var lane = p.big ? (j - 1.5) * 13 : 0, reach = p.big ? 42 : 56;
     var h = calm ? 0 : p.t * 18 + j, start = Math.max(-26, tip - reach) + (calm ? 0 : fadeOut * reach);
-    for (var k = tip; k >= start; k -= stride) {
+    // 8.9.33 다시 그림 (붓의 결): 네모를 줄지어 찍던 옷자락을 한 장의 부드러운 띠로. 먹빛 테 · 붉은 비단 · 금실 단 · 상아빛 끝
+    var T = [], B = [], mid = [], k, tv = 0;
+    for (k = tip; k >= start; k -= stride) {
       var u = u01(k / d), r = (tip - k) / reach, crest = sin(k * 0.145 + h);
       var a = lane * cos(u * PI) * pull * (p.step === 2 ? 1 - u : 1);
-      var v = Math.round(a + (p.big ? 2 : 7) * crest * (0.3 + r));
-      var w = Math.max(1, Math.round((p.big ? 5 : 9) * (1 - r) * (0.8 + 0.2 * crest)));
-      var z = Math.round(k), top = v - (w >> 1);
-      if (k === tip) {
-        g.fillStyle = gjFire; g.fillRect(z + 2, v - 1, 5, 3);
-        g.fillStyle = gjIvory; g.fillRect(z - 2, v, 12, 1); g.fillRect(z + 3, v - 3, 1, 7);
-      }
-      g.fillStyle = gjInk; g.fillRect(z, top - 1, stride, w + 2);
-      g.fillStyle = crest < -0.4 ? '#ac0935' : j % 2 ? gjFire : gjRed; g.fillRect(z, top, stride, w);
-      g.fillStyle = r < 0.15 ? gjIvory : crest > 0 ? gjGold : '#ff6571'; g.fillRect(z, top, stride, 1);
-      if (!lite && w > 3) { g.fillStyle = '#ff9863'; g.fillRect(z, v + 1, stride, 1); }
-      if (!lite && r > 0.45 && r < 0.8) {
-        g.fillStyle = gjGold; g.fillRect(z, v - w - 2, stride, 1);
-      }
+      var v = a + (p.big ? 2 : 7) * crest * (0.3 + r), w = Math.max(1, (p.big ? 5.4 : 9.6) * (1 - r) * (0.8 + 0.2 * crest));
+      if (k === tip) tv = v; T.push([k, v - w / 2]); B.push([k, v + w / 2]); mid.push([k, v]);
     }
+    if (T.length < 2) continue;
+    g.lineJoin = 'round'; g.lineCap = 'round';
+    g.beginPath(); for (k = 0; k < T.length; k++) g.lineTo(T[k][0], T[k][1]); for (k = B.length - 1; k >= 0; k--) g.lineTo(B[k][0], B[k][1]); g.closePath();
+    g.strokeStyle = gjInk; g.lineWidth = 2.4; g.stroke(); g.fillStyle = j % 2 ? gjFire : gjRed; g.fill();
+    g.beginPath(); for (k = 0; k < mid.length; k++) g.lineTo(mid[k][0], mid[k][1]); for (k = B.length - 1; k >= 0; k--) g.lineTo(B[k][0], B[k][1]); g.closePath(); g.fillStyle = '#ac0935'; g.fill();      // 아래쪽 그늘
+    g.strokeStyle = gjGold; g.lineWidth = 1.3; g.beginPath(); for (k = 0; k < T.length; k++) g.lineTo(T[k][0], T[k][1] + 0.7); g.stroke();      // 금실로 감친 단
+    if (!lite) { g.strokeStyle = '#ff9863'; g.lineWidth = 0.8; g.beginPath(); for (k = 0; k < mid.length; k++) g.lineTo(mid[k][0], mid[k][1] + 0.6); g.stroke(); }
+    if (K.G) { K.G.glow(g, tip + 3, tv, 11, gjFire, 0.7); K.G.flare(g, tip + 4, tv, 8, gjIvory, 0.9, 0.3); }      // 옷자락 끝의 불빛
   }
 } });
 // 길에 걸린 잔상은 한 칸에 한 올씩. 찢어진 두 끝이 서로 다른 박자로 들린다.
@@ -1354,18 +1352,12 @@ kind('gj_ghost', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
   var loose = u01((t - 0.81 + p.sd * 0.055) * 1.6), h = t * 9 + p.sd * 1.7;
   g.translate(Math.round(x + p.s * (5 + loose * 8)), Math.round(y + 10 + sin(h) * 1.6));
   g.scale(p.s, 1); g.globalAlpha = fade(f, 0.12, 0.42) * (calm ? 0.68 : 0.95);
-  for (var j = 0; j < 12; j++) {
-    var wave = sin(h + j * 0.4), top = Math.round(j * (0.48 - wave * 0.38 + loose * 0.65));
-    var w = Math.min(5, j + 1, 12 - j);
-    if (loose && (j % 4 + 1) <= loose * 4) continue;
-    g.fillStyle = gjInk; g.fillRect(-j, top - 1, 1, w + 2);
-    g.fillStyle = wave < -0.6 ? '#b71033' : gjRed; g.fillRect(-j, top, 1, w);
-    g.fillStyle = p.big || j < 4 ? gjGold : gjFire; g.fillRect(-j, top, 1, 1);
-    if (!lite && j > 1 && j < 10) {
-      g.fillStyle = j === 9 ? gjGold : gjFire;
-      g.fillRect(-j, Math.round(3 + j * (1.05 + loose - sin(h - 0.4 * j) * 0.3)), 1, j < 7 ? 3 : 2);
-    }
-  }
+  var T = [], B = [], j, alp = 1 - loose * 0.8; g.lineJoin = 'round';      // 8.9.33: 길에 걸린 비단 자락도 부드러운 띠로. 풀릴수록 옅어진다
+  for (j = 0; j < 12; j++) { var wave = sin(h + j * 0.4), top = j * (0.48 - wave * 0.38 + loose * 0.65), w = Math.min(5, j + 1, 12 - j); T.push([-j, top]); B.push([-j, top + w]); }
+  g.globalAlpha *= alp; g.beginPath(); for (j = 0; j < 12; j++) g.lineTo(T[j][0], T[j][1]); for (j = 11; j >= 0; j--) g.lineTo(B[j][0], B[j][1]); g.closePath();
+  g.strokeStyle = gjInk; g.lineWidth = 1.8; g.stroke(); g.fillStyle = gjRed; g.fill();
+  g.strokeStyle = p.big ? gjGold : gjFire; g.lineWidth = 1; g.beginPath(); for (j = 0; j < 12; j++) g.lineTo(T[j][0], T[j][1] + 0.5); g.stroke();
+  if (!lite) { g.strokeStyle = gjFire; g.lineWidth = 1; g.beginPath(); for (j = 2; j < 10; j++) { g.moveTo(-j, 3 + j * (1.05 + loose - sin(h - 0.4 * j) * 0.3)); g.lineTo(-j, 5.4 + j * (1.05 + loose - sin(h - 0.4 * j) * 0.3)); } g.stroke(); }      // 늘어진 올
 } });
 // 옆으로 늘어진 매듭의 수는 실제로 남은 회피 횟수다. 빗나간 뒤에만 한 올이 풀린다.
 function gjGuard(g, a, w, V) {
@@ -1398,14 +1390,12 @@ kind('gj_cut', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   g.translate(Math.round(x), Math.round(y)); g.rotate(p.an);
   if (wide && cos(p.an) < 0) g.scale(1, -1);
   g.globalAlpha = u01((1 - f) * 1.6) * (calm ? 0.64 : 1);
-  for (var j = -r; j <= r; j += step) {
-    var u = j / r, v = 1 - u * u, z = Math.round(wide ? -5 + v * (9 + 14 * q) : u * p.s * 7 + v * (5 * q - 2));
-    var w = Math.ceil(v * (wide ? 6 : 3) * (1 - f));
-    g.fillStyle = gjRed; g.fillRect(j, z - w, step, w + 2);
-    g.fillStyle = gjGold; g.fillRect(j, z - w, step, 1);
-    g.fillStyle = gjIvory; g.fillRect(j, z, step, wide ? 2 : 1);
-    if (wide && !calm && !V.lite && j % 6) { g.fillStyle = gjFire; g.fillRect(j, z + 3 + Math.round(v * 6 * q), step, 1); }
-  }
+  var T = [], B = [], j; g.lineJoin = 'round';      // 8.9.33: 벤 자리를 부드러운 초승달로. 붉은 날빛 · 금실 · 상아빛 심
+  for (j = -r; j <= r; j += step) { var u = j / r, v = 1 - u * u, z = wide ? -5 + v * (9 + 14 * q) : u * p.s * 7 + v * (5 * q - 2), w = v * (wide ? 7 : 3.6) * (1 - f) + 0.4; T.push([j, z - w]); B.push([j, z + (wide ? 2 : 1)]); }
+  g.beginPath(); for (j = 0; j < T.length; j++) g.lineTo(T[j][0], T[j][1]); for (j = B.length - 1; j >= 0; j--) g.lineTo(B[j][0], B[j][1]); g.closePath(); g.strokeStyle = gjInk; g.lineWidth = wide ? 2.4 : 1.6; g.stroke(); g.fillStyle = gjRed; g.fill();
+  g.strokeStyle = gjGold; g.lineWidth = 1.2; g.beginPath(); for (j = 0; j < T.length; j++) g.lineTo(T[j][0], T[j][1] + 0.6); g.stroke();
+  g.strokeStyle = gjIvory; g.lineWidth = wide ? 1.8 : 1; g.beginPath(); for (j = 0; j < B.length; j++) g.lineTo(B[j][0], B[j][1] - 0.6); g.stroke();
+  if (K.G && !calm && f < 0.5) K.G.flare(g, 0, B[B.length >> 1][1] - 2, wide ? 12 : 7, gjIvory, (1 - f / 0.5) * 0.8, 0.5);
 } });
 both('gwakjaeu', function (big) { var beats = S('gwakjaeu', big).beats, L = last('gwakjaeu', big);
   return { motion: big ? '붉은 잔상 넷과 엇갈려 달리기' : '붉은 옷으로 줄을 가르며 달리기',
