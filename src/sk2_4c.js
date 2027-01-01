@@ -548,7 +548,8 @@ kind('rk_pillar', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
     [-1, 1].forEach(function (s2) { poly(g, [[x + s2 * W * 0.9, y], [x + s2 * W * 1.5, y - H * 0.28], [x + s2 * W * 1.2, y]], '#1a4a7a'); poly(g, [[x + s2 * W * 0.96, y], [x + s2 * W * 1.42, y - H * 0.24], [x + s2 * W * 1.14, y]], '#cfeeff'); }); g.restore();      // 곁의 작은 결정
     if (el < 0.3 && !V.calmN) { G.ring(g, x, y, 8 + 36 * out(el / 0.3), '#e8f4ff', (1 - el / 0.3) * 0.9, { w: 2.6, sq: 0.5 }); if (!low) G.debris(g, x, y, el / 0.3, 3, '#dff2ff', { n: 6, r: 28, h: 14, s: 2.2, dark: '#4a7ab0' }); }
     if (!V.calmN) G.flare(g, x - W * 0.2, y - H * 0.8, 8, '#ffffff', up * (0.5 + 0.5 * sin(el * 20)), 0.3);
-    (p.pts || []).forEach(function (b, k) { w4pop(g, V, b, u01(el / 0.42), '#9ad8ff', false, k); });
+    (p.pts || []).forEach(function (b, k) { var h = u01(el / 0.42), j; if (h >= 1 || V.calmN) return; G.ring(g, b[0], b[1] + 4, 4 + 10 * out(h), '#9ad8ff', (1 - h) * 0.85, { w: 1.6, sq: 0.5 });      // 솟는 기둥에 맞은 적: 발밑의 서리 고리와 튀는 잔 얼음 (함께 쓰던 타격 조각 대신)
+      g.save(); g.globalAlpha = 1 - h * h; for (j = 0; j < 3; j++) { var sa = -PI / 2 + (j - 1) * 0.8 + (hs(j, k) - 0.5) * 0.4, sd = 6 + 10 * out(h), sx = b[0] + cos(sa) * sd, sy = b[1] - 4 + sin(sa) * sd + 8 * h * h, ss = 1.8 + hs(j, k + 3); poly(g, [[sx - ss, sy + ss * 0.6], [sx, sy - ss * 1.4], [sx + ss, sy + ss * 0.5]], '#1a4a7a'); poly(g, [[sx - ss * 0.7, sy + ss * 0.4], [sx, sy - ss], [sx + ss * 0.7, sy + ss * 0.3]], j % 2 ? '#cfeeff' : '#ffffff'); } g.restore(); });
     return; }
   q = u01(br / 0.5); G.ring(g, x, y, 10 + (p.big ? 64 : 50) * out(q), '#cfeeff', (1 - q) * 0.95, { w: 3.6 * (1 - q) + 0.8, sq: 0.5 });
   q = u01((br - 0.08) / 0.5); if (q > 0) G.ring(g, x, y, 8 + 34 * out(q), '#ffffff', (1 - q) * 0.8, { w: 2, sq: 0.5 });
