@@ -300,7 +300,8 @@ both('seondeok', function (big, S, B) {
       var V = c.V, dir = V.cam && (c.ux * 16 + 8 - V.cam.x) * V.k > V.W / 2 ? -1 : 1;
       c.sky = c.fx('sd_stars', { x: c.ux, y: c.uy, to: allies(c), at: B, big: big, dir: dir, count: 0, dur: dur });
     },
-    beat: function (c, i, L) {
+    beat: function (c, i, L) { if (K.G) K.G.buzz(c, arguments[2] ? [60, 30, 90] : 16);      // 둘째 마당: 박자와 끝내기의 진동
+     
       c.sfx('heal'); if (L) c.sfx('shield');
       var p = c.sky; if (!p) return;
       p.ids = c.ids || []; p.hit = p.t; p.count = i + 1;
@@ -465,7 +466,8 @@ both('light', function (big, S, B) {
       var a=c.motionState={ id:c.u.id, cast:c.v&&c.v.cast, dir:c.dx<0?-1:1, big:big, dur:last+.5 };
       c.fx('lt_book',a);
     },
-    beat: function (c, i, end) {
+    beat: function (c, i, end) { if (K.G) K.G.buzz(c, arguments[2] ? [60, 30, 90] : 16);      // 둘째 마당: 박자와 끝내기의 진동
+     
       var a=c.motionState;
       if(end)a.fin=a.t; else a.turn=a.t;
       c.sfx(i ? 'curse' : 'slash').shake(0.12);
@@ -675,7 +677,8 @@ both('jeanne', function (big, S, B) {
       var V = c.V, dir = V.cam && (c.ux*16+8-V.cam.x)*V.k > V.W/2 ? -1 : 1;
       c.banner = c.fx('jd_flag', { x: c.ux, y: c.uy, first: B[0], last: last, dir: dir, big: big, ids: [], dur: dur, start: V.sim && V.sim.units ? V.sim.units.length : 0 });
     },
-    beat: function (c, i, L) {
+    beat: function (c, i, L) { if (K.G) K.G.buzz(c, arguments[2] ? [60, 30, 90] : 16);      // 둘째 마당: 박자와 끝내기의 진동
+     
       c.sfx(L ? 'shield' : 'holy');
       var p = c.banner; if (!p) return;
       p.ids = c.ids || [];
@@ -812,7 +815,8 @@ both('napoleon', function (big, S, B) {
       open(c).dim(dur).castPose(NP.f).sfx('shout');
       c.guns = c.fx('np_barrage', { lx: c.cx, ly: c.cy, dir: c.dx < 0 ? -1 : 1, big: big, at: at, count: 0, ports: [], dur: dur });
     },
-    beat: function (c, i, L) {
+    beat: function (c, i, L) { if (K.G) K.G.buzz(c, arguments[2] ? [60, 30, 90] : 16);      // 둘째 마당: 박자와 끝내기의 진동
+     
       var p = c.guns;
       if (p) {
         p.hit = p.t; p.count = i+1;
@@ -1034,7 +1038,8 @@ both('curie', function (big, S, B) {
       open(c).dim(last+.6).castPose(CU.g).sfx('magic');
       c.vial = c.fx('cu_vial',{x:c.cx,y:c.cy,dx:(c.ux-c.cx)*16,dy:(c.uy-c.cy)*16,at:last,big:big,dur:last+.1});
     },
-    beat: function (c) {
+    beat: function (c) { if (K.G) K.G.buzz(c, arguments[2] ? [60, 30, 90] : 16);      // 둘째 마당: 박자와 끝내기의 진동
+     
       drop(c);
       var cells = [], live = c.V.sim.hz, h, i, j;
       for (i = 0; i < live.length; i++) {
@@ -1152,7 +1157,8 @@ both('xiangyu', function (big, S, B) {
       c.pike = c.fx('xy_pike', { x: c.ux, y: c.uy, at: B, big: big, dir: c.dx < 0 ? -1 : 1, dur: dur, count: 0, hit: 0 });
       if (c.pike) c.earth = c.fx('xy_lift', { x: c.ux, y: c.uy, pike: c.pike, dur: dur });
     },
-    beat: function (c, i, L) {
+    beat: function (c, i, L) { if (K.G) K.G.buzz(c, arguments[2] ? [60, 30, 90] : 16);      // 둘째 마당: 박자와 끝내기의 진동
+     
       if (c.pike) { c.pike.hit = c.pike.t; c.pike.count = i+1; }
       c.boom(L ? 'slam' : 'quakeHit').shake(L ? (big ? 0.48 : 0.4) : 0.22).stop(L ? 0.08 : 0.03);
       if (!c.calm) c.hits(function (x, y) { c.burst(x, y, [XY.gold, '#af6141'], L ? 6 : 3, { spd: 80, up: 60, grav: 160, life: 0.5, size: 2 }); }, 8);

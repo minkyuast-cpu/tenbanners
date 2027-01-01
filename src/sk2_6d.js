@@ -609,7 +609,8 @@ both('nightingale', function (big, S, B) {
       c.lamp=c.fx('ng_lamps',{x:c.ux,y:c.uy,lx:c.ux*16+8,ly:c.uy*16+4,by:c.u.id,tid:c.u.id,dir:c.u.face<0?-1:1,big:big,beat:-1,to:[],at:[],dur:dur});
       c.readBeat=ngRead; c.beams=[c.lamp]; c.grip={cast:c.v&&c.v.cast};
     },
-    beat:function(c,i,last){if(last&&c.lamp) c.lamp.recall=c.lamp.t+.22;},
+    beat:function(c,i,last){ if (K.G) K.G.buzz(c, arguments[2] ? [60, 30, 90] : 16);      // 둘째 마당: 박자와 끝내기의 진동
+     if(last&&c.lamp) c.lamp.recall=c.lamp.t+.22;},
     cancel:function(c){
       DS.ultMotion.cancelPose(c,c.grip);
       c.beams.forEach(function(p){if(p) p.t=p.dur;});
@@ -730,7 +731,8 @@ both('newton', function (big, S, B) {
       open(c).dim(dur).castPose('#7a6aa8').sfx('magic');
       c.well=c.fx('nt_well',{x:c.cx,y:c.cy,r:big ? 64 : 48,lean:c.lite,dur:dur});
     },
-    beat:function (c,i,L) {
+    beat:function (c,i,L) { if (K.G) K.G.buzz(c, arguments[2] ? [60, 30, 90] : 16);      // 둘째 마당: 박자와 끝내기의 진동
+     
       c.boom(i ? 'meteorHit' : 'slam').shake(i ? 0.36 : 0.18).stop(i ? 0.06 : 0.02);
       if (c.apple) c.apple.t=c.apple.dur;
       if (i) c.fx('nt_split',{x:c.cx,y:c.cy,small:i===2,lean:c.lite,dur:0.55});
@@ -821,7 +823,8 @@ both('arthur', function (big, S, B) {
       if (big) c.table = c.fx('ar_ring', { x:c.ux, y:c.uy, lean:c.lite, dur:last+1.6 });
       c.sword = c.fx('ar_draw', { x:c.ux, y:c.uy, big:big, a:c.ang, lean:c.lite, dur:B[0]+0.05 });
     },
-    beat: function (c,i) {
+    beat: function (c,i) { if (K.G) K.G.buzz(c, arguments[2] ? [60, 30, 90] : 16);      // 둘째 마당: 박자와 끝내기의 진동
+     
       if (c.sword) c.sword.t = c.sword.dur;
       c.fx('ar_slash', { x:c.o[0], y:c.o[1], a:c.ang, len:S.len, big:big, fin:i, lean:c.lite, dur:i ? 0.48 : 0.34 });
       if (!i) c.sword = c.fx('ar_draw', { x:c.o[0], y:c.o[1], big:big, a:c.ang, back:1, lean:c.lite, dur:last-B[0]+0.05 });
@@ -1070,7 +1073,8 @@ both('kimyusin', function (big, S, B) {
       var dx=tip[0]-from[0], dy=tip[1]-from[1];
       c.ky=c.fx('ky_peaks',{x:from[0],y:from[1],a:Math.atan2(dy,dx),ln:Math.hypot(dx,dy)*16,big:big,pre:B[0],n:n,at:[],dur:dur,battleOnly:true});
     },
-    beat: function (c,i,L) {
+    beat: function (c,i,L) { if (K.G) K.G.buzz(c, arguments[2] ? [60, 30, 90] : 16);      // 둘째 마당: 박자와 끝내기의 진동
+     
       if (c.ky) {
         if (L) { c.ky.fin=c.ky.t; c.ky.dur=c.ky.t+.56; }
         else c.ky.at[i]=c.ky.t;
@@ -1186,7 +1190,8 @@ both('jangbogo', function (big, S, B) {
       c.flag=c.fx('jb_horn',{ x:c.ux,y:c.uy,big:big,dir:c.ally?1:-1,dur:B[0]+0.22 });
     },
     cancel: function (c) { if (c.flag) c.flag.t=c.flag.dur; },
-    beat: function (c) {
+    beat: function (c) { if (K.G) K.G.buzz(c, arguments[2] ? [60, 30, 90] : 16);      // 둘째 마당: 박자와 끝내기의 진동
+     
       c.sfx('mar_splash'); c.sfx('shield');
       c.fx('jb_strait',{ x:c.ux,y:c.uy,n:big?3:1,dir:c.ally?1:-1,dur:big?1.66:1.35 });
     } });
