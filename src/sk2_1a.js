@@ -369,9 +369,17 @@ X.kind('ne_crush', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
   }
   g.globalAlpha = 1;
 } });
+// 8.9.32 잔손질: 이 파일의 영웅들이 함께 쓰는 여운 조각 (붓은 K.G). 그을린 바닥과 빛이 새는 금, 퍼지는 고리, 튀는 불티와 돌, 천천히 걷히는 먼지.
+//   p: c 빛깔 · w 흰 쪽 빛깔 · dc 먼지 빛깔 셋 · big 크게 · quiet 섬광 없이
+X.kind('f1a_after', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) { var B = K.G, el = f * p.dur, S2 = p.big ? 1.35 : 1, q, fade = 1 - u01((el - p.dur + 0.8) / 0.8); if (!B) return;
+  g.save(); g.globalAlpha *= fade; B.soft(g, x, y + 5, 50 * S2, '#0a0608', 0.5, 0.5); B.crack(g, x, y, (20 + 18 * B.out(el * 3)) * S2, 6, 0.9, el < 1.3 ? p.c : null); g.restore();
+  q = u01(el / (p.dur - 0.1)); B.dust(g, x, y + 4, q, 23, 0.55 * (1 - Math.pow(q, 2.2)), !!p.big, p.dc);
+  if (!p.quiet && el < 0.14) B.glow(g, x, y - 8, 60 * S2, '#ffffff', (1 - el / 0.14) * 0.5);
+  if (el < 0.7) { q = el / 0.7; B.ring(g, x, y + 4, (10 + 66 * B.out(q)) * S2, p.w || '#ffffff', (1 - q) * (1 - q), { w: 3.4 * (1 - q) + 0.6 }); if (el > 0.08) B.ring(g, x, y + 4, (8 + 48 * B.out((el - 0.08) / 0.62)) * S2, p.c, (1 - q) * 0.75, { w: 2 }); }
+  if (!V.lite) { if (el < 0.9) { B.sparks(g, x, y - 8, el / 0.9, 5, p.w || p.c, { n: 14, r: 48 * S2, up: 0.8, len: 8 }); B.debris(g, x, y + 2, el / 0.9, 8, '#6a5c50', { n: 9, r: 38 * S2, h: 26, s: 2.8 }); } B.embers(g, x, y + 8, 60 * S2, 44, time, 7, p.c, 8, 1 - u01(el / 1.6)); } } });
 both(function (big) { K.reg('nelson', big, { motion: big ? '무게를 뒤집어 운석을 두 번 내리박기' : '무게로 누르고 운석 떨어뜨리기',
   cast: function (c) {
-    open(c).dim(c.Z + 0.5).castPose(NE.v).sfx('dark');
+    open(c).dim(c.Z + 1.3).castPose(NE.v).sfx('dark'); if (K.G) K.G.buzz(c, 16);
     c.press = c.fx('ne_press', { x: c.cx, y: c.cy, at: c.T, big: big, dur: c.Z + 0.52 });
     c.rock = c.fx('ne_rock', { x: c.cx, y: c.cy, hit: c.T[2], again: c.Z - c.T[2], big: big, dur: c.Z + 0.4 });
     c.at(c.T[2] - 0.62, function () { if (!c.neCut) c.sfx('fallWhistle'); });
@@ -379,9 +387,10 @@ both(function (big) { K.reg('nelson', big, { motion: big ? '무게를 뒤집어 
   cancel: function (c) { c.neCut = true; if (c.press) c.press.t = c.press.dur; if (c.rock) c.rock.t = c.rock.dur; if (c.crush) c.crush.t = c.crush.dur; },
   beat: function (c, i, L) {
     var x = c.cx, y = c.cy, p = c.rock;
-    if (i < 2) { c.boom('quakeHit').shake(0.18); c.ring(x, y + 0.2, 44, NE.v, { dur: 0.35, w: 3, inv: 1 }); return; }
+    if (i < 2) { c.boom('quakeHit').shake(0.18); if (K.G) K.G.buzz(c, [30, 30, 40]); c.ring(x, y + 0.2, 44, NE.v, { dur: 0.35, w: 3, inv: 1 }); return; }
     if (p) { p.stage = L ? 2 : 1; p.t = 0; p.dur = L ? 0.35 : p.again + 0.4; }
-    bang(c, L, 'meteorHit', x, y, NE.f, [NE.r2, NE.r, NE.f], -PI / 2, 3);
+    bang(c, L, 'meteorHit', x, y, NE.f, [NE.r2, NE.r, NE.f], -PI / 2, 3); if (K.G) K.G.buzz(c, L ? [90, 40, 160] : [60, 40, 100]);
+    if (L || !big) c.fx('f1a_after', { x: x, y: y, c: NE.f, w: NE.fy, dc: ['#2a1c1c', '#5a4440', '#94807a'], big: L, quiet: 1, dur: 2.2 });
     c.fx('crack', { x: x, y: y + 0.3, r: 44, n: 11, c: NE.f, dur: 1.8 });
     c.fx('shock', { x: x, y: y + 0.2, r0: 8, r: L ? 56 : 43, w: 5, c: NE.fy, dust: NE.r2, dur: 0.5 });
     c.crush = c.fx('ne_crush', { x: x, y: y, fin: L, dur: 0.61 });
