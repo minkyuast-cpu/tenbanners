@@ -1025,9 +1025,9 @@ kind('rn_ring', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
 } });
 // 한 수 (한 조각): m 0 지르기 (주먹이 뻗고 바람 결이 뒤따른다) · 1 돌려차기 (굵은 푸른 호가 반 바퀴) · 2 힘을 실은 지르기 (큰 주먹과 고리). 맞은 적마다 섬광
 kind('rn_move', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
-  var G = K.G; if (!G) return; var ca = cos(p.a), sa = sin(p.a), u = out(f * 3.2), a = 1 - u01((f - 0.5) * 2), j, q, sz = p.m === 2 ? (p.big ? 17 : 13) : 9.5, d, bx = x, by = y - 10;
+  var G = K.G; if (!G) return; var ca = cos(p.a), sa = sin(p.a), u = out(f * 3.2), a = 1 - u01((f - 0.5) * 2), j, q, sz = p.m === 2 ? (p.big ? 17 : 20) : p.big ? 9.5 : 12.5, d, bx = x, by = y - 10;
   for (j = 0; j < p.Q.length; j++) { q = [p.Q[j][0] * 16 + 8, p.Q[j][1] * 16]; G.hit(g, q[0], q[1], p.m === 2 ? 20 : 13, f, j % 2 ? RN.lit : RN.b, j + p.i); if (!V.lite) G.sparks(g, q[0], q[1], f, j + p.i * 3, RN.lit, { n: p.m === 2 ? 8 : 4, r: p.m === 2 ? 30 : 16, up: 0.4, len: 5, w: 1.2 }); }
-  if (p.m === 1) { G.slash(g, bx, by + 2, p.a, 31, f, RN.b, { arc: 3.6, w: 0.42, dir: p.s, sq: 0.62, stay: 0.45 }); G.slash(g, bx, by + 2, p.a, 24, f, W, { arc: 3.2, w: 0.22, dir: p.s, sq: 0.62, stay: 0.45, lag: 0.2 }); G.ring(g, x, y + 4, 12 + 30 * u, RN.lit, a * (1 - f), { w: 1.6 }); g.globalAlpha = 1; return; }
+  if (p.m === 1) { G.slash(g, bx, by + 2, p.a, p.big ? 31 : 44, f, RN.b, { arc: 3.6, w: 0.42, dir: p.s, sq: 0.62, stay: 0.45 }); G.slash(g, bx, by + 2, p.a, p.big ? 24 : 34, f, W, { arc: 3.2, w: 0.22, dir: p.s, sq: 0.62, stay: 0.45, lag: 0.2 }); G.ring(g, x, y + 4, 12 + 30 * u, RN.lit, a * (1 - f), { w: 1.6 }); g.globalAlpha = 1; return; }
   d = 10 + (p.m === 2 ? 30 : 24) * u - 8 * u01((f - 0.5) * 2);
   G.streak(g, bx - ca * 6, by - sa * 6, bx + ca * (d + 12), by + sa * (d + 12), sz * 0.8, RN.b, a * 0.8);
   if (!V.lite) for (j = -1; j <= 1; j += 2) G.streak(g, bx - sa * j * sz, by + ca * j * sz * 0.8, bx + ca * d * 0.9 - sa * j * sz, by + sa * d * 0.9 + ca * j * sz * 0.8, 1.2, W, a * 0.7);
@@ -1046,6 +1046,23 @@ kind('rn_wall', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {    
     G.ring(g, x + ca * 40, y + 4 + sa * 40, 16 + 84 * out(br), RN.b, (1 - br) * (1 - br), { w: 5 * (1 - br) + 1 }); G.ring(g, x + ca * 40, y + 4 + sa * 40, 10 + 54 * out(br), W, (1 - br) * (1 - br) * 0.8, { w: 2 }); }
   g.globalAlpha = 1;
 } });
+// 8.9.40 란만의 끝내기 (기본기): 마지막 지르기의 바람이 겹겹의 고리를 꿰며 화면 끝까지 뚫고 나가고, 풀린 검은 띠 두 가닥이 등 뒤에서 오래 나부낀다
+kind('d2rn_fin', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G) return; var el = f * p.dur, ca = cos(p.a), sa = sin(p.a), bx = x, by = y - 10, i, j, v, k = G.out(u01(el / 0.16)), a = 1 - sg(f, 0.78, 1), t = V.calmN ? 0.4 : el;
+  if (el < 0.7) { v = 1 - el / 0.7; G.streak(g, bx + ca * 14, by + sa * 14, bx + ca * 320 * k, by + sa * 320 * k, 15 * v, RN.b, v); G.streak(g, bx + ca * 14, by + sa * 14, bx + ca * 320 * k, by + sa * 320 * k, 5 * v, W, v);
+    if (!V.lite) for (j = 0; j < 8; j++) { var off = (hs(j, 3) - 0.5) * 70, d0 = (hs(j, 5) * 120 + el * 420) % 300; G.streak(g, bx + ca * d0 - sa * off, by + sa * d0 + ca * off * 0.8, bx + ca * (d0 + 46) - sa * off, by + sa * (d0 + 46) + ca * off * 0.8, 1.3, j % 2 ? W : RN.lit, v * 0.8); } }
+  for (i = 0; i < (V.lite ? 4 : 7); i++) { v = u01((el - i * 0.045) / 0.75); if (v <= 0 || v >= 1) continue; g.save(); g.translate(bx + ca * (34 + i * 40 + v * 18), by + sa * (34 + i * 40 + v * 18)); g.rotate(p.a + PI / 2); G.ring(g, 0, 0, (12 + i * 5) * (0.5 + G.out(v) * 1.3), i % 2 ? RN.b : W, (1 - v) * 0.95, { w: 3.4 * (1 - v) + 0.7, sq: 0.38 }); g.restore(); }
+  [0, 1].forEach(function (m) { var P = [], n = 9, wv = (7 - 4.5 * u01(el / 1.6)), dr = u01((el - 1.1) / 1.3), sx = x - ca * 3, sy = y - 4; for (j = 0; j <= n; j++) { var w = sin(j * 0.8 - t * (9 - m * 2) + m * 1.7) * wv * j / n + (m ? 3 : -3) * j / n; P.push([sx - ca * j * 4.6 * (1 - dr * 0.35) - sa * w, sy - sa * j * 4.6 * (1 - dr * 0.35) + ca * w * 0.8 + j * j * 0.16 * dr - (1 - dr) * j * 0.5]); }
+    g.globalAlpha = a * min(1, el * 12); bf(g, RN.ink, P, 2.5); bf(g, RN.belt, P, 1.7); bf(g, '#585874', P.map(function (q) { return [q[0], q[1] - 0.7]; }), 0.4); });
+  g.globalAlpha = 1;
+} });
+kind('d2rn_rut', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {      // 바람이 지나간 길: 풀이 쓸려 곧게 팬 자국과 푸른 금이 천천히 옅어진다
+  var G = K.G; if (!G) return; var el = f * p.dur, ca = cos(p.a), sa = sin(p.a), k = G.out(u01(el / 0.2)), a = u01((p.dur - el) / 1.2), i, A = g.globalAlpha, L = 170 * k;
+  g.globalAlpha = A * a * 0.55; g.lineCap = 'round'; g.strokeStyle = '#0c1220'; g.lineWidth = 9; g.beginPath(); g.moveTo(x + ca * 20, y + 6 + sa * 20); g.lineTo(x + ca * L, y + 6 + sa * L); g.stroke(); g.globalAlpha = A * a * 0.5; g.strokeStyle = '#1c2c48'; g.lineWidth = 15; g.stroke(); g.globalAlpha = A * a;
+  for (i = 0; i < 3; i++) G.crack(g, x + ca * (44 + i * 46) * k, y + 4 + sa * (44 + i * 46) * k, 15, 7 + i, a * 0.9, RN.b);
+  if (!V.lite) G.embers(g, x + ca * 90, y + 6 + sa * 90, 150, 26, G.t(V, time), 8, RN.lit, 8, a * k);
+  g.globalAlpha = A;
+} });
 two('ran', function (id, big, B) { var Z = B[B.length - 1]; reg(id, big, { motion: big ? '쌓은 힘으로 송판 열 장 뚫기' : '동료 앞에서 흘리고 되지르기',
   cast: function (c) {
     con(c); var o = c.o;
@@ -1060,7 +1077,7 @@ two('ran', function (id, big, B) { var Z = B[B.length - 1]; reg(id, big, { motio
     c.fx('rn_move', { x: c.o[0], y: c.o[1], a: an, s: i % 4 < 2 ? c.s0 : -c.s0, m: m, i: i, big: big, Q: Q, dur: L ? 0.6 : 0.36 });
     c.boom(L ? 'slam' : m ? 'slash' : 'punch').shake(L ? (big ? 0.44 : 0.32) : 0.15).stop(L ? 0.08 : 0.03).light(c.ux, c.uy, L ? 46 : 32, RN.b, L ? 0.7 : 0.5, L ? 0.5 : 0.25); K.G.buzz(c, L ? [80, 40, 150] : 24);
     if (!L) return;
-    c.sfx('shout').flash(W, big ? 0.1 : 0.08).wash(RN.b, 0.08, 0.6); c.at(0.2, function () { c.shake(big ? 0.2 : 0.13); }); c.at(0.42, function () { c.shake(0.07); });
+    if (!big) { c.rn.push(c.fx('d2rn_rut', { x: c.o[0], y: c.o[1], a: c.a0, dur: 2.8 }), c.fx('d2rn_fin', { x: c.o[0], y: c.o[1], a: c.a0, dur: 2.6 })); c.sfx('swoosh'); } c.sfx('shout').flash(W, big ? 0.1 : 0.12).wash(RN.b, 0.08, 0.6); c.at(0.2, function () { c.shake(big ? 0.2 : 0.13); }); c.at(0.42, function () { c.shake(0.07); });
   },
   cancel: function (c) { c.rnCut = true; (c.rn || []).forEach(function (p) { if (p) p.t = p.dur; }); } }); });
 
