@@ -1067,19 +1067,61 @@ X.kind('bm_needle', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
     } });
 });
 
-// ── 쿤: 공중의 등대들을 잇는 푸른 선 (등대는 소환수 그림) ──
-X.kind('kh_net', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a = f < 0.15 ? f / 0.15 : f > 0.85 ? (1 - f) / 0.15 : 1, n = p.n, R = 30, i;
-  g.save(); g.globalAlpha = a * 0.6; g.strokeStyle = '#6ac8ff'; g.lineWidth = 1; g.beginPath();
-  for (i = 0; i <= n; i++) { var an = i / n * PI * 2 + 0.3; g[i ? 'lineTo' : 'moveTo'](x + cos(an) * R, y - 18 + sin(an) * R * 0.5); } g.stroke();
-  for (i = 0; i < n; i++) { var b = i / n * PI * 2 + 0.3; g.globalAlpha = a; g.fillStyle = '#ffffff'; g.fillRect(x + cos(b) * R - 2, y - 20 + sin(b) * R * 0.5, 4, 4); }
+// ── 쿤 (다시 그림 · 붓은 K.G): 손가락을 튕기면 겨눈 자리에 셈한 대로 푸른 모눈이 깔리고, 빛줄이 날아가 네모 등대들이 빛기둥과 함께 떠오른다.
+//   등대들은 푸른 선으로 이어지고 빛이 선을 타고 돈다 (등대는 소환수 그림). 박자와 숫자는 그대로, 그림만 바꿨다 ──
+var KH = { b: '#6ac8ff', d: '#0a2a4a', w: '#ffffff', l: '#bfe8ff' };
+// 바닥의 모눈: 가장자리가 풀린 푸른 줄, 훑고 지나가는 밝은 줄 하나, 겨눈 테
+X.kind('kh_plan', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G || p.track.cancel) return;
+  var t = f * p.dur, a = G.env(f, 0.08, 0.3), grow = G.out(t / 0.3), R = 44 * grow, i, k, d, sc = ((t * 1.4) % 1) * 2 - 1;
+  g.save(); g.globalAlpha *= a; G.soft(g, x, y + 2, 52, '#04101c', 0.55, 0.8);
+  for (i = -2; i <= 2; i++) { d = Math.sqrt(Math.max(0, 1 - (i * 16 / 46) * (i * 16 / 46))) * R; if (d < 2) continue;
+    G.streak(g, x + i * 16, y, x + i * 16, y - d * 0.9, 0.5, KH.b, 0.5); G.streak(g, x + i * 16, y, x + i * 16, y + d * 0.9, 0.5, KH.b, 0.5); G.streak(g, x, y + i * 16, x - d, y + i * 16, 0.5, KH.b, 0.5); G.streak(g, x, y + i * 16, x + d, y + i * 16, 0.5, KH.b, 0.5); }
+  G.streak(g, x - R * 0.9, y + sc * R * 0.8, x + R * 0.9, y + sc * R * 0.8, 0.8, KH.w, 0.5 * (1 - Math.abs(sc)));      // 훑는 줄
+  G.ring(g, x, y, 24 * grow, KH.l, 0.8, { w: 1.2, sq: 1 }); for (i = 0; i < 4; i++) { k = i * PI / 2 + PI / 4; G.streak(g, x + cos(k) * 31 * grow, y + sin(k) * 31 * grow, x + cos(k) * 22 * grow, y + sin(k) * 22 * grow, 1.3, KH.w, 0.8); }
+  g.restore();
+} });
+// 튕긴 손끝과 날아가는 빛줄
+X.kind('kh_snap', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G || p.track.cancel) return;
+  var t = f * p.dur, hx = x + p.s * 7, hy = y - 15, i, q, ex, ey, bow;
+  if (t < 0.3) { G.flare(g, hx, hy, 15 * (1 - t / 0.3) + 2, KH.w, 1 - t / 0.3, 0.4); G.ring(g, hx, hy, 3 + 22 * G.out(t / 0.3), KH.b, (1 - t / 0.3) * 0.9, { w: 1.1, sq: 1 }); }
+  for (i = 0; i < p.n; i++) { q = Math.pow(u01((t - 0.06 - i * 0.03) / (p.dur - 0.1 - i * 0.03)), 1.6); if (q <= 0 || q >= 1) continue; ex = tx(p.qx) + cos(i / p.n * PI * 2 + 0.3) * 26; ey = tx(p.qy) - 8 + sin(i / p.n * PI * 2 + 0.3) * 14; bow = sin(PI * q) * (18 + 6 * (i % 3));
+    G.streak(g, hx + (ex - hx) * Math.max(0, q - 0.25), hy + (ey - hy) * Math.max(0, q - 0.25) - sin(PI * Math.max(0, q - 0.25)) * (18 + 6 * (i % 3)), hx + (ex - hx) * q, hy + (ey - hy) * q - bow, 1.6, KH.b, 0.9); G.orb(g, hx + (ex - hx) * q, hy + (ey - hy) * q - bow, 2.2, KH.l, 1); }
+} });
+// 떠오른 등대들: 저마다 빛기둥이 서고, 한가운데로 빛줄기를 모아 쏜 뒤 푸른 선으로 이어진다. 선을 타고 빛이 돈다
+X.kind('kh_net', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G || p.track.cancel) return;
+  var t = f * p.dur, tm = V.calmN ? 0 : time, a = u01((p.dur - t) / 0.6), Q = [], id, w, i, j, e, cx = 0, cy = 0, q;
+  for (id in V.vu) { w = V.vu[id]; if (w && w.u && !w.u.dead && w.u.owner === p.uid && (w.u.pet === 'khun_cube' || w.u.pet === 'khun_cube2')) Q.push([w.x * 16 + 8, w.y * 16 - 6]); }
+  if (!Q.length) for (i = 0; i < p.n; i++) Q.push([x + cos(i / p.n * PI * 2 + 0.3) * 26, y - 8 + sin(i / p.n * PI * 2 + 0.3) * 14]);
+  Q.forEach(function (c2) { cx += c2[0] / Q.length; cy += c2[1] / Q.length; }); Q.sort(function (A, B) { return Math.atan2(A[1] - cy, A[0] - cx) - Math.atan2(B[1] - cy, B[0] - cx); });
+  e = u01(t / 0.5);
+  if (t < 0.6) { G.hit(g, x, y - 4, 20, e, KH.b, 3); G.ring(g, x, y + 4, 8 + 44 * G.out(e), KH.l, (1 - e) * (1 - e), { w: 3.4 * (1 - e) + 0.8 }); if (!V.lite) G.sparks(g, x, y - 4, e, 5, KH.w, { n: 10, r: 40, up: 0.6, len: 7 }); }
+  g.save(); g.globalAlpha *= a;
+  for (i = 0; i < Q.length; i++) {
+    if (t < 0.5) { G.pillar(g, Q[i][0], Q[i][1] + 16, 5 * (1 - e) + 1, 60 * G.back(t / 0.14), KH.b, (1 - e) * 0.9); G.beam(g, Q[i][0], Q[i][1], x, y - 4, 0.9 * (1 - e) + 0.2, KH.b, 1 - e, tm); }
+    G.glow(g, Q[i][0], Q[i][1], 9 + 2 * sin(tm * 5 + i), KH.b, 0.5);
+    if (t > 0.25 && Q.length > 1) { j = (i + 1) % Q.length; q = u01((t - 0.25) / 0.25); G.streak(g, Q[i][0], Q[i][1], Q[i][0] + (Q[j][0] - Q[i][0]) * q, Q[i][1] + (Q[j][1] - Q[i][1]) * q, 0.6, KH.b, 0.8); e = (tm * 0.9 + i / Q.length) % 1; if (q >= 1) G.orb(g, Q[i][0] + (Q[j][0] - Q[i][0]) * e, Q[i][1] + (Q[j][1] - Q[i][1]) * e, 1.6, KH.l, 0.9); }
+  }
   g.restore();
 } });
 [false, true].forEach(function (big) {
-  var S = DS.SKILLS[DS.wiUlt('khun', big)], B = S.beats;
+  var S = DS.SKILLS[DS.wiUlt('khun', big)], B = S.beats, N = big ? 6 : 4;
   K.reg('khun', big, { motion: big ? '가방에서 등대를 더 꺼내 여섯을 띄우기' : '손가락을 튕겨 네모 등대 넷을 띄우기',
-    cast: function (c) { con(c); c.dim(B[0] + 0.6).sfx('ward'); c.fx('kh_net', { x: c.cx, y: c.cy, n: big ? 6 : 4, dur: B[0] + 0.8 }); },
-    beat: function (c) { c.hits(function (x, y) { c.burst(x, y, ['#6ac8ff', '#ffffff'], c.lite ? 2 : 4, { spd: 50, up: 20, life: 0.4 }); }, 6); c.sfx('zap').shake(0.12); } });
+    cast: function (c) {
+      con(c); var a = c.kh = {}, s = c.dx >= 0 ? 1 : -1;
+      c.dim(B[0] + 0.9).sfx('ward').castPose(KH.b); K.G.buzz(c, 20);
+      c.fx('kh_plan', { x: c.cx, y: c.cy, track: a, dur: B[0] + 1.3 });
+      c.fx('kh_snap', { x: c.ux, y: c.uy, qx: c.cx, qy: c.cy, s: s, n: N, track: a, dur: B[0] + 0.02 });
+    },
+    cancel: function (c) { if (c.kh) c.kh.cancel = true; },
+    beat: function (c) {
+      var a = c.kh || (c.kh = {});
+      c.fx('kh_net', { x: c.cx, y: c.cy, uid: c.u ? c.u.id : null, n: N, track: a, dur: 2.6 });
+      c.hits(function (x, y) { c.burst(x, y, [KH.b, KH.w], c.lite ? 2 : 4, { spd: 50, up: 20, life: 0.4 }); }, 6);
+      c.sfx('zap').boom('slam').shake(0.24).stop(0.05).flash(KH.l, 0.05).light(c.cx, c.cy, 40, KH.b, 0.7, 0.4); K.G.buzz(c, [50, 20, 90]);
+    } });
 });
 
 // ── 엔도르시: 하얀 신수로 빚은 큰 바늘이 줄을 꿰뚫고, 적들을 꿴 실이 길에 남는다. 각성은 바늘이 되돌아오며 실을 팽 당긴다 ──
