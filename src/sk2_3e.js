@@ -270,11 +270,20 @@ X.kind('e3dc_rain', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   for (b = 1; b < p.B.length; b++) { k = (el - p.B[b] + 0.28) / 0.5; if (k <= 0 || k >= 1) continue;      // 한 차례의 빗줄기
     for (i = 0; i < m; i++) { px = x + (hs(i + b * 7, 7) - 0.5) * 140; py = y - 90 + Math.pow(u01(k * 1.25 - hs(i + b * 3, 5) * 0.2), 1.4) * 104; if (py < y + 10) G.streak(g, px + 2, py - (b === p.B.length - 1 ? 18 : 12), px, py, 1.1, i % 3 ? DC.y : DC.c, 0.85); else { var e = u01((k * 1.25 - hs(i + b * 3, 5) * 0.2 - 1) * 4); if (e < 1) G.ring(g, px, y + 12 + (hs(i, 9) - 0.5) * 30, 2 + 7 * e, DC.y, (1 - e) * 0.7, { w: 1 }); } } }
 } });
+// 끝: 아군마다 금빛 막이 둥글게 닫힌다 (아래 테와 위로 모이는 세 가닥 빛, 꼭대기의 반짝임). 차례로 조금씩 늦게 닫히고, 빛가루가 오래 떠오른다
+X.kind('e3dc_fin', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G, Q = p.Q, t = f * p.dur, tm = V.calmN ? 0 : time, j, w, px, py, e, k, i, an, fo; if (!G || (p.a && p.a.cancel)) return;
+  for (j = 0; j < Q.length; j++) { w = Q[j][2] != null && V.vu ? V.vu[Q[j][2]] : null; px = (w ? w.x : Q[j][0]) * 16 + 8; py = (w ? w.y : Q[j][1]) * 16 + 8; e = u01((t - j * 0.07) / 0.45); if (e <= 0) continue; k = K.G.back(e); fo = u01((p.dur - t) / 0.7);
+    G.ring(g, px, py + 5, 13 * k, DC.y, 0.8 * fo, { w: 1.4 }); G.pool(g, px, py + 4, 18, DC.y, 0.45 * fo);
+    for (i = 0; i < 3; i++) { an = i * 2.09 + tm * 0.8; G.streak(g, px + cos(an) * 13 * k, py + 5 + sin(an) * 6 * k, px, py - 24 * k, 1, DC.c, 0.7 * fo); }
+    G.flare(g, px, py - 24 * k, 4 + 6 * (1 - e), DC.c, fo, tm * 2); if (e < 1) G.ring(g, px, py + 5, 6 + 26 * e, DC.c, (1 - e) * 0.8, { w: 1.2 });
+    if (!V.lite) G.embers(g, px, py + 6, 22, 34, tm * 1.1, j + 3, DC.y, 5, fo); }
+} });
 [false, true].forEach(function (big) {
   var S = DS.SKILLS[DS.wiUlt('dukchun', big)], B = S.beats, n = B.length;
   K.reg('dukchun', big, { motion: big ? '부적 고리를 돌리고 빛의 비를 내리기' : '두 손 모아 빌고 부적 막으로 대신 맞기',
     cast: function (c) { var a = c.dc = { at: [] }, s = c.dx < 0 ? -1 : 1, Q = [], w = null, wr = 2;
-      con(c); c.castPose(DC.y).sfx('chant'); K.G.buzz(c, [12, 40, 12]);
+      con(c); c.dim(B[n - 1] + 0.7).castPose(DC.y).sfx('chant'); K.G.buzz(c, [12, 40, 12]);
       c.fx('dc_floor', { x: c.ux, y: c.uy, a: a, dur: B[n - 1] + 1.8 }); c.fx('e3dc_pray', { x: c.ux, y: c.uy, a: a, s: s, B: B, dur: B[n - 1] + 0.5 });
       if (big) c.fx('e3dc_rain', { x: c.ux, y: c.uy, a: a, B: B, dur: B[n - 1] + 0.6 });
       c.who(true, function (x, y, k, u) { Q.push([x, y, u.id]); if (u.id === c.u.id) return; var r = u.hp / u.mhp; if (r < wr) { wr = r; w = [x, y, u.id]; } }, 10);
@@ -283,7 +292,8 @@ X.kind('e3dc_rain', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
     cancel: function (c) { if (c.dc) c.dc.cancel = c.dc.cut = true; },
     beat: function (c, i, L) { var a = c.dc || (c.dc = { at: [] }); a.at[i] = c.V.gclk;
       c.who(true, function (x, y) { c.burst(x, y - 0.5, [DC.y, '#f4f0e0'], c.lite ? 1 : 2, { spd: 14, up: 30, life: 0.5 }); }, 10); c.sfx(i ? 'heal' : 'ward');
-      c.light(c.ux, c.uy, 40, DC.y, 0.5, 0.45).shake(i ? 0.04 : 0.1); K.G.buzz(c, L ? [30, 40, 60] : 20); if (L) c.flash(DC.c, 0.04); } });
+      c.light(c.ux, c.uy, 40, DC.y, 0.5, 0.45).shake(i ? 0.04 : 0.1); K.G.buzz(c, L ? [30, 40, 60] : 20);
+      if (L) { var Q = []; c.who(true, function (x, y, k, u) { Q.push([x, y, u.id]); }, 10); if (Q.length) c.fx('e3dc_fin', { x: c.ux, y: c.uy, a: a, Q: Q, dur: 2.0 }); c.flash(DC.c, 0.06).shake(0.14).sfx('holy'); } } });
 });
 
 // ── 강림 (8.9.31 다듬기 · 붓은 K.G): 붉은 밧줄이 포물선으로 날아가 올가미가 조여 들고, 명부를 펴 「하나. 둘. 셋.」 부를 때마다 붉은 울림이 번진다.
@@ -924,6 +934,13 @@ X.kind('e3ky_steps', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) 
 } });
 // 달리기 전: 바나나 한 송이를 꺼내 먹고 껍질을 위로 던진다. 노란 힘의 고리가 퍼진다 (각성)
 function kyBanana(g, r) { g.save(); g.rotate(r); g.fillStyle = KY.k; g.beginPath(); g.moveTo(-9, -1); g.quadraticCurveTo(0, 8.4, 10, -2.4); g.quadraticCurveTo(0, 3.4, -9, -1); g.fill(); g.lineWidth = 1.6; g.strokeStyle = KY.k; g.stroke(); g.fillStyle = KY.y; g.beginPath(); g.moveTo(-8, -0.6); g.quadraticCurveTo(0, 7, 9, -1.8); g.quadraticCurveTo(0, 2.4, -8, -0.6); g.fill(); g.strokeStyle = KY.c; g.lineWidth = 0.8; g.beginPath(); g.moveTo(-5, 1.2); g.quadraticCurveTo(0, 4.4, 6, 0.6); g.stroke(); g.fillStyle = KY.br; g.fillRect(8.4, -3, 1.8, 2); g.restore(); }      // 바나나 하나: 먹선 · 노랑 · 밝은 줄 · 갈색 꼭지
+// 끝: 줄 끝에서 끼익 미끄러져 서는 먼지와 바닥의 긁힌 줄, 맞은 적마다 머리 곁을 도는 별 셋 (한 조각이 모두 그린다)
+X.kind('e3ky_fin', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G, Q = p.Q, t = f * p.dur, tm = V.calmN ? 0 : time, ex = x + p.ca * p.len * 16, ey = y + p.sa * p.len * 16, e = u01(t / 0.5), fo = u01((p.dur - t) / 0.6), j, i, an, px, py; if (!G) return;
+  for (i = -1; i <= 1; i += 2) G.streak(g, ex - p.ca * 26 - p.sa * i * 4, ey + 6 - p.sa * 26 + p.ca * i * 3, ex - p.ca * 4 - p.sa * i * 4, ey + 6 - p.sa * 4 + p.ca * i * 3, 1.2, KY.c, 0.6 * (1 - e));
+  if (e < 1) { G.dust(g, ex + p.ca * 6, ey + 6, e, 5, 0.3 * (1 - e)); G.ring(g, ex, ey + 6, 5 + 22 * G.out(e), KY.y, (1 - e) * (1 - e), { w: 2 }); if (!V.lite) G.sparks(g, ex, ey + 2, e, 9, KY.w, { n: 7, r: 22, up: 0.6, len: 5 }); }
+  for (j = 0; j < Q.length; j++) { px = Q[j][0] * 16 + 8; py = Q[j][1] * 16 - 12; G.ring(g, px, py, 8, KY.y, 0.35 * fo, { w: 0.8, sq: 0.4, core: false }); for (i = 0; i < 3; i++) { an = tm * 5 + i * 2.09 + j; G.flare(g, px + cos(an) * 8, py + sin(an) * 3.2, 3.4 + 1.2 * sin(tm * 9 + i), i % 2 ? KY.w : KY.y, fo * (sin(an) > -0.3 ? 1 : 0.45), an); } }
+} });
 X.kind('ky_eat', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   var G = K.G, i, q, an, e = u01((f - 0.5) / 0.5), hx = x + p.s * 9, hy = y - 10; if (!G) return;
   G.pool(g, x, y + 4, 22, KY.y, 0.6 * sin(PI * f)); G.glow(g, x, y - 8, 16 + 8 * e, KY.y, 0.5 * sin(PI * f));
@@ -958,7 +975,7 @@ X.kind('ky_peel_go', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) 
     beat: function (c) {
       var a = c.ky || { o: [c.ux, c.uy], ca: c.dx, sa: c.dy }, Q = [];
       c.hits(function (x, y) { Q.push([x, y]); c.burst(x, y, [KY.y, KY.c, '#2a2a2a'], c.lite ? 2 : 4, { spd: 60, up: 30, life: 0.4 }); }, 6);
-      c.fx('e3ky_steps', { x: a.o[0], y: a.o[1], ca: a.ca, sa: a.sa, len: 6, dur: 2.6 }); c.fx('ky_run', { x: a.o[0], y: a.o[1], ca: a.ca, sa: a.sa, len: 6, Q: Q, big: big, dur: 1.2 }); c.at(0.16, function (c2) { c2.sfx('step').shake(0.1); });
+      c.fx('e3ky_steps', { x: a.o[0], y: a.o[1], ca: a.ca, sa: a.sa, len: 6, dur: 2.6 }); c.fx('ky_run', { x: a.o[0], y: a.o[1], ca: a.ca, sa: a.sa, len: 6, Q: Q, big: big, dur: 1.2 }); c.fx('e3ky_fin', { x: a.o[0], y: a.o[1], ca: a.ca, sa: a.sa, len: 6, Q: Q, d: 0.3, dur: 2.0 }); c.at(0.16, function (c2) { c2.sfx('step').shake(0.1); });
       c.boom('slam').shake(big ? 0.28 : 0.22).stop(0.05).flash(KY.c, 0.05).light(c.cx, c.cy, 36, KY.y, 0.5, 0.3); K.G.buzz(c, [60, 30, 90]);
     } });
 });
