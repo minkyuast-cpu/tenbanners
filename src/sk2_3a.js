@@ -472,168 +472,129 @@ X.kind('jb_spout', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) { 
     } });
 });
 
-// ── 아카이누: 두 번 터지는 화구, 세 갈래로 솟았다 떨어지는 용암탄 ──
+// ── 아카이누 (셋째 손질에서 붓의 결로 모두 다시 그림 · 붓은 K.G, 주먹은 그림판 fx-palmwind 의 붉은 주먹):
+//   불붙은 붉은 주먹을 치켜들었다 땅에 내리꽂는다. 칠 때마다 용암이 분수처럼 솟고 녹은 덩이가 포물선으로 튄다. 둘레는 검은 껍질 사이로 빛이 흐르는 용암 바다가 된다.
+//   각성은 불타는 주먹 셋이 하늘로 솟았다 유성처럼 떨어지고, 화면 위까지 불기둥이 선다. 박자 · 숫자 · 조각 이름(ak_sea · ak_vent · ak_hail · ak_slag)은 그대로 ──
 (function () {
-var R = Math.round, coal = '#241727', rust = '#a62d24', fire = '#ff4d16', gold = '#ffb620', hot = '#fff5aa', crust;
-function px(g, x, y, w, h, c) { g.fillStyle = c; g.fillRect(R(x), R(y), w, h); }
-// 가까운 두 돌까지의 거리가 엇비슷한 곳이 돌 사이의 틈이다. 이음매 없는 바탕 한 장만 만들어 돌려 쓴다.
-function basalt() {
-  var cv = document.createElement('canvas'), g = cv.getContext('2d'), i, j, x, y, dx, dy, d, a, b, n, seeds = [];
-  cv.width = cv.height = 64;
-  for (i = 0; i < 64; i++) seeds.push([1 + hs(i, 3) * 6, 1 + hs(i, 5) * 6]);
-  for (y = 0; y < 64; y++) for (x = 0; x < 64; x++) {
-    a = b = 999;
-    for (j = (y >> 3) - 1; j <= (y >> 3) + 1; j++) for (i = (x >> 3) - 1; i <= (x >> 3) + 1; i++) {
-      n = seeds[(i & 7) + (j & 7) * 8]; dx = x - i * 8 - n[0]; dy = y - j * 8 - n[1]; d = dx * dx + dy * dy;
-      if (d < a) { b = a; a = d; } else if (d < b) b = d;
-    }
-    d = b - a + 7 * sin(x * PI / 8 + y * PI / 16);
-    px(g, x, y, 1, 1, d < 4 ? gold : d < 14 ? fire : d < 23 ? rust : d < 33 ? '#5c2030' : coal);
-  }
-  return cv;
+var coal = '#1a0c10', rust = '#a62d24', fire = '#ff4d16', gold = '#ffb620', hot = '#fff5aa', AKX = [1, 182, 157, 117], FC = ['#e02a0c', '#ff7a1c', '#ffe27a'];
+function akFist(g, x, y, ang, w, al) {      // 붉은 주먹 한 개 (오른쪽을 본다. 그림이 아직 없으면 불빛 덩이로 대신한다)
+  var im = DS.blImg ? DS.blImg('fx-palmwind') : null, h = w * AKX[3] / AKX[2];
+  g.save(); g.translate(x, y); g.rotate(ang); if (cos(ang) < -0.01) g.scale(1, -1); g.globalAlpha *= al;
+  if (im) { g.imageSmoothingEnabled = true; g.drawImage(im, AKX[0], AKX[1], AKX[2], AKX[3], -w * 0.6, -h / 2, w, h); } else if (K.G) K.G.orb(g, 0, 0, w * 0.24, fire, 1);
+  g.restore();
 }
+function akBlob(G, g, x, y, r, a) { G.glow(g, x, y, r * 2.6, fire, 0.5 * a); G.glow(g, x, y, r * 1.3, gold, a); G.glow(g, x, y, r * 0.6, hot, a); }      // 녹은 덩이: 붉은 번짐 · 금빛 몸 · 흰 심
+// 용암 바다 (바닥): 달아오른 바탕 위에 검은 껍질 조각이 떠 있고, 틈으로 금빛 줄기가 흐른다. 방울이 부풀었다 터진다. 가장자리는 풀린다
 X.kind('ak_sea', { L: 0, ink: true, draw: function (g, p, f, time, V) {
-  var z = V.skZone[p.zid]; if (!z) return;
-  if (!crust) crust = basalt();
-  var a = u01((p.t - 0.15) * 2.3) * u01((p.dur - p.t) * 4), pulse = V.calmN ? 0 : z.pulse;
-  g.save();
-  for (var i = 0; i < p.tiles.length; i++) {
-    var t = p.tiles[i], x = t[0] * 16, y = t[1] * 16, q = (hs(i, 2) + (V.calmN ? 0 : p.t)) % 1;
-    g.globalAlpha = a * 0.9;
-    g.drawImage(crust, x % 64, y % 64, 16, 16, x, y, 16, 16);
-    if (pulse) { g.globalAlpha = a * pulse * 0.35; px(g, x, y, 16, 16, gold); }
+  var z = V.skZone[p.zid], G = K.G; if (!z || !G) return;
+  var a = u01((p.t - 0.15) * 2.3) * u01((p.dur - p.t) * 2.2), pulse = V.calmN ? 0 : z.pulse, tm = V.calmN ? 0 : time, T = p.tiles, i, t, x, y, k, j, an, q;
+  g.save(); g.globalAlpha *= a;
+  for (i = 0; i < T.length; i++) { t = T[i]; x = t[0] * 16 + 8; y = t[1] * 16 + 8; k = g.createRadialGradient(x, y, 0, x, y, 16); k.addColorStop(0, '#160604f4'); k.addColorStop(0.62, '#160604ec'); k.addColorStop(0.86, '#16060470'); k.addColorStop(1, '#16060400'); g.fillStyle = k; g.fillRect(x - 16, y - 16, 32, 32); }      // 식은 검은 바탕 (둥글게 이어져 칸이 보이지 않는다)
+  for (i = 0; i < T.length; i++) { t = T[i]; x = t[0] * 16 + 8; y = t[1] * 16 + 8; k = 0.75 + 0.12 * sin(tm * 2.2 + i) + 0.25 * pulse; G.glow(g, x, y, 15, '#ff3a0c', k); G.glow(g, x + 3 * sin(tm + i), y + 2 * cos(tm * 0.7 + i), 9, fire, k); G.glow(g, x - 2 * sin(tm * 0.8 + i), y, 5, gold, 0.5 + 0.4 * pulse); }      // 달아오른 용암
+  for (i = 0; i < T.length; i++) {                                                                                               // 떠다니는 검은 껍질 조각 (작게 여럿): 어두운 몸에 달아오른 테
+    t = T[i]; x = t[0] * 16 + 8; y = t[1] * 16 + 8;
+    for (j = 0; j < (V.lite ? 2 : 4); j++) { k = i * 4 + j; q = [x + (hs(k, 2) - 0.5) * 14 + sin(tm * 0.5 + k) * 1.2, y + (hs(k, 3) - 0.5) * 13 + cos(tm * 0.4 + k) * 1]; an = hs(k, 4) * PI;
+      g.save(); g.translate(q[0], q[1]); g.rotate(an); g.scale(0.55 + 0.35 * hs(k, 5), 0.45 + 0.25 * hs(k, 5));
+      g.fillStyle = '#ff6a1c'; g.beginPath(); g.moveTo(-5.4, -1); g.lineTo(-1.6, -4.6); g.lineTo(4.4, -3.2); g.lineTo(5.6, 1.6); g.lineTo(0.6, 4.6); g.lineTo(-4.6, 3.2); g.closePath(); g.fill();
+      g.fillStyle = '#24100e'; g.beginPath(); g.moveTo(-4.4, -0.8); g.lineTo(-1.4, -3.6); g.lineTo(3.6, -2.4); g.lineTo(4.6, 1.4); g.lineTo(0.4, 3.6); g.lineTo(-3.6, 2.4); g.closePath(); g.fill();
+      g.fillStyle = '#0e0606'; g.beginPath(); g.moveTo(-3.6, 0.4); g.lineTo(3.8, 1.2); g.lineTo(0.4, 3); g.lineTo(-3, 2); g.closePath(); g.fill(); g.restore(); }
+  }
+  for (i = 0; i < T.length; i++) {                                                                                               // 틈을 흐르는 금빛 줄기와 터지는 방울
+    t = T[i]; x = t[0] * 16 + 8; y = t[1] * 16 + 8; an = hs(i, 6) * PI * 2;
+    G.streak(g, x - cos(an) * 7, y - sin(an) * 6, x + cos(an) * 7, y + sin(an) * 6, 0.9, gold, 0.55 + 0.3 * sin(tm * 3 + i * 1.7) + 0.3 * pulse);
     if (V.lite && i % 2) continue;
-    x += 5 + R(hs(i, 6) * 6); y += 6 + R(hs(i, 9) * 6);
-    g.globalAlpha = a * (1 - q * q);
-    px(g, x - 3, y, 7, 2, fire); px(g, x - 2, y - R(3 * q), 4, 3, gold);
-    px(g, x - 1, y - R(5 * q), 2, 1, hot);
+    q = (hs(i, 8) + tm * (0.5 + 0.3 * hs(i, 9))) % 1; k = [x + (hs(i, 10) - 0.5) * 10, y + (hs(i, 11) - 0.5) * 8];
+    if (q < 0.8) { akBlob(G, g, k[0], k[1] - 2 * q, 0.8 + 2 * q, 0.9); } else { G.ring(g, k[0], k[1] - 2, 2 + 8 * (q - 0.8) * 5, gold, 1 - (q - 0.8) * 5, { w: 0.9, core: false }); G.streak(g, k[0], k[1] - 2, k[0], k[1] - 2 - 9 * (q - 0.8) * 5, 0.9, hot, 1 - (q - 0.8) * 5); }
   }
   g.restore();
 } });
-// 돌기둥 뒤에서 새어 나온 용암이 치솟았다 떨어진다. 흩어지는 연기는 그 뒤에 남는다.
-X.kind('ak_vent', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
-  var calm = V.calmN, lean = calm || V.lite, peak = p.beat === 2, h = (peak ? 52 : p.beat ? p.big ? 26 : 42 : 28) * (calm ? 0.6 : 1);
-  var lift = calm ? 0.8 : out(u01(f * 5)) * (1 - u01((f - 0.25) * 1.8)), a = u01((1 - f) * 3);
-  g.save(); g.translate(R(x), R(y + 4));
-  for (var s = -1; s <= 1; s += 2) {
-    g.save(); g.scale(s, 1);
-    var root = p.beat ? 19 : 12, i, j, u, v, r;
-    if (!lean) for (i = 0; i < 5; i++) {
-      u = root + 4 * i + f * 6; v = -f * (19 + 19 * hs(i, s)); r = 3 + R(hs(i, 7) * 4 + f * 3);
-      g.globalAlpha = a * 0.7;
-      px(g, u - r, v - r + 2, 2 * r, 2 * r - 3, coal); px(g, u - r + 2, v - r, 2 * r - 4, r, '#57404d');
-      px(g, u - r + 3, v + r - 3, r, 2, rust);
-    }
-    g.globalAlpha = a;
-    for (i = 0; i < (lean ? 2 : 3); i++) {
-      var H = R(h * lift * (i === 1 ? 1 : i ? 0.61 : 0.73) * (s === 1 ? 0.9 : 1)), step = lean ? 3 : 2;
-      for (j = 0; j < H; j += step) {
-        r = R(1 + (1 - j / H) * (peak ? 7 : 5));
-        u = root + (i - 1) * 6 + j * (i * 0.38 - 0.12) + sin(j * 0.31 + i + lift * 6) * 1.7;
-        px(g, u - r, -j, r * 2, step, fire);
-        px(g, u - r + 1, -j, r, step, j < H * 0.5 ? hot : gold);
-      }
-    }
-    for (i = 0; i < 5; i++) {
-      var height = R((5 + 12 * hs(i, s)) * (calm ? 0.6 : out(u01(6 * f))) * (peak ? 1.36 : 1));
-      u = root - 10 + 5 * i;
-      for (j = 0; j < height; j += 3) {
-        v = u + R(j * i * 0.14);
-        px(g, v, -j, 6, 3, coal); px(g, v, -j, 2, 3, j < 5 ? fire : rust);
-        if (j + 3 >= height) px(g, v, -j, 5, 1, gold);
-      }
-    }
-    if (!calm) for (i = 0; i < (lean ? 4 : 14); i++) {
-      var q = u01(f * (1 + hs(i, s) * 0.55));
-      u = root + (40 * hs(i, s + 5) - 9) * q; v = -(h * 0.6 + 22 * hs(i, s + 8)) * 4 * q * (1 - q);
-      px(g, u, v, 2, 3, i % 2 ? coal : fire); px(g, u, v, 2, 1, hot);
-    }
-    g.restore();
+// 분화 (박자마다): 불붙은 주먹이 내리꽂히고, 용암 분수와 녹은 덩이가 솟았다 떨어진다. 마지막(각성의 셋째)은 화면 위까지 서는 불기둥
+X.kind('ak_vent', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G) return;
+  var t = f * p.dur, tm = V.calmN ? 0 : time, peak = p.beat === 2, s = p.s || 1, fx0 = x + s * (peak ? 0 : 11), gy = y + 5, R0 = peak ? 1.5 : p.fin ? 1.45 : p.beat ? 1.2 : 0.9, lift = V.calmN ? 0.7 : G.out(u01(t / 0.12)) * (1 - u01((t - 0.2) / (p.dur - 0.2))), a = u01((p.dur - t) * 4), i, q, an, d, hx, hy, k, top;
+  g.save(); g.globalAlpha *= a;
+  if (!peak && t < 0.16) { k = u01(t / 0.07); akFist(g, fx0 - s * 4, gy - 6 - 26 * (1 - k) * (1 - k), s > 0 ? 1.15 : PI - 1.15, 30, 1 - u01((t - 0.1) / 0.06)); }      // 내리꽂히는 주먹
+  if (t < 0.12) G.glow(g, fx0, gy - 4, 34 * R0, hot, (1 - t / 0.12) * 0.7);
+  if (p.fin && !peak) { G.pillar(g, fx0, gy, 7 + 9 * lift, 96 * G.back(u01(t / 0.16)), fire, 0.8 * lift + 0.1); G.pillar(g, fx0, gy, 3 + 5 * lift, 84 * G.back(u01(t / 0.16)), gold, 0.75 * lift); }      // 기본의 끝: 낮은 불기둥
+  if (peak) { top = Math.max(110, y - V.cam.y + 20); G.pillar(g, x, gy, 9 + 12 * lift, top * G.back(u01(t / 0.16)), fire, 0.85 * lift + 0.1); G.pillar(g, x, gy, 4 + 6 * lift, top * 0.92 * G.back(u01(t / 0.16)), gold, 0.8 * lift); }
+  for (i = -1; i <= 1; i++) G.fire(g, fx0 + i * 10 * R0, gy + 2, 11 * R0, (i ? 24 : 40) * R0 * lift + 4, tm * 2.4 + i, 5 + i + p.beat, i ? 0.45 : 0.6, FC);      // 용암 분수
+  for (i = 0; i < (V.lite ? 5 : 11); i++) {                                                                                       // 포물선으로 튀는 녹은 덩이
+    q = u01(t / (p.dur * (0.75 + 0.25 * hs(i, 3)))); if (q >= 1) continue; an = (i + hs(i, 4)) / 11 * PI * 2; d = (22 + 30 * hs(i, 5)) * R0;
+    hx = fx0 + cos(an) * d * q; hy = gy + sin(an) * d * q * 0.5 - (30 + 34 * hs(i, 6)) * R0 * 4 * q * (1 - q);
+    k = Math.max(0, q - 0.12); G.streak(g, fx0 + cos(an) * d * k, gy + sin(an) * d * k * 0.5 - (30 + 34 * hs(i, 6)) * R0 * 4 * k * (1 - k), hx, hy, 1.6, fire, 0.8); akBlob(G, g, hx, hy, 1.6 + 1.4 * hs(i, 7), 1);
   }
+  if (!V.lite) for (i = 0; i < 3; i++) { k = u01(t / p.dur); G.soft(g, fx0 + (i - 1) * 11 * R0, gy - 14 - 26 * k - i * 5, 7 + 9 * k, i % 2 ? '#3a2a2e' : '#1c1216', 0.45 * (1 - k)); }      // 검은 김
   g.restore();
 } });
-// 밀려난 자리까지 식어 가는 불똥. 움직이지 못한 적에게는 꼬리를 붙이지 않는다.
+// 밀려난 자리까지 튀는 녹은 덩이 (한 조각이 모두 그린다)
 X.kind('ak_slag', { L: 1, ink: true, draw: function (g, p, f) {
-  g.save(); g.globalAlpha = 1 - f * f;
-  for (var i = 0; i < p.pts.length; i++) {
-    var t = p.pts[i];
-    for (var j = 0; j < 6; j++) {
-      var k = u01(out(f) - j * 0.08);
-      px(g, tx(t[0] + (t[2] - t[0]) * k), tx(t[1] + (t[3] - t[1]) * k) - sin(PI * k) * (3 + j), 3, 2, j < 2 ? hot : j < 4 ? gold : fire);
-    }
-  }
+  var G = K.G; if (!G) return; var k = out(f), k0 = Math.max(0, k - 0.35), i, t;
+  g.save(); g.globalAlpha *= 1 - f * f;
+  for (i = 0; i < p.pts.length; i++) { t = p.pts[i]; G.streak(g, tx(t[0] + (t[2] - t[0]) * k0), tx(t[1] + (t[3] - t[1]) * k0) - 6 - sin(PI * k0) * 5, tx(t[0] + (t[2] - t[0]) * k), tx(t[1] + (t[3] - t[1]) * k) - 6 - sin(PI * k) * 5, 1.8, fire, 0.9); akBlob(G, g, tx(t[0] + (t[2] - t[0]) * k), tx(t[1] + (t[3] - t[1]) * k) - 6 - sin(PI * k) * 5, 1.8, 1); }
   g.restore();
 } });
+// 유성 화산 (각성): 불타는 붉은 주먹 셋이 하늘로 솟았다 유성처럼 떨어진다. 불꼬리와 떨어질 자리의 붉은 그림자
 X.kind('ak_hail', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
-  var calm = V.calmN, q = calm ? 0.68 : f, arc = 4 * q * (1 - q);
-  g.save(); g.globalAlpha = calm ? 0.8 * fade(f, 0.2, 0.3) : 1;
-  for (var i = -1; i <= 1; i++) {
-    var u = R(x + i * (q * 16 + arc * 19)), v = R(y + (i ? 0 : q * 16) - arc * (calm ? 27 : i ? 30 + 5 * i : 53));
-    var r = (i ? 6 : 9) + R(q * 3), tail = R(r * (calm ? 1 : 1.6 + abs(q - 0.4) * 5)), j, w;
-    for (j = 0; j < tail; j += 2) {
-      w = Math.max(1, R(r * (1 - j / tail) + sin(j * 0.5 + q * 18)));
-      var b = u + R(i * j * (q < 0.45 ? -0.6 : 0.42)), l = v + (q < 0.45 ? j : -j);
-      px(g, b - w, l, w * 2, 2, fire); px(g, b - R(w / 2), l, w, 2, gold);
-      if (!V.lite && !calm && j % 6 === 0) px(g, b + (j % 4 ? w + 2 : -w - 3), l, 2, 4, gold);
-    }
-    for (j = -r; j <= r; j++) {
-      w = R(sqrt(r * r - j * j) * 0.86 + hs(j, i));
-      px(g, u - w - 2, v + j, 2 * w + 4, 1, j < 0 ? gold : hot);
-      px(g, u - w, v + j, 2 * w, 1, j > 0 ? gold : fire);
-    }
-    for (j = 0; j < 6; j++) {
-      var an = j * PI / 3 + q * 2, m = u + r * cos(an) * 0.62, n = v + r * sin(an) * 0.6;
-      w = R(r * (0.36 + hs(j, i) * 0.32));
-      px(g, m - w / 2, n - w / 2 + 1, w, w - 1, coal);
-      px(g, m - w / 2 + 1, n - w / 2, w - 1, 2, rust);
-    }
-    px(g, u - 2, v, 4, 2, hot); px(g, u + 1, v - 2, 3, 2, hot);
+  var G = K.G; if (!G) return; var calm = V.calmN, q = calm ? 0.68 : f, arc = 4 * q * (1 - q), tm = calm ? 0 : time, i, u, v, u0, v0, q0, an, w;
+  g.save(); g.globalAlpha *= calm ? 0.8 * fade(f, 0.2, 0.3) : u01(f * 8);
+  for (i = -1; i <= 1; i++) {
+    u = x + i * (q * 18 + arc * 17); v = y + (i ? 0 : q * 14) - arc * (calm ? 27 : i ? 34 + 5 * i : 56) - 6; q0 = Math.max(0, q - 0.06); w = 4 * q0 * (1 - q0);
+    u0 = x + i * (q0 * 18 + w * 17); v0 = y + (i ? 0 : q0 * 14) - w * (calm ? 27 : i ? 34 + 5 * i : 56) - 6; an = Math.atan2(v - v0, u - u0);
+    if (q > 0.5) { G.soft(g, x + i * 18, y + (i ? 6 : 20), 10 + 6 * q, '#120402', 0.5 * (q - 0.5) * 2, 0.5); G.ring(g, x + i * 18, y + (i ? 6 : 20), 16 - 8 * (q - 0.5) * 2, fire, 0.7 * (q - 0.5) * 2, { w: 1.2 }); }      // 떨어질 자리
+    for (w = 7; w >= 1; w--) { G.glow(g, u - cos(an) * w * 6.5, v - sin(an) * w * 6.5 + sin(tm * 30 + w) * 1.2, (i ? 9 : 12) * (1 - w / 9), w > 4 ? '#e02a0c' : fire, 0.75 * (1 - w / 8)); if (w < 5) G.glow(g, u - cos(an) * w * 6, v - sin(an) * w * 6, (i ? 5 : 7) * (1 - w / 6), gold, 0.8 * (1 - w / 5)); }      // 불꼬리: 붉은 번짐에서 금빛 심지로
+    G.glow(g, u, v, (i ? 15 : 20), fire, 0.7); akFist(g, u, v, an, i ? 26 : 34, 1);
+    if (!V.lite) { G.fire(g, u - cos(an) * 8, v - sin(an) * 8 + 5, 9, 12, tm * 2.6 + i, i + 4, 0.8, FC); G.sparks(g, u - cos(an) * 10, v - sin(an) * 10, (tm * 3 + i * 0.3) % 1, i + 7 + Math.floor(tm * 3), hot, { n: 4, r: 12, up: 0.2, len: 4, w: 0.9 }); }
   }
   g.restore();
 } });
-// 둘째 마당에서 더한 것 (붓은 K.G): 끓어오르는 주먹과 발밑의 열기, 칠 때마다 번지는 불 고리, 용암 바다 위의 붉은 빛 · 불티 · 김
+// 여는 장면: 불붙은 붉은 주먹을 치켜든다. 발밑이 달아오르고 금이 번지며 용암 방울이 떨어진다
 X.kind('ak_fist', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
-  var G = K.G; if (!G) return; var q = G.io(f), a = fade(f, 0.12, 0.15), tm = V.calmN ? 0 : time, hx = x + p.s * 8, hy = y - 8, i, k;
-  g.save(); g.globalAlpha *= a; G.soft(g, x, y + 4, 28, '#120402', 0.6, 0.6); G.pool(g, x, y + 4, 22 + 10 * q, fire, 0.5 + 0.3 * q);
-  G.ring(g, x, y + 5, 40 - 28 * q, gold, 0.3 + 0.4 * q, { w: 1.2 });
-  G.fire(g, hx, hy + 6, 12 + 6 * q, 14 + 14 * q, tm * 2, 4, 0.9); G.orb(g, hx, hy, 3 + 4 * q, fire, 1);
-  for (i = 0; i < 3; i++) { k = (tm * 1.4 + i / 3) % 1; G.glow(g, hx + (i - 1) * 3, hy + 4 + 12 * k, 2.2 * (1 - k) + 0.6, gold, 1 - k); }      // 떨어지는 용암 방울
-  if (!V.lite) G.embers(g, x, y + 6, 36, 40, tm * 1.6, 5, gold, 8, 0.9);
+  var G = K.G; if (!G) return; var q = G.io(f), a = fade(f, 0.12, 0.1), tm = V.calmN ? 0 : time, hx = x + p.s * 10, hy = y - 12 - 10 * q, i, k;
+  g.save(); g.globalAlpha *= a; G.soft(g, x, y + 4, 30, '#120402', 0.65, 0.6); G.pool(g, x, y + 4, 22 + 12 * q, fire, 0.5 + 0.35 * q); G.crack(g, x, y, 14 + 18 * q, 5, 0.8 * q, fire);
+  G.ring(g, x, y + 5, 42 - 28 * q, gold, 0.3 + 0.4 * q, { w: 1.2 });
+  G.fire(g, hx, hy + 9, 15 + 6 * q, 20 + 16 * q, tm * 2.2, 4, 0.85, FC); G.glow(g, hx, hy, 16 + 6 * q, fire, 0.6); akFist(g, hx, hy, p.s > 0 ? -1.1 : PI + 1.1, 22 + 8 * G.back(f / 0.4), 1);
+  for (i = 0; i < 3; i++) { k = (tm * 1.4 + i / 3) % 1; akBlob(G, g, hx + (i - 1) * 4, hy + 6 + 16 * k, 1.8 * (1 - k) + 0.5, 1 - k); }      // 떨어지는 용암 방울
+  if (!V.lite) G.embers(g, x, y + 6, 36, 44, tm * 1.6, 5, gold, 8, 0.9);
   g.restore();
 } });
-X.kind('ak_pound', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
-  var G = K.G; if (!G) return; var e = f, r = p.r;
-  if (f < 0.2) G.glow(g, x, y - 2, r * 0.8, hot, (1 - f / 0.2) * 0.8);
-  G.ring(g, x, y + 4, 8 + r * 1.1 * out(e), fire, (1 - e) * (1 - e), { w: 6 * (1 - e) + 1 }); if (f > 0.1) G.ring(g, x, y + 4, 6 + r * 0.8 * out((f - 0.1) / 0.9), gold, (1 - f) * 0.8, { w: 2 });
-  G.fire(g, x, y + 6, r * 0.9, r * 0.5 * sin(PI * u01(f * 1.4)), (V.calmN ? 0 : time) * 2, 7 + p.i, 0.8 * (1 - f));
-  if (!V.lite) { G.sparks(g, x, y, e, 9 + p.i, hot, { n: 14, r: r * 1.1, up: 1, len: 7, grav: 40 }); G.debris(g, x, y + 4, e, 13 + p.i, coal, { n: 8, r: r, h: 26, s: 3, dark: '#00000088' }); }
+// 친 자리: 퍼지는 불 고리 둘, 튀는 불티와 검은 돌, 구워 둔 금이 달아올랐다 식는다
+X.kind('ak_pound', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G) return; var t = f * p.dur, e = u01(t / 0.6), r = p.r, hot2 = 1 - u01((t - 0.2) / (p.dur - 0.5)), fo = u01((p.dur - t) / 0.5);
+  g.save(); g.globalAlpha *= fo; G.soft(g, x, y + 4, r * 1.1, '#0c0302', 0.7, 0.7);
+  if (!p.bk) p.bk = shCrater(r * 1.05, [fire, gold, hot]); if (p.bk) { g.imageSmoothingEnabled = true; g.drawImage(p.bk[0], x - p.bk[2], y + 4 - p.bk[2], p.bk[2] * 2, p.bk[2] * 2); if (hot2 > 0) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha *= hot2 * 0.65; g.drawImage(p.bk[1], x - p.bk[2], y + 4 - p.bk[2], p.bk[2] * 2, p.bk[2] * 2); g.restore(); } }
+  g.restore();
+  if (e < 1) { G.ring(g, x, y + 4, 8 + r * 1.15 * out(e), fire, (1 - e) * (1 - e), { w: 6 * (1 - e) + 1 }); if (e > 0.1) G.ring(g, x, y + 4, 6 + r * 0.85 * out((e - 0.1) / 0.9), gold, (1 - e) * 0.8, { w: 2 });
+    if (!V.lite) { G.sparks(g, x, y, e, 9 + p.i, hot, { n: 14, r: r * 1.1, up: 1, len: 7, grav: 40 }); G.debris(g, x, y + 4, e, 13 + p.i, '#3a2028', { n: 8, r: r, h: 26, s: 3, dark: '#00000088' }); } }
 } });
+// 용암 바다 위의 붉은 빛, 떠오르는 불티, 피어오르는 검은 김
 X.kind('ak_heat', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   var G = K.G; if (!G) return; var a = fade(f, 0.08, 0.25), tm = V.calmN ? 0 : time, r = 46, i, k;
-  g.save(); g.globalAlpha *= a; G.glow(g, x, y + 4, r * 1.25, fire, 0.22 + 0.06 * sin(tm * 3), 0.8);
+  g.save(); g.globalAlpha *= a; G.glow(g, x, y + 4, r * 1.25, fire, 0.2 + 0.06 * sin(tm * 3), 0.8);
   if (!V.lite) { G.embers(g, x, y + 24, r * 2, 60, tm * 1.1, 17, gold, 14, 0.9);
-    for (i = 0; i < 5; i++) { k = (tm * 0.22 + hs(i, 3)) % 1; G.soft(g, x + (hs(i, 5) - 0.5) * r * 1.6 + sin(tm + i) * 3, y + 6 - k * 46, 7 + 8 * k, '#3a2a2a', 0.28 * sin(PI * k)); } }      // 피어오르는 김
+    for (i = 0; i < 5; i++) { k = (tm * 0.22 + hs(i, 3)) % 1; G.soft(g, x + (hs(i, 5) - 0.5) * r * 1.6 + sin(tm + i) * 3, y + 6 - k * 46, 7 + 8 * k, '#3a2a2a', 0.26 * sin(PI * k)); } }
   g.restore();
 } });
 [false, true].forEach(function (big) {
   var B = DS.SKILLS[DS.wiUlt('akainu', big)].beats;
   K.reg('akainu', big, { motion: big ? '용암 주먹을 하늘로 쏘아 떨어뜨리기' : '땅을 두 번 쳐 용암 바다 만들기',
-    cast: function (c) { con(c); c.dim(B[B.length - 1] + 0.8).castPose('#ff5a1f').sfx('fire');
-      c.fx('ak_fist', { x: c.ux, y: c.uy, s: c.dx < 0 ? -1 : 1, dur: B[0] + 0.05 }); K.G.buzz(c, [14, 40, 14, 40, 14]);
-      if (!c.calm) c.pose('hop', B[0], 2); },
+    cast: function (c) { con(c); c.dim(B[B.length - 1] + 0.8).castPose('#ff5a1f').sfx('fire'); c.aks = c.dx < 0 ? -1 : 1;
+      c.fx('ak_fist', { x: c.ux, y: c.uy, s: c.aks, dur: B[0] + 0.03 }); K.G.buzz(c, [14, 40, 14, 40, 14]);
+      if (!c.calm) c.pose('hop', B[0], 3); },
     beat: function (c, i, L) {
-      var pts = [];
-      c.fx('ak_vent', { x: c.ux, y: c.uy, beat: i, big: big, dur: L ? 0.84 : i ? 0.63 : 0.42 });
-      if (i < 2) c.fx('crack', { x: c.ux, y: c.uy, r: 36, n: 7, c: '#ff7a2a', dur: 0.56 });
+      var pts = [], s = c.aks || 1;
+      c.fx('ak_pound', { x: c.ux + (i === 2 ? 0 : s * 0.7), y: c.uy, r: i === 2 ? 52 : i ? 44 : 34, i: i, dur: L ? 2.4 : 1.2 });
+      c.fx('ak_vent', { x: c.ux, y: c.uy, beat: i, big: big, s: i === 1 ? -s : s, fin: L, dur: L ? 0.9 : i ? 0.66 : 0.5 });
       c.hits(function (x, y, n, u) {
         if (i === 1 && !c.calm && (x !== u.x || y !== u.y)) pts.push([x, y, u.x, u.y]);
-        c.burst(x, y, [fire, hot, coal], c.calm ? 1 : c.lite ? 2 : 5, { spd: 40, up: 60, life: 0.5, grav: 120 });
+        c.burst(x, y, [fire, hot, '#3a2028'], c.calm ? 1 : c.lite ? 2 : 4, { spd: 40, up: 60, life: 0.5, grav: 120 });
       }, 8);
       if (pts.length) c.fx('ak_slag', { x: c.ux, y: c.uy, pts: pts, dur: 0.34 });
-      if (big && i === 1) c.hail = c.fx('ak_hail', { x: c.ux, y: c.uy, dur: B[2] - B[1] });
-      c.fx('ak_pound', { x: c.ux, y: c.uy, r: i === 2 ? 50 : i ? 44 : 34, i: i, dur: 0.6 }); c.light(c.ux, c.uy, 44, fire, 0.7, 0.4); if (i) c.stop(L ? 0.07 : 0.04).flash(hot, L ? 0.07 : 0.04);
+      if (big && i === 1) { c.hail = c.fx('ak_hail', { x: c.ux, y: c.uy, dur: B[2] - B[1] }); }
+      c.light(c.ux, c.uy, 44, fire, 0.7, 0.4); if (i) c.stop(L ? 0.08 : 0.04).flash(hot, L ? 0.08 : 0.04); if (L) c.wash(fire, 0.08, 0.6);
+      if (!c.calm) c.pose(i === 1 ? 'sink' : 'hop', 0.3, 3);
       K.G.buzz(c, L ? [80, 40, 150] : i ? 50 : 30);
-      c.boom(i === 2 ? 'boom' : i ? 'quakeHit' : 'slam').shake(i === 2 ? 0.36 : i ? 0.28 : 0.16);
+      c.boom(i === 2 ? 'boom' : i ? 'quakeHit' : 'slam').shake(i === 2 ? 0.42 : i ? 0.3 : 0.18);
+      if (L) [0.2, 0.42].forEach(function (d, j) { c.at(d, function (c2) { c2.shake(0.18 - 0.06 * j); }); });
     },
     cancel: function (c) { if (c.hail) c.hail.t = c.hail.dur; },
     zone: function (c, e) { c.fx('ak_sea', { x: c.cx, y: c.cy, tiles: e.tiles, zid: e.zid, dur: e.dur }); c.fx('ak_heat', { x: c.cx, y: c.cy, dur: e.dur }); } });
