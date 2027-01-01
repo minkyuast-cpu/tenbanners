@@ -948,7 +948,7 @@ kind('d5po_chi', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {   
   var G = K.G; if (!G) return; var L0 = V.cam.x - 10, W0 = V.W / V.k + 20, top = V.cam.y + 60 / V.k, t = f * p.dur, cool = 1 - u01((t - 1.4) / (p.dur - 1.4)), i, q;
   G.soft(g, x, y + 4, 56, '#141004', 0.55 * cool, 0.5); G.glow(g, x, y + 4, 54, '#ffc830', 0.45 * cool, 0.5); G.ring(g, x, y + 4, 44, '#ffe890', 0.7 * cool, { w: 2 });
   for (i = 0; i < 4; i++) { q = ((t * 0.45 + i / 4) % 1); G.ring(g, x, y + 4, 12 + 190 * q, i % 2 ? '#fff4c0' : '#ffc830', (1 - q) * (1 - q) * 0.8 * cool, { w: 5 * (1 - q) + 1, sq: 0.7 }); }
-  if (V.calmN) return; G.drift(g, L0 + W0 / 2, top + 110, W0, 240, time, 21, ['#4aa84a', '#8ad86a', '#2a7a3a'], V.lite ? 12 : 24, Math.min(1, t * 3) * cool, { s: 4.4, fall: 0.45, sway: 14 });
+  if (V.calmN) return;
   G.embers(g, x, y - 20, 150, 150, time, 3, '#ffe890', 12, cool);
 } });
 if (K.w5last) { K.w5last('edward', function (c) { c.fx('d5ed_arc', { x: c.cx, y: c.cy, dur: 4.2 }); });
@@ -960,9 +960,8 @@ function d5rock(g, x, y, r) { g.fillStyle = '#1c1814'; g.beginPath(); g.ellipse(
 kind('d5al_rubble', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 알폰스: 돌기둥이 무너져 돌무더기와 흙먼지로 오래 남고, 돌조각이 화면 위에서 떨어진다. 연성의 빛이 돌 사이에 남는다
   var G = K.G; if (!G) return; var L0 = V.cam.x - 10, W0 = V.W / V.k + 20, top = V.cam.y + 60 / V.k, t = f * p.dur, cool = 1 - u01((t - 1.4) / (p.dur - 1.4)), i, q; var k = out(u01(t / 0.3));
   G.soft(g, x, y + 4, 62, '#101014', 0.7 * cool, 0.5); G.crack(g, x, y + 2, 46, 55, 0.9 * cool, p.col); G.glow(g, x, y + 4, 46, p.col, 0.35 * cool, 0.5);
-  g.save(); g.globalAlpha *= cool; for (i = 0; i < 11; i++) { q = hs(i, 3) * TAU; var d = (8 + 40 * hs(i, 5)) * k; d5rock(g, x + cos(q) * d, y + 6 + sin(q) * d * 0.45, 4 + 5 * hs(i, 7)); } g.restore();
-  if (V.calmN) return; if (G.dust) G.dust(g, x, y + 6, u01(t / 2.8), 57, 0.65 * cool, 1.5);
-  G.drift(g, L0 + W0 / 2, top + 110, W0, 240, time * 1.8, 59, ['#5a5a64', '#8a8890', '#c8c8d0'], V.lite ? 10 : 20, Math.min(1, t * 3) * cool, { s: 3.2, fall: 1, sway: 2 });
+  g.save(); g.globalAlpha *= cool; for (i = 0; i < 18; i++) { q = hs(i, 3) * TAU; var d = (8 + 74 * hs(i, 5)) * k; d5rock(g, x + cos(q) * d, y + 6 + sin(q) * d * 0.45, 4 + 7 * hs(i, 7)); } g.restore();
+  if (V.calmN) return; 
 } });
 kind('d5rz_shots', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 리자: 화면 끝에서 날아오는 늦은 탄 다섯 발의 빛줄과, 달아오른 탄 자국, 화면 위까지 오르는 화약 연기
   var G = K.G; if (!G) return; var L0 = V.cam.x - 10, W0 = V.W / V.k + 20, top = V.cam.y + 60 / V.k, t = f * p.dur, cool = 1 - u01((t - 1.4) / (p.dur - 1.4)), i, q; var n = 7;
@@ -1007,7 +1006,7 @@ kind('d5tl_gouge', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) { 
   G.soft(g, x, y + 4, 60, '#0e0814', 0.7 * cool, 0.5); for (i = 0; i < 3; i++) d5gouge(g, x + (i - 1) * 4, y + 4 + (i - 1) * 9, p.a - 0.25, 40 * k, 6, '#c87aff', 1, cool);
   G.glow(g, x, y + 4, 48, '#8a4ad8', 0.35 * cool, 0.5);
   if (pk > 0) { G.pillar(g, x, y + 4, 26 * pk, y + 4 - top2, '#4a1a8a', 0.7 * pk); G.pillar(g, x, y + 4, 14 * pk, y + 4 - top2, '#c87aff', 0.85 * pk); G.pillar(g, x, y + 4, 4 * pk, y + 4 - top2, '#f4e0ff', 0.9 * pk); }
-  if (V.calmN) return; if (G.dust) G.dust(g, x, y + 8, u01(t / 2.6), 69, 0.5 * cool, 1.2); G.embers(g, L0 + W0 / 2, top + 120, W0, 240, time * 1.3, 71, '#d8a0ff', V.lite ? 10 : 22, cool);
+  if (V.calmN) return; G.embers(g, L0 + W0 / 2, top + 120, W0, 240, time * 1.3, 71, '#d8a0ff', V.lite ? 10 : 22, cool);
 } });
 kind('d5tg_twist', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 타이그리스: 비틀어 날린 자리에서 주황 회오리가 화면 위까지 오래 돌아 오르고, 발톱 골이 남는다
   var G = K.G; if (!G) return; var L0 = V.cam.x - 10, W0 = V.W / V.k + 20, top = V.cam.y + 60 / V.k, t = f * p.dur, cool = 1 - u01((t - 1.4) / (p.dur - 1.4)), i, q; var H = (y + 4 - (V.cam.y - 14)) * out(u01(t / 0.4)), j, al = cool * (1 - u01((t - 2.2) / 1.4) * 0.6);
