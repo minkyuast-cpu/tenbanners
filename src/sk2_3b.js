@@ -642,23 +642,63 @@ X.kind('az_punch', { L: 1, draw: function (g, p, f, time, V, x, y) {
     beat: function (c) { c.hits(function (x, y) { c.burst(x, y, ['#5ac8ff', '#e8f8ff'], c.lite ? 2 : 4, { spd: 50, up: 20, life: 0.35 }); }, 10); c.boom('punch').shake(0.16).light(c.ux, c.uy, 40, '#5ac8ff', 0.5, 0.4); } });
 });
 
-// ── 네즈코: 분홍 불꽃 꽃이 터지고, 변신 중 발차기마다 분홍 불 ──
-X.kind('nz_bloom', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a = f < 0.3 ? 1 : (1 - f) / 0.7, R = (p.r || 34) * out(u01(f / 0.35)), i;
-  g.save(); g.translate(x, y - 6);
-  for (i = 0; i < 8; i++) { var an = i / 8 * PI * 2 + f; g.globalAlpha = a * 0.75; g.fillStyle = i % 2 ? '#ff6aa8' : '#ff9ac4'; g.beginPath(); ell(g, cos(an) * R * 0.55, sin(an) * R * 0.3, R * 0.32, R * 0.14, an, 0, PI * 2); g.fill(); }
-  g.globalAlpha = a; g.fillStyle = '#ffd0e4'; g.beginPath(); ell(g, 0, 0, R * 0.2, R * 0.12, 0, 0, PI * 2); g.fill();
+// ── 네즈코 (8.9.32 다시 그림 · 붓은 K.G): 분홍 핏방울이 둘레로 튀어 땅에 맺히고, 한꺼번에 불이 붙어 꽃으로 핀다. 가운데 큰 불꽃 꽃, 흩날리는 꽃잎, 천천히 잦아드는 분홍 불.
+//   혈귀 모습인 동안은 발밑에 분홍 불이 따라다닌다. 박자와 숫자는 그대로 ──
+var NZ = { d: '#ff2a7a', p: '#ff6aa8', l: '#ff9ac4', w: '#ffe4f0', dk: '#1a0610' }, NZ_R = 40;
+function nzFlower(g, x, y, R, rot, a, n) {      // 불꽃 꽃 한 송이: 짙은 테 · 분홍 꽃잎 · 밝은 속 · 흰 심줄 (위에서 본 꼴이라 살짝 눕혔다). 빛으로 겹치지 않는다: 겹치면 흰 덩어리가 된다
+  if (!(a > 0) || !(R > 0.5)) return; var L, i, an, k, A;
+  K.G.glow(g, x, y, R * 1.1, NZ.d, a * 0.35, 0.66);
+  g.save(); A = g.globalAlpha; g.translate(x, y); g.scale(1, 0.66);
+  for (L = 0; L < 4; L++) { k = [1.12, 1, 0.62, 0.24][L]; g.fillStyle = [NZ.d, NZ.p, NZ.l, NZ.w][L]; g.globalAlpha = A * a * [0.6, 0.92, 0.9, 0.9][L];
+    for (i = 0; i < n; i++) { an = rot + i / n * PI * 2; g.beginPath(); g.ellipse(cos(an) * R * 0.52 * (L < 2 ? k : 0.9), sin(an) * R * 0.52 * (L < 2 ? k : 0.9), R * 0.5 * k, R * 0.2 * k, an, 0, PI * 2); g.fill(); } }
+  g.restore(); K.G.glow(g, x, y, R * 0.22, NZ.w, a * 0.8);
+}
+// 바닥: 그을린 둘레, 튀어 맺힌 핏방울, 불이 붙은 뒤의 작은 꽃과 분홍 불, 흩날리는 꽃잎
+X.kind('nz_field', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G, a = p.track; if (!G || a.cancel) return;
+  var t = f * p.dur, tm = V.calmN ? 0 : time, end = a.end != null, ue = end ? V.gclk - a.end : 0, fo = u01((p.dur - t) / 1.0), hot = end ? 1 - u01(ue / 1.8) : 0, n = V.lite ? 7 : 13, i, an, d, px, py, q;
+  g.save(); g.globalAlpha *= u01(t * 10) * fo;
+  G.soft(g, x, y + 3, NZ_R * 1.5 * G.out(t / 0.3), NZ.dk, 0.6, 0.8); G.ring(g, x, y + 3, NZ_R * G.out(t / 0.3), NZ.p, end ? 0.5 * hot : 0.5, { w: 1.2, sq: 0.8 });
+  for (i = 0; i < n; i++) { an = hs(i, 2) * PI * 2; d = NZ_R * (0.35 + 0.6 * hs(i, 3)); q = G.out(u01((t - 0.04 - i * 0.012) / 0.26)); px = x + cos(an) * d * q; py = y + 3 + sin(an) * d * q * 0.8 - sin(PI * q) * 12;
+    if (!end) { G.glow(g, px, py, 3.2, NZ.d, 0.9 * u01(q * 4)); G.glow(g, px, py, 1.4, NZ.w, 0.9 * u01(q * 4)); }
+    else { q = u01((ue - hs(i, 5) * 0.12) / 0.25); nzFlower(g, px, py, 9 * G.back(q) * (0.7 + 0.3 * hot), i + tm * 0.5, hot, 5); G.fire(g, px, py + 2, 6, 9 + 5 * hs(i, 7), tm * 1.7 + i, i, 0.7 * hot * q, [NZ.d, NZ.p, NZ.w]); } }
+  if (end && !V.lite) { G.drift(g, x, y + 14, NZ_R * 2.6, 70, tm, 11, [NZ.p, NZ.l, NZ.w], 12, u01(ue * 3) * (0.35 + 0.65 * hot), { s: 2.8, fall: 0.3, sway: 8 }); G.embers(g, x, y + 12, NZ_R * 2, 50, tm * 1.2, 4, NZ.p, 8, hot); }
   g.restore();
 } });
-X.kind('nz_kick', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a = 1 - f; g.save(); g.translate(x, y - 8); moon(g, 0, 0, 12, -0.6, 2, 4, '#ff6aa8', a); blob(g, 0, 0, 5 + f * 6, 5 + f * 6, '#ffd0e4', a * 0.6, 0.2, time * 4, 10); g.restore();
+// 몸이 커지며 모이는 분홍 빛
+X.kind('nz_swell', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G || p.track.cancel) return; var q = G.io(f), a = fade(f, 0.1, 0.15);
+  g.save(); g.globalAlpha *= a; G.glow(g, x, y - 8, 14 + 14 * q, NZ.p, 0.5 + 0.3 * q); G.ring(g, x, y + 5, 34 * (1 - q) + 6, NZ.l, 0.3 + 0.5 * q, { w: 1.2 });
+  if (!V.lite) G.embers(g, x, y + 6, 26, 40, (V.calmN ? 0 : time) * 2, 3, NZ.l, 8, 0.9); if (f > 0.72) G.flare(g, x, y - 10, 8 + 44 * (f - 0.72), NZ.w, (f - 0.72) / 0.28, 0.3);
+  g.restore();
+} });
+// 터지는 불꽃 꽃: 가운데 큰 꽃이 피고 고리와 불티가 퍼진다. 맞은 자리마다 작은 꽃과 분홍 불 (Q 가 있으면 한 조각이 모두). 모습이 풀릴 때의 발차기도 이 조각
+X.kind('nz_bloom', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G) return;
+  var t = f * p.dur, tm = V.calmN ? 0 : time, R0 = p.r || 34, k = G.back(t / 0.22), a = 1 - u01((t - 0.3) / (p.dur - 0.3)), e = u01(t / 0.5), Q = p.Q || [], j, px, py;
+  if (t < 0.1) G.glow(g, x, y - 6, R0 * 0.6, NZ.w, (1 - t / 0.1) * 0.4);
+  nzFlower(g, x, y - 2, R0 * k, 0.3 + t * 0.6, a, 8);
+  G.ring(g, x, y + 3, R0 * (0.4 + 1.0 * G.out(e)), NZ.p, (1 - e) * (1 - e), { w: 4 * (1 - e) + 1, sq: 0.8 });
+  if (!V.lite && e < 1) G.sparks(g, x, y - 4, e, 5, NZ.w, { n: 14, r: R0 * 1.5, up: 0.7, len: 7, grav: 18 });
+  for (j = 0; j < Q.length; j++) { px = tx(Q[j][0]); py = tx(Q[j][1]); nzFlower(g, px, py - 4, 15 * k, j + t, a, 6); if (t < 0.9) G.fire(g, px, py + 4, 11, 20 * (1 - t / 0.9 * 0.6), tm * 2 + j, j + 3, (1 - t / 0.9) * 0.9, [NZ.d, NZ.p, NZ.w]); }
+} });
+// 혈귀 모습: 발밑의 분홍 불과 떠오르는 불티가 따라다닌다
+X.kind('nz_kick', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G, w = p.tid != null && V.vu ? V.vu[p.tid] : null; if (!G) return; if (w) { x = w.x * 16 + 8; y = w.y * 16 + 8; }
+  var a = Math.min(1, f * p.dur / 0.3, (1 - f) * p.dur / 0.5), tm = V.calmN ? 0 : time;
+  g.save(); g.globalAlpha *= a; G.pool(g, x, y + 3, 17, NZ.p, 0.55); G.fire(g, x, y + 7, 18, 13, tm * 1.6, 2, 0.5, [NZ.d, NZ.p, NZ.w]); if (!V.lite) G.embers(g, x, y + 6, 20, 30, tm * 1.4, 6, NZ.l, 5, 0.8); g.restore();
 } });
 [false, true].forEach(function (big) {
   var S = DS.SKILLS[DS.wiUlt('nezuko', big)], B = S.beats;
   K.reg('nezuko', big, { motion: big ? '분홍 불꽃 꽃을 터뜨리고 혈귀 발차기' : '피를 꽃처럼 터뜨리고 혈귀 모습으로',
-    cast: function (c) { con(c); c.dim(B[0] + 0.7).castPose('#ff6aa8').sfx('emberPop'); if (!c.calm) c.pose('rise', B[0], 2); },
-    beat: function (c) { c.fx('nz_bloom', { x: c.ux, y: c.uy, r: big ? 46 : 36, dur: 0.8 }); c.hits(function (x, y) { c.fx('nz_bloom', { x: x, y: y, r: 16, dur: 0.5 }); }, 6);
-      c.boom('boom').shake(0.2); } });
+    cast: function (c) { var a = c.nz = {}; con(c); c.dim(B[0] + 0.9).castPose(NZ.p).sfx('emberPop'); if (!c.calm) c.pose('rise', B[0], 2); K.G.buzz(c, [12, 50, 12, 50, 12]);
+      c.fx('nz_field', { x: c.ux, y: c.uy, track: a, dur: B[0] + 2.4 }); c.fx('nz_swell', { x: c.ux, y: c.uy, track: a, dur: B[0] + 0.05 }); },
+    cancel: function (c) { if (c.nz) c.nz.cancel = true; },
+    beat: function (c) { var a = c.nz || (c.nz = {}), Q = []; a.end = c.V.gclk;
+      c.hits(function (x, y) { Q.push([x, y]); c.burst(x, y - 0.3, [NZ.p, NZ.w], c.lite ? 2 : 5, { spd: 60, up: 40, life: 0.45 }); }, 6);
+      c.fx('nz_bloom', { x: c.ux, y: c.uy, r: big ? 50 : 38, Q: Q, dur: big ? 1.1 : 0.9 });
+      c.boom('boom').sfx('emberPop').shake(big ? 0.36 : 0.28).stop(0.07).flash(NZ.w, 0.07).wash(NZ.d, 0.07, 0.5).light(c.ux, c.uy, 44, NZ.p, 0.7, 0.5); K.G.buzz(c, [80, 40, 150]);
+      if (big) c.at(0.16, function (c2) { c2.shake(0.2); }); } });
 });
 
 // ── 요리이치: 해처럼 둥근 칼길이 한 적 둘레에 이어지고, 마지막 원이 넓어진다 ──
