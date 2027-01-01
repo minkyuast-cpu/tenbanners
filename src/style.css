@@ -12738,8 +12738,13 @@ html body #app#app .ov:is(.fv-home,.fv-fight,.fv-ask)>.sheet::after{inset:0}
 #app .fv-points button{min-height:46px;background:linear-gradient(#213f53,#142838);border:1px solid #476276;border-radius:6px;padding:3px;color:#f3f8ff;font-size:14px;touch-action:manipulation}
 #app .fv-points button:active{background:#31546a;border-color:#94e2f1}
 #app .fv-points small{display:block;font-size:13px;letter-spacing:1px}
-#app .fv-points strong{color:#82ead8}
-#app .fv-points em{color:#ffae91;font-style:normal;font-weight:700}
+#app .fv-back{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 4px;width:100%;min-height:48px;margin:9px 0;padding:6px 9px;border:1px solid #9189ce;border-radius:7px;background:linear-gradient(110deg,#333052,#202339);text-align:left;color:#f4f0ff;font-size:14px;touch-action:manipulation}
+#app .fv-back:active{background:#494572}
+#app .fv-back span{color:#d1ccff;font-size:12px}
+#app .fv-back small{grid-area:1/2/3/3;font-size:12px}
+#app .fv-back strong,#app .fv-back em{font-size:17px}
+#app .fv-back strong,#app .fv-points strong{color:#82ead8}
+#app .fv-back em,#app .fv-points em{color:#ffae91;font-style:normal;font-weight:700}
 #app .fv-report h2{margin:0;color:#ffdf9a;font-size:28px}
 #app .fv-report p{margin:4px 0}
 #app .fv-report h4{margin:14px 0 5px;color:#72e3d3;text-align:left;display:flex;gap:5px;justify-content:space-between;align-items:center}

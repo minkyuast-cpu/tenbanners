@@ -336,10 +336,13 @@ A.equal(x.active('ally'),null); A.equal(x.guard('enemy',3),false);
   const z = pair();
   z.A[0].busy = z.B[0].busy = 100;
   end(z); A.equal(z.t,90); A.equal(z.win,'draw'); A.equal(z.how,'time');
+  A.deepEqual(z.decision,{ally:{n:1,hp:1000000},enemy:{n:1,hp:1000000}});
   const w = pair(); w.max = 0.05; w.A[0].hp--; w.step(); A.equal(w.win,'enemy');
+  A.ok(w.decision.ally.hp<w.decision.enemy.hp);
   const v = make(ten.slice(0,2),[ten[0]]); v.max = 0.05;
   v.A.forEach(u=>u.hp=1); v.step(); A.equal(v.win,'ally');
-  const r = pair(); r.sim.kill(r.A[0]); r.sim.kill(r.B[0]); r.step(); A.equal(r.win,'draw');
+  A.equal(v.decision.ally.n,2); A.ok(v.decision.ally.hp<v.decision.enemy.hp);
+  const r = pair(); r.sim.kill(r.A[0]); r.sim.kill(r.B[0]); r.step(); A.equal(r.win,'draw'); A.equal(r.decision,undefined);
 }
 // ORDERS=48 · 같은 열 명, 같은 위치와 전투 씨앗으로 한쪽의 지휘만 바꿔 네 판씩 진행한다.
 if (+process.env.ORDERS) {
