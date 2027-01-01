@@ -426,18 +426,34 @@ X.kind('gy_cut', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   g.translate(0, 7); g.globalAlpha *= f; gyRing(g, R * (0.75 + f * 0.45), gyMint, 1);
   g.restore();
 } });
+// 8.9.32 덧그림 (붓은 K.G): 마지막 베기에 크게 도는 물의 초승달과 솟는 물보라, 끝난 뒤 젖은 땅에 번지는 물결과 떨어지는 물방울
+X.kind('gy_fin', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G) return; var t = f * p.dur, e = u01(t / 0.55), R = p.big ? 34 : 28, i, an;
+  if (t < 0.6) { G.slash(g, x, y - 3, p.a, R, t / 0.6, gyBlue, { arc: 5.4, w: 0.2, dir: 1, sq: 0.8, stay: 0.4, tail: 0.7 }); G.slash(g, x, y - 3, p.a + 0.5, R * 0.72, Math.min(1, t / 0.55), gyMint, { arc: 5, w: 0.14, dir: 1, sq: 0.8, stay: 0.4, tail: 0.75 }); }
+  G.ring(g, x, y + 4, R * (0.5 + 1.2 * G.out(e)), gyMint, (1 - e) * (1 - e), { w: 4 * (1 - e) + 0.8, sq: 0.7 });
+  for (i = 0; i < (V.lite ? 4 : 8); i++) { an = i / 8 * PI * 2 + 0.3; G.splash(g, x + cos(an) * R * 0.95, y + 4 + sin(an) * R * 0.7, 9, u01((t - i * 0.025) / 0.6), i + 2, gyMint, 0.9); }
+  if (!V.lite && e < 1) G.sparks(g, x, y - 4, e, 4, gyFoam, { n: 12, r: R * 1.6, up: 1.1, len: 5, grav: 40 });
+} });
+X.kind('gy_after', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G) return; var t = f * p.dur, a = u01(t * 6) * u01((p.dur - t) / 0.9), i, k;
+  g.save(); g.globalAlpha *= a; G.soft(g, x, y + 4, 44, gySea, 0.5, 0.7); G.glow(g, x, y + 4, 34, gyBlue, 0.25, 0.7);
+  for (i = 0; i < 3; i++) { k = (t * 0.7 + i / 3) % 1; G.ring(g, x, y + 4, 8 + 46 * k, gyMint, (1 - k) * 0.5, { w: 1, sq: 0.7, core: false }); }
+  if (!V.lite) for (i = 0; i < 6; i++) { k = (t * 0.9 + hs(i, 3)) % 1; G.glow(g, x + (hs(i, 5) - 0.5) * 70, y - 26 * (1 - k) + (hs(i, 7) - 0.5) * 30, 1.8, gyFoam, sin(PI * k) * 0.9); }
+  g.restore();
+} });
 [false, true].forEach(function (big) {
-  var B = DS.SKILLS[DS.wiUlt('giyu', big)].beats;
+  var B = DS.SKILLS[DS.wiUlt('giyu', big)].beats, Z = B[B.length - 1];
   K.reg('giyu', big, { motion: big ? '물 위에서 흘리고 되베다 물의 용으로 감기' : '물 위에서 흘리고 되베다 한 번에 베기',
-    cast: function (c) { con(c); c.sfx('water'); if (!c.calm) c.pose('sink', 0.2, 1);
+    cast: function (c) { con(c); c.dim(Z + 0.7).sfx('water'); if (!c.calm) c.pose('sink', 0.2, 1); K.G.buzz(c, 14);
       c.gy = c.fx('gy_drop', { x: c.ux, y: c.uy, dur: B[0] }); },
     beat: function (c, i, L) {
       // 첫 박자의 상태는 연타 직전에 끝나므로 그때의 반격 횟수를 읽을 수 있게 잡아 둔다.
-      if (!i) { c.guard = K.has(c.u, 'giyu_calm'); c.light(c.ux, c.uy, 20, '#3a8fe0', 0.4, 0.4); return; }
-      if (big && i === 1) c.gy = c.fx('gy_dragon', { x: c.ux, y: c.uy, tid: c.u.id, count: c.guard ? c.guard.n : 0, dur: B[B.length - 1] - B[1] + 0.14 });
-      if (L) c.fx('gy_cut', { x: c.ux, y: c.uy, big: big, dur: 0.68 });
+      if (!i) { c.guard = K.has(c.u, 'giyu_calm'); c.light(c.ux, c.uy, 20, '#3a8fe0', 0.4, 0.4); c.shake(0.08); K.G.buzz(c, 20); return; }
+      if (big && i === 1) c.gy = c.fx('gy_dragon', { x: c.ux, y: c.uy, tid: c.u.id, count: c.guard ? c.guard.n : 0, dur: Z - B[1] + 0.14 });
+      if (L) { c.fx('gy_cut', { x: c.ux, y: c.uy, big: big, dur: 0.68 }); c.fx('gy_fin', { x: c.ux, y: c.uy, a: c.ang, big: big, dur: 0.9 }); c.fx('gy_after', { x: c.ux, y: c.uy, dur: 2.0 }); }
       c.hits(function (x, y) { c.burst(x, y, ['#3a8fe0', '#e0f2ff'], c.lite ? 2 : 5, { spd: 50, up: 30, life: 0.4 }); }, 8);
-      c.sfx(L ? 'slash' : 'water').shake(L ? 0.2 : 0.06); if (L) c.stop(0.05);
+      c.sfx(L ? 'slash' : 'water').shake(L ? (big ? 0.36 : 0.3) : 0.1); K.G.buzz(c, L ? [80, 40, 150] : 20);
+      if (L) c.stop(0.07).boom('water').flash(gyFoam, 0.06).light(c.ux, c.uy, 40, gyBlue, 0.7, 0.45);
     },
     cancel: function (c) { if (c.gy) c.gy.dur = 0.001; } });
 });
