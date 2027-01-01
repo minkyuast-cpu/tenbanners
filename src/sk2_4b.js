@@ -170,10 +170,12 @@ function bat(g, x, y, s, c) { poly(g, [[x, y - s * 0.3], [x - s * 0.4, y - s * 0
 
 // ───────── 쵸파 · 작은 순록에서 부풀어 오르는 큰 털북숭이 의사 (뿔이 달린 큰 털 실루엣)
 function fur(g, x, y, R, col, dark, an) {      // 털 뭉치를 겹쳐 그린 큰 몸과 순록 뿔
-  var i; for (i = 0; i < 14; i++) { var a = i * PI2 / 14; ob(g, x + cos(a) * R * 0.78, y - R + sin(a) * R * 0.9, R * 0.34, R * 0.38, i % 2 ? col : dark); }
+  var i; for (i = 0; i < 14; i++) { var a0 = i * PI2 / 14; ob(g, x + cos(a0) * R * 0.78, y - R + sin(a0) * R * 0.9, R * 0.34 + 1.2, R * 0.38 + 1.2, '#2a1408'); }      // 짙은 테 (둘째 마당)
+  for (i = 0; i < 14; i++) { var a = i * PI2 / 14; ob(g, x + cos(a) * R * 0.78, y - R + sin(a) * R * 0.9, R * 0.34, R * 0.38, i % 2 ? col : dark); }
   ob(g, x, y - R, R * 0.8, R * 0.9, col); ob(g, x, y - R * 0.7, R * 0.45, R * 0.4, '#e8c8a0');      // 몸통과 배
   g.strokeStyle = '#8a5a2a'; g.lineWidth = Math.max(1, R * 0.1); g.lineCap = 'round';
   [-1, 1].forEach(function (k) { var bx = x + k * R * 0.35, by = y - R * 1.75; g.beginPath(); g.moveTo(bx, by + R * 0.2); g.lineTo(bx + k * R * 0.35, by - R * 0.4 - an); g.lineTo(bx + k * R * 0.6, by - R * 0.55 - an); g.moveTo(bx + k * R * 0.22, by - R * 0.15); g.lineTo(bx + k * R * 0.05, by - R * 0.55 - an); g.stroke(); });      // 순록 뿔
+  ob(g, x - R * 0.2, y - R * 1.25, R * 0.4, R * 0.3, '#d08a4a');      // 밝은 털 (둘째 마당)
   ob(g, x, y - R * 1.35, R * 0.12, R * 0.1, '#3a7aff');      // 파란 코
 }
 kind('ch_grow', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 약을 깨물고 부풀어 오르는 순간
@@ -193,10 +195,22 @@ kind('ch_hand', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 가장
   g.save(); g.globalAlpha = a * 0.5; ob(g, o[0], o[1] - 8, 16, 16, '#7aff9a'); g.globalAlpha = a; ob(g, o[0], o[1] - 32 - d, 10, 7, '#a8683a');
   for (i = 0; i < 4; i++) ob(g, o[0] - 7 + i * 4.6, o[1] - 26 - d, 2.4, 4, '#a8683a'); ob(g, o[0], o[1] - 33 - d, 4, 3, '#e8fff0'); g.restore();
 } });
+// 둘째 마당 다듬기: 약을 깨무는 순간 분홍빛이 번쩍이고 발밑에 풀빛 고리가 퍼진다 (ch_pop). 고치는 박자에 아군마다 발밑의 빛과 떠오르는 빛방울,
+//   가장 다친 아군에게는 큰 손 아래로 빛이 쏟아지고, 풀빛 가루가 천천히 내려앉는다 (ch_mend). 붓은 K.G
+kind('ch_pop', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) { var G = K.G, o = at(V, p), el = f * p.dur, q = u01(el / 0.5), R = p.big ? 50 : 38;
+  G.soft(g, o[0], o[1] + 5, R * 0.8, '#10200c', (1 - f) * 0.5, 0.5); G.ring(g, o[0], o[1] + 4, 6 + R * out(q), '#7aff9a', (1 - q) * 0.9, { w: 3 * (1 - q) + 0.8, sq: 0.5 });
+  if (el < 0.3 && !V.calmN) { G.flare(g, o[0], o[1] - 30, 12 * (1 + el / 0.3), '#ff8ab0', 1 - el / 0.3, 0.3); G.sparks(g, o[0], o[1] - 30, el / 0.3, 3, '#ffd0e0', { n: 7, r: 20, up: 0.4 }); }
+  if (!V.calmN && !V.lite) G.puff(g, o[0], o[1] + 6, u01(el / 0.8), 4, '#d8cdb4', 0.45 * (1 - u01(el / 0.8)), { n: 5, r: R * 0.6, s: 6, rise: 5, flat: 1 }); } });
+kind('ch_mend', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) { var G = K.G, el = f * p.dur, q = out(u01(el / 0.7)), a = 1 - u01(el / 0.9), low = V.calmN || V.lite || V.fxK < 1, m;
+  (p.pts || []).forEach(function (b, k) { if (a <= 0) return; G.pool(g, b[0], b[1] + 2, 13, '#7aff9a', a * 0.7); G.ring(g, b[0], b[1] + 5, 4 + 12 * q, '#7aff9a', a * 0.85, { w: 1.6, sq: 0.45 }); if (!V.calmN) { G.glow(g, b[0] - 4, b[1] - 4 - 18 * q, 2.6, '#e8fff0', a); G.glow(g, b[0] + 5, b[1] - 18 * q, 2.2, '#7aff9a', a); G.glow(g, b[0], b[1] - 8 - 22 * q, 3, '#b8ffd0', a); } });
+  if (p.best && a > 0 && !V.calmN) { G.pillar(g, p.best[0], p.best[1] + 4, 8, 34, '#7aff9a', a * 0.6); G.flare(g, p.best[0], p.best[1] - 12, 10 * (1 + q), '#e8fff0', a * 0.9, 0.3); }      // 큰 손 아래로 쏟아지는 빛
+  m = u01((el - 0.2) / (p.dur - 0.2)); if (m > 0 && !low) G.drift(g, x, y + 10, 130, 80, time * 0.7, 4, ['#7aff9a', '#e8fff0', '#ff8ab0'], 16, Math.min(1, (1 - m) * 1.8), { s: 2, fall: 0.4, sway: 5, round: 1 }); } });
 [false, true].forEach(function (big) {
   K.reg('chopper', big, { motion: big ? '아주 커져 발을 구르며 고치기' : '약을 깨물고 커져서 고치기',
-    cast: function (c) { start(c, '#7aff9a', 'sink'); c.sfx('magic'); c.fx('ch_grow', { x: c.ux, y: c.uy, tid: c.u && c.u.id, lx: c.ux, ly: c.uy, big: big, dur: 1.3 }); },
-    beat: function (c) { c.sfx('heal'); var best = null, low = 2; c.who(true, function (x, y, n, v) { c.burst(x, y - 0.5, ['#7aff9a', '#e8fff0'], c.lite ? 2 : 5, { spd: 12, up: 26, life: 0.7 }); if (v && v.mhp && v.hp / v.mhp < low) { low = v.hp / v.mhp; best = [x, y, v.id]; } }, 8); if (best) c.fx('ch_hand', { x: best[0], y: best[1], tid: best[2], lx: best[0], ly: best[1], dur: 1.0 }); c.shake(big ? 0.26 : 0.12); } });
+    cast: function (c) { start(c, '#7aff9a', 'sink'); c.sfx('magic'); c.chAll = [c.fx('ch_grow', { x: c.ux, y: c.uy, tid: c.u && c.u.id, lx: c.ux, ly: c.uy, big: big, dur: 1.3 }), c.fx('ch_pop', { x: c.ux, y: c.uy, tid: c.u && c.u.id, lx: c.ux, ly: c.uy, big: big, dur: 0.9 })]; K.G.buzz(c, 14); },
+    cancel: function (c) { (c.chAll || []).forEach(function (o) { if (o) o.dur = 0; }); },
+    beat: function (c) { c.sfx('heal').sfx('star'); K.G.buzz(c, [40, 30, 70]); var best = null, low = 2, P = []; c.who(true, function (x, y, n, v) { P.push([x * 16 + 8, y * 16 + 8]); c.burst(x, y - 0.5, ['#7aff9a', '#e8fff0'], c.lite ? 2 : 5, { spd: 12, up: 26, life: 0.7 }); if (v && v.mhp && v.hp / v.mhp < low) { low = v.hp / v.mhp; best = [x, y, v.id]; } }, 8); c.fx('ch_mend', { x: c.ux, y: c.uy, pts: P, best: best ? [best[0] * 16 + 8, best[1] * 16 + 8] : null, dur: 2.2 });
+      if (best) c.fx('ch_hand', { x: best[0], y: best[1], tid: best[2], lx: best[0], ly: best[1], dur: 1.0 }); c.shake(big ? 0.3 : 0.14); if (big) c.boom('quakeHit'); } });
 });
 // ───────── 간달프 · 땅에 꽂힌 지팡이에서 가로로 뻗는 하얀 빛의 선 ─────────
 //   둘째 마당 다듬기: 지팡이를 천천히 들어 빛을 모으고 (gd_staff), 내리꽂으면 땅이 갈라지며 빛의 고리가 퍼지고 (gd_slam),
