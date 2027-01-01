@@ -266,11 +266,30 @@ kind('dra_thread', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   ob(g, px, py, 1.8, 1.8, '#ee163d'); ob(g, px - 0.5, py - 0.5, 0.85, 0.85, '#fff2c8');
   g.restore();
 } });
+// 둘째 마당 다듬기: 발밑에 검붉은 달빛이 고이고 (dra_night), 박자에 붉은 물결이 퍼지며 물린 자리마다 번쩍이고 붉은 안개가 천천히 걷힌다 (dra_bite). 붓은 K.G
+kind('dra_night', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G, el = f * p.dur, a = Math.min(1, el / 0.2, (p.dur - el) / 0.8), R = 44 * (V.calmN ? 1 : out(el / 0.45)), low = V.calmN || p.lean || V.fxK < 1;
+  if (!(a > 0)) return;
+  G.soft(g, x, y + 5, R * 1.35, '#14040a', a * 0.62, 0.6); G.glow(g, x, y + 4, R, '#e0304a', a * (0.2 + 0.08 * sin(el * 4)), 0.6);
+  G.ring(g, x, y + 5, R, '#ff4a5a', a * 0.65, { w: 1.8, sq: 0.6 });
+  if (!low) G.embers(g, x, y + 6, R * 1.7, 30, time * 0.6, 6, '#ff4a5a', 9, a * 0.8);
+} });
+kind('dra_bite', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G, el = f * p.dur, low = V.calmN || p.lean || V.fxK < 1, q = u01(el / 0.55), i, an;
+  G.ring(g, x, y + 4, 10 + (p.big ? 60 : 48) * out(q), '#ff4a5a', (1 - q) * 0.9, { w: 3.6 * (1 - q) + 0.8, sq: 0.6 });
+  q = u01((el - 0.1) / 0.55); if (q > 0) G.ring(g, x, y + 4, 8 + 36 * out(q), '#ffc8d0', (1 - q) * 0.7, { w: 2, sq: 0.6 });
+  (p.pts || []).forEach(function (b, k) { var h = u01(el / 0.45); if (h >= 1) return; G.hit(g, b[0], b[1] - 5, p.big ? 17 : 14, h, '#ff4a5a', k + 3); if (!low) G.sparks(g, b[0], b[1] - 5, h, k + 9, '#ffc8d0', { n: 5, r: 20, up: 0.7 }); });
+  q = u01((el - 0.2) / (p.dur - 0.2)); if (q > 0 && !V.calmN) for (i = 0; i < (low ? 3 : 6); i++) { an = i / 6 * PI2 + 0.4; G.puff(g, x + cos(an) * 30, y + 2 + sin(an) * 17, q, i * 3 + 2, '#7a1024', 0.45, { n: 3, r: 14, s: 9, rise: 14 }); }      // 붉은 안개
+} });
 [false, true].forEach(function (big) {
   K.reg('dracula', big, { motion: big ? '하늘을 물들이고 박쥐 떼를 쏟기' : '망토를 펴 박쥐 떼로 흩어지기',
-    cast: function (c) { var B = start(c, '#e0304a', 'sink'); c.sfx('dark'); c.fx('dra_moon', { x: c.ux, y: c.uy, big: big, dir: face(c), lean: c.lite, beat: B[0], dur: B[0] + 1.4 }); if (big && !c.calm) c.wash('#3a0610', 0.12, 1.2); },
+    cast: function (c) { var B = start(c, '#e0304a', 'sink'); c.sfx('dark'); c.fx('dra_moon', { x: c.ux, y: c.uy, big: big, dir: face(c), lean: c.lite, beat: B[0], dur: B[0] + 1.4 }); if (big && !c.calm) c.wash('#3a0610', 0.12, 1.2);
+      c.draN = c.fx('dra_night', { x: c.ux, y: c.uy, lean: c.lite, dur: B[0] + 2.2 }); K.G.buzz(c, 14); },
+    cancel: function (c) { if (c.draN) c.draN.dur = 0; },
     beat: function (c) {
-      c.boom('curse').shake(0.16);
+      var pts = []; c.hits(function (tx, ty) { pts.push([tx * 16 + 8, ty * 16 + 8]); }, 8);
+      c.fx('dra_bite', { x: c.ux, y: c.uy, pts: pts, big: big, lean: c.lite, dur: 2.2 });
+      c.boom('curse').boom('quakeHit').shake(big ? 0.36 : 0.28).stop(0.06).flash('#ffc8d0', big ? 0.08 : 0.06); K.G.buzz(c, [80, 40, 150]);
       c.hits(function (tx, ty, j, u) {
         if (!c.calm) c.burst(tx, ty - 0.4, ['#ff4a5a', '#7a1024', '#1a0610'], c.lite ? 1 : 3, { spd: 40, up: 30, life: 0.32 });
         if (j < (c.lite || c.calm ? 2 : 4)) c.fx('dra_thread', { x: c.ux, y: c.uy, owner: c.u && c.u.id, tid: u && u.id, lx: tx, ly: ty, lag: j * 0.04, dur: 0.7 });
