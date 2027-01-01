@@ -1106,6 +1106,13 @@ kind('jk_notch', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {   
   G.dust(g, x - R * 1.2, y - 2, q, 9, 0.5 * (1 - q * q), false, ['#5c6470', '#a8b0bc', '#e8ecf4']); G.dust(g, x + R * 1.2, y, q, 12, 0.5 * (1 - q * q), true, ['#5c6470', '#a8b0bc', '#e8ecf4']);
   g.restore();
 } });
+kind('c2jk_after', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 8.9.39 내리찍은 뒤의 여운: 굵은 쇠빛 기둥이 화면 위로 솟고 둘째 물결이 화면 끝까지 간다. 팬 자리는 벌겋게 식어 가며 불티가 오래 오른다
+  var G = K.G; if (!G) return; var el = f * p.dur, top = V.cam.y - 20, q = u01(el / 0.55), q2 = u01((el - 0.22) / 0.7), a = 1 - sg(f, 0.75, 1), cool = 1 - u01(el / 2);
+  if (q < 1) { G.pillar(g, x, y + 4, 40 * (1 - q * 0.6), y - top + 40, JK.st, (1 - q) * 0.9); G.pillar(g, x, y + 4, 14 * (1 - q * 0.6), y - top + 40, '#ffffff', (1 - q) * 0.9); }
+  if (q2 > 0 && q2 < 1) { G.ring(g, x, y + 3, 20 + 250 * G.out(q2), JK.y, (1 - q2) * 0.8, { w: 3.5, sq: 0.6 }); G.ring(g, x, y + 3, 10 + 170 * G.out(q2), JK.st, (1 - q2) * 0.6, { w: 2, sq: 0.6 }); }
+  G.glow(g, x, y + 2, 16 + 14 * cool, JK.hot, a * (0.25 + 0.6 * cool)); G.glow(g, x, y + 2, 7, '#ffffff', a * cool * 0.8);
+  if (!V.calmN) G.embers(g, x, y + 2, 46, 70, time, 31, cool > 0.5 ? JK.y : JK.hot, V.lite ? 6 : 14, a * (0.4 + 0.6 * cool));
+} });
 two('walker', function (id, big, B) { var ev = big ? 0.3 : 0.4, n = big ? 4 : 2; reg(id, big, { motion: big ? '찌그러진 방패를 펴서 또 내리찍기' : '방패로 들이받고 모서리로 내리찍기',
   cast: function (c) { con(c); var T = [], i; for (i = 1; i <= n; i++) T.push(B[0] + ev * i); if (!big) T.unshift(B[0]); c.jk = []; c.dim(big ? 2.4 : 2).castPose(JK.st).sfx('step'); K.G.buzz(c, 16);
     c3keep(c, 'jk', c.fx('c2jk_open', { x: c.o[0], y: c.o[1], an: c.a0, D: 88, dur: B[0] + 0.5 }));
@@ -1118,7 +1125,7 @@ two('walker', function (id, big, B) { var ev = big ? 0.3 : 0.4, n = big ? 4 : 2;
     c3keep(c, 'jk', c.fx('c2jk_bash', { x: c.o[0] + cos(c.a0) * 5, y: c.o[1] + sin(c.a0) * 5, an: c.a0, pts: P0, ox2: (c.ux - c.o[0] - cos(c.a0) * 5) * 16, oy2: (c.uy - c.o[1] - sin(c.a0) * 5) * 16, dur: 0.4 }));
     c.boom('shieldSlam').shake(0.24).stop(0.05).light(c.cx, c.cy, 38, JK.st, 0.5, 0.3); G.buzz(c, 30);
     for (i = 1; i <= n; i++) (function (i) { c.at(ev * i, function (c2) { if (c.jkCut) return; var B2 = c.u.sk2S && (c.u.sk2S.jk_edge || c.u.sk2S.jk_edge2), P = B2 && B2.p || [c.ux + c.s0, c.uy], fin = i === n;
-      if (fin) { c3keep(c, 'jk', c2.fx('jk_notch', { x: P[0], y: P[1], r: big ? 17 : 14, dur: 2.6 })); c3keep(c, 'jk', c2.fx('jk_slam', { x: P[0], y: P[1], dur: 0.8 })); }
+      if (fin) { c3keep(c, 'jk', c2.fx('jk_notch', { x: P[0], y: P[1], r: big ? 17 : 14, dur: 2.6 })); c3keep(c, 'jk', c2.fx('jk_slam', { x: P[0], y: P[1], dur: 0.8 })); c3keep(c, 'jk', c2.fx('c2jk_after', { x: P[0], y: P[1], dur: 2.6 })); c2.at(0.22, function (c3) { if (!c.jkCut) c3.shake(0.2); }); }
       c2.boom('shieldSlam').shake(fin ? 0.42 : 0.2 + i * 0.05).stop(fin ? 0.08 : 0.03); bits(c, P[0], P[1], [JK.y, JK.st, JK.dust], 5); G.buzz(c2, fin ? 30 : 24); if (fin) c3fin(c2, 'jk', JK.st); }); })(i);
     if (big) c.at(ev * n + 0.3, function (c2) { if (c.jkCut) return; c2.sfx('shieldUp'); c3keep(c, 'jk', c2.fx('jk_stand', { x: c.ux + c.s0 * 0.9, y: c.uy, dur: 1.1 })); }); } }); });
 
