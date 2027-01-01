@@ -625,11 +625,16 @@ X.kind('hu_queen',{L: 0, ink: true, draw: function(g,p,f,time,V,x,y) {
 X.kind('hu_glade', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) { var B = K.G, el = f * p.dur, a = env(el, p.dur, 0.3, 1), t = V.calmN ? 0 : time, k, i, q; if (!B) return; k = B.out(el / 0.4);
   g.save(); g.globalAlpha *= a; B.soft(g, x, y + 4, 60 * k, '#140a24', 0.4, 0.6); B.glow(g, x, y + 4, 52 * k, HU.v, 0.22 + 0.05 * sin(t * 3), 0.6);
   for (i = 0; i < 2; i++) { q = (el * 0.5 + i / 2) % 1; B.ring(g, x, y + 4, 8 + 48 * q, i ? HU.p : HU.g, (1 - q) * 0.4, { w: 1, core: false }); }
+  for (i = 0; i < 10; i++) { var fa = i / 10 * PI * 2 + 0.3, fk = B.out((el - 0.1 - i * 0.05) / 0.4); if (fk > 0) huFlower(g, x + cos(fa) * 50, y + 2 + sin(fa) * 29 - 9 * fk, (0.7 + 0.25 * hs(i, 3)) * fk); }      // 8.9.36 둘레에 차례로 피는 등꽃
   if (!V.lite) { B.embers(g, x, y + 14, 110, 70, t * 0.7, 11, HU.p, 12, 0.9); B.embers(g, x, y + 14, 90, 60, t * 0.5 + 3, 13, HU.g, 6, 0.8); }
   g.restore(); } });
+// 8.9.36 끝까지 흩날리다 내려앉는 등꽃잎 (유닛 위). 내려앉은 잎은 잠깐 남았다 스러진다
+X.kind('hu_fall', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) { var el = f * p.dur, a = env(el, p.dur, 0.3, 0.7), i, n = V.lite ? 10 : 22; for (i = 0; i < n; i++) { var t0 = hs(i, 3) * (p.dur - 1.4), b = el - t0, fall = 1.1 + 0.5 * hs(i, 5); if (b <= 0) continue; var v = u01(b / fall), px = x + (hs(i, 7) - 0.5) * 112 + 9 * sin(v * 5 + i) * (1 - v), gy = y + 4 + (hs(i, 9) - 0.5) * 50, py = gy - 64 * (1 - v), rest = b - fall, al = rest > 0 ? 1 - u01(rest / 0.8) : 1; if (al <= 0) continue;
+    g.save(); g.translate(px, py); g.rotate(rest > 0 ? i : v * 6 + i); g.scale(1, rest > 0 ? 0.55 : 0.6 + 0.4 * Math.abs(sin(v * 9 + i))); g.globalAlpha = a * al; g.fillStyle = HU.d; g.fillRect(-2.4, -1.5, 4.8, 3); g.fillStyle = i % 3 === 0 ? HU.p : i % 3 === 1 ? HU.v : '#dd81ff'; g.fillRect(-1.8, -0.9, 3.6, 1.8); g.fillStyle = HU.w; g.fillRect(-1.8, -0.9, 1.2, 0.8); g.restore(); }
+  g.globalAlpha = 1; } });
 both(function (big) { K.reg('huatuo', big, { motion: big ? '나비 셋을 풀고 큰 나비로 모으기' : '나비를 놓아 상처와 적을 오가기',
   cast: function (c) {
-    open(c).dim(c.Z+1).castPose(HU.v).sfx('chant').light(c.ux,c.uy,32,HU.v,.5,.4); c.fx('hu_glade',{x: c.ux,y: c.uy,dur: c.Z+2.4}); if (K.G) K.G.buzz(c,14);
+    open(c).dim(c.Z+2.2).castPose(HU.v).sfx('chant').light(c.ux,c.uy,32,HU.v,.5,.4); c.fx('hu_glade',{x: c.ux,y: c.uy,dur: c.Z+2.6}); c.fx('hu_fall',{x: c.ux,y: c.uy,dur: c.Z+2.6}); if (K.G) K.G.buzz(c,14);
     c.bud=c.fx('hu_bud',{x: c.ux,y: c.uy,big: big,dur: c.T[0]+.06});
   },
   cancel: function(c) {
