@@ -76,6 +76,18 @@ module.exports=async function(p,shot,L){
     [parseInt(el.textContent),el.dataset.hit||'-',el.classList.contains('fv-finisher')]).sort((a,b)=>a[0]-b[0]));
   check(info.map(r=>r[1]).join('/')==='3,047/-/6,673/4,700/-' &&
     info.filter(r=>r[2]).map(r=>r[0]).join()==='1','4초 피격과 22.9초 결정타 분리 '+JSON.stringify(info));
+  for(const [width,height] of [[390,844],[844,390],[320,640]]){
+    await p.setViewportSize({width,height});await L.sleep(300);
+    check(await ev(()=>{
+      const panel=document.querySelector('.fv-home:not(.ghost) .sr-scroll');
+      const area=panel.getBoundingClientRect();
+      return !panel.scrollTop && [...panel.querySelectorAll('[data-slot],[data-drill],.fv-tactical')].every(el=>{
+        const r=el.getBoundingClientRect();
+        return r.height>=44 && r.top>=area.top && r.bottom<=area.bottom && el.scrollWidth<=el.clientWidth &&
+          el.contains(document.elementFromPoint(r.left+r.width/2,r.bottom-3));
+      });
+    }),width+'폭에서 세 줄의 피해를 보며 스크롤 없이 배치와 지휘 버튼 아래까지 누를 수 있음');
+  }
   await shot('attackers');
   check(await start(battle)===places,'같은 자리');
   await parry();
