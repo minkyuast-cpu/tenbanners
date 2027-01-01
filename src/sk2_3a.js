@@ -548,10 +548,35 @@ X.kind('ak_hail', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   }
   g.restore();
 } });
+// 둘째 마당에서 더한 것 (붓은 K.G): 끓어오르는 주먹과 발밑의 열기, 칠 때마다 번지는 불 고리, 용암 바다 위의 붉은 빛 · 불티 · 김
+X.kind('ak_fist', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G) return; var q = G.io(f), a = fade(f, 0.12, 0.15), tm = V.calmN ? 0 : time, hx = x + p.s * 8, hy = y - 8, i, k;
+  g.save(); g.globalAlpha *= a; G.soft(g, x, y + 4, 28, '#120402', 0.6, 0.6); G.pool(g, x, y + 4, 22 + 10 * q, fire, 0.5 + 0.3 * q);
+  G.ring(g, x, y + 5, 40 - 28 * q, gold, 0.3 + 0.4 * q, { w: 1.2 });
+  G.fire(g, hx, hy + 6, 12 + 6 * q, 14 + 14 * q, tm * 2, 4, 0.9); G.orb(g, hx, hy, 3 + 4 * q, fire, 1);
+  for (i = 0; i < 3; i++) { k = (tm * 1.4 + i / 3) % 1; G.glow(g, hx + (i - 1) * 3, hy + 4 + 12 * k, 2.2 * (1 - k) + 0.6, gold, 1 - k); }      // 떨어지는 용암 방울
+  if (!V.lite) G.embers(g, x, y + 6, 36, 40, tm * 1.6, 5, gold, 8, 0.9);
+  g.restore();
+} });
+X.kind('ak_pound', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G) return; var e = f, r = p.r;
+  if (f < 0.2) G.glow(g, x, y - 2, r * 0.8, hot, (1 - f / 0.2) * 0.8);
+  G.ring(g, x, y + 4, 8 + r * 1.1 * out(e), fire, (1 - e) * (1 - e), { w: 6 * (1 - e) + 1 }); if (f > 0.1) G.ring(g, x, y + 4, 6 + r * 0.8 * out((f - 0.1) / 0.9), gold, (1 - f) * 0.8, { w: 2 });
+  G.fire(g, x, y + 6, r * 0.9, r * 0.5 * sin(PI * u01(f * 1.4)), (V.calmN ? 0 : time) * 2, 7 + p.i, 0.8 * (1 - f));
+  if (!V.lite) { G.sparks(g, x, y, e, 9 + p.i, hot, { n: 14, r: r * 1.1, up: 1, len: 7, grav: 40 }); G.debris(g, x, y + 4, e, 13 + p.i, coal, { n: 8, r: r, h: 26, s: 3, dark: '#00000088' }); }
+} });
+X.kind('ak_heat', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G) return; var a = fade(f, 0.08, 0.25), tm = V.calmN ? 0 : time, r = 46, i, k;
+  g.save(); g.globalAlpha *= a; G.glow(g, x, y + 4, r * 1.25, fire, 0.22 + 0.06 * sin(tm * 3), 0.8);
+  if (!V.lite) { G.embers(g, x, y + 24, r * 2, 60, tm * 1.1, 17, gold, 14, 0.9);
+    for (i = 0; i < 5; i++) { k = (tm * 0.22 + hs(i, 3)) % 1; G.soft(g, x + (hs(i, 5) - 0.5) * r * 1.6 + sin(tm + i) * 3, y + 6 - k * 46, 7 + 8 * k, '#3a2a2a', 0.28 * sin(PI * k)); } }      // 피어오르는 김
+  g.restore();
+} });
 [false, true].forEach(function (big) {
   var B = DS.SKILLS[DS.wiUlt('akainu', big)].beats;
   K.reg('akainu', big, { motion: big ? '용암 주먹을 하늘로 쏘아 떨어뜨리기' : '땅을 두 번 쳐 용암 바다 만들기',
     cast: function (c) { con(c); c.dim(B[B.length - 1] + 0.8).castPose('#ff5a1f').sfx('fire');
+      c.fx('ak_fist', { x: c.ux, y: c.uy, s: c.dx < 0 ? -1 : 1, dur: B[0] + 0.05 }); K.G.buzz(c, [14, 40, 14, 40, 14]);
       if (!c.calm) c.pose('hop', B[0], 2); },
     beat: function (c, i, L) {
       var pts = [];
@@ -563,10 +588,12 @@ X.kind('ak_hail', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
       }, 8);
       if (pts.length) c.fx('ak_slag', { x: c.ux, y: c.uy, pts: pts, dur: 0.34 });
       if (big && i === 1) c.hail = c.fx('ak_hail', { x: c.ux, y: c.uy, dur: B[2] - B[1] });
-      c.boom(i === 2 ? 'boom' : i ? 'quakeHit' : 'slam').shake(i === 2 ? 0.3 : i ? 0.24 : 0.14);
+      c.fx('ak_pound', { x: c.ux, y: c.uy, r: i === 2 ? 50 : i ? 44 : 34, i: i, dur: 0.6 }); c.light(c.ux, c.uy, 44, fire, 0.7, 0.4); if (i) c.stop(L ? 0.07 : 0.04).flash(hot, L ? 0.07 : 0.04);
+      K.G.buzz(c, L ? [80, 40, 150] : i ? 50 : 30);
+      c.boom(i === 2 ? 'boom' : i ? 'quakeHit' : 'slam').shake(i === 2 ? 0.36 : i ? 0.28 : 0.16);
     },
     cancel: function (c) { if (c.hail) c.hail.t = c.hail.dur; },
-    zone: function (c, e) { c.fx('ak_sea', { x: c.cx, y: c.cy, tiles: e.tiles, zid: e.zid, dur: e.dur }); } });
+    zone: function (c, e) { c.fx('ak_sea', { x: c.cx, y: c.cy, tiles: e.tiles, zid: e.zid, dur: e.dur }); c.fx('ak_heat', { x: c.cx, y: c.cy, dur: e.dur }); } });
 });
 })();
 
