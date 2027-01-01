@@ -35,7 +35,8 @@ module.exports=async function(p,shot,L){
   // 이번 판을 먼저 시험해도 이전의 4 대 2에서 다시 지휘할 수 있다.
   check(await start('[data-return="24"]')===slots,'이번 판 24초 선택');
   const preview=async (which,n)=>{
-    await p.waitForFunction(()=>document.querySelector('.fv-fight:not(.ghost) .fv-resume')?.textContent);
+    // .fv-resume이 붙은 직후에는 첫 화면을 그리기 전의 ‘앞선 지휘 재생 중’이 남을 수 있다.
+    await p.waitForFunction(()=>document.querySelector('.fv-fight:not(.ghost) .fv-resume')?.textContent.includes('초 지휘 전'));
     check(await ev(([label,score])=>{
       const f=document.querySelector('.fv-fight:not(.ghost)'),intro=f.querySelector('.fv-resume'),exchange=f.querySelector('.fv-exchange span');
       return b.tick===400 && intro.innerText.includes(label+' 24초 판정 때　우리 '+score[0]+' : 상대 '+score[1]) &&
