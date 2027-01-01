@@ -226,9 +226,11 @@ for(const side of ['ally','enemy'])for(const live of [false,true]){
     duel.hit(t,a,{...me,role:'summon'},1000);duel.hit(t,me,{...a,role:'summon'},1000);
   }
   A.equal(duel.exchange(179),null);
-  A.deepEqual(duel.exchange(180),live?null:{start:80,received:211,dealt:422,late:622});
+  A.deepEqual(duel.exchange(180),live?null:{start:80,received:211,dealt:422,late:622,lateReceived:311});
   duel.begin(280);
   A.equal(duel.exchange(400),null);
+  duel.hit(331,me,a,13);
+  A.deepEqual(duel.exchange(380),live?null:{start:280,received:0,dealt:0,late:0,lateReceived:13});
   A.deepEqual(duel.opening(),live?null:{
     [side]:{1:{damage:39,by:{1:33,2:6}}},[a.side]:{1:{damage:14,by:{1:14}}}
   });
