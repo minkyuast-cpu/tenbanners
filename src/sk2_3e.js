@@ -428,24 +428,65 @@ X.kind('hw_blade', { L: 1, ink: true, draw: function (g, p, f, time, V) {
 });
 })();
 
-// ── 라이: 발밑에서 번지는 핏빛 진, 그 위에 무릎 꿇는 적의 그림자 ──
-X.kind('rai_field', { L: 0, draw: function (g, p, f, time, V, x, y) {
-  var a = f < 0.9 ? 1 : (1 - f) / 0.1, R = 3.3 * 16 * out(u01(f / 0.1)), t = V && !V.calmN ? time : 0, i;
-  g.save(); g.translate(x, y + 5);
-  g.globalAlpha = a * 0.35; g.fillStyle = '#c41e3a'; ell(g, 0, 0, R, R * 0.45, 0, 0, PI * 2); g.fill();
-  g.globalAlpha = a * 0.8; g.strokeStyle = '#c41e3a'; g.lineWidth = 1.4; g.beginPath(); g.ellipse(0, 0, R, R * 0.45, 0, 0, PI * 2); g.stroke(); g.beginPath(); g.ellipse(0, 0, R * 0.62, R * 0.28, 0, 0, PI * 2); g.stroke();
-  for (i = 0; i < 8; i++) { var an = i / 8 * PI * 2 + t * 0.4; g.globalAlpha = a * 0.7; g.fillStyle = '#1a0408'; g.beginPath(); g.moveTo(cos(an) * R * 0.62, sin(an) * R * 0.28); g.lineTo(cos(an + 0.2) * R, sin(an + 0.2) * R * 0.45); g.lineTo(cos(an - 0.2) * R, sin(an - 0.2) * R * 0.45); g.fill(); }
+// ── 라이 (8.9.31 다듬기 · 붓은 K.G): 붉은 눈빛이 번쩍이고 발밑에서 핏빛 물결이 솟구쳐 둥근 진이 된다. 진은 검붉은 바닥 위로 잔물결이 퍼지고 1초마다 한 번 맥이 뛴다.
+//   각성은 한마디에 적마다 붉은 빛이 위에서 내리눌러 무릎을 꿇린다. 박자와 숫자는 그대로, 그림만 바꿨다 ──
+var RAI = { r: '#c41e3a', h: '#ff3a56', d: '#1a0408', p: '#ffd0d8', k: '#08020a' };
+X.kind('rai_field', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G || typeof document === 'undefined') return;
+  var t = f * p.dur, tm = V.calmN ? 0 : time, grow = G.back(u01(t / 0.22)), end = u01((t - (p.dur - 0.7)) / 0.7), R = 3.4 * 16 * grow * (1 - 0.5 * end * end), a = u01(t * 10) * (1 - end), sq = 0.9, beat = 1 - u01(((t - 0.1) % 1) / 0.45), gr, i, k, an;
+  g.save(); g.globalAlpha *= a; g.translate(x, y + 5); g.scale(1, sq);
+  gr = g.createRadialGradient(0, 0, 0, 0, 0, R * 1.12); gr.addColorStop(0, '#08020ad0'); gr.addColorStop(0.55, '#1a0408c8'); gr.addColorStop(0.86, '#5a0c1890'); gr.addColorStop(1, '#5a0c1800');
+  g.fillStyle = gr; g.fillRect(-R * 1.12, -R * 1.12, R * 2.24, R * 2.24);
+  G.glow(g, 0, 0, R * 0.9, RAI.r, 0.22 + 0.25 * beat);
+  for (i = 0; i < 3; i++) { k = (tm * 0.45 + i / 3) % 1; G.ring(g, 0, 0, R * (0.12 + 0.86 * k), RAI.h, 0.4 * sin(PI * k), { w: 1.1, sq: 1, core: false }); }      // 퍼지는 잔물결
+  G.ring(g, 0, 0, R, RAI.r, 0.75 + 0.25 * beat, { w: 1.6 + 1.6 * beat, sq: 1 }); G.ring(g, 0, 0, R * 0.6, RAI.r, 0.35, { w: 1, sq: 1, core: false });
+  if (!V.lite) for (i = 0; i < 10; i++) { an = i / 10 * PI * 2 - tm * 0.35; G.streak(g, cos(an) * R * 0.66, sin(an) * R * 0.66, cos(an + 0.16) * R * 0.97, sin(an + 0.16) * R * 0.97, 1.5, i % 2 ? RAI.h : RAI.r, 0.55 + 0.3 * beat); }      // 테 안쪽을 도는 붉은 가시
+  g.restore();
+  if (!V.lite) G.embers(g, x, y + R * 0.6, R * 1.7, 46, tm * 0.9, 17, RAI.h, 12, a * 0.8);
+} });
+// 붉은 눈빛: 머리께의 붉은 빛 둘이 옆으로 길게 번쩍이고, 발밑으로 검붉은 기운이 모인다
+X.kind('rai_eyes', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G, a = f < 0.15 ? f / 0.15 : u01((1 - f) / 0.5), k = G ? G.out(f / 0.3) : 1, t = f * p.dur, i, an, q; if (!G) return;
+  g.save(); g.globalAlpha *= a;
+  G.soft(g, x, y + 6, 22, RAI.k, 0.6, 0.6); G.pool(g, x, y + 4, 22, RAI.r, 0.7);
+  for (i = 0; i < (V.lite ? 5 : 10); i++) { an = hs(i, 3) * PI * 2; q = 1 - ((t * 1.8 + hs(i, 5)) % 1); G.glow(g, x + cos(an) * 40 * q, y + 6 + sin(an) * 26 * q, 2.6 + 2 * (1 - q), RAI.h, 0.8 * (1 - q)); }      // 모여드는 기운
+  G.glow(g, x, y - 13, 12, RAI.r, 0.6);
+  G.streak(g, x - 2.6, y - 13, x - 2.6 - 16 * k, y - 14, 1.2, RAI.h, 0.9); G.streak(g, x + 2.6, y - 13, x + 2.6 + 16 * k, y - 14, 1.2, RAI.h, 0.9);
+  G.flare(g, x - 2.6, y - 13, 4 + 5 * (1 - k), RAI.h, 1, 0); G.flare(g, x + 2.6, y - 13, 4 + 5 * (1 - k), RAI.h, 1, 0);
   g.restore();
 } });
-X.kind('rai_eyes', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a = f < 0.2 ? f / 0.2 : (1 - f) / 0.8; g.save(); g.globalAlpha = a; g.fillStyle = '#ff2a4a'; g.fillRect(x - 4, y - 22, 3, 1.4); g.fillRect(x + 1, y - 22, 3, 1.4); g.globalAlpha = a * 0.3; g.fillRect(x - 10, y - 23, 20, 3); g.restore();
+// 출렁임: 핏빛 물결이 왕관처럼 솟으며 바깥으로 밀려난다. 맞은 적마다 붉은 가시가 솟고 (각성은 위에서 내리누르는 붉은 빛과 발밑의 고리)
+X.kind('rai_surge', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G, t = f * p.dur, e = u01(t / 0.55), Q = p.Q, R = 3.4 * 16, j, px, py, k, i, an; if (!G) return;
+  if (t < 0.1) G.glow(g, x, y, 60, RAI.p, (1 - t / 0.1) * 0.6);
+  if (e < 1) {
+    G.ring(g, x, y + 5, 10 + (R - 6) * G.out(e), RAI.h, (1 - e) * (1 - e) + 0.15 * (1 - e), { w: 7 * (1 - e) + 1.4, sq: 0.9 }); G.ring(g, x, y + 5, 6 + R * 0.7 * G.out(e), RAI.p, (1 - e) * 0.6, { w: 1.6, sq: 0.9 });
+    for (i = 0; i < (V.lite ? 8 : 16); i++) { an = i / 16 * PI * 2 + 0.2; k = (10 + (R - 10) * G.out(e)); G.streak(g, x + cos(an) * k, y + 5 + sin(an) * k * 0.9, x + cos(an) * k, y + 5 + sin(an) * k * 0.9 - (14 + 12 * hs(i, 4)) * sin(PI * e), 2.2, i % 2 ? RAI.h : RAI.r, 1 - e); }      // 솟는 물마루
+    if (!V.lite) G.sparks(g, x, y, e, 5, RAI.p, { n: 14, r: R * 0.9, up: 0.7, len: 7 });
+  }
+  for (j = 0; j < Q.length; j++) {
+    px = Q[j][0] * 16 + 8; py = Q[j][1] * 16 + 8; k = u01((t - 0.06 - j * 0.02) / 0.4); if (k <= 0) continue;
+    if (p.big) {      // 내리누른다
+      G.beam(g, px, py - 60 * (1 - G.out(k * 2)) - 8, px, py - 90, 2.4 * (1 - k) + 0.5, RAI.r, (1 - u01((t - 0.5) / 0.6)) * 0.85, time);
+      G.ring(g, px, py + 5, 12 - 5 * G.out(k), RAI.h, 1 - u01((t - 0.7) / 0.5), { w: 1.6 }); if (k < 1) G.hit(g, px, py - 4, 15, k, RAI.h, j + 2);
+    } else if (k < 1) { G.streak(g, px - 4, py + 6, px - 1, py - 22 * sin(PI * k), 2.4, RAI.h, 1 - k); G.streak(g, px + 4, py + 6, px + 2, py - 16 * sin(PI * k), 2, RAI.r, 1 - k); G.hit(g, px, py - 4, 14, k, RAI.h, j + 2); }
+  }
 } });
 [false, true].forEach(function (big) {
   var S = DS.SKILLS[DS.wiUlt('rai', big)], B = S.beats, Z = S.zone.dur;
   K.reg('rai', big, { motion: big ? '한 마디에 진 위의 적을 무릎 꿇리기' : '붉은 눈을 뜨고 핏빛 진을 펼치기',
-    cast: function (c) { con(c); c.dim(B[0] + 0.8).sfx('dark'); c.fx('rai_eyes', { x: c.ux, y: c.uy, dur: B[0] + 0.5 }); c.fx('rai_field', { x: c.ux, y: c.uy, d: B[0] - 0.1, dur: Z + 0.4 }); },
-    beat: function (c) { c.fx('shock', { x: c.ux, y: c.uy, r0: 10, r: 52, w: 4, c: '#c41e3a', dust: '#1a0408', dur: 0.6 });
-      c.hits(function (x, y) { c.burst(x, y, ['#c41e3a', '#ffd0d8'], c.lite ? 2 : 4, { spd: 50, up: 10, life: 0.4 }); if (big) c.fx('shadow', { x: x, y: y, r: 6, dur: 1 }); }, 10); c.boom(big ? 'quakeHit' : 'thunder').shake(0.24); if (big) c.wash('#1a0408', 0.12, 0.6); } });
+    cast: function (c) {
+      con(c); c.dim(B[0] + 1.0).sfx('dark'); K.G.buzz(c, [10, 50, 10, 50, 10]);
+      c.fx('rai_eyes', { x: c.ux, y: c.uy, dur: B[0] + 0.7 }); c.fx('rai_field', { x: c.ux, y: c.uy, d: B[0] - 0.08, dur: Z + 0.7 });
+      if (big) c.fx('sk2_say', { x: c.ux, y: c.uy, tid: c.u.id, lx: c.ux, ly: c.uy, T: '무릎 꿇어라.', s: c.dx < 0 ? -1 : 1, c: [RAI.d, '#ffffff', RAI.r], dur: B[0] + 0.5 });
+    },
+    beat: function (c) {
+      var Q = []; c.hits(function (x, y) { Q.push([x, y]); c.burst(x, y, [RAI.r, RAI.p], c.lite ? 2 : 4, { spd: 50, up: 10, life: 0.4 }); if (big) c.fx('shadow', { x: x, y: y, r: 6, dur: 1 }); }, 10);
+      c.fx('rai_surge', { x: c.ux, y: c.uy, Q: Q, big: big, dur: big ? 1.3 : 0.9 });
+      c.boom(big ? 'quakeHit' : 'thunder').shake(big ? 0.34 : 0.26).stop(big ? 0.07 : 0.05).flash(RAI.h, 0.06).light(c.ux, c.uy, 44, RAI.r, 0.7, 0.5); K.G.buzz(c, [70, 40, 120]);
+      if (big) c.wash(RAI.d, 0.12, 0.6);
+      for (var k = 1; k <= Math.min(4, Z - 1); k++) c.at(k, function (c2) { c2.shake(0.06); K.G.buzz(c2, 14); });      // 진의 맥이 뛸 때마다 작은 울림
+    } });
 });
 
 // ── 프랑켄슈타인: 꿈틀대며 내리꽂히는 검은 창, 변신 중 평타의 창 자국, 끝의 내리꽂기 ──
