@@ -980,11 +980,10 @@ X.kind('js_mend', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
     cast: function (c) {
       con(c); var d = c.dx >= 0 ? 1 : -1, a = c.js = { hit: [], dir: d, tx: tx(c.ux), ty: tx(c.uy) - 7, all: [], n: 0 };
       c.sfx('punch').castPose(JS.p); K.G.buzz(c, [14, 30, 14]);
-      c.fx('js_floor', { x: c.ux, y: c.uy, track: a, big: big, dur: Z + 1.9 });
-      c.fx('js_spirit', { x: c.ux, y: c.uy, track: a, dur: Z + 0.9 });
+      c.jsp = [c.fx('js_floor', { x: c.ux, y: c.uy, track: a, big: big, dur: Z + 1.9 }), c.fx('js_spirit', { x: c.ux, y: c.uy, track: a, dur: Z + 0.9 })];
       if (big) c.fx('sk2_say', { x: c.ux, y: c.uy, tid: c.u.id, lx: c.ux, ly: c.uy, T: '도라라라!', s: d, c: [JS.d, '#fff0f8', JS.d], dur: 0.9 });
     },
-    cancel: function (c) { if (c.js) c.js.cancel = true; },
+    cancel: function (c) { if (c.js) c.js.cancel = true; (c.jsp || []).forEach(function (p) { if (p) p.t = p.dur; }); },
     beat: function (c, i, L) {
       var a = c.js || (c.js = { hit: [], dir: 1, tx: tx(c.ux), ty: tx(c.uy) - 7, all: [], n: 0, cancel: true }), w = null, wr = 2, all = [], px, py;
       c.who(true, function (x, y, k, u) { var r = u.hp / u.mhp; all.push([tx(x), tx(y) - 7]); if (r < wr) { wr = r; w = [x, y]; } }, 10);
@@ -1185,10 +1184,10 @@ X.kind('kh_net', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
     cast: function (c) {
       con(c); var a = c.kh = {}, s = c.dx >= 0 ? 1 : -1;
       c.dim(B[0] + 0.9).sfx('ward').castPose(KH.b); K.G.buzz(c, big ? [14, 30, 14, 30, 14] : 20);
-      c.fx('kh_plan', { x: c.cx, y: c.cy, track: a, dur: B[0] + 1.7 });
-      c.fx('kh_snap', { x: c.ux, y: c.uy, qx: c.cx, qy: c.cy, s: s, n: N, big: big, track: a, dur: B[0] + 0.02 });
+      c.khp = [c.fx('kh_plan', { x: c.cx, y: c.cy, track: a, dur: B[0] + 1.7 })];
+      c.khp[1] = c.fx('kh_snap', { x: c.ux, y: c.uy, qx: c.cx, qy: c.cy, s: s, n: N, big: big, track: a, dur: B[0] + 0.02 });
     },
-    cancel: function (c) { if (c.kh) c.kh.cancel = true; },
+    cancel: function (c) { if (c.kh) c.kh.cancel = true; (c.khp || []).forEach(function (p) { if (p) p.t = p.dur; }); },
     beat: function (c) {
       var a = c.kh || (c.kh = {}); a.at = c.V.gclk;
       c.fx('kh_net', { x: c.cx, y: c.cy, uid: c.u ? c.u.id : null, n: N, track: a, dur: LIFE });
@@ -1260,12 +1259,12 @@ X.kind('ed_shine', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   K.reg('endorsi', big, { motion: big ? '빛 바늘로 꿰뚫고 되돌아오며 실 당기기' : '하얀 빛 바늘로 줄을 꿰뚫기',
     cast: function (c) {
       QE.open(c); c.dim(FIN + 0.8).sfx('charge'); K.G.buzz(c, [14, 30, 14]); c.edo = [c.ux, c.uy];
-      c.fx('ed_seam', { x: c.ux, y: c.uy, a: c.a0, len: 5.4 * 16, d: FIN, dur: 1.9 });
-      c.fx('ed_shine', { x: c.ux, y: c.uy, a: c.a0, open: 1, dur: Math.max(0.2, B[0] - 0.05) });
-      c.fx('ed_trail', { x: c.ux, y: c.uy, a: c.a0, len: 5.4 * 16, at: B, big: big, dur: FIN + 1.0 });
+      c.edp = [c.fx('ed_seam', { x: c.ux, y: c.uy, a: c.a0, len: 5.4 * 16, d: FIN, dur: 1.9 }), c.fx('ed_shine', { x: c.ux, y: c.uy, a: c.a0, open: 1, dur: Math.max(0.2, B[0] - 0.05) })];
+      c.edp[2] = c.fx('ed_trail', { x: c.ux, y: c.uy, a: c.a0, len: 5.4 * 16, at: B, big: big, dur: FIN + 1.0 });
       if (big) c.fx('sk2_say', { x: c.ux, y: c.uy, tid: c.u.id, lx: c.ux, ly: c.uy, T: '비켜.', s: c.dx < -0.05 ? -1 : 1, dur: 0.7 });
-      if (!big) c.at(FIN, function (c2) { c2.sfx('blink').boom('slash').shake(0.2).stop(0.03).flash(ED.l, 0.05); K.G.buzz(c2, [40, 20, 80]); });      // 기본: 실을 팽 당기는 끝 (피해 박자는 그대로, 그림만)
+      if (!big) c.at(FIN, function (c2) { if (c.edx) return; c2.sfx('blink').boom('slash').shake(0.2).stop(0.03).flash(ED.l, 0.05); K.G.buzz(c2, [40, 20, 80]); });      // 기본: 실을 팽 당기는 끝 (피해 박자는 그대로, 그림만)
     },
+    cancel: function (c) { c.edx = 1; (c.edp || []).forEach(function (p) { if (p) p.t = p.dur; }); },      // 끊기면 조각을 바로 거둔다
     beat: function (c, i, L) {
       if (!c.calm) { if (big) c.ghost(c.dx * (i ? 1 : 3), c.dy * (i ? 1 : 3), ED.w, 0.25, 0.5); }
       var E = [], o = c.edo || (c.edo = [c.ux, c.uy]);
