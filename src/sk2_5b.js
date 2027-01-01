@@ -243,87 +243,46 @@ kind('lj_flags', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
     if (!up) continue;
     var top = Math.round(foot + (pole[1]-foot)*up), h = foot-top;
     g.save(); g.translate(pole[0],top); g.scale(s,1); g.globalAlpha = fadeOut * up;
-    col = ljSilk[i];
-    ljPx(g,ljInk,-2,-4,3,h+5); ljPx(g,ljGold,-1,-4,1,h+4);
-    ljPx(g,ljInk,-3,h-2,5,3); ljPx(g,ljGold,-3,h-2,5,1);
-    ljPx(g,ljInk,-3,-5,5,4); ljPx(g,ljGold,-2,-6,3,6); ljPx(g,ljLight,-1,-7,1,5);
-    // 비단처럼 접히는 천을 한 줄씩 짠다. 끝 두 갈래는 맥이 뛸 때마다 더 멀리 펴진다.
-    var n = Math.round(((big ? 21 : 17) + (big ? 4 : 2)*beat) * fly);
-    for (j = 1; j <= n; j++) {
-      var u = j/n, wave = sin(j*0.38-wind+i*0.7), v = Math.round(u*(wave*(big ? 4 : 2)-5*beat)+1);
-      var r = Math.max(0, j-n+5), glow = wave > 0.45 || beat > 0.85;
-      ljPx(g,ljInk,j,v-1,1.4,16);
-      ljPx(g,col[0],j,v,1.4,14);
-      ljPx(g,col[1],j,v+1,1.4,wave < -0.5 ? 8 : 11);
-      ljPx(g,col[2],j,v,1.4,glow ? 4 : 1);
-      ljPx(g,ljGold,j,v+12,1.4,1);
-      if (r) {
-        ljPx(g,ljInk,j,v+7-r,1,2*r-1);
-      }
+    col = ljSilk[i]; g.lineJoin = 'round';
+    // 8.9.33 다시 그림 (붓의 결): 네모로 짜던 깃발을 부드러운 비단으로. 금빛 깃대와 꼭지, 물결치는 천 (먹빛 테 · 짙은 그늘 · 밝은 윗단), 두 갈래 끝
+    g.fillStyle = ljInk; g.fillRect(-2.2,-4,3.6,h+5); g.fillStyle = ljGold; g.fillRect(-1.2,-4,1.6,h+4); g.fillStyle = ljInk; g.fillRect(-3.4,h-2,6,3.4); g.fillStyle = ljGold; g.fillRect(-3,h-2,5.2,1.2);
+    g.fillStyle = ljInk; g.beginPath(); g.arc(-0.4,-5.6,3.2,0,TAU); g.fill(); g.fillStyle = ljGold; g.beginPath(); g.arc(-0.4,-5.6,2.2,0,TAU); g.fill(); g.fillStyle = ljLight; g.beginPath(); g.arc(-1,-6.2,0.8,0,TAU); g.fill();
+    var n = ((big ? 21 : 17) + (big ? 4 : 2)*beat) * fly * 1.3, T = [], B2 = [], M2 = [];
+    if (n > 2) {
+      for (j = 0; j <= 12; j++) { var u = j/12, xx = 1+u*n, wave = sin(xx*0.38/1.3-wind+i*0.7), v = u*(wave*(big ? 4 : 2)-5*beat)+1; T.push([xx,v]); M2.push([xx,v+8]); B2.push([xx,v+14]); }
+      g.beginPath(); for (j = 0; j <= 12; j++) g.lineTo(T[j][0],T[j][1]); g.lineTo(T[12][0]-5,M2[12][1]-1); for (j = 12; j >= 0; j--) g.lineTo(B2[j][0],B2[j][1]); g.closePath();
+      g.strokeStyle = ljInk; g.lineWidth = 2; g.stroke(); g.fillStyle = col[1]; g.fill();
+      g.beginPath(); for (j = 0; j <= 11; j++) g.lineTo(M2[j][0],M2[j][1]+1.6); for (j = 11; j >= 0; j--) g.lineTo(B2[j][0],B2[j][1]-0.8); g.closePath(); g.fillStyle = col[0]; g.fill();      // 아래쪽 그늘
+      g.strokeStyle = col[2]; g.lineWidth = 2; g.beginPath(); for (j = 0; j <= 12; j++) g.lineTo(T[j][0],T[j][1]+1.6); g.stroke();      // 밝은 윗단
+      g.strokeStyle = ljGold; g.lineWidth = 1; g.beginPath(); for (j = 0; j <= 11; j++) g.lineTo(B2[j][0],B2[j][1]-1); g.stroke();
+      if (n >= 11) { g.fillStyle = ljLight; g.beginPath(); g.arc(M2[5][0],M2[5][1]-1,2.6,0,TAU); g.fill(); g.fillStyle = col[0]; g.beginPath(); g.arc(M2[5][0],M2[5][1]-1,1.2,0,TAU); g.fill(); }      // 가운데의 둥근 점 (글자나 문양 없음)
     }
-    if (n >= 11) {
-      var mid = Math.round(8 + 7/n*(sin(2.66-wind+i*0.7)*(big ? 4 : 2)-5*beat));
-      for (j = -3; j <= 3; j++) ljPx(g,col[0],7+j,mid-4+Math.abs(j),1,9-2*Math.abs(j));
-      ljCross(g,7,mid,ljLight,2);
-    }
-    if (beat && !lite) ljCross(g,0,-3,ljLight,2+Math.round(beat*3));
+    if (beat && !lite && K.G) K.G.flare(g,-0.4,-5.6,5+beat*6,ljLight,0.9*beat,i);
     g.restore();
   }
   if (!big) return;
-  // 표지와 회복 숫자를 비켜 발치에 보따리를 놓는다. 매 박자 약초가 솟고 첫 정화 때는 흰 꽃가루가 날린다.
-  var op = calm ? 1 : out((t-0.29)*4), w = 9+Math.round(3*op);
-  g.translate(0,24+Math.round(calm ? 0 : (1-out(t*5))*10-2*beat));
-  g.globalAlpha = fadeOut*out(t*6);
-  ljPx(g,ljInk,2-w,6,w*2-4,4); ljPx(g,ljInk,-w,-4,w*2,12);
-  ljPx(g,'#065367',1-w,-3,w*2-2,10); ljPx(g,'#11aaa2',3-w,-2,w*2-6,10);
-  ljPx(g,ljGold,3-w,-5,w*2-6,2); ljPx(g,ljInk,2-w,-3,w*2-4,4);
-  for (i=-1;i<=1;i+=2) {
-    g.save(); g.scale(i,1);
-    for (j=0;j<10;j++) {
-      var dx = 1+j+(j+3)*op, dy = 1-j+(j-4)*op - beat*j;
-      ljPx(g,ljInk,dx,dy-1,3,9-j/2);
-      ljPx(g,'#29d9bc',dx,dy,2,6-j/2);
-      ljPx(g,ljGold,dx,dy,2,1);
-      if (op) {
-        var leaf = Math.round((5+j*0.7+beat*4)*op), k = 7-Math.abs(5-j);
-        ljPx(g,'#215946',j,-leaf,2,k+1); ljPx(g,'#bff655',j,-leaf,2,k/2);
-      }
-    }
-    ljPx(g,'#7ef2d4',2,3,5,1); ljPx(g,ljGold,5,5,2,2);
-    ljPx(g,'#922545',1,0,5,3); ljPx(g,'#f74c46',2,0,4,2); g.restore();
-  }
-  if (op) {
-    var lift = Math.round((12+beat*5)*op);
-    ljPx(g,'#72a946',-1,-lift,2,lift);
-    ljPx(g,'#dd4532',-3,-lift,6,4); ljPx(g,'#ff9152',-1,-lift-2,3,3);
-    ljPx(g,ljLight,0,-lift-1,1,1);
-  }
-  ljPx(g,'#8e2846',-3,-1,6,9); ljPx(g,'#ff5443',-2,-1,4,8); ljCross(g,0,3,ljLight,2);
-  if (!lite && b < 0.37) for (j=0;j<8;j++) {
-    var z = (j-3.5)*0.36, d = out(b/0.37);
-    g.globalAlpha = 1-d*d;
-    ljCross(g,sin(z)*29*d,-4-cos(z)*22*d,a.clean ? ljLight : ljGold,2);
-  }
+  // 약 보따리: 옥빛 보자기를 붉은 끈으로 묶었다. 풀리면 약초 잎과 붉은 꽃이 솟고, 박자마다 빛가루가 부채꼴로 날린다
+  var op = calm ? 1 : out((t-0.29)*4), w = 10+3*op;
+  g.translate(0,24+(calm ? 0 : (1-out(t*5))*10-2*beat)); g.globalAlpha = fadeOut*out(t*6); g.lineJoin = 'round';
+  if (op) { for (j = -3; j <= 3; j++) { var lh = (10+beat*5)*op*(1-Math.abs(j)*0.14), lx = j*3.2; g.beginPath(); g.moveTo(lx,-2); g.quadraticCurveTo(lx-3+j*1.4,-lh*0.6,lx+j*2.2,-lh-2); g.quadraticCurveTo(lx+3+j*1.4,-lh*0.5,lx,-2); g.closePath(); g.strokeStyle = '#215946'; g.lineWidth = 1.2; g.stroke(); g.fillStyle = j%2 ? '#72a946' : '#bff655'; g.fill(); }
+    var lift = (14+beat*5)*op; g.strokeStyle = '#72a946'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(0,-2); g.lineTo(0,-lift); g.stroke(); g.fillStyle = ljInk; g.beginPath(); g.arc(0,-lift-1,4,0,TAU); g.fill(); g.fillStyle = '#dd4532'; g.beginPath(); g.arc(0,-lift-1,3,0,TAU); g.fill(); g.fillStyle = '#ff9152'; g.beginPath(); g.arc(-0.6,-lift-1.8,1.5,0,TAU); g.fill(); }
+  g.beginPath(); g.moveTo(-w,-3); g.quadraticCurveTo(-w-2,8,-w+4,9); g.lineTo(w-4,9); g.quadraticCurveTo(w+2,8,w,-3); g.quadraticCurveTo(0,-7+4*op,-w,-3); g.closePath(); g.strokeStyle = ljInk; g.lineWidth = 2; g.stroke(); g.fillStyle = '#11aaa2'; g.fill();
+  g.fillStyle = '#065367'; g.beginPath(); g.moveTo(-w+1,3); g.quadraticCurveTo(-w,8,-w+4,8.4); g.lineTo(w-4,8.4); g.quadraticCurveTo(w,8,w-1,3); g.closePath(); g.fill(); g.strokeStyle = '#7ef2d4'; g.lineWidth = 1; g.beginPath(); g.moveTo(-w+2,-1.6); g.quadraticCurveTo(0,-5+4*op,w-2,-1.6); g.stroke();
+  g.fillStyle = ljInk; g.fillRect(-3.6,-2,7.2,10); g.fillStyle = '#ff5443'; g.fillRect(-2.6,-1.4,5.2,8.8); g.fillStyle = ljGold; g.beginPath(); g.arc(0,3,2.2,0,TAU); g.fill(); g.fillStyle = ljLight; g.beginPath(); g.arc(-0.5,2.5,0.8,0,TAU); g.fill();
+  if (!lite && b < 0.37 && K.G) for (j=0;j<8;j++) { var z = (j-3.5)*0.36, d = out(b/0.37); K.G.flare(g,sin(z)*29*d,-4-cos(z)*22*d,5*(1-d*0.5),a.clean ? ljLight : ljGold,1-d*d,j); }
 } });
 kind('lj_line', { L: 1, ink: true, draw: function (g, p, f, time, V) {
   var v = V.vu && V.vu[p.tid];
   if (p.a.cut || !v || v.gone || v.dying >= 0 || v.u.dead || v.u.veil) return;
   var c = ljSilk[p.j], x = v.x*16+13, y = v.y*16+2, calm = V.calmN, lite = DS.ultMotion.compact(V);
   var q = calm ? 1 : out(f*2.5), n = lite ? 18 : 54, dx = x-p.sx, dy = y-p.sy, i, u, px, py;
-  var alpha = u01((1-f)*2.2);
-  for (i=0;i<=n;i++) {
-    u = q*i/n;
-    px = p.sx+u*dx; py = p.sy+u*dy-38*u*(1-u);
-    g.globalAlpha = alpha*(0.16+0.45*u);
-    ljPx(g,c[1],px-1,py-1,2,2);
-    ljPx(g,c[2],px,py,1,1);
-  }
+  var alpha = u01((1-f)*2.2), G = K.G; n = lite ? 8 : 16;      // 8.9.33: 점으로 잇던 빛의 실을 부드러운 세 겹의 줄로
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  for (var pass = 0; pass < 3; pass++) { g.globalAlpha = alpha*(pass === 0 ? 0.5 : pass === 1 ? 0.9 : 1); g.strokeStyle = pass === 0 ? c[0] : pass === 1 ? c[1] : c[2]; g.lineWidth = pass === 0 ? 4 : pass === 1 ? 2.2 : 0.8; g.beginPath();
+    for (i=0;i<=n;i++) { u = q*i/n; px = p.sx+u*dx; py = p.sy+u*dy-38*u*(1-u); g.lineTo(px,py); } g.stroke(); }
   g.globalAlpha = alpha;
-  if (q < 1) ljCross(g,px,py,ljLight,3);
-  else {
-    px = x; py = y-(calm?2:7*f);
-    ljCross(g,px,py,c[0],4); ljCross(g,px,py,ljLight,3);
-  }
+  if (q < 1) { if (G) { G.glow(g,px,py,9,c[1],0.8); G.flare(g,px,py,7,ljLight,0.9,f*9); } }
+  else { px = x; py = y-(calm?2:7*f); if (G) { G.ring(g,x,y+14,4+12*out(f),c[1],(1-f)*(1-f),{ w:2 }); G.glow(g,px,py,10,c[1],0.7*(1-f)); G.flare(g,px,py,9*(1-f*0.5),ljLight,0.9*(1-f),0.3); } }
 } });
 both('leejema', function (big) { var L = last('leejema', big);
   return { motion: big ? '약 보따리를 열고 깃발 빛 네 번 보내기' : '네 빛깔 체질 깃발을 꽂기',
