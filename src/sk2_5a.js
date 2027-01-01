@@ -1967,7 +1967,7 @@ both('anyongbok', function (big) { var Bt = S('anyongbok', big).beats, Z = Bt[Bt
       if (last2) c.boom('slam').flash(AY5.w, 0.07).wash(AY5.l, 0.07, 0.7).light(c.cx, c.cy, 56, AY5.l, 0.7, 0.5); } };
 });
 
-// ── 권율 (8.9.32 다듬기, 붓은 K.G): 그을린 터 위에 흙먼지를 일으키며 솟는 낮은 돌담, 꼬리를 끌며 쏟아지는 큼직한 돌과 맞은 자리의 흙 튐, 마지막 돌무더기에는 흙먼지 기둥이 서고 금이 남는다 ──
+// ── 권율 (8.9.32 다듬기, 붓은 K.G): 그을린 터 위에 흙먼지를 일으키며 솟는 낮은 돌담, 꼬리를 끌며 쏟아지는 큼직한 돌과 맞은 자리에 튀는 흙, 마지막 돌무더기에는 흙먼지 기둥이 서고 금이 남는다 ──
 var GW = { s: '#a89478', d: '#6a5a44', l: '#e6d8b8', k: '#1e1810', y: '#ffe4a8' };
 kind('gw_zone', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {      // 남는 자리: 겨눈 칸 둘레의 낮은 돌담 (길은 막지 않는다)
   var G = K.G, el = f * p.dur, up = out(u01(el / 0.4)), a = Math.min(1, (p.dur - el) / 0.5), R = 2.6 * 16, n = 22, i; g.globalAlpha *= a;
@@ -1978,7 +1978,7 @@ kind('gw_zone', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {    
 } });
 function gwRock(g, x, y, r, rot) { g.save(); g.translate(x, y); g.rotate(rot); g.fillStyle = GW.k; g.beginPath(); g.moveTo(-r - 1, 0); g.lineTo(-r * 0.5, -r - 1); g.lineTo(r * 0.7, -r * 0.9); g.lineTo(r + 1, 0.2 * r); g.lineTo(r * 0.4, r + 1); g.lineTo(-r * 0.7, r * 0.8); g.closePath(); g.fill();
   g.fillStyle = GW.d; g.beginPath(); g.moveTo(-r, 0); g.lineTo(-r * 0.5, -r); g.lineTo(r * 0.6, -r * 0.8); g.lineTo(r, 0.2 * r); g.lineTo(r * 0.3, r); g.lineTo(-r * 0.6, r * 0.7); g.closePath(); g.fill(); g.fillStyle = GW.s; g.beginPath(); g.moveTo(-r * 0.8, -0.1 * r); g.lineTo(-r * 0.4, -r * 0.8); g.lineTo(r * 0.5, -r * 0.66); g.lineTo(0, -0.1 * r); g.fill(); g.restore(); }
-kind('gw_stone', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 포물선으로 쏟아지는 큼직한 돌들 (한 조각이 모두): 꼬리 · 맞은 자리의 흙 튐. 마지막은 흙먼지 기둥
+kind('gw_stone', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 포물선으로 쏟아지는 큼직한 돌들 (한 조각이 모두): 꼬리 · 맞은 자리에 튀는 흙. 마지막은 흙먼지 기둥
   var G = K.G, P = p.pts || [[x, y]], j, t = f * p.dur, q = u01(t / p.fly), hit = u01((t - p.fly) / (p.dur - p.fly));
   for (j = 0; j < P.length; j++) { var ex = P[j][0], ey = P[j][1], sx = p.sx + (hs(j + p.i * 5, 2) - 0.5) * 40, sy = p.sy, bx = sx + (ex - sx) * q, by = sy + (ey - sy) * q - sin(q * PI) * 44, q0 = Math.max(0, q - 0.18), px = sx + (ex - sx) * q0, py = sy + (ey - sy) * q0 - sin(q0 * PI) * 44;
     if (q < 1) { if (G) G.streak(g, px, py - 6, bx, by - 6, 5, GW.l, 0.5); gwRock(g, bx, by - 6, p.fin ? 6 : 4.6, q * 7 + j); }
