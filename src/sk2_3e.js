@@ -1539,7 +1539,7 @@ function volley(c, dur, big) {
         c.hits(function (x, y) { c.burst(x, y, ['#1a1a20', '#c8a060'], c.lite ? 1 : 3, { spd: 50, up: 30, life: 0.4 }); }, 6);
         c.sfx('boom').shake(0.14); K.G.buzz(c, 30);
         var Qb = []; c.hits(function (x, y) { Qb.push([x, y]); }, 6);      // 8.9.31: 떨어진 자리의 터짐 · 연기 · 그을음
-        if (Qb.length) { var hit = c.fx('np_hit', { x: Qb[0][0], y: Qb[0][1], Q: Qb, big: big, dur: Math.min(1.3, 2.36 - B[i]) }); if (hit) c.wind.push(hit); c.fx('np_burn', { x: Qb[0][0], y: Qb[0][1], Q: Qb, dur: 2.36 - B[i] }); }      // 여운은 시전 뒤 2.4초 안에 걷힌다 (t_sk2prism 의 회수 검사)
+        if (Qb.length) { var hit = c.fx('np_hit', { x: Qb[0][0], y: Qb[0][1], Q: Qb, big: big, dur: Math.min(1.3, 2.2 - B[i]) }); if (hit) c.wind.push(hit); c.fx('np_burn', { x: Qb[0][0], y: Qb[0][1], Q: Qb, dur: 2.2 - B[i] }); }      // 여운은 시전 뒤 2.4초 안에 걷힌다 (t_sk2prism 의 회수 검사)
         if (big && !i) { volley(c, B[1] - B[0], big); return; }
       }
       if (!L) {
@@ -1554,8 +1554,8 @@ function volley(c, dur, big) {
       if (front && !L) c.wind.push(front);
       if (big && L) c.fx('np_surge', { x: c.ux, y: c.uy, ox: c.dx * 7, oy: c.dy * 7, dur: 0.53 });
       c.light(c.ux, c.uy, big && L ? 46 : 22, '#ff9552', 0.55, 0.25);
-      c.boom('quakeHit').shake(L ? (big ? 0.42 : 0.32) : 0.2).stop(L ? (big ? 0.08 : 0.05) : 0.025); K.G.buzz(c, L ? [80, 40, 150] : 40);
-      if (L) { var aft = c.fx('np_after', { x: c.ux, y: c.uy, ox: c.dx * 7, oy: c.dy * 7, big: big, dur: Math.min(1.9, 2.36 - B[n - 1]) }); if (aft) c.wind.push(aft); c.flash('#fff6c0', big ? 0.09 : 0.06); if (big) [0.15, 0.3].forEach(function (d, j) { c.at(d, function (c2) { c2.shake(0.22 - 0.08 * j); }); }); }      // 8.9.31: 끝내기의 고리 · 돌 · 오래 남는 흙먼지
+      c.boom('quakeHit').shake(L ? (big ? 0.42 : 0.32) : 0.2).stop(L ? (big ? 0.06 : 0.05) : 0.025); K.G.buzz(c, L ? [80, 40, 150] : 40);
+      if (L) { var aft = c.fx('np_after', { x: c.ux, y: c.uy, ox: c.dx * 7, oy: c.dy * 7, big: big, dur: Math.min(1.9, 2.2 - B[n - 1]) }); if (aft) c.wind.push(aft); c.flash('#fff6c0', big ? 0.09 : 0.06); if (big) [0.15, 0.3].forEach(function (d, j) { c.at(d, function (c2) { c2.shake(0.22 - 0.08 * j); }); }); }      // 8.9.31: 끝내기의 고리 · 돌 · 오래 남는 흙먼지
     },
     cancel: function (c) { c.wind.forEach(function (p) { p.cut = true; }); }
   });
