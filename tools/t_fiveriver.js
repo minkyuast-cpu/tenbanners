@@ -68,7 +68,8 @@ module.exports=async function(p,shot,L){
     key.click();return true;
   });
   await p.waitForFunction(()=>b.tick>=88);
-  check(await ev(()=>b.queued('ally') && !b.active('ally') && document.querySelector('.fv-pad p').textContent.includes('엇박 돌파까지')),'엇박 대기');
+  check(await ev(()=>b.queued('ally') && !b.active('ally') && document.querySelector('.fv-show .fv-clash div[data-phase="wait"] b')?.textContent==='우리 엇박 대기' &&
+    document.querySelector('.fv-show .fv-clash div small').textContent.endsWith('초 뒤 돌파')),'엇박 대기');
   await shot('delayed');
   await p.waitForFunction(()=>b.tick>=134);
   check(await ev(()=>b.active('ally')?.grade===3),'패링 시간 뒤 돌파');

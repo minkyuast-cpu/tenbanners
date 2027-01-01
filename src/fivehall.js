@@ -107,6 +107,7 @@ function open() {
       d.from.classList.remove('fv-origin');
       d.from.parentNode.classList.remove('fv-drag');
       d.note.textContent=d.original;
+      if(d.map)d.map.innerHTML=d.scout;
     }
     d.pick.removeAttribute('data-drag');
     window.removeEventListener('resize',cancelDrag);
@@ -133,6 +134,12 @@ function open() {
       d.note=foot.querySelector('small');
       d.original=d.note.textContent;
       d.note.textContent='놓으면 배치 · 판 밖에 놓으면 취소';
+      // 빈칸을 지나갈 때마다 판을 그리면 손가락 아래의 칸도 움직인다. 처음에 한 번만 바꾼다.
+      d.map=body.querySelector('.fv-history');
+      if(d.map){
+        d.scout=d.map.innerHTML;
+        d.map.innerHTML=scout(lastMatch(),d.who.g);
+      }
     }
     var el=document.elementFromPoint(e.clientX,e.clientY);
     var to=el && el.closest('button[data-slot]');
@@ -170,9 +177,9 @@ function open() {
       '<p>추천은 앞뒤로 나눠 서고, 집중은 왼쪽 길을 함께 밀어요. 분산은 양옆으로 간격을 벌려요. 이 세 배치는 빈자리도 채워요. 좌우 반전은 지금 선 맹주만 같은 줄에서 왼쪽과 오른쪽을 바꿔요. 한 번 더 누르면 돌아와요.</p>'+
       '<p>첫 지휘는 4초, 그 뒤로는 10초마다 적용해요. 금빛 칸에 남은 시간이 사라지면 지휘를 고르세요. 2.5초 동안 패링은 우리 맹주가 직접 맞는 피해를 70% 줄여요. 돌파는 우리 맹주가 상대 맹주를 직접 때릴 때 피해를 80% 늘려요. 엇박 돌파는 처음 2.5초를 막지 않고 기다린 뒤 돌파해요. 상대의 패링이 끝날 때를 노려 보세요.</p>'+
       '<p>진 판과 같은 배치로 다시 도전하면 지휘 버튼 위에 지난 판 맹주끼리 주고받은 피해가 떠요. 직후에 많이 맞았다면 패링, 많이 때렸다면 돌파, 그 다음에 많이 때렸다면 엇박 돌파를 노려 보세요. 지휘를 바꾸면 그 뒤의 수치는 숨겨요.</p>'+
-      '<p>지휘 직전 내 맹주 위에 ‘3명 집중’이 뜨면 최근 1초 동안 상대 맹주 세 명에게 맞았다는 뜻이에요. 상대 아래에 ‘3명 협공’이 뜨면 우리 맹주 세 명이 그 상대를 때린 거예요. 얇은 노란 줄은 필살기 준비 정도예요. 지휘 직전에 85% 이상 찬 맹주에게 금빛 별이 떠요. 한쪽에 맹주가 한 명만 남으면 얼굴 옆에 체력과 필살기 준비 정도가 숫자로 나와요.</p>'+
+      '<p>지휘 직전 내 맹주 위에 ‘3명 집중’이 뜨면 최근 1초 동안 상대 맹주 세 명에게 맞았다는 뜻이에요. 상대 아래에 ‘3명 협공’이 뜨면 우리 맹주 세 명이 그 상대를 때린 거예요. 얇은 노란 줄은 필살기 준비 정도예요. 지휘 직전에 85% 이상 찬 맹주에게 금빛 별이 떠요. 패링과 돌파가 이어지는 동안 가장 많이 막거나 추가 피해를 가장 많이 준 맹주에게 그 수치가 떠요. 한쪽에 맹주가 한 명만 남으면 얼굴 옆에 체력과 필살기 준비 정도가 숫자로 나와요.</p>'+
       '<p>푸른 칸이나 자동 방어는 3.5초 안에 맞는 첫 한 방을 35% 줄여요. 너무 일찍 누르거나 늦으면 실패해요.</p>'+
-      '<p>연습전과 등록전에서 지면 먼저 쓰러진 맹주가 지휘 직후 2.5초 동안 가장 크게 다친 때를 짚어 줘요. 두 번 이상 맞아 최대 체력의 10% 이상을 잃었을 때만 나와요. 상대의 출발 칸에는 그때 각 맹주가 직접 준 피해가 나와요. 같은 맹주들로 다시 싸우면 그때를 앞두고 얼굴에 금빛 테가 생겨요. 지난 판 마지막 지휘 때 한 명씩 남았다면 같은 시각에 같은 둘이 남았을 때 지난 지휘와 상대가 끝까지 남긴 체력을 보여 줘요.</p>'+
+      '<p>연습전과 등록전에서 지면 먼저 쓰러진 맹주가 지휘 직후 2.5초 동안 가장 크게 다친 때를 짚어 줘요. 두 번 이상 맞아 최대 체력의 10% 이상을 잃었을 때만 나와요. 상대의 출발 칸에는 그때 각 맹주가 직접 준 피해가 나와요. 맹주를 끌면 지난 판 첫 4초에 그 맹주가 누구에게 얼마나 맞았는지 보여요. 한 명만 옮겨 다시 싸우면 그 맹주가 처음에 주고받은 피해를 비교해요. 먼저 쓰러진 맹주가 크게 다친 시각이 다가오면 얼굴에 금빛 테가 생겨요. 지난 판 마지막 지휘 때 한 명씩 남았다면 같은 시각에 같은 둘이 남았을 때 지난 지휘와 상대가 끝까지 남긴 체력을 보여 줘요.</p>'+
       '<p>양쪽의 공격 피해는 '+D.FIVE_BATTLE.heat+'초마다 2배, 3배로 커져요. 다음 배율과 남은 시간은 화면 위에서 확인하세요. 상대를 모두 쓰러뜨리면 승리해요. 90초가 지나면 살아남은 맹주 수, 남은 체력 비율의 합 순으로 겨뤄요. 개인전 점수와 본편은 그대로예요.</p></details>';
   }
   function lastMatch(){return rematch?rematch.last:lastDrill;}
@@ -199,24 +206,37 @@ function open() {
     return '<div class="fv-preview">'+title+' · 4초 '+plans[order]+'</div>'+
       '<small>상대</small><div class="fv-scout">'+cells.join('')+'</div>';
   }
-  function scout(){
-    var last=lastMatch();
-    if(!last || !last.focus || !D.fiveMoves(last,team) || (!last.attacker && !last.loss && !last.peak))return preview();
+  function compact(hit){
+    return hit>=100000?(hit/10000).toFixed(hit>=1000000?0:1)+'만':Math.round(hit).toLocaleString('ko-KR');
+  }
+  function scout(last,g){
     var foe=rematch?rematch.team:opponentsByDrill[drill].slice(0,team.length);
     var striker=foe.find(function(m){return m.g===last.attacker;}), loss=last.loss, peak=last.peak;
     var title=striker?'우리 '+last.focus+'대에 결정타 · 상대 '+striker.g+'대 '+U.esc(D.CLASSES[striker.c.cls].name):'우리 '+last.focus+'대 탈락';
     if(loss)title+='<br>'+loss.site+' · 탈락 전 '+D.FIVE_BATTLE.rally/20+'초간 준 피해';
     if(peak)title+='<br>'+peak.sec+'초 지휘 뒤 '+D.FIVE_BATTLE.rally/20+'초간 맹주별 피해';
     var detail=peak || loss;
+    if(!last.focus)title='지난 판 첫 4초<br>맹주를 고르면 받은 피해가 보여요.';
+    if(g){
+      detail=D.fiveOpening(last.opening,g);
+      striker=null;
+      title='지난 판 첫 4초 · 우리 '+g+'대<br>'+(detail.count?detail.count+'명에게 '+compact(detail.received)+' 받음':'받은 피해 없음')+' · '+(detail.dealt?compact(detail.dealt)+' 줌':'준 피해 없음');
+    }
     return '<div class="fv-strike">'+title+'</div>'+
-      '<small>상대</small><div class="fv-scout'+(detail?' fv-hits':'')+'">'+foe.map(function(m){
+      '<small>상대</small><div class="fv-scout fv-hits'+(g?' fv-start':'')+'">'+foe.map(function(m){
         var hit=detail && detail.by[m.g], label='';
         if(hit){
           var amount=Math.round(hit).toLocaleString('ko-KR');
-          label=' data-hit="'+(hit>=100000?(hit/10000).toFixed(hit>=1000000?0:1)+'만':amount)+'" aria-label="'+m.g+'대 피해 '+amount+'"';
+          label=' data-hit="'+compact(hit)+'" aria-label="'+m.g+'대 피해 '+amount+'"';
         }
         return '<span style="grid-area:'+enemyCell(m.p)+'"'+(m===striker?' class="fv-finisher"':'')+tight(m.g)+label+'>'+m.g+'대</span>';
       }).join('')+'</div>';
+  }
+  function opponentView(){
+    var last=lastMatch();
+    if(!last || !last.lost || !last.opening || !D.fiveMoves(last,team))return preview();
+    var g=selected!==last.focus && current(selected)?selected:0;
+    return '<section class="fv-history">'+scout(last,g)+'</section>';
   }
   function spot(p){return ranks[Math.floor(p/5)]+' '+(p%5+1)+'칸';}
   function grid() {
@@ -224,7 +244,7 @@ function open() {
     var canFlip=team.some(function(m){return m.p%5!==2;});
     var h='<div class="fv-line fv-arrange"><b>'+(trial?'체험 진형':'출전 맹주')+' <em>'+team.length+' / 5</em></b>'+
       '<div class="fv-layout">'+button('auto','추천')+button('left','집중')+button('wide','분산')+
-      button('mirror','좌우 반전',false,writing || !canFlip)+'</div></div><div class="fv-board">'+scout();
+      button('mirror','좌우 반전',false,writing || !canFlip)+'</div></div><div class="fv-board">'+opponentView();
     for(var i=0;i<15;i++){
       if(i%5===0) h+='<small>'+ranks[i/5]+'</small>';
       var m=at(i), old=moved.find(function(x){return x.from===i;});
