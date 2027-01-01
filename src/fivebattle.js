@@ -120,10 +120,10 @@ DS.fiveTrace = function (side, prior, live) {
     begin: function (tick, afterFall) {
       if (live) return;
       follow = afterFall;
-      period = { start: tick, received: 0, dealt: 0, late: 0 };
+      period = { start: tick, received: 0, dealt: 0, late: 0, lateReceived: 0 };
     },
     exchange: function (tick) {
-      if (period && tick >= period.start + 2 * span && (period.received || period.dealt || period.late))
+      if (period && tick >= period.start + 2 * span && (period.received || period.dealt || period.late || period.lateReceived))
         return period;
       return null;
     },
@@ -144,7 +144,10 @@ DS.fiveTrace = function (side, prior, live) {
         if (elapsed <= span) {
           if (v.side === side) period.received += damage;
           else period.dealt += damage;
-        } else if (elapsed <= 2 * span && v.side !== side) period.late += damage;
+        } else if (elapsed <= 2 * span) {
+          if (v.side === side) period.lateReceived += damage;
+          else period.late += damage;
+        }
       }
       if (live || v.side !== side) return;
       var ring = recent[g] || (recent[g] = []);

@@ -58,8 +58,11 @@ module.exports=async function(p,shot,L){
   });
   await p.waitForFunction(()=>b.tick>0);
   await until(552);
-  check(await ev(()=>!b.active('ally') && b.active('enemy')?.grade===3) &&
-    (await cue())[3]==='상대 돌파 · 우리 한 번 방어 종료','엇박 돌파 중 쓰지 못한 방어 만료');
+  check(await ev(()=>{
+    const [us,foe]=document.querySelectorAll('.fv-show .fv-clash div');
+    return !b.active('ally') && b.active('enemy')?.grade===3 && us.textContent==='우리 한 번 방어 종료0 막음' &&
+      foe.firstChild.textContent==='상대 엇박 돌파' && foe.dataset.phase==='strike';
+  }),'엇박 돌파 중 쓰지 못한 방어 만료');
   await until(1783);
   check((await cue())[3].includes('마지막 지휘 끝') && await ev(()=>
     !b.done && document.querySelector('.fv-fight:not(.ghost) .fv-pad i em').style.width==='0%'),
