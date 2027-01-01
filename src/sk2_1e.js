@@ -310,15 +310,19 @@ X.kind('mk_leash', { L: 1, ink: true, draw: function (g, p, f, time, V) { var st
   g.fillStyle = MK.d; ring(g, q[0], q[1] - 4, 8, 4, 2.8); g.fillStyle = MK.y; ring(g, q[0], q[1] - 4, 7.4, 3.5, 1.5); g.fillStyle = '#fff6d0'; ring(g, q[0], q[1] - 4.5, 7.2, 3.3, 0.5); ball(g, MK.d, q[0], q[1] - 0.6, 2.6); ball(g, MK.y, q[0], q[1] - 0.6, 1.8); ball(g, '#fff6d0', q[0] - 0.5, q[1] - 1.1, 0.7);
   if (B && !V.lite) B.embers(g, q[0], q[1] + 2, 18, 26, t, 3, MK.y, 5, 0.9);
   g.restore(); } });
-// 동그란 무늬 눈동자가 두 번 겹친다. 둘레는 어둠으로 풀린다
-X.kind('mk_eyes', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) { var el = f * p.dur, k, a = env(el, p.dur, 0.12, 0.3), B = K.G, t = V.calmN ? 0 : time;
-  if (B) { B.soft(g, x, y - 46, 74, '#14060c', 0.55 * a, 0.45); B.glow(g, x, y - 46, 60, MK.r, 0.22 * a, 0.45); }
-  for (k = 0; k < 2; k++) { var u = u01((el - k * 0.18) * 4), s = (k ? 1.35 : 1) * (1.3 - 0.3 * u); [-1, 1].forEach(function (d) { at(g, x + d * 27 * s, y - 46, 0, s, function () { g.globalAlpha = a * u * (k ? 0.3 : 0.96);
-    g.fillStyle = '#1a060c'; g.beginPath(); g.moveTo(-22, 2.4); g.quadraticCurveTo(-2, -19.4, 22, -2.2); g.quadraticCurveTo(4, 15, -22, 2.4); g.fill();
-    g.fillStyle = MK.d; g.beginPath(); g.moveTo(-20, 2); g.quadraticCurveTo(-2, -17, 20, -2); g.quadraticCurveTo(4, 13, -20, 2); g.fill(); g.fillStyle = MK.w; g.beginPath(); g.moveTo(-16, 1.6); g.quadraticCurveTo(-1, -12.6, 16, -1.4); g.quadraticCurveTo(3, 10, -16, 1.6); g.fill();
-    g.fillStyle = '#e8c8b8'; g.beginPath(); g.moveTo(-16, 1.6); g.quadraticCurveTo(-1, -12.6, 16, -1.4); g.quadraticCurveTo(0, -7, -16, 1.6); g.fill();      // 윗눈꺼풀의 그늘
-    ball(g, '#b87820', 0, -1, 9.2); ball(g, MK.y, 0, -1, 8.6); ball(g, '#fff0c0', -1.6, -2.8, 4.4, 3.6); g.fillStyle = MK.r; ring(g, 0, -1, 8.6, 8.6, 1.4); ring(g, 0, -1, 5.8 + 0.5 * sin(t * 5), 5.8 + 0.5 * sin(t * 5), 1.1); ring(g, 0, -1, 3.4, 3.4, 0.9); ball(g, MK.d, 0, -1, 1.5); ball(g, '#ffffff', -2.6, -3.6, 1.1); }); }); }
-  g.globalAlpha = 1; } });
+// 8.9.36 큰 눈동자 한 쌍(mk_eyes)은 거뒀다. 발밑에 겹겹의 금빛 고리가 번지고, 위에서 가는 사슬 넷이 내려와 목에 걸려 팽팽해진다. 끊길 때까지 잡고 있다
+X.kind('mk_bind', { L: 1, ink: true, draw: function (g, p, f, time, V) { var q = F(V, p), B = K.G, el = f * p.dur, a = env(el, p.dur, 0.1, 0.12), t = V.calmN ? 0 : time, i, j, x = q[0], y = q[1], drop = out(el / 0.32), taut = u01((el - 0.32) / 0.12); if (!B) return;
+  g.save(); g.globalAlpha *= a; B.soft(g, x, y + 5, 34, '#14060c', 0.5, 0.55);
+  for (i = 0; i < 4; i++) { var rq = (t * 0.45 + i / 4) % 1; B.ring(g, x, y + 5, 6 + 30 * rq, i % 2 ? MK.r : MK.y, (1 - rq) * 0.75, { w: 1.3, sq: 0.55, core: false }); } B.ring(g, x, y + 5, 30, MK.y, 0.5, { w: 1, sq: 0.55 });
+  for (i = 0; i < 4; i++) { var sx = x + (i - 1.5) * 34 + (i % 2 ? 8 : -8), sy = y - 120, ex = x + (i - 1.5) * 3, ey = y - 6, n = 24, sag = (1 - taut) * 10 + 1.5 * sin(t * 6 + i);
+    for (j = 0; j <= n * drop; j++) { var v = j / n, lx = sx + (ex - sx) * v + sag * sin(PI * v) * (i % 2 ? 1 : -1), ly = sy + (ey - sy) * v, ang = Math.atan2(ey - sy, ex - sx) + (j % 2 ? 0 : PI / 2); g.save(); g.translate(lx, ly); g.rotate(ang); g.globalAlpha = a * (0.5 + 0.5 * v); g.fillStyle = MK.d; ring(g, 0, 0, 3.4, 1.9, 1.5); g.fillStyle = j % 2 ? MK.y : '#fff0c0'; ring(g, 0, 0, 3, 1.5, 0.8); g.restore(); }
+    if (drop >= 1 && i % 2 === 0) B.glow(g, ex, ey, 7, MK.y, 0.5 * a * (0.6 + 0.4 * sin(t * 9 + i))); }
+  if (taut > 0 && taut < 1) B.flare(g, x, y - 6, 12 * (1 - taut) + 4, MK.y, 1 - taut, 0.4);
+  g.restore(); g.globalAlpha = 1; } });
+// 끊긴 목걸이 고리가 떨어져 두어 번 튀고 누워 반짝이다 스러진다 (바닥)
+X.kind('mk_drop', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) { var B = K.G, el = f * p.dur, fade = 1 - u01((el - p.dur + 0.6) / 0.6), v = u01(el / 0.7), h = 18 * Math.abs(cos(v * PI * 2.5)) * (1 - v), rx = x + 14 * v * p.s, ry = y + 6 - h, tilt = (1 - v) * sin(el * 18) * 0.7, gl = (el * 0.9) % 1; if (!B) return;
+  g.save(); g.globalAlpha *= fade; B.shadow(g, rx, y + 5, 7, 0.35); g.translate(rx, ry); g.rotate(tilt); g.fillStyle = MK.d; ring(g, 0, 0, 8, 4 + 3 * (1 - v), 2.8); g.fillStyle = MK.y; ring(g, 0, 0, 7.4, 3.5 + 3 * (1 - v), 1.5); g.fillStyle = '#fff6d0'; ring(g, 0, -0.5, 7.2, 3.3 + 3 * (1 - v), 0.5); g.restore();
+  if (v >= 1 && gl < 0.2) B.flare(g, rx - 5, ry - 2, 4 + 6 * sin(PI * gl / 0.2), MK.w, fade * sin(PI * gl / 0.2), 0.3); if (!V.lite) B.embers(g, rx, y + 6, 26, 22, -time * 0.4, 4, MK.y, 5, fade * 0.8); } });
 function pointer(g) { var i;
   [['#2a0c14', 1.3], ['#f6e2d2', 0]].forEach(function (C) { var o = C[1]; g.fillStyle = C[0]; poly(g, [-22, -5 - o, -4, -6 - o, 1, -4 - o, 21 + o, -3.4 - o, 22 + o, -0.6 + o, 2, 0.6 + o, 1, 7 + o, -8, 8 + o, -22, 6 + o]); band(g, [[-4, -5], [-1, -13], [1, -14]], function (v) { return 2.2 - 0.6 * v + o; }); });
   g.fillStyle = '#d8a890'; poly(g, [-22, 3, -8, 4.6, 1, 4, 2, 0.6, 21, -0.8, 22, -0.6, 2, 0.6, 1, 7, -8, 8, -22, 6]);      // 아랫면의 그늘
@@ -345,15 +349,15 @@ X.kind('mk_press', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) { 
   g.fillStyle = '#a88458'; ring(g, x, y + 6, R + 3, R * 0.6 + 2, 3); g.fillStyle = '#d8bc8c'; ring(g, x, y + 5, R + 3.4, R * 0.6 + 2.2, 0.9);
   for (i = 0; i < 14; i++) { var z = i / 14 * PI * 2; at(g, x + cos(z) * (R + 7), y + 6 + sin(z) * (R * 0.6 + 5), z, 1, function () { g.fillStyle = '#2a1a0c'; g.fillRect(0, -1.2, 9 + 10 * hs(i, 3), 2.4); g.fillStyle = '#6a4c2c'; g.fillRect(0, -0.5, 7 + 8 * hs(i, 3), 1); }); }
   if (B) { if (b < 0.7) { B.ring(g, x, y + 6, R + 50 * B.out(b / 0.7), MK.w, (1 - b / 0.7) * (1 - b / 0.7), { w: 3.4 * (1 - b / 0.7) + 0.5 }); if (!V.lite) B.debris(g, x, y + 4, b / 0.7, 6, '#7a5c38', { n: 10, r: 44, h: 26, s: 2.8 }); }
-    for (i = 0; i < 4; i++) { var bq = u01(b / 1.5), an = i * PI / 2 + 0.6; B.dust(g, x + cos(an) * (R + 6), y + 6 + sin(an) * (R * 0.6 + 4), bq, 11 + i, 0.6 * (1 - bq * bq), false); }
+    for (i = 0; i < 3; i++) { var bq = u01((b - 0.2 - i * 0.28) / 0.9); if (bq > 0 && bq < 1) B.ring(g, x, y + 6, (R - 4) * (1 - 0.5 * bq), MK.r, (1 - bq) * 0.5, { w: 1.2, sq: 0.6, core: false }); }      // 무게가 가시며 안으로 조여드는 고리
     B.glow(g, x, y + 8, R, MK.r, 0.3 * (1 - u01(b / 1.2)), 0.6); }
   g.restore(); } });
 both(function (big) { K.reg('makima', big, { motion: big ? '손가락 끝으로 눌러 찍기' : '목줄을 걸어 제 편을 치게 하기',
-  cast: function (c) { open(c).dim(c.Z + 0.9).castPose(MK.r).sfx('holy'); var q = tgt(c); c.q0 = q; c.wash('#4a1420', 0.16, c.Z); c.fx('mk_eyes', { x: q.x, y: q.y, dur: c.T[0] + 0.45 }); c.ring(q.x, q.y + 0.3, 30, MK.r, { dur: 0.5, inv: true }); if (K.G) K.G.buzz(c, [16, 40, 16]);
+  cast: function (c) { open(c).dim(c.Z + 1.8).castPose(MK.r).sfx('holy'); var q = tgt(c); c.q0 = q; c.wash('#4a1420', 0.16, c.Z); c.fx('mk_bind', on(q.id != null ? { id: q.id, x: q.x, y: q.y } : { x: q.x, y: q.y }, { dur: c.Z + 0.08 })); c.at(0.34, function (c2) { c2.sfx('runeTick').shake(0.1); }); c.ring(q.x, q.y + 0.3, 30, MK.r, { dur: 0.5, inv: true }); if (K.G) K.G.buzz(c, [16, 40, 16]);
     c.at(c.T[0], function () { c.fx('mk_point', { x: c.ux, y: c.uy, a: c.a0, hit: c.Z - c.T[0], dur: c.Z - c.T[0] + 0.3 }); }); if (big) c.at(c.Z - 0.5, function () { c.sfx('runeTick'); var z = q.id != null && c.pos(q.id) || [q.x, q.y]; c.fx('mk_press', { x: z[0], y: z[1], hit: 0.5, dur: 2.8 }); if (K.G) K.G.buzz(c, [10, 50, 10, 50, 10]); }); },
   beat: function (c, i, L) { var q = tgt(c); if (!L) { c.boom('guard').shake(0.14).stop(0.04); c.ring(q.x, q.y, 18, MK.y, { dur: 0.35 }); c.light(q.x, q.y, 28, MK.y, 0.5, 0.3); if (K.G) K.G.buzz(c, 24); return; }
     if (big) { c.boom('quakeHit').shake(0.5).stop(0.1); c.flash(MK.w, 0.06); if (!c.lite) c.fx('sk2_say', { x: c.ux, y: c.uy, tid: c.u.id, lx: c.ux, ly: c.uy, T: '빵.', s: c.s, c: [MK.d, MK.w, MK.d], dur: 0.9 }); if (!c.calm) c.at(0.3, function (c2) { c2.shake(0.16); }); } else { c.boom('sword').shake(0.3).stop(0.06); }
-    c.fx('mk_snap', { x: q.x, y: q.y, dur: big ? 1.6 : 1.9 }); if (K.G) K.G.buzz(c, big ? [90, 40, 160] : [60, 40, 110]);
+    c.fx('mk_snap', { x: q.x, y: q.y, dur: big ? 1.6 : 1.9 }); if (!big) c.fx('mk_drop', { x: q.x, y: q.y, s: c.s || 1, dur: 2.2 }); if (K.G) K.G.buzz(c, big ? [90, 40, 160] : [60, 40, 110]);
     chips(c, [MK.y, MK.r, MK.w], 6); c.fx('impact', { x: q.x, y: q.y - 0.2, r: big ? 34 : 22, n: 12, k: 'slash', c: MK.y, dur: 0.4 }); } }); });
 
 // ───────── 엘사 ─────────
