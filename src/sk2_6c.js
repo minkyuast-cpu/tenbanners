@@ -241,22 +241,109 @@ both('himmel', function (big, S, B) {
     beat: function (c, i, L) { c.fx('hm_arc', { x: c.ux, y: c.uy, r: L ? (big ? 40 : 34) : 26, a0: i % 2 ? 0.2 : PI - 0.2, span: (i % 2 ? 1 : -1) * PI * 1.6, dur: 0.4 }); c.sfx(L ? 'slam' : 'slash').shake(L ? 0.34 : 0.12); if (L) { c.stop(0.06); c.hits(function (x, y) { c.burst(x, y - 0.4, [HM.b, HM.st, HM.pk], 6, { spd: 80, up: 30, life: 0.45, size: 2 }); }, 8); } } });
 });
 
-// ── 슈타르크: 높이 든 도끼와 직선으로 갈라지는 땅, 끝에서 솟는 붉은 폭발 ──
-var SK = { r: '#ff5a2a', y: '#ffe0b0', rk: '#6a4a2a', dk: '#2a1a0a', ax: '#c8ccd4' };
-X.kind('sk_split', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var q = out(u01((f - p.at) / 0.2)), a = fade(f, 0.75), L = p.len * 16 * q, c0 = cos(p.a), s0 = sin(p.a), i, ex = x + c0 * L, ey = y + 4 + s0 * L;
-  g.save();
-  if (f < p.at) { var lift = u01(f / p.at); g.globalAlpha = 1; frame(g, x, y - 12 - lift * 10, -PI / 2 - lift * 0.8 * (c0 >= 0 ? 1 : -1), function () { g.fillStyle = SK.dk; g.fillRect(-1.4, -2, 2.8, 22); g.fillStyle = SK.ax; poly(g, [-1, 14, -11, 10, -12, 22, -1, 20]); g.fillStyle = SK.r; poly(g, [-11, 10, -12, 22, -14, 16]); }); }      // 높이 든 도끼
-  if (q > 0) { g.globalAlpha = a; g.fillStyle = SK.dk; g.beginPath(); g.moveTo(x, y + 4); for (i = 1; i <= 10; i++) { var z = i / 10, o = (hs(i, 4) - 0.5) * 6 + 5; g.lineTo(x + c0 * L * z - s0 * o, y + 4 + s0 * L * z + c0 * o); } for (i = 10; i >= 0; i--) { var z2 = i / 10; g.lineTo(x + c0 * L * z2 + s0 * 2, y + 4 + s0 * L * z2 - c0 * 2); } g.fill();      // 직선으로 갈라지는 땅
-    g.fillStyle = SK.rk; for (i = 0; i < 8; i++) { var z3 = hs(i, 2) * q, bx = x + c0 * L * z3 + (hs(i, 6) - 0.5) * 10, by = y + 4 + s0 * L * z3 - 8 * sin(q * PI) * hs(i, 9); poly(g, [bx - 3, by, bx, by - 5, bx + 3, by]); } }      // 튀는 바위
-  if (q >= 1) { var b = u01((f - p.at - 0.2) / 0.35); g.globalAlpha = a * (1 - b); g.fillStyle = SK.r; el(g, ex, ey - 6, 10 + 18 * b, 12 + 18 * b); g.fill(); g.fillStyle = SK.y; el(g, ex, ey - 6, 5 + 8 * b, 6 + 8 * b); g.fill(); }      // 끝에서 솟는 폭발
+// ── 슈타르크: 도끼날이 찍힌 틈을 따라 불이 달린다. 각성 셋째에만 큰 도끼 그림자가 겹친다 ──
+var SK = { d: '#201628', rock: '#75403d', red: '#f2401a', hot: '#ff9a24', lit: '#fffaad' };
+function skFace(g, c, a) { g.fillStyle = c; poly(g, a); }
+function skAxe(g, echo) {
+  g.fillStyle = SK.d; g.fillRect(-5,-2,28,4);
+  g.fillStyle = SK.hot; g.fillRect(-4,-1,24,1.5);
+  g.fillStyle = SK.red; g.fillRect(-5,-2,3,4); g.fillRect(10,-2,4,4);
+  // 등은 뾰족하게, 두꺼운 날은 반달 모양으로 벼린다
+  skFace(g,SK.d,[16,3,16,-5,13,-10,22,-7,23,-4,27,-2,27,3,32,12,25,15,15,15,7,10,12,9]);
+  g.strokeStyle = echo ? SK.hot : '#ffde92'; g.lineWidth = 1; g.stroke();
+  skFace(g,echo ? SK.red : '#96abc3',[14,-9,21,-6,23,-3,26,-2,24,2,20,-2,17,-2,17,-5]);
+  skFace(g,echo ? SK.rock : '#475372',[12,10,17,5,20,7,25,3,30,11,23,13,17,13]);
+  skFace(g,SK.red,[13,9,19,9,25,5,28,10,24,8,20,11]);
+  skFace(g,echo ? SK.hot : W,[8,10,15,12,22,12,29,9,28,6,32,12,25,15,16,15]);
+  skFace(g,SK.hot,[15,1,19,-3,23,1,19,5]); g.fillStyle = SK.lit; g.fillRect(18,0,2,2);
+}
+X.kind('stark_axe',{L:1, ink:true, draw:function(g,p,f,time,V,x,y){
+  // 1타 전엔 들어 올리고, 다음 박자까지는 박혔던 날을 뽑아 다시 든다
+  var t = p.t - p.hit, q = p.done ? 0 : u01(t / p.span), lift = p.done ? 0 : out((q - (p.hit ? .22 : 0)) / .35),
+    drop = u01((q - .62) / .38), up = lift * (1 - drop * drop), a = (p.hit ? 0 : -.95 * (1-lift)) - up * (V.calmN ? 2.25 : 2.53),
+    trail = Math.max(drop, p.hit ? u01(1-t/.135) : 0), shadow = p.big && (p.done || p.n === 2);
+  if (!V.calmN && !p.hit) a += .035*sin(t*49);
+  g.save(); g.translate(x,y-7-3*up); g.scale(p.flip,1);
+  if (p.vert) g.rotate(p.vert * (p.vert > 0 ? .86 : 1.86) * (1-up));
+  g.globalAlpha = p.done ? u01(1.4-t*4.3) : 1;
+  if (trail && !V.calmN) {
+    g.save(); g.globalAlpha *= trail; g.rotate(drop ? a : 0);
+    if (shadow) g.scale(1.37,1.37);
+    g.fillStyle = SK.red; g.beginPath(); g.arc(0,0,33,-1.98,.28); g.quadraticCurveTo(28,-9,-12,-30); g.fill();
+    g.fillStyle = SK.lit; g.beginPath(); g.arc(0,0,31,-1.62,.32); g.quadraticCurveTo(29,-17,-2,-31); g.fill(); g.restore();
+  }
+  if (shadow) {
+    g.save(); g.globalAlpha *= p.done ? .86 : lift; g.rotate(a-.28); g.scale(1.44,1.44); skAxe(g,true); g.restore();
+  }
+  g.rotate(a); skAxe(g,false); g.restore();
+}});
+X.kind('stark_rift',{L:0, ink:true, draw:function(g,p,f,time,V,x,y){
+  var i, n=p.len, w=fade(f,.58), q=out(p.t/.14), h=(p.fin ? (p.big ? 1.4 : 1.15) : .86)*(.67+w*.33),
+    colors=[SK.d,'#7f2524',SK.red,SK.hot,SK.lit];
+  frame(g,x,y+6,p.a,function(){
+    g.globalAlpha=w;
+    // 각 칸 가장자리가 서로 어긋나게 쪼개진다. 타격이 겹쳐도 바닥은 한 벌만 남긴다
+    for (i=0;i<5;i++) {
+      g.fillStyle=colors[i];
+      g.save(); g.scale(1,h*(1-i*.22)*(1+q*.4)); g.beginPath(); g.moveTo(4,0);
+      for(var j=1;j<=n;j++) { var d=j*16; g.lineTo(d-8,-3); g.lineTo(d-4,-4-hs(j,2)*4); g.lineTo(d,-2-hs(j,3)*4); g.lineTo(d+4,-3); }
+      for(;j>1;j--) { d=(j-1)*16; g.lineTo(d+5,2+hs(j,3)*3); g.lineTo(d,3+hs(j,12)*5); g.lineTo(d-6,3+hs(j,14)*4); g.lineTo(d-8,3); }
+      g.fill(); g.restore();
+    }
+    if(!p.lite)for(i=0;i<2;i++) {
+      g.fillStyle=i ? SK.hot : SK.d; g.beginPath();
+      for(j=1;j<=n;j++) {
+        d=j*16-5; var k=(j%2 ? 1 : -1)*h*(.75+hs(j,10)*.4), v=hs(j,11)*9;
+        g.moveTo(d-9,4*k); g.lineTo(d-3,4*k); g.lineTo(d,8*k);
+        if(!i){g.lineTo(d+v,14*k); g.lineTo(d-3,10*k); g.lineTo(d-6,11*k);}
+        g.lineTo(d-4,(i ? 6 : 8)*k);
+      }
+      g.fill();
+    }
+  });
+}});
+X.kind('stark_vent',{L:1, ink:true, draw:function(g,p,f,time,V,x,y){
+  var q=out(f*2.4), s=(p.big ? 1.17 : .8)*(V.calmN ? .7 : 1), a=fade(f,.36);
+  g.save(); g.translate(x,y+6); g.scale(s,s);
+  // 맨 끝에서 터진 바윗덩이가 불기둥 양옆으로 떨어진다
+  if(f<.66) {
+    g.save(); g.globalAlpha=fade(f,.27)*.92; g.scale(.44+.56*q,(.3+.7*q)*fade(f,.42));
+    var flame=[-13,2,-32,-25,-17,-18,-21,-39,-6,-22,-1,-52,5,-27,13,-34,10,-18,30,-34,17,-11,32,-14,11,3,0,6];
+    skFace(g,SK.red,flame); g.strokeStyle=SK.rock; g.lineWidth=1; g.stroke(); g.scale(.78,.85); skFace(g,SK.hot,flame);
+    skFace(g,SK.lit,[-14,2,-27,-20,-10,-13,-15,-31,-5,-17,0,-47,6,-14,22,-24,12,-5,27,-8,8,3]);
+    skFace(g,W,[-10,1,-19,-10,-6,-7,0,-31,3,-8,17,-15,9,0]); g.restore();
+  }
+  g.globalAlpha=a;
+  for(var i=0;i<(p.lite ? 3 : 5);i++){
+    var z=hs(i,8), k=(i%2 ? -1 : 1), b=2*f-1;
+    g.save(); g.translate(k*(7+(10+z*29)*out(f)),3-(15+hs(i,6)*30)*(1-b*b));
+    g.rotate(k*(V.calmN ? .25 : f*4)); g.scale(1-z*.65,1-z*.5);
+    skFace(g,SK.d,[-5,2,-4,-5,1,-7,6,-2,3,5,-3,4]); skFace(g,SK.rock,[-4,-4,1,-6,5,-2,0,0,-4,-1]);
+    skFace(g,SK.hot,[-4,0,0,2,5,-1,3,3,0,4]); g.restore();
+  }
   g.restore();
-} });
+}});
 both('stark', function (big, S, B) {
-  var last = B[B.length - 1], dur = last + 0.7;
+  var dur = B[B.length-1]+.7;
   K.reg('stark', big, { motion: big ? '두 번 찍고 온몸으로 내리찍기' : '도끼를 모아 직선으로 내리찍기',
-    cast: function (c) { open(c).dim(dur).castPose(SK.r).pose('rise', B[0], 3).sfx('shout'); c.o = [c.ux, c.uy]; },
-    beat: function (c, i, L) { if (i === 0 || L) c.fx('sk_split', { x: c.o[0], y: c.o[1], a: c.ang, len: 5, at: 0, dur: L ? 0.9 : 0.6 }); c.boom(L ? 'slam' : 'quakeHit').shake(L ? (big ? 0.48 : 0.4) : 0.18).stop(L ? 0.08 : 0.03); c.hits(function (x, y) { c.burst(x, y, [SK.rk, SK.r], L ? 6 : 3, { spd: 80, up: 60, grav: 160, life: 0.5, size: 2 }); }, 6); } });
+    cast: function (c) {
+      open(c).dim(dur).castPose(SK.red).pose('rise', B[0], 3).sfx('shout');
+      var o=c.o=c.e.from || [c.ux,c.uy];
+      c.axe=c.fx('stark_axe',{x:o[0],y:o[1],flip:c.dx<-.5 ? -1 : 1,vert:Math.round(c.dy),hit:0,span:B[0],big:big,dur:dur,battleOnly:true});
+    },
+    beat: function (c,i,L) {
+      var p=c.axe, T=c.tiles, z=T[T.length-1], o=c.o;
+      if(p && !p.done) { p.hit=p.t; p.done=!big || L; p.n=i+1; if(p.done)p.dur=p.t+.34; else p.span=B[i+1]-B[i]; }
+      if(c.rift)c.rift.dur=0;
+      if(z) {
+        c.rift=c.fx('stark_rift',{x:o[0],y:o[1],a:Math.atan2(z[1]-o[1],z[0]-o[0]),len:T.length,fin:L,big:big,lite:c.lite,dur:L ? .94 : .68,battleOnly:true});
+        if(L)c.fx('stark_vent',{x:z[0],y:z[1],big:big,lite:c.lite || c.calm,dur:.82,battleOnly:true});
+      }
+      c.boom(L ? 'slam' : 'quakeHit').shake(L ? (big ? 0.48 : 0.4) : 0.18).stop(L ? 0.08 : 0.03);
+      c.hits(function (x,y) { c.burst(x,y,[SK.rock,SK.hot],L ? 6 : 3,{spd:80,up:60,grav:160,life:.5,size:2}); },6);
+    },
+    cancel: function (c) { if(c.axe)c.axe.dur=0; if(c.rift)c.rift.dur=0; }
+  });
 });
 
 // ── 페른: 지팡이 끝에서 끝없이 나오는 같은 보랏빛 빛살 (각성은 마지막 굵은 한 줄기) ──

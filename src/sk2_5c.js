@@ -372,28 +372,138 @@ both('galadriel', function (big) {
     beat: function (c) { c.sfx('heal').light(c.ux, c.uy, 60, '#c8e0ff', 0.6, 0.8); } };
 });
 
-// ── 사루만: 굽이쳐 퍼지는 보랏빛 말소리와 그 끝에 모여드는 적들 ──
-kind('sm_voice', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 시전자에서 겨눈 자리로 굽이치는 보랏빛 줄 셋
-  var q = out(u01(f / 0.4)), a = 1 - u01((f - 0.6) / 0.4), i, k; for (k = 0; k < 3; k++) { var P2 = []; for (i = 0; i <= 16; i++) { var t = i / 16 * q, bx = p.sx + (x - p.sx) * t, by = p.sy + (y - 10 - p.sy) * t + sin(t * 12 + k * 2 + (V.calmN ? 0 : time * 6)) * 6 * (1 - t * 0.5); P2.push([bx, by]); }
-    path(g, P2, k === 1 ? '#f0e8ff' : '#a87ad8', k === 1 ? 1.2 : 2.4, a * 0.85); }
-  if (q >= 1) { var R = 3.4 * 16 * (1 - out(u01((f - 0.4) / 0.4))); g.save(); g.globalAlpha = a * 0.6; g.strokeStyle = '#a87ad8'; g.lineWidth = 2; g.beginPath(); g.ellipse(x, y + 4, R, R * 0.46, 0, 0, TAU); g.stroke(); g.restore(); }
-} });
-kind('sm_fire', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 땅 밑에서 둥글게 솟는 불덩이 (톱니 세모가 아니라 부푸는 불구름)
-  var a = f < 0.6 ? 1 : (1 - f) / 0.4, q = out(u01(f / 0.4)), i; g.save();
-  for (i = 0; i < 9; i++) { var an = hs(i, 5) * TAU, d = q * 16 * (0.4 + hs(i, 7) * 0.6), r = (6 + hs(i, 3) * 6) * (0.4 + q * 0.8), bx = x + cos(an) * d, by = y - 6 - q * 14 + sin(an) * d * 0.6;
-    dot(g, bx, by, r * 1.3, '#3a1a10', a * 0.35); dot(g, bx, by, r, i % 3 ? '#ff6a2a' : '#ffb040', a * 0.85); dot(g, bx - r * 0.3, by - r * 0.3, r * 0.45, '#ffe0a0', a * 0.8); }
-  g.restore();
-} });
-kind('sm_quake', { L: 0, draw: function (g, p, f, time, V, x, y) {      // 기본: 목소리가 닿은 자리의 땅이 흔들리는 보랏빛 금
-  var a = 1 - f, i, R = 2.6 * 16 * out(f); g.save(); g.globalAlpha = a * 0.7; g.strokeStyle = '#a87ad8'; g.lineWidth = 1.6;
-  for (i = 0; i < 8; i++) { var an = i / 8 * TAU + 0.2; g.beginPath(); g.moveTo(x + cos(an) * 6, y + 4 + sin(an) * 3); g.lineTo(x + cos(an + 0.15) * R * 0.6, y + 4 + sin(an + 0.15) * R * 0.28); g.lineTo(x + cos(an) * R, y + 4 + sin(an) * R * 0.46); g.stroke(); }
-  g.restore();
-} });
-both('saruman', function (big) {
+// ── 사루만: 말소리가 굽이쳐 가서 안으로 감기고, 모인 자리 밑에서 돌과 불이 솟는다 ──
+var smInk='#271338',smLilac='#b372ff',smPearl='#fff7ff',smGold='#ffcf48';
+function smEdge(g,ink,w) { g.strokeStyle=ink;g.lineWidth=w;g.stroke(); }
+kind('sm_voice',{L:1,ink:true,draw:function(g,p,f,time,V,x,y){
+  var dx=x-p.sx,dy=y-7-p.sy,len=Math.sqrt(dx*dx+dy*dy),calm=V.calmN,lite=V.lite||V.fxK<1;
+  var t=u01(p.t/p.span),a=fade(f,0.09,0.45),q=calm?1:t*(1.65-0.65*t),i,k;
+  g.translate(p.sx,p.sy);g.rotate(Math.atan2(dy,dx));g.globalAlpha=a;
+  for(k=0;k<2;k++){
+    g.beginPath();
+    for(i=0;i<=20;i++){
+      var u=i*q/20,h=sin(u*10-(calm?0:7*f))*sin(u*PI)*(p.big?10:7);
+      g[i?'lineTo':'moveTo'](u*len,k?h:-h);
+    }
+    smEdge(g,smInk,6);smEdge(g,k?smLilac:'#7645e0',4.5);smEdge(g,k?smPearl:'#ffabe9',1.6);
+  }
+  // 가까울 때도 소리의 앞머리는 펼쳐지게 한다.
+  for(i=0;i<(lite||len<30?1:3);i++){
+    var r=(9+q*(p.big?18:12))*(1-0.21*i);
+    g.save();g.translate(len*q*(1-i*0.29)-r,0);
+    luArc(g,r,0.92,1.03,2.06,7,smInk);luArc(g,r-1,0.92,1,2,5,smLilac);
+    luArc(g,r-1,0.92,0.91,1.82,2,smPearl);g.restore();
+  }
+}});
+kind('sm_pull',{L:0,ink:true,draw:function(g,p,f,time,V,x,y){
+  var calm=V.calmN,lite=V.lite||V.fxK<1,i,q=calm?0.3:f*f,a=fade(f,0.06,0.22);
+  var r=50-35*q,n=lite?2:3;
+  g.translate(x,y+4);g.globalAlpha=a*(calm?0.65:0.96);
+  for(i=0;i<n;i++){
+    var t=i*TAU/n+(calm?0:2.3*f);
+    luArc(g,r,0.77,t,1.86,10,smInk);luArc(g,r-1,0.77,t,1.84,8,smLilac);
+    luArc(g,r-5,0.77,t,1.72,3,smPearl);
+    if(!lite)luArc(g,r+4,0.77,t-0.5,1.45,2,'#ffaeff');
+  }
+  // 2칸 안쪽으로 금이 모여들고 각성 때만 붉게 달아오른다.
+  g.globalAlpha=u01((1-f)*6)*out((f-0.22)*2);
+  g.scale(1,0.75);g.beginPath();
+  for(i=0;i<8;i++){
+    var d=18+9*hs(i,4),w=6*hs(i,6);
+    g.rotate(PI/4);g.moveTo(33+w,0);g.lineTo(d,-w);g.lineTo(d-3,1);
+    g.lineTo(12,-1);g.lineTo(0,0);g.moveTo(d,-w);g.lineTo(d+3,-w-4);
+  }
+  smEdge(g,smInk,5);smEdge(g,p.big?'#ff4924':smLilac,3);smEdge(g,p.big?smGold:smPearl,1);
+}});
+function smFlame(g,t){
+  var d=6*sin(t),w=3*cos(t);
+  g.beginPath();g.moveTo(-7,1);
+  g.quadraticCurveTo(-17,-7,-11,-23);
+  g.quadraticCurveTo(-11,-17,-7,-16);
+  g.bezierCurveTo(-12,-30,6+d,-36,d,-46);
+  g.bezierCurveTo(13+d,-34,-3,-26,5,-15);
+  g.quadraticCurveTo(10,-18,9,-26);
+  g.quadraticCurveTo(17+w,-10,7,1);
+  g.closePath();g.fillStyle='#ff4917';g.fill();smEdge(g,'#8b192a',1.6);
+  g.beginPath();g.moveTo(-5,1);
+  g.quadraticCurveTo(-12,-6,-9,-13);
+  g.lineTo(-5,-9);g.quadraticCurveTo(-7,-22,3+d,-34);
+  g.bezierCurveTo(-1,-24,5,-20,4,-8);
+  g.lineTo(9,-14);g.lineTo(5,1);g.fillStyle=smGold;g.fill();
+  gyPoly(g,'#fffdda',[-4,1,w,-15,2,-6,5,-8,3,1]);
+  gyPoly(g,smGold,[d,-48,d-4,-51,d-1,-56,d-1,-53]);
+}
+function smBlast(g,p,f,time,V,x,y){
+  var fire=p.big,fin=fire&&p.fin,calm=V.calmN,lite=V.lite||V.fxK<1;
+  var q=calm?0.72:out(f*3),a=u01((1-f)*2.1)*(calm?0.7:1),i,s;
+  var R=9+q*(fin?38:32),hot=fire?smGold:smPearl,color=fire?'#ff5224':smLilac;
+  g.translate(x,y+5);g.globalAlpha=a*(1-f);
+  for(i=0;i<3;i++){
+    var arc=i*TAU/3+(calm?0:q);
+    luArc(g,R,0.62,arc,2.1,7,smInk);luArc(g,R-0.5,0.62,arc,2,5,color);
+    luArc(g,R-1,0.62,arc-0.1,1.9,2,hot);
+  }
+  g.globalAlpha=a;
+  // 1타는 양쪽으로 갈라지고, 마지막에 가운데 큰 불기둥이 치솟는다.
+  var z=(0.25+0.75*q)*(1-0.68*f*f);
+  if(fire)for(i=-1;i<=1;i++){
+    if(!i&&!fin)continue;
+    g.save();g.translate(i*(fin?8:10),3);g.rotate(i*(fin?0.78:0.46));
+    g.scale((i||1)*z*(i?0.85:1.32),z*(i?0.91:1.25));
+    smFlame(g,calm?0:f*13+i);g.restore();
+  }
+  // 땅이 뒤집히며 솟은 돌은 불기둥에 잘게 부서져 더 높이 튄다.
+  for(i=0;i<(lite?6:10);i++){
+    var t=i*2.4,h=hs(i,17),b=sin(t),w=cos(t);
+    g.save();g.translate(w*R*(0.7+0.32*h),b*R*0.5-(calm?0:sin(PI*f)*(fire?38:15)*h));
+    s=z*(fire?0.24:0.64)*(0.6+h);
+    g.rotate(w*(fire&&!calm?f*5:0.7));g.scale(s,s);
+    gyPoly(g,smInk,[-7,-9,-3,-20,6,-16,7,-6,3,1,-4,1]);
+    gyPoly(g,fire?'#9c3740':'#674999',[-5,-9,-2,-18,5,-15,3,-5,-3,-1]);
+    gyPoly(g,color,[-5,-9,-2,-18,0,-11,-3,-3]);
+    gyPoly(g,hot,[-5,-9,-2,-18,5,-15,0,-13]);g.restore();
+  }
+  if(!calm&&!lite)for(i=0;i<16;i++){
+    var u=hs(i,8),v=f*(1+0.25*hs(i,3));
+    g.fillStyle=i%3?hot:color;
+    g.fillRect(Math.round((2*u-1)*(14+v*41)),Math.round(v*(v-1.2)*(fire?144:78)*hs(i,4)),2,3);
+  }
+  g.globalAlpha=a*u01(1.5-3*f);
+  for(i=0;i<p.pts.length;i++){
+    var pt=p.pts[i];
+    g.save();g.translate((pt[0]-p.x)*16,(pt[1]-p.y)*16-7);g.scale(z*0.66,z*0.66);
+    gyPoly(g,color,[-10,0,-2,-2,0,-12,2,-2,10,0,2,2,0,6,-2,2]);
+    gyPoly(g,'#ffffff',[-6,0,-1,-1,0,-8,1,-1,6,0,0,4]);g.restore();
+  }
+}
+kind('sm_quake',{L:1,ink:true,draw:smBlast});
+kind('sm_fire',{L:1,ink:true,draw:smBlast});
+both('saruman',function(big){
   return { motion: big ? '목소리로 모은 자리에 불길 터뜨리기' : '보랏빛 목소리로 적을 끌어모으기',
-    cast: function (c) { open(c, '#a87ad8', last('saruman', big) + 0.6, 'chant'); c.fx('sm_voice', { x: c.cx, y: c.cy, sx: c.ux * 16 + 8, sy: c.uy * 16 - 10, dur: 1.0 }); },
-    beat: function (c, i, L) { if (!i) { c.sfx('wind'); return; } if (big) c.fx('sm_fire', { x: c.cx, y: c.cy, dur: 0.7 }); else c.fx('sm_quake', { x: c.cx, y: c.cy, dur: 0.6 }); c.sfx(big ? 'fire' : 'magic').shake(L ? 0.24 : 0.12);
-      c.hits(function (tx, ty) { c.burst(tx, ty - 0.3, big ? ['#ff6a2a', '#a87ad8'] : ['#a87ad8', '#f0e8ff'], 4, { spd: 50, up: 30, life: 0.4 }); }, 8); } };
+    cast:function(c){
+      open(c,'#a87ad8',last('saruman',big)+0.6,'chant');
+      // 가장자리에서 잘린 마름모는 온전한 쪽 끝에서 두 칸 들어간 곳이 중심이다.
+      function aim(j,v){
+        var T=c.tiles,lo=Infinity,hi=-Infinity;
+        if(T.length<6||T.length===13)return v;
+        for(var i=0;i<T.length;i++){lo=Math.min(lo,T[i][j]);hi=Math.max(hi,T[i][j]);}
+        return lo?lo+2:hi-2;
+      }
+      c.smx=aim(0,c.cx);c.smy=aim(1,c.cy);
+      c.sm=c.fx('sm_voice',{x:c.smx,y:c.smy,sx:c.ux*16+8,sy:c.uy*16-5,big:big,span:c.S.beats[0],dur:c.S.beats[0]+0.21});
+    },
+    beat:function(c,i,L){
+      if(!i){
+        c.smp=c.fx('sm_pull',{x:c.smx,y:c.smy,big:big,dur:c.S.beats[1]-c.S.beats[0]+0.05});
+        c.sfx('wind');return;
+      }
+      var pts=[];
+      c.hits(function(tx,ty){pts.push([tx,ty]);},13);
+      c.sm=c.fx(big?'sm_fire':'sm_quake',{x:c.smx,y:c.smy,big:big,fin:L,pts:pts,dur:L?0.66:c.S.beats[i+1]-c.S.beats[i]});
+      c.sfx(big?'fire':'magic').shake(L?0.24:0.12);
+    },
+    cancel:function(c){if(c.sm)c.sm.t=c.sm.dur;if(c.smp)c.smp.t=c.smp.dur;}
+  };
 });
 
 // ── 관우: 금빛 초승달 날에서 청룡이 풀려나고, 네 굽이 뒤에 칼이 따라 내리꽂힌다 ──

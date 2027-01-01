@@ -4,7 +4,7 @@ var DS = globalThis.DS = globalThis.DS || {};
 'use strict';
 var id = 'sword.asura', sid = 'asura_dance', key = 'raid:sun1227';
 var trueId = 'sword.trueasura', trueSid = 'asura_true', trueKey = 'raid:sun1227true';
-// 8.9.25 (주인의 말): 제 둘레 지름 11칸의 원. 땅이 용암으로 갈라진 뒤 같은 박자로 다섯 번 긋고, 기를 모았다가 두 배의 박자 뒤에 내려찍는다.
+// 8.9.26 (주인의 말): 제 둘레 지름 11칸의 원. 땅이 용암으로 갈라진 뒤 같은 박자로 다섯 번 긋고, 기를 모았다가 두 배의 박자 뒤에 내려찍는다.
 //   박자는 8.9.24 의 두 배 (0.4초씩, 마지막은 0.8초 뒤). 타격은 예전처럼 여섯 번이고 글씨 여섯 자가 한 자씩 놓인다.
 var beats = [.60,1.00,1.40,1.80,2.20,3.00];
 // 앞의 다섯 칼은 매번 방어를 뺀 한 타의 40%씩 나눠 쓴다. 마지막 검은 한 번에 친다.
@@ -339,7 +339,7 @@ function letter(i){
   b.fillStyle=f;b.fill(pen);
   return inks[i]=cv;
 }
-// ── 8.9.25 용암의 땅과 다섯 획 ─────────────────────────────────────────────
+// ── 8.9.26 용암의 땅과 다섯 획 ─────────────────────────────────────────────
 // 붓은 sk2_gfx.js 의 것 (맨 뒤에 실리므로 그릴 때 찾는다). 보통 검은 붉은 용암, 真은 푸른 용암.
 function KG(){return D.sk2&&D.sk2.G;}
 var FLAME={n:{a:'#ff3616',b:'#ff9a2a',c:'#ffe27a',dk:'#2a0a14'},r:{a:'#2b3cff',b:'#39b8ff',c:'#d8fbff',dk:'#0a1030'}};

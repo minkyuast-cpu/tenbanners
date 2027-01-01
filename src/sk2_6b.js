@@ -161,8 +161,6 @@ function tgt(c) { var id = c.ids && c.ids[0], p = id != null ? c.pos(id) : null;
 function fade(f, a) { return f > a ? Math.max(0, (1 - f) / (1 - a)) : 1; }
 function el(g, x, y, rx, ry) { g.beginPath(); g.ellipse(x, y, Math.max(0.1, rx), Math.max(0.1, ry), 0, 0, PI * 2); }
 function poly(g, a) { g.beginPath(); g.moveTo(a[0], a[1]); for (var i = 2; i < a.length; i += 2) g.lineTo(a[i], a[i + 1]); g.closePath(); g.fill(); }
-function seg(g, x0, y0, x1, y1, w) { var dx = x1 - x0, dy = y1 - y0, L = Math.sqrt(dx * dx + dy * dy) || 1, nx = -dy / L * w / 2, ny = dx / L * w / 2; g.moveTo(x0 + nx, y0 + ny); g.lineTo(x1 + nx, y1 + ny); g.lineTo(x1 - nx, y1 - ny); g.lineTo(x0 - nx, y0 - ny); g.closePath(); }
-function bolt(g, x0, y0, x1, y1, n, amp, sd, w) { var dx = x1 - x0, dy = y1 - y0, L = Math.sqrt(dx * dx + dy * dy) || 1, nx = -dy / L, ny = dx / L, px = x0, py = y0, i; for (i = 1; i <= n; i++) { var q = i / n, o = i < n ? (hs(i, sd) - 0.5) * 2 * amp : 0, qx = x0 + dx * q + nx * o, qy = y0 + dy * q + ny * o; seg(g, px, py, qx, qy, w); px = qx; py = qy; } }
 function follow(V, p) { var w = p.tid != null && V.vu ? V.vu[p.tid] : null; if (w && !w.gone) { p.lx = w.x; p.ly = w.y; } return [p.lx * 16 + 8, p.ly * 16 + 4]; }
 function open(c) { if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c); return c; }
 function both(id, fn) { [false, true].forEach(function (big) { var S = DS.SKILLS[DS.wiUlt(id, big)]; if (S) fn(big, S, S.beats || [0.3]); }); }
@@ -385,31 +383,142 @@ both('quicksilver', function (big, S, B) {
     beat: function (c, i, L) { if (!L) { c.sfx('blink'); return; } c.boom('slam').shake(big ? 0.4 : 0.3).stop(0.06); c.hits(function (x, y) { c.burst(x, y - 0.4, [QS.s, QS.drop, QS.b], 8, { spd: 100, up: 40, life: 0.45, size: 2 }); }, 4); } });
 });
 
-// ── 스톰: 하늘의 먹구름과 비, 구름에서 적들 사이로 꺾이며 튀는 흰 번개 ──
-var ST = { cl: '#3a4458', cl2: '#5a6478', w: '#f4f8ff', b: '#8ad8ff', rain: '#a8c8e8' };
-X.kind('st_cloud', { L: 1, draw: function (g, p, f, time, V) {
-  var t = follow(V, p), e = out(u01(f / 0.25)), a = fade(f, 0.85), cy = t[1] - 64, R = p.r * e, i;
-  g.save(); g.globalAlpha = a * 0.9;
-  [[ST.cl, 1, 0], [ST.cl2, 0.7, -4]].forEach(function (C) { g.fillStyle = C[0]; g.beginPath(); for (i = 0; i < 6; i++) { var ox = (i - 2.5) * R * 0.34; g.moveTo(t[0] + ox + R * 0.3, cy + C[2]); g.ellipse(t[0] + ox, cy + C[2] + (i % 2) * 3, R * 0.3 * C[1], R * 0.18 * C[1], 0, 0, PI * 2); } g.fill(); });      // 먹구름
-  g.globalAlpha = a * 0.6; g.strokeStyle = ST.rain; g.lineWidth = 1; g.beginPath(); for (i = 0; i < (p.lean ? 10 : 22); i++) { var rx = t[0] + (hs(i, 4) - 0.5) * R * 1.8, ry = cy + 6 + ((f * 4 + hs(i, 9)) % 1) * 60; g.moveTo(rx, ry); g.lineTo(rx - 2, ry + 6); } g.stroke();      // 비
+// ── 스톰: 낮게 밀려오는 비구름. 각성은 구름 밑이 소용돌이치며 한가운데가 열린다 ──
+var ST = { dark:'#101632', sky:'#96edff', mist:'#e4ffff', lilac:'#cba3ff', sun:'#ffde74' };
+function stArc(g, pts, col, w) {
+  for (var k = 1; k >= 0; k--) {
+    var s = w + k * 2, h = s / 2; g.fillStyle = k ? col : W;
+    for (var i = 2; i < pts.length; i += 2) DS.VX.pxLine(g, pts[i-2]-h, pts[i-1]-h, pts[i]-h, pts[i+1]-h, s);
+  }
+}
+// 구름마다 솟은 쪽과 번개를 받아 빛나는 아랫면을 다르게 깎는다.
+function stPuff(g, x, y, r, rim, big) {
+  x = Math.round(x); y = Math.round(y);
+  g.fillStyle = ST.dark; g.fillRect(x-r, y-2, 2*r, 5); g.fillRect(x-r+2,y-4,2*r-4,9); g.fillRect(x-r+5, y-6, 2*r-10, 13);
+  g.fillStyle = big ? '#635199' : '#446b8f'; g.fillRect(x-r+1,y-2,2*r-3,4); g.fillRect(x-r+3,y-5,2*r-7,5); g.fillRect(x-r+6,y-7,2*r-12,3);
+  g.fillStyle = big ? '#a197e8' : '#93c3da'; g.fillRect(x-r+3,y-5,4,2); g.fillRect(x-r+6,y-7,r-5,2); g.fillRect(x-r+1,y-3,3,1);
+  g.fillStyle = big ? '#30255b' : '#1f334f'; g.fillRect(x-r+4,y-1,2*r-6,4); g.fillRect(x-r+6,y-3,2*r-9,7); g.fillRect(x,y-5,r-5,4);
+  g.fillStyle = rim; g.fillRect(x-r+5,y+5,r-3,1); g.fillRect(x-r+2,y+3,4,2); g.fillRect(x-r,y+1,2,2);
+}
+X.kind('st_cloud', { ink: true, L: 1, draw: function (g, p, f, time, V) {
+  var t = p.t, b = p.big, lean = V.lite || V.calmN, a = u01(t*6)*u01((p.dur-t)*2.8), q = out(t/p.wet);
+  var dx = b ? 14 : 11, spin = V.calmN ? 0 : t*4, i, j, x, y, r, z;
+  var heat = u01(1-Math.abs(t-p.strike)*3), rim = p.back ? ST.sun : heat > 0.6 ? W : b ? ST.lilac : ST.sky;
+  g.save(); g.translate(Math.round(p.x*16+8), Math.round(p.y*16-36));
+  if (p.rain != null) {
+    var n = lean ? 12 : b ? 39 : 25, rain = t-p.rain;
+    for (i = 0; i < n; i++) {
+      z = (rain*(V.calmN ? 0.8 : 1.9 + hs(i,4)) + hs(i,3)*0.35) % 1;
+      x = Math.round((hs(i,7)-0.5)*dx*6 + (0.5-z)*12); y = Math.round(5+z*(39+hs(i,9)*22));
+      g.globalAlpha = a*(i%3 ? 0.44 : 0.78); g.fillStyle = i%3 ? ST.sky : ST.mist;
+      if (z < 0.88) { g.fillRect(x,y,1,3); g.fillRect(x-1,y+3,1,3); }
+      else { g.fillRect(x-3,y,6,1); g.fillRect(x-2,y-2,1,1); g.fillRect(x+2,y-3,1,1); }
+    }
+  }
+  g.globalAlpha = a;
+  for (i = -3; i <= 3; i++) {
+    x = (V.calmN ? dx : dx + 14*(1-q))*i + 2*sin(spin+i);
+    stPuff(g, x, -5 + Math.abs(i) + 2*cos(spin+i*3), 12-Math.abs(i), rim, b);
+  }
+  if (b) {
+    // 구름을 안쪽으로 말아 폭풍 한가운데에 밝은 틈을 둔다.
+    for (j = 0; j < 4; j++) {
+      g.fillStyle = [ST.dark, '#6047b4', ST.sky, ST.dark][j];
+      for (i = j-7; i <= 7-j; i++) {
+        r = Math.round((39-j*9)*q*Math.sqrt(1-i*i/((8-j)*(8-j))));
+        g.fillRect(-r, i+1, r*2, 1);
+      }
+    }
+    if (!lean) for (j = 0; j < 5; j++) for (i = 0; i < 13; i++) {
+      z = spin + j*PI*0.4 + i*0.09; r = (43-i*2)*q;
+      g.fillStyle = i < 8 ? ST.lilac : W; g.fillRect(Math.round(cos(z)*r)-2, Math.round(sin(z)*r*0.24), 5, 1);
+    }
+  } else {
+    stPuff(g, -14*q, 1, 10, rim, b); stPuff(g, 13*q, -2, 12, rim, b); stPuff(g, 0, 1, 12, rim, b);
+  }
+  if (p.rain != null) {
+    r = Math.round((b ? 4 : 2)+heat*6);
+    g.fillStyle = rim; g.fillRect(-2*r,1,4*r,2); g.fillRect(-1,2-r,2,2*r);
+    g.fillStyle = W; g.fillRect(-2,0,4,4);
+    if (heat && !lean) {
+      g.globalAlpha = a*heat;
+      for (i = -1; i <= 1; i += 2) stArc(g,[0,2,i*13,6,i*10,8,i*21,7,i*29,13],rim,1);
+    }
+  }
   g.restore();
 } });
-X.kind('st_jump', { L: 1, draw: function (g, p, f, time, V) {
-  var P = [], i, a = fade(f, 0.5), sd = V.calmN ? 3 : Math.floor(time * 18), first = px(V, p.to[0]);
-  if (first) P.push([first[0], first[1] - 70]);
-  p.to.forEach(function (id) { var q = px(V, id); if (q) P.push([q[0], q[1] - 6]); });
-  if (p.back && first) P.push([first[0], first[1] - 6]);
-  var n = Math.min(P.length - 1, Math.floor(u01(f / 0.35) * (P.length - 1)) + 1);
-  g.save(); g.globalAlpha = a;
-  [[ST.b, p.back ? 9 : 5], [ST.w, p.back ? 4 : 2]].forEach(function (C) { g.fillStyle = C[0]; g.beginPath(); for (i = 0; i < n; i++) bolt(g, P[i][0], P[i][1], P[i + 1][0], P[i + 1][1], 4, 5, sd + i, C[1]); g.fill(); });      // 꺾이며 튀는 흰 번개
+X.kind('st_jump', { ink: true, L: 1, draw: function (g, p, f, time, V) {
+  var P = p.pts, lean = V.lite || V.calmN, b = p.big, back = p.back, col = back ? '#fa963c' : b ? '#9864ff' : '#21b8fa';
+  var x, y, dx, dy, i, j, t, r, a, z, old, d, w, path;
+  g.save();
+  for (i = 0; i < P.length; i++) {
+    t = p.t - (V.calmN ? 0 : i*0.047); if (t < 0) break;
+    a = u01((0.46-t)*4); if (!a) continue;
+    x = P[i][0]*16+8; y = P[i][1]*16+5; old = i ? P[i-1] : p.from;
+    g.globalAlpha = a; w = i ? 1 : back ? 2 : b ? 4 : 3;
+    if (!i) {
+      d = b && !back ? -1 : 1;
+      path = [x,y-39,x+6*d,y-30,x-3*d,y-20,x+4*d,y-21,x-2*d,y-10,x,y];
+      stArc(g,path,back ? ST.lilac : col,t > 0.20 ? 1 : back ? 5 : w);
+      if (!lean) {
+        stArc(g,[x+6*d,y-30,x+14*d,y-25,x+12*d,y-20,x+19*d,y-13],col,1);
+        stArc(g,[x-3*d,y-20,x-13*d,y-15,x-10*d,y-13,x-16*d,y-6],col,1);
+      }
+    }
+    if (old) {
+      dx = (old[0]-P[i][0])*16; dy = (old[1]-P[i][1])*16;
+      path = [x+dx,y+dy];
+      for (j = 1; j < (back ? 8 : 5); j++) {
+        z = 1-j/(back ? 8 : 5); d = (back ? 0.49*sin(z*PI) : 0) + (j%2 ? 1 : -1)*(0.07+hs(j,i)*0.09);
+        path.push(x+dx*z-dy*d, y+dy*z+dx*d);
+      }
+      path.push(x,y);
+      if (back && !lean) stArc(g,[x+dx,y+dy,x+dx*0.5+dy*0.17,y+dy*0.5-dx*0.17,x+dx*0.6,y+dy*0.6,x,y],ST.lilac,1);
+      stArc(g,path,col,t > 0.18 ? 1 : w);
+    }
+    r = Math.round((i ? 8 : back ? 26 : 16)*out(t*3));
+    // 돌아오는 전류가 물을 튀기며 퍼진다. 숫자가 떠 있는 위쪽은 비운다.
+    if (back) {
+      g.strokeStyle = ST.sun; g.lineWidth = 2; el(g,x,y+5,r,r*0.32); g.stroke();
+      if (!lean) for (j = 0; j < 12; j++) {
+        z = j*PI/6; d = r*(0.85+hs(j,7)*0.55);
+        g.fillStyle = j%2 ? ST.mist : ST.sun;
+        g.fillRect(Math.round(x+d*cos(z)),Math.round(y+4+d*0.35*sin(z)-9*sin(t*7)),2,3);
+      }
+    }
+    g.fillStyle = i ? ST.sky : back ? ST.sun : W;
+    for (j = -1; j <= 1; j += 2) {
+      g.fillRect(x+j*r-2,y+5,5,1); g.fillRect(x+j*(r-2)-2,y+7,4,1);
+      if (!i && !lean) stArc(g,[x+j*r,y+3,x+j*(r-3),y-2,x+j*(r+4),y-8],col,1);
+    }
+    r = Math.round((i ? 5 : 13)*u01(1-t*4));
+    g.fillStyle = W; g.fillRect(x-r,y-1,r*2,2); g.fillRect(x-1,y-r,2,r*2);
+  }
   g.restore();
 } });
 both('storm', function (big, S, B) {
-  var last = B[B.length - 1];
+  var last = B[B.length-1];
   K.reg('storm', big, { motion: big ? '폭풍의 눈에서 번개를 돌려보내기' : '구름을 모아 번개를 튀기기',
-    cast: function (c) { open(c).dim(last + 0.7).castPose(ST.w).pose('rise', last + 0.3, 4).sfx('wind'); var t = tgt(c); c.fx('st_cloud', { tid: t.id, lx: t.x, ly: t.y, r: big ? 80 : 56, lean: c.lite, dur: last + 0.8 }); },
-    beat: function (c, i, L) { if (i === 0) { c.sfx('water'); return; }
-      var to = ids(c, big ? 7 : 5); c.fx('st_jump', { to: i === 1 ? to : to.slice(0, 1), back: big, dur: 0.7 }); c.boom('thunderBig').shake(0.36).flash(ST.w, 0.05); c.hits(function (x, y) { c.burst(x, y - 0.3, [ST.w, ST.b], 5, { spd: 80, up: 30, life: 0.35, size: 2 }); }, 6); } });
+    cast: function (c) {
+      open(c).dim(last+0.42).castPose(ST.mist).pose('rise',last+0.3,4).sfx('wind');
+      c.sky = c.fx('st_cloud', { x:c.cx, y:c.cy, big:big, wet:B[0], strike:B[1], dur:last+0.53 });
+    },
+    beat: function (c, i) {
+      var q = c.ids && c.ids.length && c.pos(c.ids[0]), back = i === 2;
+      if (c.sky && q) { c.sky.x = q[0]; c.sky.y = q[1]; }
+      if (!i) { if (c.sky) c.sky.rain = c.sky.t; c.sfx('water'); return; }
+      if (!q) return;
+      if (c.sky && back) { c.sky.back = true; c.sky.strike = c.sky.t; }
+      var prev = c.jump && c.jump.pts;
+      c.jump = c.fx('st_jump', { pts:[q], from:back && prev && prev.length > 1 ? prev[prev.length-1] : null,
+        big:big, back:back, dur:back ? 0.46 : big ? 0.75 : 0.66 });
+      c.light(q[0],q[1],big ? 32 : 23,back ? ST.sun : ST.sky,c.calm ? 0.23 : 0.6,0.32);
+      c.boom('thunderBig').shake(big ? 0.38 : 0.28).stop(big ? 0.06 : 0.04).flash(ST.mist,0.05);
+    },
+    // 첫 적만 박자에 실린다. 실제로 튄 곳을 차례대로 모아 마지막 자리에서만 되돌린다.
+    chain: function (c, a, b) { if (c.i === 1 && c.jump) c.jump.pts.push(b); },
+    cancel: function (c) { if (c.sky) c.sky.t = c.sky.dur; if (c.v && c.v.skp && c.v.skp.k === 'rise') c.v.skp = null; }
+  });
 });
 
 // ── 콜로서스: 하늘을 나는 동료들과 그 아래로 떨어지는 은빛 강철 몸 ──

@@ -714,23 +714,156 @@ both('gyebaek', function (big, S, B) {
     beat: function (c) { c.boom('slam').shake(big ? 0.42 : 0.32).stop(0.06); c.hits(function (x, y, k, u) { c.fx('uf_slit', { x: x, y: y, tid: u && u.id, lx: x, ly: y, jx: 0, jy: -5, a: -0.7 + k * 0.4, len: 28, w: 2.2, core: GB.k, c: GB.st, dur: 0.3 }); }, 8); } });
 });
 
-// ── 퀴리: 깨지는 유리병과 땅에 번지는 푸르스름한 빛 ──
-var CU = { g: '#7ae8c8', g2: '#3ac8a8', w: '#e8fff8', gl: '#c8f0ff' };
-X.kind('cu_glow', { L: 1, draw: function (g, p, f, time, V) {
-  var x = p.lx * 16 + 8, y = p.ly * 16 + 4, a = fade(f, 0.9), i, br = u01((f - p.brk) / 0.1), e = out(u01((f - p.brk) / 0.3)), pul = V.calmN ? 1 : 1 + (p.big ? 0.12 : 0.05) * sin(time * 3);
+// ── 퀴리: 광석을 담은 병이 깨지며 푸른 빛이 땅속으로 번진다 ──
+var CU = { k:'#101433', b:'#1954ac', m:'#05c8dc', g:'#81ffdc', y:'#fff393' };
+function cuPrism(g, x, y, a, h, w, hot) {
+  if (h < 4) return;
+  g.save(); g.translate(x, y); g.rotate(a);
+  g.fillStyle = CU.k; poly(g, [0,1,-w,-h*.63,0,-h,w,-h*.71,w*.6,-h*.13]);
+  g.fillStyle = hot ? CU.m : CU.b; poly(g, [0,-2,-w*.8,-h*.63,0,2-h,w*.82,-h*.7,w*.42,-h*.2]);
+  g.fillStyle = hot ? CU.y : CU.g; poly(g, [0,-2,-w*.8,-h*.63,0,2-h,w*.19,-h*.61]);
+  g.fillStyle = W; poly(g, [-w*.8,-h*.63,0,2-h,w*.6,-h*.71,0,-h*.55]);
+  g.restore();
+}
+X.kind('cu_vial', { L:1, ink:true, draw:function (g, p, f, time, V, x, y) {
+  var calm = V.calmN, lean = calm || V.lite || V.fxK < 1, q = u01(p.t/p.at), i, r, s;
+  function bar(x, y, w, h, c) { g.fillStyle = c; g.fillRect(x,y,w,h); }
+  // 먼저 치켜들고 포물선을 그린다. 꼬리는 병과 같은 궤적 위에만 남긴다.
   g.save();
-  if (f < p.brk) { var q = u01(f / p.brk), by = y - 80 + 70 * q * q; g.globalAlpha = 1; g.fillStyle = CU.gl; poly(g, [x - 3, by - 6, x + 3, by - 6, x + 4, by + 5, x - 4, by + 5]); g.fillStyle = CU.g; el(g, x, by + 2, 3, 2.4); g.fill(); g.fillStyle = '#8a6a4a'; g.fillRect(x - 1.6, by - 8, 3.2, 2); }      // 날아가는 작은 유리병
-  else { var R = 34 * e * pul; g.globalAlpha = a * 0.35; g.fillStyle = CU.g2; el(g, x, y + 4, R, R * 0.42); g.fill(); g.globalAlpha = a * 0.5; g.fillStyle = CU.g; el(g, x, y + 4, R * 0.6, R * 0.26); g.fill();      // 번지는 푸르스름한 빛
-    g.globalAlpha = a * (1 - br * 0.6); g.fillStyle = CU.gl; for (i = 0; i < 6; i++) { var an = hs(i, 3) * PI * 2, r = 4 + 14 * e * hs(i, 5); poly(g, [x + cos(an) * r, y + sin(an) * r * 0.4 - 1, x + cos(an) * r + 2, y + sin(an) * r * 0.4, x + cos(an) * r, y + sin(an) * r * 0.4 + 1.4]); }      // 깨진 유리 조각
-    for (i = 0; i < (p.lean ? 4 : 9); i++) { var z = (f * 3 + hs(i, 7)) % 1, an2 = hs(i, 9) * PI * 2, r2 = R * 0.8 * hs(i, 4); g.globalAlpha = a * (1 - z) * 0.8; g.fillStyle = CU.w; el(g, x + cos(an2) * r2, y + 4 + sin(an2) * r2 * 0.42 - z * 14, 1, 1); g.fill(); } }      // 올라오는 빛 알갱이
+  for (i = lean ? 0 : 11; i >= 0; i--) {
+    r = u01(q-i*.019); s = u01((r-.16)/.84);
+    var bx = x+p.dx*(1-s), by = y+(p.dy-13)*(1-s)-7-4*s*(1-s)*(calm ? 7 : 21);
+    if (!i) { g.translate(Math.round(bx),Math.round(by)); break; }
+    g.globalAlpha = 1-i/12;
+    bar(Math.round(bx)-4,Math.round(by)-2,5,4,i%3 ? CU.g : W);
+  }
+  g.globalAlpha = 1;
+  if (p.big) {
+    var a = calm ? 0 : PI*q*2;
+    for (i = -1; i <= 1; i += 2) cuPrism(g,17*i*cos(a),6+11*i*sin(a),i*.4*cos(a),16,4,true);
+  }
+  if (!calm) g.rotate((p.dx > 0 ? -1 : 1)*(.32-r*.96));
+  // 코르크 마개와 두꺼운 유리 테, 수면 아래 잠긴 광석
+  bar(-4,-16,8,16,CU.k); bar(-3,-15,6,4,'#cf722c'); bar(-3,-15,5,2,CU.y);
+  bar(-5,-12,10,4,CU.k); bar(-4,-11,8,2,W); bar(-2,-9,4,7,CU.m); bar(-2,-9,2,6,W);
+  bar(-7,-6,14,16,CU.k); bar(-10,-3,20,10,CU.k);
+  bar(-6,-5,12,14,CU.g); bar(-9,-2,18,8,CU.g);
+  bar(-5,-4,10,12,CU.b); bar(-8,-1,16,6,CU.b);
+  bar(-7,1,14,4,CU.m); bar(-5,4,10,3,CU.m); bar(-7,0,14,2,W);
+  cuPrism(g,1,7,.23,11,4,p.big);
+  bar(-8,-2,2,6,W); bar(-6,-4,3,2,W); bar(6,3,2,2,W); bar(-4,7,5,1,W);
   g.restore();
 } });
+X.kind('cu_shatter', { L:1, ink:true, draw:function (g, p, f, time, V, x, y) {
+  var calm = V.calmN, lean = calm || V.lite || V.fxK < 1, n = p.fin ? 3 : 2;
+  var q = calm ? 1 : out(.28+f*3), d = u01((f-.21)/.79), i, a, h, r;
+  g.save(); g.translate(Math.round(x),Math.round(y)); g.globalAlpha = fade(f,.44);
+  // 병 둘레를 돌던 두 결정이 안으로 접히며 기둥을 끌어낸다. 마지막 빛은 사방으로 터진다.
+  if (p.big && !p.fin) {
+    var close = calm ? .65 : out((f-.09)*2.4), lift = calm ? 0 : d*d*20;
+    r = 35-24*close+11*d;
+    h = q*(1-d*.78);
+    for (i = -1; i <= 1; i += 2) {
+      cuPrism(g,i*r,4+lift,i*(.6+close*.64),21*h,5,false);
+      cuPrism(g,i*r,-5+lift,i*.29,23*h,6,false);
+      cuPrism(g,i*(r+2),4+lift,-i*.35,36*h,8,true);
+    }
+    cuPrism(g,0,10+lift,0,(40+22*close)*h,11,true);
+  } else for (i = -n; i <= n; i++) {
+    a = i*(p.fin ? PI*2/7 : .61);
+    h = (p.fin ? 47 : 33)*(i%2 ? .73 : 1)*q;
+    r = calm ? 0 : d*(p.fin ? 44 : 22);
+    cuPrism(g,sin(a)*r,-cos(a)*r+(calm ? 0 : d*d*21),a+(calm ? 0 : i*d*.22),h*(1-d*.86),q*7,p.fin);
+  }
+  if (!lean) for (i = 0; i < 15; i++) {
+    r = 6+f*(28+hs(i,3)*29);
+    a = i*2.4;
+    g.fillStyle = i%2 ? CU.g : W;
+    var dx = Math.round(cos(a)*r), dy = Math.round(sin(a)*r*.53-f*(1-f)*79);
+    g.fillRect(dx,dy,2,3);
+    if (!(i%3)) { g.fillRect(dx-2,dy+1,6,1); g.fillRect(dx,dy-2,1,7); }
+  }
+  if (!calm && f < .38) {
+    r = (1-f/.38)*(p.big ? 43 : 34); g.globalAlpha = .85; g.fillStyle = W;
+    poly(g, [-r,0,-5,-3,0,-r,5,-3,r,0,5,3,0,r*.54,-5,3]);
+  }
+  g.restore();
+} });
+X.kind('cu_glow', { L:0, ink:true, draw:function (g, p, f, time, V, x, y) {
+  var still = V.calmN, lean = still || V.lite || V.fxK < 1, t = still ? 0 : p.t;
+  var swell = out(p.t*3), r = (22+(p.big ? 3 : 1)*sin(t*4.2))*swell, alpha = fade(f,.9);
+  var live = V.sim.hz, i, j = 0, h, u, a, b;
+  function pool(s, c, op) { g.globalAlpha = op*alpha; g.fillStyle = c; el(g,x,y,r*s,r*s*.76); g.fill(); }
+  g.save();
+  // 양쪽 화면에서 독을 놓은 순서가 같다. 같은 칸을 덮어썼거나 밀려난 독은 거둔다.
+  g.beginPath();
+  for (i = 0; i < p.cells.length; i++) {
+    var old = p.cells[i];
+    while (j < live.length && live[j].id < old.id) j++;
+    h = live[j];
+    if (!h || h.id !== old.id || h.t0 !== old.t0 || h.by !== p.uid || h.k !== 'poison') continue;
+    g.rect(h.x*16,h.y*16,16,16);
+    a = h.x*16+8; b = h.y*16+8;
+    g.globalAlpha = alpha*swell*.34; g.fillStyle = CU.k; g.fillRect(a-7,b-7,14,14);
+    if (!lean && Math.abs(a-x)+Math.abs(b-y) > 24) {
+      u = (t*.74+hs(i,7))%1;
+      g.globalAlpha = alpha*swell*(1-u);
+      g.fillStyle = CU.m; g.fillRect(a-2,b+4,7,1); g.fillRect(a-3,b+2,4,1);
+      a += Math.round(3*sin(i+u*4)); b -= Math.round(u*8);
+      g.fillStyle = CU.k; g.fillRect(a-2,b,5,5); g.fillStyle = CU.g; g.fillRect(a-1,b+1,3,3);
+      g.fillStyle = W; g.fillRect(a-1,b,2,2);
+    }
+  }
+  g.clip();
+  pool(1.1,CU.k,.75); pool(1.02,CU.g,.85); pool(.95,CU.b,.9); pool(.75,CU.k,.64); pool(.51,p.big ? CU.g : CU.m,.8);
+  // 파편이 가라앉으면 물결 사이로 모서리만 보인다. 각성은 양옆에 결정이 자란다.
+  u = u01((p.t-.78)*5);
+  if (u && p.big) {
+    for (i = -1; i <= 1; i += 2) {
+      a = i*r*.82; b = (13+3*sin(t*4.2))*u;
+      if (!lean) cuPrism(g,x+a,y+5,i*.92,b*.75,4,false);
+      cuPrism(g,x+a,y+5,i*.23,b,4,true);
+    }
+  } else if (u) for (i = 0; i < 3; i++) {
+    a = i*PI*2/3+.26;
+    cuPrism(g,x+cos(a)*r*.84,y+sin(a)*r*.65,cos(a)*.74,(9+2*sin(t*3+i))*u,3,false);
+  }
+  g.restore();
+} });
+X.kind('cu_pulse', { L:0, ink:true, draw:function (g,p,f,time,V,x,y) {
+  if (!V.skZone[p.zid]) return;
+  var r = V.calmN ? 19 : 27*(1-f*f);
+  g.save(); g.globalAlpha = sin(f*PI)*(V.calmN ? .32 : .87);
+  g.lineWidth = 3-f*2; g.strokeStyle = CU.y; el(g,x,y,r,r*.78); g.stroke(); g.restore();
+} });
 both('curie', function (big, S, B) {
-  var last = B[B.length - 1], dur = last + (big ? 6.5 : 5.5);
+  var last = B[B.length - 1];
+  function drop(c) { if (c.vial) c.vial.dur = c.vial.t; }
   K.reg('curie', big, { motion: big ? '숨 쉬듯 번지는 빛의 자리' : '유리병을 깨뜨려 빛을 번지게 하기',
-    cast: function (c) { open(c).dim(last + 0.6).castPose(CU.g).sfx('magic'); c.fx('cu_glow', { lx: c.cx, ly: c.cy, brk: last / dur, big: big, lean: c.lite, dur: dur }); },
-    beat: function (c) { c.sfx('water').shake(0.2); c.burst(c.cx, c.cy, [CU.g, CU.gl, CU.w], 10, { spd: 60, up: 40, life: 0.6, size: 2 }); },
-    zoneEnd: function (c) { c.sfx('boom'); c.shake(0.2); } });
+    cast: function (c) {
+      open(c).dim(last+.6).castPose(CU.g).sfx('magic');
+      c.vial = c.fx('cu_vial',{x:c.cx,y:c.cy,dx:(c.ux-c.cx)*16,dy:(c.uy-c.cy)*16,at:last,big:big,dur:last+.1});
+    },
+    beat: function (c) {
+      drop(c);
+      var cells = [], live = c.V.sim.hz, h, i, j;
+      for (i = 0; i < live.length; i++) {
+        h = live[i];
+        if (h.by !== c.u.id || h.k !== 'poison') continue;
+        for (j = 0; j < c.tiles.length; j++) if (h.x === c.tiles[j][0] && h.y === c.tiles[j][1]) {
+          cells.push({id:h.id, t0:h.t0, x:h.x, y:h.y}); break;
+        }
+      }
+      c.fx('cu_glow',{x:c.cx,y:c.cy,big:big,cells:cells,uid:c.u.id,dur:S.eff[2].dur});
+      c.fx('cu_shatter',{x:c.cx,y:c.cy,big:big,dur:big ? .77 : .64});
+      c.sfx('water').shake(big ? .34 : .25).stop(.04);
+    },
+    zoneTick: function (c,e) { c.fx('cu_pulse',{x:c.cx,y:c.cy,big:big,zid:e.zid,dur:.49}); },
+    zoneEnd: function (c) {
+      c.fx('cu_shatter',{x:c.cx,y:c.cy,big:big,fin:true,dur:.63});
+      c.sfx('boom').shake(.2);
+    },
+    cancel: drop });
 });
 
 // ── 항우: 뒤집힌 흙의 풀뿌리가 위아래를 가른다. 바위는 체력 막대 뒤로, 창은 앞으로 ──

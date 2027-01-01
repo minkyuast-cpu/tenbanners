@@ -4,7 +4,7 @@ const A = require('assert').strict, D = require('./load')(), R = D.asura;
 const id = R.id, sid = R.sid, s = D.newSave('시연','inf'), c = s.chars[s.hero];
 const other = D.newSave('미당첨','cav'), gold = s.gold;
 A.equal(R.info(s).skill,'아수라파천무');
-A.deepEqual(Array.from(D.SKILLS[sid].beats),[.60,1.00,1.40,1.80,2.20,3.00]);      // 8.9.25: 같은 박자의 다섯 칼, 두 배의 박자 뒤에 내려찍기
+A.deepEqual(Array.from(D.SKILLS[sid].beats),[.60,1.00,1.40,1.80,2.20,3.00]);      // 8.9.26: 같은 박자의 다섯 칼, 두 배의 박자 뒤에 내려찍기
 A.equal(D.SKILLS[sid].tg,'self');A.equal(D.SKILLS[sid].area,'disc5');
 A.equal(R.has(s),false);
 A(!Object.keys(D.UNIQ.sword).includes('asura'));
@@ -69,7 +69,7 @@ caster.busy=1e6;
 for(let i=0;i<125;i++)run.sim.update(.03);
 const out=run.sim.drain(), hits=out.filter(e=>e.t==='hit'), beats=out.filter(e=>e.t==='beat');
 A.equal(out.filter(e=>e.t==='ult').length,1);
-// 8.9.25: 제 둘레 지름 11칸 원 안의 적을 모두 여섯 번 친다. 게이지도 맞은 적마다 깎인다.
+// 8.9.26: 제 둘레 지름 11칸 원 안의 적을 모두 여섯 번 친다. 게이지도 맞은 적마다 깎인다.
 const inArea=sim.units.filter(u=>u.side==='enemy' && (u.x-caster.x)**2+(u.y-caster.y)**2<=30.25).map(u=>u.id);
 A(inArea.length>=2 && inArea.includes(target.id));
 A.equal(hits.length,6*inArea.length);
