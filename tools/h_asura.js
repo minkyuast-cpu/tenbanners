@@ -4,7 +4,7 @@ const A = require('assert').strict, D = require('./load')(), R = D.asura;
 const id = R.id, sid = R.sid, s = D.newSave('시연','inf'), c = s.chars[s.hero];
 const other = D.newSave('미당첨','cav'), gold = s.gold;
 A.equal(R.info(s).skill,'아수라파천무');
-A.deepEqual(Array.from(D.SKILLS[sid].beats),[.60,1.10,1.60,2.10,2.60,3.60]);      // 8.9.26: 같은 박자의 다섯 칼, 두 배의 박자 뒤에 내려찍기
+A.deepEqual(Array.from(D.SKILLS[sid].beats),[.48,.88,1.28,1.68,2.08,2.88]);      // 8.9.26: 같은 박자의 다섯 칼, 두 배의 박자 뒤에 내려찍기
 A.equal(D.SKILLS[sid].tg,'self');A.equal(D.SKILLS[sid].area,'disc5');
 A.equal(R.has(s),false);
 A(!Object.keys(D.UNIQ.sword).includes('asura'));
