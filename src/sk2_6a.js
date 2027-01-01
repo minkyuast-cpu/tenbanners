@@ -375,6 +375,28 @@ X.kind('mg_haze', { L: 0, ink: true, draw: function (g,p,f,time,V) {
   }
   g.restore();
 } });
+// 둘째 마당에서 덧댄 것 (붓은 K.G · 위의 그림은 그대로 둔다): 모으는 기운, 날아 차는 빛줄기와 맞는 순간, 끝에 솟는 기둥, 길에 남는 그을음
+X.kind('mg_aura', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G) return; var C = p.big ? mgHeat : mgWind, a = Math.min(1, f * 6) * fade(f, 0.85), tm = G.t(V, time), k = G.io(f); y += 6;
+  G.pool(g, x, y, 14 + 8 * k, C[2], 0.6 * a); G.ring(g, x, y, 20 * (1 - k) + 6, C[3], (0.3 + 0.5 * k) * a, { w: 1.2 + k });
+  if (p.big) G.fire(g, x, y, 13, 22 + 10 * k, tm, 3, 0.8 * a, [C[1], C[2], C[3]]); else if (!V.lite) G.lines(g, x, y - 10, 8 + 20 * (1 - k), 16 + 34 * (1 - k), 10, 3, C[4], 0.5 * k * a);
+  if (!V.lite) G.embers(g, x, y, 22, 34, tm * 2.2, 7, C[3], p.big ? 9 : 5, a);
+  if (f > 0.7) G.flare(g, x + p.s * 4, y - 15, 5 + 12 * (f - 0.7), '#ffffff', (f - 0.7) / 0.3, 0.4);      // 번쩍
+} });
+X.kind('mg_entry', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G) return; var C = p.big ? mgHeat : mgWind, t = f * p.dur, ca = cos(p.a), sa = sin(p.a), L = p.len, ex = x + ca * L, ey = y + sa * L - 4, k = G.out(t / 0.1), a = 1 - u01((t - 0.12) / 0.3), hit = t - 0.06, R = p.big ? 40 : 32, i;
+  if (a > 0) { G.streak(g, x, y - 4, x + ca * L * k, y - 4 + sa * L * k, p.big ? 8 : 6, C[2], a * 0.8); G.streak(g, x + ca * L * k * 0.3, y - 4 + sa * L * k * 0.3, x + ca * L * k, y - 4 + sa * L * k, 2.6, C[4], a);
+    if (!V.lite) { g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = C[4]; for (i = 0; i < 9; i++) { var q = hs(i, 3) * k, o = (hs(i, 5) - 0.5) * 22; g.globalAlpha = a * 0.6; g.fillRect(x + ca * L * q - sa * o - 9 * ca, y - 4 + sa * L * q + ca * o, 18 * Math.abs(ca) + 1.2, 18 * Math.abs(sa) + 1.2); } g.restore(); } }
+  if (hit > 0 && hit < 0.6) { var h = hit / 0.6; G.hit(g, ex, ey, R, h, C[3], 4); G.ring(g, ex, ey + 8, R * (0.3 + 1.3 * G.out(h)), C[2], (1 - h) * (1 - h), { w: 5 * (1 - h) + 1 }); if (hit < 0.14) G.glow(g, ex, ey, R * 1.2, '#ffffff', (1 - hit / 0.14) * 0.65); if (!V.lite) { G.sparks(g, ex, ey, h, 6, C[4], { n: 12, r: R * 1.3, up: 0.7, len: 8 }); G.debris(g, ex, ey + 8, h, 8, '#8a7456', { n: 7, r: R, h: 22, s: 2.6 }); } }
+  var up = u01((t - 0.14) / 0.16); if (up > 0) { var wane = u01((t - 0.5) / (p.dur - 0.5)), H = Math.max(p.big ? 130 : 70, p.big ? ey - V.cam.y + 30 : 70) * G.out(up) * (1 - 0.8 * wane); G.pillar(g, ex, ey + 8, (p.big ? 16 : 10) * (1 - 0.5 * wane), H, C[2], 0.7 * (1 - wane)); G.pillar(g, ex, ey + 8, (p.big ? 8 : 5) * (1 - 0.5 * wane), H * 0.96, C[4], 0.8 * (1 - wane)); if (!V.lite) G.embers(g, ex, ey + 8, 30, H, G.t(V, time) * 3, 9, C[3], p.big ? 12 : 6, 1 - wane); }
+  var dq = u01((t - 0.06) / (p.dur - 0.06)); if (t > 0.06) G.dust(g, ex, ey + 10, dq, 11, 0.8 * (1 - dq * dq), p.big);
+} });
+X.kind('mg_scar', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G) return; var C = p.big ? mgHeat : mgWind, t = f * p.dur, a = Math.min(1, t * 10) * fade(f, 0.6), ca = cos(p.a), sa = sin(p.a), L = p.len, i, n = Math.max(2, Math.round(L / 12)); y += 6;
+  for (i = 0; i <= n; i++) G.soft(g, x + ca * L * i / n, y + sa * L * i / n, 10 + (i === n ? 12 : 0), '#120a08', 0.7 * a, 0.7);
+  g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; g.strokeStyle = C[2]; g.globalAlpha *= 0.6 * a * (1 - u01(t / 1.4)); g.lineWidth = 4; g.beginPath(); g.moveTo(x, y); g.lineTo(x + ca * L, y + sa * L); g.stroke(); g.strokeStyle = C[4]; g.lineWidth = 1; g.stroke(); g.restore();
+  G.crack(g, x + ca * L, y + sa * L - 4, p.big ? 30 : 22, 5, 0.9 * a, p.big ? C[2] : null);
+} });
 both('maitogai', function (big, S, B) {
   var C = big ? mgHeat : mgWind;
   function cut(c) { if (c.coil) { c.coil.cut=true; c.coil.t=c.coil.dur; } }
@@ -383,6 +405,7 @@ both('maitogai', function (big, S, B) {
       open(c).dim(B[0]+.9).castPose(C[2]).pose('back', Math.max(.1,B[0]-.05),3).sfx(big ? 'fireRoar' : 'shout');
       c.o=c.e.from || [c.ux,c.uy];
       c.coil=c.fx('mg_coil',{x:c.o[0],y:c.o[1],big:big,dur:B[0],battleOnly:true});
+      c.fx('mg_aura',{x:c.o[0],y:c.o[1],big:big,s:c.u && c.u.face < 0 ? -1 : 1,dur:B[0]+.04}); if (K.G) K.G.buzz(c, big ? [14,80,14,80,18] : 16);
     },
     cancel: cut,
     beat: function (c) {
@@ -391,10 +414,13 @@ both('maitogai', function (big, S, B) {
       if (t) {
         var dx=t[0]-x, dy=t[1]-y, a=Math.atan2(dy,dx);
         for (i=0; i<c.tiles.length; i++) n=Math.max(n,(c.tiles[i][0]-x)*dx+(c.tiles[i][1]-y)*dy);
+        var ln=16*Math.min(n,(c.u.x-x)*dx+(c.u.y-y)*dy)+10;
+        c.fx('mg_entry',{x:x,y:y,a:a,len:ln,big:big,dur:big ? 1.5 : 1.1}); c.fx('mg_scar',{x:x,y:y,a:a,len:ln,big:big,dur:big ? 3.2 : 2.4});
         c.fx('mg_steam',{x:x,y:y,a:a,len:n*16,big:big,dur:big ? .74 : .48});
         c.fx('mg_print',{x:x,y:y,a:a,len:16*Math.min(n,(c.u.x-x)*dx+(c.u.y-y)*dy),big:big,dur:1.35});
       }
-      c.boom('kick').shake(big ? .44 : .32).stop(.06);
+      c.boom('kick').boom('quakeHit').shake(big ? .44 : .32).stop(.06).flash('#ffffff', big ? .09 : .06).light(c.ux,c.uy,44,C[2],.8,.4);
+      if (big) c.wash(C[2],.07,.5); if (K.G) K.G.buzz(c, big ? [80,40,140,40,80] : [70,30,100]); c.at(.16,function (c2) { c2.shake(big ? .26 : .16); });
       if (!c.calm) c.hits(function (x,y) { c.burst(x,y-.4,C.slice(2),c.lite ? 3 : 6,{spd:80,up:40,life:.4,size:2}); },6);
     },
     zone: function (c,e) { c.fx('mg_haze',{x:c.cx,y:c.cy,tiles:e.tiles,zid:e.zid,dur:e.dur,battleOnly:true}); }
