@@ -1035,6 +1035,32 @@ X.kind('ky_peel_go', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) 
   if (!V.lite) G.dust(g, x, y + 9, f, 3, 0.3);
   g.restore();
 } });
+// 달려간 골 (바닥): 고무신이 미끄러지며 판 긴 흙 골. 가장자리의 밝은 긁힌 줄과 밀려난 흙덩이, 멈춘 자리의 부채꼴 금이 끝까지 남는다
+X.kind('e3ky_road', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G, t = f * p.dur, L = p.len * 16, k = out(u01(t / 0.18)), a = u01((p.dur - t) / 1.0), an = Math.atan2(p.sa, p.ca), i, d, s, w; if (!G) return;
+  g.save(); g.globalAlpha *= a; g.translate(x, y + 8); g.rotate(an); g.lineCap = 'round';
+  g.strokeStyle = '#1e1408'; g.globalAlpha = a * 0.6; g.lineWidth = 11; g.beginPath(); g.moveTo(6, 0); g.lineTo(L * k, 0); g.stroke();
+  g.strokeStyle = '#5a4020'; g.globalAlpha = a * 0.85; g.lineWidth = 6.4; g.beginPath(); g.moveTo(6, 0); g.lineTo(L * k, 0); g.stroke();
+  g.strokeStyle = '#3a2810'; g.lineWidth = 1.2; for (i = -1; i <= 1; i++) { g.beginPath(); g.moveTo(8, i * 1.9); g.lineTo(L * k - 2, i * 1.9); g.stroke(); }      // 골 안의 긁힌 결
+  g.strokeStyle = '#d8c89a'; g.globalAlpha = a * 0.7; g.lineWidth = 1; for (s = -1; s <= 1; s += 2) { g.beginPath(); g.moveTo(8, s * 5.6); g.lineTo(L * k - 2, s * 5.6); g.stroke(); }
+  g.globalAlpha = a;
+  for (i = 0; i < (V.lite ? 7 : 14); i++) { d = L * (i + 0.5) / 14; if (d > L * k) break; s = i % 2 ? 1 : -1; w = 2.4 + 2 * hs(i, 3);      // 양옆으로 밀려난 흙덩이
+    g.fillStyle = '#2e2010'; g.beginPath(); g.ellipse(d, s * (8.6 + 2 * hs(i, 5)) + 1, w + 0.6, w * 0.7 + 0.5, 0, 0, PI * 2); g.fill(); g.fillStyle = '#8a6a3c'; g.beginPath(); g.ellipse(d, s * (8.6 + 2 * hs(i, 5)), w, w * 0.62, 0, 0, PI * 2); g.fill(); }
+  if (k >= 1) { g.strokeStyle = '#1e1408'; g.lineWidth = 1.8; g.globalAlpha = a * 0.8 * u01((t - 0.18) / 0.1);      // 멈춘 자리에서 앞으로 퍼진 금
+    for (i = -3; i <= 3; i++) { d = 12 + 12 * hs(i + 4, 7); g.beginPath(); g.moveTo(L, i * 1.4); g.lineTo(L + d * 0.5, i * 3.2 + (hs(i + 4, 9) - 0.5) * 3); g.lineTo(L + d, i * 5.4); g.stroke(); } }
+  g.restore();
+} });
+// 달리는 흙먼지 길: 넓은 노란 바람이 한 번 훑고, 길 양옆으로 흙먼지 덩이가 차례로 솟아 길게 남는다. 멈춘 자리에서는 흙이 앞으로 부채처럼 튄다
+X.kind('e3ky_dash', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G, t = f * p.dur, ca = p.ca, sa = p.sa, L = p.len * 16, k = out(u01(t / 0.18)), ex = x + ca * L, ey = y + sa * L, n = V.lite ? 4 : 7, i, d, s, q, e, an; if (!G) return;
+  if (t < 0.4) { e = 1 - t / 0.4; G.streak(g, x + ca * L * Math.max(0, k - 0.75), y - 4 + sa * L * Math.max(0, k - 0.75), x + ca * L * k, y - 4 + sa * L * k, 15 * e + 1, KY.y, e * 0.5); G.streak(g, x + ca * L * Math.max(0, k - 0.6), y - 4 + sa * L * Math.max(0, k - 0.6), x + ca * L * k, y - 4 + sa * L * k, 6 * e + 0.6, KY.w, e * 0.8); }
+  for (i = 0; i < n; i++) { d = L * (i + 0.4) / n; q = u01((t - 0.03 * i) / (p.dur - 0.5)); if (q <= 0 || q >= 1) continue; s = i % 2 ? 1 : -1;
+    G.dust(g, x + ca * d - sa * s * 17, y + 8 + sa * d + ca * s * 14, q, i + 4, 0.62 * (1 - q) * (1 - q * q), false); }
+  e = u01((t - 0.16) / 0.6); if (e > 0 && e < 1) {      // 끼익: 멈춘 자리의 부채꼴 흙
+    an = Math.atan2(sa, ca); for (i = -3; i <= 3; i++) G.streak(g, ex + cos(an + i * 0.2) * (8 + 30 * out(e)), ey + 6 + sin(an + i * 0.2) * (8 + 30 * out(e)) * 0.7 - 16 * sin(PI * e), ex + cos(an + i * 0.2) * (16 + 44 * out(e)), ey + 6 + sin(an + i * 0.2) * (16 + 44 * out(e)) * 0.7 - 22 * sin(PI * e), 2.4 * (1 - e) + 0.5, i % 2 ? '#8a6a3c' : '#d8c89a', 1 - e);
+    G.dust(g, ex + ca * 22, ey + 7 + sa * 22, e, 11, 0.7 * (1 - e * e), true); if (!V.lite) G.debris(g, ex + ca * 8, ey + 4 + sa * 8, e, 13, '#8a6a3c', { n: 10, r: 40, h: 26, s: 2.8, dark: '#2e2010' });
+    G.ring(g, ex, ey + 7, 8 + 34 * out(e), KY.c, (1 - e) * (1 - e), { w: 3 * (1 - e) + 0.8, sq: 0.6 }); }
+} });
 [false, true].forEach(function (big) {
   var S = DS.SKILLS[DS.wiUlt('kiyoung', big)], B = S.beats;
   K.reg('kiyoung', big, { motion: big ? '바나나 한 송이를 먹고 껍질 다섯 흩뿌리기' : '고무신으로 달리며 바나나 껍질 깔기',
@@ -1048,7 +1074,7 @@ X.kind('ky_peel_go', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) 
     beat: function (c) {
       var a = c.ky || { o: [c.ux, c.uy], ca: c.dx, sa: c.dy }, Q = [];
       c.hits(function (x, y) { Q.push([x, y]); c.burst(x, y, [KY.y, KY.c, '#2a2a2a'], c.lite ? 2 : 4, { spd: 60, up: 30, life: 0.4 }); }, 6);
-      c.fx('e3ky_steps', { x: a.o[0], y: a.o[1], ca: a.ca, sa: a.sa, len: 6, dur: 2.6 }); c.fx('ky_run', { x: a.o[0], y: a.o[1], ca: a.ca, sa: a.sa, len: 6, Q: Q, big: big, dur: 1.2 }); c.fx('e3ky_fin', { x: a.o[0], y: a.o[1], ca: a.ca, sa: a.sa, len: 6, Q: Q, d: 0.3, dur: 2.0 }); c.at(0.16, function (c2) { c2.sfx('step').shake(0.1); });
+      c.fx('e3ky_road', { x: a.o[0], y: a.o[1], ca: a.ca, sa: a.sa, len: 6, dur: 3.3 }); c.fx('e3ky_steps', { x: a.o[0], y: a.o[1], ca: a.ca, sa: a.sa, len: 6, dur: 3.0 }); c.fx('e3ky_dash', { x: a.o[0], y: a.o[1], ca: a.ca, sa: a.sa, len: 6, dur: big ? 2.2 : 1.9 }); c.fx('ky_run', { x: a.o[0], y: a.o[1], ca: a.ca, sa: a.sa, len: 6, Q: Q, big: big, dur: 1.2 }); c.fx('e3ky_fin', { x: a.o[0], y: a.o[1], ca: a.ca, sa: a.sa, len: 6, Q: Q, d: 0.3, dur: 1.4 }); c.at(0.16, function (c2) { c2.sfx('step').shake(0.1); });
       c.boom('slam').shake(big ? 0.28 : 0.22).stop(0.05).flash(KY.c, 0.05).light(c.cx, c.cy, 36, KY.y, 0.5, 0.3); K.G.buzz(c, [60, 30, 90]);
     } });
 });
