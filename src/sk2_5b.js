@@ -861,13 +861,14 @@ kind('sk_ward', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {    
 } });
 kind('sk_stitch', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 아군 몸 가운데에 떠오른 상처 자국을 바늘이 한 땀씩 꿰맨다. 다 꿰매면 빛으로 닫힌다
   var G = K.G, o = follow(V, p), el = f * p.dur - p.wait; if (el < 0) return; var T = p.dur - p.wait, q = u01(el / (T * 0.62)), a = Math.min(1, el / 0.15, (T - el) / 0.25), n = 5, i, m = Math.floor(q * n), done = u01((el - T * 0.62) / (T * 0.38));
-  if (G) { G.glow(g, o[0], o[1] + 5, 17, SK5.g, 0.55 * a, 0.5); G.ring(g, o[0], o[1] + 5, 13, SK5.g, 0.7 * a, { w: 1.5 }); G.glow(g, o[0], o[1] - 8, 20, SK5.g, 0.35 * a); }
-  g.save(); g.translate(o[0], o[1] - 8); g.scale(1.1, 1.1); g.lineCap = 'round';
-  g.globalAlpha *= a; g.strokeStyle = SK5.k; g.lineWidth = 5; g.beginPath(); g.moveTo(-9, -3); g.lineTo(9, 3); g.stroke();
-  g.save(); g.globalAlpha *= 1 - q * 0.8; g.strokeStyle = SK5.r; g.lineWidth = 3; g.beginPath(); g.moveTo(-9, -3); g.lineTo(9, 3); g.stroke(); g.strokeStyle = '#ff9a9a'; g.lineWidth = 1; g.beginPath(); g.moveTo(-8, -3.4); g.lineTo(8, 2); g.stroke(); g.restore();      // 상처
-  for (i = 0; i < m; i++) { var t = -8 + i * 4; g.strokeStyle = SK5.k; g.lineWidth = 2.6; g.beginPath(); g.moveTo(t - 1.6, t / 3 - 3.4); g.lineTo(t + 1.6, t / 3 + 3.4); g.stroke(); g.strokeStyle = SK5.w; g.lineWidth = 1.3; g.stroke(); }      // 꿰맨 땀
-  if (q < 1) { var nx = -8 + q * 16, ny = nx / 3 + sin(el * 26) * 3.4; g.strokeStyle = SK5.w; g.lineWidth = 0.9; g.beginPath(); g.moveTo(nx, ny); g.quadraticCurveTo(nx - 4, ny - 9, nx - 11, ny - 4); g.stroke();      // 따라오는 실
-    g.save(); g.translate(nx, ny); g.rotate(-0.9); g.strokeStyle = SK5.k; g.lineWidth = 3.2; g.beginPath(); g.moveTo(0, 1); g.lineTo(0, -14); g.stroke(); g.strokeStyle = '#eef2f8'; g.lineWidth = 1.8; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -13); g.stroke(); g.strokeStyle = '#8a8e96'; g.lineWidth = 0.8; g.beginPath(); g.ellipse(0, -12, 0.9, 1.6, 0, 0, TAU); g.stroke(); g.restore(); }      // 바늘 (귀가 있다)
+  if (G) { G.glow(g, o[0], o[1] + 5, 17, SK5.g, 0.55 * a, 0.5); G.ring(g, o[0], o[1] + 5, 13, SK5.g, 0.7 * a, { w: 1.5 }); G.glow(g, o[0], o[1] - 8, 20, SK5.g, 0.35 * a); G.pillar(g, o[0], o[1] + 5, 9, 34, SK5.g, 0.3 * a); if (!V.calmN && !V.lite) G.embers(g, o[0], o[1] - 2, 18, 30, time * 1.4 + (p.sd || 0), (p.sd || 1) + 3, SK5.g, 4, 0.9 * a); }
+  g.save(); g.translate(o[0], o[1] - 9); g.lineCap = 'round';      // 8.9.33: 상처와 땀을 작고 가늘게 (아군을 가리지 않게). 꿰맨 자리는 흰 실밥으로 바뀌며 붉은 빛이 가신다
+  g.globalAlpha *= a; g.strokeStyle = SK5.k; g.lineWidth = 3; g.beginPath(); g.moveTo(-7, -2.4); g.lineTo(7, 2.4); g.stroke();
+  g.save(); g.globalAlpha *= 1 - q * 0.85; g.strokeStyle = SK5.r; g.lineWidth = 1.8; g.beginPath(); g.moveTo(-7, -2.4); g.lineTo(7, 2.4); g.stroke(); g.restore();
+  g.strokeStyle = SK5.w; g.lineWidth = 1; g.globalAlpha *= 0.4 + 0.6 * q; g.beginPath(); g.moveTo(-7, -2.4); g.lineTo(-7 + 14 * q, -2.4 + 4.8 * q); g.stroke(); g.globalAlpha /= 0.4 + 0.6 * q;      // 닫힌 자리의 흰 실
+  for (i = 0; i < m; i++) { var t = -6 + i * 3; g.strokeStyle = SK5.k; g.lineWidth = 1.8; g.beginPath(); g.moveTo(t - 0.9, t / 3 - 2.4); g.lineTo(t + 0.9, t / 3 + 2.4); g.stroke(); g.strokeStyle = SK5.w; g.lineWidth = 0.9; g.stroke(); }      // 꿰맨 땀
+  if (q < 1) { var nx = -6 + q * 12, ny = nx / 3 + sin(el * 26) * 2.4; g.strokeStyle = SK5.w; g.lineWidth = 0.7; g.beginPath(); g.moveTo(nx, ny); g.quadraticCurveTo(nx - 3, ny - 7, nx - 8, ny - 3); g.stroke();      // 따라오는 실
+    g.save(); g.translate(nx, ny); g.rotate(-0.9); g.strokeStyle = SK5.k; g.lineWidth = 2.2; g.beginPath(); g.moveTo(0, 1); g.lineTo(0, -10); g.stroke(); g.strokeStyle = '#eef2f8'; g.lineWidth = 1.1; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -9.4); g.stroke(); g.restore(); if (G) G.flare(g, nx, ny, 4, SK5.w, 0.8, el * 9); }      // 바늘과 바늘 끝의 반짝임
   g.restore();
   if (G && done > 0 && done < 1) { G.flare(g, o[0], o[1] - 8, 16 * (1 - done * 0.5), SK5.w, (1 - done) * 0.95, 0.3); G.ring(g, o[0], o[1] + 5, 6 + 18 * out(done), SK5.w, (1 - done) * (1 - done), { w: 2.2 }); if (!V.lite && !V.calmN) G.sparks(g, o[0], o[1] - 8, done, (p.sd || 1) + 3, SK5.g, { n: 6, r: 18, up: 1.2, len: 5 }); }
 } });
