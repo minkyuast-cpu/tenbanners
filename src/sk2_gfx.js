@@ -240,6 +240,33 @@ G.splash = function (g, x, y, r, f, seed, col, a) {
 
 // ── 물체를 그릴 때 ─────────────────────────────────────────────────────
 // 빛깔을 밝히거나 어둡게 (k 는 -1~1). 물체는 어두운 면 · 제 빛깔 · 밝은 면 셋으로 칠한다
+// 말풍선 한마디 (kind 'sk2_say'). 쓰는 이의 등 쪽 옆, 머리 높이에 뜬다 (머리 위는 기술 이름표와 한 줄 대사의 자리라 가린다).
+//   등 쪽에 화면이 모자라면 발밑으로 내려간다. 화면 밖으로 나가지 않는다.
+//   c.fx('sk2_say', { x: c.ux, y: c.uy, tid: c.u.id, lx: c.ux, ly: c.uy, T: '간다!', dur: 0.9, s: 1 | -1 (쓰는 이가 보는 쪽. 풍선은 그 반대쪽에 뜬다), c: [테, 종이, 글자] (없으면 검정 · 흰 · 검정), big: 1 (큰 글씨) })
+//   글자는 붓 덧칠을 거치지 않은 화면에만 쓸 수 있어 이름이 sk2_ 로 시작한다. 한마디는 여덟 자 안쪽으로 짧게
+G.say = function (g, V, x, y, T, f, dur, o) {
+  o = o || {}; var el = f * dur, a = G.env(f, 0.07 / dur, 0.25 / dur), k = V.calmN ? 1 : G.back(u01(el / 0.18)), C = o.c || ['#141414', '#ffffff', '#141414'], fs = o.big ? 10.5 : 8.5, s = o.s < 0 ? -1 : 1;
+  if (!(a > 0) || !T) return;
+  g.save(); g.font = '700 ' + fs + 'px "TB Body B", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  var w = g.measureText(T).width + 11, h = fs + 6.5, vk = V.k || 2, x0 = V.cam ? V.cam.x + 3 : x - 999, x1 = V.cam ? V.cam.x + V.W / vk - 3 : x + 999;
+  var bx = x - s * (w / 2 + 13), by = y - 10, side = bx - w / 2 >= x0 && bx + w / 2 <= x1, P;
+  if (!side) { bx = max(x0 + w / 2, min(x1 - w / 2, x)); by = y + 20; }
+  g.globalAlpha *= a; g.translate(bx, by); g.scale(k, k);
+  function shape(m) {
+    g.beginPath(); g.moveTo(-w / 2 - m, -h / 2 - m); g.lineTo(w / 2 + m, -h / 2 - m); g.lineTo(w / 2 + m, h / 2 + m); g.lineTo(-w / 2 - m, h / 2 + m); g.closePath(); g.fill();
+    g.beginPath();
+    if (side) { g.moveTo(s * (w / 2 - 1), -3.4 - m); g.lineTo(s * (w / 2 + 6.5 + m * 1.6), 1.5); g.lineTo(s * (w / 2 - 1), 3.4 + m); }      // 꼬리: 쓰는 이 쪽으로
+    else { var tx = max(-w / 2 + 5, min(w / 2 - 5, x - bx)); g.moveTo(tx - 3.6 - m, -h / 2 + 1); g.lineTo(tx, -h / 2 - 5.5 - m * 1.6); g.lineTo(tx + 3.6 + m, -h / 2 + 1); }
+    g.closePath(); g.fill();
+  }
+  g.fillStyle = C[0]; shape(1.2); g.fillStyle = C[1]; shape(0); g.fillStyle = C[2] || C[0]; g.fillText(T, 0, 0.3);
+  g.restore();
+};
+if (DS.skfx && DS.skfx.kind) DS.skfx.kind('sk2_say', { L: 1, ink: true, draw: function (g, p, f, time, V) {
+  var w = p.tid != null && V.vu ? V.vu[p.tid] : null; if (w) { p.lx = w.x; p.ly = w.y; }
+  var ux = p.lx != null ? p.lx : p.x, uy = p.ly != null ? p.ly : p.y;
+  G.say(g, V, ux * 16 + 8, uy * 16 + 4, p.T, f, p.dur, p);
+} });
 G.tone = function (col, k) {
   var m = /^#?([0-9a-f]{6})/i.exec(col); if (!m) return col; var v = parseInt(m[1], 16), r = v >> 16, gg = v >> 8 & 255, b = v & 255, t = k < 0 ? 0 : 255, q = abs(k);
   r = Math.round(r + (t - r) * q); gg = Math.round(gg + (t - gg) * q); b = Math.round(b + (t - b) * q);
