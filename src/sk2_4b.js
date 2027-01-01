@@ -562,12 +562,26 @@ kind('fl_return', { L: 1, ink: true, draw: function (g, p, f, time, V) {
   }
   g.restore();
 } });
-// 둘째 마당 다듬기: 색이 돌아오는 순간 달린 길이 번개 자국으로 한 번 더 빛나고, 맞은 자리마다 번쩍임과 불티, 땅의 그을음이 천천히 식는다 (fl_after). 붓은 K.G
+// 둘째 마당 다시 그리기 (멈춘 세상 · 지그재그 번개 · 되짚는 번개는 그대로 두고, 끝 박자와 여운을 이 영웅의 것으로). 붓은 K.G
+//   색이 돌아오는 순간: 달린 길이 땅에 그을린 자국으로 남고 (fl_scorch, 몸들 밑), 맞은 적마다 하늘에서 번개가 한 줄씩 내리친다 (fl_after).
+//   그 뒤로는 그을린 자국 위를 작은 불꽃이 튀어 다니다 식는다. 흰 덩어리 타격(G.hit)은 쓰지 않는다
+kind('fl_scorch', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G, el = f * p.dur, P = p.pts, low = V.calmN || V.lite || V.fxK < 1, cool = u01((el - 0.3) / (p.dur - 0.3)), a = 1 - cool * cool, i, k;
+  g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
+  for (i = 0; i < P.length - 1; i++) { var A = P[i], B = P[i + 1], dx = B[0] - A[0], dy = B[1] - A[1], L = Math.sqrt(dx * dx + dy * dy) || 1, nx = -dy / L, ny = dx / L, Q = [[A[0], A[1] + 6]]; for (k = 1; k < 5; k++) Q.push([A[0] + dx * k / 5 + nx * (k % 2 ? 4 : -4), A[1] + 6 + dy * k / 5 + ny * (k % 2 ? 4 : -4) * 0.5]); Q.push([B[0], B[1] + 6]);
+    [['#1c140a', 4.6, 0.55], ['#0c0804', 2, 0.8]].forEach(function (C) { g.strokeStyle = C[0]; g.lineWidth = C[1]; g.globalAlpha = a * C[2]; g.beginPath(); Q.forEach(function (q, j) { g[j ? 'lineTo' : 'moveTo'](q[0], q[1]); }); g.stroke(); });      // 달린 길의 그을음
+    if (cool < 0.5) { g.globalCompositeOperation = 'lighter'; g.strokeStyle = p.C[1]; g.lineWidth = 1.2; g.globalAlpha = (1 - cool / 0.5) * 0.8; g.beginPath(); Q.forEach(function (q, j) { g[j ? 'lineTo' : 'moveTo'](q[0], q[1]); }); g.stroke(); g.globalCompositeOperation = 'source-over'; }      // 아직 달아오른 속
+    if (!low && cool < 0.85) { var sq = (time * 1.7 + i * 0.37) % 1, sx = A[0] + dx * sq, sy = A[1] + 6 + dy * sq; G.bolt(g, sx - 5, sy - 1, sx + 5, sy - 5 - 4 * hs(i, Math.floor(time * 12)), p.C[2], (1 - cool / 0.85) * 0.9, i * 5 + Math.floor(time * 14), { jit: 3, w: 1, fork: 0 }); } }      // 자국 위를 튀어 다니는 작은 불꽃
+  g.restore();
+  for (i = 1; i < P.length - 1; i++) { G.soft(g, P[i][0], P[i][1] + 5, 13, '#14100a', a * 0.55, 0.5); if (!low) G.crack(g, P[i][0], P[i][1] + 1, 12, i + 3, a * 0.8, cool < 0.6 ? p.C[1] : null); }
+} });
 kind('fl_after', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   var G = K.G, el = f * p.dur, P = p.pts, low = V.calmN || V.lite || V.fxK < 1, a = 1 - u01((el - 0.15) / 0.5), cool = u01((el - 0.3) / (p.dur - 0.3)), i, h;
-  for (i = 0; i < P.length; i++) { G.soft(g, P[i][0], P[i][1] + 5, 13, '#14100a', (1 - cool) * 0.5, 0.5); if (!low) G.crack(g, P[i][0], P[i][1] + 1, 12, i + 3, (1 - cool) * 0.8, cool < 0.7 ? p.C[1] : null); }
-  if (a > 0 && !V.calmN) for (i = 0; i < P.length - 1; i++) G.bolt(g, P[i][0], P[i][1] - 4, P[i + 1][0], P[i + 1][1] - 4, p.C[1], a * 0.9, i * 3 + Math.floor(el * 24), { jit: 6, w: 1.5, fork: low ? 0 : 2 });
-  h = u01(el / 0.42); if (h < 1) for (i = 1; i < P.length - 1; i++) { G.hit(g, P[i][0], P[i][1] - 5, 15, h, p.C[1], i + 2); if (!low) G.sparks(g, P[i][0], P[i][1] - 5, h, i + 8, p.C[2], { n: 6, r: 24, up: 0.5 }); }
+  if (a > 0 && !V.calmN) for (i = 0; i < P.length - 1; i++) G.bolt(g, P[i][0], P[i][1] - 4, P[i + 1][0], P[i + 1][1] - 4, p.C[1], a * 0.6, i * 3 + Math.floor(el * 24), { jit: 6, w: 1.3, fork: 0 });
+  for (i = 1; i < P.length - 1; i++) { var d = el - (i - 1) * 0.045, s = u01(d / 0.3); if (d <= 0 || s >= 1) continue;      // 적마다 하늘에서 한 줄씩 내리치는 번개
+    if (!V.calmN) { G.bolt(g, P[i][0] + (hs(i, 3) - 0.5) * 26, P[i][1] - 150, P[i][0], P[i][1] - 2, p.C[0], (1 - s) * 0.35, i * 7 + Math.floor(el * 30), { jit: 9, w: 3.4, fork: 0 }); G.bolt(g, P[i][0] + (hs(i, 3) - 0.5) * 26, P[i][1] - 150, P[i][0], P[i][1] - 2, p.C[1], (1 - s * s) * 0.9, i * 7 + Math.floor(el * 30), { jit: 9, w: 1.8, fork: low ? 0 : 1 }); }
+    G.ring(g, P[i][0], P[i][1] + 5, 4 + 15 * out(s), p.C[1], (1 - s) * 0.9, { w: 2.4 * (1 - s) + 0.6, sq: 0.5 }); if (!low) G.sparks(g, P[i][0], P[i][1] - 5, s, i + 8, p.C[2], { n: 6, r: 22, up: 0.6 }); }
+  h = u01(el / 0.5); if (h < 1) G.ring(g, x, y + 5, 10 + 60 * out(h), p.C[1], (1 - h) * 0.7, { w: 2.4 * (1 - h) + 0.6, sq: 0.5 });      // 색이 돌아오는 물결
   if (!low && cool < 0.8) for (i = 1; i < P.length - 1; i++) G.embers(g, P[i][0], P[i][1] + 2, 16, 22, time, i, p.C[1], 3, (1 - cool / 0.8) * 0.9);
 } });
 [false, true].forEach(function (big) {
@@ -595,7 +609,7 @@ kind('fl_after', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
         c.fl.push(c.fx('fl_bolt', { x: c.ux, y: c.uy, C: C, path: path, bars: bars, rev: i, low: c.flLow, span: B[i + 1] - B[i], dur: B[i + 1] - B[i] + 0.18 }));
       }
       if (!i) { c.sfx('wind'); c.ring(c.ux, c.uy + 0.2, 46, C[1], { dur: 0.5, w: 2 }); K.G.buzz(c, 18); return; }
-      if (L && pts.length) { c.fl.push(c.fx('fl_after', { x: c.ux, y: c.uy, pts: [home].concat(pts, [home]), C: C, dur: 2 })); c.boom('quakeHit').flash(C[2], big ? 0.1 : 0.07).stop(0.07); }
+      if (L && pts.length) { c.fl.push(c.fx('fl_scorch', { x: c.ux, y: c.uy, pts: [home].concat(pts, [home]), C: C, dur: 2.6 }), c.fx('fl_after', { x: c.ux, y: c.uy, pts: [home].concat(pts, [home]), C: C, dur: 2 })); c.boom('quakeHit').flash(C[1], 0.05).stop(0.07); }
       K.G.buzz(c, L ? [80, 40, 150] : 26);
       c.sfx('thunder').shake(L ? (big ? 0.4 : 0.32) : 0.14); c.hits(function (tx, ty) { c.burst(tx, ty - 0.4, big ? ['#7ad0ff', '#ffffff'] : ['#ffe03a', '#ffffff'], c.lite ? 3 : 6, { spd: 70, up: 30, life: 0.35 }); }, 6); } });
 });
