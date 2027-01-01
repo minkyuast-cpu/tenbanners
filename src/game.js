@@ -1584,8 +1584,12 @@ function exitAt(t) {
   for (var i = 0; i < ps.length; i++) { var p = ps[i]; if (p.t !== 'exit') continue; for (var k = 0; k < p.tiles.length; k++) if (Math.abs(p.tiles[k][0] - t.x) + Math.abs(p.tiles[k][1] - t.y) <= 1) return p.tiles[k]; }
   return null;
 }
+// 일반 들판에서는 적과 거리를 벌리면 떠날 수 있지만 천마와 맞선 동안은 결투를 마쳐야 한다.
+function skyDuelWhy() { return G.sim && G.sim.sky && G.sim.sky.engaged ? '천마와 결투 중에는 떠날 수 없습니다.' : ''; }
+DS.skyDuelWhy = skyDuelWhy;
 // 선두 가까이에 달려든 적이 있는가. 멀리서 이어지는 실랑이는 발목을 잡지 않는다.
 function pressed() {
+  if (skyDuelWhy()) return true;
   var sim = G.sim, me = sim && sim.byId[G.sel]; if (!me || !sim.combat) return false;
   return sim.units.some(function (u) { return u.side === 'enemy' && u.aggro && !u.dead && Math.abs(u.x - me.x) + Math.abs(u.y - me.y) <= 6; });
 }
@@ -2870,6 +2874,7 @@ function dangerGate(id) {      // true = 이번에는 멈추고 경고만
 function warpWhy(id) {      // '' = 지금 바로 갈 수 있다, 글 = 못 가는 까닭
   if (G.ending) return '결과를 다 본 뒤에 간다';
   if (G.scn) return '시나리오 안에서는 갈 수 없다. 끝내거나 물러난 뒤에';
+  var duel = skyDuelWhy(); if (duel) return duel;
   if (bossAsk()) return '필드 보스가 앞을 막았다. 맞설지 물러날지 먼저 고른다';      // 2.14.0: 맞설지 묻는 동안에는 지도로 빠져나가지 못한다 (물러나는 값을 건너뛰던 길). 둘레의 무리와 싸우는 중이어도 이 까닭이 먼저다
   var hw = hitWait(); if (hw > 0) return '방금 맞았다. ' + Math.ceil(hw) + '초 뒤에 갈 수 있다';      // 2.18.0: 싸움 중이어도 마지막으로 맞고 3초가 지나면 옮긴다
   return warpPlaceWhy(id);
@@ -2885,7 +2890,7 @@ function hitWait() {
 DS.hitWait = hitWait;
 function bossAsk() { var b = G.sim && G.sim.fld && G.sim.fld.boss; return !!(b && b.ask && !b.far && !G.scn); }
 DS.bossAsk = bossAsk;
-DS.travelHeld = function () { return !!(G.sim && (hitWait() > 0 || bossAsk())); };      // 지도의 단추를 흐리게 할 때 (작은 지도 · 지도 탭)
+DS.travelHeld = function () { return !!(G.sim && (hitWait() > 0 || bossAsk() || skyDuelWhy())); };      // 지도의 단추를 흐리게 할 때 (작은 지도 · 지도 탭)
 function frontOf(z, p) {
   if (!p) return null;
   if (p.t === 'exit') return { x: p.inx, y: p.iny };
