@@ -375,7 +375,7 @@ both(function (big) { K.reg('yangmanchun', big, { motion: big ? '성벽 둘을 �
     c.eye = c.fx('ym_eye', on(tgt(c), { lift: c.ymLift, dur: c.Z }));
   },
   beat: function (c, i) { if (K.G) K.G.buzz(c, i === c.S.beats.length - 1 ? [70, 40, 130] : 24);      // 8.9.32: 박자마다 진동
-
+    if (i === c.S.beats.length - 1) { var fq = tgt(c); c.fx('f1d_after', { x: fq.x, y: fq.y, c: '#ffb04a', w: '#eaffff', dur: 1.9 }); }      // 8.9.32: 맞은 자리의 여운
     var q = tgt(c), o = on(q, { x: c.ux, y: c.uy, big: big, dur: c.Z - c.T[0] + 0.04 });
     if (!i) {
       c.boom('wallUp').shake(0.16).sfx('charge');
@@ -800,7 +800,7 @@ both(function (big) { K.reg('narae', big, { motion: big ? '달을 가로질러 �
     T.slice(0, 4).forEach(function (q, i) { c.fx('nr_fly', { x: c.ux, y: c.uy, tx: q[0] * 16 + 8, ty: q[1] * 16 + 8, i: i, big: big, hit: c.T[0], dur: c.T[0] + 0.35, seq: c.nr }); });
   },
   beat: function (c, i) { if (K.G) K.G.buzz(c, i === c.S.beats.length - 1 ? [70, 40, 130] : 24);      // 8.9.32: 박자마다 진동
-
+    if (i === c.S.beats.length - 1) c.fx('f1d_after', { x: c.cx, y: c.cy, c: '#a884ff', w: '#fff0c8', nocrack: 1, quiet: 1, dc: ['#1c1430', '#4a3a78', '#a890e0'], dur: 1.9 });      // 8.9.32: 깃이 진 자리의 여운
     var T = tpts(c).slice(0, 4), h = c.T[1] - c.T[0];
     if (i < 2) {
       if (!i) c.boom('tap').shake(0.08);
@@ -1127,7 +1127,7 @@ both(function (big) { K.reg('muyeong', big, { motion: big ? '해를 쥐고 그�
     c.fx(big?'my_sun':'my_thread',on(q,{ seq:s, dur:c.Z+0.48, battleOnly:true }));
   },
   beat: function (c,i,L) { if (K.G) K.G.buzz(c, i === c.S.beats.length - 1 ? [70, 40, 130] : 24);      // 8.9.32: 박자마다 진동
-
+    if (i === c.S.beats.length - 1) { var fq = c.ids && c.ids.length ? tgt(c) : c.my.q; c.fx('f1d_after', { x: fq.x, y: fq.y, c: '#ffc84a', w: '#fff6d8', big: big, dur: 2 }); }      // 8.9.32: 해가 든 자리의 여운
     var s=c.my, q=c.ids && c.ids.length ? tgt(c) : s.q;
     s.i=i; s.last=L; s.mark=c.V.gclk||0;
     c.fx('my_splinter',on(q,{ seq:s, i:i, fin:L, dur:L?0.44:0.23, battleOnly:true }));
