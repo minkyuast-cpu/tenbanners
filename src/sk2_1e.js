@@ -280,6 +280,20 @@ X.kind('aky_eye', { L: 1, draw: function (g, p, f, time, V) { var q = F(V, p), e
 // 겹쳐 보이는 앞일: 적의 흐릿한 모습이 먼저 움직인다
 X.kind('aky_miss', { L: 0, draw: function (g, p, f, time, V) { var q = F(V, p), S = Q.shade(V, p.tid, AK.y, V.vu[p.tid] && V.vu[p.tid].u.face < 0), t = V.calmN ? 0.6 : (time * 0.9) % 1; if (!S) return; g.globalAlpha = 0.42 * sin(PI * t) * env(f * p.dur, p.dur, 0.2, 0.3); var w = S.w; g.drawImage(S.cv, q[0] - w / 2 - 7 * t, q[1] + 8 - w, w, w); g.globalAlpha = 1; } });
 X.kind('aky_slip_go', { L: 1, draw: function (g, p, f, time, V, x, y) { g.globalAlpha = 1 - f; g.fillStyle = AK.y; ring(g, x, y - 3, 8 + 13 * f, 10 + 13 * f, 1.8); g.fillStyle = AK.w; at(g, x + 14 * f, y - 5, -0.5, 1, function () { lens(g, -18, 18, 2); g.fill(); }); g.globalAlpha = 1; } });
+// 8.9.32 잔손질: 이 파일의 영웅들이 함께 쓰는 바닥과 여운 조각 (붓은 K.G).
+//   f1e_field: 범위에 깔리는 어두운 바닥과 빛, 테, 떠오르는 가루. p: r 반지름(px) · c 빛깔 · hit 끝나는 때(초) · sq 납작함
+//   f1e_after: 그을린 바닥과 금, 퍼지는 고리, 튀는 불티와 돌, 천천히 걷히는 먼지. p: c · w · dc 먼지 빛깔 셋 · big · bd 큰 먼지 · quiet 섬광 없이 · nocrack 금 없이
+X.kind('f1e_field', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) { var B = K.G, el = f * p.dur, fade = 1 - u01((el - p.dur + 0.9) / 0.9), k, t = V.calmN ? 0 : time, R = p.r, sq = p.sq || 0.66, end = p.hit != null ? el - p.hit : -1; if (!B) return; k = B.out(el / 0.35);
+  g.save(); g.globalAlpha *= fade; B.soft(g, x, y + 3, R * 1.5 * k, '#08060c', 0.5, sq); B.glow(g, x, y + 3, R * 1.15 * k, p.c, 0.2 + 0.05 * Math.sin(t * 4), sq);
+  if (end < 0) B.ring(g, x, y + 3, R * k, p.c, 0.55, { w: 1.3, sq: sq });
+  if (!V.lite) B.embers(g, x, y + R * 0.4, R * 2, R * 0.9, t * 0.8, 13, p.c, 10, end < 0 ? 0.85 : 1 - u01(end / 1.5));
+  g.restore(); } });
+X.kind('f1e_after', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) { var B = K.G, el = f * p.dur, S2 = p.big ? 1.35 : 1, q, fade = 1 - u01((el - p.dur + 0.8) / 0.8); if (!B) return;
+  g.save(); g.globalAlpha *= fade; B.soft(g, x, y + 5, 50 * S2, '#0a0608', 0.5, 0.5); if (!p.nocrack) B.crack(g, x, y, (20 + 18 * B.out(el * 3)) * S2, 6, 0.9, el < 1.3 ? p.c : null); g.restore();
+  q = u01(el / (p.dur - 0.1)); B.dust(g, x, y + 4, q, 23, 0.55 * (1 - Math.pow(q, 2.2)), !!p.bd, p.dc);
+  if (!p.quiet && el < 0.14) B.glow(g, x, y - 8, 56 * S2, '#ffffff', (1 - el / 0.14) * 0.45);
+  if (el < 0.7) { q = el / 0.7; B.ring(g, x, y + 4, (10 + 66 * B.out(q)) * S2, p.w || '#ffffff', (1 - q) * (1 - q), { w: 3.4 * (1 - q) + 0.6 }); if (el > 0.08) B.ring(g, x, y + 4, (8 + 48 * B.out((el - 0.08) / 0.62)) * S2, p.c, (1 - q) * 0.75, { w: 2 }); }
+  if (!V.lite) { if (el < 0.9) { B.sparks(g, x, y - 8, el / 0.9, 5, p.w || p.c, { n: 14, r: 48 * S2, up: 0.8, len: 8 }); if (!p.nocrack) B.debris(g, x, y + 2, el / 0.9, 8, '#6a5c50', { n: 9, r: 38 * S2, h: 26, s: 2.8 }); } B.embers(g, x, y + 8, 60 * S2, 44, time, 7, p.c, 8, 1 - u01(el / 1.6)); } } });
 both(function (big) { K.reg('aki', big, { motion: big ? '앞일을 보고 앞발로 먼저 누르기' : '손 그림자로 큰 여우 머리 부르기',
   cast: function (c) { open(c).dim(c.Z).castPose(AK.o).sfx('runeTick'); var q = tgt(c), s = q.x < c.ux ? -1 : 1, T = big ? c.T.slice(1) : c.T, t0 = big ? c.T[0] : 0; c.fx('aky_hand', { x: q.x - s * 0.3, y: q.y + 0.2, s: s, dur: c.T[0] + 0.1 }); if (big) { c.fx('aky_eye', on({ id: c.u.id, x: c.ux, y: c.uy }, { dur: c.T[0] + 0.25 })); c.at(c.T[0] - 0.2, function () { c.fx('aky_paw', { x: q.x, y: q.y, hit: 0.2, dur: c.T[1] - c.T[0] + 0.1 }); }); } var st = T[0] - 0.36; c.at(st, function () { c.sfx('swoosh'); c.fx('aky_fox', on(q, { at: T.map(function (t) { return t - st; }), sc: big ? 1.06 : 0.92, dur: c.Z - st + 0.42 })); }); },
   beat: function (c, i, L) { var bite = i === (big ? 1 : 0), q = tgt(c); if (big && !i) { c.boom('slam').shake(0.3).stop(0.05); c.fx('crack', { x: q.x, y: q.y + 0.4, r: 30, n: 8, c: AK.o, dur: 1.2 }); return; } c.boom(bite ? 'close' : L ? 'slam' : 'hit').shake(bite ? 0.4 : L ? 0.3 : 0.18).stop(bite ? 0.08 : 0.02); chips(c, [AK.o, AK.w, AK.y], bite ? 8 : 3); if (bite) c.flash(AK.w, 0.06); } }); });
