@@ -1218,9 +1218,19 @@ X.kind('c3kr_groove', { L: 0, ink: true, draw: function (g, p, f, time, V) {
   g.save(); g.globalAlpha *= fo;
   for (j = 0; j < n - 1 && j < h; j++) {
     k = Math.min(1, h - j); x0 = tx(P[j][0]); y0 = tx(P[j][1]) + (j ? 6 : 20); x1 = tx(P[j + 1][0]); y1 = tx(P[j + 1][1]) + 6; x1 = x0 + (x1 - x0) * k; y1 = y0 + (y1 - y0) * k; L = sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0)) || 1; nx = -(y1 - y0) / L; ny = (x1 - x0) / L;
-    for (m = 0; m < 3; m++) { w = W * (p.ow ? [1.5, 0.85, 0.4] : [2.4, 1.1, 0.45])[m]; g.fillStyle = ['#0a060436', '#070403b8', '#000000'][m]; g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo((x0 + x1) / 2 + nx * w, (y0 + y1) / 2 + ny * w, x1, y1); g.quadraticCurveTo((x0 + x1) / 2 - nx * w, (y0 + y1) / 2 - ny * w, x0, y0); g.fill(); }
-    if (p.ow) G.streak(g, x0 + (x1 - x0) * 0.04, y0 + (y1 - y0) * 0.04, x0 + (x1 - x0) * 0.96, y0 + (y1 - y0) * 0.96, W * 1.1, KR.o, 0.45 * hot);      // 기본기: 골 둘레까지 벌겋게 단다
-    g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; g.strokeStyle = p.ow ? KR.y : KR.o; g.lineWidth = (0.8 + 1.2 * hot) * (p.ow ? W / 3 : 1); g.globalAlpha *= hot * (0.8 + 0.2 * sin(tm * 8 + j)); g.beginPath(); g.moveTo(x0 + (x1 - x0) * 0.06, y0 + (y1 - y0) * 0.06); g.lineTo(x0 + (x1 - x0) * 0.94, y0 + (y1 - y0) * 0.94); g.stroke(); g.restore();
+    if (p.ow) {      // 기본기 (셋째 손질): 곧고 가는 검은 틈, 양옆에 금빛으로 달아오른 가장자리. 식어도 가장자리에 잔불이 남아 끝까지 읽힌다
+      var gp = open ? 1 + 0.9 * G.out(e) : 0.8, ed = Math.max(0.42, hot), c0 = 0.03, c1 = 0.98, ax = x0 + (x1 - x0) * c0, ay = y0 + (y1 - y0) * c0, bx = x0 + (x1 - x0) * c1, by = y0 + (y1 - y0) * c1, sg;
+      for (m = 1; m <= 3; m++) G.soft(g, x0 + (x1 - x0) * m / 4, y0 + (y1 - y0) * m / 4, 8 + 2 * gp, '#0a0604', 0.3, 0.5);
+      g.lineCap = 'round';
+      for (sg = -1; sg <= 1; sg += 2) { g.strokeStyle = hot > 0.5 ? KR.y : KR.o; g.globalAlpha = fo * ed * 0.95; g.lineWidth = 0.9 + 1.1 * hot; g.beginPath(); g.moveTo(ax + nx * sg * (gp + 0.9), ay + ny * sg * (gp + 0.9)); g.lineTo(bx + nx * sg * (gp + 0.9), by + ny * sg * (gp + 0.9)); g.stroke(); }
+      g.globalAlpha = fo; g.strokeStyle = '#000000'; g.lineWidth = gp * 2; g.beginPath(); g.moveTo(ax, ay); g.lineTo(bx, by); g.stroke();
+      g.strokeStyle = '#2a1608'; g.lineWidth = 0.8; g.globalAlpha = fo * 0.9; g.beginPath(); g.moveTo(ax - nx * gp * 0.5, ay - ny * gp * 0.5); g.lineTo(bx - nx * gp * 0.5, by - ny * gp * 0.5); g.stroke(); g.globalAlpha = fo;
+      if (hot > 0) G.streak(g, ax, ay, bx, by, (gp + 2.4) * 2, KR.y, 0.3 * hot);
+      if (open && e < 1 && !V.calmN) G.streak(g, x0 - (x1 - x0) / L * 22, y0 - (y1 - y0) / L * 22, x1 + (x1 - x0) / L * 22, y1 + (y1 - y0) / L * 22, 3.6 * (1 - e) + 0.4, '#ffffff', (1 - e) * 0.95);      // 가른 순간, 틈 전체를 지나는 한 줄의 빛
+    } else {
+    for (m = 0; m < 3; m++) { w = W * [2.4, 1.1, 0.45][m]; g.fillStyle = ['#0a060436', '#070403b8', '#000000'][m]; g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo((x0 + x1) / 2 + nx * w, (y0 + y1) / 2 + ny * w, x1, y1); g.quadraticCurveTo((x0 + x1) / 2 - nx * w, (y0 + y1) / 2 - ny * w, x0, y0); g.fill(); }
+    g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; g.strokeStyle = KR.o; g.lineWidth = 0.8 + 1.2 * hot; g.globalAlpha *= hot * (0.8 + 0.2 * sin(tm * 8 + j)); g.beginPath(); g.moveTo(x0 + (x1 - x0) * 0.06, y0 + (y1 - y0) * 0.06); g.lineTo(x0 + (x1 - x0) * 0.94, y0 + (y1 - y0) * 0.94); g.stroke(); g.restore();
+    }
     if (open && e < 1) { run = G.out(e); if (p.ow) run = 1 - run + 0.35 * (1 - e); G.streak(g, x0 + (x1 - x0) * Math.max(0, run - 0.35), y0 + (y1 - y0) * Math.max(0, run - 0.35), x0 + (x1 - x0) * Math.min(1, run), y0 + (y1 - y0) * Math.min(1, run), (p.ow ? 6 : 3.4) * (1 - e) + 0.6, KR.w, 1 - e * 0.6); if (p.ow) G.ring(g, (x0 + x1) / 2, (y0 + y1) / 2, 6 + 30 * G.out(e), KR.y, (1 - e) * (1 - e) * 0.8, { w: 2.4 * (1 - e) + 0.5, sq: 0.6 }); if (!V.lite) G.debris(g, (x0 + x1) / 2, (y0 + y1) / 2, e, j + 2, '#5a4a38', { n: 3, r: 16, h: 12, s: 2 }); }
     if (!V.lite && hot > 0.05) { G.embers(g, (x0 + x1) / 2, (y0 + y1) / 2 + 4, L * 0.8, 20, tm, j + 5, KR.y, 3, hot * fo); if (open) { m = (tm * 0.45 + j * 0.3) % 1; G.soft(g, (x0 + x1) / 2, (y0 + y1) / 2 - m * 20, 4 + 5 * m, '#2a2420', 0.35 * sin(PI * m) * hot); } }
   }
