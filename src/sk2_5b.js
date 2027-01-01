@@ -879,7 +879,7 @@ kind('sk_mend', { L: 1, ink: true, draw: function (g, p, f, time, V) {      // �
 } });
 kind('sk_lamp', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 각성: 책상 등불 (어두운 테 · 갈색 대 · 노란 갓) 과 내리비치는 빛
   var G = K.G, a = fade(f, 0.12, 0.2), fl = V.calmN ? 1 : 0.9 + 0.1 * sin(time * 9); if (G) { G.glow(g, x - 16, y - 20, 34, SK5.y, 0.5 * a * fl); G.glow(g, x - 4, y + 4, 46, SK5.y, 0.4 * a * fl, 0.45); }
-  g.translate(x - 16, y - 2); g.globalAlpha *= a; g.scale(1.3, 1.3); g.fillStyle = SK5.k; g.fillRect(-2, -15, 4, 16); g.fillRect(-6.4, -1, 12.8, 4); g.beginPath(); g.moveTo(-7.6, -13); g.lineTo(7.6, -13); g.lineTo(4, -21.4); g.lineTo(-4, -21.4); g.fill();
+  g.translate(x - 16, y - 2); g.globalAlpha *= a; g.scale(0.95, 0.95); g.fillStyle = SK5.k; g.fillRect(-2, -15, 4, 16); g.fillRect(-6.4, -1, 12.8, 4); g.beginPath(); g.moveTo(-7.6, -13); g.lineTo(7.6, -13); g.lineTo(4, -21.4); g.lineTo(-4, -21.4); g.fill();
   g.fillStyle = '#7a6248'; g.fillRect(-1, -14, 2, 14); g.fillRect(-5, 0, 10, 2); g.fillStyle = SK5.y; g.beginPath(); g.moveTo(-6, -14); g.lineTo(6, -14); g.lineTo(3, -20); g.lineTo(-3, -20); g.fill(); g.fillStyle = SK5.w; g.beginPath(); g.moveTo(-5, -14.6); g.lineTo(-1, -14.6); g.lineTo(-1.6, -19.4); g.lineTo(-2.8, -19.4); g.fill();
 } });
 both('shoko', function (big) { var L = last('shoko', big);

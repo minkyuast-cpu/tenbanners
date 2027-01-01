@@ -1799,13 +1799,15 @@ kind('gw_zone', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {    
   for (var ring = 0; ring < (p.big ? 2 : 1); ring++) { var RR = R + ring * 8; for (i = 0; i < n; i++) { var an = (i + (n >> 1) + 6) % n / n * TAU - PI, bx = x + cos(an) * RR, by = y + 4 + sin(an) * RR * 0.46, h = (6 + hs(i, 3) * 3.4) * up * (1 + ring * 0.5);
     g.fillStyle = GW.k; g.fillRect(bx - 4.6, by - h - 1.2, 9.2, h + 2.4); g.fillStyle = sin(an) > 0 ? GW.s : GW.d; g.fillRect(bx - 3.6, by - h, 7.2, h); g.fillStyle = GW.l; g.fillRect(bx - 3.6, by - h, 7.2, 1.8); g.fillStyle = GW.k; g.fillRect(bx - 3.6, by - h * 0.5, 7.2, 0.7); } }
 } });
-function gwRock(g, x, y, r, rot) { g.save(); g.translate(x, y); g.rotate(rot); g.fillStyle = GW.k; g.beginPath(); g.moveTo(-r - 1, 0); g.lineTo(-r * 0.5, -r - 1); g.lineTo(r * 0.7, -r * 0.9); g.lineTo(r + 1, 0.2 * r); g.lineTo(r * 0.4, r + 1); g.lineTo(-r * 0.7, r * 0.8); g.closePath(); g.fill();
-  g.fillStyle = GW.d; g.beginPath(); g.moveTo(-r, 0); g.lineTo(-r * 0.5, -r); g.lineTo(r * 0.6, -r * 0.8); g.lineTo(r, 0.2 * r); g.lineTo(r * 0.3, r); g.lineTo(-r * 0.6, r * 0.7); g.closePath(); g.fill(); g.fillStyle = GW.s; g.beginPath(); g.moveTo(-r * 0.8, -0.1 * r); g.lineTo(-r * 0.4, -r * 0.8); g.lineTo(r * 0.5, -r * 0.66); g.lineTo(0, -0.1 * r); g.fill(); g.restore(); }
+function gwRock(g, x, y, r, rot) {      // 던지는 돌: 둥글둥글한 바위 (어두운 테 · 흙빛 · 밝은 윗면)
+  var i, an, d; g.save(); g.translate(x, y); g.rotate(rot); g.lineJoin = 'round';
+  g.beginPath(); for (i = 0; i < 8; i++) { an = i / 8 * TAU; d = r * (0.86 + 0.22 * hs(i, 3)); g.lineTo(cos(an) * d, sin(an) * d); } g.closePath(); g.strokeStyle = GW.k; g.lineWidth = 2; g.stroke(); g.fillStyle = GW.d; g.fill();
+  g.fillStyle = GW.s; g.beginPath(); g.ellipse(-r * 0.12, -r * 0.2, r * 0.62, r * 0.48, 0, 0, TAU); g.fill(); g.fillStyle = GW.l; g.beginPath(); g.ellipse(-r * 0.26, -r * 0.4, r * 0.28, r * 0.16, -0.3, 0, TAU); g.fill(); g.restore(); }
 kind('gw_stone', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 포물선으로 쏟아지는 큼직한 돌들 (한 조각이 모두): 꼬리 · 맞은 자리에 튀는 흙. 마지막은 흙먼지 기둥
   var G = K.G, P = p.pts || [[x, y]], j, t = f * p.dur, q = u01(t / p.fly), hit = u01((t - p.fly) / (p.dur - p.fly));
   for (j = 0; j < P.length; j++) { var ex = P[j][0], ey = P[j][1], sx = p.sx + (hs(j + p.i * 5, 2) - 0.5) * 40, sy = p.sy, bx = sx + (ex - sx) * q, by = sy + (ey - sy) * q - sin(q * PI) * 44, q0 = Math.max(0, q - 0.18), px = sx + (ex - sx) * q0, py = sy + (ey - sy) * q0 - sin(q0 * PI) * 44;
-    if (q < 1) { if (G) G.streak(g, px, py - 6, bx, by - 6, 5, GW.l, 0.5); gwRock(g, bx, by - 6, p.fin ? 6 : 4.6, q * 7 + j); }
-    else if (G) { G.flare(g, ex, ey - 4, (p.fin ? 11 : 8) * (1 - hit * 0.5), GW.y, (1 - hit) * 0.8, j); G.ring(g, ex, ey + 5, 4 + 16 * out(hit), GW.l, (1 - hit) * (1 - hit), { w: 2.2 }); if (!V.calmN) { G.debris(g, ex, ey + 2, hit, j + 3 + p.i * 7, GW.d, { n: V.lite ? 3 : 5, r: 18, h: 16, s: 2.8, dark: GW.k }); if (!V.lite && p.fin && j < 3) G.dust(g, ex, ey + 6, hit, j + 5, 0.4, 0); } } }
+    if (q < 1) { if (G) G.streak(g, px, py - 6, bx, by - 6, 2.4, GW.s, 0.45); gwRock(g, bx, by - 6, p.fin ? 8 : 6.4, q * 7 + j); }
+    else if (G) { G.flare(g, ex, ey - 4, (p.fin ? 11 : 8) * (1 - hit * 0.5), GW.y, (1 - hit) * 0.8, j); G.ring(g, ex, ey + 5, 4 + 16 * out(hit), GW.l, (1 - hit) * (1 - hit), { w: 2.2 }); if (!V.calmN) { if (j < 3) G.debris(g, ex, ey + 2, hit, j + 3 + p.i * 7, GW.d, { n: 3, r: 16, h: 14, s: 2.2, dark: GW.k }); if (!V.lite && p.fin && j < 3) G.dust(g, ex, ey + 6, hit, j + 5, 0.4, 0); } } }
   if (G && p.fin && t > p.fly) { var c2 = p.ctr, h2 = u01((t - p.fly) / 0.6), i;      // 끝내기: 산성 한가운데의 흙먼지 기둥과 고리
     if (h2 < 1) { G.pillar(g, c2[0], c2[1], (p.big ? 30 : 22) * (1 - h2), c2[1] - (V.cam.y - 14), GW.s, 0.7 * (1 - h2)); G.pillar(g, c2[0], c2[1], 8 * (1 - h2), c2[1] - (V.cam.y - 14), GW.y, 0.85 * (1 - h2)); }
     for (i = 0; i < 3; i++) { var k = u01((t - p.fly - i * 0.09) / 0.7); if (k > 0 && k < 1) G.ring(g, c2[0], c2[1], 10 + 70 * out(k), i === 1 ? GW.y : GW.l, (1 - k) * (1 - k), { w: (7 - i * 2) * (1 - k) + 1 }); } }
@@ -1817,7 +1819,7 @@ both('gwonyul', function (big) { var Bt = S('gwonyul', big).beats;
     zoneTick: function (c, e) { var pts = []; (e.ids || []).slice(0, 4).forEach(function (id) { var q = c.pos(id); if (q) pts.push([q[0] * 16 + 8, q[1] * 16 + 4]); });
       if (pts.length) c.fx('gw_stone', { x: (pts[0][0] - 8) / 16, y: (pts[0][1] - 4) / 16, pts: pts, sx: c.cx * 16 + 8, sy: c.cy * 16 - 30, i: 9, fly: 0.4, dur: 0.9 }); },
     beat: function (c, i, last2) { var pts = []; c.hits(function (tx, ty) { if (pts.length < (c.lite ? 3 : 6)) pts.push([tx * 16 + 8, ty * 16 + 4]); }, 8);
-      if (pts.length || last2) c.fx('gw_stone', { x: c.cx, y: c.cy, pts: pts, sx: c.ux * 16 + 8, sy: c.uy * 16 - 10, i: i, fin: last2, big: big, ctr: [c.cx * 16 + 8, c.cy * 16 + 8], d: -0.22, fly: 0.24, dur: last2 ? 1.0 : 0.75 });
+      if (pts.length || last2) c.fx('gw_stone', { x: c.cx, y: c.cy, pts: pts, sx: c.ux * 16 + 8, sy: c.uy * 16 - 10, i: i, fin: last2, big: big, ctr: [c.cx * 16 + 8, c.cy * 16 + 8], d: -0.28, fly: 0.3, dur: last2 ? 1.05 : 0.8 });
       c.sfx('hit').shake(last2 ? (big ? 0.44 : 0.32) : 0.14).stop(last2 ? 0.07 : 0.03); K.G.buzz(c, last2 ? [80, 40, 150] : 28);
       if (last2) c.boom('quakeHit').flash(GW.y, 0.07).wash(GW.s, 0.05, 0.6).light(c.cx, c.cy, 60, GW.y, 0.7, 0.5); } };
 });
