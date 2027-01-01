@@ -261,7 +261,7 @@ X.kind('sg_palm', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   if (ht < 0.12) G.glow(g, x, y - 6, 50 * s, SG.w, (1 - ht / 0.12) * 0.55);
   if (ht < 0.5) G.pillar(g, x, y + 6, 16 * s * (1 - e * 0.6), Math.max(100, y - V.cam.y + 20) * G.back(ht / 0.1), SG.g, (1 - e) * 0.6);
   G.ring(g, x, y + 5, 12 + 50 * s * G.out(e), SG.g, (1 - e) * (1 - e), { w: 6 * (1 - e) + 1, sq: 0.6 }); if (ht > 0.07) G.ring(g, x, y + 5, 8 + 34 * s * G.out(u01((ht - 0.07) / 0.5)), SG.w, (1 - u01((ht - 0.07) / 0.5)) * 0.7, { w: 2, sq: 0.6 });
-  G.dust(g, x, y + 8, u01(ht / 1.3), 5, 0.5 * (1 - u01(ht / 1.3)), 1, SG.du);
+  G.dust(g, x - 14 * s, y + 9, u01(ht / 1.2), 5, 0.42 * (1 - u01(ht / 1.2)), 0, SG.du); G.dust(g, x + 15 * s, y + 10, u01(ht / 1.4), 11, 0.38 * (1 - u01(ht / 1.4)), 0, SG.du);
   if (!V.lite && e < 1) { G.sparks(g, x, y - 2, e, 7, SG.w, { n: 14, r: 50 * s, up: 0.7, len: 7 }); G.debris(g, x, y + 4, u01(ht / 0.8), 9, '#6a5a38', { n: 9, r: 44 * s, h: 26, s: 2.8 }); }
 } });
 [false, true].forEach(function (big) {
@@ -297,7 +297,7 @@ X.kind('kt_mochi', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
   blob(g, 0, 2, R * k * 1.07, R * k * 0.54, KT.v, al * 0.55, 0.05, tm * 0.6, 44);
   blob(g, 0, 0, R * k, R * k * 0.49, hard > 0.5 ? KT.s : KT.c, al * 0.95, 0.06, tm * 0.6, 44);
   blob(g, -R * k * 0.1, -R * k * 0.05, R * k * 0.8, R * k * 0.36, KT.w, al * 0.6 * (1 - hard * 0.6), 0.05, tm * 0.6, 44);
-  g.globalAlpha = al; G.glow(g, 0, 0, R * k * 0.95, KT.w, 0.4 * (1 - hard * 0.7), 0.49);      // 어두워진 화면에서도 떡은 희게
+  g.globalAlpha = al; G.glow(g, 0, 0, R * k * 0.95, KT.w, 0.65 * (1 - hard * 0.6), 0.49);      // 어두워진 화면에서도 떡은 희게
   for (i = 0; i < 5; i++) { an = i * 1.9 + 0.4; blob(g, cos(an) * R * k * 0.5, sin(an) * R * k * 0.22, R * k * 0.16, R * k * 0.06, KT.w, al * 0.8 * (1 - hard), 0.05, tm, 10); }      // 윤기
   if (t > 0.25 && t < 0.7) for (i = 0; i < 8; i++) { an = i / 8 * PI * 2; e = (t - 0.25) / 0.45; g.globalAlpha = al * (1 - e) * 0.8; g.strokeStyle = KT.w; g.lineWidth = 1.4; g.lineCap = 'round'; g.beginPath(); g.moveTo(cos(an) * R * k * 0.98, sin(an) * R * k * 0.48); g.lineTo(cos(an) * R * (k + 0.25 * (1 - e)), sin(an) * R * (k + 0.25 * (1 - e)) * 0.49); g.stroke(); }      // 늘어나다 끊기는 떡 가닥
   g.globalAlpha = al;
@@ -416,7 +416,7 @@ X.kind('ino_track', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
   for (k = 0; k <= L; k += 12) G.soft(g, x + ca * k, y + sa * k + 5, 12, INO.dk, 0.55, 0.6);
   g.lineCap = 'round'; for (i = -1; i <= 1; i += 2) { g.strokeStyle = '#1a1410'; g.globalAlpha = fo * 0.7; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x + nx * i * 5, y + 5 + ny * i * 4); for (k = 6; k <= L; k += 6) g.lineTo(x + ca * k + nx * i * (5 + (k / 6 % 2) * 1.6), y + sa * k + 5 + ny * i * (4 + (k / 6 % 2) * 1.2)); g.stroke(); }
   g.globalAlpha = fo;
-  if (!V.lite) for (k = 10; k <= L; k += 22) G.dust(g, x + ca * k, y + sa * k + 6, u01((t - p.hold - k / p.len * p.go) / 1.6), k, 0.5 * u01((p.dur - t) / 1.2), 0, INO.du);
+  if (!V.lite) for (k = 10; k <= L; k += 22) G.dust(g, x + ca * k, y + sa * k + 7, u01((t - p.hold - k / p.len * p.go) / 1.3), k, 0.3 * (1 - u01((t - p.hold - k / p.len * p.go) / 1.3)), 0, INO.du);
   if (a.end != null) { hot = 1 - u01((V.gclk - a.end) / 1.6); G.soft(g, ex, ey + 4, 24, INO.dk, 0.7, 0.7);
     for (i = -1; i <= 1; i += 2) { G.streak(g, ex - 20 * i, ey - 9, ex + 20 * i, ey + 15, 1.3, '#1a1410', 0.8); if (hot > 0) G.streak(g, ex - 20 * i, ey - 9, ex + 20 * i, ey + 15, 1.2 + 1.6 * hot, INO.b, hot); } }
   g.restore();
@@ -450,7 +450,7 @@ X.kind('ino_slam', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   if (t < 0.5) for (i = -1; i <= 1; i += 2) { G.streak(g, x - 34 * i * G.out(t * 8), y - 22, x + 34 * i * G.out(t * 8), y + 14, 4.4 * (1 - t / 0.5) + 0.6, INO.b, 1 - t / 0.5); G.streak(g, x - 34 * i * G.out(t * 8), y - 22, x + 34 * i * G.out(t * 8), y + 14, 1.4, INO.w, 1 - t / 0.5); }
   if (t < 0.1) G.glow(g, x, y - 6, 36, INO.w, (1 - t / 0.1) * 0.5);
   G.ring(g, x, y + 4, 12 + (p.big ? 70 : 50) * G.out(e), INO.l, (1 - e) * (1 - e), { w: 4 * (1 - e) + 1, sq: 0.7 });
-  G.dust(g, x, y + 8, u01(t / 1.4), 3, 0.5 * u01((p.dur - t) / 0.8), 1, INO.du);
+  G.dust(g, x - 9, y + 8, u01(t / 1.3), 3, 0.42 * (1 - u01(t / 1.3)), 0, INO.du); G.dust(g, x + 10, y + 10, u01(t / 1.5), 8, 0.36 * (1 - u01(t / 1.5)), 0, INO.du);
   if (!V.lite && e < 1) { G.sparks(g, x, y - 4, e, 9, INO.w, { n: 12, r: 52, up: 0.7, len: 7 }); G.debris(g, x, y + 4, u01(t / 0.8), 5, '#5a4a38', { n: 7, r: 42, h: 22, s: 2.6 }); }
   for (j = 0; j < Q.length; j++) { G.slash(g, tx(Q[j][0]), tx(Q[j][1]) - 6, j * 1.3, 15, u01(t / 0.45), INO.w, { arc: 2.5, w: 0.3, dir: 1, stay: 0.5 }); G.slash(g, tx(Q[j][0]), tx(Q[j][1]) - 6, j * 1.3 + PI / 2, 14, u01(t / 0.45), INO.l, { arc: 2.3, w: 0.26, dir: -1, stay: 0.5 }); }
 } });
@@ -972,7 +972,7 @@ X.kind('gm_ground', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
   for (i = 1; i < P.length; i++) { age = now - a.t0 - (i - 1) * a.step; if (age < 0) continue; px = tx(P[i][0]); py = tx(P[i][1]); hot = 1 - u01(age / 2.2);
     G.soft(g, px, py + 4, 15, GM.dk, 0.7, 0.62); G.crack(g, px, py, 15, i + 2, 0.8);
     if (p.big && hot > 0) { g.save(); g.globalAlpha *= hot; G.crack(g, px, py, 15, i + 2, 0.9, GM.hot); G.fire(g, px, py + 4, 9, 13 * hot, tm * 1.7 + i, i, 0.8, ['#ff4a1c', GM.hot, '#ffe07a']); g.restore(); }
-    if (!V.lite) G.dust(g, px, py + 7, u01(age / 1.5), i, 0.45 * (1 - u01(age / 1.5)), 0, GM.du); }
+    if (!V.lite) G.dust(g, px, py + 8, u01(age / 1.2), i, 0.28 * (1 - u01(age / 1.2)), 0, GM.du); }
   g.restore();
 } });
 // 염주와 머리 위의 철구: 손 둘레를 도는 구슬, 머리 위에서 원을 그리는 철구의 자취
@@ -1012,7 +1012,7 @@ X.kind('gm_slam', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   var G = K.G; if (!G) return; var t = f * p.dur, e = u01(t / 0.5);
   if (t < 0.1) G.glow(g, x, y - 4, 30, GM.w, (1 - t / 0.1) * 0.45);
   G.ring(g, x, y + 5, 10 + 56 * G.out(e), p.big ? GM.hot : GM.b, (1 - e) * (1 - e), { w: 5 * (1 - e) + 1, sq: 0.6 });
-  G.dust(g, x, y + 8, u01(t / 1.4), 4, 0.5 * u01((p.dur - t) / 0.8), 1, GM.du);
+  G.dust(g, x - 8, y + 9, u01(t / 1.3), 4, 0.42 * (1 - u01(t / 1.3)), 0, GM.du); G.dust(g, x + 9, y + 10, u01(t / 1.5), 9, 0.36 * (1 - u01(t / 1.5)), 0, GM.du);
   if (!V.lite && e < 1) { G.lines(g, x, y, 14 + 20 * e, 30 + 40 * e, 10, 3, GM.w, (1 - e) * 0.6, 0.6); G.debris(g, x, y + 4, u01(t / 0.8), 6, '#5a4a38', { n: 8, r: 44, h: 24, s: 2.8 }); }
 } });
 [false, true].forEach(function (big) {
