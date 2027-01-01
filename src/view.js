@@ -2849,8 +2849,11 @@ function drawFloatNum(v, g, i, p, x, y, sc, col) {
   var top = v.cam.y + v.inset.top / v.k + p.numH / 2 + (preview ? 2 : 0), limit = Math.max(top, mid - 36);
   var left = v.cam.x + p.numW / 2, right = v.cam.x + v.W / v.k - p.numW / 2;
   var cx = x + (p.numSlide || 0), cy = mid - (p.numLift || 0);
-  // 화면 밖의 수치를 끌어오지 않고, 위쪽 판 바로 아래에서만 옆으로 자리를 내준다.
-  if ((preview || mid >= top - 16) && x >= v.cam.x && x <= v.cam.x + v.W / v.k) {
+  if (v.placeNumber) {
+    v.placeNumber(i, p, x, mid, left, right, limit);
+    cx = p.numX; cy = p.numY;
+  } else if ((preview || mid >= top - 16) && x >= v.cam.x && x <= v.cam.x + v.W / v.k) {
+    // 위쪽 판 바로 아래에서만 옆으로 자리를 내준다.
     cy = Math.max(limit, cy); cx = Math.max(left, Math.min(right, cx));
     for (var j = v.floats.length - 1; j > i; j--) {
       var q = v.floats[j]; if (!q.numW || q.t >= q.life * .7) continue;
