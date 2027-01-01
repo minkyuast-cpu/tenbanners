@@ -494,6 +494,23 @@ X.kind('bg_fin', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   }
   if (!V.lite) G.drift(g, mx, my + 4, 110 * Math.abs(p.dx) + 50, 86, tm, 3, BG.C, 12, u01(t * 5) * u01((p.dur - t) / 0.8), { s: 3, fall: 0.4, sway: 7 });
 } });
+// 다음 바퀴에서 더함 (기본기의 끝내기): 지나간 길을 따라 폭죽이 차례로 터지고, 긴 색 테이프가 휘어 날아올랐다 땅에 내려앉아 색종이와 함께 끝까지 남는다
+X.kind('a3bg_fest', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G) return; var t = f * p.dur, fo = u01((p.dur - t) / 0.8), tm = V.calmN ? 0 : time, C = ['#e8423a', '#ffd84a', '#4ac8e8', '#7ae06a', '#ff8ad0'], k, e, px, py, i, j, q, an, L, h, fall, col, sx, sy, n = 6;
+  g.save(); var A = g.globalAlpha; g.lineCap = 'round'; g.lineJoin = 'round';
+  for (k = 0; k < n; k++) { e = t - k * 0.08; if (e <= 0) continue; px = x + p.dx * (k + 0.6) * 16 + p.dy * (k % 2 ? 7 : -7); py = y + p.dy * (k + 0.6) * 16 + p.dx * (k % 2 ? -4 : 4) + 4; fall = u01((e - 0.25) / 0.7); fall = fall * fall;
+    // 땅에 내려앉은 색종이
+    for (i = 0; i < (V.lite ? 5 : 10); i++) { q = u01((e - 0.1 - hs(i, k + 2) * 0.5) / 0.6); if (q <= 0) continue; an = hs(i, k + 5) * PI * 2; L = 6 + 20 * hs(i, k + 7); sx = px + cos(an) * L; sy = py + sin(an) * L * 0.5 - (1 - q) * (1 - q) * (26 + 18 * hs(i, k + 9));
+      g.globalAlpha = A * fo * (q < 1 ? 1 : 0.85); g.fillStyle = C[(i + k) % 5]; g.save(); g.translate(sx, sy); g.rotate(q < 1 ? tm * 9 + i : hs(i, k + 11) * 3); g.fillRect(-1.8, -1, 3.6, q < 1 ? 2 * abs(cos(tm * 12 + i)) + 0.5 : 1.6); g.restore(); }
+    // 색 테이프 셋: 솟았다가 휘어 땅에 눕는다
+    for (j = 0; j < 3; j++) { col = C[(k * 2 + j) % 5]; an = -PI / 2 + (j - 1) * 0.75 + (hs(k, j + 3) - 0.5) * 0.5; L = (30 + 16 * hs(k, j + 4)) * out(u01(e / 0.28)); h = 1 - fall;
+      for (q = 0; q < 2; q++) { g.globalAlpha = A * fo * (q ? 1 : 0.6); g.strokeStyle = q ? col : '#20102a'; g.lineWidth = q ? 2.2 : 3.6; g.beginPath();
+        for (i = 0; i <= 10; i++) { var u = i / 10, wv = sin(u * 9 + k + j * 2 + (h > 0.05 ? tm * 6 : 0)) * 3.2 * u, rx = (cos(an) * (1 - fall) + (j - 1 || (k % 2 ? 0.8 : -0.8)) * fall) * L * u * (1 + 0.3 * fall) + wv * 0.4, ry = sin(an) * L * u * h + wv * (0.5 * h + 0.55 * fall) + u * 7 * fall * (j - 1) + sin(u * 4 + k) * 2.5 * fall + 6 * fall;
+          g[i ? 'lineTo' : 'moveTo'](px + rx, py + ry); } g.stroke(); } }
+    // 폭죽: 번쩍임과 색 연기
+    if (e < 0.32) { q = e / 0.32; g.globalAlpha = A; G.flare(g, px, py - 6, 16 * (1 - q) + 3, '#ffffff', (1 - q) * 0.9, 0.4); G.ring(g, px, py, 5 + 22 * out(q), C[k % 5], (1 - q) * 0.9, { w: 2.4 * (1 - q) + 0.6 }); G.glow(g, px, py - 10 - 10 * q, 12 + 8 * q, C[(k + 2) % 5], (1 - q) * 0.55); if (!V.lite) G.sparks(g, px, py - 6, q, k + 3, C[(k + 1) % 5], { n: 7, r: 24, up: 1.2, len: 5 }); } }
+  g.restore();
+} });
 [false, true].forEach(function (big) {
   var S = DS.SKILLS[DS.wiUlt('buggy', big)], B = S.beats;
   K.reg('buggy', big, { motion: big ? '조각난 몸 사이로 빨간 폭탄 굴리기' : '몸을 조각내 날리고 빨간 코 띄우기',
@@ -509,6 +526,7 @@ X.kind('bg_fin', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
       if (P.length) c.fx('bg_pop', { x: P[0][0], y: P[0][1], pts: P, i: i, dur: 0.45 });
       c.sfx(L ? 'slam' : 'slash').shake(L ? 0.28 : 0.14).stop(L ? 0.05 : 0.02); K.G.buzz(c, L ? [60, 30, 100] : 28);
       if (L) { c.fx('bg_fin', { x: c.bgo ? c.bgo[0] : c.ux, y: c.bgo ? c.bgo[1] : c.uy, dx: c.bgo ? c.bgo[2] : c.dx, dy: c.bgo ? c.bgo[3] : c.dy, hx: c.ux, hy: c.uy, d: 0.13, dur: 2.2 }); c.flash('#fff6d0', 0.05); c.at(0.45, function (c2) { c2.sfx('tellTick'); K.G.buzz(c2, 30); }); }
+      if (L && !big && c.bgo) { c.fx('a3bg_fest', { x: c.bgo[0], y: c.bgo[1], dx: c.bgo[2], dy: c.bgo[3], d: 0.32, dur: 2.9 }); c.dim(1.6); [0.32, 0.48, 0.64].forEach(function (d, k) { c.at(d, function (c2) { c2.sfx(k === 2 ? 'boom' : 'tellTick').shake(0.1 + 0.06 * k); K.G.buzz(c2, 24); }); }); }
       if (L && big) c.at(1.5 - (B[1] - B[0]), function (c2) { var Q = P.slice(0, 1); if (!Q.length) return; c2.fx('bg_pop', { x: Q[0][0], y: Q[0][1], pts: Q, boom: 1, dur: 1.3 }); c2.light(Q[0][0], Q[0][1], 40, '#ffb04a', 0.75, 0.45); c2.boom('boom').shake(0.38).stop(0.06).flash('#fff6d0', 0.08); K.G.buzz(c2, [80, 40, 150]); });
     } });
 });
