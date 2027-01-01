@@ -1456,6 +1456,7 @@ kind('br_wind', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
 // 8.9.40 바람만의 끝내기 (기본기): 창이 지나간 자리에서 풀빛 기둥이 화면 위로 솟고 잎들이 회오리로 감겨 오른다. 바람의 물결이 화면 끝에서 끝까지 몇 번 쓸고 간 뒤, 잎이 팔랑팔랑 오래 내려앉는다
 kind('d2br_fin', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   var G = K.G; if (!G) return; var el = f * p.dur, ca = cos(p.a), sa = sin(p.a), q = u01(el / 0.7), top = V.cam.y - 20, H = y - top + 30, n = V.lite ? 9 : 18, i, j, v, P, A = g.globalAlpha, fade = 1 - sg(f, 0.8, 1), t = V.calmN ? 0.5 : el;
+  var dk2 = sin(PI * u01(el / 1.5)); if (dk2 > 0) { G.soft(g, x + ca * 60, y + sa * 60, 230, BR.ink, 0.75 * dk2, 0.7); G.soft(g, x + ca * 60, y + sa * 60, 150, BR.ink, 0.6 * dk2, 0.7); }      // 8.9.44 풀밭 위의 풀빛이 묻혀서, 바람이 지나는 동안 땅을 짙은 청록으로 눌러 둔다
   if (q < 1) { G.pillar(g, x, y + 4, 36 * (1 - q * 0.5), H + 10, BR.g, (1 - q) * 0.9); G.pillar(g, x, y + 4, 12 * (1 - q * 0.5), H + 10, BR.lit, (1 - q) * 0.9);
     G.ring(g, x, y + 3, 14 + 250 * G.out(q), BR.gl, (1 - q) * 0.9, { w: 4.5, sq: 0.6 }); G.ring(g, x, y + 3, 8 + 170 * G.out(q), W, (1 - q) * 0.6, { w: 2, sq: 0.6 }); }
   g.save(); g.globalCompositeOperation = 'lighter';

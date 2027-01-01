@@ -1021,10 +1021,10 @@ kind('rg_belly', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {   
 kind('rg_man', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 커다란 배: 출렁이며 이야기하다, 두 걸음 물러나 통째로 날아간다
   var G = K.G; if (!G) return; var el = f * p.dur, a = min(1, f * 9) * min(1, (1 - f) * 6), t = V.calmN ? 0 : el, D = 0, h = 0, w = p.big ? X.ease(sg(el, 0.4, 1.1)) : 0.2, hit = 0, fly = 0, i, slap = max(0, 1 - Math.abs(el - p.t0) / 0.16); (p.sl || []).forEach(function (T) { slap = max(slap, 1 - Math.abs(el - T) / 0.16); }); if (p.cutA) a *= 1 - sg(el, p.cutA, p.cutA + 0.06);
   p.ts.forEach(function (T) { var b = X.ease(sg(el, T - 0.42, T - 0.18)) * (1 - sg(el, T - 0.16, T - 0.1)), g1 = X.ease(sg(el, T - 0.16, T)); if (el > T - 0.42) { D = -18 * b + 54 * g1 - 54 * X.ease(sg(el, T + 0.1, T + 0.36)); h = sin(PI * g1) * 14; if (g1 > 0 && g1 < 1) fly = sin(PI * g1); } hit = max(hit, el >= T ? 1 - sg(el, T, T + 0.2) : 0); });
-  var R = (17 + w * 6) * p.sz, q = Math.abs(sin(t * 9)) * 0.06 + hit * 0.2 + slap * 0.14, bx = x + p.s * (8 + D), by = y - 6 - h - (p.sl ? slap * 5 : 0);
+  var R = (17 + w * 6) * p.sz, q = Math.abs(sin(t * 9)) * 0.06 + hit * 0.2 + slap * 0.14, ux = p.ax == null ? p.s : p.ax, uy = p.ay || 0, bx = x + ux * (8 + D), gy = y + uy * (8 + D), by = gy - 6 - h - (p.sl ? slap * 5 : 0);      // 8.9.44 배가 겨눈 쪽으로 난다 (위 · 아래를 겨눠도 옆으로만 날던 것을 고쳤다). ax · ay 가 없으면 예전처럼 바라보는 쪽
   g.save(); g.globalAlpha *= a;
-  G.shadow(g, bx, y + 2, R * (1 - h / 40), 0.45);
-  if (fly > 0.1) { for (i = 1; i <= 3; i++) { g.save(); g.globalAlpha *= fly * (0.3 - i * 0.07); g.translate(bx - p.s * i * 11, by + i * 1.5); g.scale(p.s, 1); rgBall(g, G, R); g.restore(); } G.streak(g, bx - p.s * 56, by - R * 0.5, bx - p.s * R * 0.6, by - R * 0.4, 2.2, RG.rl, fly * 0.6); G.streak(g, bx - p.s * 50, by + R * 0.5, bx - p.s * R * 0.6, by + R * 0.4, 1.8, RG.y, fly * 0.5); }
+  G.shadow(g, bx, gy + 2, R * (1 - h / 40), 0.45);
+  if (fly > 0.1) { for (i = 1; i <= 3; i++) { g.save(); g.globalAlpha *= fly * (0.3 - i * 0.07); g.translate(bx - ux * i * 11, by + i * 1.5 - uy * i * 11); g.scale(p.s, 1); rgBall(g, G, R); g.restore(); } G.streak(g, bx - ux * 56 + uy * R * 0.5, by - uy * 56 - ux * R * 0.5, bx - ux * R * 0.6 + uy * R * 0.4, by - uy * R * 0.6 - ux * R * 0.4, 2.2, RG.rl, fly * 0.6); G.streak(g, bx - ux * 50 - uy * R * 0.5, by - uy * 50 + ux * R * 0.5, bx - ux * R * 0.6 - uy * R * 0.4, by - uy * R * 0.6 + ux * R * 0.4, 1.8, RG.y, fly * 0.5); }
   put(g, bx, by, p.s * (1 - q * 0.9), 1 + q, D > 4 ? -0.1 : 0, function () { rgBall(g, G, R); });
   if (p.big && w > 0 && w < 1) G.ring(g, bx, by, R * (1.6 - 0.6 * w), RG.y, 0.6 * (1 - w), { w: 1.4, sq: 1 });      // 숨을 참고 부풀린다
   if (el < p.ts[0] - 0.4) { var u = (t * 1.4) % 1; for (i = 0; i < 3; i++) { var r = 2.4 + i * 2, cx = x + p.s * (26 + i * 8 + u * 5), cy = y - 36 - i * 6 - u * 5; g.globalAlpha = a * (1 - u) * 0.95; disc(g, RG.ink, cx, cy + 0.6, r + 1.3, r + 1); disc(g, '#d8d8e0', cx, cy + 0.5, r, r * 0.86); disc(g, W, cx - r * 0.1, cy - r * 0.12, r * 0.84, r * 0.68); } }      // 왕년 이야기의 말풍선 방울
@@ -1060,18 +1060,18 @@ kind('rg_dent', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {    
 two('redg', function (id, big, B) { var T = B.slice(1), e = B[B.length - 1]; reg(id, big, { motion: big ? '배를 북처럼 부풀려 두 번 던지기' : '배를 내밀고 버티다 온몸 던지기',
   cast: function (c) { con(c); c.rg = []; c.dim(e + 0.7).castPose(RG.rl).sfx('shout'); K.G.buzz(c, 16);
     c3keep(c, 'rg', c.fx('c2rg_open', { x: c.o[0], y: c.o[1], an: c.a0, D: 4.4 * 16, dur: e + 0.1 }));
-    c3keep(c, 'rg', c.fx('rg_man', { x: c.o[0] - c.s0 * 0.3, y: c.o[1], s: c.s0, sz: big ? 1.12 : 1, big: big, t0: B[0], ts: T, sl: big ? null : [0.72, 1.02], cutA: big ? 0 : e + 0.08, dur: e + 0.45 }));
-    if (!big) [0.72, 1.02].forEach(function (t) { c.at(t, function (c2) { if (c.rgCut) return; c3keep(c, 'rg', c2.fx('rg_thud', { x: c.ux + c.s0 * 0.6, y: c.uy, r: 26, dur: 0.4 })); c2.sfx('quakeHit').shake(0.08); K.G.buzz(c2, 16); }); });
+    c3keep(c, 'rg', c.fx('rg_man', { x: c.o[0] - cos(c.a0) * 0.3, y: c.o[1] - sin(c.a0) * 0.3, ax: cos(c.a0), ay: sin(c.a0), s: c.s0, sz: big ? 1.12 : 1, big: big, t0: B[0], ts: T, sl: big ? null : [0.72, 1.02], cutA: big ? 0 : e + 0.08, dur: e + 0.45 }));
+    if (!big) [0.72, 1.02].forEach(function (t) { c.at(t, function (c2) { if (c.rgCut) return; c3keep(c, 'rg', c2.fx('rg_thud', { x: c.ux + cos(c.a0) * 0.6, y: c.uy + sin(c.a0) * 0.6, r: 26, dur: 0.4 })); c2.sfx('quakeHit').shake(0.08); K.G.buzz(c2, 16); }); });
     c3keep(c, 'rg', c.fx('c3_glyph', { x: c.o[0] + cos(c.a0) * 2.5, y: c.o[1] + sin(c.a0) * 2.5, txt: big ? '퉁쿵쾅' : '퉁쾅', T: B, cols: [RG.y, RG.rl, RG.y], sz: 13, last: 1.5, up: 60, dk: RG.k, dur: e + 1.3 }));
     if (big) c.at(0.5, function (c2) { if (!c.rgCut) { c2.sfx('charge'); K.G.buzz(c2, [10, 50, 10, 50, 10]); } }); },
   cancel: c3cut('rg'),
   beat: function (c, i, L) { var G = K.G, X1 = c.o[0] + cos(c.a0) * 2.6, Y1 = c.o[1] + sin(c.a0) * 2.6;
-    if (!i) { c3keep(c, 'rg', c.fx('rg_thud', { x: c.ux + c.s0 * 0.6, y: c.uy, r: 34, dur: 0.45 })); c.sfx('quakeHit').shake(0.14); G.buzz(c, 30); return; }
+    if (!i) { c3keep(c, 'rg', c.fx('rg_thud', { x: c.ux + cos(c.a0) * 0.6, y: c.uy + sin(c.a0) * 0.6, r: 34, dur: 0.45 })); c.sfx('quakeHit').shake(0.14); G.buzz(c, 30); return; }
     if (L) c3keep(c, 'rg', c.fx('rg_dent', { x: X1, y: Y1, r: big ? 26 : 22, dur: 2.7 }));
     c3keep(c, 'rg', c.fx('rg_thud', { x: X1, y: Y1, r: L ? 30 : 22, fin: L ? 1 : 0, dur: L ? 0.9 : 0.45 }));
     c.boom('slam').shake(L ? (big ? 0.45 : 0.36) : 0.28).stop(0.07).light(c.cx, c.cy, 40, RG.rl, 0.5, 0.3); G.buzz(c, 30);
     c.hits(function (x, y) { bits(c, x, y, [RG.dust, RG.y, RG.rl], 5, { spd: 100, up: 80, grav: 190, life: 0.5, size: 2.5 }); }, 5);
-    if (L && !big) { c.at(0.08, function (c2) { if (c.rgCut) return; c3keep(c, 'rg', c2.fx('c2rg_bounce', { x: c.o[0] + c.s0 * (62 / 16 - 0.3), y: c.o[1], s: c.s0, sz: 1, land: 1.25, dur: 2.2 })); c2.sfx('leap'); }); c.at(1.33, function (c2) { if (c.rgCut) return; c2.sfx('quakeHit').shake(0.16); K.G.buzz(c2, 30); }); }
+    if (L && !big) { c.at(0.08, function (c2) { if (c.rgCut) return; c3keep(c, 'rg', c2.fx('c2rg_bounce', { x: c.o[0] + cos(c.a0) * (62 / 16 - 0.3), y: c.o[1] + sin(c.a0) * (62 / 16 - 0.3), s: c.s0, sz: 1, land: 1.25, dur: 2.2 })); c2.sfx('leap'); }); c.at(1.33, function (c2) { if (c.rgCut) return; c2.sfx('quakeHit').shake(0.16); K.G.buzz(c2, 30); }); }
     if (L) c3fin(c, 'rg', '#f4e4b8'); } }); });
 
 // ───────── 존 워커 ─────────
