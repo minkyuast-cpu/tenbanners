@@ -543,16 +543,6 @@ X.kind('vg_charge', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   if (p.big) for (i = 0; i < (V.lite ? 2 : 4); i++) { sd = Math.floor(tm * 18) * 5 + i; an = hs(sd, 1) * PI * 2; k = R + 6 + 12 * q * hs(sd, 2); G.bolt(g, hx + cos(an) * R * 0.5, hy + sin(an) * R * 0.5, hx + cos(an) * k, hy + sin(an) * k, VG.e, 0.85, sd, { jit: 3, segs: 4, w: 0.9, fork: 1 }); }
   if (f > 0.78) G.flare(g, hx, hy, R + 40 * (f - 0.78), VG.w, (f - 0.78) / 0.22, 0.3);
 } });
-// 쏘기 전의 한마디 (말풍선). 글자를 쓰므로 ink
-X.kind('vg_say', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, a = G0env(el, p.dur), k = V.calmN ? 1 : K.G.back(u01(el / 0.16)), T = p.say, w, s = p.ca < -0.05 ? -1 : 1;
-  g.save(); g.globalAlpha *= a; g.translate(x + s * 3, y - 33 + vgLift(V, p)); g.scale(k, k);
-  g.font = '700 8.5px "TB Body B", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; w = g.measureText(T).width + 11;
-  g.fillStyle = '#101010'; g.beginPath(); g.moveTo(-w / 2 - 1.2, -9.2); g.lineTo(w / 2 + 1.2, -9.2); g.lineTo(w / 2 + 1.2, 7.2); g.lineTo(3.4 * s + 3, 7.2); g.lineTo(-1 * s, 13.4); g.lineTo(3.4 * s - 4.6, 7.2); g.lineTo(-w / 2 - 1.2, 7.2); g.closePath(); g.fill();
-  g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(-w / 2, -8); g.lineTo(w / 2, -8); g.lineTo(w / 2, 6); g.lineTo(3.4 * s + 1.8, 6); g.lineTo(-0.6 * s, 11); g.lineTo(3.4 * s - 3.4, 6); g.lineTo(-w / 2, 6); g.closePath(); g.fill();
-  g.fillStyle = '#101010'; g.fillText(T, 0, -0.6); g.restore();
-} });
-function G0env(el, dur) { return u01(el / 0.06) * u01((dur - el) / 0.25); }
 // 빅뱅: 큰 빛 덩이가 터진다. 흰 섬광 → 부푸는 빛의 반구 → 화면 위 끝까지 서는 빛기둥과 네 갈래 빛 → 퍼지는 고리 둘, 튀는 돌과 불티 → 떠오르는 빛가루
 X.kind('vg_bang', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   var G = K.G; if (!G || p.track.cancel) return;
@@ -628,7 +618,7 @@ X.kind('vg_flash', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
         if (i === n - 2) c.at(0.06, function (c2) {
           if (a.cancel) return; a.g = c2.V.gclk;
           c2.fx('vg_charge', { x: c.ux, y: c.uy, uid: id, track: a, qx: c.cx, qy: c.cy, big: big, fly: 0.1, ca: ca, sa: sa, dur: gap - 0.06 });
-          c2.fx('vg_say', { x: c.ux, y: c.uy, uid: id, ca: ca, say: big ? '이걸로 끝이다!' : '끝이다!', dur: gap + 0.3 });
+          c2.fx('sk2_say', { x: c.ux, y: c.uy, tid: id, lx: c.ux, ly: c.uy, T: big ? '이걸로 끝이다!' : '끝이다!', s: ca < -0.05 ? -1 : 1, dur: gap + 0.3 });      // 말풍선은 붓의 것
           c2.sfx('charge'); if (big) c2.wash(VG.y, 0.07, gap); K.G.buzz(c2, big ? [12, 70, 12, 70, 12, 70, 12, 70, 12] : [12, 70, 12, 70, 12]);
         });
         return;
