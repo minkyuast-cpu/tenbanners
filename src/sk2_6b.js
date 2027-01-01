@@ -614,7 +614,7 @@ X.kind('ms_scale', { L: 1, ink: true, draw: function (g, p, f, time, V) {
   if (tt < 0.5 && !V.calmN) { var sw = tt / 0.5; G.streak(g, t[0] - 10, t[1] + 8 - 28 * sw, t[0] + 10, t[1] + 8 - 28 * sw, 1.4, MS.bl, (1 - sw) * 0.8); }      // 훑어 오르는 빛
   if (open1 > 0 && open1 < 1) { G.flare(g, t[0] - 2.4, t[1] - 10, 5 + 6 * open1, MS.y, 1 - open1, 0.2); G.flare(g, t[0] + 2.4, t[1] - 10, 5 + 6 * open1, MS.y, 1 - open1, 0.2); G.ring(g, t[0], t[1] + 6, 6 + 26 * G.out(open1), MS.bl, (1 - open1) * 0.8, { w: 1.8 }); }      // 드러나는 노란 눈
 } });
-X.kind('ms_cut', { L: 1, ink: true, draw: function (g, p, f, time, V) {
+X.kind('mq_cut', { L: 1, ink: true, draw: function (g, p, f, time, V) {
   var G = K.G; if (!G) return; var q = follow(V, p), x = q[0], y = q[1] - 6; G.slash(g, x, y, p.an, p.fin ? 21 : 16, f, p.fin ? MS.y : MS.bl, { arc: 2.6, w: 0.32, dir: p.dir }); if (p.fin) { G.slash(g, x, y, p.an + PI * 0.55, 19, u01(f * 1.1 - 0.1), MS.bl, { arc: 2.6, w: 0.3, dir: -p.dir }); G.ring(g, x, y + 8, 8 + 30 * G.out(f), MS.b, (1 - f) * (1 - f), { w: 2.4 }); }
   if (f < 0.4) G.glow(g, x, y, 14, MS.b, (1 - f / 0.4) * 0.6); if (!V.lite) G.sparks(g, x, y, f, p.sd, p.fin ? MS.y : MS.bl, { n: p.fin ? 9 : 5, r: 18, up: 0.4, len: 6 });
 } });
@@ -622,7 +622,7 @@ both('mystique', function (big, S, B) {
   var last = B[B.length - 1];
   K.reg('mystique', big, { motion: big ? '적이 되어 서로를 의심하게 하기' : '적의 모습으로 걸어 들어가 치기',
     cast: function (c) { open(c).dim(last + 0.6).castPose(MS.b).sfx('dark'); c.fx('ms_scale', { lx: c.ux, ly: c.uy, tid: c.u.id, rv: last - 0.05, dur: last + 0.9 }); if (!c.lite) c.ghost(0, 0, MS.b, 0.5, 0.4); if (K.G) K.G.buzz(c, 14); },
-    beat: function (c, i, L) { var t = tgt(c), G = K.G; c.fx('ms_cut', { tid: t.id, lx: t.x, ly: t.y, an: -0.6 + i * 1.7, dir: i % 2 ? -1 : 1, fin: L, sd: i + 3, dur: L ? 0.5 : 0.32 }); c.sfx(L ? 'darkWave' : 'slash').shake(L ? 0.32 : 0.14).stop(L ? 0.06 : 0.02).light(t.x, t.y, 30, MS.b, 0.5, 0.2); if (G) G.buzz(c, L ? [60, 30, 90] : 20);
+    beat: function (c, i, L) { var t = tgt(c), G = K.G; c.fx('mq_cut', { tid: t.id, lx: t.x, ly: t.y, an: -0.6 + i * 1.7, dir: i % 2 ? -1 : 1, fin: L, sd: i + 3, dur: L ? 0.5 : 0.32 }); c.sfx(L ? 'darkWave' : 'slash').shake(L ? 0.32 : 0.14).stop(L ? 0.06 : 0.02).light(t.x, t.y, 30, MS.b, 0.5, 0.2); if (G) G.buzz(c, L ? [60, 30, 90] : 20);
       if (L) c.flash(MS.bl, 0.05); if (L && big) c.near(t.x, t.y, 2, function (x, y) { c.float(x, y - 1.2, '?', MS.y); c.ring(x, y + 0.3, 14, MS.y, { dur: 0.5 }); }, 4); } });
 });
 
