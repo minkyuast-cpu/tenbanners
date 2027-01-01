@@ -1111,4 +1111,23 @@ kind('e5sn_rise', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
 } });
 if (K.w5last) { K.w5last('seonnyeo', function (c, big) { c.fx('e5sn_rise', { x: c.ux, y: c.uy, tid: uid(c), lx: c.ux, ly: c.uy, dur: 1.6 }); K.w5hit(c, '#f0a8d8', '#fff0f8', big); });
   K.w5last('simcheong', function (c) { K.w5calm(c, '#ff9ac0', '#fff0f6'); }); }
+
+kind('e5bl_rain', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 이소룡: 솟은 물기둥이 비가 되어 화면 위에서 오래 내리고, 맞은 자리에 물이 고여 동심원이 퍼진다
+  var G = K.G; if (!G) return; var L0 = V.cam.x - 10, W0 = V.W / V.k + 20, top = V.cam.y + 60 / V.k, t = f * p.dur, cool = 1 - u01((t - 1.4) / (p.dur - 1.4)), i, q;
+  G.soft(g, x, y + 4, 52, '#08141c', 0.6 * cool, 0.5); g.save(); g.globalAlpha *= 0.55 * cool; g.fillStyle = '#3a90b0'; g.beginPath(); g.ellipse(x, y + 5, 40, 18, 0, 0, TAU); g.fill(); g.fillStyle = '#9ae0f0'; g.beginPath(); g.ellipse(x - 8, y + 2, 20, 6, 0, 0, TAU); g.fill(); g.restore();
+  for (i = 0; i < 4; i++) { q = ((time * 0.7 + i / 4) % 1); G.ring(g, x + (i % 2 ? 12 : -10), y + 5, 4 + 34 * q, '#d0f4ff', (1 - q) * 0.7 * cool, { w: 1.4 }); }
+  if (V.calmN) return; g.save(); g.lineCap = 'round'; var n = V.lite ? 14 : 30, rain = Math.min(1, t * 3) * (1 - u01((t - 2.2) / (p.dur - 2.4)));
+  for (i = 0; i < n; i++) { var rx = L0 + W0 * hs(i, 3), sp = 0.9 + 0.6 * hs(i, 5), ry = top + ((time * sp * 260 + hs(i, 7) * 300) % 300), len = 9 + 7 * hs(i, 9);
+    g.globalAlpha = rain * (0.35 + 0.5 * hs(i, 11)); g.strokeStyle = '#143a4c'; g.lineWidth = 2.2; g.beginPath(); g.moveTo(rx, ry); g.lineTo(rx - 2, ry + len); g.stroke(); g.strokeStyle = '#c8f0ff'; g.lineWidth = 1; g.stroke(); }
+  g.restore();
+} });
+kind('e5gm_fire', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 구미호: 끝내기 뒤 푸른 여우불 아홉이 화면 위쪽까지 크게 돌며 오래 타고, 발밑에 달빛이 고인다
+  var G = K.G; if (!G) return; var L0 = V.cam.x - 10, W0 = V.W / V.k + 20, top = V.cam.y + 60 / V.k, t = f * p.dur, cool = 1 - u01((t - 1.4) / (p.dur - 1.4)), i, q; var k = out(u01(t / 0.5)), n = V.lite ? 5 : 9;
+  G.soft(g, x, y + 4, 56, '#080c1c', 0.6 * cool, 0.5); G.glow(g, x, y + 4, 52, '#6ab0ff', 0.35 * cool, 0.5); G.ring(g, x, y + 4, 44, '#b8dcff', 0.5 * cool, { w: 1.4 });
+  if (V.calmN) return; for (i = 0; i < n; i++) { q = i / n * TAU + time * 0.8; var r = (36 + 62 * k) * (0.8 + 0.2 * sin(time * 1.3 + i)), fx = x + cos(q) * r, fy = y - 40 - 50 * k + sin(q) * r * 0.55;
+    G.glow(g, fx, fy, 12, '#4a90ff', 0.5 * cool); G.fire(g, fx, fy + 6, 8, 20 * (0.8 + 0.3 * hs(i, 3)), time, i + 4, cool, ['#1a3a9a', '#4a9aff', '#d8f0ff']); }
+  if (!V.lite) G.embers(g, x, y - 30, 170, 170, time, 8, '#a8d0ff', 14, cool);
+} });
+if (K.w5last) { K.w5last('brucelee', function (c) { var T = c.tiles || [], e = T.length ? T[T.length - 1] : [c.cx, c.cy]; c.fx('e5bl_rain', { x: e[0], y: e[1], dur: 4.2 }); });
+  K.w5last('gumiho', function (c) { c.fx('e5gm_fire', { x: c.ux, y: c.uy, dur: 4.4 }); }); }
 })();

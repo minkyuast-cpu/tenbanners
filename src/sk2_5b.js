@@ -979,4 +979,15 @@ kind('b5jw_seal', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
 // 이누마키와 쇼코가 쓰던 없는 소리 이름은 cle_bell 로 바꿨다.
 if (K.w5last) { K.w5last('leejema', function (c) { K.w5calm(c, '#e8b84a', '#fffacd'); });
   K.w5last('jeonwoochi', function (c, big) { c.fx('b5jw_seal', { x: c.cx, y: c.cy, dur: 2.6 }); c.at(0.16, function (c2) { K.w5hit(c2, '#ffd84a', '#fff8d0', big); c2.boom('slam'); }); }); }
+
+kind('b5gd_dawn', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 간달프: 끝내기에 화면 위 모서리에서 새벽빛 다섯 줄기가 내려와 오래 비추고, 흰 금과 빛 알갱이가 남는다
+  var G = K.G; if (!G) return; var L0 = V.cam.x - 10, W0 = V.W / V.k + 20, top = V.cam.y + 60 / V.k, t = f * p.dur, cool = 1 - u01((t - 1.4) / (p.dur - 1.4)), i, q; var k = out(u01(t / 0.3)), ox = p.dir < 0 ? L0 + W0 : L0, oy = V.cam.y - 10;
+  G.soft(g, x, y + 4, 50, '#10141c', 0.55 * cool, 0.5); G.crack(g, x, y + 2, 40, 9, 0.9 * cool, '#e8f4ff'); G.glow(g, x, y + 4, 46, '#e8f4ff', 0.4 * cool, 0.5);
+  for (i = 0; i < 3; i++) { q = u01((t - i * 0.09) / 0.8); if (q > 0 && q < 1) G.ring(g, x, y + 4, 10 + 100 * out(q), '#ffffff', (1 - q) * (1 - q), { w: (8 - i * 2) * (1 - q) + 1 }); }
+  if (V.calmN) return; g.save(); g.globalCompositeOperation = 'lighter';
+  for (i = 0; i < (V.lite ? 3 : 5); i++) { var tx = x + (i - 2) * 34 + sin(time * 0.7 + i) * 6, w = 15 + 5 * hs(i, 3), gr = g.createLinearGradient(ox, oy, tx, y + 6); gr.addColorStop(0, 'rgba(255,250,225,' + (0.34 * k * cool).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(255,250,225,0)');
+    g.fillStyle = gr; g.beginPath(); g.moveTo(ox - 4, oy); g.lineTo(ox + 4, oy); g.lineTo(tx + w, y + 6); g.lineTo(tx - w, y + 6); g.closePath(); g.fill(); }
+  g.restore(); if (!V.lite) G.embers(g, x, y - 30, 170, 170, time, 6, '#ffffff', 16, cool);
+} });
+if (K.w5last) K.w5last('gandal', function (c) { c.fx('b5gd_dawn', { x: c.cx, y: c.cy, dir: c.dx < 0 ? -1 : 1, dur: 4.2 }); });
 })();
