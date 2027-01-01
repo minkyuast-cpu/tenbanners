@@ -844,6 +844,43 @@ X.kind('jt_stop', { L: 2, ink: true, draw: function (g, p, f, time, V) {
 // ── 디오 (다시 그림 · 붓은 K.G): "멈춰라." 금빛 고리가 퍼지며 빛깔이 빠지고, 멎은 적들 둘레 공중에 칼이 겹겹이 꽂혀 떤다. 시간이 흐르는 순간 모두 날아든다.
 //   각성은 하늘에서 큰 쇠 굴대가 떨어져 덮친다. 박자와 숫자는 그대로, 그림만 바꿨다 ──
 var DO = { g: '#ffd23a', d: '#2a1a40', w: '#fff6c8', st: '#e8e8f0', v: '#7a4ad8' };
+// 시계 바닥 (디오만 쓴다): 멎은 동안 금빛 눈금과 두 바늘이 떨며 서 있고, 시간이 흐르면 바늘이 돌기 시작해 마지막에 긴 바늘이 한 바퀴를 베어 돈다 (hand).
+//   끝난 뒤에는 눈금과 바늘이 땅에 탄 자국으로 남아 금빛이 식는다
+function d3doHand(g, x, y, an, len, w, col, al) {
+  var ca = cos(an), sa = sin(an), nx = -sa, ny = ca;
+  g.save(); g.globalAlpha *= al; g.fillStyle = col; g.beginPath(); g.moveTo(x - ca * len * 0.14 + nx * w * 0.6, y - sa * len * 0.14 + ny * w * 0.6); g.lineTo(x + ca * len * 0.62 + nx * w, y + sa * len * 0.62 + ny * w); g.lineTo(x + ca * len, y + sa * len);
+  g.lineTo(x + ca * len * 0.62 - nx * w, y + sa * len * 0.62 - ny * w); g.lineTo(x - ca * len * 0.14 - nx * w * 0.6, y - sa * len * 0.14 - ny * w * 0.6); g.fill(); g.restore();
+}
+X.kind('d3do_clock', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var a = p.track, G = K.G; if (!G || a.cancel) return;
+  var t = f * p.dur, fo = u01((p.dur - t) / 0.9), R = p.r, now = V.gclk, rel = a.rel != null ? now - a.rel : -1, ue = a.end != null ? now - a.end : -1, hot = ue >= 0 ? 1 - u01((ue - 0.4) / 2.2) : 0, live = ue < 0 ? 1 : 1 - u01(ue / 0.5),
+    tm = V.calmN ? 0 : time, cy = y + 2, i, an, r0, r1, la, sa, sw, e, grd, kx = p.hand || a.mx == null ? x : a.mx, ky = p.hand || a.my == null ? cy : a.my + 2;
+  if (p.top) {      // 위층: 마지막에 한 바퀴 베어 도는 긴 바늘만 (어둠 위에서 빛난다)
+    if (ue < 0 || ue > 0.95) return; sw = G.out(ue / 0.55); la = -1.05 + Math.pow(a.end - a.rel, 2) * 5 + sw * PI * 2.25; e = ue < 0.55 ? 1 : 1 - (ue - 0.55) / 0.4;
+    grd = g.createRadialGradient(x, cy, R * 0.1, x, cy, R * 1.15); grd.addColorStop(0, p.c[2] + '00'); grd.addColorStop(0.5, p.c[1] + '90'); grd.addColorStop(1, p.c[2] + 'ff');
+    g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha *= e * 0.8; g.fillStyle = grd; g.beginPath(); g.moveTo(x, cy); g.arc(x, cy, R * 1.15, la - 2.2 * Math.min(1, sw * 2.5), la); g.closePath(); g.fill(); g.restore();
+    G.streak(g, x, cy, x + cos(la) * R * 1.2, cy + sin(la) * R * 1.2, 6 * e + 1.5, p.c[1], e); d3doHand(g, x, cy, la, R * 1.2, 3.2, '#ffffff', e); G.flare(g, x + cos(la) * R * 1.16, cy + sin(la) * R * 1.16, 26 * e + 3, p.c[2], e, la);
+    if (ue < 0.12) G.glow(g, x, cy, R * 1.3, p.c[2], (1 - ue / 0.12) * 0.5);
+    return; }
+  g.save(); g.globalAlpha *= u01(t * 8) * fo;
+  G.soft(g, x, cy, R * 1.25, '#07040e', ue >= 0 ? 0.82 : 0.6, 0.9); if (ue >= 0) G.soft(g, kx, ky, R * 0.7, '#07040e', 0.6, 0.9);
+  r0 = R * G.out(t / 0.3);
+  // 탄 자국 (끝난 뒤): 눈금과 테가 검게 남는다
+  if (ue >= 0) { g.strokeStyle = '#0a0612'; g.lineWidth = 1.5; g.globalAlpha *= 0.6; g.beginPath(); g.arc(x, cy, R, 0, PI * 2); g.stroke(); for (i = 0; i < 12; i++) { an = i / 12 * PI * 2; r1 = i % 3 ? 0.88 : 0.78; g.lineWidth = i % 3 ? 1.2 : 2.2; g.beginPath(); g.moveTo(x + cos(an) * R * r1, cy + sin(an) * R * r1); g.lineTo(x + cos(an) * R * 0.97, cy + sin(an) * R * 0.97); g.stroke(); } g.globalAlpha /= 0.6; }
+  e = ue < 0 ? 1 : hot;
+  if (e > 0) {
+    G.ring(g, x, cy, r0, p.c[1], 0.75 * e, { w: 1.6, sq: 1 }); G.ring(g, x, cy, r0 * 0.9, p.c[2], 0.35 * e, { w: 0.7, sq: 1, core: false });
+    for (i = 0; i < 12; i++) { an = i / 12 * PI * 2; r1 = i % 3 ? 0.88 : 0.78; G.streak(g, x + cos(an) * R * r1, cy + sin(an) * R * r1, x + cos(an) * R * 0.97, cy + sin(an) * R * 0.97, i % 3 ? 1 : 2.2, i % 3 ? p.c[2] : p.c[1], 0.85 * e * u01(t * 5 - i * 0.12)); }
+  }
+  // 두 바늘: 멎은 동안은 떨고, 풀리면 돌기 시작하고, 끝에 긴 바늘이 한 바퀴를 벤다
+  la = -1.05 + (rel < 0 ? sin(tm * 46) * 0.018 : 0) + (rel >= 0 ? Math.pow(Math.min(rel, ue >= 0 ? a.end - a.rel : rel), 2) * 5 : 0); sa = 2.2 + (rel >= 0 ? Math.min(rel, ue >= 0 ? a.end - a.rel : rel) * 0.5 : 0);
+  if (p.hand && ue >= 0) la += G.out(ue / 0.55) * PI * 2.25;
+  d3doHand(g, x + 0.8, cy + 1, sa, R * 0.5, 3.4, '#0a0612', 0.8); d3doHand(g, x + 0.8, cy + 1, la, R * 0.86, 2.6, '#0a0612', 0.8);
+  e = ue < 0 ? u01(t * 4) : Math.max(hot * 0.9, 0); if (e > 0) { d3doHand(g, x, cy, sa, R * 0.5, 2.6, p.c[1], e); d3doHand(g, x, cy, la, R * 0.86, 1.9, p.c[1], e); d3doHand(g, x, cy, la, R * 0.8, 0.7, p.c[2], e); }
+  g.fillStyle = '#0a0612'; g.beginPath(); g.arc(x, cy, 3.6, 0, PI * 2); g.fill(); if (e > 0) G.orb(g, x, cy, 2.6, p.c[1], e);
+  if (ue >= 0) { G.crack(g, kx, ky, R * 0.95, 7, 0.9); if (hot > 0) { g.save(); g.globalAlpha *= hot; G.crack(g, kx, ky, R * 0.95, 7, 0.95, p.c[1]); g.restore(); if (!V.lite) G.embers(g, x, cy + 6, R * 1.5, 46, tm * 1.2, 5, p.c[1], 10, hot * 0.9); } }
+  g.restore();
+} });
 // 칼들 (한 조각이 모두 그린다): 쓰는 이 손에서 날아와 적 둘레 공중에 멎고, 풀리는 순간 한꺼번에 꽂힌다. 꽂힌 뒤에는 잠깐 남아 옅어진다
 X.kind('dio_knives', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   var a = p.track, G = K.G; if (!G || a.cancel) return;
@@ -852,7 +889,7 @@ X.kind('dio_knives', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) 
     q = N[i]; age = now - q.t; if (age < 0) continue; k = G.out(age / 0.13); r = rel < 0 ? q.r : q.r * (1 - Math.pow(u01(rel / 0.1), 2)) + 3; al = rel < 0.1 ? 1 : 1 - u01((rel - 0.1) / 0.55);
     if (!(al > 0)) continue;
     px = q.x + cos(q.an) * r; py = q.y + sin(q.an) * r * 0.75; if (k < 1) { px = x + (px - x) * k; py = y - 10 + (py - (y - 10)) * k; }
-    g.save(); g.globalAlpha *= al; G.blade(g, px + cos(q.an) * 6, py + sin(q.an) * 6, q.an + PI, 7.5, 0.9, DO.st, { hilt: '#3a2a20', guard: DO.g }); g.restore();
+    g.save(); g.globalAlpha *= al; if (rel < 0.1) G.glow(g, px, py, 7, DO.g, 0.35); G.blade(g, px + cos(q.an) * 8, py + sin(q.an) * 8, q.an + PI, 11.5, 1.25, DO.st, { hilt: '#3a2a20', guard: DO.g, glint: rel < 0 ? 0.6 : 0 }); g.restore();
     if (k < 1) G.streak(g, x, y - 10, px, py, 0.9, DO.w, 0.6 * (1 - k)); else if (rel < 0 && (i + gl) % 7 === 0) G.flare(g, px - cos(q.an) * 2, py - sin(q.an) * 2, 6, DO.w, 0.9, i);      // 날의 반짝임
     if (rel >= 0 && rel < 0.1) G.streak(g, q.x + cos(q.an) * q.r, q.y + sin(q.an) * q.r * 0.75, px, py, 1, DO.g, 0.7);
   }
@@ -893,8 +930,8 @@ X.kind('dio_roller', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) 
     cast: function (c) {
       con(c); var a = c.dio = { kn: [], foe: [], hit: [], dir: c.dx >= 0 ? 1 : -1 }, id = c.u ? c.u.id : null;
       c.dim(Z + 0.7).sfx('dark').castPose(DO.g).shake(0.08); K.G.buzz(c, [20, 40, 20]);
-      c.fx('jt_ground', { x: c.ux, y: c.uy, track: a, r: 54, ring: true, c: C, dur: Z + 2.0 });
-      c.fx('dio_knives', { x: c.ux, y: c.uy, track: a, dur: Z + 1.0 });
+      c.fx('d3do_clock', { x: c.ux, y: c.uy, track: a, r: 56, hand: !big, c: C, dur: Z + 3.0 }); if (!big) c.fx('d3do_clock', { x: c.ux, y: c.uy, track: a, r: 56, top: 1, L: 1, c: C, dur: Z + 1.1 });
+      c.fx('dio_knives', { x: c.ux, y: c.uy, track: a, dur: Z + 2.4 });
       c.fx('sk2_say', { x: c.ux, y: c.uy, tid: id, lx: c.ux, ly: c.uy, T: '멈춰라.', s: a.dir, dur: 0.8 });
       if (!c.calm) c.at(B[0] - 0.08, function (c2) { if (!a.cancel) { c2.fx('jt_stop', { x: c.ux, y: c.uy, wc: '#1a1030', rc: DO.g, dur: stop + 0.1 }); c2.sfx('blink'); } });
       c.at(B[0] + stop, function (c2) { if (a.cancel) return; a.rel = c2.V.gclk; c2.sfx('sword').shake(0.2); K.G.buzz(c2, [30, 20, 60]); });
@@ -904,12 +941,13 @@ X.kind('dio_roller', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) 
     beat: function (c, i, L) {
       var a = c.dio || (c.dio = { kn: [], foe: [], hit: [], dir: 1, cancel: true }), now = c.V.gclk, E = [], sx = 0, sy = 0, m = 0;
       c.hits(function (x, y, k) { var px = tx(x), py = tx(y) - 7, j; E.push([px, py]); sx += x; sy += y; m++; if (L) return;
-        for (j = 0; j < (big ? 1 : i % 2 ? 1 : 2); j++) a.kn.push({ t: now + j * 0.05, x: px, y: py, an: i * 1.26 + k * 0.7 + j * PI, r: 18 + 3 * (i % 3) + 2 * j }); }, big ? 5 : 6);
+        for (j = 0; j < (big ? 1 : i % 2 ? 1 : 2); j++) a.kn.push({ t: now + j * 0.05, x: px, y: py, an: i * 1.26 + k * 0.7 + j * PI, r: 20 + 3 * (i % 3) + 2 * j }); }, big ? 5 : 6);
       if (!L) { a.foe = E; if (m && a.mx == null) { a.mx = sx / m; a.my = sy / m; } c.sfx('sword').shake(0.05); K.G.buzz(c, 14); return; }
       a.end = now; c.fx('dio_snap', { x: c.ux, y: c.uy, E: E, s: a.dir, track: a, dur: 1.5 });
       c.hits(function (x, y) { c.burst(x, y, [DO.g, DO.st, DO.d], c.lite ? 3 : 6, { spd: 70, up: 30, life: 0.45 }); }, 8);
       c.boom(big ? 'quakeHit' : 'slash').shake(big ? 0.45 : 0.28).stop(big ? 0.09 : 0.06).flash(DO.w, big ? 0.09 : 0.06).light(c.ux, c.uy, 44, DO.g, 0.7, 0.4); K.G.buzz(c, big ? [90, 30, 160, 40, 100] : [70, 30, 120]);
       if (big) [0.15, 0.32].forEach(function (d, j) { c.at(d, function (c2) { c2.shake(0.24 - 0.08 * j); }); });
+      else { c.at(0.25, function (c2) { c2.sfx('slash').shake(0.2); }); c.at(0.55, function (c2) { c2.boom('quakeHit').shake(0.3).flash(DO.g, 0.05); K.G.buzz(c2, [40, 20, 90]); }); }
     } });
 });
 
