@@ -1523,6 +1523,28 @@ csFX('shell',1,function(g,t,q,V) {
     g.restore();
   }
 });
+// 8.9.34 이 영웅의 바닥과 군기: 달릴 길에 돌길이 한 장씩 깔리고, 떠난 자리에 붉은 군기가 꽂혀 나부낀다. 끝난 뒤에는 월계수 잎이 흩날리며 돌길이 옅어진다
+kind('cs_road', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G, tr = p.track; if (!G || tr.cut) return; var el = f * p.dur, fo = G.u01((p.dur - el) / 1.2), C = cos(p.a), S = sin(p.a), n = Math.round(p.D / 13), i, k, u, d, gr, ue = tr.end != null ? V.gclk - tr.end : -1;
+  g.save(); g.translate(x, y + 7); g.rotate(p.a);
+  for (i = 0; i < n; i++) for (k = -1; k <= 1; k += 2) { u = G.back(G.u01((el - i * 0.025) / 0.18)); if (!(u > 0)) continue; d = 8 + i * 13 + (k > 0 ? 5 : 0);
+    g.globalAlpha = fo * 0.7; gr = g.createLinearGradient(0, k * 4.4 - 4, 0, k * 4.4 + 4); gr.addColorStop(0, '#d8cdb4'); gr.addColorStop(0.6, '#a89c84'); gr.addColorStop(1, '#6c6250');
+    g.fillStyle = '#2c2418'; g.fillRect(d - 6 * u, k * 4.4 - 4 * u, 12 * u, 8 * u); g.fillStyle = gr; g.fillRect(d - 5.3 * u, k * 4.4 - 3.4 * u, 10.6 * u, 6.8 * u); g.fillStyle = 'rgba(255,255,255,0.35)'; g.fillRect(d - 5.3 * u, k * 4.4 - 3.4 * u, 10.6 * u, 1); }
+  g.restore();
+  if (ue >= 0) { g.globalAlpha = 1; G.drift(g, x + C * p.D * 0.5, y + 14 + S * p.D * 0.5, 120, 74, G.t(V, time), 4, ['#6cb048', '#a8d868', CS.y], G.n(V, 12), fo * G.u01(ue * 3), { s: 2.8, fall: 0.28, sway: 8 }); }
+  g.restore(); g.globalAlpha = 1;
+} });
+kind('cs_flag', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 군기: 금빛 깃대와 붉은 천 (무늬는 그리지 않는다)
+  var G = K.G; if (!G) return; var el = f * p.dur, up = G.back(G.u01(el / 0.25)), a = min(1, f * 10) * G.u01((p.dur - el) / 0.6), t = G.t(V, time), bx = x - p.s * 12, by = y + 8, i, P1 = [], P2 = [], w, gr;
+  g.save(); g.globalAlpha = a; G.shadow(g, bx, by, 7, 0.3);
+  gr = g.createLinearGradient(bx - 1.6, 0, bx + 1.6, 0); gr.addColorStop(0, '#fff2ac'); gr.addColorStop(0.5, CS.y); gr.addColorStop(1, '#8c5a14'); g.fillStyle = CS.ink; g.fillRect(bx - 2.2, by - 52 * up, 4.4, 52 * up); g.fillStyle = gr; g.fillRect(bx - 1.4, by - 51 * up, 2.8, 50 * up);
+  for (i = 0; i <= 8; i++) { w = sin(t * 5 - i * 0.7) * 2.2 * (i / 8); P1.push([bx - p.s * (2 + i * 2.6), by - 49 * up + w]); P2.push([bx - p.s * (2 + i * 2.6), by - 27 * up + w * 1.3]); }
+  pts(g, P1.concat(P2.slice().reverse())); g.lineJoin = 'round'; g.lineWidth = 2.2; g.strokeStyle = CS.ink; g.stroke(); gr = g.createLinearGradient(0, by - 49 * up, 0, by - 27 * up); gr.addColorStop(0, CS.hot); gr.addColorStop(0.5, CS.r); gr.addColorStop(1, CS.d); g.fillStyle = gr; g.fill();
+  g.globalAlpha = a * 0.35; for (i = 2; i < 8; i += 2) bf(g, '#ffffff', [[P1[i][0], P1[i][1] + 2], [P2[i][0], P2[i][1] - 3]], 0.6); g.globalAlpha = a; bf(g, CS.y, P2, 0.9); bf(g, CS.y, P1, 0.7);
+  g.fillStyle = CS.ink; g.fillRect(bx - 6, by - 52 * up - 1.4, 12, 3.6); g.fillStyle = CS.y; g.fillRect(bx - 5, by - 52 * up - 0.6, 10, 2); disc(g, CS.ink, bx, by - 56 * up, 3.6); disc(g, CS.y, bx, by - 56 * up, 2.7); disc(g, CS.lit, bx - 0.8, by - 56.8 * up, 1);
+  g.globalAlpha = 1; G.glow(g, bx, by - 56 * up, 9 + 3 * sin(t * 6), CS.y, 0.7 * a);
+  g.restore(); g.globalAlpha = 1;
+} });
 two('caesar',function(id,big,B) { reg(id,big,{
   motion:big?'주사위를 던지고 거북 등 밀고 가기':'강을 건너 달리고 방패 벽 세우기',
   cast:function(c) {
@@ -1533,10 +1555,10 @@ two('caesar',function(id,big,B) { reg(id,big,{
     show('river',1.34); show('cape',q.hit+.27);
     if(big) { c.sfx('coinLand'); show('dice',q.hit+.3); }
     // 8.9.32 잔손질: 달릴 길이 붉은 금빛으로 먼저 깔린다. 찌른 자리마다 붉은 호, 끝에는 금빛 고리와 흙먼지가 남는다
-    K.G.buzz(c, 16); e5fx(c, 'e5_zone', { x: c.o[0], y: c.o[1], a: c.a0, D: q.D + 8, wd: 11, c1: CS.y, c2: CS.lit, dk: '#2a0c14', al: 0.8, dur: q.hit + 0.35 });
+    K.G.buzz(c, 16); c.csT = { }; e5fx(c, 'cs_road', { x: c.o[0], y: c.o[1], a: c.a0, D: q.D + 8, track: c.csT, dur: B[B.length - 1] + 2.5 }); e5fx(c, 'cs_flag', { x: c.o[0], y: c.o[1], s: c.s0, dur: B[B.length - 1] + 2.3 });
     c.fx('sk2_say', { x: c.ux, y: c.uy, tid: c.u.id, lx: c.ux, ly: c.uy, T: big ? '던졌다!' : '건넌다!', s: c.s0, dur: 0.9 });
   },
-  cancel:function(c) { if(c.cs) c.cs.cancel=true; e5cut(c); },
+  cancel:function(c) { if(c.cs) c.cs.cancel=true; if (c.csT) c.csT.cut = true; e5cut(c); },
   beat:function(c,i,L) {
     var q=c.cs;
     if(!q || q.cancel) return;
@@ -1551,9 +1573,9 @@ two('caesar',function(id,big,B) { reg(id,big,{
       c.fx('uf_slit',{x:x,y:y,lx:x,ly:y,jx:0,jy:-5,a:q.a,len:33,w:3,core:W,c:i?CS.y:CS.r,dur:.22});
       bits(c,x,y,[CS.r,CS.y,CS.w],3);
     },6);
-    e5hit(c, i, L, { m: 'slash', c1: i ? CS.y : CS.r, c2: CS.lit, R: 13 });
+    K.G.buzz(c, L ? [80, 40, 150] : 24);
     if (L) { var ex = big ? c.cx : c.o[0] + cos(q.a) * (q.D / 16 - 1), ey = big ? c.cy : c.o[1] + sin(q.a) * (q.D / 16 - 1);
-      e5fx(c, 'cs_pila', { x: c.o[0], y: c.o[1], a: q.a, D: q.D, dur: 1.7 }); e5fx(c, 'e5_scar', { x: ex, y: ey, R: 42, c1: CS.hot, dk: '#1c0c10', dust: 1, big: big, hot: 1.6, dur: 2.4 }); e5end(c, CS.y, 0.22); }
+      e5fx(c, 'cs_pila', { x: c.o[0], y: c.o[1], a: q.a, D: q.D, dur: 1.7 }); if (c.csT) c.csT.end = c.V.gclk; e5end(c, CS.y, 0.22); }
   }
 }); });
 
