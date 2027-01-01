@@ -773,14 +773,14 @@ both('jogo', function (big) { var Bt = S('jogo', big).beats, Z = Bt[Bt.length - 
 // ── 마히토 (8.9.32 다듬기, 붓은 K.G): 줄을 따라 훑고 가는 큰 잿빛 손 (어두운 테 · 잿빛 · 밝은 손등), 손이 지나간 길에 남는 푸른 잿빛 자국, 꼭두각시가 흙처럼 부풀어 일어나는 자리 ──
 var MH = { g: '#9aa8b8', gd: '#4a5468', gl: '#e8f0f8', k: '#141822', b: '#7ad0e8' };
 kind('mh_trail', { L: 0, ink: true, draw: function (g, p, f, time, V) {
-  var G = K.G, P = p.pts, n = P && P.length; if (!G || !n || V.calmN) return; var t = p.t, i, k, fin = p.fat != null ? t - p.fat : -1, cool = fin > 0.4 ? 1 - u01((fin - 0.4) / 1.5) : 1;
+  var G = K.G, P = p.pts, n = P && P.length; if (!G || !n || V.calmN) return; var t = p.t, i, k, fin = p.fat != null ? t - p.fat : -1, cool = fin > 0.8 ? 1 - u01((fin - 0.8) / 1.5) : 1;
   g.globalAlpha *= Math.min(1, t * 9) * u01((p.dur - t) / 0.6);
   for (i = 0; i < n; i++) { k = out(u01((t - i * 0.03) / 0.2)); G.soft(g, P[i][0], P[i][1], 14 * k, '#0c0e14', 0.62, 0.55); }
   if (fin >= 0.18 && fin < 1.1) { var ex = P[n - 1][0], ey = P[n - 1][1] + 2, q = fin - 0.18;      // 끝내기 (그림만): 손이 멈춘 줄 끝에서 푸른 잿빛 기둥과 고리
-    if (q < 0.55) { G.pillar(g, ex, ey, 16 * (1 - q / 0.55), ey - (V.cam.y - 14), MH.b, 0.8 * (1 - q / 0.55)); G.pillar(g, ex, ey, 6 * (1 - q / 0.55), ey - (V.cam.y - 14), MH.gl, 0.85 * (1 - q / 0.55)); }
+    if (q < 0.55) { G.pillar(g, ex, ey, 30 * (1 - q / 0.55), ey - (V.cam.y - 14), MH.gd, 0.7 * (1 - q / 0.55)); G.pillar(g, ex, ey, 22 * (1 - q / 0.55), ey - (V.cam.y - 14), MH.b, 0.9 * (1 - q / 0.55)); G.pillar(g, ex, ey, 9 * (1 - q / 0.55), ey - (V.cam.y - 14), MH.gl, 0.85 * (1 - q / 0.55)); }
     for (i = 0; i < 3; i++) { k = u01((q - i * 0.09) / 0.7); if (k > 0 && k < 1) G.ring(g, ex, ey, 8 + 60 * out(k), i === 1 ? MH.gl : MH.b, (1 - k) * (1 - k), { w: (6 - i * 1.6) * (1 - k) + 1 }); }
     if (!V.lite && q < 0.6) G.debris(g, ex, ey, q / 0.6, 9, MH.g, { n: 10, r: 44, h: 26, s: 3, dark: MH.k }); }
-  if (fin >= 0) { G.streak(g, P[0][0], P[0][1] + 1, P[n - 1][0], P[n - 1][1] + 1, 2 + 2 * cool, MH.b, 0.2 + 0.6 * cool); for (i = 0; i < n; i++) { G.glow(g, P[i][0], P[i][1], 14, MH.b, 0.4 * cool, 0.5); if (!V.lite && i % 2 === 0) G.puff(g, P[i][0], P[i][1] + 3, u01((fin - 0.04 * i) / 1.6), i + 5, '#8a92a0', 0.55, { n: 2, r: 9, s: 7, rise: 9, flat: 1 }); } }
+  if (fin >= 0) { G.streak(g, P[0][0], P[0][1] + 1, P[n - 1][0], P[n - 1][1] + 1, 7, MH.gd, 0.7 * cool); G.streak(g, P[0][0], P[0][1] + 1, P[n - 1][0], P[n - 1][1] + 1, 2 + 2 * cool, MH.b, 0.3 + 0.7 * cool); G.streak(g, P[0][0], P[0][1] + 1, P[n - 1][0], P[n - 1][1] + 1, 1, MH.gl, 0.9 * cool); G.crack(g, P[n - 1][0], P[n - 1][1] + 2, 26, 7, 0.8 * cool, MH.b); for (i = 0; i < n; i++) { G.glow(g, P[i][0], P[i][1], 16, MH.b, 0.55 * cool, 0.5); if (!V.lite && i % 2 === 0) G.puff(g, P[i][0], P[i][1] + 3, u01((fin - 0.04 * i) / 1.6), i + 5, '#8a92a0', 0.55, { n: 2, r: 9, s: 7, rise: 9, flat: 1 }); } }
 } });
 kind('mh_hand', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 줄을 따라 훑고 가는 큰 잿빛 손: 손바닥과 손가락 넷, 엄지. 지나간 자리에 잿빛 줄기
   var G = K.G, q = out(f), d = p.len * q, a = fade(f, 0.08, 0.3), pass, k, m;

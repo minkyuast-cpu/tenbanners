@@ -527,15 +527,15 @@ kind('gm9_pearl', { L: 1, ink: true, draw: function (g, p, f, time, V) {
 } });
 // 8.9.32 덧그림 (붓은 K.G, 꼬리와 구슬은 그대로): 발밑의 그을린 둘레와 푸른 달빛, 박자마다 번지는 홀림의 고리, 둘레를 도는 여우불 아홉, 끝에는 푸른 기둥과 남는 금.
 kind('gm9_moon', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
-  var G = K.G; if (!G) return; var t = p.t, A = p.at || [], R = 2.5 * 16, i, q, an, fin = p.fat != null ? t - p.fat : -1, up = V.calmN ? 1 : out(u01(t / 0.35)), cool = fin > 0.5 ? 1 - u01((fin - 0.5) / 1.6) : 1, n = V.lite ? 5 : 9, B = '#6ac8ff', W = '#e8f4ff';
+  var G = K.G; if (!G) return; var t = p.t, A = p.at || [], R = 2.5 * 16, i, q, an, fin = p.fat != null ? t - p.fat : -1, up = V.calmN ? 1 : out(u01(t / 0.35)), cool = fin > 0.9 ? 1 - u01((fin - 0.9) / 1.5) : 1, n = V.lite ? 5 : 9, B = '#6ac8ff', W = '#e8f4ff';
   g.globalAlpha *= Math.min(1, t * 8) * u01((p.dur - t) / 0.6); y += 4;
   G.soft(g, x, y, R * 1.25 * up, '#0a0818', 0.8, 0.5); G.soft(g, x, y, R * 0.8 * up, '#0a0818', 0.55, 0.5); G.glow(g, x, y, R * 1.1 * up, B, 0.3 * cool, 0.5); G.ring(g, x, y, R * up, B, 0.5 * cool, { w: 1.4 });
   for (i = 0; i < A.length; i++) { q = u01((t - A[i]) / 0.5); if (q < 1) G.ring(g, x, y, 8 + (R + 6) * out(q), i % 2 ? W : B, (1 - q) * (1 - q), { w: 5 * (1 - q) + 1 }); }
   if (!V.calmN) for (i = 0; i < n; i++) { an = i / n * TAU + time * (fin >= 0 ? 2.6 : 1.2); q = R * up * (fin >= 0 ? 1 + 0.5 * out(u01(fin / 0.5)) : 0.92); var fx = x + cos(an) * q, fy = y + sin(an) * q * 0.5 - 6 - 3 * sin(time * 4 + i), k = fin >= 0 ? 1 - u01((fin - 0.2) / 0.6) : up;      // 여우불
     if (k <= 0) continue; G.glow(g, fx, fy, 9, B, 0.7 * k); g.fillStyle = W; g.globalAlpha *= k; g.beginPath(); g.moveTo(fx, fy - 6); g.quadraticCurveTo(fx + 3.4, fy, fx, fy + 3); g.quadraticCurveTo(fx - 3.4, fy, fx, fy - 6); g.fill(); g.globalAlpha /= k || 1; }
-  if (fin >= 0) { if (fin < 0.6) { G.pillar(g, x, y, (p.big ? 24 : 18) * (1 - fin / 0.6), y - (V.cam.y - 14), B, 0.8 * (1 - fin / 0.6)); G.pillar(g, x, y, 7 * (1 - fin / 0.6), y - (V.cam.y - 14), W, 0.85 * (1 - fin / 0.6)); }
+  if (fin >= 0) { if (fin < 0.6) { G.pillar(g, x, y, (p.big ? 34 : 26) * (1 - fin / 0.6), y - (V.cam.y - 14), '#28195e', 0.7 * (1 - fin / 0.6)); G.pillar(g, x, y, (p.big ? 24 : 18) * (1 - fin / 0.6), y - (V.cam.y - 14), B, 0.8 * (1 - fin / 0.6)); G.pillar(g, x, y, 7 * (1 - fin / 0.6), y - (V.cam.y - 14), W, 0.85 * (1 - fin / 0.6)); }
     for (i = 0; i < 3; i++) { q = u01((fin - i * 0.09) / 0.7); if (q > 0 && q < 1) G.ring(g, x, y, 10 + (R + 30) * out(q), i === 1 ? W : B, (1 - q) * (1 - q), { w: (7 - i * 2) * (1 - q) + 1 }); }
-    G.crack(g, x, y, R * 0.9, 5, 0.75 * cool, B); if (!V.lite && !V.calmN) G.embers(g, x, y + R * 0.3, R * 2, R * 1.4, time, 7, '#9adfff', 10, 0.8 * cool); }
+    G.crack(g, x, y, R * 1.05, 5, 0.95 * cool, B); G.crack(g, x, y, R * 0.7, 9, 0.8 * cool, W); G.glow(g, x, y, R * 0.8, B, 0.35 * cool, 0.5); if (!V.lite && !V.calmN) G.embers(g, x, y + R * 0.3, R * 2, R * 1.4, time, 7, '#9adfff', 10, 0.8 * cool); }
 } });
 both('gumiho', function (big) {
   return { motion: big ? '천 년 구슬이 휘돌다 터지기' : '아홉 꼬리를 펼쳐 구슬로 홀리기',
