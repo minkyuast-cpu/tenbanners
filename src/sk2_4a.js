@@ -555,6 +555,7 @@ kind('jon_cleave', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   g.restore();
 } });
 // 둘째 마당 다듬기: 발밑에서 서리가 번지며 찬 김이 깔리고 (jon_frost), 끝 박자에 맞은 자리마다 얼음이 깨져 빛나고 찬 안개가 천천히 걷힌다 (jon_break). 붓은 K.G
+// 둘째 마당 다시 그리기: 끝 박자의 타격과 여운을 얼음의 것으로 (깨져 튀는 얼음 조각이 빙판 위에 남고, 찬 안개가 낮게 깔린다). 눈보라 · 늑대 · 능선 · 칼날은 그대로다
 kind('jon_frost', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
   var G = K.G, el = f * p.dur, a = Math.min(1, el / 0.15, (p.dur - el) / 0.6), R = 46 * (V.calmN ? 1 : out(el / 0.4)), low = V.calmN || p.lean || V.fxK < 1, i, an;
   if (!(a > 0)) return;
@@ -562,11 +563,15 @@ kind('jon_frost', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
   G.ring(g, x, y + 5, R, '#cfe8ff', a * 0.7, { w: 1.8, sq: 0.6 });
   if (!low) { G.crack(g, x, y + 1, R * 0.9, 11, a * 0.5, '#cfe8ff'); for (i = 0; i < 6; i++) { an = i / 6 * PI2 + time * 0.2; G.soft(g, x + cos(an) * R * 0.7, y + 5 + sin(an) * R * 0.42, 14, '#eaf6ff', a * 0.22, 0.6); } }      // 깔리는 찬 김
 } });
-kind('jon_break', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
-  var G = K.G, el = f * p.dur, low = V.calmN || p.lean || V.fxK < 1, q = u01(el / 0.55), i, an;
+function jonShard(g, x, y, s, rot, a, k) { if (!(a > 0)) return; fr(g, x, y, rot, function () { g.globalAlpha = a; poly(g, [[-s, s * 0.3], [-s * 0.3, -s], [s, -s * 0.2], [s * 0.4, s * 0.9]], '#0b1b42'); poly(g, [[-s * 0.8, s * 0.24], [-s * 0.26, -s * 0.8], [s * 0.8, -s * 0.16], [s * 0.3, s * 0.7]], k % 2 ? '#64b5f9' : '#9adcff'); poly(g, [[-s * 0.8, s * 0.24], [-s * 0.26, -s * 0.8], [s * 0.1, -s * 0.2]], '#e4ffff'); }); }      // 깨진 얼음 조각: 어두운 테, 푸른 몸, 밝은 면
+kind('jon_break', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 끝 박자: 얼어붙은 자리마다 얼음이 깨져 조각이 튀고 빙판 위를 미끄러진다. 찬 안개가 낮게 깔렸다 걷힌다 (흰 덩어리 타격은 쓰지 않는다)
+  var G = K.G, el = f * p.dur, low = V.calmN || p.lean || V.fxK < 1, q = u01(el / 0.55), i, an, tail = 1 - u01((el - (p.dur - 0.6)) / 0.6);
   G.ring(g, x, y + 4, 10 + (p.big ? 62 : 50) * out(q), '#cfe8ff', (1 - q) * 0.9, { w: 3.4 * (1 - q) + 0.8, sq: 0.6 });
-  (p.pts || []).forEach(function (b, k) { var h = u01(el / 0.45); if (h >= 1) return; G.hit(g, b[0], b[1] - 4, p.big ? 18 : 15, h, '#8ad0ff', k + 3); if (!low) G.debris(g, b[0], b[1] + 3, h, k + 7, '#dff2ff', { n: 5, r: 18, h: 16, s: 2.4, dark: '#4a7ab0' }); });
-  q = u01((el - 0.15) / (p.dur - 0.15)); if (q > 0 && !V.calmN) for (i = 0; i < (low ? 3 : 6); i++) { an = i / 6 * PI2 + 0.5; G.puff(g, x + cos(an) * 30, y + 2 + sin(an) * 17, q, i * 3 + 1, '#eaf6ff', 0.5, { n: 3, r: 14, s: 9, rise: 12 }); }
+  (p.pts || []).forEach(function (b, k) { var h = u01(el / 0.55), n = low ? 3 : 6;
+    if (h < 0.7 && !V.calmN) G.ring(g, b[0], b[1] + 4, 4 + 12 * out(h / 0.7), '#9adcff', (1 - h / 0.7) * 0.9, { w: 1.8, sq: 0.55 });
+    for (i = 0; i < n; i++) { an = i / n * PI2 + hs(i, k + 2); var d = (8 + 12 * hs(i, 4)) * out(h), hh = 12 * sin(PI * Math.min(1, h * 1.3)) * (1 - h), slide = h >= 1 ? 3 * out(u01((el - 0.55) / 0.5)) : 0;
+      jonShard(g, b[0] + cos(an) * (d + slide), b[1] + 4 + sin(an) * (d + slide) * 0.55 - hh - (1 - h) * 6, 2.4 + 2 * hs(i, 6), h < 1 ? h * (6 + 5 * hs(i, 7)) * (i % 2 ? 1 : -1) : hs(i, 8) * 3, tail * (h < 1 ? 1 : 0.85), i); } });
+  q = u01((el - 0.15) / (p.dur - 0.15)); if (q > 0 && !V.calmN) for (i = 0; i < (low ? 3 : 7); i++) { an = i / 7 * PI2 + 0.5; G.puff(g, x + cos(an) * (22 + 14 * hs(i, 3)), y + 6 + sin(an) * 17, q, i * 3 + 1, '#eaf6ff', 0.45, { n: 3, r: 15, s: 9, rise: 5 }); }      // 낮게 깔리는 찬 안개
   if (!low && q < 0.8) G.drift(g, x, y + 12, 100, 70, time * 0.7, 8, ['#ffffff', '#cfe8ff'], 14, 1 - q / 0.8, { s: 1.8, fall: 0.5, sway: 5, round: 1 });
 } });
 [false, true].forEach(function (big) {
@@ -593,8 +598,8 @@ kind('jon_break', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
       if (!i) c.ridge = c.fx('jon_ridge', { x: c.ux, y: c.uy, big: big, lean: c.lite, beat: gap, dur: gap + 0.48 });
       if (L) c.fx('jon_cleave', { x: c.ux, y: c.uy, big: big, lean: c.lite, dir: face(c), dur: 0.51 });
       var pts = [];
-      c.hits(function (tx, ty) { pts.push([tx * 16 + 8, ty * 16 + 8]); c.burst(tx, ty - 0.3, ['#ffffff', '#cfe8ff', '#8ab8e8'], c.lite ? 2 : 4, { spd: 40, up: 20, life: 0.5 }); }, 8);
-      if (L) { c.fx('jon_break', { x: c.ux, y: c.uy, pts: pts, big: big, lean: c.lite, dur: 2.2 }); c.boom('quakeHit').flash('#eaf6ff', big ? 0.09 : 0.06); }
+      c.hits(function (tx, ty) { pts.push([tx * 16 + 8, ty * 16 + 8]); c.burst(tx, ty - 0.3, ['#9adcff', '#cfe8ff', '#8ab8e8'], c.lite ? 2 : 3, { spd: 40, up: 20, life: 0.5 }); }, 8);
+      if (L) { c.fx('jon_break', { x: c.ux, y: c.uy, pts: pts, big: big, lean: c.lite, dur: 2.2 }); c.boom('quakeHit').flash('#9adcff', 0.04); }
       K.G.buzz(c, L ? [80, 40, 150] : 24);
       c.sfx(L ? 'iceBreak' : 'frost'); if (L) c.shake(big ? 0.4 : 0.3).stop(0.07); else c.shake(0.1);
     },
