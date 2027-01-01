@@ -626,11 +626,11 @@ X.kind('cj_pierce', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
     cast: function (c) {
       con(c); c.dim(Z + 0.8).sfx('sword'); K.G.buzz(c, [14, 30, 14]);
       c.cjx = c.u.x; c.cjy = c.u.y; c.cjt = { cuts: [] };
-      c.fx('d3cj_ground', { x: c.cjx, y: c.cjy, track: c.cjt, big: big, dur: Z + 2.4 });
+      c.cjg = c.fx('d3cj_ground', { x: c.cjx, y: c.cjy, track: c.cjt, big: big, dur: Z + 2.4 });
       c.cj = c.fx('cj_pierce', { x: c.cjx, y: c.cjy, ang: c.ang, flip: c.dx < 0 ? -1 : 1, big: big, drawBack: true, calm: c.calm, lite: c.lite, dur: B[0] });
       if (!c.calm) c.pose('sink', B[0], 3);
     },
-    cancel: function (c) { if (c.cj) c.cj.cancel = true; if (c.cjt) c.cjt.cancel = true; },
+    cancel: function (c) { if (c.cj) { c.cj.cancel = true; c.cj.t = c.cj.dur; } if (c.cjt) c.cjt.cancel = true; if (c.cjg) c.cjg.t = c.cjg.dur; },      // 끊기면 조각을 바로 거둔다 (t_sk2tide 가 본다)
     beat: function (c, i, L) {
       var v = c.ids && c.V.sim && c.V.sim.byId[c.ids[0]], x = v ? v.x : c.cx, y = v ? v.y : c.cy, T = c.cjt || (c.cjt = { cuts: [], cancel: true });
       var dx = x - c.cjx, dy = y - c.cjy, a = atan2(dy, dx), flip = dx < 0 ? -1 : 1;
