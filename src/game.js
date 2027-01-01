@@ -3591,7 +3591,10 @@ function loop(now) {
 function loop1(now) {
   var raw = Math.max(0, (now - G.last) / 1000 || 0), dt = Math.min(0.1, raw); G.last = now;      // r38: 0.05 → 0.1 — 프레임이 20 아래로 떨어지면(중저가 폰의 시나리오·갱도 난전) 게임 시간이 실제보다 느리게 흘러 배속이 덜 먹었다. 0.1 을 넘는 끊김(창 전환 등)만 버린다
   var sim = G.sim, evs = [];
-  if (DS.skyField && (sim && sim.sky || DS.skyField.active)) DS.skyField.frame(sim, now);
+  if (DS.skyField) {
+    if (sim && sim.sky || DS.skyField.active) DS.skyField.frame(sim, now);
+    DS.skyField.celebrate(G);
+  }
   if (!G.pause && !document.hidden) G.save.time = (G.save.time || 0) + Math.min(1, raw);      // 플레이 시간(초): 멈춤과 가려진 화면은 세지 않는다 (가게·부대 창을 보는 시간은 센다)
   if (G.softUntil && (now >= G.softUntil || !G.pause)) softResume();      // r8 hud: 첫 회 안내의 잠깐 멈춤은 저절로 풀린다
   if (G.hold > 0) {

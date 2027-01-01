@@ -1,4 +1,4 @@
-// 승계한 판에서만 여는 즉위식. 다른 들판의 전투 시계나 천마 정산은 기다리지 않는다.
+// 확정된 승계의 즉위식. 천마 도전 창에서도 현재 주인의 의식을 볼 수 있다. 다른 들판의 전투 시계나 천마 정산은 기다리지 않는다.
 (function (D) {
 'use strict';
 var sin = Math.sin, pi = Math.PI, round = Math.round;
@@ -136,12 +136,12 @@ function paint(g,t,stage,r,body,mask,still) {
   g.save(); g.textAlign = 'center'; g.textBaseline = 'middle';
   D.skyCrowd.draw(g,t,still);
   dais(g,tt);
-  if (tt<1.16) ashes(g,tt,r.previous);
+  if (tt<1.16 && r.previous) ashes(g,tt,r.previous);
   rise(g,tt,body,mask);
   if (!stage) {
     g.fillStyle = 'rgba(6,2,11,'+(.52*(1-sat(t/1.3)))+')'; g.fillRect(0,0,390,760);
-    line(g,r.past ? r.past.name : '이천상',100,27,gold,258);
-    line(g,'전대 천마가 쓰러졌다',138,19,white);
+    line(g,r.replay ? '제'+r.gen+'대 천마' : r.past ? r.past.name : '이천상',100,27,gold,258);
+    line(g,r.replay ? r.hero.name : '전대 천마가 쓰러졌다',138,19,white);
   } else if (stage<4) {
     cry(g,stage,still ? 1 : dt);
   } else {
@@ -161,7 +161,7 @@ function paint(g,t,stage,r,body,mask,still) {
 }
 D.skyRite = { show:function (r,done) {
   var U = D.ui, still = U.calm(), body = D.skyArt.effigy({skyHero:r.hero});
-  if (!still) r.previous = D.skyArt.effigy({skyHero:r.past});
+  if (!still && !r.replay) r.previous = D.skyArt.effigy({skyHero:r.past});
   var mask = document.createElement('canvas'); mask.width = mask.height = body.width;
   var m = mask.getContext('2d'); m.drawImage(body,0,0); m.globalCompositeOperation = 'source-in';
   m.fillStyle = '#120719'; m.fillRect(0,0,mask.width,mask.height);
@@ -169,13 +169,17 @@ D.skyRite = { show:function (r,done) {
   var c = o.querySelector('canvas'), g = c.getContext('2d'), btn = o.querySelector('button');
   c.width = 780; c.height = 1520; g.scale(2,2);
   c.setAttribute('aria-label','천세! 천세! 천천세! 마교의 새 주인, 제'+r.gen+'대 천마 '+r.hero.name);
-  paint(g,0,0,r,body,mask,still);
+  // 조작하던 손이 느린 기기의 첫 그림을 건너뛰지 않도록 실제 표시 시간부터 센다.
+  btn.disabled = true;
+  try { paint(g,0,0,r,body,mask,still); }
+  catch (e) { o.close(); throw e; }
   active = true;
   var frame, last, elapsed = 0, stage = -1, prev = -1;
   function render(now) {
     if (!o.isConnected) return;
     if (last && !document.hidden) elapsed += Math.min(100,now-last);
     last = now;
+    if (btn.disabled && elapsed>=800) btn.disabled = false;
     if (elapsed>=7350) { o.close(); return; }
     var t = elapsed/1000, k = 0;
     while (k+1<beats.length && beats[k+1]<=t) k++;
