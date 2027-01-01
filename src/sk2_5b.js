@@ -861,13 +861,14 @@ kind('sk_ward', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {    
 } });
 kind('sk_stitch', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 아군 몸 가운데에 떠오른 상처 자국을 바늘이 한 땀씩 꿰맨다. 다 꿰매면 빛으로 닫힌다
   var G = K.G, o = follow(V, p), el = f * p.dur - p.wait; if (el < 0) return; var T = p.dur - p.wait, q = u01(el / (T * 0.62)), a = Math.min(1, el / 0.15, (T - el) / 0.25), n = 5, i, m = Math.floor(q * n), done = u01((el - T * 0.62) / (T * 0.38));
-  if (G) { G.glow(g, o[0], o[1] + 5, 17, SK5.g, 0.55 * a, 0.5); G.ring(g, o[0], o[1] + 5, 13, SK5.g, 0.7 * a, { w: 1.5 }); G.glow(g, o[0], o[1] - 8, 20, SK5.g, 0.35 * a); }
-  g.save(); g.translate(o[0], o[1] - 8); g.scale(1.1, 1.1); g.lineCap = 'round';
-  g.globalAlpha *= a; g.strokeStyle = SK5.k; g.lineWidth = 5; g.beginPath(); g.moveTo(-9, -3); g.lineTo(9, 3); g.stroke();
-  g.save(); g.globalAlpha *= 1 - q * 0.8; g.strokeStyle = SK5.r; g.lineWidth = 3; g.beginPath(); g.moveTo(-9, -3); g.lineTo(9, 3); g.stroke(); g.strokeStyle = '#ff9a9a'; g.lineWidth = 1; g.beginPath(); g.moveTo(-8, -3.4); g.lineTo(8, 2); g.stroke(); g.restore();      // 상처
-  for (i = 0; i < m; i++) { var t = -8 + i * 4; g.strokeStyle = SK5.k; g.lineWidth = 2.6; g.beginPath(); g.moveTo(t - 1.6, t / 3 - 3.4); g.lineTo(t + 1.6, t / 3 + 3.4); g.stroke(); g.strokeStyle = SK5.w; g.lineWidth = 1.3; g.stroke(); }      // 꿰맨 땀
-  if (q < 1) { var nx = -8 + q * 16, ny = nx / 3 + sin(el * 26) * 3.4; g.strokeStyle = SK5.w; g.lineWidth = 0.9; g.beginPath(); g.moveTo(nx, ny); g.quadraticCurveTo(nx - 4, ny - 9, nx - 11, ny - 4); g.stroke();      // 따라오는 실
-    g.save(); g.translate(nx, ny); g.rotate(-0.9); g.strokeStyle = SK5.k; g.lineWidth = 3.2; g.beginPath(); g.moveTo(0, 1); g.lineTo(0, -14); g.stroke(); g.strokeStyle = '#eef2f8'; g.lineWidth = 1.8; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -13); g.stroke(); g.strokeStyle = '#8a8e96'; g.lineWidth = 0.8; g.beginPath(); g.ellipse(0, -12, 0.9, 1.6, 0, 0, TAU); g.stroke(); g.restore(); }      // 바늘 (귀가 있다)
+  if (G) { G.glow(g, o[0], o[1] + 5, 17, SK5.g, 0.55 * a, 0.5); G.ring(g, o[0], o[1] + 5, 13, SK5.g, 0.7 * a, { w: 1.5 }); G.glow(g, o[0], o[1] - 8, 20, SK5.g, 0.35 * a); G.pillar(g, o[0], o[1] + 5, 9, 34, SK5.g, 0.3 * a); if (!V.calmN && !V.lite) G.embers(g, o[0], o[1] - 2, 18, 30, time * 1.4 + (p.sd || 0), (p.sd || 1) + 3, SK5.g, 4, 0.9 * a); }
+  g.save(); g.translate(o[0], o[1] - 9); g.lineCap = 'round';      // 8.9.33: 상처와 땀을 작고 가늘게 (아군을 가리지 않게). 꿰맨 자리는 흰 실밥으로 바뀌며 붉은 빛이 가신다
+  g.globalAlpha *= a; g.strokeStyle = SK5.k; g.lineWidth = 3; g.beginPath(); g.moveTo(-7, -2.4); g.lineTo(7, 2.4); g.stroke();
+  g.save(); g.globalAlpha *= 1 - q * 0.85; g.strokeStyle = SK5.r; g.lineWidth = 1.8; g.beginPath(); g.moveTo(-7, -2.4); g.lineTo(7, 2.4); g.stroke(); g.restore();
+  g.strokeStyle = SK5.w; g.lineWidth = 1; g.globalAlpha *= 0.4 + 0.6 * q; g.beginPath(); g.moveTo(-7, -2.4); g.lineTo(-7 + 14 * q, -2.4 + 4.8 * q); g.stroke(); g.globalAlpha /= 0.4 + 0.6 * q;      // 닫힌 자리의 흰 실
+  for (i = 0; i < m; i++) { var t = -6 + i * 3; g.strokeStyle = SK5.k; g.lineWidth = 1.8; g.beginPath(); g.moveTo(t - 0.9, t / 3 - 2.4); g.lineTo(t + 0.9, t / 3 + 2.4); g.stroke(); g.strokeStyle = SK5.w; g.lineWidth = 0.9; g.stroke(); }      // 꿰맨 땀
+  if (q < 1) { var nx = -6 + q * 12, ny = nx / 3 + sin(el * 26) * 2.4; g.strokeStyle = SK5.w; g.lineWidth = 0.7; g.beginPath(); g.moveTo(nx, ny); g.quadraticCurveTo(nx - 3, ny - 7, nx - 8, ny - 3); g.stroke();      // 따라오는 실
+    g.save(); g.translate(nx, ny); g.rotate(-0.9); g.strokeStyle = SK5.k; g.lineWidth = 2.2; g.beginPath(); g.moveTo(0, 1); g.lineTo(0, -10); g.stroke(); g.strokeStyle = '#eef2f8'; g.lineWidth = 1.1; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -9.4); g.stroke(); g.restore(); if (G) G.flare(g, nx, ny, 4, SK5.w, 0.8, el * 9); }      // 바늘과 바늘 끝의 반짝임
   g.restore();
   if (G && done > 0 && done < 1) { G.flare(g, o[0], o[1] - 8, 16 * (1 - done * 0.5), SK5.w, (1 - done) * 0.95, 0.3); G.ring(g, o[0], o[1] + 5, 6 + 18 * out(done), SK5.w, (1 - done) * (1 - done), { w: 2.2 }); if (!V.lite && !V.calmN) G.sparks(g, o[0], o[1] - 8, done, (p.sd || 1) + 3, SK5.g, { n: 6, r: 18, up: 1.2, len: 5 }); }
 } });
@@ -879,7 +880,7 @@ kind('sk_mend', { L: 1, ink: true, draw: function (g, p, f, time, V) {      // �
 } });
 kind('sk_lamp', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 각성: 책상 등불 (어두운 테 · 갈색 대 · 노란 갓) 과 내리비치는 빛
   var G = K.G, a = fade(f, 0.12, 0.2), fl = V.calmN ? 1 : 0.9 + 0.1 * sin(time * 9); if (G) { G.glow(g, x - 16, y - 20, 34, SK5.y, 0.5 * a * fl); G.glow(g, x - 4, y + 4, 46, SK5.y, 0.4 * a * fl, 0.45); }
-  g.translate(x - 16, y - 2); g.globalAlpha *= a; g.scale(1.3, 1.3); g.fillStyle = SK5.k; g.fillRect(-2, -15, 4, 16); g.fillRect(-6.4, -1, 12.8, 4); g.beginPath(); g.moveTo(-7.6, -13); g.lineTo(7.6, -13); g.lineTo(4, -21.4); g.lineTo(-4, -21.4); g.fill();
+  g.translate(x - 16, y - 2); g.globalAlpha *= a; g.scale(0.95, 0.95); g.fillStyle = SK5.k; g.fillRect(-2, -15, 4, 16); g.fillRect(-6.4, -1, 12.8, 4); g.beginPath(); g.moveTo(-7.6, -13); g.lineTo(7.6, -13); g.lineTo(4, -21.4); g.lineTo(-4, -21.4); g.fill();
   g.fillStyle = '#7a6248'; g.fillRect(-1, -14, 2, 14); g.fillRect(-5, 0, 10, 2); g.fillStyle = SK5.y; g.beginPath(); g.moveTo(-6, -14); g.lineTo(6, -14); g.lineTo(3, -20); g.lineTo(-3, -20); g.fill(); g.fillStyle = SK5.w; g.beginPath(); g.moveTo(-5, -14.6); g.lineTo(-1, -14.6); g.lineTo(-1.6, -19.4); g.lineTo(-2.8, -19.4); g.fill();
 } });
 both('shoko', function (big) { var L = last('shoko', big);
@@ -963,6 +964,19 @@ both('gandal', function (big) { var L = last('gandal', big);
       [0.22, 0.42].forEach(function (d, j) { c.at(d, function (c2) { c2.shake(0.2 - 0.07 * j); }); }); } };
 });
 
-// 8.9.32 덧그림: 먼저 다시 그려 둔 두 영웅 밑에 그을린 자리, 박자 고리, 끝내기의 기둥과 남는 빛을 얹는다 (틀은 sk2_5a.js 의 K.w5over).
-if (K.w5over) { K.w5over('leejema', { at: 'u', R: 34, heal: 1 }); K.w5over('jeonwoochi', { at: 'c', R: 42 }); }
+// 8.9.39 뒤: 같은 덧그림은 거두고 그 영웅의 물건으로 끝낸다 (K.w5last 는 sk2_5a.js: 마지막 박자에만 한 번 더 부른다).
+// 전우치: 마지막에 큰 부적 한 장이 하늘에서 내려와 가운데 땅에 붙고, 불이 붙어 타오르며 재가 날린다.
+kind('b5jw_seal', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G) return; var t = f * p.dur, top = V.cam.y - 14, fall = u01(t / 0.16), by = y - 6 - (y - top) * (1 - fall * fall), hit = t - 0.16, burn = u01((hit - 0.25) / 0.7), cool = 1 - u01((t - 1) / (p.dur - 1)), i, k; y += 4;
+  G.soft(g, x, y, 34, '#14100a', 0.7 * cool, 0.5); if (hit > 0) { G.crack(g, x, y, 26, 5, 0.9 * cool, '#ffd84a'); G.glow(g, x, y, 26, '#ffd84a', 0.4 * cool, 0.5); for (i = 0; i < 3; i++) { k = u01((hit - i * 0.09) / 0.7); if (k > 0 && k < 1) G.ring(g, x, y, 10 + 70 * out(k), i === 1 ? '#fff8d0' : '#ffd84a', (1 - k) * (1 - k), { w: (7 - i * 2) * (1 - k) + 1 }); } }
+  if (burn < 1) { g.save(); g.translate(x, hit > 0 ? y - 16 : by); g.rotate(hit > 0 ? 0 : (1 - fall) * 2); g.scale(1.6, 1.6); g.globalAlpha *= 1 - burn; g.lineJoin = 'round';      // 큰 부적: 먹빛 테 · 누런 종이 · 붉은 물결 줄 (읽히는 글자 아님)
+    g.fillStyle = '#2a1408'; g.fillRect(-6.4, -12.4, 12.8, 24.8); g.fillStyle = '#ffd84a'; g.fillRect(-5.4, -11.4, 10.8, 22.8 * (1 - burn)); g.fillStyle = '#fff8d0'; g.fillRect(-5.4, -11.4, 3, 22.8 * (1 - burn));
+    g.strokeStyle = '#c8281a'; g.lineWidth = 1.6; g.beginPath(); for (i = 0; i < 6; i++) g.lineTo(i % 2 ? 3 : -3, -8 + i * 3.4); g.stroke(); g.restore();
+    if (hit > 0 && !V.calmN) G.fire(g, x, y - 2, 16, 44 * Math.min(1, burn * 2 + 0.2), time, 5, 1 - burn * 0.5); }
+  if (hit > 0 && hit < 0.3) G.flare(g, x, y - 14, 16 * (1 - hit / 0.3), '#fff8d0', (1 - hit / 0.3) * 0.9, 0.4);
+  if (!V.lite && !V.calmN && hit > 0.2) G.embers(g, x, y + 6, 80, 70, time * 1.4, 7, '#ffd84a', 12, 0.9 * cool);
+} });
+// 이누마키와 쇼코가 쓰던 없는 소리 이름은 cle_bell 로 바꿨다.
+if (K.w5last) { K.w5last('leejema', function (c) { K.w5calm(c, '#e8b84a', '#fffacd'); });
+  K.w5last('jeonwoochi', function (c, big) { c.fx('b5jw_seal', { x: c.cx, y: c.cy, dur: 2.6 }); c.at(0.16, function (c2) { K.w5hit(c2, '#ffd84a', '#fff8d0', big); c2.boom('slam'); }); }); }
 })();
