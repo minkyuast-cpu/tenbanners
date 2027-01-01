@@ -167,7 +167,7 @@ module.exports=async function(page,shot,L,{OUT,W,H,errs}){
     check(leaders.every(Boolean),'양쪽 모두 지휘가 적용된 맹주의 실적을 자기 시점에 표시');
     check(!res[0][5]&&!res[1][5]&&res[0][6]===1000&&res[1][6]===1000,'통신 종료, 개인전 점수 유지');
     check(Object.values(res[0][3]).some(x=>x>0)&&Object.values(res[0][4]).some(x=>x>0),'자동 필살기와 실제 방어 발동');
-    check((await both(p=>p.evaluate(()=>!document.querySelector('.fv-fight [data-back],.fv-fight [data-rewind],.fv-fight [data-return],.fv-fight .fv-slip,.fv-fight .fv-branch')))).every(Boolean),'실시간 양쪽에 되돌리기 없음');
+    check((await both(p=>p.evaluate(()=>!document.querySelector('.fv-fight [data-back],.fv-fight [data-rewind],.fv-fight [data-return],.fv-fight [data-lineup],.fv-fight .fv-slip,.fv-fight .fv-branch')))).every(Boolean),'실시간 양쪽에 되돌리기 없음');
     await shot('result');
     await both(p=>p.evaluate(()=>document.querySelector('.fv-fight:not(.ghost)').close()));
     await L.sleep(550);

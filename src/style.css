@@ -12707,6 +12707,13 @@ html body #app#app .ov:is(.fv-home,.fv-fight,.fv-ask)>.sheet::after{inset:0}
 #app .fv-turn{display:block;margin:5px 0;padding:5px 0;border-block:1px solid #65a39961;font-variant-numeric:tabular-nums}
 #app .fv-review b{color:#ffdd94}
 #app .fv-moved{margin:3px 0 5px;padding:3px 5px;background:#102938;border-radius:4px}
+#app .fv-review .fv-recall{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#cef5f2;background:#102b35;border:1px solid #639994;border-radius:6px;text-align:left;font-size:13px;line-height:1.45;width:100%;padding:6px 8px;margin-bottom:6px;min-height:48px}
+.fv-recall strong{display:block;color:#92f1e2;margin-top:2px}
+.fv-recall span[aria-hidden]{display:grid;grid-template-columns:repeat(5,9px);gap:3px}
+.fv-recall i{height:9px;background:#274652;border-radius:2px}
+.fv-recall .fixed{background:#79bdbe}
+.fv-recall .moved{background:#ffda83;box-shadow:0 0 0 1px #ffda83}
+#app .fv-opening .fv-target{padding:2px 0 0;color:#acefec}
 #app .fv-opening small{display:block;padding-left:9px;color:#ffdb9a;font-size:12px}
 #app .fv-drills p{font-size:12px;color:#9ae1da;line-height:1.45;margin:0;word-break:keep-all}
 .fv-strip .fv-soon::after{content:"★";position:absolute;top:-4px;right:0;color:#ffdb70;font-size:13px;line-height:1;text-shadow:0 1px 2px #35260b}
@@ -12722,10 +12729,15 @@ html body #app#app .ov:is(.fv-home,.fv-fight,.fv-ask)>.sheet::after{inset:0}
 #app .fv-pad.fv-miss button{filter:saturate(.5) brightness(.82)}
 #app .fv-pad.fv-gold p{color:#ffe394;font-weight:700}
 #app .fv-pad button.hit{border-color:#fff3ac;box-shadow:inset 0 0 0 2px #ffd35d,inset 0 0 16px #ffde7a66}
-.fv-pad i{position:relative;grid-column:1/-1;height:9px;background:#081a2c;border-radius:3px;box-shadow:0 0 0 1px #43576c}
+.fv-track{grid-column:1/-1;height:9px;background:#081a2c;border-radius:3px;box-shadow:0 0 0 1px #43576c}
+.fv-track i{position:relative;display:block;margin-left:25%;height:100%;border-radius:0 3px 3px 0}
+.fv-pad.fv-lead .fv-track{background:linear-gradient(90deg,#1f4053 25%,#081a2c 25%)}
+.fv-pad.fv-lead i{background:linear-gradient(90deg,transparent var(--safe),#214949 var(--safe) var(--zone),#ba9048 var(--zone) var(--end),#214949 var(--end) var(--late),transparent var(--late))}
 .fv-pad.open i{background:linear-gradient(90deg,#081d2c var(--safe),#509f9a var(--safe) var(--zone),#ffd05f var(--zone) var(--end),#509f9a var(--end) var(--late),#081d2c var(--late))}
-.fv-pad:not(.open) em{display:block;height:100%;border-radius:3px;background:#46758d}
-#app .fv-clash,#app .fv-pad.fv-show>p,#app .fv-pad.fv-show>i{display:none}
+.fv-track em{display:none}
+.fv-pad.fv-lead em,.fv-pad.open em{display:block;position:absolute;top:-4px;width:5px;margin-left:-2px;height:17px;background:#fff;border:1px solid #444;border-radius:2px}
+.fv-pad.fv-lead em{background:#95ddec;border-color:#102333}
+#app .fv-clash,#app .fv-pad.fv-show>p,#app .fv-pad.fv-show>.fv-track{display:none}
 #app .fv-pad.fv-show .fv-clash{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:inherit;font-variant-numeric:tabular-nums}
 #app .fv-clash div{position:relative;line-height:15px;padding-bottom:3px;border-radius:4px;background:#0b1c29;color:#95f1ea;overflow:hidden}
 #app .fv-clash div+div{color:#ffb39a}
@@ -12745,7 +12757,6 @@ html body #app#app .ov:is(.fv-home,.fv-fight,.fv-ask)>.sheet::after{inset:0}
 #app .fv-exchange b:last-child{color:#d7c1ff}
 .fv-pad.open i[data-until]::after{content:attr(data-until);position:absolute;left:calc((var(--zone) + var(--end))/2);transform:translateX(-50%);top:-3px;font:700 11px/15px sans-serif;font-style:normal;background:#ffd368;color:#201708;white-space:nowrap;padding:0 3px;border-radius:3px}
 .fv-pad.open.fv-prior i::before{content:"";position:absolute;left:var(--prior);top:-3px;width:3px;height:15px;transform:translateX(-50%);background:#ff9376;box-shadow:0 0 0 1px #472022}
-.fv-pad.open em{position:absolute;top:-4px;width:5px;margin-left:-2px;height:17px;background:#fff;border:1px solid #444;border-radius:2px}
 #app .fv-fight footer{display:flex;gap:6px}
 #app .fv-fight footer button{flex:1;padding:5px 1px;font-size:14px;min-height:44px}
 #app .fv-report .fv-score{display:flex;justify-content:space-evenly;gap:4px;margin:10px 0;padding:10px 2px;border-block:1px solid #71818977;font-size:13px;color:#ffe3a6;background:#123043}

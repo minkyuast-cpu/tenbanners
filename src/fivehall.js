@@ -62,13 +62,13 @@ function open() {
       var x=current(m.g); return x && x.p===m.p && JSON.stringify(x.c)===JSON.stringify(m.c);
     });
   }
-  function keep(next) {
+  function keep(next,top) {
     if (!trial) {
       if (!D.fiveSet(s,next.map(function(m){return {g:m.g,p:m.p};}))) { U.toast('다른 대의 맹주를 골라 주세요.'); return; }
       U.persist();
     }
     if(team.length!==next.length)lastDrill=null;
-    team=next; selected=0; message=''; U.A('tap'); draw();
+    team=next; selected=0; message=''; U.A('tap'); draw(top);
   }
   function place(p) {
     var a=record(selected), b=at(p), old=current(selected);
@@ -175,11 +175,11 @@ function open() {
     return '<details class="fv-rule"><summary>대전 규칙과 지휘</summary>'+
       '<p>세 다리를 사이에 두고 양쪽이 마주 봐요. 이동과 기술은 자동이에요. 낮은 레벨은 기본 능력을 보정하고 11단의 피해는 조정해요. 배운 기술과 장비는 그대로예요.</p>'+
       '<p>추천은 앞뒤로 나눠 서고, 집중은 왼쪽 길을 함께 밀어요. 분산은 양옆으로 간격을 벌려요. 이 세 배치는 빈자리도 채워요. 좌우 반전은 지금 선 맹주만 같은 줄에서 왼쪽과 오른쪽을 바꿔요. 한 번 더 누르면 돌아와요.</p>'+
-      '<p>첫 지휘는 4초, 그 뒤로는 10초마다 적용해요. 금빛 칸에 남은 시간이 사라지면 지휘를 고르세요. 2.5초 동안 패링은 우리 맹주가 직접 맞는 피해를 70% 줄여요. 돌파는 우리 맹주가 상대 맹주를 직접 때릴 때 피해를 80% 늘려요. 엇박 돌파는 처음 2.5초를 막지 않고 기다린 뒤 돌파해요. 상대의 패링이 끝날 때를 노려 보세요.</p>'+
+      '<p>첫 지휘는 4초, 그 뒤로는 10초마다 적용해요. 바늘이 왼쪽에서 금빛 칸에 들어올 때 지휘를 고르세요. 2.5초 동안 패링은 우리 맹주가 직접 맞는 피해를 70% 줄여요. 돌파는 우리 맹주가 상대 맹주를 직접 때릴 때 피해를 80% 늘려요. 엇박 돌파는 처음 2.5초를 막지 않고 기다린 뒤 돌파해요. 상대의 패링이 끝날 때를 노려 보세요.</p>'+
       '<p>진 판과 같은 배치로 다시 도전하면 지휘 버튼 위에 지난 판 맹주끼리 주고받은 피해가 떠요. 직후에 많이 맞았다면 패링, 많이 때렸다면 돌파, 그 다음에 많이 때렸다면 엇박 돌파를 노려 보세요. 지휘를 바꾸면 그 뒤의 수치는 숨겨요.</p>'+
       '<p>지휘 직전 내 맹주 위에 ‘3명 집중’이 뜨면 최근 1초 동안 상대 맹주 세 명에게 맞았다는 뜻이에요. 상대 아래에 ‘3명 협공’이 뜨면 우리 맹주 세 명이 그 상대를 때린 거예요. 얇은 노란 줄은 필살기 준비 정도예요. 지휘 직전에 85% 이상 찬 맹주에게 금빛 별이 떠요. 패링과 돌파가 이어지는 동안 가장 많이 막거나 추가 피해를 가장 많이 준 맹주에게 그 수치가 떠요. 한쪽에 맹주가 한 명만 남으면 얼굴 옆에 체력과 필살기 준비 정도가 숫자로 나와요.</p>'+
       '<p>푸른 칸이나 자동 방어는 3.5초 안에 맞는 첫 한 방을 35% 줄여요. 너무 일찍 누르거나 늦으면 실패해요.</p>'+
-      '<p>연습전과 등록전에서 지면 먼저 쓰러진 맹주가 지휘 직후 2.5초 동안 가장 크게 다친 때를 짚어 줘요. 두 번 이상 맞아 최대 체력의 10% 이상을 잃었을 때만 나와요. 상대의 출발 칸에는 그때 각 맹주가 직접 준 피해가 나와요. 맹주를 끌면 지난 판 첫 4초에 그 맹주가 누구에게 얼마나 맞았는지 보여요. 한 명만 옮겨 다시 싸우면 그 맹주가 처음에 주고받은 피해를 비교해요. 먼저 쓰러진 맹주가 크게 다친 시각이 다가오면 얼굴에 금빛 테가 생겨요. 지난 판 마지막 지휘 때 한 명씩 남았다면 같은 시각에 같은 둘이 남았을 때 지난 지휘와 상대가 끝까지 남긴 체력을 보여 줘요.</p>'+
+      '<p>연습전과 등록전에서 지면 먼저 쓰러진 맹주가 지휘 직후 2.5초 동안 가장 크게 다친 때를 짚어 줘요. 두 번 이상 맞아 최대 체력의 10% 이상을 잃었을 때만 나와요. 상대의 출발 칸에는 그때 각 맹주가 직접 준 피해가 나와요. 맹주를 끌면 지난 판 첫 4초에 그 맹주가 누구에게 얼마나 맞았는지 보여요. 한 명만 옮겨 다시 싸우면 그 맹주가 처음에 주고받은 피해를 비교해요. 같은 맹주들의 자리를 바꾸고 지면 결과에서 직전 배치를 다시 불러올 수 있어요. 먼저 쓰러진 맹주가 크게 다친 시각이 다가오면 얼굴에 금빛 테가 생겨요. 지난 판 마지막 지휘 때 한 명씩 남았다면 같은 시각에 같은 둘이 남았을 때 지난 지휘와 상대가 끝까지 남긴 체력을 보여 줘요.</p>'+
       '<p>양쪽의 공격 피해는 '+D.FIVE_BATTLE.heat+'초마다 2배, 3배로 커져요. 다음 배율과 남은 시간은 화면 위에서 확인하세요. 상대를 모두 쓰러뜨리면 승리해요. 90초가 지나면 살아남은 맹주 수, 남은 체력 비율의 합 순으로 겨뤄요. 개인전 점수와 본편은 그대로예요.</p></details>';
   }
   function lastMatch(){return rematch?rematch.last:lastDrill;}
@@ -338,9 +338,15 @@ function open() {
       message=read?'등록 명단을 새로 읽지 못했어요.':'등록 변경을 확인하지 못했어요. 새로고침해 주세요.';
     }).then(function(){progress=writing=false;draw(!read);});
   }
-  function edit(match,last){
+  function applyPlaces(places,top){
+    keep(places.map(function(m){return {g:m.g,p:m.p,c:current(m.g).c};}).sort(function(a,b){return a.p-b.p;}),top);
+  }
+  function edit(match,last,places){
+    if(s!==D.G.save || !box.isConnected)return;
     rematch=match; tab='place'; message='';
     if(match)lastDrill=null;
+    // 이번 패배의 복기를 남겨, 배치를 되돌린 뒤에도 방금 진 자리로 다시 갈 수 있다.
+    if(places && !writing && D.fiveMoves({places:places},team))return applyPlaces(places,true);
     selected=last && last.focus && current(last.focus)?last.focus:0;
     draw(true);
   }
@@ -350,7 +356,7 @@ function open() {
     if(!d)return challenge({team:mirrored(),foe:'맞은편 진형',plan:plan(),practice:true});
     if(!opponentsByDrill[i])opponentsByDrill[i]=sample(d);
     D.fiveField(team,opponentsByDrill[i].slice(0,n),{foe:d.name,practice:true,plan:drillPlan(d),seed:d.seed,last:lastDrill,
-      remember:function(last){lastDrill=last;draw();},edit:function(last){edit(null,last);},
+      remember:function(last){lastDrill=last;draw();},edit:function(last,seed,places){edit(null,last,places);},
       onWin:function(){
         if(n!==5)return;
         cleared[i]=true;
@@ -360,7 +366,7 @@ function open() {
   }
   function challenge(match){
     D.fiveField(team,match.team,{foe:match.foe,practice:!!match.practice,seed:match.seed,plan:match.plan,last:match.last,
-      remember:function(last){match.last=last;if(rematch===match)draw();},edit:function(last,seed){match.seed=seed;edit(match,last);}});
+      remember:function(last){match.last=last;if(rematch===match)draw();},edit:function(last,seed,places){match.seed=seed;edit(match,last,places);}});
   }
   box.addEventListener('click',function(e) {
     if(drag || (skipClick && e.detail && e.target.closest('[data-slot]')))return;
@@ -383,10 +389,7 @@ function open() {
     if(k==='mirror' && !writing){
       return keep(team.map(function(m){return {g:m.g,p:D.fiveFlipSlot(m.p),c:m.c};}));
     }
-    if(k==='restore' && !writing && moves().length){
-      var last=lastMatch();
-      return keep(last.places.map(function(m){return {g:m.g,p:m.p,c:current(m.g).c};}).sort(function(a,b){return a.p-b.p;}));
-    }
+    if(k==='restore' && !writing && moves().length)return applyPlaces(lastMatch().places);
     if(k==='more'){show+=12;draw();return;}
     if(layouts[k]){
       var members=team.map(function(m){return record(m.g);});
