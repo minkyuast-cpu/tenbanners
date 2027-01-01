@@ -226,12 +226,39 @@ X.kind('dk_rain', { L: 1, draw: function (g, p, f, time, V, x, y) {
   if (up < 1) for (i = 0; i < n; i++) { var z = i / n * PI * 2 + t * 1.6; QD.at(g, x + cos(z) * 46 * (1 - 0.4 * up), y + 6 + sin(z) * 28 * (1 - 0.4 * up) - 96 * up, 0.12 * sin(z), [0.5 + 0.4 * Math.abs(sin(z)), 0.86], function () { g.globalAlpha = a * (1 - u01((up - 0.7) * 3.3)); slip(g, 12, 24); }); }
   var ra = u01((el - 0.25) * 3) * (1 - u01((f - 0.8) * 5)), m = V.lite ? 16 : 30; for (i = 0; i < m; i++) { var q = (t * (1.1 + 0.5 * hs(i, 5)) + hs(i, 3)) % 1, px = x + (hs(i, 7) - 0.5) * 132, py = y - 76 + q * 112, h = el > end ? 15 : 9; g.globalAlpha = ra * sin(PI * q) * 0.9; QD.col(g, i % 3 ? '#ffe08a' : '#fffbe6', [px, py - h, px + 1.8, py, px, py + 2.6, px - 1.8, py]); } g.globalAlpha = 1;
 } });
+// 8.9.31 다듬기 (붓은 K.G): 모은 두 손 뒤의 부드러운 금빛과 도는 빛살, 발밑에 번지는 따뜻한 빛, 박자마다 퍼지는 고리. 아군마다 금빛 기둥과 어깨 앞의 둥근 막이 반짝인다
+X.kind('dc_halo', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G) return; var t = f * p.dur, tm = V.calmN ? 0 : time, a = fade(f, 0.1, 0.3), i, k;
+  g.save(); g.globalAlpha *= a; G.glow(g, x, y - 36, 30 * p.s, '#ffe08a', 0.5); G.glow(g, x, y - 36, 15 * p.s, '#fffbe6', 0.55);
+  if (!V.lite) { g.save(); g.translate(x, y - 36); g.rotate(tm * 0.5); G.lines(g, 0, 0, 20 * p.s, 34 * p.s, 12, 4, '#fffbe6', 0.35); g.restore(); G.embers(g, x, y + 4, 40, 50, tm * 1.1, 9, '#ffe08a', 8, 0.9); }
+  for (i = 0; i < p.B.length; i++) { k = (t - p.B[i]) / 0.6; if (k > 0 && k < 1) G.ring(g, x, y + 6, 8 + 70 * out(k), i === p.B.length - 1 ? '#fffbe6' : '#ffe08a', (1 - k) * (1 - k), { w: 2.6 * (1 - k) + 0.8, sq: 0.6 }); }
+  g.restore();
+} });
+X.kind('dc_floor', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G || typeof document === 'undefined') return; var t = f * p.dur, k = out(u01(t / 0.5)), a = u01(t * 6) * u01((p.dur - t) / 0.9), R = 24 + 60 * k, gr, i, tw;
+  g.save(); g.globalAlpha *= a; gr = g.createRadialGradient(x, y + 5, 0, x, y + 5, R); gr.addColorStop(0, '#ffe08a50'); gr.addColorStop(0.65, '#ffe08a28'); gr.addColorStop(1, '#ffe08a00'); g.fillStyle = gr; g.fillRect(x - R, y + 5 - R, R * 2, R * 2);
+  G.ring(g, x, y + 5, R * 0.9, '#ffe08a', 0.45 * (1 - 0.6 * k), { w: 1.3, sq: 0.6 });
+  if (!V.lite && t > 0.5) for (i = 0; i < 7; i++) { tw = sin(PI * ((t * 0.8 + hs(i, 7)) % 1)); G.flare(g, x + (hs(i, 9) - 0.5) * R * 1.5, y + 5 + (hs(i, 11) - 0.5) * R * 0.8, 4 * tw, '#fffbe6', tw, 0); }
+  g.restore();
+} });
+X.kind('dc_bless', { L: 1, ink: true, draw: function (g, p, f, time, V) {
+  var G = K.G, Q = p.Q, j, px, py, k, A; if (!G) return;
+  for (j = 0; j < Q.length; j++) {
+    px = Q[j][0] * 16 + 8; py = Q[j][1] * 16 + 10; k = u01(f * 1.5 - j * 0.04); if (k <= 0) continue;
+    G.pool(g, px, py - 4, 13, '#ffe08a', 0.6 * (1 - k)); G.pillar(g, px, py, 4 * (1 - 0.5 * k), 28 * G.back(k), '#ffe08a', 0.5 * (1 - k));
+    if (p.shield) { g.save(); g.globalCompositeOperation = 'lighter'; A = g.globalAlpha; g.lineCap = 'round'; [['#ffe08a', 3.4, 0.3], ['#fffbe6', 1.3, 0.9]].forEach(function (L) { g.strokeStyle = L[0]; g.lineWidth = L[1]; g.globalAlpha = A * L[2] * sin(PI * k); g.beginPath(); g.ellipse(px, py - 10, 10, 13, 0, -PI * 0.5 - 1.1 * k - 0.5, -PI * 0.5 + 1.1 * k + 0.5); g.stroke(); }); g.restore(); }
+    if (k > 0.2) G.flare(g, px + 6, py - 20, 5.5 * sin(PI * u01((k - 0.2) / 0.8)), '#fffbe6', 1, 0.3);
+  }
+} });
 [false, true].forEach(function (big) {
   var S = DS.SKILLS[DS.wiUlt('dukchun', big)], B = S.beats, n = B.length;
   K.reg('dukchun', big, { motion: big ? '부적 고리를 돌리고 빛의 비를 내리기' : '두 손 모아 빌고 부적 막으로 대신 맞기',
-    cast: function (c) { con(c); c.castPose('#ffe08a').sfx('chant'); c.fx('dk_pray', { x: c.ux, y: c.uy, s: big ? 1.1 : 1, dur: big ? 1.3 : B[n - 1] + 0.4 }); if (big) c.fx('dk_rain', { x: c.ux, y: c.uy, last: B[n - 1], dur: B[n - 1] + 0.9 });
+    cast: function (c) { con(c); c.castPose('#ffe08a').sfx('chant'); K.G.buzz(c, 14);
+      c.fx('dc_floor', { x: c.ux, y: c.uy, dur: B[n - 1] + 1.8 }); c.fx('dc_halo', { x: c.ux, y: c.uy, s: big ? 1.1 : 1, B: B, dur: (big ? Math.max(1.3, B[n - 1] + 0.5) : B[n - 1] + 0.4) });      // 8.9.31
+      c.fx('dk_pray', { x: c.ux, y: c.uy, s: big ? 1.1 : 1, dur: big ? 1.3 : B[n - 1] + 0.4 }); if (big) c.fx('dk_rain', { x: c.ux, y: c.uy, last: B[n - 1], dur: B[n - 1] + 0.9 });
       var w = null, wr = 2; c.who(true, function (x, y, k, u) { if (u.id === c.u.id) return; var r = u.hp / u.mhp; if (r < wr) { wr = r; w = [x, y, u.id]; } }, 10); if (w) { var id = w[2], e = null, ed = 1e9, k; for (k in c.V.vu) { var o = c.V.vu[k], d; if (!o.u || o.u.dead || o.u.side === c.u.side || o.u.side === 'neutral') continue; d = Math.abs(o.x - w[0]) + Math.abs(o.y - w[1]); if (d < ed) { ed = d; e = o; } } c.fx('dk_ward', { x: w[0], y: w[1], tid: id, lx: w[0], ly: w[1], s: e && e.x < w[0] ? -1 : 1, w: B[0], dur: big ? 8 : 6 }); } },
-    beat: function (c, i, L) { c.who(true, function (x, y) { c.burst(x, y - 0.5, ['#ffe08a', '#f4f0e0'], c.lite ? 1 : 3, { spd: 14, up: 30, life: 0.5 }); }, 10); c.sfx(i ? 'heal' : 'ward'); } });
+    beat: function (c, i, L) { var Q = []; c.who(true, function (x, y) { Q.push([x, y]); c.burst(x, y - 0.5, ['#ffe08a', '#f4f0e0'], c.lite ? 1 : 3, { spd: 14, up: 30, life: 0.5 }); }, 10); c.sfx(i ? 'heal' : 'ward');
+      if (Q.length) c.fx('dc_bless', { x: Q[0][0], y: Q[0][1], Q: Q, shield: !i, dur: i ? 0.7 : 1.0 }); c.light(c.ux, c.uy, 40, '#ffe08a', 0.5, 0.45); K.G.buzz(c, L ? [30, 40, 60] : 20); } });      // 8.9.31: 아군마다 금빛 기둥과 막
 });
 
 // ── 강림 (8.9.31 다듬기 · 붓은 K.G): 붉은 밧줄이 포물선으로 날아가 올가미가 조여 들고, 명부를 펴 「하나. 둘. 셋.」 부를 때마다 붉은 울림이 번진다.
