@@ -679,7 +679,10 @@ P.hurt = function (v, dmg, src, o) {
   if (v.hp <= 0 && (v.trait === 'survivor' || v.survX) && !v.surv) { v.surv = true; v.hp = 1; v.back = true; this.say(v, '구사일생!'); }
   if (v.hp <= 0 && v.fx && v.fx.undying && !v._und && !this.result) { v._und = 1; v.hp = 1; v._invT = this.t + Math.min(4, v.fx.undying); this.gfx(v, 'undying'); }      // 전설 손질: 안개 수렁의 수의 (싸움마다 한 번)
   // 맹주전 결과표는 버티기까지 처리한 뒤 잃은 체력만 센다. 타격 숫자와 반사에는 원래 피해를 쓴다.
-  if (this.five) he.lost = Math.max(0, hpBefore - Math.max(0, v.hp));
+  if (this.five) {
+    he.lost = Math.max(0, hpBefore - Math.max(0, v.hp));
+    if (he.lost) this.five.record(v, src, o, he.lost);
+  }
   if (v.side === 'enemy') this.rouse(v);
   if (v.hp <= 0) this.kill(v, src);
   if (src && v.fx && v.fx.reflect && !o.refl && src !== v && !src.dead && !this.result)      // 받은 피해의 일부를 되돌려 준다 (되돌린 피해는 다시 되돌아오지 않는다)
