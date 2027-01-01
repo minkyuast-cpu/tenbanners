@@ -213,7 +213,7 @@ kind('e5_burst', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {   
 kind('e5_scar', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {      // 남는 자국: 그을린 바닥 두 겹, 빛이 새는 금, 떠오르는 빛가루, 천천히 걷히는 먼지
   var G = K.G, el = f * p.dur, fo = G.u01((p.dur - el) / 1.2) * G.u01(el / 0.12), hot = 1 - G.u01(el / (p.hot || 1.5)), R = p.R, q; if (!G) return;
   g.save(); g.globalAlpha = fo;
-  G.soft(g, x, y + 4, R * 2.7, p.dk, 1, 0.6); G.soft(g, x, y + 4, R * 1.9, p.dk, 1, 0.6);
+  G.soft(g, x, y + 4, R * 2.7, p.dk, p.dka || 1, 0.6); G.soft(g, x, y + 4, R * 1.9, p.dk, p.dka || 1, 0.6);
   if (!p.nocrack) { G.crack(g, x, y, R, p.sd2 || 3, 0.9); if (hot > 0.02) { g.globalAlpha = fo * hot; G.crack(g, x, y, R, p.sd2 || 3, 0.9, p.c1); g.globalAlpha = fo; } }
   else if (hot > 0.02) G.pool(g, x, y, R * 1.2, p.c1, hot * 0.6);
   G.embers(g, x, y + 6, R * 1.9, 30, G.t(V, time), 4, p.c1, G.n(V, 8), 0.35 + 0.65 * hot);
@@ -293,9 +293,29 @@ kind('js_hill', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 저만
 kind('js_sing', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 말 등에 서서 손을 귀에 댄 그림자. 끝음에 모자가 하늘로
   var el = f * p.dur, a = min(1, f * 8) * min(1, (1 - f) * 6), t = V.calmN ? 0 : el, sw = sin(t * 7) * 0.05, hat = p.hat ? sg(el, p.hat, p.hat + 0.8) : 0; put(g, x, y + 8 - Math.abs(sin(t * 7)) * 2, p.s, 1, sw, function () { g.globalAlpha = a; sil(g, [['p', [[-22, -10], [-16, -18], [10, -18], [19, -30], [29, -26], [27, -21], [20, -19], [15, -7], [-16, -6]]], ['l', [[-16, -8], [-18, 3]], 2.4], ['l', [[-9, -8], [-9, 3]], 2.4], ['l', [[9, -8], [9, 3]], 2.4], ['l', [[14, -8], [16, 3]], 2.4], ['p', [[-21, -14], [-32, -10], [-34, 0], [-26, -6]]]], '#8c5838', JS.y, 1.2); sil(g, [['l', [[-4, -30], [-6, -18]], 2.4], ['l', [[2, -30], [4, -18]], 2.4], ['p', [[-6, -45], [5, -45], [5, -29], [-7, -29]]], ['d', 0, -51, 5, 5.6], ['l', [[4, -43], [11, -46], [5, -52]], 1.9], ['l', [[-5, -43], [-13, -38], [-8, -33]], 1.9], ['p', [[-4, -54], [-12, -46], [-15, -34], [-9, -40]]]], '#54202c', JS.p, 1.2); if (!hat) pk(g, JS.ink, JS.hat, [[-12, -54], [12, -56], [10, -53], [5, -53], [4, -62], [-5, -61], [-5, -53], [-10, -52]], 1.7); }); if (hat) put(g, x + p.s * hat * 20, y - 48 - sin(PI * hat * 0.8) * 60, 1, 1, hat * 9, function () { g.globalAlpha = a; pk(g, JS.ink, JS.hat, [[-12, 2], [12, 2], [10, 5], [-10, 5]], 1.8); pk(g, JS.ink, JS.hat, [[-6, 2], [-5, -7], [5, -7], [6, 2]], 1.8); }); g.globalAlpha = 1;
 } });
+// 8.9.32 잔손질: 소리가 갈 길이 먼저 깔리고, 소절마다 빛나는 소리 물결이 줄지어 나갔다 돌아온다. 끝음에는 길 한가운데서 화음이 터지고 빛가루가 천천히 내려앉는다
+kind('js_wave', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G, k, u, d, a, A0, pass, r; if (!G) return;
+  g.save(); g.translate(x, y - 6); g.rotate(p.a); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
+  for (k = 0; k < (V.lite ? 3 : 5); k++) {
+    u = G.u01(f * 1.25 - k * 0.09); if (!(u > 0) || u >= 1) continue; d = p.D * G.out(u); if (p.back) d = p.D - d; a = sin(PI * u) * (1 - k * 0.14); r = 13 + k * 2 + (p.big ? 5 : 0);
+    for (pass = 0; pass < 3; pass++) { g.strokeStyle = pass === 2 ? W : RIB[(k + p.im) % 3]; g.globalAlpha = a * (pass === 0 ? 0.25 : pass === 1 ? 0.85 : 0.9); g.lineWidth = pass === 0 ? 7 : pass === 1 ? 3 : 1; g.beginPath(); if (p.back) g.arc(d + r * 0.7, 0, r, PI - 1, PI + 1); else g.arc(d - r * 0.7, 0, r, -1, 1); g.stroke(); }
+  }
+  g.restore(); g.globalAlpha = 1;
+} });
 two('jessie', function (id, big, B) { reg(id, big, { motion: big ? '산을 셋 세우고 화음 부르기' : '말 등에 서서 요들 메아리 부르기',
-  cast: function (c) { con(c); var e = B[B.length - 1], C = cos(c.a0), S = sin(c.a0), D = 100, H = big ? [[6.6, -1.9, 0.8], [7, 1.7, 0.9], [6.9, 0, 1.1]] : [[6.8, 0, 1.15]]; c.dim(e + 0.7).castPose(JS.y).sfx('spellHoly').fx('js_sing', { x: c.o[0], y: c.o[1], s: c.s0, hat: big ? e - 0.1 : 0, dur: e + 0.6 }); H.forEach(function (h, k) { var t0 = big ? 0.15 + k * 0.4 : 0.15; c.at(t0, function () { c.sfx('open').fx('js_hill', { x: c.o[0] + C * h[0] - S * h[1], y: c.o[1] + S * h[0] + C * h[1], sz: h[2], ts: B.map(function (t) { return t - 0.36 - t0; }), dur: e + 0.4 - t0 }); }); }); c.at(B[0] - 0.4, function () { c.fx('js_echo', { x: c.o[0], y: c.o[1], a: c.a0, D: D, im: 0, dur: 0.62 }); }); B.slice(1).forEach(function (t, k) { c.at(t - 0.42, function () { c.sfx('spellHoly'); for (var m = 0; m <= (big ? k : 0); m++) c.fx('js_echo', { x: c.o[0] - S * (big ? (m - k / 2) * 1.1 : 0), y: c.o[1] + C * (big ? (m - k / 2) * 1.1 : 0), a: c.a0, D: D, back: 1, im: m + 1, dur: 0.66 }); }); }); },
-  beat: function (c, i, L) { c.sfx('guard').shake(L ? 0.26 : 0.14).stop(L ? 0.05 : 0.02); if (L) c.boom('qi').light(c.cx, c.cy, 40, JS.y, 0.5, 0.3); c.hits(function (x, y) { c.fx('shock', { L: 1, x: x, y: y, r0: 4, r: 15, w: 2.4, c: RIB[i % 3], dur: 0.28 }); bits(c, x, y, [RIB[i % 3], JS.y], 3); }, 6); } }); });
+  cast: function (c) { con(c); var e = B[B.length - 1], C = cos(c.a0), S = sin(c.a0), D = 100, H = big ? [[6.6, -1.9, 0.8], [7, 1.7, 0.9], [6.9, 0, 1.1]] : [[6.8, 0, 1.15]]; c.dim(e + 0.7).castPose(JS.y).sfx('spellHoly').fx('js_sing', { x: c.o[0], y: c.o[1], s: c.s0, hat: big ? e - 0.1 : 0, dur: e + 0.6 }); K.G.buzz(c, 16);
+    e5fx(c, 'e5_zone', { x: c.o[0], y: c.o[1], a: c.a0, D: 104, wd: 13, c1: JS.y, c2: W, dk: '#2c1418', dur: e + 0.2 });
+    c.fx('sk2_say', { x: c.ux, y: c.uy, tid: c.u.id, lx: c.ux, ly: c.uy, T: big ? '다 같이!' : '요로레이!', s: c.s0, dur: 0.9 });
+    H.forEach(function (h, k) { var t0 = big ? 0.15 + k * 0.4 : 0.15; c.at(t0, function () { if (c.e5Cut) return; c.sfx('open').fx('js_hill', { x: c.o[0] + C * h[0] - S * h[1], y: c.o[1] + S * h[0] + C * h[1], sz: h[2], ts: B.map(function (t) { return t - 0.36 - t0; }), dur: e + 0.4 - t0 }); }); });
+    c.at(B[0] - 0.4, function () { if (c.e5Cut) return; c.fx('js_echo', { x: c.o[0], y: c.o[1], a: c.a0, D: D, im: 0, dur: 0.62 }); e5fx(c, 'js_wave', { x: c.o[0], y: c.o[1], a: c.a0, D: D, im: 0, dur: 0.6 }); });
+    B.slice(1).forEach(function (t, k) { c.at(t - 0.42, function () { if (c.e5Cut) return; c.sfx('spellHoly'); for (var m = 0; m <= (big ? k : 0); m++) c.fx('js_echo', { x: c.o[0] - S * (big ? (m - k / 2) * 1.1 : 0), y: c.o[1] + C * (big ? (m - k / 2) * 1.1 : 0), a: c.a0, D: D, back: 1, im: m + 1, dur: 0.66 }); e5fx(c, 'js_wave', { x: c.o[0], y: c.o[1], a: c.a0, D: D, back: 1, im: k + 1, big: big && k === B.length - 2, dur: 0.62 }); }); }); },
+  cancel: e5cut,
+  beat: function (c, i, L) {
+    var mx = c.o[0] + cos(c.a0) * 3.4, my = c.o[1] + sin(c.a0) * 3.4;
+    if (L) { e5fx(c, 'e5_burst', { x: mx, y: my, R: big ? 44 : 36, c1: JS.y, c2: W, sd: 8, pil: big ? 12 : 0, dur: big ? 0.9 : 0.65 }); e5fx(c, 'e5_scar', { x: mx, y: my, R: 42, c1: JS.y, dk: '#2c1418', dka: 0.45, nocrack: 1, hot: 1.8, dur: 2.3 }); }
+    c.sfx('guard').shake(L ? (big ? 0.34 : 0.28) : 0.14).stop(L ? 0.06 : 0.02); if (L) { c.boom('qi').light(c.cx, c.cy, 40, JS.y, 0.5, 0.3); e5end(c, JS.y, 0.2); }
+    c.hits(function (x, y) { bits(c, x, y, [RIB[i % 3], JS.y], 3); }, 6); e5hit(c, i, L, { c1: RIB[i % 3], c2: JS.y, R: 11 }); } }); });
 
 // ───────── 모리 ─────────
 var MR = { ink: '#1c2838', w: '#ffffff', b: '#70b8f8', lit: '#e0f4ff', pant: '#3c5c98', skin: '#f8d0b0', d: '#2c4c80', foe: '#34285c', foeL: '#a890d8', cl: '#f4f8ff' };
