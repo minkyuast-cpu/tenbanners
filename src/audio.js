@@ -60,7 +60,61 @@ function noise(dur, vol, freq, q, when, type) {
 // r26: 같은 소리가 기계처럼 들리지 않게 음높이를 조금씩 돌린다 (난수 대신 차례 — probe 점검이 매번 같게)
 var VAR = [1, 1.03, 0.97, 1.015, 0.985], vi = 0;
 function vr() { vi = (vi + 1) % VAR.length; return VAR[vi]; }
+// 천마 즉위식의 합창. 좌우에서 서로 다른 간격으로 외치다가 마지막에 모인다.
+// 천(ㅊ, ㅓ, ㄴ)과 세(ㅅ, ㅔ)의 마찰음과 모음 공명을 짧은 효과음으로 합성한다.
+function salute(all) {
+  var hz = 16000, buf = ctx.createBuffer(1, hz*(all ? 1.68 : 1.29), hz), d = buf.getChannelData(0);
+  var seed = 507;
+  function rnd() { seed = (seed*16807)%2147483647; return seed/2147483647; }
+  function syllable(start,f0,len,last) {
+    var timbre = .94+.12*rnd(), n = Math.floor(len*hz), off = Math.floor(start*hz);
+    var fric = last ? .098 : .091, raw = 0, prev = 0, air = 0, lastAir = 0, phase = 0;
+    // 성대의 펄스가 모음별 공명을 울린다. 첫 음절 끝에서는 입을 닫으며 비음만 남긴다.
+    var f = last ? [535,1860,2530] : [606,1110,2470], bank = [];
+    for (var k=0;k<3;k++) {
+      var w = Math.PI*2*f[k]*timbre/hz, r = Math.exp(-Math.PI*[83,109,149][k]/hz);
+      bank.push({a:2*r*Math.cos(w), b:r*r, x:0, y:0});
+    }
+    for (var i=0;i<n;i++) {
+      var t = i/hz, s = t/len, breath = rnd()*2-1, env = Math.min(1,(1-s)*5);
+      if (t<fric) {
+        var rush = breath+.56*air-.66*lastAir;
+        lastAir = air; air = rush;
+        d[off+i] += (last ? breath-prev : rush)*Math.min(1,(fric-t)*43,t*185)*(last ? .30 : t<.028 ? .79 : .33);
+        prev = breath; continue;
+      }
+      var v = (t-fric)/(len-fric), hum = last ? 0 : Math.min(1,Math.max(0,5*v-2.65));
+      phase += f0*(.9+.27*Math.min(1,v*5)-.28*v*v+breath*.037)/hz;
+      var pulse = phase>=1 ? 1 : 0;
+      phase -= pulse;
+      var sum = 0;
+      for (var j=0;j<3;j++) {
+        var b = bank[j], z = pulse+breath*.024+b.a*b.x-b.b*b.y;
+        b.y = b.x; b.x = z;
+        sum += z*(j===0 ? .42 : j===1 ? .59 : .28);
+      }
+      raw = raw*.84 + (sum*(1-hum)+hum*1.55*Math.sin(phase*2*Math.PI))*.16;
+      d[off+i] += raw*env*Math.min(1,v*13);
+    }
+  }
+  for (var a=0; a<(all ? 18 : 12); a++) {
+    var t0 = .068+rnd()*.049, pitch = (117+66*rnd())*(a%6===1 ? 1.36 : 1);
+    syllable(t0,pitch,.335,false);
+    if (all) syllable(.341+t0,pitch*1.035,.337,false);
+    syllable((all ? .685 : .356)+t0,pitch*1.08,(all ? .635 : .56)+rnd()*.065,true);
+  }
+  var peak = .001;
+  for (var i=0;i<d.length;i++) {
+    if (i>=1471) d[i] += .34*d[i-1471]+.21*d[i-965];
+    peak = Math.max(peak, Math.abs(d[i]));
+  }
+  var s = ctx.createBufferSource(), level = ctx.createGain();
+  level.gain.value = (all ? .58 : .45)*VOL/peak;
+  s.buffer = buf; s.connect(level); level.connect(sfxG); s.start(ctx.currentTime+T0);
+}
 var SFX = {
+  skyHail: function () { salute(false); },
+  skyBow: function () { salute(true); },
   // 해밀 방송실. 짧은 무선 잡음과 장면을 가로지르는 두 음, 마지막 대답.
   airCall: function () {
     noise(.23,.043,1700,.8); tone(392,392,.4,'sine',.057,.08); tone(587,587,.58,'sine',.051,.32);
