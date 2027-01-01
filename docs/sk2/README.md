@@ -73,3 +73,10 @@
 - `hits`: 엔진이 실제로 때리는 횟수.
 - `pets`: 소환 갈래만. `look` 은 그림 그릴 사람이 읽고 그릴 수 있게 실루엣과 빛깔을 적는다.
 - 다 쓴 뒤 스스로 본다: 65명을 갈래별로 세고, 같은 갈래끼리 `sub` 와 `sil` 을 나란히 놓고 닮은 둘을 고친다.
+
+## 기술별 그림 작업 기록
+
+8.9.13의 공통 명암 처리 이후부터 기본과 각성 양쪽의 그림을 개별적으로 다시 만든 위인을 `redesign.json`에 기록한다. `node tools/h_sk2redesign.js --list`로 현재 등록된 명단에서 남은 ID를 병과별로 확인한다. 이전 연출 작업 기록이나 공통 효과 변경, 전수 시험만으로는 올리지 않는다. 공개판과 대조한 뒤 완료 수를 산정한다.
+
+- `from`은 비교한 원본 소스 커밋이다. 한 배포의 `heroes`에 영웅별로 한 번만 적고, `base`와 `awakened`에 각각 가장 달라진 동작을 남긴다.
+- 첫 여섯 명은 `tools/t_sk2silk.js`로 확인한다. 화면을 켜고 양 진영·간소화·동작 줄이기·시전 중 사망·종료는 `ID=jumong,gangkamchan,janggeum,achilles,jeonwoochi,dracula,todo node tools/shot.js tools/t_sk2_w5.js`로도 대조한다.
