@@ -260,14 +260,84 @@ both(function (big) { K.reg('thor', big, { motion: big ? '먹구름 아래 망�
 
 // ───────── 아킬레우스 ─────────
 var AC = { y: '#ffd060', d: '#5a2410', w: '#fffbe6', r: '#e0402c', b: '#a86a2c' };
-function pike(g, L, gold) { box(g, AC.d, -L, -2.2, L - 12, 4.4); box(g, gold ? AC.y : AC.b, -L, -1.1, L - 12, 2.2); g.fillStyle = AC.d; poly(g, [-15, -7, 9, 0, -15, 7, -11, 0]); g.fillStyle = gold ? AC.y : '#e8eef6'; poly(g, [-13, -5, 6, 0, -13, 5, -9.6, 0]); g.fillStyle = AC.w; poly(g, [-12, -4, 4, 0, -9, 0]); }
-// 꽂힌 창이 빛줄기로 남아 겹친다
-X.kind('q4ac_thrust', { L: 1, draw: function (g, p, f, time, V) { var q = F(V, p), el = f * p.dur, u = out(el * 12), a = 1 - u01((el - p.keep) * 5), pull = p.keep ? 0 : 0; frame(g, q[0], q[1] - 5 + p.o, p.a, function () { g.globalAlpha = a * (el < 0.12 ? 1 : 0.55); g.fillStyle = AC.r; lens(g, -78, 12, 4.4); g.fill(); g.fillStyle = AC.y; lens(g, -72, 11, 2.6); g.fill(); g.globalAlpha = a * (el < 0.14 ? 1 : 0.7); at(g, 6 - 46 * (1 - u), 0, 0, 1, function () { pike(g, 66, false); }); }); g.globalAlpha = 1; } });
+// 창끝이 원점. 붉은 술과 두 금테는 창을 거둬들일 때도 남긴다.
+function pike(g, gold, light) {
+  col(g, AC.d, [-48,0,-41,-1.6,-12,-1.6,-12,1.6,-41,1.6]);
+  col(g, gold ? AC.y : AC.b, [-47,0,-14,-1,-14,1]);
+  if (!light) {
+    col(g, '#851f27', [-17,0,-26,1,-35,7,-27,5,-30,8,-22,5]);
+    col(g, AC.r, [-17,0,-26,1,-35,7,-25,3,-22,4]);
+    box(g, AC.y, -19,-2.2,1,4.4); box(g, AC.w, -16.5,-2,1,4);
+  }
+  col(g, AC.d, [0,0,-12,-4.5,-17,-3,-15,0,-17,3,-12,4.5]);
+  col(g, gold ? '#f59721' : '#7194ae', [-1,0,-12,-3.6,-15,-2.5,-14,0,-15,2.5,-12,3.6]);
+  col(g, gold ? AC.y : '#dff6ff', [-1,0,-12,-3.6,-15,-2.5,-11,0,-14,2.4]);
+  col(g, AC.w, [0,0,-12,-1.3,-14,0,-12,0.7]);
+  if (gold) col(g, AC.r, [-15,0,-12,-1.2,-8,0,-12,1.2]);
+}
+// 기본은 한 번마다 거두고 각성은 다섯 방향에 잔상을 세운다.
+X.kind('q4ac_thrust', { L: 1, ink: true, draw: function (g, p, f, time, V) {
+  var q = F(V, p), t = f * p.dur, go = out(t * 14), back = out((t - 0.08) * 6), tail = u01((p.dur - t) * 7), x = 9 - 25 * (1 - go) - (p.big ? 14 : 24) * back;
+  frame(g, q[0], q[1] - 3, p.a, function () {
+    g.globalAlpha = tail * (1 - back * 0.5);
+    g.fillStyle = AC.r; lens(g, x - 57, 15, 4 - 3 * back); g.fill();
+    g.fillStyle = AC.y; lens(g, x - 52, 19, 1.8 - back); g.fill();
+    at(g, x, 0, 0, 0.88, function () { pike(g, false, V.lite || back > 0.6); });
+    if (!V.calmN && !V.lite) { g.fillStyle = AC.w; star(g, 2, 0, 8 * go * (1 - back)); }
+  });
+} });
 X.kind('q4ac_plume', { L: 0, draw: function (g, p, f, time, V) { var q = F(V, p), el = f * p.dur, a = env(el, p.dur, 0.1, 0.25), t = V.calmN ? 0 : el, i; g.globalAlpha = a * 0.8; for (i = 0; i < 3; i++) { g.fillStyle = i === 1 ? AC.y : AC.r; band(g, [[q[0], q[1] - 13], [q[0] - p.s * 13, q[1] - 21 - i * 3 + 3 * sin(t * 13 + i)], [q[0] - p.s * 30, q[1] - 15 - i * 5 + 5 * sin(t * 11 + i)]], function (v) { return (5 - i) * (1 - v * 0.8); }); } g.globalAlpha = 1; } });
-X.kind('q4ac_final', { L: 1, draw: function (g, p, f, time, V, x, y) { var el = f * p.dur, back = X.ease(u01(el / (p.hit - 0.08))), go = u01((el - p.hit + 0.08) / 0.08), a = 1 - u01((el - p.hit - 0.3) * 4), D = -18 - 32 * back + 88 * go; frame(g, x, y - 5, p.a, function () { g.globalAlpha = a * u01(el * 8); if (go > 0) { g.fillStyle = AC.r; lens(g, -96, 62, 11); g.fill(); g.fillStyle = AC.y; lens(g, -90, 58, 7); g.fill(); g.fillStyle = AC.w; lens(g, -80, 54, 2.8); g.fill(); } at(g, D, 0, 0, p.big ? 1.9 : 1.35, function () { pike(g, 66, p.big); }); }); g.globalAlpha = 1; } });
+// 첫 동작과 마지막에 같은 창을 당긴다. 마지막 방향은 실제로 맞은 적을 보고 고친다.
+X.kind('q4ac_final', { L: 1, ink: true, draw: function (g, p, f, time, V) {
+  var q = F(V, p), t = f * p.dur, b = t - p.hit, back = X.ease(u01(t / (p.hit - 0.08))), go = p.strike ? out((b + 0.025) * 10) : 0, fade = env(t, p.dur, 0.12, p.first ? 0.04 : 0.24);
+  var x = -10 - 12 * back + (p.big ? 58 : 48) * go, s = p.first ? 0.95 : p.big ? 1.85 : 1.35, r = out(b * 3.5);
+  frame(g, q[0], q[1] - 3, p.a, function () {
+    g.globalAlpha = fade;
+    if (go > 0) {
+      g.globalAlpha *= (1 - r * 0.82) * (V.calmN ? 0.55 : 1);
+      g.fillStyle = AC.r; lens(g, -60, x + 29, 6 * s); g.fill();
+      g.fillStyle = AC.y; lens(g, -52, x + 25, 3.7 * s); g.fill();
+      g.fillStyle = AC.w; lens(g, -47, x + 21, 2 * s); g.fill();
+      if (!V.calmN && !V.lite) {
+        // 각성의 다섯 잔상이 모인 점에서 창날 양옆으로 충격이 갈라진다.
+        if (p.big) for (var side = -1; side <= 1; side += 2) {
+          var tip = 24 + r * 32, dy = side * (11 + r * 17);
+          col(g, AC.r, [3,0, tip,dy, 12,side*9, 21,side*16, -2,side*4]);
+          col(g, AC.y, [0,0, tip,dy, 8,side*6, 17,side*14, -1,side*3]);
+          col(g, AC.w, [0,0, tip*.81,dy*.81, 6,side*4]);
+        }
+        g.fillStyle = AC.y; ring(g, 9 * r, 0, 3 + 8 * r, 8 + 27 * r, 2.2 - r);
+        g.fillStyle = AC.w; star(g, 0, 0, 21 * (1 - r));
+      }
+    }
+    g.globalAlpha = fade;
+    at(g, x, 0, 0, s, function () { pike(g, p.big, false); });
+    if (go === 0 && !V.calmN) { g.fillStyle = AC.w; star(g, x - 1, 0, 8 * back); }
+  });
+} });
 both(function (big) { K.reg('achilles', big, { motion: big ? '창의 숲 끝에 금빛 창 꿰뚫기' : '한 적에게 다섯 번 쉬지 않고 찌르기',
-  cast: function (c) { open(c).dim(c.Z).castPose(AC.r).sfx('shout'); var q = tgt(c); c.q0 = q; c.fx('q4ac_plume', on({ id: c.u.id, x: c.ux, y: c.uy }, { s: cos(c.a0) < -0.1 ? -1 : 1, dur: c.Z + 0.4 })); c.at(c.Z - 0.4, function () { var z = q.id != null && c.pos(q.id) || [q.x, q.y]; c.fx('q4ac_final', { x: z[0], y: z[1], a: c.a0, big: big, hit: 0.4, dur: 0.95 }); c.sfx('charge'); }); },
-  beat: function (c, i, L) { var q = tgt(c), n = c.T.length; if (!L) { c.fx('q4ac_thrust', on(q, { a: c.a0 + (i % 2 ? 0.16 : -0.16) * (1 + (i % 3) * 0.6), o: (i % 3 - 1) * 5, keep: big ? c.Z - c.T[i] : 0.24, dur: (big ? c.Z - c.T[i] : 0.24) + 0.2 })); c.boom('stab').shake(0.15).stop(0.02); chips(c, [AC.y, AC.r], 3); return; } bang(c, big, 'slash', q.x, q.y, AC.w, [AC.y, AC.r, AC.w], c.a0, 0.9); } }); });
+  cast: function (c) {
+    open(c).dim(c.Z).castPose(AC.r).sfx('shout');
+    c.fx('q4ac_plume', on({ id: c.u.id, x: c.ux, y: c.uy }, { s: c.s, dur: c.Z + 0.4 }));
+    c.ready = c.fx('q4ac_final', on(tgt(c), { a: c.a0, first: true, hit: c.T[0], dur: c.T[0] + 0.08 }));
+  },
+  beat: function (c, i, L) {
+    var q = tgt(c), a = Math.atan2(q.y - c.uy, q.x - c.ux), last = c.Z - c.T[i], fan = big ? [-0.64,0.64,-0.33,0.33,0] : [-0.15,0.17,-0.26,0.1];
+    if (!L) {
+      if (!i && c.ready) c.ready.t = c.ready.dur;
+      c.fx('q4ac_thrust', on(q, { a: a + fan[i % fan.length], big: big, dur: big ? last + 0.05 : 0.24 }));
+      c.boom('stab').shake(0.15).stop(0.02); chips(c, [AC.y, AC.r], 3);
+      if (i === c.T.length - 2) {
+        c.spear = c.fx('q4ac_final', on(q, { a: a, big: big, hit: last, dur: last + 0.55 }));
+        c.at(last - 0.4, function () { c.sfx('charge'); });
+      }
+      return;
+    }
+    if (c.spear) { on(q, c.spear); c.spear.a = a; c.spear.strike = true; c.spear.t = c.spear.hit; }
+    bang(c, big, 'slash', q.x, q.y, AC.w, [AC.y, AC.r, AC.w], a, 0.9);
+  },
+  cancel: function (c) { if (c.ready) c.ready.t = c.ready.dur; if (c.spear) c.spear.t = c.spear.dur; }
+}); });
 
 // ───────── 도우마 ─────────
 var DO = { y: '#ffd86a', d: '#7a5a1c', i: '#bfefff', id: '#4a86b8', w: '#ffffff', p: '#ffc8d8' };

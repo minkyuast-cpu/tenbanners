@@ -197,21 +197,86 @@ function start(c, col, back) { if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c);
 function face(c) { var ex = 0, n = 0; if (c.u) c.near(c.u.x, c.u.y, 40, function (x) { ex += x; n++; }, 12); return n ? (ex / n < c.ux ? -1 : 1) : (c.dx < -0.01 ? -1 : 1); }
 
 // ───────── 드라큘라 · 붉은 달 아래 망토가 찢겨 박쥐가 된다 ─────────
-kind('dra_moon', { L: 0, draw: function (g, p, f, time, V, x, y) {
-  var a = env(f, 0.12, 0.3), e = out(u01(f / 0.3)), i, R = p.big ? 14 : 11;
-  g.save(); g.globalAlpha = a * 0.35; ob(g, x, y - 40, R + 5, R + 5, '#ff3a4a'); g.globalAlpha = a * 0.85; ob(g, x, y - 40, R, R, '#c81a2a'); g.globalAlpha = a; ob(g, x - R * 0.3, y - 43, R * 0.5, R * 0.42, '#e8404a');
-  g.globalAlpha = a * 0.95; [-1, 1].forEach(function (k) { var P = [[x, y - 18]]; for (i = 0; i <= 6; i++) { var an = (i / 6) * 1.4 * e; P.push([x + k * sin(an) * 26 * e, y - 18 + cos(an) * 22 - (i % 2 ? 0 : 6) * e]); } P.push([x, y + 4]); poly(g, P, '#1a0610'); });      // 활짝 편 망토
-  g.globalAlpha = a * 0.7; [-1, 1].forEach(function (k) { poly(g, [[x, y - 16], [x + k * 30 * e, y - 6], [x + k * 22 * e, y + 6], [x, y]], '#7a1024'); });
+kind('dra_moon', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var t = f * p.dur, hit = t - p.beat, calm = V.calmN, lean = p.lean || calm, big = p.big;
+  var a = env(f, 0.09, 0.42), spread = out(t / p.beat), rip = out(hit / 0.38), R = big ? 16 : 12;
+  g.save(); g.translate(x, y);
+  g.save(); g.translate(0, 4); g.scale(43 * spread, 14 * spread);
+  var pool = g.createRadialGradient(0, 0, 0, 0, 0, 1);
+  pool.addColorStop(0, '#26071e'); pool.addColorStop(0.68, '#2a081ee0'); pool.addColorStop(1, '#180c2100');
+  g.globalAlpha = a; ob(g, 0, 0, 1, 1, pool); g.restore();
+  // 이름과 상태 글자를 피해 한쪽에 달을 띄운다. 각성 때는 박자에 맞춰 달 그림자가 벗겨진다.
+  g.save(); g.translate(p.dir * 29, -28 - 10 * spread); g.scale(R, R);
+  var m = g.createRadialGradient(0, 0, 0.93, 0, 0, 2);
+  m.addColorStop(0, '#ff8153'); m.addColorStop(0.28, '#df183d88'); m.addColorStop(1, '#9b123300');
+  g.globalAlpha = a * (calm ? 0.5 : 0.95); ob(g, 0, 0, 2, 2, m);
+  m = g.createRadialGradient(-0.35, -0.48, 0.1, 0, 0, 1);
+  m.addColorStop(0, '#fff5ad'); m.addColorStop(0.6, '#ff6b46'); m.addColorStop(0.87, '#eb1535'); m.addColorStop(1, '#fff6ac');
+  g.globalAlpha = a; ob(g, 0, 0, 1, 1, m);
+  g.clip(); g.globalAlpha = a * 0.96;
+  ob(g, big ? 0 : 0.48, big ? -0.04 - 2 * rip : 0.17, 0.86, 0.86, '#1b0c24');
+  g.restore();
+  // 양쪽 옷자락이 무겁게 처졌다 위로 채이고, 끝이 뜯겨 날아간다.
+  var kick = calm ? 0 : sin(PI * u01(hit / 0.26)), lift = spread * spread;
+  for (var side = -1; side <= 1; side += 2) {
+    g.save(); g.scale(side, 1);
+    if (rip < 1) {
+      g.save(); g.translate(0, -7);
+      g.scale((big ? 1.17 : 1) * (0.2 + spread * 0.8) * (1 - rip * 0.55), big ? 1.12 : 0.88);
+      var h = 5 - 24 * lift - 10 * kick;
+      var silk = g.createLinearGradient(0, h, 5, 15);
+      silk.addColorStop(0, '#e43445'); silk.addColorStop(0.23, '#460926'); silk.addColorStop(0.68, '#130b20'); silk.addColorStop(1, '#880a25');
+      g.globalAlpha = a * (1 - rip * rip);
+      g.beginPath(); g.moveTo(0, -6); g.bezierCurveTo(15, -3, 24, h - 7, 46, h);
+      g.quadraticCurveTo(37, h + 4, 39, 4); g.quadraticCurveTo(31, -1, 28, 10);
+      g.quadraticCurveTo(20, 3, 14, 16); g.quadraticCurveTo(9, 9, 0, 11);
+      g.fillStyle = silk; g.fill(); g.lineWidth = 0.85; g.strokeStyle = '#ff6960'; g.stroke();
+      g.beginPath(); g.moveTo(2, -4); g.quadraticCurveTo(27, h, 39, 4);
+      g.quadraticCurveTo(24, h - 3, 2, -4); g.fillStyle = '#ae1739'; g.fill();
+      g.restore();
+    }
+    if (!lean && hit >= 0) for (var i = 0; i < (big ? 4 : 2); i++) {
+      var q = u01((hit - i * 0.035) / 0.62), flap = sin(q * 18 + i) * 1.9;
+      g.globalAlpha = env(q, 0.08, 0.41);
+      g.save(); g.translate(24 + i * 3 + (11 + 6 * i) * out(q), 3 - i * 5 - q * (23 + i * 4));
+      g.beginPath(); g.moveTo(0, 2.6);
+      for (var k = -1; k <= 1; k += 2) {
+        g.quadraticCurveTo(1.4 * k, -0.5, 3 * k, 0.9);
+        g.quadraticCurveTo(3 * k, -1.7, 6 * k, flap - 2);
+        g.quadraticCurveTo(3 * k, flap - 4, k, -1); g.lineTo(0, -1);
+        g.moveTo(0, 2.6);
+      }
+      g.fillStyle = '#16091e'; g.fill();
+      g.restore();
+    }
+    g.restore();
+  }
   g.restore();
 } });
-kind('dra_thread', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 문 자리에서 주인에게 흐르는 붉은 실
-  var o = at(V, p), a = f < 0.7 ? 1 : (1 - f) / 0.3, q = out(f); g.save(); g.globalAlpha = a * 0.8; g.strokeStyle = '#ff4a5a'; g.lineWidth = 1.4;
-  g.beginPath(); g.moveTo(o[0], o[1] - 8); g.quadraticCurveTo((o[0] + x) / 2, Math.min(o[1], y) - 26, o[0] + (x - o[0]) * q, o[1] - 8 + (y - 8 - o[1] + 8) * q); g.stroke(); g.restore();
+kind('dra_thread', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  // 한 곡선 위에서 앞뒤 끝을 모두 움직여 물린 자리에서 가슴까지 한 방울씩 당긴다.
+  var o = at(V, p), v = V.vu && V.vu[p.owner], q = u01((f - p.lag) / 0.73), u = u01((q - 0.48) / 0.52);
+  var dx = (v ? v.x * 16 + 8 : x) - o[0], dy = (v ? v.y * 16 + 4 : y - 4) - o[1];
+  var h = V.calmN ? 4 : 11 + 0.25 * Math.abs(dy), a = 1 - u01((f - p.lag - 0.73) / 0.13);
+  g.save(); g.translate(o[0], o[1] - 3); g.globalAlpha = a;
+  var px = dx * q, py = dy * q - h * 4 * q * (1 - q);
+  g.beginPath(); g.moveTo(dx * u, dy * u - h * 4 * u * (1 - u));
+  g.quadraticCurveTo(dx * (q + u) / 2, dy * (q + u) / 2 - h * 2 * (q + u - 2 * q * u), px, py);
+  g.strokeStyle = '#730c28'; g.lineWidth = 2; g.stroke(); g.strokeStyle = '#ff6662'; g.lineWidth = 0.85; g.stroke();
+  ob(g, px, py, 1.8, 1.8, '#ee163d'); ob(g, px - 0.5, py - 0.5, 0.85, 0.85, '#fff2c8');
+  g.restore();
 } });
 [false, true].forEach(function (big) {
   K.reg('dracula', big, { motion: big ? '하늘을 물들이고 박쥐 떼를 쏟기' : '망토를 펴 박쥐 떼로 흩어지기',
-    cast: function (c) { var B = start(c, '#e0304a', 'sink'); c.sfx('dark'); c.fx('dra_moon', { x: c.ux, y: c.uy, big: big, dur: B[0] + 1.4 }); if (big) c.wash('#3a0610', 0.12, 1.2); },
-    beat: function (c) { c.boom('curse').shake(0.16); c.hits(function (tx, ty, j, u) { c.burst(tx, ty - 0.4, ['#ff4a5a', '#7a1024', '#1a0610'], c.lite ? 2 : 4, { spd: 40, up: 30, life: 0.5 }); if (j < 4) c.fx('dra_thread', { x: c.ux, y: c.uy, tid: u && u.id, lx: tx, ly: ty, dur: 0.7 }); }, 8); c.light(c.ux, c.uy, 40, '#ff3a4a', 0.5, 0.5); } });
+    cast: function (c) { var B = start(c, '#e0304a', 'sink'); c.sfx('dark'); c.fx('dra_moon', { x: c.ux, y: c.uy, big: big, dir: face(c), lean: c.lite, beat: B[0], dur: B[0] + 1.4 }); if (big && !c.calm) c.wash('#3a0610', 0.12, 1.2); },
+    beat: function (c) {
+      c.boom('curse').shake(0.16);
+      c.hits(function (tx, ty, j, u) {
+        if (!c.calm) c.burst(tx, ty - 0.4, ['#ff4a5a', '#7a1024', '#1a0610'], c.lite ? 1 : 3, { spd: 40, up: 30, life: 0.32 });
+        if (j < (c.lite || c.calm ? 2 : 4)) c.fx('dra_thread', { x: c.ux, y: c.uy, owner: c.u && c.u.id, tid: u && u.id, lx: tx, ly: ty, lag: j * 0.04, dur: 0.7 });
+      }, 8);
+      c.light(c.ux, c.uy, 40, '#ff3a4a', 0.5, 0.5);
+    } });
 });
 
 // ───────── 탄지로 · 몸을 비틀어 솟구치는 물결 소용돌이 (납작한 고리가 아니라 올라가며 감기는 물줄기와 물마루)

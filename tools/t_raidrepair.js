@@ -6,7 +6,7 @@ module.exports=async function(page,shot,L){
   await page.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
   await L.newGame(page,{cls:'arc'});await L.closeAll(page);
   const gold=await ev(()=>{
-    const s=DS.G.save;DS.G.quiet=true;s.ver='8.7.14';s.gold=200000;s.gotMail=(s.gotMail||[]).concat('ny2027');      // 8.9.14 새해 우편은 이미 받은 것으로 둔다 (사과 편지 하나만 본다)
+    const s=DS.G.save;DS.G.quiet=true;s.ver='8.7.14';s.gold=200000;s.gotMail=(s.gotMail||[]).concat('ny2027');      // 8.9.15 새해 우편은 이미 받은 것으로 둔다 (사과 편지 하나만 본다)
     
     DS.giftMail(s);DS.showGiftMail(null);return s.gold;
   });

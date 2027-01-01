@@ -361,19 +361,135 @@ both('samyeong', function (big) {
       c.sfx(last2 ? 'slam' : 'punch').shake(last2 ? 0.26 : 0.1); if (last2) c.stop(0.05).light(c.ux, c.uy, 40, '#fff0d0', 0.5, 0.4); } };
 });
 
-// ── 장금: 아군 발치마다 놓인 작은 소반과 피어오르는 밥 김 ──
-kind('jg_table', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var w = V.vu && V.vu[p.tid], ox = w ? w.x * 16 + 8 : x, oy = w ? w.y * 16 + 4 : y, up = out(u01(f / 0.2)), a = fade(f, 0.1, 0.25), n = p.big ? 3 : 1, i;
-  g.save(); g.translate(ox + 9, oy + 6 - (1 - up) * 10); g.globalAlpha = a;
-  g.fillStyle = '#5a3420'; g.fillRect(-7, -2, 14, 3); g.fillRect(-6, 1, 1.6, 4); g.fillRect(4.4, 1, 1.6, 4);
-  for (i = 0; i < n; i++) { var bx = (i - (n - 1) / 2) * 5; g.fillStyle = '#f0e8d8'; g.beginPath(); g.arc(bx, -3, 2.6, PI, 0); g.fill(); g.fillStyle = '#fffaf0'; g.beginPath(); g.arc(bx, -4, 2, PI, 0); g.fill(); }
-  if (!V.calmN) for (i = 0; i < 3; i++) { var q = (f * 2 + i / 3) % 1; dot(g, (i - 1) * 3 + sin(q * 6) * 1.5, -8 - q * 14, 2 + q * 2, p.big && i === 1 ? '#ffd86a' : '#ffffff', a * (1 - q) * 0.6); }
-  g.restore();
+// ── 장금: 칼질한 자리에서 소반을 차리고, 한 술씩 뜰 때마다 아군의 밥 김이 오른다 ──
+var jgFood = ['#f45428','#9dda51','#ffbe37','#ef667c','#83ce57','#ff862c','#ffec88','#3db18a','#db452b'];
+function jgOval(g, x, y, w, h, col, edge) {
+  g.beginPath(); g.ellipse(x, y, w, h, 0, 0, TAU); g.fillStyle = col; g.fill();
+  if (edge) { g.strokeStyle = edge; g.lineWidth = 0.7; g.stroke(); }
+}
+kind('jg_table', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var t = p.t, big = p.big, calm = V.calmN, beat = p.step, b = t - p.at, a = fade(f, 0.06, 0.15);
+  var ink = '#351421', gold = '#ffdc7b', i, u, h, k, r = big ? 26 : 21;
+  g.translate(x + p.sx, y + p.sy + (calm ? 0 : 6 * (1 - out(t * 4))));
+  g.scale(0.92, 0.92);
+  g.lineJoin = g.lineCap = 'round'; g.globalAlpha = a;
+  jgOval(g, 0, 14, r, 4, 'rgba(36,15,13,.44)');
+  jgOval(g, 0, 14, r * 0.8, 1.7, 'rgba(40,7,21,.42)');
+  // 옻칠한 상의 굽은 다리와 놋쇠 테
+  for (i = -1; i <= 1; i += 2) {
+    g.save(); g.scale(i, 1); g.translate(r * 0.65, 0);
+    g.beginPath(); g.moveTo(0, 4); g.bezierCurveTo(-4, 9, 3, 10, 0, 14); g.lineTo(2, 14);
+    g.strokeStyle = ink; g.lineWidth = 4; g.stroke(); g.strokeStyle = '#bb5231'; g.lineWidth = 2; g.stroke();
+    g.fillStyle = gold; g.fillRect(-0.8, 12, 3.6, 1); g.restore();
+  }
+  jgOval(g, 0, 2.8, r, 9, '#4e1322', ink);
+  jgOval(g, 0, 1.8, r, 9, '#a33728');
+  jgOval(g, 0, 0, r, 9, big ? '#ac2929' : '#b85c32', gold);
+  jgOval(g, 0, 0, r - 2, 7.6, big ? '#7e1827' : '#763324', '#ed9657');
+  if (beat < 0) {
+    // 두 번 내리칠 때마다 도마 왼쪽으로 파가 한 쪽씩 튄다.
+    u = u01(t * 2); h = calm ? 3 : 9 * Math.abs(sin(2 * PI * u));
+    g.fillStyle = '#e7a461'; g.fillRect(-14, -5, 28, 10); g.fillStyle = '#ffdc92'; g.fillRect(-14, -5, 28, 8);
+    g.fillStyle = '#eeb46a'; g.fillRect(-12, 1.8, 17, 0.5); g.fillRect(-9, -4, 20, 0.5);
+    g.fillStyle = '#297139'; g.fillRect(-2, -3, 14, 4); g.fillStyle = '#9ed643'; g.fillRect(-2, -3, 14, 2.5);
+    g.fillStyle = '#e5ff9f'; g.fillRect(-2, -3, 7, 1.5);
+    for (i = 0; i < 3; i++) {
+      k = u01(u * 2 - i + 0.65);
+      if (k) jgOval(g, -3 - 4 * (i + k), -1 - (calm ? 0 : 6 * sin(k * PI)), 1.4, 2.1, '#e2ffb5', '#489740');
+    }
+    g.translate(0, -1 - h); g.rotate(h * 0.034);
+    g.fillStyle = ink; g.fillRect(5, -8, 13, 3); g.fillStyle = gold; g.fillRect(8, -8, 2, 3);
+    g.beginPath(); g.moveTo(-13, -8); g.lineTo(7, -8); g.lineTo(7, 0); g.quadraticCurveTo(-13, 2, -13, -8);
+    g.fillStyle = '#b3ced9'; g.fill(); g.lineWidth = 0.8; g.strokeStyle = ink; g.stroke();
+    g.strokeStyle = '#ffffff'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(-10, -2); g.quadraticCurveTo(-6, -0.5, 6, -1); g.stroke();
+    return;
+  }
+  // 뒤의 네 접시는 첫 술, 앞의 다섯 접시는 두 번째 회복 때. 각성의 세 번째는 김이 금빛으로 바뀐다.
+  for (i = 0; i < (big ? (beat ? 9 : 4) : 2); i++) {
+    u = i < 4 ? i * 0.033 : (i - 4) * 0.03;
+    k = calm || (beat && i < 4) || beat === 2 ? 1 : out((b - u) * 5);
+    if (!k) continue;
+    var dx = !big ? (i ? -13 : 13) : i < 4 ? (i < 2 ? -1 : 1) * (10 + i % 2 * 8) : (i - 6) * 8;
+    var dy = (!big ? 0 : i < 4 ? i % 2 * 3 - 4 : 6 - Math.abs(i - 6) * 1.7) - 9 * (1 - k);
+    jgOval(g, dx, dy, 3.7, 2.3, '#fffacc', ink);
+    jgOval(g, dx, dy - 1, 3, 1.6, jgFood[i], '#ffdc88');
+    g.fillStyle = '#fff6cd'; g.fillRect(dx - 1.6, dy - 2, 1.8, 0.8);
+    if (!V.lite) { g.fillStyle = jgFood[(i + 3) % 9]; g.fillRect(dx + 0.8, dy - 1.8, 1.1, 1.2); }
+  }
+  k = calm ? 0 : sin(PI * u01(b * 3));
+  g.translate(0, -1 - k * 2);
+  // 청자 사발에 고봉밥, 숟가락이 사발 안에서 비스듬히 들린다.
+  g.fillStyle = gold; g.fillRect(-3, 1, 6, 2);
+  g.beginPath(); g.moveTo(-8, -5); g.bezierCurveTo(-7, 5, 7, 5, 8, -5); g.closePath();
+  g.fillStyle = '#187172'; g.fill(); g.strokeStyle = ink; g.lineWidth = 1; g.stroke();
+  g.beginPath(); g.moveTo(-7, -5); g.quadraticCurveTo(-6, 4, 5, -1); g.lineTo(7, -5);
+  g.fillStyle = '#61d3c1'; g.fill();
+  jgOval(g, -3, -1.5, 2, 0.8, '#cbfff2');
+  jgOval(g, 0, -5, 8.3, 2.6, '#38777b', gold);
+  jgOval(g, 0, -6, 7, 3.2, '#fff0cf');
+  jgOval(g, -1, -7.5, 5.4, 2.4, '#ffffff');
+  if (!V.lite) {
+    g.fillStyle = '#eeddbf';
+    for (i = 0; i < 5; i++) g.fillRect(i * 2 - 5, -7 + sin(i * 5), 1, 0.7);
+  }
+  u = calm ? 0.65 : sin(PI * u01(b * 2.2)); h = -6 - u * 7;
+  g.beginPath(); g.moveTo(4 + u * 4, h); g.lineTo(16 + u * 3, h - 10 + u * 5);
+  g.strokeStyle = ink; g.lineWidth = 2.5; g.stroke(); g.strokeStyle = gold; g.lineWidth = 1.4; g.stroke();
+  jgOval(g, 4 + u * 4, h, 3.2, 1.6, '#e19335', '#fff6c6');
+  if (u > 0.1) jgOval(g, 4 + u * 4, h - 1, 2.6, 1.4, '#ffffff');
+  g.globalAlpha = a * 0.8; h = calm ? 10 : 10 + 7 * k;
+  for (i = -1; i <= 1; i += V.lite ? 2 : 1) {
+    g.beginPath(); g.moveTo(i * 4, -9);
+    var curl = calm ? 4 : 4 + sin(t * 8 + i) * 2;
+    g.bezierCurveTo(i * 4 + curl, -13, i * 4 - curl, -7 - h, i * 5, -9 - h);
+    g.bezierCurveTo(i * 4 - curl * 0.6, -7 - h, i * 4 + curl + 4, -12, i * 4, -9);
+    g.fillStyle = beat === 2 ? gold : '#fffbe6'; g.fill();
+  }
+} });
+// 회복한 이의 발치에만 작은 상을 놓고, 마지막 방어 증가는 금빛 방패로 보인다.
+kind('jg_portion', { L: 1, ink: true, draw: function (g, p, f, time, V) {
+  var w = V.vu && V.vu[p.tid]; if (!w || w.gone || w.dying >= 0) return;
+  var a = fade(f, 0.14, 0.36), u = V.calmN ? 0.6 : out(f), guard = p.big && p.fin;
+  var gold = '#ffdf78', fill = guard ? gold : '#8bffb8';
+  g.translate(w.x * 16 + 6, w.y * 16 + 13); g.scale(0.72, 0.72);
+  g.globalAlpha = a;
+  g.fillStyle = '#551c1b'; g.fillRect(-5, 1, 1.4, 3.5); g.fillRect(3.6, 1, 1.4, 3.5);
+  jgOval(g, 0, 0, 6, 1.7, '#912b26', gold);
+  jgOval(g, 0, -1, 3.6, 2, '#49adac', '#313337');
+  jgOval(g, 0, -2.6 - (1 - u) * 2, 3.6, 1.6, '#fffde4', gold);
+  if (!guard && !p.heart) return;
+  g.translate(9 + u * 3, -3 - u * 5); g.scale(0.6 + u * 0.3, 0.6 + u * 0.3);
+  g.beginPath();
+  if (guard) { g.moveTo(-4, -3); g.lineTo(0, -4.5); g.lineTo(4, -3); g.quadraticCurveTo(4, 2, 0, 4); g.quadraticCurveTo(-4, 2, -4, -3); }
+  else { g.moveTo(0, 3); g.bezierCurveTo(-9, -2, -2, -6, 0, -2); g.bezierCurveTo(2, -6, 9, -2, 0, 3); }
+  g.strokeStyle = guard ? '#803615' : '#164936'; g.lineWidth = 1.2; g.stroke(); g.fillStyle = fill; g.fill();
+  g.fillStyle = '#ffffe7'; g.fillRect(-2.5, -2, 1.6, 1.5);
 } });
 both('janggeum', function (big) {
   return { motion: big ? '아홉 첩 반상을 차리기' : '아군마다 소반을 차리기',
-    cast: function (c) { open(c, '#ffb07a', big ? 2.2 : 2, 'heal'); },
-    beat: function (c, i) { if (i) { c.sfx('heal'); return; } c.sfx('heal').light(c.ux, c.uy, 50, '#fff4e0', 0.5, 1); (c.ids || []).slice(0, c.lite ? 4 : 9).forEach(function (id) { var q = c.pos(id); if (q) c.fx('jg_table', { x: q[0], y: q[1], tid: id, big: big, dur: last('janggeum', big) + 0.6 }); }); } };
+    cast: function (c) {
+      open(c, '#ffb07a', big ? 2.2 : 2, 'heal');
+      // 아군과 숫자를 가리지 않게 덜 붐비는 쪽에 한 번만 자리를 잡는다.
+      var V = c.V, sx = 28, sy = 25, best = Infinity;
+      for (var j = 0; j < 4; j++) {
+        var dx = j % 2 ? -28 : 28, dy = j < 2 ? 25 : -32, cost = j < 2 ? 0 : 4;
+        var x = c.ux * 16 + 8 + dx, y = c.uy * 16 + 8 + dy;
+        if (V.cam && (x - V.cam.x < 25 || x - V.cam.x > V.W / V.k - 25 || y - V.cam.y < 25 || y - V.cam.y > V.H / V.k - 17)) cost += 100;
+        for (var id in V.vu) {
+          var w = V.vu[id];
+          if (!w.gone && Math.abs(w.x * 16 + 8 - x) < 29 && Math.abs(w.y * 16 + 5 - y) < 18) cost += w.u.side === c.u.side ? 3 : 1;
+        }
+        if (cost < best) { best = cost; sx = dx; sy = dy; }
+      }
+      c.soban = c.fx('jg_table', { x: c.ux, y: c.uy, big: big, step: -1, at: 0, sx: sx, sy: sy, dur: last('janggeum', big) + 0.68 });
+    },
+    beat: function (c, i, fin) {
+      if (c.soban) { c.soban.step = i; c.soban.at = c.soban.t; }
+      c.sfx('heal').light(c.ux, c.uy + 0.9, 34, big && fin ? '#ffdc80' : '#bdffb8', 0.32, 0.5);
+      c.hits(function (x, y, n, w) {
+        if (w.role !== 'shade') c.fx('jg_portion', { x: x, y: y, tid: w.id, big: big, fin: fin, heart: w.hp < w.mhp, dur: fin ? 0.64 : big ? 0.49 : 0.79 });
+      }, c.lite ? 4 : 9);
+    } };
 });
 
 // ── 정약용: 나무 기둥 거중기의 도르래와 사방으로 뻗은 밧줄 갈고리 ──

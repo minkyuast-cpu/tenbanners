@@ -94,7 +94,7 @@ module.exports = async function(page, shot, L) {
     await page.evaluate(()=>fetch('manifest.webmanifest?clock=1',{method:'HEAD',cache:'no-store'}));
     A(clock===1 && online>=2, '레이드 시계와 온라인 설정은 계속 서버에서 읽는다');
     await L.newGame(page,{cls:'inf',name:'바람'});
-    // 8.9.14: 모두에게 가는 우편(새해 선물)이 살아 있으면 다음에 열 때 편지가 더해져 저장이 달라진다. 이미 받은 것으로 두고 대조한다.
+    // 8.9.15: 모두에게 가는 우편(새해 선물)이 살아 있으면 다음에 열 때 편지가 더해져 저장이 달라진다. 이미 받은 것으로 두고 대조한다.
     await page.evaluate(()=>{const s=DS.G.save;s.gotMail=(s.gotMail||[]).concat(DS.GIFT_MAIL.filter(g=>g.all).map(g=>g.id));DS.ui.persist();});
     // 실제 탭을 닫을 때의 마지막 자동 저장(위치·시간)까지 마친 다음부터 바이트 단위로 대조한다.
     await page.goto(url+'park');

@@ -231,32 +231,117 @@ X.kind('dd_ray', { L: 1, draw: function (g, p, f, time, V, x, y) {
     } });
 });
 
-// ── 강감찬: 터진 둑에서 쏟아진 푸른 물길이 땅을 가로지른다 ──
-X.kind('gk_flood', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var x1 = tx(p.x1), y1 = tx(p.y1), q = out(u01(f / 0.4)), a = f < 0.6 ? 1 : (1 - f) / 0.4, dx = x1 - x, dy = y1 - y, L = sqrt(dx * dx + dy * dy) || 1, nx = -dy / L, ny = dx / L, w = p.w || 9, i;
-  g.save(); g.globalAlpha = a * 0.7; g.fillStyle = '#3a9ae8'; g.beginPath();
-  for (i = 0; i <= 12; i++) { var k = i / 12 * q, o = w * (1 + 0.25 * sin(k * 14 + time * 6)); g[i ? 'lineTo' : 'moveTo'](x + dx * k + nx * o + (p.side || 0) * nx * 6, y + 2 + dy * k + ny * o + (p.side || 0) * ny * 6); }
-  for (i = 12; i >= 0; i--) { var k2 = i / 12 * q, o2 = w * (1 + 0.25 * sin(k2 * 14 + time * 6 + 2)); g.lineTo(x + dx * k2 - nx * o2 + (p.side || 0) * nx * 6, y + 2 + dy * k2 - ny * o2 + (p.side || 0) * ny * 6); }
-  g.fill();
-  var hx = x + dx * q + (p.side || 0) * nx * 6, hy = y + dy * q + (p.side || 0) * ny * 6; blob(g, hx, hy - 4, 10, 8, '#dff4ff', a * 0.9, 0.2, time * 5, 12);
+// ── 강감찬: 두 둑의 자루가 풀리면 갈라졌던 물길이 한 줄기로 만난다 ──
+(function () {
+var R = Math.round, deep = '#092f62', blue = '#1264af', surf = '#1fb2de', mint = '#79f4f4', foam = '#f3ffff';
+X.kind('gk_dam', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var q = u01(p.t / p.hold), b = u01((p.t - p.hold) / 0.32), k = V.calmN ? 0 : b;
+  g.save(); g.translate(R(x + p.dx * 11 + p.dy * p.off), R(y + 5 + p.dy * 11 + Math.abs(p.dx) * p.off));
+  function box(x, y, w, h, c) { g.fillStyle = c; g.fillRect(x, y, w, h); }
+  g.globalAlpha = (1 - b) * u01(f * 7);
+  var h = R(6 + q * 14);
+  box(-8, -h, 16, h, blue); box(-8, -h, 16, 4, surf); box(-7, -h, 14, 1, foam); box(1, 2 - h, 4, 1, mint);
+  for (var i = 0; i < 6; i++) {
+    var j = i >> 1, a = R((i % 2 ? 1 : -1) * (4 + k * (8 + j * 3)) + p.dx * k * 11) - 4;
+    var z = R(-4 - j * 5 - k * (12 - 3 * j) + k * k * 24 + p.dy * k * 11);
+    a += j % 2 ? -1 : 0;
+    box(a, z + 1, 9, 5, '#301e26'); box(a + 1, z, 7, 5, '#7f4935'); box(a + 2, z, 5, 3, '#c1844d');
+    if (j === 2) { box(a, z - 2, 8, 3, '#4f2d22'); box(a, z - 2, 8, 1, '#d39759'); box(a + 6, z - 1, 1, 1, '#ffe3a5'); }
+    box(a + 2, z, 4, 1, '#ffcd77'); box(a + 6, z + 2, 1, 1, '#4b3730');
+    if (j === 2 && q > 0.54) {
+      box(a + 1, z - 1, 4, R(q * 6), surf); box(a + 2, z - 1, 2, R(q * 4), mint);
+    }
+  }
   g.restore();
 } });
-X.kind('gk_dam', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a = f < 0.5 ? 1 : (1 - f) / 0.5, br = f > 0.4 ? (f - 0.4) / 0.6 : 0;
-  g.save(); g.translate(x + p.dx * 12, y - 6); g.globalAlpha = a; g.fillStyle = '#7a6a50';
-  for (var i = 0; i < 5; i++) { var o = br * (i - 2) * 6; g.fillRect(-10 + i * 4 + o, -6 + br * hs(i, 3) * 10, 4, 12); }
+// 물 밑은 발 아래로, 마루와 흰 거품만 발 앞으로 보낸다. 물길이 끝나면 잔물결도 그친다.
+X.kind('gk_flood', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var zone = p.zid && V.skZone[p.zid], calm = V.calmN, t = p.t, w = p.ln, u = p.zid ? 1 : u01(t / 0.37);
+  if (p.zid && !zone) return;
+  var n = R(w * u), r = p.side * u01((p.dur - t - 0.1) / 0.25), speed = calm ? 12 : zone ? 30 : 88;
+  var a = zone ? fade(f, 0.1, 0.1) * (0.56 + zone.pulse * 0.3) : u01((1 - f) * 4);
+  g.save(); g.translate(x, y + (zone ? 0 : 2)); g.transform(p.dx, p.dy, p.dy, Math.abs(p.dx), 0, 0);
+  function branch(k) { return R(r * (5 + 6 * sin(PI * k / w))); }
+  var step = V.lite || zone ? 4 : 2;
+  for (var i = 0; i < n; i += step) {
+    var d = i - t * speed, mid = branch(i), h = zone ? 6 : (p.side ? 4 : 9) + R(1.4 * sin(d * 0.22) + sin(d * 0.47));
+    var span = Math.min(step, n - i);
+    g.globalAlpha = a; g.fillStyle = deep; g.fillRect(i, mid - h, span, h * 2 + 2);
+    g.fillStyle = blue; g.fillRect(i, mid - h, span, h * 2);
+    g.fillStyle = surf; g.fillRect(i, mid - h, span, h + R(2 * sin(d * 0.29)));
+    g.fillStyle = mint; g.fillRect(i, mid - h, span, 1); g.fillRect(i, mid + h - 1, span, 1);
+  }
+  g.globalAlpha = a; g.fillStyle = foam;
+  for (i = 0; i < (V.lite ? 8 : 22); i++) {
+    var pos = R((hs(i, 4) * w + speed * t * (1 + hs(i, 1))) % w);
+    if (pos < n) g.fillRect(pos, branch(pos) + R((hs(i, 3) - 0.5) * (p.side ? 6 : 11)), Math.min(n - pos, 2 + i % 7), 1);
+  }
   g.restore();
 } });
+X.kind('gk_break', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var u = u01(p.t / 0.37), fall = u01((p.t - 0.28) / 0.27), calm = V.calmN;
+  var size = (p.side ? 0.74 : p.big ? 1.23 : p.fin ? 1.05 : 0.88) * (calm ? 0.7 : 1);
+  var head = R((p.ln - 8) * u), b = R(p.side * (5 + 6 * sin(PI * u)));
+  g.save(); g.translate(x, y + 3); g.transform(p.dx, p.dy, p.dy, Math.abs(p.dx), 0, 0); // 뒤따르는 잔물결은 물길을 따라 발등에만 닿게 한다.
+  g.globalAlpha = (1 - fall) * 0.85;
+  for (var j = 0; j < (V.lite || calm ? 3 : 8); j++) {
+    var m = R((hs(j, 5) * p.ln + p.t * 104) % p.ln);
+    if (m >= head) continue;
+    var v = R(p.side * (5 + 6 * sin(PI * m / p.ln)) + (p.side ? 3 : 5) + sin(j * 5 + m * 0.09) * 2);
+    g.fillStyle = surf; g.fillRect(m, v - 2, 12, 3);
+    g.fillStyle = mint; g.fillRect(m + 3, v - 2, 8, 1);
+    g.fillStyle = foam; g.fillRect(m + 10, v - 3, 5, 1); g.fillRect(m + 13, v - 5, 1, 2);
+  }
+  g.translate(head, b);
+  g.globalAlpha = (1 - fall * fall) * 0.34;
+  var sy = size * (0.6 + 0.4 * sin(PI * u * 0.8)) * (1 - fall * 0.86), sx = Math.min(size, (head + 6) / 39);
+  function fill(c, pts) {
+    g.fillStyle = c; g.beginPath();
+    for (var i = 0; i < pts.length; i += 2) g.lineTo(R((pts[i] - Math.min(0, pts[i + 1]) * (u - 0.58) * 0.43) * sx), R(pts[i+1] * sy));
+    g.fill();
+  }
+  fill(deep, [-39,4,-28,1,-21,-3,-17,-8,-14,-15,-10,-18,-3,-19,4,-16,7,-10,3,-11,0,-8,1,-4,9,0,10,5,4,8,-18,7]);
+  fill(blue, [-39,3,-23,-2,-14,-13,-5,-17,3,-14,-1,-12,-3,-7,1,-2,9,2,4,6,-12,6]);
+  fill(surf, [-35,3,-23,-3,-15,-14,-8,-17,2,-14,-6,-11,-12,-4,-10,-10,-17,0,-9,-1,-17,3,-6,1,2,4,-20,5]);
+  g.globalAlpha = (1 - fall * fall) * 0.95;
+  fill(mint, [-30,0,-21,-5,-16,-14,-8,-19,-1,-18,6,-15,8,-10,4,-13,4,-9,0,-12,-6,-13,-14,-6,-10,-13,-18,-4]);
+  fill(foam, [-24,-3,-17,-12,-16,-15,-12,-15,-11,-19,-5,-20,-4,-18,1,-19,3,-16,6,-16,8,-11,5,-14,2,-14,1,-16,-3,-15,-8,-17,-14,-12,-12,-15]);
+  fill(surf, [-13,4,-8,0,-7,-7,-3,-10,-6,-6,-4,-2,0,0,-5,-1]);
+  fill(mint, [-26,5,-12,4,-3,1,-6,4,3,1,6,-4,7,0,12,-2,8,5,4,7,-10,6]);
+  fill(foam, [-17,6,0,4,4,2,3,4,10,1,7,5,3,6]);
+  if (!calm) for (var l = 0; l < (V.lite ? 4 : 11); l++) {
+    var roll = (hs(l, 14) + p.t * 2.44) % 1;
+    g.fillStyle = l % 2 ? mint : foam;
+    g.fillRect(R((8 + hs(l, 5) * 9 - roll * 39) * sx), R((6 - sin(roll * 5) * 2 - hs(l, 7) * 3) * sy), 2 + l % 4, 1 + l % 2);
+  }
+  if (!calm) for (var i = 0; i < (V.lite ? 5 : 15); i++) {
+    var k = (hs(i, 9) + p.t * 2.3) % 1;
+    g.fillStyle = i % 3 ? foam : mint;
+    g.fillRect(R((2 + hs(i, 6) * 14 - k * 36) * sx), R(-(4 + (15 + 9 * hs(i, 8)) * 4 * k * (1-k)) * sy), 1 + i % 2, 1 + i % 3);
+  }
+  g.restore();
+} });
+function run(c, kind, dur, side, fin, big, zid) {
+  var T = c.tiles, a = T[0], b = T[T.length - 1]; if (!a) return;
+  var dx = T.length > 1 ? T[1][0] - a[0] : R(c.dx), dy = T.length > 1 ? T[1][1] - a[1] : R(c.dy);
+  c.fx(kind, { x: a[0] - dx / 2, y: a[1] - dy / 2, x1: b[0], y1: b[1], dx: dx, dy: dy, ln: T.length * 16, side: side, fin: fin, big: big, zid: zid, dur: dur });
+}
 [false, true].forEach(function (big) {
-  var S = DS.SKILLS[DS.wiUlt('gangkamchan', big)], B = S.beats, L0 = S.len;
+  var B = DS.SKILLS[DS.wiUlt('gangkamchan', big)].beats;
   K.reg('gangkamchan', big, { motion: big ? '두 갈래 물길을 터뜨려 모으기' : '막은 둑을 터뜨려 물길로 쓸기',
-    cast: function (c) { con(c); c.dim(B[B.length - 1] + 0.6).castPose('#3a9ae8').sfx('water'); c.fx('gk_dam', { x: c.ux, y: c.uy, dx: c.dx, dur: B[0] + 0.3 }); },
+    cast: function (c) {
+      con(c); c.dim(B[B.length - 1] + 0.6).castPose('#3a9ae8').sfx('water');
+      for (var i = 0; i < (big ? 2 : 1); i++) c.fx('gk_dam', { x: c.ux, y: c.uy, dx: c.dx, dy: c.dy, off: big ? i ? 9 : -9 : 0, hold: B[i], dur: B[i] + 0.32 });
+    },
     beat: function (c, i, L) {
-      var x1 = c.ux + c.dx * L0, y1 = c.uy + c.dy * L0;
-      if (big && i < 2) c.fx('gk_flood', { x: c.ux, y: c.uy, x1: x1, y1: y1, side: i ? 1 : -1, w: 6, dur: 0.8 }); else c.fx('gk_flood', { x: c.ux, y: c.uy, x1: x1, y1: y1, w: big ? 11 : 9, dur: 0.8 });
+      var side = big && !L ? i ? 1 : -1 : 0;
+      run(c, 'gk_flood', L ? 0.72 : B[B.length - 1] - B[i] + 0.1, side);
+      run(c, 'gk_break', 0.55, side, L, big);
       c.hits(function (x, y) { c.burst(x, y, ['#3a9ae8', '#dff4ff'], c.lite ? 2 : 4, { spd: 50, up: 40, life: 0.45, grav: 120 }); }, 8); c.sfx('water').shake(L ? 0.22 : 0.12);
-    } });
+    },
+    zone: function (c, e) { run(c, 'gk_flood', e.dur, 0, false, big, e.zid); } });
 });
+})();
 
 // ── 왕건: 배에서 뛰어내리는 수군, 상륙 자리의 물보라 (병사는 소환수 그림) ──
 X.kind('wg_ship', { L: 1, draw: function (g, p, f, time, V, x, y) {

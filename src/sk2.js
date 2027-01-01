@@ -446,7 +446,14 @@ V.handle1 = function (e, sim) {
     function spark(id, c) { var v = sim.byId[id]; if (v && me.onScreen(v.x, v.y)) put({ k: 'sk2_spark', L: 1, sd: v.x * 3 + v.y, tid: id, lx: v.x, ly: v.y, x: v.x, y: v.y, t: 0, dur: 0.32, c: c }); }
     if (e.t === 'blink' && e.x == null) { u = sim.byId[e.id]; if (e.to) { e.x = e.to[0]; e.y = e.to[1]; } else if (u) { e.x = u.x; e.y = u.y; } }      // 자리 옮김을 알릴 때 x · y 를 빠뜨리면 화면의 몸이 사라진다: 여기서 채운다
     if (!F) return h1.apply(this, arguments);
-    if (e.t === 'sk2Pet') {
+    if (e.t === 'sk2Swap') {
+      // 같은 박자에 다른 기술로 밀릴 수도 있다. 실제 교환이 성립한 두 칸만 연결한다.
+      u = sim.byId[e.id];
+      var skill = u && DS.SKILLS[u.ult], hero = skill && K.HERO[skill.wi];
+      k = hero && hero.swapFx;
+      if (k && X.KINDS[k] && (this.onScreen(e.from[0], e.from[1]) || this.onScreen(e.to[0], e.to[1])))
+        put({ k: k, L: 1, x: e.from[0], y: e.from[1], tx: e.to[0], ty: e.to[1], t: 0, dur: 0.4 });
+    } else if (e.t === 'sk2Pet') {
       var D = K.PET[e.pet] || {}; C = colors(null, e.pet);
       (e.ids || []).forEach(function (id, i) { u = sim.byId[id]; if (!u) return;
         if (u.clone) { try { var ow = sim.byId[u.clone]; if (ow) u.arLook = DS.unitSpriteName(ow); } catch (x) {} }      // 분신은 부른 이의 모습으로
