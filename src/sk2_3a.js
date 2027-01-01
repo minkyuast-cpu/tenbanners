@@ -389,7 +389,7 @@ function bgDraw(G, g, V, kind, cx, cy, gx, gy, rot, sc, a, tail) {      // 그�
   G.glow(g, cx, cy, 12 * sc, BG.C[kind], 0.3); g.translate(cx, cy); g.rotate(rot); g.scale(sc * (kind < 2 ? 1 : 0.86), sc * (kind < 2 ? 1 : 0.86)); g.lineJoin = 'round'; bgPart(G, g, kind, 0); g.restore();
 }
 // 여는 장면: 퐁 터지는 색 연기와 별, 쓰는 이 둘레에 떠서 도는 네 조각
-X.kind('bg_open', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+X.kind('a3bg_open', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   var G = K.G; if (!G) return; var t = f * p.dur, k = G.back(u01(t / 0.16)), a = u01((p.dur - t) / 0.06), i, an, e = u01(t / 0.3);
   if (e < 1) { for (i = 0; i < 4; i++) G.dust(g, x + cos(i * 1.57 + 0.6) * 10 * e, y - 6 + sin(i * 1.57 + 0.6) * 6 * e - 8 * e, e, i + 2, 0.45 * (1 - e), 0, [['#a82a5a', '#ff7aa8', '#ffd0e0'], ['#2a6a98', '#7ad0ff', '#d8f4ff'], ['#a8882a', '#ffe36a', '#fff8c8'], ['#3a8a32', '#8aff7a', '#d8ffd0']][i]);
     G.ring(g, x, y + 4, 6 + 30 * out(e), BG.y, (1 - e) * (1 - e), { w: 2.4 }); if (!V.lite) G.sparks(g, x, y - 8, e, 3, '#ffffff', { n: 8, r: 26, up: 0.4, len: 4 }); }
@@ -444,7 +444,7 @@ X.kind('bg_fin', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   K.reg('buggy', big, { motion: big ? '조각난 몸 사이로 빨간 폭탄 굴리기' : '몸을 조각내 날리고 빨간 코 띄우기',
     cast: function (c) { con(c); c.dim(B[1] + 0.9).sfx('whoosh'); K.G.buzz(c, [10, 20, 10, 20, 10, 20, 10]);
       var ex = c.ux + c.dx * 6, ey = c.uy + c.dy * 6, o = c.bgo = [c.ux, c.uy, c.dx, c.dy], dx = c.dx, dy = c.dy;
-      c.fx('bg_open', { x: o[0], y: o[1], dur: B[0] - 0.18 }); c.fx('sk2_say', { x: o[0], y: o[1], tid: c.u.id, lx: o[0], ly: o[1], T: '축제다!', s: dx < -0.05 ? -1 : 1, dur: 0.7 });
+      c.fx('a3bg_open', { x: o[0], y: o[1], dur: B[0] - 0.18 }); c.fx('sk2_say', { x: o[0], y: o[1], tid: c.u.id, lx: o[0], ly: o[1], T: '축제다!', s: dx < -0.05 ? -1 : 1, dur: 0.7 });
       c.fx('bg_nose', { x: o[0] + dx * 2, y: o[1] + dy * 2, d: 0.1, dur: 5 });
       [0, 1].forEach(function (k) { c.at(B[0] - 0.2 + k * 0.03, function (c2) { c2.fx('bg_part', { x: o[0], y: o[1], x1: ex - dx * k * 0.5 + (k ? 0.45 : -0.45) * dy, y1: ey - dy * k * 0.5 + (k ? -0.45 : 0.45) * dx, h: 6 + k * 6, kind: k, s: 1, go: 0.26, dur: B[1] - B[0] + 0.35 - k * 0.03 }); c2.sfx('slash'); }); });
       [2, 3].forEach(function (k) { c.at(B[1] - 0.22 + (k - 2) * 0.03, function (c2) { c2.fx('bg_part', { x: o[0], y: o[1], x1: ex - dx * k * 0.5 + (k % 2 ? 0.45 : -0.45) * dy, y1: ey - dy * k * 0.5 + (k % 2 ? -0.45 : 0.45) * dx, h: 16 + (k - 2) * 6, kind: k, s: k % 2 ? 1 : -1, go: 0.26, dur: 0.37 - (k - 2) * 0.03 }); }); }); },
