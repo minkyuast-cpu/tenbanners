@@ -20,7 +20,7 @@ module.exports=async function(p,shot,L){
   check(await ev(()=>{
     const field=document.querySelector('.fv-fight:not(.ghost)');
     const choices=[...field.querySelectorAll('[data-return]')];
-    return b.win==='enemy' && field.querySelector('[data-rewind]').textContent==='44초 다시 지휘마지막 맞대결' &&
+    return b.win==='enemy' && field.querySelector('[data-rewind]').textContent==='44초 다시 지휘마지막 맞대결방어 : 돌파' &&
       choices.map(k=>[k.dataset.return,k.querySelector('strong').textContent,k.querySelector('em').textContent].join()).join('|')==='14,5,5|24,4,2|34,1,2';
   }),'추천, 처음부터 다시 도전과 겹치지 않는 각 지휘 직전의 생존 수');
   for(const [width,height] of [[320,640],[390,844],[844,390],[320,640]]){
@@ -65,6 +65,7 @@ module.exports=async function(p,shot,L){
     const hp=Math.round(b.decision.ally.hp/1000)/10;
     return f.querySelector('.fv-report p').innerText.includes('생존　우리 1명 : 상대 1명\n체력 비율 합　우리 '+hp+'% : 상대 100%') && b.how==='time' && b.win==='enemy' && b.A[0].hp>0 && list &&
       [...list.querySelectorAll('button')].map(k=>k.dataset.return).join()==='14,24,34,44,54,64,74' &&
+      [...list.querySelectorAll('.fv-orders')].every(k=>k.textContent==='방어 : 방어' && k.scrollWidth<=k.clientWidth) &&
       list.scrollWidth<=list.clientWidth && f.querySelector('[data-rewind]').textContent.includes('84초');
   }),'탈락 없는 시간 패배도 첫 지휘와 마지막 추천을 뺀 일곱 번만 표시');
   await shot('time');
