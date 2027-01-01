@@ -616,22 +616,49 @@ kind('ss_rain',{ L:1, ink:true, draw:function(g,p,f,time,V,x,y){
   }
   g.globalAlpha=1;
 } });
+// 냄새가 퍼지는 자리 (바닥): 던지기 전에 화살이 떨어질 둘레가 먼저 켜지고, 미끼가 놓이면 따뜻한 빛과 오므라드는 냄새 고리가 적을 부른다.
+//   다 쏜 뒤에는 그을린 흙과 박힌 화살, 흙먼지와 금빛 가루가 천천히 걷힌다
+kind('ss_zone', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G) return; var t = f * p.dur, a = min(1, t * 6) * u01((p.dur - t) / 1.2), on = sg(t, p.go - 0.05, p.go + 0.2), z = u01((t - p.fin) / 0.3), R = p.pot ? 52 : 44, i, k, b, q;
+  g.save(); g.globalAlpha *= a;
+  G.ring(g, x, y + 4, R * G.back(u01(t / 0.3)), SS.gold, 0.7 * (1 - z), { w: 1.6 }); G.glow(g, x, y + 4, R * 1.2, SS.gold, (0.16 + 0.3 * on) * (1 - z * 0.7), 0.5);
+  if (on > 0 && z < 1) for (i = 0; i < 2; i++) { k = (G.t(V, t) * 0.9 + i * 0.5) % 1; G.ring(g, x, y + 4, (p.pot ? 100 : 82) * (1 - k) + 8, SS.steam, on * (1 - z) * sin(PI * k) * 0.5, { w: 1.2, core: false }); }
+  if (on > 0 && z < 1 && !V.lite) G.embers(g, x, y, R * 1.6, 40, G.t(V, time), 5, SS.hot, 7, on * (1 - z) * 0.8);
+  if (z > 0) { G.soft(g, x, y + 5, R * 1.5, '#241a10', 0.7 * z, 0.6); G.soft(g, x, y + 5, R, '#100c08', 0.7 * z, 0.6);
+    for (i = 0; i < (V.lite ? 4 : 7); i++) { b = i * 0.9 + 0.4; q = 0.35 + 0.6 * hs(i, 3); g.globalAlpha = a * z; ssArrow(g, x + cos(b) * R * q, y + 4 + sin(b) * R * q * 0.55, 1.05 + (hs(i, 5) - 0.5) * 0.5, i % 3 === 0); }
+    g.globalAlpha = a; k = u01((t - p.fin) / 2.3); G.dust(g, x - 14, y + 4, k, 3, 0.8 * (1 - k * k), true); G.dust(g, x + 22, y + 8, k, 9, 0.7 * (1 - k * k), false);
+    if (!V.lite) G.embers(g, x, y + 8, R * 1.5, 30, G.t(V, time), 2, SS.gold, 6, z); }
+  g.restore(); g.globalAlpha = 1;
+} });
+// 꽂히는 순간 (한 조각이 모두 그린다): 맞은 적마다 금빛 섬광, 마지막 소나기는 가운데서 두 겹 고리와 흙먼지가 퍼진다
+kind('ss_hit', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G) return; var j, q, k = out(f), a = (1 - f) * (1 - f);
+  for (j = 0; j < p.Q.length; j++) { q = [p.Q[j][0] * 16 + 8, p.Q[j][1] * 16]; G.hit(g, q[0], q[1], p.last ? 19 : 13, f, SS.gold, j + p.i); if (!V.lite) G.sparks(g, q[0], q[1], f, j + p.i * 3, SS.hot, { n: p.last ? 8 : 4, r: p.last ? 28 : 16, up: 0.5, len: 5, w: 1.2 }); }
+  if (p.last) { G.ring(g, x, y + 4, 14 + 80 * k, SS.gold, a, { w: 5 * (1 - f) + 1 }); G.ring(g, x, y + 4, 8 + 52 * k, W, a * 0.8, { w: 1.8 }); if (!V.lite) G.lines(g, x, y - 4, 20 + 24 * k, 40 + 50 * k, 12, 6, SS.hot, (1 - f) * 0.6, 0.6); G.debris(g, x, y + 2, f, 4, '#8a6a48', { n: V.lite ? 4 : 8, r: 44, h: 24, s: 3 }); }
+  else if (p.land) { G.ring(g, x, y + 4, 6 + 34 * k, SS.hot, a, { w: 2 }); G.puff(g, x, y + 6, f, 3, '#d8c8a0', 0.5, { n: 5, r: 16, s: 6, rise: 4, flat: 1 }); }
+  g.globalAlpha = 1;
+} });
 two('sasha', function (id, big, B) { reg(id, big, { motion: big ? '솥을 내려놓고 나무 위에서 쏘기' : '감자 작은 쪽을 던지고 쏘기',
   cast: function(c){
     con(c);
     var e=B[B.length-1];
-    c.dim(e+.7).castPose(SS.hot).sfx('open');
+    c.dim(e+1.3).castPose(SS.hot).sfx('open'); K.G.buzz(c, 14);
+    c.ssz=c.fx('ss_zone',{ x:c.cx,y:c.cy,pot:big,go:B[0],fin:e,dur:e+2.6 });
+    c.fx('sk2_say',{ x:c.ux,y:c.uy,tid:c.u.id,lx:c.ux,ly:c.uy,T:big?'솥은 안 줘!':'반쪽만이야!',s:c.s0,c:[SS.ink,SS.steam,SS.ink],dur:.8 });
     c.bait={ x:c.cx,y:c.cy,ax:c.ux,ay:c.uy,s:c.s0,pot:big,go:B[0],fin:e,dur:e+.8,owner:c.u };
     c.fx('ss_bait',c.bait);
   },
-  cancel: function(c){ if(c.bait) c.bait.off=true; },
+  cancel: function(c){ if(c.bait) c.bait.off=true; if(c.ssz) c.ssz.t=c.ssz.dur; },
   beat: function(c,i,L){
     if(!c.bait || c.bait.off || c.u.dead) return;
-    if(!i) c.sfx(big?'guard':'step').shake(.1);
+    var Q=[];
+    if(!i) { c.sfx(big?'guard':'step').shake(big?.18:.1).light(c.cx,c.cy,36,SS.gold,.5,.4).fx('ss_hit',{x:c.cx,y:c.cy,Q:Q,i:0,land:1,dur:.4}); K.G.buzz(c, big?40:20); }
     else {
       if(c.rain) c.rain.land=c.rain.t;
-      c.sfx('arrow').boom('hit').shake(L ? .28:.18).stop(L ? .05:.02);
-      c.hits(function(x,y){ bits(c,x,y,[SS.hot,SS.gold],3); },6);
+      c.sfx('arrow').boom('hit').shake(L ? .34:.18).stop(L ? .07:.02);
+      c.hits(function(x,y){ Q.push([x,y]); bits(c,x,y,[SS.hot,SS.gold],c.lite?2:L?5:3); },6);
+      c.fx('ss_hit',{x:c.cx,y:c.cy,Q:Q,i:i,last:L,dur:L?.6:.34}); c.light(c.cx,c.cy,L?48:36,SS.gold,L?.7:.5,L?.5:.3); K.G.buzz(c, L?[80,40,150]:24);
+      if(L) { c.flash(W,.08).wash(SS.gold,.08,.6); c.at(.2,function(){ c.shake(.14); }); c.at(.42,function(){ c.shake(.07); }); }
     }
     // 앞 박자에 시위를 당기고, 실제 타격이 오면 땅에 꽂는다.
     if(!L){
