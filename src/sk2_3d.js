@@ -786,24 +786,31 @@ X.kind('jt_rush', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   var a = p.track, G = K.G; if (!G || a.cancel) return;
   var now = V.gclk, H = a.hit, i, h, age, an, k, sz, ue = a.end != null ? now - a.end : -1, e;
   for (i = 0; i < H.length; i++) {
-    h = H[i]; age = now - h.t; an = h.a; sz = h.big ? 40 : a.stop ? 25 : 19;
+    h = H[i]; age = now - h.t; an = h.a; sz = h.big ? (a.stop ? 40 : 62) : a.stop ? 25 : 23;
     if (age < (h.big ? 0.5 : 0.2)) {
       k = Math.pow(u01(age / (h.big ? 0.07 : 0.045)), 2); e = 1 - u01((age - (h.big ? 0.22 : 0.09)) / (h.big ? 0.28 : 0.11));
-      if (k < 1 && !V.lite) G.streak(g, h.x - cos(an) * 30, h.y - sin(an) * 30, h.x - cos(an) * 12 * (1 - k), h.y - sin(an) * 12 * (1 - k), sz * 0.16, p.c[1], 0.7);
+      if (!V.lite && (k < 1 || (h.big && !a.stop && age < 0.3))) G.streak(g, h.x - cos(an) * (h.big && !a.stop ? 96 : 30), h.y - sin(an) * (h.big && !a.stop ? 96 : 30), h.x - cos(an) * 12 * (1 - k), h.y - sin(an) * 12 * (1 - k), sz * (h.big ? 0.3 : 0.16), p.c[1], 0.7 * (h.big ? 1 - age / 0.3 : 1));
       d3Punch(g, G, p.c[1], h.x - cos(an) * (16 * (1 - k) + 3), h.y - sin(an) * (16 * (1 - k) + 3), an, sz, e, p.c[1]);
-      if (k >= 1) { e = u01((age - (h.big ? 0.07 : 0.045)) / (h.big ? 0.42 : 0.16)); G.hit(g, h.x + cos(an) * 3, h.y + sin(an) * 3, h.big ? 24 : 9, e, p.c[2], i + 1); if (h.big && !V.lite) { G.sparks(g, h.x, h.y, e, 9, p.c[2], { n: 14, r: 50, up: 0.5, len: 8 }); G.ring(g, h.x, h.y + 8, 10 + 60 * G.out(e), p.c[1], (1 - e) * (1 - e), { w: 4 * (1 - e) + 0.8 }); } }
-    } else if (a.stop && ue < 0) { G.flare(g, h.x, h.y, 8, p.c[2], 0.95, 0.4 + i); G.glow(g, h.x, h.y, 9, p.c[1], 0.6); G.ring(g, h.x, h.y, 5.5, p.c[2], 0.6, { w: 0.8, sq: 1, core: false }); }      // 얼어 있는 자국
+      if (k >= 1) { e = u01((age - (h.big ? 0.07 : 0.045)) / (h.big ? 0.42 : 0.16)); G.hit(g, h.x + cos(an) * 3, h.y + sin(an) * 3, h.big ? 24 : 9, e, p.c[2], i + 1); if (h.big && !V.lite) { G.sparks(g, h.x, h.y, e, 9, p.c[2], { n: 14, r: 50, up: 0.5, len: 8 }); G.ring(g, h.x, h.y + 8, 10 + 60 * G.out(e), p.c[1], (1 - e) * (1 - e), { w: 4 * (1 - e) + 0.8 }); if (!a.stop) { G.lines(g, h.x, h.y, 14 + 30 * e, 40 + 60 * e, 14, 5, p.c[2], (1 - e) * 0.9); G.ring(g, h.x, h.y, 6 + 44 * G.out(e), p.c[2], (1 - e) * 0.8, { w: 2, sq: 1, core: false }); } } }
+    } else if (!a.stop && !h.big && (ue < 0 || ue < 0.25)) { e = ue < 0 ? 1 : 1 - ue / 0.25; G.ring(g, h.x, h.y, 4.6, p.c[2], 0.55 * e, { w: 1, sq: 1, core: false }); G.glow(g, h.x, h.y, 6, p.c[1], 0.4 * e); }      // 찍힌 주먹 자국이 줄줄이 남는다
+    else if (a.stop && ue < 0) { G.flare(g, h.x, h.y, 8, p.c[2], 0.95, 0.4 + i); G.glow(g, h.x, h.y, 9, p.c[1], 0.6); G.ring(g, h.x, h.y, 5.5, p.c[2], 0.6, { w: 0.8, sq: 1, core: false }); }      // 얼어 있는 자국
     if (a.stop && ue >= 0 && ue < 0.5 && !h.big) { e = ue / 0.5; G.hit(g, h.x, h.y, 12, e, p.c[1], i + 3); if (!V.lite) G.sparks(g, h.x, h.y, e, i * 3 + 1, p.c[2], { n: 6, r: 30, up: 0.5, len: 6 }); }
   }
-  if (ue >= 0 && ue < 1.2) G.dust(g, a.fx, a.fy + 9, ue / 1.2, 4, 0.36 * (1 - ue / 1.2));
+  // 쏟아지는 주먹의 잔상: 맞는 자리 앞에 부채꼴로 여러 주먹이 번갈아 비친다 (멎은 시간에는 그리지 않는다)
+  if (!a.stop && H.length && ue < 0 && !V.calmN) { h = H[H.length - 1]; k = Math.floor(now * 34); for (i = 0; i < (V.lite ? 3 : 6); i++) { an = h.a + (hs(k + i, 3) - 0.5) * 1.5; e = 12 + 16 * hs(k + i, 5);
+      d3Punch(g, G, p.c[1], a.tx - cos(an) * e, a.ty - sin(an) * e, an, 17 + 8 * hs(k + i, 7), 0.28 + 0.3 * hs(k + i, 9), p.c[1]); if (i < 3) G.streak(g, a.tx - cos(an) * (e + 26), a.ty - sin(an) * (e + 26), a.tx - cos(an) * (e + 8), a.ty - sin(an) * (e + 8), 2.4, p.c[2], 0.45); } }
+  if (ue >= 0 && ue < 1.6) { G.dust(g, a.fx, a.fy + 9, ue / 1.6, 4, 0.5 * (1 - ue / 1.6), !a.stop); if (!a.stop && a.ka != null) G.dust(g, a.fx + cos(a.ka) * 30, a.fy + 9 + sin(a.ka) * 30, u01((ue - 0.08) / 1.5), 11, 0.42 * (1 - u01((ue - 0.08) / 1.5))); }
 } });
 // 땅: 맞는 자리가 먼저 그늘지고, 마지막 주먹에 금이 가 푸르게 빛나다 식는다
 X.kind('jt_ground', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
   var a = p.track, G = K.G; if (!G || a.cancel) return;
-  var t = f * p.dur, fo = u01((p.dur - t) / 0.8), ue = a.end != null ? V.gclk - a.end : -1, hot = ue >= 0 ? 1 - u01(ue / 1.5) : 0, R = p.r, i, an, e0;
+  var t = f * p.dur, fo = u01((p.dur - t) / 0.8), ue = a.end != null ? V.gclk - a.end : -1, hot = ue >= 0 ? 1 - u01(ue / (p.trench ? 2.2 : 1.5)) : 0, R = p.r, i, an, e0;
   g.save(); g.globalAlpha *= u01(t * 8) * fo;
   G.soft(g, x, y + 4, R * 1.15, '#05060c', ue >= 0 ? 0.75 : 0.5, 0.7); if (ue >= 0) G.soft(g, x, y + 4, R * 0.7, '#05060c', 0.6, 0.7);
   if (p.ring && ue < 0.3) { e0 = ue >= 0 ? 1 - ue / 0.3 : 1; G.ring(g, x, y + 2, R * G.out(t / 0.3), p.c[1], 0.55 * e0, { w: 1.2, sq: 1 }); for (i = 0; i < 12; i++) { an = i / 12 * PI * 2; G.streak(g, x + cos(an) * R * 0.86, y + 2 + sin(an) * R * 0.86, x + cos(an) * R * (i % 3 ? 0.94 : 1), y + 2 + sin(an) * R * (i % 3 ? 0.94 : 1), i % 3 ? 0.7 : 1.3, p.c[2], 0.7 * e0 * u01(t * 5 - i * 0.12)); } }      // 시계 눈금 (숫자는 없다)
+  if (ue >= 0 && p.trench && a.ka != null && a.fx != null) { i = 52 * G.out(ue / 0.22); e0 = g.createLinearGradient(a.fx, a.fy + 6, a.fx + cos(a.ka) * 52, a.fy + 6 + sin(a.ka) * 52); e0.addColorStop(0, '#04050a'); e0.addColorStop(1, '#04050a00');
+    g.save(); g.lineCap = 'round'; g.strokeStyle = e0; g.lineWidth = 11; g.globalAlpha *= 0.85; g.beginPath(); g.moveTo(a.fx, a.fy + 6); g.lineTo(a.fx + cos(a.ka) * i, a.fy + 6 + sin(a.ka) * i); g.stroke(); g.restore();
+    if (hot > 0) G.streak(g, a.fx, a.fy + 6, a.fx + cos(a.ka) * i, a.fy + 6 + sin(a.ka) * i, 2.2, p.c[1], hot * 0.8); }      // 마지막 주먹에 날아간 쪽으로 땅이 패인다
   if (ue >= 0) { G.crack(g, a.fx != null && !p.ring ? a.fx : x, (a.fy != null && !p.ring ? a.fy : y) + 2, R * 0.9, 7, 0.85); if (hot > 0) { g.globalAlpha *= hot; G.crack(g, a.fx != null && !p.ring ? a.fx : x, (a.fy != null && !p.ring ? a.fy : y) + 2, R * 0.9, 7, 0.9, p.c[1]); } }
   g.restore();
 } });
@@ -820,8 +827,8 @@ X.kind('jt_stop', { L: 2, ink: true, draw: function (g, p, f, time, V) {
     cast: function (c) {
       con(c); var d = c.dx >= 0 ? 1 : -1, a = c.jt = { hit: [], dir: d, sx: tx(c.ux) - d * 9, sy: tx(c.uy) - 2, stop: big };
       c.dim(Z + 0.7).sfx('dark').pose('sink', 0.25, 3).shake(0.08); K.G.buzz(c, [16, 30, 16]);
-      c.fx('jt_ground', { x: big ? c.ux : c.cx, y: big ? c.uy : c.cy, track: a, r: big ? 54 : 22, ring: big, c: C, dur: Z + 2.0 });
-      c.fx('jt_stand', { x: c.ux, y: c.uy, track: a, dur: Z + 0.9 });
+      a.tx = tx(c.cx); a.ty = tx(c.cy) - 7; c.fx('jt_ground', { x: big ? c.ux : c.cx, y: big ? c.uy : c.cy, track: a, r: big ? 54 : 32, ring: big, trench: !big, c: C, dur: Z + (big ? 2.0 : 2.9) });
+      c.fx('jt_stand', { x: c.ux, y: c.uy, track: a, ga: big ? 1 : 0.62, dur: Z + 0.9 });
       c.fx('jt_rush', { x: c.ux, y: c.uy, track: a, c: C, dur: Z + 1.7 });
       if (!big) c.at(0.2, function () { a.sx = tx(c.cx) - d * 15; a.sy = tx(c.cy) - 2; });
       else if (!c.calm) c.at(B[0] - 0.08, function (c2) { if (!a.cancel) { c2.fx('jt_stop', { x: c.ux, y: c.uy, dur: Z - B[0] + 0.1 }); c2.sfx('blink'); } });
@@ -834,7 +841,7 @@ X.kind('jt_stop', { L: 2, ink: true, draw: function (g, p, f, time, V) {
         var px = tx(x) + (L ? 0 : (hs(i * 3 + k, 3) - 0.5) * 12), py = tx(y) - 7 + (L ? 0 : (hs(i * 3 + k, 7) - 0.5) * 11), an;
         if (big && first) { a.sx = px - a.dir * 15; a.sy = tx(y) - 2; }
         an = Math.atan2(py - (a.sy - 12), px - a.sx); if (a.hit.length > 40) a.hit.shift(); a.hit.push({ t: now, x: px, y: py, a: an, big: L && first });
-        if (L && first) { a.fx = tx(x); a.fy = tx(y); } first = false;
+        if (L && first) { a.fx = tx(x); a.fy = tx(y); a.ka = Math.atan2(y - c.uy, x - c.ux); } if (first && !big) { a.tx = tx(x); a.ty = tx(y) - 7; } first = false;
       }, big ? 5 : 3);
       if (L) { a.end = now; c.hits(function (x, y) { c.burst(x, y, [JT.b, JT.w], c.lite ? 3 : 7, { spd: 80, up: 30, life: 0.45 }); }, 5); c.boom('punch').shake(big ? 0.42 : 0.32).stop(0.07).flash(JT.w, 0.07).light(c.cx, c.cy, 40, JT.b, 0.7, 0.4); K.G.buzz(c, [70, 30, 140]); c.at(0.2, function (c2) { c2.boom('quakeHit'); }); return; }
       c.shake(big ? 0.12 : 0.05 + 0.006 * i); if (big || i % 2 === 0) { c.sfx('hit'); K.G.buzz(c, big ? 22 : 12); }
