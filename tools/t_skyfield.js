@@ -117,19 +117,29 @@ module.exports = async function (p,shot,L) {
   });
   await wait(()=>DS.G.sim.sky.u && DS.G.sim.sky.state.gen===4);
   L.assert(!await p.isVisible('.sky-rite'),'이미 주인이 바뀌면 내 즉위식을 열지 않는다');
+  // 비키기 후에는 새 천마가 일곱 칸 밖에 있을 수 있다. 추적만 시작한 채 처치를 흉내 내지 않는다.
+  const reengage=async()=>{
+    L.assert(await p.evaluate(()=>{
+      const m=DS.G.sim;
+      return DS.skyField.start(m,m.sky.state);
+    }),'다음 천마 추적');
+    await wait(()=>DS.G.sim.sky.engaged);
+  };
+  await reengage();
   await p.evaluate(()=>{
-    const m=DS.G.sim,a=m.sky; DS.skyField.start(m,a.state);
+    const a=DS.G.sim.sky;
     window.skyMock.sync({gen:5,key:'d',hero:a.state.hero,kills:0});
   });
   L.assert(await p.evaluate(()=>{
     const m=DS.G.sim,a=m.sky;
     return a.state.gen===5 && !a.engaged && m.units.filter(u=>u.sky&&!u.dead).length===1 && DS.G.save.skyLocal.gen===2;
   }),'전투 도중과 정산 도중 다른 접속자의 승계');
+  await reengage();
   await p.evaluate(()=>{
     const D=DS, m=D.G.sim;
     D.skyWorld.finish=(ticket,n,h)=>Promise.resolve({status:'won',state:{gen:6,key:'e',hero:h,kills:0}});
     D.gfxOpt.calm=true;
-    D.skyField.start(m,m.sky.state); m.kill(m.sky.u,m.byId[m.leader]);
+    m.kill(m.sky.u,m.byId[m.leader]);
   });
   await ritual(0); await L.sleep(360);
   L.assert(await p.evaluate(()=>DS.G.sim.sky.state.gen===6 && DS.cineBusy() && DS.ui.calm()),'공유 승계 확정 뒤에만 즉위식, 움직임 줄이기');
