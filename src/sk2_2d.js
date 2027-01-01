@@ -143,12 +143,24 @@ function two(id, fn) { fn(id, false, DS.SKILLS[DS.wiUlt(id, false)].beats); fn(i
 // ───────── 고스트 (그림을 다시 다듬음 · 붓은 K.G): 찬 안개가 길을 따라 깔리고, 두건 쓴 흐린 몸이 잔상을 끌며 적들 한가운데를 지나간다.
 //   건너편에서 숨을 내쉬면 적마다 흰 그림자가 뽑혀 나와 모인다. 각성은 세 몸이 겹쳐 유리처럼 깨진다. 안개와 조각이 천천히 걷힌다. 박자와 숫자는 그대로 ─────────
 var GH = { ink: '#1c1828', w: '#f4f0ff', m: '#c0b8d8', d: '#6c6488', v: '#a898e8' };
-function ghWisp(g, ph, a, hollow) { var s = sin(ph) * 2.4; g.globalAlpha = a; pk(g, GH.d, hollow ? GH.m : GH.w, [[-8, -30], [-3, -37], [4, -37], [9, -30], [10, -12], [8 + s, 0], [4, -6], [0, 2 + s], [-4, -6], [-8 - s, 0], [-10, -12]], 1.5); if (!hollow) { poly(g, GH.m, [[3, -36], [9, -30], [10, -12], [8 + s, 0], [5, -8], [5, -28]]); disc(g, GH.ink, 1, -29, 5.4, 6); disc(g, W, -1.2, -29, 1.3); disc(g, W, 3.4, -29, 1.3); } }
+// 흐린 사람 꼴의 잔상 (다시 그림): 안은 거의 비치고 윤곽만 푸른빛 · 흰빛 두 겹으로 빛난다. 가로 띠 여섯이 서로 어긋나 떨려 「위상이 어긋난」 몸으로 보인다. 눈과 얼굴은 없다
+var GHP = trail([[0, -42], [4.4, -40], [5.4, -35], [3.4, -31], [8.4, -28], [10, -18], [8.6, -9], [7, 0], [2.4, 0], [1.4, -9], [0, -12], [-1.4, -9], [-2.4, 0], [-7, 0], [-8.6, -9], [-10, -18], [-8.4, -28], [-3.4, -31], [-5.4, -35], [-4.4, -40], [0, -42]], 3);
+function ghWisp(g, ph, a, hollow) {
+  var b, j, st = Math.floor(ph * 1.3), n = hollow ? 3 : 6, hh = 44 / n;
+  g.save(); g.globalCompositeOperation = 'lighter'; g.lineJoin = 'round';
+  for (b = 0; b < n; b++) { j = (hs(b, st) - 0.5) * (hollow ? 3 : 6) * (b % 2 ? 1 : -1);
+    g.save(); g.beginPath(); g.rect(-20, -44 + b * hh, 40, hh + 0.3); g.clip(); g.translate(j, 0); pts(g, GHP);
+    g.globalAlpha = a * 0.1; g.fillStyle = GH.v; g.fill(); if (!hollow) { g.globalAlpha = a * 0.5; g.strokeStyle = GH.v; g.lineWidth = 3.4; g.stroke(); } g.globalAlpha = a * (hollow ? 0.6 : 0.95); g.strokeStyle = hollow ? GH.v : W; g.lineWidth = 1.1; g.stroke();
+    if (!hollow && b % 2) { g.globalAlpha = a * 0.35; g.fillStyle = W; g.fillRect(-9, -44 + b * hh + hh * 0.4, 18, 0.8); }
+    g.restore(); }
+  g.restore(); g.globalAlpha = 1;
+}
 // 찬 안개 길 (바닥): 쓰기 전에 옅은 안개가 길을 따라 깔려 범위를 보여 주고, 끝난 뒤에는 서늘한 김이 뭉게뭉게 남아 천천히 걷힌다
 kind('gh_mist', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
   var G = K.G; if (!G) return; var t = f * p.dur, a = min(1, t * 5) * u01((p.dur - t) / 1.2), k = out(t / 0.45), ca = cos(p.a), sa = sin(p.a), i, d, z = u01((t - p.go) / 0.3), q, tt = G.t(V, t);
   g.save(); g.globalAlpha *= a;
-  for (i = 0; i < 7; i++) { d = 8 + i / 6 * (p.D - 8) * k; G.soft(g, x + ca * d, y + 6 + sa * d, 26, '#181428', 0.45, 0.6); G.glow(g, x + ca * d + sin(tt * 1.3 + i) * 3, y + 6 + sa * d, 22, GH.v, 0.22 + 0.1 * z, 0.5); }
+  for (i = 0; i < 7; i++) { d = 8 + i / 6 * (p.D - 8) * k; G.soft(g, x + ca * d, y + 6 + sa * d, 46, '#100c1c', 0.9, 0.6); G.soft(g, x + ca * d, y + 6 + sa * d, 28, '#08060e', 0.8, 0.6); }
+  for (i = 0; i < 7; i++) { d = 8 + i / 6 * (p.D - 8) * k; G.soft(g, x + ca * d + sin(tt * 1.1 + i * 1.9) * 7, y + 5 + sa * d + cos(tt * 0.8 + i) * 2.4, 15 + 4 * sin(tt * 1.7 + i), '#f4f0ff', 0.5 + 0.1 * z, 0.6); G.glow(g, x + ca * d, y + 6 + sa * d, 24, GH.v, 0.2, 0.5); }
   for (i = -1; i <= 1; i += 2) G.streak(g, x - sa * i * 14, y + 6 + ca * i * 10, x + ca * p.D * k - sa * i * 14, y + 6 + sa * p.D * k + ca * i * 10, 1.3, GH.m, 0.55 * (1 - z * 0.7));
   if (z > 0) { q = u01((t - p.go) / 2.4); for (i = 0; i < 3; i++) G.dust(g, x + ca * (20 + i * 30), y + 6 + sa * (20 + i * 30), q, i * 3 + 2, 0.6 * (1 - q * q), i === 1, ['#6c6488', '#b8b0d0', '#f4f0ff']);
     if (p.big && !V.lite) for (i = 0; i < 7; i++) { d = sin(PI * ((t * 0.9 + hs(i, 5)) % 1)); g.globalAlpha = a * d; star4(g, i % 2 ? GH.w : GH.v, x + ca * p.D + (hs(i, 7) - 0.5) * 70, y + 8 + sa * p.D + (hs(i, 9) - 0.5) * 34, 3.2 * d); } }
@@ -160,7 +172,8 @@ kind('gh_walk', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   for (z = 0; z < n; z++) { var u = X.ease(sg(el, p.ts[z] - 0.5, p.ts[z] + 0.12)), D = u * p.D, fade = n > 1 ? [0.6, 1, 0.75][z] : 1, mv = u > 0 && u < 1; if (!u && z) continue;
     if (mv) G.streak(g, x + ca * max(0, D - 60), y - 12 + sa * max(0, D - 60), x + ca * D, y - 12 + sa * D, 7, z === 1 || n === 1 ? GH.w : GH.v, a0 * fade * 0.4);
     G.pool(g, x + ca * D, y + 4 + sa * D, 18, GH.v, a0 * fade * 0.5); G.glow(g, x + ca * D, y - 12 + sa * D, 26, GH.w, a0 * fade * 0.35);
-    for (i = mv ? 3 : 0; i >= 0; i--) put(g, x + ca * (D - i * 11), y + 9 + sa * (D - i * 11) + (V.calmN ? 0 : sin(el * 9 + z + i) * 1.4), p.s * 0.86, 0.86, 0, function () { ghWisp(g, V.calmN ? 0.8 : el * 12 + z, a0 * fade * (i ? 0.26 - i * 0.05 : 0.92), i > 0); });
+    for (i = 1; i <= 3; i++) if (u > i * 0.25) put(g, x + ca * p.D * i * 0.25, y + 9 + sa * p.D * i * 0.25, p.s, 1, 0, function () { ghWisp(g, V.calmN ? 0.8 : el * 6 + z + i, a0 * fade * 0.5 * (1 - 0.6 * u01((u - i * 0.25) * 1.6)), true); });      // 지나간 자리에 남는 잔상 셋
+    put(g, x + ca * D, y + 9 + sa * D, p.s, 1, 0, function () { ghWisp(g, V.calmN ? 0.8 : el * 12 + z, a0 * fade, false); });
     g.globalAlpha = 1; }
 } });
 // 지나가는 순간 (한 조각이 모두 그린다): 스친 적마다 찬 고리와 위로 새는 흰 김
