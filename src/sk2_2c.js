@@ -1050,9 +1050,9 @@ kind('rg_belly', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {   
   g.restore();
 } });
 kind('rg_man', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 커다란 배: 출렁이며 이야기하다, 두 걸음 물러나 통째로 날아간다
-  var G = K.G; if (!G) return; var el = f * p.dur, a = min(1, f * 9) * min(1, (1 - f) * 6), t = V.calmN ? 0 : el, D = 0, h = 0, w = p.big ? X.ease(sg(el, 0.4, 1.1)) : 0.2, hit = 0, fly = 0, i, slap = max(0, 1 - Math.abs(el - p.t0) / 0.16);
+  var G = K.G; if (!G) return; var el = f * p.dur, a = min(1, f * 9) * min(1, (1 - f) * 6), t = V.calmN ? 0 : el, D = 0, h = 0, w = p.big ? X.ease(sg(el, 0.4, 1.1)) : 0.2, hit = 0, fly = 0, i, slap = max(0, 1 - Math.abs(el - p.t0) / 0.16); (p.sl || []).forEach(function (T) { slap = max(slap, 1 - Math.abs(el - T) / 0.16); }); if (p.cutA) a *= 1 - sg(el, p.cutA, p.cutA + 0.06);
   p.ts.forEach(function (T) { var b = X.ease(sg(el, T - 0.42, T - 0.18)) * (1 - sg(el, T - 0.16, T - 0.1)), g1 = X.ease(sg(el, T - 0.16, T)); if (el > T - 0.42) { D = -18 * b + 54 * g1 - 54 * X.ease(sg(el, T + 0.1, T + 0.36)); h = sin(PI * g1) * 14; if (g1 > 0 && g1 < 1) fly = sin(PI * g1); } hit = max(hit, el >= T ? 1 - sg(el, T, T + 0.2) : 0); });
-  var R = (17 + w * 6) * p.sz, q = Math.abs(sin(t * 9)) * 0.06 + hit * 0.2 + slap * 0.14, bx = x + p.s * (8 + D), by = y - 6 - h;
+  var R = (17 + w * 6) * p.sz, q = Math.abs(sin(t * 9)) * 0.06 + hit * 0.2 + slap * 0.14, bx = x + p.s * (8 + D), by = y - 6 - h - (p.sl ? slap * 5 : 0);
   g.save(); g.globalAlpha *= a;
   G.shadow(g, bx, y + 2, R * (1 - h / 40), 0.45);
   if (fly > 0.1) { for (i = 1; i <= 3; i++) { g.save(); g.globalAlpha *= fly * (0.3 - i * 0.07); g.translate(bx - p.s * i * 11, by + i * 1.5); g.scale(p.s, 1); rgBall(g, G, R); g.restore(); } G.streak(g, bx - p.s * 56, by - R * 0.5, bx - p.s * R * 0.6, by - R * 0.4, 2.2, RG.rl, fly * 0.6); G.streak(g, bx - p.s * 50, by + R * 0.5, bx - p.s * R * 0.6, by + R * 0.4, 1.8, RG.y, fly * 0.5); }
@@ -1069,6 +1069,16 @@ kind('rg_thud', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {    
   if (f < 0.3) { G.glow(g, x, y - 6, R, W, (0.3 - f) / 0.3 * 0.7); G.flare(g, x, y - 6, R * 1.5, RG.y, 1 - f / 0.3, 0.5); }
   if (!V.lite) { G.debris(g, x, y, f, 5, RG.y, { n: 6, r: R * 1.7, h: 34, s: 2.2, dark: '#8c6420' }); G.debris(g, x, y, f, 8, '#8c7450', { n: 8, r: R * 1.4, h: 26, s: 3 }); G.sparks(g, x, y - 6, f, 6, RG.y, { n: 10, r: R * 1.8, up: 0.7, len: 7 }); }      // 튀어 나간 금빛 단추와 흙덩이
 } });
+kind('c2rg_bounce', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 끝내기와 여운: 꽂힌 배가 고무공처럼 화면 위로 튀어 올랐다가, 한참 뒤 제자리에 퉁 떨어져 출렁이다 멎는다
+  var G = K.G; if (!G) return; var el = f * p.dur, top = y - V.cam.y + 70, up = G.out(sg(el, 0, 0.42)), dn = sg(el, p.land - 0.26, p.land), hop = el > p.land ? sin(PI * u01((el - p.land) / 0.3)) * 15 : 0, H = el < p.land - 0.26 ? top * up : el < p.land ? top * (1 - dn * dn) : hop, a = min(1, (p.dur - el) / 0.3), R = 17 * p.sz, sq = el > p.land ? max(0, 1 - (el - p.land) / 0.5) * cos((el - p.land) * 22) * 0.24 : 0, st = el < p.land ? 0.16 * (el < 0.42 ? 1 - up : dn) : 0, rot = V.calmN ? 0 : (el < p.land ? el * 5 : 0) * p.s, gl = el - p.land;
+  g.save(); g.globalAlpha *= a;
+  G.shadow(g, x, y + 8, R * max(0.25, 1 - H / 90), 0.45 * max(0.3, 1 - H / 160));
+  if (el < 0.4) { G.streak(g, x - 7, y, x - 5, y - H, 3 * (1 - el / 0.4), RG.rl, (1 - el / 0.4) * 0.8); G.streak(g, x + 7, y, x + 5, y - H, 2.4 * (1 - el / 0.4), RG.y, (1 - el / 0.4) * 0.7); }
+  if (dn > 0 && dn < 1) G.streak(g, x, y - H - 60, x, y - H - R, 3, RG.rl, 0.7);
+  g.save(); g.translate(x, y - 2 - H); g.rotate(rot); g.scale(p.s * (1 + sq - st), 1 - sq + st); rgBall(g, G, R); g.restore();
+  if (gl > 0 && gl < 0.45) { var z = gl / 0.45; G.ring(g, x, y + 6, R * (0.6 + 2.4 * G.out(z)), RG.y, (1 - z) * (1 - z), { w: 3 * (1 - z) + 0.5 }); G.ring(g, x, y + 6, R * (0.4 + 1.5 * G.out(z)), RG.rl, (1 - z) * 0.7, { w: 1.4 }); G.dust(g, x - R, y + 6, z, 4, 0.8 * (1 - z), false, RGD); G.dust(g, x + R, y + 6, z, 7, 0.8 * (1 - z), false, RGD); }
+  g.restore();
+} });
 kind('rg_dent', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {      // 땅에 남은 둥근 배 자국: 오목하게 눌린 그릇 꼴. 먼지가 천천히 걷힌다
   var G = K.G; if (!G) return; var el = f * p.dur, a = 1 - u01((el - p.dur + 1.2) / 1.2), o = G.out(el / 0.16), R = p.r * o, q = u01(el / (p.dur - 0.2)), i; y += 5;
   g.save(); g.globalAlpha *= a; G.soft(g, x, y, R * 2.3, RG.k, 0.9, 0.6);
@@ -1081,7 +1091,8 @@ kind('rg_dent', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {    
 two('redg', function (id, big, B) { var T = B.slice(1), e = B[B.length - 1]; reg(id, big, { motion: big ? '배를 북처럼 부풀려 두 번 던지기' : '배를 내밀고 버티다 온몸 던지기',
   cast: function (c) { con(c); c.rg = []; c.dim(e + 0.7).castPose(RG.rl).sfx('shout'); K.G.buzz(c, 16);
     c3keep(c, 'rg', c.fx('c2rg_open', { x: c.o[0], y: c.o[1], an: c.a0, D: 4.4 * 16, dur: e + 0.1 }));
-    c3keep(c, 'rg', c.fx('rg_man', { x: c.o[0] - c.s0 * 0.3, y: c.o[1], s: c.s0, sz: big ? 1.12 : 1, big: big, t0: B[0], ts: T, dur: e + 0.45 }));
+    c3keep(c, 'rg', c.fx('rg_man', { x: c.o[0] - c.s0 * 0.3, y: c.o[1], s: c.s0, sz: big ? 1.12 : 1, big: big, t0: B[0], ts: T, sl: big ? null : [0.72, 1.02], cutA: big ? 0 : e + 0.08, dur: e + 0.45 }));
+    if (!big) [0.72, 1.02].forEach(function (t) { c.at(t, function (c2) { if (c.rgCut) return; c3keep(c, 'rg', c2.fx('rg_thud', { x: c.ux + c.s0 * 0.6, y: c.uy, r: 26, dur: 0.4 })); c2.sfx('quakeHit').shake(0.08); K.G.buzz(c2, 16); }); });
     c3keep(c, 'rg', c.fx('c3_glyph', { x: c.o[0] + cos(c.a0) * 2.5, y: c.o[1] + sin(c.a0) * 2.5, txt: big ? '퉁쿵쾅' : '퉁쾅', T: B, cols: [RG.y, RG.rl, RG.y], sz: 13, last: 1.5, up: 60, dk: RG.k, dur: e + 1.3 }));
     if (big) c.at(0.5, function (c2) { if (!c.rgCut) { c2.sfx('charge'); K.G.buzz(c2, [10, 50, 10, 50, 10]); } }); },
   cancel: c3cut('rg'),
@@ -1091,6 +1102,7 @@ two('redg', function (id, big, B) { var T = B.slice(1), e = B[B.length - 1]; reg
     c3keep(c, 'rg', c.fx('rg_thud', { x: X1, y: Y1, r: L ? 30 : 22, fin: L ? 1 : 0, dur: L ? 0.9 : 0.45 }));
     c.boom('slam').shake(L ? (big ? 0.45 : 0.36) : 0.28).stop(0.07).light(c.cx, c.cy, 40, RG.rl, 0.5, 0.3); G.buzz(c, 30);
     c.hits(function (x, y) { bits(c, x, y, [RG.dust, RG.y, RG.rl], 5, { spd: 100, up: 80, grav: 190, life: 0.5, size: 2.5 }); }, 5);
+    if (L && !big) { c.at(0.08, function (c2) { if (c.rgCut) return; c3keep(c, 'rg', c2.fx('c2rg_bounce', { x: c.o[0] + c.s0 * (62 / 16 - 0.3), y: c.o[1], s: c.s0, sz: 1, land: 1.25, dur: 2.2 })); c2.sfx('leap'); }); c.at(1.33, function (c2) { if (c.rgCut) return; c2.sfx('quakeHit').shake(0.16); K.G.buzz(c2, 30); }); }
     if (L) c3fin(c, 'rg', '#f4e4b8'); } }); });
 
 // ───────── 존 워커 ─────────
