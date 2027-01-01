@@ -78,7 +78,8 @@ function lossSite(b,u) {
 }
 function review(b,mine,foe,turns,peaks,trace,lastLoss) {
   var first=fallen(mine), attacker=first && foe.find(function(u){return u.id===b.defeatedBy[first.id];});
-  var focus=b.win==='enemy' && first?first.generation:0;
+  // 시간 판정으로 지면 쓰러진 맹주가 없어도 앞선 지휘를 바꿔 볼 수 있다.
+  var lost=b.win==='enemy', focus=lost && first?first.generation:0;
   var peak=peaks[focus];
   // 사소한 연타를 결정적인 고비처럼 강조하지 않는다.
   if(peak && peak.damage*10<first.mhp)peak=null;
@@ -96,7 +97,7 @@ function review(b,mine,foe,turns,peaks,trace,lastLoss) {
       end.grade=turn.grade;
     }
   }
-  return {left:left, end:end, focus:focus, peak:peak, loss:loss, compared:tracked && trace.compare(b.tick,tracked),
+  return {lost:lost, left:left, end:end, focus:focus, peak:peak, loss:loss, compared:tracked && trace.compare(b.tick,tracked),
     attacker:attacker && attacker.generation, time:first && first.deadT, casts:first && b.ults[first.id], outcome:outcomes[b.win],
     places:mine.map(function(u){return {g:u.generation,p:u.slot};}), turns:turns};
 }
@@ -189,7 +190,7 @@ function reportDiff(b,mine,foe,now,last) {
 // 놓친 입력, 마지막 맞대결, 첫 탈락이 있었던 지휘 순으로 한 번만 권한다.
 // 4초 지휘는 기존 '다시 도전'과 출발점이 같다.
 function retryTurn(now) {
-  if(!now || !now.focus)return null;
+  if(!now || !now.lost)return null;
   return now.turns.find(function(t){return t.miss;}) ||
     now.turns.find(function(t){return t.sec>FIRST/20 && t.ours && now.end && t.sec===now.end.sec;}) ||
     now.turns.find(function(t){return t.sec>FIRST/20 && t.fall && !t.fall.tie;});
@@ -202,6 +203,21 @@ function retryLine(t) {
   if(t.sec===FIRST/20)return '<div class="fv-slip">4초 지휘 · '+missed(t.miss)+'</div>';
   var why=t.miss?missed(t.miss):t.ours?'마지막 맞대결':t.fall.g+'대 탈락 전';
   return '<button type="button" class="fv-rewind" data-rewind><b>'+t.sec+'초 다시 지휘</b><span>'+why+'</span></button>';
+}
+// 지휘 직전 인원은 앞 구간을 끝까지 진행한 기록이다. 4초는 처음부터 다시 도전하면 된다.
+// 추천과 나머지 시점을 겹치지 않게 두고, 실제로 입력 기회가 있었던 지휘만 연다.
+function returnPoints(now,retry) {
+  if(!now || !now.lost)return '';
+  var keys='';
+  now.turns.forEach(function(t,i){
+    if(!i || t===retry)return;
+    var score=now.turns[i-1].score;
+    if(!score)return;
+    keys+='<button type="button" data-return="'+t.sec+'" aria-label="'+t.sec+'초 다시 지휘 · 우리 '+score.us+'명, 상대 '+score.them+'명">'+
+      '<b>'+t.sec+'초</b><small><strong>'+score.us+'</strong> : <em>'+score.them+'</em></small></button>';
+  });
+  return keys?'<div class="fv-points"><div><b>다시 지휘할 때를 고르세요</b>지휘 전 생존　<strong>우리</strong> : <em>상대</em></div>'+
+    '<div>'+keys+'</div></div>':'';
 }
 function result(b,mine,foe,opt,next,now,retry) {
   var draw=b.win==='draw', win=b.win===(opt.guest?'enemy':'ally');
@@ -219,7 +235,7 @@ function result(b,mine,foe,opt,next,now,retry) {
   return '<div class="fv-report"><h2>'+(draw?'무승부':win?'승리':'패배')+'</h2><p>'+
     (b.how==='time'?'시간 종료 · 생존 수와 남은 체력 비율로 판정':'전멸로 종료')+' · '+b.t.toFixed(1)+'초</p>'+
     '<div class="fv-score"><b>정확한 지휘 '+st.perfect+'회</b><span>막은 피해 '+amount(st.blocked)+'</span><span>추가 피해 '+amount(st.extra)+'</span></div>'+
-    retryLine(retry)+(now?reportDiff(b,mine,foe,now,opt.last):'')+
+    retryLine(retry)+(opt.guest?'':returnPoints(now,retry))+(now?reportDiff(b,mine,foe,now,opt.last):'')+
     '<div class="fv-stats"><span>맹주</span><b>피해</b><b>회복</b><b>방어</b></div>'+
     stats(mine,'우리 진형',false)+stats(foe,opt.foe,true)+'</div>'+
     '<footer><button class="btn" data-close>돌아가기</button>'+
@@ -234,7 +250,7 @@ function timing(p,zone){
 D.fiveField=function(a,b,opt,resume) {
   var guest=opt.guest, link=opt.link, side=guest?'enemy':'ally';
   var moves=!link && D.fiveMoves(opt.last,guest?b:a), same=moves?opt.last:null;
-  var replay=same && !moves.length && same.focus;
+  var replay=same && !moves.length && same.lost;
   var lastLoss=same && same.loss, trace=D.fiveTrace(side,lastLoss,!!link);
   var seed=opt.seed||1+Math.floor(Math.random()*2147483646), battle=D.fiveBattle(a,b,{seed:seed,trace:trace});
   if(!battle){U.toast('진형을 다시 확인해 주세요.');return null;}
@@ -594,6 +610,9 @@ D.fiveField=function(a,b,opt,resume) {
         sheet.querySelector('[data-retry]').onclick=function(){again(null);};
         var rewind=sheet.querySelector('[data-rewind]');
         if(rewind)rewind.onclick=function(){again(retry);};
+        sheet.querySelectorAll('[data-return]').forEach(function(key){
+          key.onclick=function(){again(nowReview.turns.find(function(t){return t.sec===+key.dataset.return;}));};
+        });
       }
       return;
     }
