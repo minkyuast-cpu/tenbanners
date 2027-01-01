@@ -573,42 +573,21 @@ kind('jy_cart', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
     if (q >= 0) back = Math.max(back, 1 - out(q / 0.22));
     if (q < 0.08) lit = Math.max(lit, 1 - Math.abs(q) / 0.2);
   }
-  g.translate(Math.round(x), Math.round(y)); g.scale(p.s, 1);
-  g.translate(V.calmN ? 0 : -Math.round(12 * (1 - out(u01(t / 0.23))) + 3 * back), 0);
-  g.globalAlpha = a * 0.46; r(g, jyInk, -11, 5, 22, 3);
-  g.globalAlpha = a; r(g, jyInk, -13, -2, 24, 5); r(g, '#ac4820', -12, -1, 22, 2);
-  r(g, jyGold, -12, -1, 22, 1);
-  // 빗면을 한 칸씩 올리고 쇠테 안에 세 줄씩 뚫는다.
-  for (i = 0; i < 3; i++) {
-    u = i * 2;
-    r(g, jyInk, -10 + u, -8 - u, 18, 9);
-    r(g, '#9d3025', -9 + u, -7 - u, 16, 7);
-    r(g, jyGold, -9 + u, -7 - u, 16, 1);
-  }
-  r(g, jyInk, -4, -13, 16, 12); r(g, '#bd6024', -3, -12, 14, 10);
-  r(g, jyGold, -3, -12, 14, 1);
-  for (i = 0; i < 4; i++) for (j = 0; j < 3; j++) {
-    u = -2 + 3 * i; q = -11 + 3 * j;
-    r(g, jyGold, u, q + 1, 2, 2); r(g, lit > 0.8 ? jyFire : jyInk, u, q, 2, 2);
-  }
-  for (i = -6; i <= 6; i += 12) {
-    r(g, jyInk, i - 5, 1, 11, 5); r(g, jyInk, i - 4, 0, 9, 7); r(g, jyInk, i - 2, -1, 5, 9);
-    for (j = -3; j <= 3; j++) {
-      u = Math.round(Math.sqrt(13 - j * j));
-      r(g, j < 0 ? jyGold : '#bb592a', i - u, 3 + j, 2 * u + 1, 1);
-      r(g, jyInk, i - u + 1, 3 + j, 2 * u - 1, 1);
-    }
-    r(g, '#ac4820', i - 3, 3, 7, 1); r(g, '#ac4820', i, 0, 1, 7);
-    r(g, jyGold, i - 1, 2, 3, 3); r(g, jyLit, i, 2, 1, 1);
-  }
-  if (lit > 0) {
-    q = -10 + lit * 12; r(g, jyFire, q - 1, -9, 4, 4); r(g, jyLit, q, -10, 2, 5);
-    if (!V.calmN && !V.lite) for (j = -1; j <= 1; j++) {
-      u = q + j * (1 + 6 * lit);
-      r(g, jyFire, u, -10 - 7 * lit, 2, 4); r(g, jyLit, u, -11 - 7 * lit, 1, 2);
-      r(g, jyGold, u + j * 2, -13 - 8 * lit, 1, 1);
-    }
-  }
+  // 8.9.33 다시 그림 (붓의 결): 네모로 찍던 화차를 부드러운 꼴로. 바퀴 둘, 나무 틀, 비스듬히 세운 벌집 발사틀 (구멍 열두 개), 쇠테와 금빛 모서리
+  var G = K.G, R2 = 5.6; g.translate(x, y - 1); g.scale(p.s * 1.25, 1.25);
+  g.translate(V.calmN ? 0 : -(12 * (1 - out(u01(t / 0.23))) + 3 * back), 0); g.lineJoin = 'round';
+  if (G) G.shadow(g, 0, 4, 14, 0.4 * a);
+  g.globalAlpha *= a;
+  g.fillStyle = jyInk; g.fillRect(-13.6, -2.6, 25.2, 6.2); g.fillStyle = '#ac4820'; g.fillRect(-12.6, -1.6, 23.2, 4.2); g.fillStyle = jyGold; g.fillRect(-12.6, -1.6, 23.2, 1.2);      // 수레 바닥
+  g.save(); g.translate(2, -2); g.rotate(-0.42);      // 발사틀
+  g.fillStyle = jyInk; g.fillRect(-9.4, -12.4, 18.8, 13.8); g.fillStyle = '#9d3025'; g.fillRect(-8.4, -11.4, 16.8, 11.8); g.fillStyle = '#bd6024'; g.fillRect(-8.4, -11.4, 16.8, 3.4); g.fillStyle = jyGold; g.fillRect(-8.4, -11.4, 16.8, 1.1); g.fillRect(-8.4, -0.8, 16.8, 1.2);
+  for (i = 0; i < 4; i++) for (j = 0; j < 3; j++) { g.fillStyle = jyGold; g.beginPath(); g.arc(-5.6 + 3.8 * i, -7.8 + 3.2 * j, 1.5, 0, TAU); g.fill(); g.fillStyle = lit > 0.8 ? jyFire : jyInk; g.beginPath(); g.arc(-5.6 + 3.8 * i, -7.8 + 3.2 * j, 1, 0, TAU); g.fill(); }
+  if (lit > 0 && G) { G.glow(g, 10, -6, 9 * lit, jyFire, 0.7 * lit); G.glow(g, 10, -6, 4 * lit, jyLit, 0.8 * lit); if (!V.calmN && !V.lite) G.sparks(g, 10, -6, 1 - lit, 5, jyLit, { n: 4, r: 10, up: 0.6, len: 3 }); }      // 포구의 불
+  g.restore();
+  for (i = -7; i <= 7; i += 14) {      // 바퀴: 쇠테, 나무 살 여섯, 금빛 굴대
+    g.fillStyle = jyInk; g.beginPath(); g.arc(i, 3, R2 + 1.2, 0, TAU); g.fill(); g.fillStyle = '#bb592a'; g.beginPath(); g.arc(i, 3, R2, 0, TAU); g.fill(); g.fillStyle = jyInk; g.beginPath(); g.arc(i, 3, R2 - 1.6, 0, TAU); g.fill();
+    g.strokeStyle = '#ac4820'; g.lineWidth = 1.1; g.beginPath(); for (j = 0; j < 3; j++) { q = j / 3 * PI + (V.calmN ? 0 : t * 4 * (1 - u01(t / 0.23))); g.moveTo(i + cos(q) * (R2 - 1.2), 3 + sin(q) * (R2 - 1.2)); g.lineTo(i - cos(q) * (R2 - 1.2), 3 - sin(q) * (R2 - 1.2)); } g.stroke();
+    g.fillStyle = jyGold; g.beginPath(); g.arc(i, 3, 1.6, 0, TAU); g.fill(); g.strokeStyle = jyGold; g.lineWidth = 0.8; g.beginPath(); g.arc(i, 3, R2 - 0.3, PI * 1.1, PI * 1.9); g.stroke(); }
 } });
 kind('jy_fan', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   if (p.stop) return;
@@ -624,51 +603,33 @@ kind('jy_fan', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
     var angle = Math.atan2(dy - h * (1 - 2 * u), dx + bow * (1 - 2 * u));
     g.save(); g.translate(Math.round(bx), Math.round(by)); g.rotate(angle);
     g.globalAlpha = u01(u * 8) * (V.calmN ? 0.76 : 1) * (big ? 1 : 1 - u01((u - 0.78) * 3));
+    var G2 = K.G; g.lineJoin = 'round';      // 8.9.33 다시 그림: 불꼬리를 끄는 신기전 (작은 화살은 약통과 살촉, 대신기전은 붉은 약통과 넓은 쇠촉)
     if (big) {
-      g.scale(Math.min(1, u * 3), Math.min(1, u * 3));
-      r(g, jyInk, -19, -3, 17, 7); r(g, jyRed, -18, -2, 14, 5);
-      r(g, jyGold, -17, -2, 13, 1); r(g, jyGold, -11, -2, 2, 5);
-      for (j = 0; j < 6; j++) r(g, jyInk, -6 + j, -5 + j, 1, 11 - 2 * j);
-      for (j = 0; j < 5; j++) {
-        r(g, '#95c1cd', -6 + j, -4 + j, 1, 9 - 2 * j);
-        r(g, '#fffcec', -6 + j, -4 + j, 1, 5 - j);
-        r(g, jyFire, -19 + j, -6 + j, 1, 13 - j * 2);
-      }
-      r(g, jyGold, -19, -2, 5, 5);
-      if (!V.calmN) { r(g, jyRed, -34, -2, 15, 5); r(g, jyFire, -29, -3, 10, 7); r(g, jyLit, -26, -1, 7, 3); }
+      g.scale(Math.min(1, u * 3) * 1.15, Math.min(1, u * 3) * 1.15);
+      if (G2 && !V.calmN) { G2.streak(g, -40, 0, -19, 0, 6, jyRed, 0.8); G2.streak(g, -34, 0, -19, 0, 3.4, jyFire, 0.9); G2.streak(g, -28, 0, -19, 0, 1.4, jyLit, 0.9); G2.glow(g, -21, 0, 8, jyFire, 0.6); }
+      g.fillStyle = jyInk; g.fillRect(-20, -4.2, 19, 8.4); g.fillStyle = jyRed; g.fillRect(-19, -3.2, 17, 6.4); g.fillStyle = '#ff7a5a'; g.fillRect(-19, -3.2, 17, 1.6); g.fillStyle = jyGold; g.fillRect(-12, -3.2, 2.2, 6.4); g.fillRect(-19, -3.2, 2.2, 6.4);
+      g.beginPath(); g.moveTo(-2, -6.4); g.lineTo(9, 0); g.lineTo(-2, 6.4); g.lineTo(0.6, 0); g.closePath(); g.strokeStyle = jyInk; g.lineWidth = 1.8; g.stroke(); g.fillStyle = '#95c1cd'; g.fill(); g.fillStyle = '#fffcec'; g.beginPath(); g.moveTo(-1.4, -5); g.lineTo(7.4, -0.4); g.lineTo(0.8, -0.4); g.fill();
     } else {
-      if (!V.calmN) { r(g, jyRed, -15, 0, 9, 1); r(g, jyFire, -11, -1, 6, 3); }
-      r(g, jyLit, -9, 0, 7, 1); r(g, jyInk, -5, -1, 4, 3);
-      r(g, jyGold, -5, 0, 4, 1); r(g, jyLit, -2, -1, 1, 3); r(g, '#ffffff', -1, 0, 2, 1);
+      g.scale(1.5, 1.5);
+      if (G2 && !V.calmN) { G2.streak(g, -17, 0, -6, 0, 2.6, jyRed, 0.8); G2.streak(g, -13, 0, -6, 0, 1.4, jyFire, 0.9); G2.streak(g, -10, 0, -6, 0, 0.6, jyLit, 0.9); }
+      g.strokeStyle = '#7a4a20'; g.lineWidth = 1.6; g.lineCap = 'round'; g.beginPath(); g.moveTo(-8, 0); g.lineTo(1, 0); g.stroke(); g.strokeStyle = jyLit; g.lineWidth = 0.6; g.beginPath(); g.moveTo(-8, -0.3); g.lineTo(1, -0.3); g.stroke();      // 살대
+      g.fillStyle = jyInk; g.fillRect(-7, -1.6, 4.6, 3.2); g.fillStyle = jyRed; g.fillRect(-6.5, -1.1, 3.6, 2.2); g.fillStyle = jyGold; g.fillRect(-6.5, -1.1, 3.6, 0.7);      // 약통
+      g.beginPath(); g.moveTo(0.4, -2.2); g.lineTo(4.6, 0); g.lineTo(0.4, 2.2); g.closePath(); g.fillStyle = jyInk; g.fill(); g.fillStyle = '#e8f4ff'; g.beginPath(); g.moveTo(1, -1.4); g.lineTo(3.6, 0); g.lineTo(1, 1.4); g.fill();      // 살촉
     }
     g.restore();
   }
 } });
-kind('jy_hit', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
-  var r = jyBox, i, q, u = out(f), s, n = p.lean || V.calmN ? 8 : 16;
-  g.globalAlpha = fade(f, 0.06, 0.6);
-  for (i = 0; i < p.pts.length; i++) {
-    q = p.pts[i];
-    for (s = -1; s <= 1; s += 2) {
-      var a = q[0] + s * (V.calmN ? 5 : 2 + u * 6);
-      r(g, jyRed, a - 2, q[1] - 5 * u, 4, 6); r(g, jyGold, a - 1, q[1] - 7 * u, 2, 6);
-      r(g, jyLit, a + s, q[1] - 9 * u, 1, 3);
-    }
-  }
+kind('jy_hit', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {      // 8.9.33 다시 그림: 꽂힌 자리마다 작은 불과 섬광. 대신기전은 한가운데에서 갈라져 불기둥이 둥글게 번진다
+  var G = K.G, i, q, u = out(f), n = p.lean || V.calmN ? 6 : 10, a = fade(f, 0.06, 0.6); if (!G) return;
+  g.globalAlpha *= a;
+  for (i = 0; i < p.pts.length; i++) { q = p.pts[i]; G.soft(g, q[0], q[1] + 2, 11, '#140806', 0.6, 0.5);
+    if (!V.calmN) G.fire(g, q[0], q[1] + 3, 8, 16 * (1 - f * 0.6), time, i + 3, 1); if (f < 0.4) G.flare(g, q[0], q[1] - 6, 8 * (1 - f), jyLit, (1 - f / 0.4) * 0.85, i);
+    G.ring(g, q[0], q[1] + 3, 3 + 13 * u, jyGold, (1 - f) * (1 - f), { w: 1.8 }); }
   if (!p.giant) return;
-  // 큰 화살은 한가운데서 갈라지고 불기둥이 바깥쪽으로 번진다.
-  for (i = 0; i < n; i++) {
-    q = TAU * i / n;
-    var l = 1 - f, h = Math.round(l * (i % 2 ? 12 : 24)), d = V.calmN ? 22 : u * 37;
-    var px = x + cos(q) * d, py = y + sin(q) * d * 0.54;
-    var drift = cos(q) * h * 0.24;
-    r(g, jyRed, px - 5, py - h * 0.4, 10, h * 0.4 + 3);
-    r(g, jyFire, px - 3, py - h * 0.7, 6, h * 0.7 + 2);
-    r(g, jyFire, px + drift - 1, py - h - 4, 2, 3);
-    r(g, jyGold, px + drift * 0.5 - 2, py - h, 4, h * 0.6);
-    r(g, jyLit, px - 2, py - h * 0.5, 4, h * 0.5);
-    r(g, jyLit, px - 1 + drift * 0.5, py - h * 0.75, 2, h * 0.5);
-  }
+  var l = 1 - f, d = V.calmN ? 22 : u * 37;
+  G.soft(g, x, y + 2, 34, '#140806', 0.7, 0.5); G.crack(g, x, y + 2, 12 + 20 * u, 5, 1, jyFire);
+  for (i = 0; i < n; i++) { q = TAU * i / n; if (!V.calmN) G.fire(g, x + cos(q) * d, y + sin(q) * d * 0.54 + 3, 10, l * (i % 2 ? 20 : 34), time, i + 7, Math.min(1, l * 1.6)); else G.glow(g, x + cos(q) * d, y + sin(q) * d * 0.54, 8, jyFire, 0.6); }
+  if (!V.lite && !V.calmN && f < 0.6) G.debris(g, x, y, f / 0.6, 9, '#8a4a2a', { n: 10, r: 40, h: 26, s: 2.8, dark: jyInk });
 } });
 both('jangyeongsil', function (big) {
   return { motion: big ? '화차 셋으로 불화살 하늘 덮기' : '화차를 끌어와 불화살 쏘기',
