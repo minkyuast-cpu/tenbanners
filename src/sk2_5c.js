@@ -295,27 +295,54 @@ both('frodo', function (big) {
     beat: function (c, i) { c.sfx('slash').shake(0.14); c.hits(function (tx, ty) { c.fx('fr_blade', { x: tx, y: ty, an: i * 1.7 + (c.dx < -0.01 ? PI : 0), dur: 0.4 }); c.burst(tx, ty - 0.3, ['#7ab8e8', '#e8f4ff'], 4, { spd: 60, up: 20, life: 0.4 }); }, 6); } };
 });
 
-// ── 사우론: 탑 꼭대기의 불타는 눈과 땅을 훑는 붉은 빛 ──
-kind('sr_eye', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 하늘에 떠오른 큰 불타는 눈 (얼굴 없이 눈 하나)
-  var a = fade(f, 0.15, 0.3), op = out(u01(f / 0.3)), k = p.big ? 1.25 : 0.95, t = V && V.calmN ? 0 : time, i; g.save(); g.translate(x, y - 40); g.scale(k, k);
-  for (i = 0; i < 12; i++) { var an = i / 12 * TAU + t * 0.6, r = 30 + sin(t * 5 + i) * 4; g.globalAlpha = a * 0.5; g.fillStyle = i % 2 ? '#ff5a1a' : '#ffb040'; g.beginPath(); g.moveTo(cos(an) * 18, sin(an) * 9); g.lineTo(cos(an + 0.2) * r, sin(an + 0.2) * r * 0.55); g.lineTo(cos(an + 0.4) * 18, sin(an + 0.4) * 9); g.fill(); }
-  g.globalAlpha = a; g.fillStyle = '#ff5a1a'; g.beginPath(); g.moveTo(-26, 0); g.quadraticCurveTo(0, -16 * op, 26, 0); g.quadraticCurveTo(0, 16 * op, -26, 0); g.fill();
-  g.fillStyle = '#ffd080'; g.beginPath(); g.moveTo(-18, 0); g.quadraticCurveTo(0, -10 * op, 18, 0); g.quadraticCurveTo(0, 10 * op, -18, 0); g.fill();
-  g.fillStyle = '#120808'; g.beginPath(); g.ellipse(0, 0, 2.6, 9 * op, 0, 0, TAU); g.fill(); g.restore();
+// ── 사우론 (8.9.32 다듬기, 붓은 K.G): 하늘에 뜬 불타는 눈 (얼굴 없이 눈 하나), 땅을 훑는 붉은 빛, 탑이 솟는 순간 내리꽂히는 눈빛과 불의 고리 ──
+var SR = { r: '#ff5a1a', d: '#3a0604', y: '#ffd080', k: '#0c0404', g: '#ffb020' };
+kind('sr_ground', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {      // 그을린 땅과 훑는 빛. 탑이 솟으면 불의 고리가 퍼지고 금이 붉게 식는다
+  var G = K.G; if (!G) return; var t = p.t, R = 42, k = V.calmN ? 1 : out(u01(t / 0.3)), fin = p.fat != null ? t - p.fat : -1, cool = fin > 0.5 ? 1 - u01((fin - 0.5) / 1.8) * 0.85 : 1, an, i, q, sx, sy;
+  g.globalAlpha *= Math.min(1, t * 9) * u01((p.dur - t) / 0.7); y += 4;
+  G.soft(g, x, y, R * 1.45 * k, SR.k, 0.82, 0.55); G.soft(g, x, y, R * 0.95 * k, SR.k, 0.6, 0.55);
+  G.glow(g, x, y, R * 1.15 * k, SR.r, (0.25 + 0.1 * sin(time * 6)) * cool, 0.5);
+  G.ring(g, x, y, R * k, SR.r, 0.5 * cool, { w: 1.6 });
+  if (fin < 0 && !V.calmN) { an = -PI / 2 + t * 5.2; sx = x + cos(an) * R * 0.62; sy = y + sin(an) * R * 0.3; G.glow(g, sx, sy, 20, SR.r, 0.7, 0.5); G.glow(g, sx, sy, 9, SR.y, 0.8, 0.5); }      // 눈이 훑는 자리
+  if (fin >= 0) {
+    G.crack(g, x, y - 4, R * (0.45 + 0.5 * out(u01(fin / 0.2))), 4, 0.95, SR.r); if (p.big) G.crack(g, x, y - 4, R * 1.05, 11, 0.8 * cool, SR.g);
+    for (i = 0; i < 3; i++) { q = u01((fin - i * 0.09) / 0.6); if (q > 0 && q < 1) G.ring(g, x, y, 8 + R * 1.6 * out(q), i === 1 ? SR.y : SR.r, (1 - q) * (1 - q), { w: (6 - i * 1.5) * (1 - q) + 1 }); }
+    if (!V.calmN) {
+      q = fin < 0.15 ? fin / 0.15 : 1 - G.io(u01((fin - 0.5) / 0.9));
+      for (i = 0; i < (V.lite ? 6 : 12); i++) { an = i / 12 * TAU; if (sin(an) < 0.2 || !V.lite) G.fire(g, x + cos(an) * R * 0.95, y + sin(an) * R * 0.48, 9, (p.big ? 30 : 22) * q * (0.7 + 0.5 * hs(i, 3)), time, i + 3, 0.9 * Math.min(1, q * 1.5)); }      // 불의 고리
+      if (!V.lite) { if (fin < 0.55) G.debris(g, x, y, fin / 0.55, 6, '#3a2a28', { n: 12, r: R * 1.3, h: 22, s: 2.8 }); G.embers(g, x, y + R * 0.4, R * 2.1, R * 1.6, time * 1.4, 9, SR.g, p.big ? 16 : 10, cool); }
+    }
+    if (p.big && fin < 2.2) { q = u01(fin / 0.35); G.ring(g, x, y, R * (1.5 - 0.5 * out(q)), SR.g, 0.85 * cool, { w: 3.2 }); }      // 조여 드는 금빛 고리 하나
+  }
 } });
-kind('sr_beam', { L: 0, draw: function (g, p, f, time, V, x, y) {      // 처음 솟을 때 땅을 훑는 붉은 빛
-  var R = 2.6 * 16, an = -PI / 2 + f * PI * 1.6, a = fade(f, 0.1, 0.25); g.save(); g.globalAlpha = a * 0.5; g.fillStyle = '#ff5a1a'; g.beginPath(); g.moveTo(x, y + 4);
-  g.arc(x, y + 4, R, an - 0.35, an + 0.35); g.closePath(); g.fill(); g.globalAlpha = a * 0.8; g.strokeStyle = '#ffd080'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(x, y - 36); g.lineTo(x + cos(an) * R, y + 4 + sin(an) * R * 0.46); g.stroke(); g.restore();
+kind('sr_eye', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G) return; var a = fade(f, 0.12, 0.25), t = V.calmN ? 0 : time, fin = p.fat != null ? p.t - p.fat : -1, flare = fin >= 0 ? 1 - u01(fin / 0.5) : 0, op = (V.calmN ? 1 : G.back(u01(p.t / 0.3))) * (1 + 0.25 * flare), k = (p.big ? 1.3 : 1) , ey = y - 44, i, an, r, gy = y + 4;
+  g.globalAlpha *= a;
+  if (fin >= 0 && fin < 0.6) { G.beam(g, x, ey, x, gy - 4, (p.big ? 6 : 4.5) * (1 - fin / 0.6), SR.r, 1 - fin / 0.6, time); G.glow(g, x, gy - 6, 34, SR.y, (1 - fin / 0.6) * 0.8); }      // 내리꽂히는 눈빛
+  else if (fin < 0 && !V.calmN) { an = -PI / 2 + p.t * 5.2; G.beam(g, x, ey, x + cos(an) * 26, gy + sin(an) * 13, 1.2, SR.r, 0.55, time); }
+  g.translate(x, ey); g.scale(k, k);
+  G.glow(g, 0, 0, 46, SR.r, 0.5 + 0.3 * flare); G.glow(g, 0, 0, 26, SR.g, 0.6);
+  g.save(); g.globalCompositeOperation = 'lighter';      // 눈가에서 일렁이는 불꽃
+  for (i = 0; i < 14; i++) { an = i / 14 * TAU + t * 0.5; r = (25 + 7 * sin(t * 6 + i * 1.7)) * (1 + 0.3 * flare); g.globalAlpha = a * 0.55; g.fillStyle = i % 2 ? SR.r : SR.g; g.beginPath(); g.moveTo(cos(an - 0.16) * 19, sin(an - 0.16) * 8.5 * op); g.quadraticCurveTo(cos(an) * r * 0.8, sin(an) * r * 0.5 - 3, cos(an + 0.1) * r, sin(an + 0.1) * r * 0.58 - 4); g.lineTo(cos(an + 0.22) * 19, sin(an + 0.22) * 8.5 * op); g.fill(); }
+  g.restore(); g.globalAlpha = a;
+  [[28, 15, SR.d], [26, 13, SR.r], [20, 9.5, SR.g], [13, 6.5, SR.y]].forEach(function (q) { g.fillStyle = q[2]; g.beginPath(); g.moveTo(-q[0], 0); g.quadraticCurveTo(0, -q[1] * op * 1.5, q[0], 0); g.quadraticCurveTo(0, q[1] * op * 1.5, -q[0], 0); g.fill(); });
+  g.fillStyle = SR.k; g.beginPath(); g.ellipse(0, 0, 2.6 + 1.2 * flare, 9.5 * op, 0, 0, TAU); g.fill();
+  g.fillStyle = '#fff6d8'; g.beginPath(); g.ellipse(-5, -2.5 * op, 2.2, 1.1, -0.4, 0, TAU); g.fill();
 } });
-kind('sr_glare', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 탑이 노려볼 때: 붉은 고리와 빛줄기
-  var R = (p.r + 0.4) * 16 * out(f), a = 1 - f; g.save(); g.globalAlpha = a * 0.7; g.strokeStyle = '#ff5a1a'; g.lineWidth = 2.4; g.beginPath(); g.ellipse(x, y + 4, R, R * 0.45, 0, 0, TAU); g.stroke();
-  g.globalAlpha = a * 0.5; g.fillStyle = '#ffd080'; g.beginPath(); g.arc(x, y - 44, 6 * (1 - f) + 2, 0, TAU); g.fill(); g.restore();
+kind('sr_glare', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 탑이 노려볼 때: 꼭대기의 눈빛과 퍼지는 붉은 고리
+  var G = K.G; if (!G) return; var R = (p.r + 0.4) * 16, a = 1 - f;
+  G.ring(g, x, y + 4, R * out(f), SR.r, a * a, { w: 3 * a + 1 }); G.glow(g, x, y + 4, R * 0.9, SR.r, 0.3 * a, 0.5);
+  G.orb(g, x, y - 44, 5 + 4 * a, SR.r, a); if (f < 0.5) G.flare(g, x, y - 44, 12, SR.y, 1 - f / 0.5, 0.3);
 } });
 both('sauron', function (big) {
   return { motion: big ? '더 높은 탑의 눈이 땅을 훑기' : '눈의 탑을 세워 노려보기',
-    cast: function (c) { open(c, '#ff5a1a', 1.4, 'dark'); if (big) c.wash('#5a0a04', 0.12, 1.6); },
-    mark: function (c, e) { c.fx('sr_beam', { x: c.cx, y: c.cy, big: big, dur: e.dur + 0.7 }); c.fx('sr_eye', { x: c.cx, y: c.cy, big: big, dur: e.dur + 0.9 }); },
-    beat: function (c) { c.sfx('boom').shake(0.2).light(c.cx, c.cy, 50, '#ff5a1a', 0.5, 0.6); c.hits(function (tx, ty) { c.burst(tx, ty - 0.3, ['#ff5a1a', '#120808', '#ffd080'], 5, { spd: 50, up: 30, life: 0.4 }); }, 8); } };
+    cast: function (c) { open(c, '#ff5a1a', 2.4, 'dark'); if (big) c.wash('#5a0a04', 0.12, 1.6); K.G.buzz(c, [14, 60, 14]); },
+    mark: function (c, e) { c.srG = c.fx('sr_ground', { x: c.cx, y: c.cy, big: big, dur: e.dur + 3 }); c.srE = c.fx('sr_eye', { x: c.cx, y: c.cy, big: big, dur: e.dur + 1.5 }); },
+    cancel: function (c) { if (c.srG) c.srG.t = c.srG.dur; if (c.srE) c.srE.t = c.srE.dur; },
+    beat: function (c) { if (c.srG) c.srG.fat = c.srG.t; if (c.srE) c.srE.fat = c.srE.t;
+      c.sfx('boom').boom('fireRoar').flash(SR.y, 0.08).wash(SR.r, 0.08, 0.8).shake(big ? 0.45 : 0.34).stop(0.07).light(c.cx, c.cy, 50, SR.r, 0.8, 0.6); K.G.buzz(c, [80, 40, 150]);
+      [0.25, 0.5].forEach(function (d, j) { c.at(d, function (c2) { c2.shake(0.2 - 0.07 * j); }); });
+      c.hits(function (tx, ty) { c.burst(tx, ty - 0.3, ['#ff5a1a', '#120808', '#ffd080'], 5, { spd: 50, up: 30, life: 0.4 }); }, 8); } };
 });
 
 // ── 보로미르: 뿔나팔에서 퍼지는 세 겹의 소리 물결 ──
