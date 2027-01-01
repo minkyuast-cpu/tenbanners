@@ -266,38 +266,7 @@ var GG = { ink: '#2c3420', g: '#a8d088', gd: '#6c9c58', robe: '#c8b490', rd: '#9
 function tiny(g, up, zz) {      // 뒤에서 본 작은 그림자. 큰 귀와 자루 옷만 보인다
   var e = zz * 7, L = [['p', [[-8, 0], [-7, -13], [7, -13], [8, 0]]], ['d', 0, -19, 7.4, 6.6]]; [-1, 1].forEach(function (s) { L.push(['l', [[s * 5, -20], [s * 12, -22 + up + e * 0.6]], 3.8]); L.push(['l', [[s * 12, -22 + up + e * 0.6], [s * 18, -23 + up + e]], 2]); L.push(['l', [[s * 6, -10], [s * (9 + up * 3), -13 - up * 8]], 2]); }); sil(g, L, '#34402c', GG.g, 1.3); bf(g, GG.rd, [[-5, -11], [-5.6, -2]], 0.7); bf(g, GG.rd, [[4, -11], [5, -2]], 0.7);
 }
-kind('gg_lift', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 아장아장 나와 두 손을 든 작은 그림자. 둘레의 자갈이 둥둥 뜬다. 끝나면 바구니에서 존다
-  if (!DS.ultMotion.visibleCaster(V, p.a)) return;
-  var el = f * p.dur, wk = sg(el, 0, 0.36), up = X.ease(sg(el, 0.34, 0.6)) * (1 - X.ease(sg(el, p.go, p.go + 0.25))), z = X.ease(sg(el, p.go + 0.1, p.go + 0.4)), a = min(1, f * 9) * min(1, (1 - f) * 6), t = V.calmN ? 0 : el, i, X1 = x + p.s * 20 * X.ease(wk), n = DS.ultMotion.compact(V) ? 4 : p.big ? 9 : 6;
-  for (i = 0; i < n; i++) {
-    var b = (i + .25) * PI * 2 / n + .55 * t, R = 25 + hs(i, 3) * 14, h = up * (17 + hs(i, 5) * 17);
-    var dx = X1 + cos(b) * R, dy = y + 8 + sin(b) * R * .55, s = .48 + hs(i, 7) * .48;
-    g.globalAlpha = a * .32; disc(g, '#152532', dx, dy + 3, 6 * s, 1.5);
-    // 떠오르는 회복 숫자 옆에서는 자갈과 광맥을 함께 흐린다.
-    var alpha = a;
-    for (var j = 0; j < p.a.party.length && j < 10; j++) {
-      var w = V.vu[p.a.party[j]];
-      if (w && Math.abs(dx - w.x * 16 - 8) < 15 && Math.abs(dy - h - w.y * 16 + 15) < 14) { alpha *= .23; break; }
-    }
-    g.globalAlpha = alpha; g.save(); g.translate(Math.round(dx), Math.round(dy - h)); g.scale(s, s); g.rotate(t + i);
-    pk(g, '#142835', '#436174', [[-6,-2],[-3,-5],[3,-5],[6,-1],[5,3],[-2,5],[-6,2]], 2);
-    poly(g, '#9dbab5', [[-6,-2],[-3,-5],[3,-5],[1,-2],[-3,0]]);
-    poly(g, '#274153', [[1,-2],[6,-1],[5,3],[-2,5]]);
-    g.globalAlpha = alpha * up;
-    bf(g, p.big ? '#ffdb64' : '#71ffc5', [[-6,1],[-2,2],[1,-2],[6,-1]], 1);
-    if (up && !V.lite) star4(g, W, 1, -2, 2 + sin(i + t * 6));
-    g.restore();
-  }
-  if (z) put(g, X1, y + 7, 1, 1, sin(t * 2) * 0.05, function () {
-    g.globalAlpha = a * z;
-    pk(g, '#192d3b', '#375366', [[-17,-7],[17,-7],[16,0],[11,5],[-11,5],[-16,0]], 2.4);
-    poly(g, '#759694', [[-15,-4],[15,-4],[13,0],[9,3],[-9,3],[-13,0]]);
-    g.fillStyle = '#c3e7d7'; g.fillRect(-16,-7,32,2); g.fillRect(-13,-3,4,2);
-    g.fillStyle = '#234658'; g.fillRect(-9,1,18,2);
-    g.fillStyle = p.big ? '#ffd258' : '#55f1c2'; g.fillRect(-6,1,12,1);
-  });
-  put(g, X1, y + 7 - z * 7 - Math.abs(sin(wk * PI * 3)) * 3, p.s * 1.15, 1.15, sin(wk * PI * 6) * 0.12, function () { g.globalAlpha = a; tiny(g, up, z); }); if (z) { var u = (el * 0.9) % 1; g.globalAlpha = a * z * (1 - u); g.strokeStyle = W; g.lineWidth = 1.4; ell(g, X1 + 12 + u * 8, y - 18 - u * 14, 2.6 + u * 4, 2.6 + u * 4); g.stroke(); } g.globalAlpha = 1;
-} });
+// 8.9.41 옛 gg_lift (큰 귀 그림자와 자갈)의 그림은 거뒀다. 이름과 칸은 아래의 새 요람 조각이 이어받는다 (화면 시험 t_sk2ember 가 gg_lift 의 big 과 a.party 를 본다)
 
 // 각성 때는 놋쇠 화살촉이 비취 막에 걸린다. 마지막 박자가 와야 낙하한다.
 kind('gg_still', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
@@ -437,7 +406,7 @@ function c2ggBlink(t, i) { return 0.5 + 0.5 * sin(t * 5 + i * 2.1); }
 function gg2Rock(g, G, sd, z, rot, rim) { var n = 6, P = [], Q = [], i, b, r; for (i = 0; i < n; i++) { b = i / n * PI * 2 + rot; r = z * (0.78 + 0.4 * hs(i, sd)); P.push([cos(b) * r, sin(b) * r * 0.86]); }
   G.glow(g, 0, 0, z * 2.1, GG.b, rim * 0.5); pk(g, '#1c241c', '#5c6458', P, 2); for (i = 0; i < n; i++) Q.push([P[i][0] * 0.86 - z * 0.12, P[i][1] * 0.8 - z * 0.16]); poly(g, '#98a090', Q); poly(g, '#d4dccc', [Q[3], Q[4], [(Q[4][0] + Q[5][0]) / 2, (Q[4][1] + Q[5][1]) / 2], [-z * 0.1, -z * 0.1]]); poly(g, '#3c4438', [P[0], P[1], [P[1][0] * 0.6, P[1][1] * 0.6], [P[0][0] * 0.7, P[0][1] * 0.5]]);
   g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha *= rim; g.strokeStyle = GG.b; g.lineWidth = 1.1; g.beginPath(); P.forEach(function (q, k) { g[k ? 'lineTo' : 'moveTo'](q[0], q[1]); }); g.closePath(); g.stroke(); g.restore(); }
-kind('gg2_float', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 요람 둘레로 바위가 뜬다. 마지막 박자 앞에 더 높이 떴다가, 박자에 한꺼번에 떨어져 자리마다 비취빛 물결과 먼지를 낸다. 그 뒤 요람은 가라앉아 존다
+kind('gg_lift', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 요람 둘레로 바위가 뜬다. 마지막 박자 앞에 더 높이 떴다가, 박자에 한꺼번에 떨어져 자리마다 비취빛 물결과 먼지를 낸다. 그 뒤 요람은 가라앉아 존다
   var G = K.G; if (!G) return; var el = f * p.dur, a = min(1, f * 10) * min(1, (1 - f) * 5), t = V.calmN ? 0 : el, n = V.lite ? 4 : 7, i, drop = el - p.go + 0.13, pre = p.ts.length > 1 ? p.ts[p.ts.length - 2] : p.go - 0.4, hi = X.ease(sg(el, pre, p.go - 0.1)), up = X.ease(sg(el, 0.2, 0.5)) * (1 - X.ease(sg(el, p.go + 0.1, p.go + 0.4))), zz = X.ease(sg(el, p.go + 0.3, p.go + 0.8));
   g.save(); g.globalAlpha *= a;
   for (i = 0; i < n; i++) { var b = i / n * PI * 2 + 0.5, d = 46 + 10 * hs(i, 2), rise = X.ease(sg(el, 0.15 + i * 0.05, 0.6 + i * 0.05)), fall = drop > i * 0.012 ? min(1, (drop - i * 0.012) / 0.13) : 0, h = ((22 + 14 * hs(i, 5)) * (1 + 0.9 * hi) * rise) * (1 - fall * fall) + (fall ? 0 : sin(t * 2.4 + i * 1.7) * 2.4 * rise), z = 6 + 3.6 * hs(i, 7), rx = x + cos(b) * d, ry = y + 6 + sin(b) * d * 0.5, land = drop - i * 0.012 - 0.13;
@@ -459,7 +428,7 @@ two('grogu', function (id, big, B) { reg(id, big, { motion: big ? '모든 것을
     [.12,.24,.4].forEach(function (t) { c.at(t, function () { if (!a.cut && !c.u.dead) c.sfx(t === .4 ? 'chant' : 'step'); }); });
     if (big) c.fx('gg_still', { a: a, x: c.o[0], y: c.o[1], dur: e + .44 });
     c.gg2 = []; var A = []; pals(c, 8).forEach(function (q) { if (q[0] !== c.ux || q[1] !== c.uy) A.push([(q[0] - c.ux) * 16, (q[1] - c.uy) * 16]); }); c.gg2P = A;
-    c3keep(c, 'gg2', c.fx('gg2_aura', { x: c.ux, y: c.uy, pts: A, ts: B, dur: e + 2.4 })); c3keep(c, 'gg2', c.fx('gg2_float', { x: c.ux, y: c.uy, s: c.s0, ts: B, go: e, dur: e + 2.2 })); K.G.buzz(c, 14);
+    c3keep(c, 'gg2', c.fx('gg2_aura', { x: c.ux, y: c.uy, pts: A, ts: B, dur: e + 2.4 })); c3keep(c, 'gg2', c.fx('gg_lift', { a: a, big: big, x: c.ux, y: c.uy, s: c.s0, ts: B, go: e, dur: e + 2.2 })); K.G.buzz(c, 14);
   },
   cancel: function (c) { DS.ultMotion.cancelCast(c); c3cut('gg2')(c); },
   beat: function (c, i, L) { c.sfx(i ? 'heal' : 'ward').light(c.ux, c.uy, 42, GG.b, .5, .5);
