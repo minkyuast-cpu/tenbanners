@@ -593,7 +593,7 @@ kind('rj_whip', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   for (i = 0; i <= n; i++) { var u2 = i / n, d2 = 8 + L * u2, w = sin(u2 * PI * 2 + f * 9) * 6 * (1 - u2 * 0.6) * (1 - go * 0.4) + sin(PI * u2) * 9 * side; S.push([x + ca * d2 + nx * w, y - 6 + sa * d2 + ny * w]); }
   for (i = 0; i < n; i++) rjSeg(g, S[i][0], S[i][1], Math.atan2(S[i + 1][1] - S[i][1], S[i + 1][0] - S[i][0]), 4.4 - 1 * (i / n), i, a);
   rjHead(g, S[n][0], S[n][1], Math.atan2(S[n][1] - S[n - 1][1], S[n][0] - S[n - 1][0]), 5, bite > 0 ? 1 - out(bite) : 0.4 + 0.6 * go, a, 0.5);
-  (p.pts || []).forEach(function (b, k) { var h = u01((el - 0.12 - k * 0.02) / 0.3); if (h <= 0 || h >= 1) return; var s2, j;      // 맞은 자리: 위아래에서 닫히는 뼈 송곳니 자국과 뼛가루
+  (p.pts || []).forEach(function (b, k) { var h = u01((el - 0.12 - k * 0.02) / 0.3); if (h <= 0 || h >= 1) return; var s2, j;      // 맞은 자리: 위아래에서 닫히는 뼈 송곳니 자국과 뼈가루
     for (s2 = -1; s2 <= 1; s2 += 2) for (j = -1; j <= 1; j += 2) { var gap = 7 * (1 - out(u01(h * 2.5))) + 1; g.save(); g.globalAlpha = 1 - h * h; poly(g, [[b[0] + j * 3.4 - 2, b[1] - 6 + s2 * gap + s2 * 4.6], [b[0] + j * 3.4 + 2, b[1] - 6 + s2 * gap + s2 * 4.6], [b[0] + j * 3.4, b[1] - 6 + s2 * gap - s2 * 1.4]], '#2a1a14'); poly(g, [[b[0] + j * 3.4 - 1.2, b[1] - 6 + s2 * gap + s2 * 4], [b[0] + j * 3.4 + 1.2, b[1] - 6 + s2 * gap + s2 * 4], [b[0] + j * 3.4, b[1] - 6 + s2 * gap - s2 * 0.4]], '#fffaf0'); g.restore(); }
     if (!V.calmN) G.sparks(g, b[0], b[1] - 6, h, k + p.n * 3 + 2, '#f0ead8', { n: 4, r: 14, up: 0.5 }); });
 } });
