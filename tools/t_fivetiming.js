@@ -68,7 +68,11 @@ module.exports=async function(p,shot,L){
   for(const action of ['금빛까지 기다려요','지금은 한 번 방어','지금 지휘!','금빛 지남 · 한 번 방어'])check(found.has(action),action);
   await p.waitForFunction(()=>b.tick>=103);
   check(!await p.locator('.fv-strip [data-crowd]').count(),'지휘 뒤 집중 표시 해제');
-  check((await cue())[3].includes('상대 돌파 · 우리 926 막음'),'자동 방어 실적의 주체');
+  check(await ev(()=>{
+    const [us,foe]=document.querySelectorAll('.fv-show .fv-clash div');
+    return us.textContent==='우리 한 번 방어 종료926 막음' && foe.firstChild.textContent==='상대 돌파' &&
+      foe.dataset.phase==='strike';
+  }),'자동 방어 실적의 주체');
   const lost=await end();
   check(lost.includes('결정타 · 상대 1대') && lost.includes('상대 맹주 3명 · 최다 피해 3대 6,673'),lost);
   await tap('[data-edit]');

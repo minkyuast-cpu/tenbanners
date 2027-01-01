@@ -226,12 +226,18 @@ for(const side of ['ally','enemy'])for(const live of [false,true]){
     duel.hit(t,a,{...me,role:'summon'},1000);duel.hit(t,me,{...a,role:'summon'},1000);
   }
   A.equal(duel.exchange(179),null);
-  A.deepEqual(duel.exchange(180),live?null:{start:80,received:211,dealt:422,late:622});
+  A.deepEqual(duel.exchange(180),live?null:{start:80,received:211,dealt:422,late:622,lateReceived:311});
   duel.begin(280);
   A.equal(duel.exchange(400),null);
+  duel.hit(331,me,a,13);
+  A.deepEqual(duel.exchange(380),live?null:{start:280,received:0,dealt:0,late:0,lateReceived:13});
   A.deepEqual(duel.opening(),live?null:{
     [side]:{1:{damage:39,by:{1:33,2:6}}},[a.side]:{1:{damage:14,by:{1:14}}}
   });
+  if(!live && side==='ally'){
+    A.deepEqual(D.fiveOpening(duel.opening(),1),{by:{1:33,2:6},count:2,received:39,dealt:14});
+    A.deepEqual(D.fiveOpening(duel.opening(),2),{by:{},count:0,received:0,dealt:0});
+  }
   // 지난 탈락 틱 이후, 우리 맹주 본인이 살아서 적 맹주에게 가한 피해만 센다.
   const extra={tick:358,g:1,damage:0};
   duel.begin(280,extra);
@@ -303,11 +309,16 @@ for (const side of ['ally','enemy']) {
   A.equal(s.fiveGuard(w,100,u,{}),54);
   A.equal(z.stats[side].extra,48); A.equal(z.stats[rival].blocked,252);
   A.equal(z.active(side).total,48); A.equal(z.active(rival).total,252);
+  A.deepEqual(z.active(side).by,{[u.id]:48});
+  A.deepEqual(z.active(rival).by,{[v.id]:126,[w.id]:126});
   A.equal(z.stats[side].perfect,1);
   z.guard(rival,0);
   A.equal(s.fiveGuard(v,100,u,{}),180);
   v.hp=110; A.equal(s.fiveGuard(v,100,u,{}),180);
   A.equal(z.stats[side].extra,138);
+  A.equal(z.active(side).by[u.id],138);
+  z.guard(side,4);
+  A.deepEqual(z.queued(side).by,{});
 }
 {
   const z=pair(),u=z.A[0],v=z.B[0];

@@ -102,6 +102,12 @@ function left(line) {
 DS.fiveSawUntil = function (tick, v, until) {
   return tick >= until && (!v.dead || Math.round(v.deadT * 20) >= until);
 };
+// 첫 지휘 전 맹주끼리 직접 주고받은 피해. 배치판과 재도전 결과에서 같은 기록을 읽는다.
+DS.fiveOpening = function (opening, g) {
+  var hit = opening.ally[g], by = hit ? hit.by : {}, dealt = 0;
+  for (var k in opening.enemy) dealt += opening.enemy[k].by[g] || 0;
+  return { by: by, count: Object.keys(by).length, received: hit ? hit.damage : 0, dealt: dealt };
+};
 function credit(by, g, damage) { by[g] = (by[g] || 0) + damage; }
 // 양쪽 맹주끼리 마지막으로 직접 때린 틱만 남긴다. 연습·등록전에서는 아군
 // 복기를 위해 최근 50틱과 지난 탈락 시각의 같은 구간도 계산한다.
@@ -120,10 +126,10 @@ DS.fiveTrace = function (side, prior, live) {
     begin: function (tick, afterFall) {
       if (live) return;
       follow = afterFall;
-      period = { start: tick, received: 0, dealt: 0, late: 0 };
+      period = { start: tick, received: 0, dealt: 0, late: 0, lateReceived: 0 };
     },
     exchange: function (tick) {
-      if (period && tick >= period.start + 2 * span && (period.received || period.dealt || period.late))
+      if (period && tick >= period.start + 2 * span && (period.received || period.dealt || period.late || period.lateReceived))
         return period;
       return null;
     },
@@ -144,7 +150,10 @@ DS.fiveTrace = function (side, prior, live) {
         if (elapsed <= span) {
           if (v.side === side) period.received += damage;
           else period.dealt += damage;
-        } else if (elapsed <= 2 * span && v.side !== side) period.late += damage;
+        } else if (elapsed <= 2 * span) {
+          if (v.side === side) period.lateReceived += damage;
+          else period.late += damage;
+        }
       }
       if (live || v.side !== side) return;
       var ring = recent[g] || (recent[g] = []);
@@ -238,7 +247,7 @@ DS.fiveBattle = function (a, b, opt) {
     watch[side] = hits ? { until: D.tick + RULE.rally, hits: hits } : null;
     var wait = grade === 4 ? RULE.rally : 0;
     block[side] = grade ? { grade: wait ? 3 : grade, waitUntil: wait ? D.tick + wait : -1,
-      until: D.tick + wait + (grade === 1 ? RULE.span : RULE.rally), total: 0 } : null;
+      until: D.tick + wait + (grade === 1 ? RULE.span : RULE.rally), total: 0, by: {} } : null;
     if (grade >= 2) D.stats[side].perfect++;
     return true;
   };
@@ -270,7 +279,7 @@ DS.fiveBattle = function (a, b, opt) {
     if (hit > dmg) {
       var extra = taken - Math.min(v.hp, Math.max(1, dmg - Math.round(dmg * rate)));
       if (extra > 0) {
-        D.stats[src.side].extra += extra; atk.total += extra;
+        D.stats[src.side].extra += extra; atk.total += extra; credit(atk.by, src.id, extra);
         this.emit({ t: 'fiveDrive', id: src.id, v: extra });
       }
     }
@@ -278,7 +287,7 @@ DS.fiveBattle = function (a, b, opt) {
       var cut = Math.min(v.hp, hit) - Math.min(v.hp, final);
       if (def.grade === 1) block[v.side] = null;
       if (cut > 0) {
-        D.guards[v.id]++; D.stats[v.side].blocked += cut; def.total += cut;
+        D.guards[v.id]++; D.stats[v.side].blocked += cut; def.total += cut; credit(def.by, v.id, cut);
         this.emit({ t: 'fiveGuard', id: v.id, grade: def.grade, by: src.id, v: cut });
       }
     }

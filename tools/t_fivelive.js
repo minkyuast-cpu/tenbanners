@@ -63,6 +63,26 @@ module.exports=async function(page,shot,L,{OUT,W,H,errs}){
       // 두 화면의 진행 속도와 관계없이 같은 틱에서 실제 상태와 해시를 남긴다.
       const step=ft.step;
       window.phases={};
+      // 상대와 지휘를 맞춘 뒤에만 두 칸을 연다. 서로 다른 프레임 속도로 보더라도 전환을 놓치지 않게 기록한다.
+      const pad=document.querySelector('.fv-fight:not(.ghost) .fv-pad');
+      window.reveals=[];
+      window.marks=[];
+      new MutationObserver(records=>{
+        for(const el of new Set(records.map(r=>r.target))){
+          if(!el.dataset.best)continue;
+          const id=el.closest('[data-fighter]').dataset.fighter, u=ft.sim.byId[id], g=ft.active(u.side);
+          const n=g && g.by[id];
+          const ok=n && !u.dead && n===Math.max(...Object.values(g.by)) &&
+            el.dataset.best===(g.grade===2?'막음 ':'추가 ')+n.toLocaleString('ko-KR') &&
+            el.closest('.fv-strip').classList.contains('foe')===(f.view.sim.byId[id].side==='enemy');
+          marks.push([ft.tick,id,!!ok]);
+        }
+      }).observe(pad.parentNode,{subtree:true,attributes:true,attributeFilter:['data-best']});
+      new MutationObserver(()=>{
+        if(!pad.classList.contains('fv-show'))return;
+        const labels=[...pad.querySelectorAll('.fv-clash b')].map(x=>x.textContent).join('/');
+        if(!reveals.length||reveals[reveals.length-1][1]!==labels)reveals.push([ft.tick,labels]);
+      }).observe(pad,{childList:true,subtree:true});
       ft.step=function(){
         const events=step.call(this);
         if([84,282,330,331,333].includes(this.tick))phases[this.tick]=[
@@ -136,6 +156,15 @@ module.exports=async function(page,shot,L,{OUT,W,H,errs}){
     console.log('결과',JSON.stringify(res));
     check(res[0][0]===res[1][0]&&res[0][1]===res[1][1]&&res[0][2]===res[1][2]&&
       (res[0][1]==='draw'?res[0][7]===res[1][7]:res[0][7]!==res[1][7]),'결과와 진영별 승패 일치');
+    const panels=await both((p,i)=>p.evaluate(guest=>{
+      const expected=guest?['우리 돌파/상대 패링','우리 패링/상대 엇박 대기','우리 패링 종료/상대 엇박 돌파']:
+        ['우리 패링/상대 돌파','우리 엇박 대기/상대 패링','우리 엇박 돌파/상대 패링 종료'];
+      return [[81,130],[281,330],[331,380]].every(([a,b],j)=>reveals.some(([t,l])=>t>=a&&t<=b&&l===expected[j])) &&
+        reveals.every(([t])=>t>80 && (t-81)%200<100);
+    },i));
+    check(panels.every(Boolean),'양쪽이 같은 판정 뒤에 자기 기준으로 대기와 돌파를 표시');
+    const leaders=await both(p=>p.evaluate(()=>marks.length>0 && marks.every(([t,id,ok])=>ok && t>80 && (t-81)%200<100)));
+    check(leaders.every(Boolean),'양쪽 모두 지휘가 적용된 맹주의 실적을 자기 시점에 표시');
     check(!res[0][5]&&!res[1][5]&&res[0][6]===1000&&res[1][6]===1000,'통신 종료, 개인전 점수 유지');
     check(Object.values(res[0][3]).some(x=>x>0)&&Object.values(res[0][4]).some(x=>x>0),'자동 필살기와 실제 방어 발동');
     check((await both(p=>p.evaluate(()=>!document.querySelector('.fv-fight [data-back],.fv-fight [data-rewind],.fv-fight [data-return],.fv-fight .fv-slip')))).every(Boolean),'실시간 양쪽에 되돌리기 없음');
