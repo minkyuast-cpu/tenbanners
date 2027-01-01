@@ -12590,8 +12590,11 @@ html body #app#app .ov:is(.fv-home,.fv-fight,.fv-ask)>.sheet::after{inset:0}
 .fv-hits span[data-hit]{background:#923f36;color:#fff1d7}
 .fv-hits span[data-hit]::after{content:attr(data-hit);font:700 11px/14px system-ui,sans-serif;font-variant-numeric:tabular-nums}
 .fv-scout span.fv-finisher{background:#ffb88d;color:#351809;box-shadow:inset 0 0 0 1px #ffe5b3}
-.fv-board>div{grid-column:2/-1;color:#ffc4a4;font-size:11px;text-align:center;font-weight:700;letter-spacing:1px}
-#app .fv-board>small{align-self:center;text-align:center;font-size:11px;color:#d1e4df}
+.fv-board .fv-history{display:contents}
+.fv-history .fv-strike{min-height:36px}
+.fv-history .fv-start span[data-hit]{background:#9c4529;color:#fff8e4;box-shadow:inset 0 -2px 0 #ffbf7a}
+.fv-board>div,.fv-history>div{grid-column:2/-1;color:#ffc4a4;font-size:11px;text-align:center;font-weight:700;letter-spacing:1px}
+#app .fv-board>small,#app .fv-history>small{align-self:center;text-align:center;font-size:11px;color:#d1e4df}
 #app .fv-board button{display:flex;align-items:center;justify-content:center;position:relative;min-width:0;height:clamp(48px,7.3vh,60px);background:#0c262b75;color:#90bebc;border:1px dashed #54837f;border-radius:6px;font-size:19px;padding:0}
 #app .fv-board button.fv-taken{touch-action:none;border:1px solid #5ca9a2;background:linear-gradient(#273e48,#24726b);padding-bottom:12px;box-shadow:0 2px #091e26}
 #app .fv-home canvas,#app .fv-strip canvas{image-rendering:pixelated;max-width:100%;object-fit:contain}
@@ -12647,7 +12650,12 @@ html body #app#app .ov:is(.fv-home,.fv-fight,.fv-ask)>.sheet::after{inset:0}
 #app .fv-land small{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);padding:4px 9px;width:max-content;max-width:98%;text-align:center;color:#fff1c7;background:#102534f5;border:1px solid #dcb770;border-radius:5px;word-break:keep-all;font-size:12px;font-weight:bold;line-height:1.25;pointer-events:none}
 .fv-land strong:empty,.fv-land small:empty{display:none}
 #app .fv-land small.fv-lift{bottom:26px}
-.fv-strip span b[data-crowd]::before,.fv-strip span b[data-assist]::before{position:absolute;left:50%;transform:translateX(-50%);font-size:11px;line-height:17px;color:#fff5e7;background:#822e26;border:1px solid #ffad84;border-radius:4px;padding:0 4px;box-shadow:0 1px 3px #0009}
+.fv-strip span b:is([data-crowd],[data-assist],[data-best])::before{position:absolute;left:50%;transform:translateX(-50%);font-size:11px;line-height:17px;color:#fff5e7;background:#822e26;border:1px solid #ffad84;border-radius:4px;padding:0 4px;box-shadow:0 1px 3px #0009}
+.fv-strip span b[data-best]::before{content:attr(data-best);bottom:calc(100% + 6px);background:#103b47;color:#d8ffff;border-color:#73daca;z-index:1;font-variant-numeric:tabular-nums}
+.fv-strip.foe b[data-best]::before{top:calc(100% + 6px);bottom:auto}
+.fv-strip [data-stance="3"] b[data-best]::before{background:#5d301e;color:#ffe6ad;border-color:#ffb86e}
+.fv-strip span:first-child b[data-best]::before{left:0;transform:none}
+.fv-strip span:last-child b[data-best]::before{left:auto;right:0;transform:none}
 .fv-strip span b[data-crowd]::before{content:attr(data-crowd) "명 집중";bottom:calc(100% + 7px)}
 .fv-strip span b[data-assist]::before{content:attr(data-assist) "명 협공";top:calc(100% + 7px);background:#145658;color:#dcfff6;border-color:#68ebd5;z-index:1}
 .fv-strip span b[data-crowd]::after,.fv-strip span b[data-assist]::after{content:"";position:absolute;left:50%;transform:translateX(-50%);border:4px solid transparent}
@@ -12696,6 +12704,7 @@ html body #app#app .ov:is(.fv-home,.fv-fight,.fv-ask)>.sheet::after{inset:0}
 .fv-tactical[aria-pressed=false] span{color:#aabccc}
 #app .fv-turn{display:block;margin:5px 0;padding:5px 0;border-block:1px solid #65a39961;font-variant-numeric:tabular-nums}
 #app .fv-review b{color:#ffdd94}
+#app .fv-moved{margin:3px 0 5px;padding:3px 5px;background:#102938;border-radius:4px}
 #app .fv-opening small{display:block;padding-left:9px;color:#ffdb9a;font-size:12px}
 #app .fv-drills p{font-size:12px;color:#9ae1da;line-height:1.45;margin:0;word-break:keep-all}
 .fv-strip .fv-soon::after{content:"★";position:absolute;top:-4px;right:0;color:#ffdb70;font-size:13px;line-height:1;text-shadow:0 1px 2px #35260b}

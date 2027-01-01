@@ -36,15 +36,32 @@ module.exports=async function(p,shot,L){
   const first=await end();
   check(first.includes('결정타 · 상대 3대') && !first.includes('이번엔') && first.includes('36,649'),first);
   await tap('[data-edit]');await L.sleep(420);
+  const map=()=>ev(()=>{
+    const board=document.querySelector('.fv-home:not(.ghost) .fv-board');
+    const cells=[...board.querySelectorAll('.fv-scout span')];
+    return [board.querySelector('.fv-strike')?.innerText,cells.map(x=>x.dataset.hit||'-').join('/'),
+      board.querySelector('.fv-finisher')?.textContent||'',cells.every(x=>x.scrollWidth<=x.clientWidth && x.scrollHeight<=x.clientHeight),
+      board.querySelector('[data-slot="1"]').getBoundingClientRect().top];
+  });
+  const inspect=async y=>{
+    const [title,values,last,fits,top]=await map();
+    check(title==='지난 판 첫 4초 · 우리 2대\n3명에게 19,543 받음 · 9,380 줌' &&
+      values==='8,355/6,235/-/-/4,953' && !last && fits && y===top,'2대에게 들어온 공격만 표시하고 칸 높이 유지');
+  };
   const untouched=async()=>await places()===base && await ev(()=>!document.querySelector('.fv-drop,[data-drag]') &&
     document.querySelector('.fv-home:not(.ghost) [data-slot="12"]').getAttribute('aria-pressed')==='true');
   for(const [width,height] of [[390,844],[844,390],[320,640]]){
     await p.setViewportSize({width,height});await L.sleep(320);
+    const original=await map();
     check((await drag(12,1))?.includes('1대와 교환') && await places()==='12,3,5,1,9',width+' · 맞바꾸기 미리 보기');
+    const blank=await map();
+    check(blank[0].includes('우리 4대\n받은 피해 없음 · 5,081 줌') && blank[1]==='-/-/-/-/-' && blank[4]===original[4],
+      '첫 4초에 맹주에게 맞지 않은 4대, 결정타 기록과 구분');
     await shot('swap'+width);
     await touch('Cancel');
-    check(await untouched(),width+' · 중단하면 선택과 배치 유지');
+    check(await untouched() && JSON.stringify(original)===JSON.stringify(await map()),width+' · 중단하면 선택과 배치 유지');
     check((await drag(3,4))?.includes('앞줄 5칸') && await places()===moved,width+' · 다른 맹주 이동 미리 보기');
+    await inspect(original[4]);
     await shot('move'+width);
     await touch('End');
     check(await places()===moved && await ev(()=>!document.querySelector('.fv-home [data-slot][aria-pressed=true]') &&
@@ -64,6 +81,11 @@ module.exports=async function(p,shot,L){
       await tap('[data-slot="12"]');
     }
   }
+  const y=(await map())[4];
+  await tap('[data-slot="4"]');
+  await inspect(y);
+  await tap('[data-slot="4"]');
+  check((await map())[2]==='3대','선택 해제 뒤 결정타 복원');
   await drag(4,1);await touch('Move',{x:10,y:10});
   await p.waitForFunction(()=>document.querySelector('.fv-pick').dataset.drag?.includes('취소'),null,{timeout:3000});
   await L.sleep(220);await touch('End');await L.sleep(330);
@@ -75,7 +97,7 @@ module.exports=async function(p,shot,L){
     win.includes('이번엔 우리 4대가 상대 3대에 결정타') && await ev(()=>b.defeatedBy[b.B[2].id]===b.A[3].id),win);
   check(await ev(()=>{
     const f=document.querySelector('.fv-fight:not(.ghost) .fv-opening');
-    return b.hash()===2706139389 && f?.innerText==='첫 4초 · 공격한 맹주 수와 받은 피해\n우리 1대　2명 · 10,294 → 3명 · 20,090\n상대 1대 협공 합류 · 8,405 피해\n상대 4대　2명 · 16,495 → 3명 · 25,180\n우리 4대 협공 합류 · 8,528 피해' &&
+    return b.hash()===2706139389 && f?.innerText==='첫 4초 · 공격한 맹주 수와 받은 피해\n옮긴 2대　3명 · 19,543 → 2명 · 10,985\n직접 준 피해　9,380 → 7,646\n우리 1대　2명 · 10,294 → 3명 · 20,090\n상대 1대 협공 합류 · 8,405 피해\n상대 4대　2명 · 16,495 → 3명 · 25,180\n우리 4대 협공 합류 · 8,528 피해' &&
       f.scrollWidth<=f.clientWidth;
   }),'2대 이동 뒤 양쪽에서 받은 피해가 가장 크게 달라진 1대와 4대');
   await shot('turn');
