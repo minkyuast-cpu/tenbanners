@@ -1355,6 +1355,15 @@ kind('wd_crows', { L: 1, ink: true, draw: function (g, p, f, time, V) {
     g.restore();
   });
 } });
+// 둘째 마당 다듬기: 꿰는 박자에 바늘땀마다 보랏빛이 번쩍이고, 실을 당기는 박자에 독이 터져 방울이 떠오르고 보랏빛 김이 천천히 걷힌다 (wd_venom). 붓은 K.G
+kind('wd_venom', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G, el = f * p.dur, low = V.calmN || V.lite || V.fxK < 1, fin = p.fin;
+  p.pts.forEach(function (b, k) { var bx = b.lx * 16 + 8, by = b.ly * 16 + 8, h = u01(el / 0.42), q = u01((el - 0.15) / (p.dur - 0.15));
+    if (fin) G.soft(g, bx, by + 5, 14, '#1a0a2a', (1 - q) * 0.55, 0.5);
+    if (h < 1) { if (fin) G.hit(g, bx, by - 5, 15, h, '#b06aff', k + 3); else if (!V.calmN) { G.flare(g, bx, by - 6, 9 * (1 + h), '#efe0ff', 1 - h, 0.4 + k); G.ring(g, bx, by + 4, 4 + 10 * out(h), '#b06aff', (1 - h) * 0.8, { w: 1.5 }); } }
+    if (fin && q > 0 && !V.calmN) { G.puff(g, bx, by - 2, q, k * 5 + 1, '#7a3ac8', 0.45, { n: 3, r: 10, s: 7, rise: 18 }); if (!low) G.embers(g, bx, by + 4, 18, 26, time, k + 2, '#c89aff', 4, (1 - q) * 0.9); }
+  });
+} });
 [false, true].forEach(function (big) {
   K.reg('wednesday', big, { motion: big ? '실로 꿰고 까마귀를 앉히기' : '검은 실로 적을 꿰어 묶기',
     cast: function (c) {
@@ -1369,6 +1378,8 @@ kind('wd_crows', { L: 1, ink: true, draw: function (g, p, f, time, V) {
       if (!pts.length) return;
       var gap = c.S.beats[1] - c.S.beats[0];
       c.wd = c.fx('wd_thread', { x: c.ux, y: c.uy, dir: c.wdDir, pts: pts, poison: L, span: gap * 0.56, dur: L ? 0.94 : gap + 0.1 });
+      c.fx('wd_venom', { x: c.ux, y: c.uy, pts: pts, fin: L, dur: L ? 2 : 0.45 });
+      c.shake(L ? (big ? 0.34 : 0.26) : 0.12).stop(L ? 0.06 : 0.025); K.G.buzz(c, L ? [70, 40, 130] : 24); if (L) c.flash('#efe0ff', big ? 0.08 : 0.05);
       c.sfx(L ? 'poison' : 'slash');
       if (L && big) {
         // 양쪽에서 안으로 쪼아야 붙어 선 적 사이에서 두 날개가 겹치지 않는다.
