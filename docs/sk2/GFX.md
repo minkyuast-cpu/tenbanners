@@ -87,6 +87,13 @@ python3 tools/sk2sheet.py /tmp/f w_saita_x 8 2
 
 ## 검사
 
+**조각을 고치거나 거두기 전에 누가 빌려 쓰는지 찾는다**: `grep -n "'ss_chirp'" src/*.js`. 다른 영웅이 그 조각을 쓰고 있으면 그 영웅의 그림이 깨진다 (8.9.31 에서 카카시가 사스케의 조각을 빌려 쓰다 터졌다). 조각의 칸(p.…)을 바꿀 때는 옛 칸이 없어도 돌게 하거나, 새 이름으로 만든다.
+마지막에 **모든 영웅을 한 번씩 돌려 본다** (서너 분): 터진 기술이 0 이어야 한다.
+
+```
+PAGE=../dist/test.html OUT=/tmp/s DSF=1 W=390 H=844 node tools/shot.js tools/sk2scan.js
+```
+
 ```
 node tools/h_sk2.js && node tools/h_sk2kit.js
 node tools/sk2pow.js <영웅 …>
