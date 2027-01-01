@@ -1200,6 +1200,22 @@ X.kind('kz_heel', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   }
   g.restore();
 } });
+// 둘째 마당에서 더한 것 (붓은 K.G): 빛이 지나간 길에 남는 잔빛과 마디마다의 반짝임, 끝에 터지는 빛의 고리와 화면 위까지 서는 빛줄기
+X.kind('kz_trail', { L: 1, ink: true, draw: function (g, p, f, time, V) {
+  var G = K.G, P = p.ref && p.ref.pts; if (!G || !P || P.length < 2) return; var t = f * p.dur, a = u01((t - p.wait) / 0.1) * (1 - u01((t - p.wait) / (p.dur - p.wait))), i, x0, y0, x1, y1, k;
+  if (!(a > 0)) return;
+  for (i = 0; i < P.length - 1; i++) { x0 = tx(P[i][0]); y0 = tx(P[i][1]) - 8; x1 = tx(P[i + 1][0]); y1 = tx(P[i + 1][1]) - 8;
+    G.beam(g, x0, y0, x1, y1, 0.9 * a + 0.2, '#ffe14a', a * 0.55, time); k = sin(PI * ((t * 1.6 + i * 0.3) % 1)); if (!V.lite) G.flare(g, x1, y1, 4 + 7 * k, '#fffbe0', a * k, i); }
+  if (!V.lite) for (i = 1; i < P.length; i++) G.embers(g, tx(P[i][0]), tx(P[i][1]) + 4, 18, 30, (V.calmN ? 0 : time) * 1.4, i + 3, '#ffe14a', 4, a);
+} });
+X.kind('kz_burst', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G) return; var t = f * p.dur, e = u01(t / 0.55), top = Math.max(100, y - V.cam.y + 20), r = p.big ? 60 : 44;
+  if (t < 0.12) G.glow(g, x, y - 8, r, '#ffffff', (1 - t / 0.12) * 0.7);
+  if (t < 0.6) G.pillar(g, x, y + 4, (p.big ? 9 : 6) * (1 - e) + 1.5, top * G.back(t / 0.12), '#ffe14a', (1 - e) * 0.9);
+  G.ring(g, x, y + 4, 8 + r * out(e), '#ffe14a', (1 - e) * (1 - e), { w: 5 * (1 - e) + 1 }); if (t > 0.08) G.ring(g, x, y + 4, 6 + r * 0.7 * out(u01((t - 0.08) / 0.6)), '#fffbe0', (1 - u01((t - 0.08) / 0.6)) * 0.7, { w: 1.6 });
+  if (t < 0.4) G.flare(g, x, y - 8, 26 + 26 * out(t / 0.2), '#fffbe0', 1 - t / 0.4, 0.78);
+  if (!V.lite) { if (e < 1) G.sparks(g, x, y - 6, e, 5, '#fffbe0', { n: 14, r: r, up: 0.6, len: 8 }); G.embers(g, x, y + 8, r * 1.4, 50, (V.calmN ? 0 : time) * 1.3, 9, '#ffe14a', 10, u01(t * 5) * u01((p.dur - t) / 0.7)); }
+} });
 [false, true].forEach(function (big) {
   var S = DS.SKILLS[DS.wiUlt('kizaru', big)], B = S.beats;
   K.reg('kizaru', big, { motion: big ? '빛칼과 빛탄으로 여섯을 오간 뒤 발차기' : '적 넷 사이를 왕복하며 빛탄을 쏘기',
@@ -1213,8 +1229,8 @@ X.kind('kz_heel', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
         c.hits(function (x, y) {
           if (c.heel) { c.heel.x = x; c.heel.y = y; }
           c.burst(x, y, ['#ffe14a', '#fffbe0'], c.lite ? 4 : 10, { spd: 90, up: 40, life: 0.5 });
-          c.light(x, y, 34, '#ffe14a', 0.7, 0.3);
-        }, 1); c.boom('boom').shake(0.3); return;
+          c.light(x, y, 34, '#ffe14a', 0.7, 0.3); c.fx('kz_burst', { x: x, y: y, big: 1, dur: 1.5 });
+        }, 1); c.boom('boom').shake(0.36).stop(0.07).flash('#fffbe0', 0.08); K.G.buzz(c, [80, 40, 150]); return;
       }
       var q = c.ids && c.ids.length && c.pos(c.ids[0]);
       if (!q) return;
@@ -1227,7 +1243,10 @@ X.kind('kz_heel', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
           d: fly, dur: wind + 0.24, wind: wind });
       }
       if (!c.calm && c.ray) c.pose('light', c.heel ? B[2] - B[1] : fly + (i ? 0 : 0.09));
-      c.sfx('thunder').shake(0.12);
+      if (c.ray) c.fx('kz_trail', { x: q[0], y: q[1], ref: c.ray, wait: fly * 0.5, dur: fly + 1.3 });
+      if (i && !big) c.at(fly, function (c2) { c2.fx('kz_burst', { x: land[0], y: land[1], dur: 1.3 }); c2.boom('boom').shake(0.26).flash('#fffbe0', 0.06); K.G.buzz(c2, [70, 40, 120]); });
+      K.G.buzz(c, [18, 30, 18, 30, 18]);
+      c.sfx('thunder').shake(0.14);
     },
     // beat.ids 에는 첫 적만 들어온다. 엔진이 실제로 이은 마디만 같은 프레임 안에 순서대로 더한다.
     chain: function (c, a, b) {
