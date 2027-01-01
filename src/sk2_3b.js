@@ -866,26 +866,27 @@ X.kind('az_stomp', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
 // ── 네즈코 (8.9.32 다시 그림 · 붓은 K.G): 분홍 핏방울이 둘레로 튀어 땅에 맺히고, 한꺼번에 불이 붙어 꽃으로 핀다. 가운데 큰 불꽃 꽃, 흩날리는 꽃잎, 천천히 잦아드는 분홍 불.
 //   혈귀 모습인 동안은 발밑에 분홍 불이 따라다닌다. 박자와 숫자는 그대로 ──
 var NZ = { d: '#ff2a7a', p: '#ff6aa8', l: '#ff9ac4', w: '#ffe4f0', dk: '#1a0610' }, NZ_R = 40;
-function nzFlower(g, x, y, R, rot, a, n) {      // 불꽃 꽃 한 송이 (8.9.33): 속이 비치는 빛의 꽃잎 (옅은 분홍 속 · 밝은 테 · 흰 심줄). 적과 숫자를 가리지 않게 빛으로만 그린다
-  if (!(a > 0) || !(R > 0.5)) return; var i, an, A, cx, cy;
-  K.G.glow(g, x, y, R * 1.15, NZ.d, a * 0.16, 0.66);
-  g.save(); g.globalCompositeOperation = 'lighter'; A = g.globalAlpha; g.translate(x, y); g.scale(1, 0.66); g.lineCap = 'round';
-  for (i = 0; i < n; i++) { an = rot + i / n * PI * 2; cx = cos(an) * R * 0.56; cy = sin(an) * R * 0.56;
-    g.save(); g.rotate(an); g.beginPath(); g.moveTo(R * 0.1, 0); g.bezierCurveTo(R * 0.3, -R * 0.3, R * 0.72, -R * 0.26, R, 0); g.bezierCurveTo(R * 0.72, R * 0.26, R * 0.3, R * 0.3, R * 0.1, 0); g.restore(); g.globalAlpha = A * a * 0.12; g.fillStyle = NZ.p; g.fill();      // 끝이 뾰족한 꽃잎
-    g.globalAlpha = A * a * 0.22; g.strokeStyle = NZ.d; g.lineWidth = 3; g.stroke(); g.globalAlpha = A * a * 0.95; g.strokeStyle = NZ.l; g.lineWidth = 1.2; g.stroke();
-    g.globalAlpha = A * a * 0.85; g.strokeStyle = NZ.w; g.lineWidth = 0.7; g.beginPath(); g.moveTo(cos(an) * R * 0.14, sin(an) * R * 0.14); g.lineTo(cos(an) * R * 0.92, sin(an) * R * 0.92); g.stroke(); }
-  g.restore(); K.G.glow(g, x, y, R * 0.16, NZ.w, a * 0.7);
+function nzFlower(g, x, y, R, rot, a, n) {      // 불꽃 꽃 한 송이 (8.9.39 다시 그림): 선을 거두고 큰 꽃잎 몇 장을 빛의 면으로. 속은 비어 있고 끝으로 갈수록 밝다 (가운데의 적과 숫자가 보인다)
+  if (!(a > 0) || !(R > 0.5)) return; var i, A, gr;
+  g.save(); A = g.globalAlpha; g.translate(x, y); g.scale(1, 0.62); g.lineJoin = 'round';
+  for (i = 0; i < n; i++) { g.save(); g.rotate(rot + i / n * PI * 2);
+    g.beginPath(); g.moveTo(R * 0.3, 0); g.bezierCurveTo(R * 0.34, -R * 0.42, R * 0.78, -R * 0.2, R, 0); g.bezierCurveTo(R * 0.78, R * 0.2, R * 0.34, R * 0.42, R * 0.3, 0); g.closePath();      // 넓고 끝이 뾰족한 꽃잎
+    gr = g.createLinearGradient(R * 0.3, 0, R, 0); gr.addColorStop(0, '#ff2a7a00'); gr.addColorStop(0.4, '#ff2a7a70'); gr.addColorStop(0.8, '#ff6aa8b0'); gr.addColorStop(1, '#ffe4f0e0'); g.globalAlpha = A * a * 0.7; g.fillStyle = gr; g.fill();
+    g.globalCompositeOperation = 'lighter'; gr = g.createLinearGradient(R * 0.4, 0, R, 0); gr.addColorStop(0, '#ff6aa800'); gr.addColorStop(0.6, '#ff9ac4'); gr.addColorStop(1, '#ffffff'); g.globalAlpha = A * a * a * 0.9; g.strokeStyle = gr; g.lineWidth = Math.max(0.8, R * 0.022); g.stroke();      // 끝 쪽만 밝은 가는 테
+    gr = g.createRadialGradient(R * 0.74, 0, 0, R * 0.74, 0, R * 0.3); gr.addColorStop(0, '#ffe4f0'); gr.addColorStop(0.5, '#ff9ac460'); gr.addColorStop(1, '#ff6aa800'); g.globalAlpha = A * a * 0.55; g.fillStyle = gr; g.fill();      // 꽃잎 속에서 타는 빛
+    g.restore(); }
+  g.restore();
 }
 // 바닥: 그을린 둘레, 튀어 맺힌 핏방울, 불이 붙은 뒤의 작은 꽃과 분홍 불, 흩날리는 꽃잎
 X.kind('nz_field', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
   var G = K.G, a = p.track; if (!G || a.cancel) return;
   var t = f * p.dur, tm = V.calmN ? 0 : time, end = a.end != null, ue = end ? V.gclk - a.end : 0, fo = u01((p.dur - t) / 1.0), hot = end ? 1 - u01(ue / 1.8) : 0, n = V.lite ? 7 : 13, i, an, d, px, py, q;
   g.save(); g.globalAlpha *= u01(t * 10) * fo;
-  G.soft(g, x, y + 3, NZ_R * 1.5 * G.out(t / 0.3), NZ.dk, 0.6, 0.8); G.ring(g, x, y + 3, NZ_R * G.out(t / 0.3), NZ.p, end ? 0.5 * hot : 0.5, { w: 1.2, sq: 0.8 });
+  G.soft(g, x, y + 3, NZ_R * 1.5 * G.out(t / 0.3), NZ.dk, end ? 0.85 : 0.6, 0.8); G.ring(g, x, y + 3, NZ_R * G.out(t / 0.3), NZ.p, end ? 0.5 * hot : 0.5, { w: 1.2, sq: 0.8 });
   for (i = 0; i < n; i++) { an = hs(i, 2) * PI * 2; d = NZ_R * (0.35 + 0.6 * hs(i, 3)); q = G.out(u01((t - 0.04 - i * 0.012) / 0.26)); px = x + cos(an) * d * q; py = y + 3 + sin(an) * d * q * 0.8 - sin(PI * q) * 12;
     if (!end) { if (q < 1) G.streak(g, x + (px - x) * Math.max(0, 1 - 0.5 / Math.max(0.05, q)), y + 3 + (py - y - 3) * 0.6, px, py, 1.6, NZ.d, 0.8); G.glow(g, px, py, 4.6, NZ.d, 0.95 * u01(q * 4)); G.glow(g, px, py, 2, NZ.w, 0.9 * u01(q * 4));      // 튀는 핏방울과 자취
       if (q >= 1) { G.pool(g, px, py, 7 + 2 * sin(tm * 9 + i), NZ.d, 0.8); G.soft(g, px, py + 2, 6, NZ.dk, 0.5, 0.6); } }      // 땅에 맺혀 두근거린다
-    else { q = u01((ue - hs(i, 5) * 0.12) / 0.25); G.soft(g, px, py + 2, 8, NZ.dk, 0.6, 0.6); G.pool(g, px, py, 8, NZ.d, 0.6 * hot); G.fire(g, px, py + 2, 7, (9 + 14 * (1 - u01(ue / 0.9)) + 5 * hs(i, 7)) * q, tm * 1.7 + i, i, 0.75 * hot * q, [NZ.d, NZ.p, NZ.l]); } }
+    else { q = u01((ue - hs(i, 5) * 0.12) / 0.25); G.soft(g, px, py + 2, 12, NZ.dk, 0.8, 0.6); G.pool(g, px, py, 8, NZ.d, 0.6 * hot); G.fire(g, px, py + 2, 7, (9 + 14 * (1 - u01(ue / 0.9)) + 5 * hs(i, 7)) * q, tm * 1.7 + i, i, 0.75 * hot * q, [NZ.d, NZ.p, NZ.l]); } }
   if (end && !V.lite) { G.drift(g, x, y + 14, NZ_R * 2.6, 70, tm, 11, [NZ.p, NZ.l, NZ.w], 12, u01(ue * 3) * (0.35 + 0.65 * hot), { s: 2.8, fall: 0.3, sway: 8 }); G.embers(g, x, y + 12, NZ_R * 2, 50, tm * 1.2, 4, NZ.p, 8, hot); }
   g.restore();
 } });
@@ -899,14 +900,18 @@ X.kind('nz_swell', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
 // 터지는 불꽃 꽃: 가운데 큰 꽃이 피고 고리와 불티가 퍼진다. 맞은 자리마다 작은 꽃과 분홍 불 (Q 가 있으면 한 조각이 모두). 모습이 풀릴 때의 발차기도 이 조각
 X.kind('nz_bloom', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   var G = K.G; if (!G) return;
-  var t = f * p.dur, tm = V.calmN ? 0 : time, R0 = p.r || 34, k = G.back(t / 0.22), a = 1 - u01((t - 0.3) / (p.dur - 0.3)), e = u01(t / 0.5), Q = p.Q || [], j, px, py;
-  nzFlower(g, x, y - 2, R0 * k, 0.3 + t * 0.6, a, 6);
-  G.ring(g, x, y + 3, R0 * (0.4 + 1.0 * G.out(e)), NZ.p, (1 - e) * (1 - e), { w: 4 * (1 - e) + 1, sq: 0.8 }); if (t > 0.06) G.ring(g, x, y + 3, R0 * (0.3 + 0.8 * G.out(u01((t - 0.06) / 0.5))), NZ.w, (1 - u01((t - 0.06) / 0.5)) * 0.7, { w: 1.6, sq: 0.8 });
-  if (t < 0.7) G.pillar(g, x, y + 5, 7 * (1 - t / 0.7) + 2, (p.r ? 70 : 40) * G.back(t / 0.16), NZ.p, (1 - t / 0.7) * 0.4);      // 가운데로 솟는 분홍 불빛
+  // 차례가 읽히게: 먼저 불기둥이 솟고 (0 ~ 0.2초), 그 불이 큰 꽃잎 다섯 장으로 벌어진다 (0.08초부터). 가운데는 비워 둔다
+  var t = f * p.dur, tm = V.calmN ? 0 : time, R0 = p.r || 34, k = G.back(u01((t - 0.08) / 0.3)), a = 1 - u01((t - 0.4) / (p.dur - 0.4)), e = u01(t / 0.55), Q = p.Q || [], j, px, py, pa, pd, n = V.lite ? 4 : 7;
+  G.soft(g, x, y + 3, R0 * 1.5, NZ.dk, 0.5 * a, 0.7);      // 꽃이 피는 자리의 그을린 바닥
+  if (t < 0.5) { G.pillar(g, x, y + 5, 9 * (1 - t / 0.5) + 2, (p.r ? 74 : 44) * G.back(t / 0.14), NZ.p, (1 - t / 0.5) * 0.55); G.fire(g, x, y + 6, 16, (p.r ? 40 : 28) * G.out(t / 0.12), tm * 2.2, 3, (1 - t / 0.5) * 0.7, [NZ.d, NZ.p, NZ.w]); }      // 가운데로 솟는 분홍 불
+  if (t > 0.08) nzFlower(g, x, y + 2, R0 * 1.15 * k, 0.3 + t * 0.35, a, 5);
+  G.ring(g, x, y + 3, R0 * (0.4 + 1.1 * G.out(e)), NZ.l, (1 - e) * (1 - e), { w: 3 * (1 - e) + 1, sq: 0.7 });
   if (!p.r && t < 0.5) { G.slash(g, x, y - 3, 0.6, 30, t / 0.5, NZ.p, { arc: 5.4, w: 0.24, dir: 1, sq: 0.8, stay: 0.4, tail: 0.7 }); G.slash(g, x, y - 3, 0.9, 23, t / 0.5, NZ.w, { arc: 5, w: 0.14, dir: 1, sq: 0.8, stay: 0.4, tail: 0.75 }); }      // 모습이 풀릴 때의 크게 도는 발차기
-  if (!V.lite && e < 1) { G.sparks(g, x, y - 4, e, 5, NZ.w, { n: 14, r: R0 * 1.5, up: 0.7, len: 7, grav: 18 });
-    for (j = 0; j < 12; j++) { var pa = j / 12 * PI * 2 + 0.2, pd = R0 * (0.5 + 1.3 * G.out(e)) * (0.8 + 0.4 * hs(j, 3)); g.save(); g.translate(x + cos(pa) * pd, y - 2 + sin(pa) * pd * 0.7 - sin(PI * e) * 10); g.rotate(pa + e * 5); g.globalAlpha *= (1 - e); g.fillStyle = NZ.d; g.beginPath(); g.ellipse(0, 0, 5, 2.2, 0, 0, PI * 2); g.fill(); g.fillStyle = j % 2 ? NZ.l : NZ.p; g.beginPath(); g.ellipse(0, 0, 4, 1.5, 0, 0, PI * 2); g.fill(); g.fillStyle = NZ.w; g.fillRect(-2.4, -0.3, 4.8, 0.6); g.restore(); } }      // 바깥으로 날아가는 꽃잎 (테 · 분홍 · 흰 심줄)
-  for (j = 0; j < Q.length; j++) { px = tx(Q[j][0]); py = tx(Q[j][1]); nzFlower(g, px, py - 4, 10 * k, j + t, a, 5); if (t < 0.9) G.fire(g, px, py + 4, 10, 22 * (1 - t / 0.9 * 0.6), tm * 2 + j, j + 3, (1 - t / 0.9) * 0.7, [NZ.d, NZ.p, NZ.l]); }
+  if (t > 0.1) for (j = 0; j < n; j++) { var q = u01((t - 0.1) / (p.dur - 0.1)); pa = j / n * PI * 2 + 0.5 + hs(j, 2) * 0.5; pd = R0 * (0.9 + 1.0 * G.out(q)) * (0.8 + 0.4 * hs(j, 3));      // 바깥으로 날려 천천히 내려앉는 큰 꽃잎 몇 장
+    g.save(); g.translate(x + cos(pa) * pd + sin(tm * 3 + j) * 3, y - 2 + sin(pa) * pd * 0.62 - sin(PI * Math.min(1, q * 1.4)) * 16 + q * 8); g.rotate(pa + q * 3 + j); g.scale(1, 0.5 + 0.5 * Math.abs(cos(q * 7 + j))); g.globalAlpha *= (1 - q * q) * 0.95;
+    g.fillStyle = NZ.d; g.beginPath(); g.moveTo(-5.6, 0); g.quadraticCurveTo(-1, -4.4, 5.6, 0); g.quadraticCurveTo(-1, 4.4, -5.6, 0); g.fill(); g.fillStyle = j % 2 ? NZ.l : NZ.w; g.beginPath(); g.moveTo(-4, 0); g.quadraticCurveTo(-0.6, -2.8, 4.4, 0); g.quadraticCurveTo(-0.6, 2.6, -4, 0); g.fill(); g.restore(); }
+  for (j = 0; j < Q.length; j++) { px = tx(Q[j][0]); py = tx(Q[j][1]);      // 맞은 자리: 발밑의 작은 꽃과 분홍 불 (몸과 숫자를 가리지 않게 발밑에)
+    nzFlower(g, px, py + 5, 10 * k, j * 1.3 + t * 0.5, a * 0.75, 5); if (t < 0.9) G.fire(g, px, py + 5, 9, 18 * (1 - t / 0.9 * 0.6), tm * 2 + j, j + 3, (1 - t / 0.9) * 0.6, [NZ.d, NZ.p, NZ.l]); }
 } });
 // 혈귀 모습: 발밑의 분홍 불과 떠오르는 불티가 따라다닌다
 X.kind('nz_kick', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
