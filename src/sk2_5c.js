@@ -404,13 +404,17 @@ kind('br_horn', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   g.restore();
   if (!V.lite && !V.calmN) G.embers(g, o[0], o[1] + 8, 70, 50, time, 9, BO.yl, 8, 0.9);
 } });
-kind('br_wall', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {      // 하얀 성벽: 뒤쪽에 옅게 서는 성가퀴 (어두운 그늘 · 흰 벽 · 밝은 윗단), 그 위로 빛이 넘어온다
-  var G = K.G; if (!G) return; var a = fade(f, 0.12, 0.3), up = V.calmN ? 1 : out(u01(p.t / 0.5)), i, bx, by = y - 34, h = 44 * up;
-  g.globalAlpha *= a;
-  G.glow(g, x, by - h, 120, '#fff4d0', 0.35 * up, 0.5);
-  for (i = -5; i <= 5; i++) { bx = x + i * 16; g.globalAlpha = a * 0.26 * (1 - Math.abs(i) / 7); g.fillStyle = '#8a92a4'; g.fillRect(bx - 8, by - h + 6, 16, h); g.fillStyle = '#e8ecf4'; g.fillRect(bx - 8, by - h + 6, 13, h); g.fillStyle = '#ffffff'; g.fillRect(bx - 8, by - h + 6, 13, 2);
-    if (i % 2) { g.fillStyle = '#8a92a4'; g.fillRect(bx - 7, by - h - 3, 14, 9); g.fillStyle = '#f4f6fa'; g.fillRect(bx - 7, by - h - 3, 11, 9); g.fillStyle = '#ffffff'; g.fillRect(bx - 7, by - h - 3, 11, 2); } }
-  g.globalAlpha = a; G.soft(g, x, by + 6, 100, '#ffffff', 0.45, 0.2); G.soft(g, x - 70, by - 10, 40, '#ffffff', 0.25, 0.6); G.soft(g, x + 70, by - 10, 40, '#ffffff', 0.25, 0.6);      // 밑동은 안개에 풀린다
+kind('br_wall', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {      // 하얀 성 (8.9.33 다시 그림): 네모 덩어리 벽 대신 빛으로 그은 성가퀴의 윤곽 한 줄과, 그 위에 솟아 나부끼는 흰 깃발 다섯
+  var G = K.G; if (!G) return; var a = fade(f, 0.1, 0.3), up = V.calmN ? 1 : out(u01(p.t / 0.5)), i, j, R = 62, by = y + 2, n = 14, w = V.calmN ? 0 : time;
+  g.globalAlpha *= a; G.glow(g, x, by - 30, 90, '#fff4d0', 0.3 * up, 0.5);
+  g.save(); g.lineJoin = 'round'; g.lineCap = 'round';      // 뒤쪽 반원을 따라 오르내리는 성가퀴의 선 (어두운 테 · 금빛 · 흰 심)
+  for (j = 0; j < 3; j++) { g.strokeStyle = j === 0 ? '#2a2210' : j === 1 ? BO.y : '#ffffff'; g.lineWidth = j === 0 ? 4.4 : j === 1 ? 2.6 : 1; g.globalAlpha *= j === 0 ? 0.6 : 1; g.beginPath();
+    for (i = 0; i <= n; i++) { var an = PI + i / n * PI, px = x + cos(an) * R, py = by + sin(an) * R * 0.5, hh = (i % 2 ? 15 : 9) * up, an2 = PI + (i + 1) / n * PI; g.lineTo(px, py - hh); if (i < n) { g.lineTo(x + cos(an2) * R, by + sin(an2) * R * 0.5 - hh); } } g.stroke(); if (j === 0) g.globalAlpha /= 0.6; }
+  g.restore();
+  for (i = 0; i < 5; i++) { var fa = PI + (i + 0.5) / 5 * PI, fx = x + cos(fa) * R, fy = by + sin(fa) * R * 0.5 - 12 * up, fh = 30 * (V.calmN ? 1 : G.back(u01((p.t - 0.08 * i) / 0.35))), s1 = sin(w * 5 + i), s2 = sin(w * 5 + i + 1.2); if (fh <= 0) continue;      // 깃발
+    G.pillar(g, fx, fy, 5, fh + 26, BO.y, 0.35); g.fillStyle = '#2a2210'; g.fillRect(fx - 1.4, fy - fh, 2.8, fh); g.fillStyle = BO.y; g.fillRect(fx - 0.7, fy - fh, 1.4, fh);
+    g.beginPath(); g.moveTo(fx, fy - fh); g.quadraticCurveTo(fx + 8, fy - fh - 2 + s1 * 2, fx + 16, fy - fh + 2 + s2 * 2.4); g.lineTo(fx + 11, fy - fh + 6 + s2 * 2); g.lineTo(fx + 15, fy - fh + 11 + s2 * 2.4); g.quadraticCurveTo(fx + 8, fy - fh + 9 + s1 * 2, fx, fy - fh + 11); g.closePath(); g.strokeStyle = '#2a2210'; g.lineWidth = 1.8; g.stroke(); g.fillStyle = '#f4f6fa'; g.fill();
+    g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(fx, fy - fh + 0.8); g.quadraticCurveTo(fx + 8, fy - fh - 1 + s1 * 2, fx + 14, fy - fh + 2.6 + s2 * 2.4); g.lineTo(fx, fy - fh + 4.4); g.fill(); G.glow(g, fx + 7, fy - fh + 5, 12, '#fff4d0', 0.5); }
 } });
 kind('br_bless', { L: 1, ink: true, draw: function (g, p, f, time, V) {      // 아군마다 (한 조각이 모두): 발밑의 금빛과 둘러서는 빛의 막
   var G = K.G; if (!G) return; var I = p.ids, j, w, px, py, a = fade(f, 0.1, 0.35);
