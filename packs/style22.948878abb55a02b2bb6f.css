@@ -12768,6 +12768,13 @@ html body #app#app .ov:is(.fv-home,.fv-fight,.fv-ask)>.sheet::after{inset:0}
 #app .fv-report .fv-score{display:flex;justify-content:space-evenly;gap:4px;margin:10px 0;padding:10px 2px;border-block:1px solid #71818977;font-size:13px;color:#ffe3a6;background:#123043}
 #app .fv-score span{color:#8deee4}
 #app .fv-score span:last-child{color:#ffba80}
+#app .fv-trials{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin:0 0 10px;font-size:12px;line-height:1.55;font-variant-numeric:tabular-nums}
+#app .fv-trials>div{padding:3px 0;color:#ccdbe6;background:#152d40;border-radius:4px}
+#app .fv-trials>div:first-child{grid-column:1/-1;background:none;padding:0 0 2px;font-size:13px}
+#app .fv-trials>div[aria-current]{color:#ffe09d;background:#423624;box-shadow:inset 0 0 0 1px #e3ae5d}
+#app .fv-trials>div>div{color:#a7bccc;font-size:13px}
+#app .fv-trials strong{color:#88f2d9}
+#app .fv-trials em{color:#ffac94;font-weight:bold;font-style:normal}
 #app .fv-report{padding:16px 12px;flex:1;overflow:auto;min-height:0;text-align:center}
 #app .fv-rewind{display:grid;grid-template-columns:1fr auto;align-items:center;text-align:left;gap:2px 5px;width:100%;min-height:46px;padding:6px 10px;color:#ffdf94;font-size:14px;border:1px solid #ab8544;border-radius:6px;background:linear-gradient(#423723,#2d2824)}
 #app .fv-rewind b::before{content:"";display:inline-block;width:14px;height:10px;margin-right:6px;background:currentColor;clip-path:polygon(0 50%,50% 0,50% 50%,100% 0,100% 100%,50% 50%,50% 100%)}
