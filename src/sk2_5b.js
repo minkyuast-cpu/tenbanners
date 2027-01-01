@@ -1003,4 +1003,7 @@ both('gandal', function (big) { var L = last('gandal', big);
       c.sfx('slam').boom('quakeHit').flash('#ffffff', 0.08).wash(big ? GD.b : '#dfe8f4', 0.06, 0.6).light(c.ux, c.uy, 44, '#ffffff', 0.8, 0.5).shake(big ? 0.45 : 0.32).stop(0.07); K.G.buzz(c, [80, 40, 150]);
       [0.22, 0.42].forEach(function (d, j) { c.at(d, function (c2) { c2.shake(0.2 - 0.07 * j); }); }); } };
 });
+
+// 8.9.32 덧그림: 먼저 다시 그려 둔 두 영웅 밑에 그을린 자리, 박자 고리, 끝내기의 기둥과 남는 빛을 얹는다 (틀은 sk2_5a.js 의 K.w5over).
+if (K.w5over) { K.w5over('leejema', { at: 'u', R: 34, heal: 1 }); K.w5over('jeonwoochi', { at: 'c', R: 42 }); }
 })();

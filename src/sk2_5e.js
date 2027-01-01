@@ -1095,4 +1095,7 @@ both('chrollo', function (big) { var Z = last('chrollo', big);
     beat: function (c, i, L) { onIds(c, 1, function (id, q) { c.fx('cr_suck', { x: q[0], y: q[1], ex: c.ux * 16 + 8 + (c.dx < -0.01 ? -12 : 12), ey: c.uy * 16 - 24, dur: 0.7 }); c.fx('cr_blade', { x: q[0], y: q[1], fin: L, dur: 0.5 }); c.light(q[0], q[1], 44, CR.vl, 0.7, 0.3); });
       c.sfx(L ? 'slash' : 'dark').shake(L ? (big ? 0.42 : 0.34) : 0.2).stop(L ? 0.07 : 0.03); K.G.buzz(c, L ? [80, 40, 150] : 34); if (L) c.boom('slam').flash(CR.vl, 0.07).wash(CR.v, 0.07, 0.7); } };
 });
+
+// 8.9.32 덧그림: 먼저 다시 그려 둔 두 영웅 밑에 그을린 자리, 박자 고리, 끝내기의 기둥과 남는 빛을 얹는다 (틀은 sk2_5a.js 의 K.w5over).
+if (K.w5over) { K.w5over('seonnyeo', { at: 'u', R: 42 }); K.w5over('simcheong', { at: 'u', R: 34, heal: 1 }); }
 })();
