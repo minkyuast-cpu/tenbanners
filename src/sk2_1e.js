@@ -589,9 +589,16 @@ function hiFocus(c) {
   if (!n) tpts(c).forEach(function (q) { x += q[0]; y += q[1]; n++; });
   return { x: n ? x / n : c.ux, y: n ? y / n : c.uy };
 }
+// 8.9.32 잔손질: 튕긴 뒤의 여운. 분홍 섬광과 고리, 바닥의 끈적한 자국, 튀어 오른 껌 방울이 천천히 가라앉는다
+X.kind('hi_after', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) { var B = K.G, el = f * p.dur, S2 = p.big ? 1.3 : 1, i, q; if (!B) return;
+  q = 1 - u01((el - p.dur + 0.8) / 0.8); B.soft(g, x, y + 5, 40 * S2, '#1a0614', 0.4 * q, 0.5); B.glow(g, x, y + 5, 34 * S2, HI.p, 0.3 * q * (1 - u01(el / 1.6)), 0.5);
+  if (el < 0.16) B.glow(g, x, y - 6, 60 * S2, '#ffffff', (1 - el / 0.16) * 0.6);
+  if (el < 0.7) { q = el / 0.7; B.ring(g, x, y + 4, (10 + 62 * B.out(q)) * S2, HI.w, (1 - q) * (1 - q), { w: 3.4 * (1 - q) + 0.6 }); if (el > 0.08) B.ring(g, x, y + 4, (8 + 46 * B.out((el - 0.08) / 0.62)) * S2, HI.p, (1 - q) * 0.75, { w: 2 }); }
+  for (i = 0; i < (V.lite ? 5 : 11); i++) { q = u01(el / (0.9 + 0.8 * hs(i, 2))); if (q >= 1) continue; var an = hs(i, 3) * PI * 2, d = (16 + 34 * hs(i, 4)) * S2 * B.out(q), bx = x + cos(an) * d, by = y - 4 + sin(an) * d * 0.55 - 40 * hs(i, 5) * 4 * q * (1 - q); g.save(); g.globalAlpha *= 1 - q * q; hiBead(g, bx, by, 1.8 + 1.8 * hs(i, 6)); g.restore(); }      // 튀어 오른 껌 방울
+  if (!V.lite) B.embers(g, x, y + 8, 60 * S2, 40, time * 0.6, 7, HI.l, 8, sin(PI * u01(el / p.dur))); } });
 both(function (big) { K.reg('hisoka', big, { motion: big ? '천으로 가려 붙이고 바위째 당기기' : '껌 줄로 이어 손가락으로 튕기기',
   cast: function (c) {
-    open(c).castPose(HI.p).sfx('swoosh').dim(c.T[0] + 0.3);
+    open(c).castPose(HI.p).sfx('swoosh').dim(c.Z + 1); if (K.G) K.G.buzz(c, 16);
     var q = { id: c.u.id, x: c.ux, y: c.uy };
     c.hi = [];
     function add(k, o) { o.battleOnly = 1; var p = c.fx(k, on(q, o)); c.hi.push(p); return p; }
@@ -607,10 +614,10 @@ both(function (big) { K.reg('hisoka', big, { motion: big ? '천으로 가려 붙
   },
   cancel: function (c) { c.hi.forEach(function (p) { if (p) p.t = p.dur; }); c.hi = null; },
   beat: function (c, i, L) {
-    if (!L) { c.linked = c.ids; c.boom('close').shake(0.14); chips(c, [HI.p, HI.l], 3); return; }
+    if (!L) { c.linked = c.ids; c.boom('close').shake(0.14).light(c.ux, c.uy, 40, HI.p, 0.5, 0.3); if (K.G) K.G.buzz(c, [20, 30, 20]); chips(c, [HI.p, HI.l], 3); return; }
     var aim = hiFocus(c);
     c.fx('hi_snap', { x: aim.x, y: aim.y, big: big, dur: 0.75 });
-    c.boom('slam').shake(big ? 0.42 : 0.3).stop(0.08); chips(c, [HI.p, HI.l, HI.w], 7);
+    c.fx('hi_after', { x: aim.x, y: aim.y, big: big, dur: 2 }); c.boom('slam').boom('quakeHit').shake(big ? 0.45 : 0.32).stop(0.08).flash(HI.w, 0.08).light(aim.x, aim.y, 44, HI.p, 0.75, 0.4); if (K.G) K.G.buzz(c, [80, 40, 150]); if (!c.calm) c.at(0.3, function (c2) { c2.shake(0.14); }); chips(c, [HI.p, HI.l, HI.w], 7);
   } }); });
 
 // ───────── 닥터 둠 ─────────
