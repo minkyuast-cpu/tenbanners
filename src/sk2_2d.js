@@ -1088,22 +1088,51 @@ kind('ho_far',{ L:1, ink:true, draw:function(g,p,f,time,V,x,y){
   }
   g.globalAlpha=1;
 } });
+// 물이 차오를 자리 (바닥): 구르기 전에 둘레 3칸이 옅은 물빛으로 켜져 범위를 보여 준다. 물이 터진 뒤에는 젖은 땅에 잔물결이 번지고 햇빛이 반짝이다 천천히 마른다
+kind('hs_pool', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G) return; var t = f * p.dur, a = min(1, t * 6) * u01((p.dur - t) / 1.2), k = G.back(u01(t / 0.35)), z = u01((t - p.go) / 0.3), R = 58, i, e, tt = G.t(V, t);
+  g.save(); g.globalAlpha *= a;
+  G.ring(g, x, y + 5, R * k, HO.mint, 0.75 * (1 - z * 0.6), { w: 1.8 }); G.glow(g, x, y + 5, R * 1.15, HO.blue, 0.2 + 0.1 * z, 0.5);
+  if (z > 0) { G.soft(g, x, y + 5, R * 1.6, '#0c2848', 0.85 * z, 0.55); G.soft(g, x, y + 5, R * 1.1, '#082038', 0.8 * z, 0.5); G.glow(g, x, y + 5, R, HO.blue, 0.5 * z, 0.45);
+    for (i = 0; i < 3; i++) { e = (tt * 0.45 + i / 3) % 1; G.ring(g, x + (i - 1) * 16, y + 5 + (i % 2) * 6, 6 + R * 0.8 * e, i % 2 ? HO.mint : W, z * (1 - e) * 0.6, { w: 1.2, core: false }); }
+    if (!V.lite) for (i = 0; i < 9; i++) { e = sin(PI * ((tt * 0.8 + hs(i, 5)) % 1)); g.globalAlpha = a * z * e; star4(g, i % 3 ? W : HO.glass, x + (hs(i, 7) - 0.5) * R * 2, y + 5 + (hs(i, 9) - 0.5) * R * 0.9, 3 * e); } }
+  g.restore(); g.globalAlpha = 1;
+} });
+// 불 켜는 순간: 발밑에서 물기둥이 솟고 (각성은 화면 위 끝을 넘는다) 물보라 고리가 퍼진다. 등대 꼭대기에서 긴 불빛이 화면 끝까지 뻗어 한 바퀴 돈다
+kind('hs_sweep', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G) return; var t = f * p.dur, e = u01(t / 0.7), k = out(e), on = sg(t, 0.25, 0.45) * u01((p.dur - t) / 0.5), b = -PI / 2 + (V.calmN ? 0.9 : X.ease(u01((t - 0.25) / (p.dur - 0.45)))) * PI * 2.5 * p.s, oy = y - (p.big ? 30 : 24), L = 175, i, n, gr, hw, A, H = p.big ? y - V.cam.y + 40 : 86;
+  if (e < 1) { G.pillar(g, x, y + 8, (p.big ? 30 : 22) * (0.5 + 0.5 * k) * (1 - e * 0.5), H * k, HO.blue, (1 - e) * 0.9); G.pillar(g, x, y + 8, (p.big ? 14 : 10) * (1 - e * 0.5), H * k * 0.96, HO.mint, (1 - e));
+    for (i = 0; i < 3; i++) G.splash(g, x + (i - 1) * 22, y + 6 + (i % 2) * 5, 30, u01(e * 1.2 - i * 0.1), i + 2, i % 2 ? HO.mint : HO.blue, 1);
+    G.ring(g, x, y + 6, 16 + 110 * k, HO.mint, (1 - e) * (1 - e), { w: 6 * (1 - e) + 1 }); G.ring(g, x, y + 6, 10 + 70 * k, W, (1 - e) * (1 - e) * 0.8, { w: 2 });
+    if (!V.lite) G.sparks(g, x, y - 10, e, 7, W, { n: 14, r: 60, up: 0.9, len: 6, w: 1.6, grav: 50 }); }
+  if (on > 0) for (n = 0; n < (p.big ? 2 : 1); n++) { A = b + n * PI;
+    g.save(); g.globalCompositeOperation = 'lighter'; g.translate(x, oy); g.scale(1, 0.62);
+    for (i = 0; i < 3; i++) { hw = [0.2, 0.11, 0.035][i]; gr = g.createRadialGradient(0, 0, 4, 0, 0, L); gr.addColorStop(0, i === 2 ? 'rgba(255,255,255,0.95)' : i ? 'rgba(255,251,193,0.6)' : 'rgba(255,204,69,0.34)'); gr.addColorStop(1, 'rgba(255,204,69,0)'); g.fillStyle = gr; g.globalAlpha = on;
+      g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, L, A - hw, A + hw); g.closePath(); g.fill(); }
+    g.restore(); G.glow(g, x + cos(A) * 52, oy + sin(A) * 52 * 0.62 + 22, 30, HO.sun, on * 0.4, 0.45); }
+  if (on > 0) { G.orb(g, x, oy, 5, HO.sun, on); G.flare(g, x, oy, 18, HO.glass, on, G.t(V, time) * 2); }
+  g.globalAlpha = 1;
+} });
 two('haesol', function(id,big,B){ reg(id,big,{ motion:big?'두 층 등대를 솟게 하기':'땅을 굴러 꼬마 등대 세우기',
   cast:function(c){
     con(c);
-    c.boot=c.dim(1.8).castPose(HO.sun).sfx('ready').fx('ho_foot',{ x:c.ux,y:c.uy,s:c.s0,big:big,dur:B[0] });
+    K.G.buzz(c, 14); c.pool=c.fx('hs_pool',{ x:c.ux,y:c.uy,go:B[0],dur:B[0]+3 });
+    c.fx('sk2_say',{ x:c.ux,y:c.uy,tid:c.u.id,lx:c.ux,ly:c.uy,T:big?'악! 더 높이!':'악! 불 켠다!',s:c.s0,c:[HO.ink,HO.glass,HO.ink],dur:.7 });
+    c.boot=c.dim(B[0]+2.2).castPose(HO.sun).sfx('ready').fx('ho_foot',{ x:c.ux,y:c.uy,s:c.s0,big:big,dur:B[0] });
     if(big) c.sails=c.fx('ho_far',{ x:c.ux,y:c.uy,dur:B[0]+1.09 });
     c.at(B[0]-.28,function(){ if(!c.hoOff) c.sfx(big?'gandalHorn':'step'); });
   },
   cancel:function(c){
     c.hoOff=true;
-    if(c.boot) c.boot.t=c.boot.dur;
+    if(c.boot) c.boot.t=c.boot.dur; if(c.pool) c.pool.t=c.pool.dur;
     if(c.sails) c.sails.t=c.sails.dur;
   },
   beat:function(c){
-    c.boom('water').sfx('wallUp').shake(big?.36:.26).stop(.05).light(c.ux,c.uy,42,HO.blue,.5,.4)
+    c.fx('hs_sweep',{ x:c.o[0],y:c.o[1],s:c.s0,big:big,dur:big?2.1:1.8 });
+    K.G.buzz(c,[80,40,150]); c.flash(W,.09).wash(HO.blue,.08,.6); c.at(.2,function(){ c.shake(.16); }); c.at(.42,function(){ c.shake(.08); });
+    c.boom('water').sfx('wallUp').shake(big?.42:.32).stop(.07).light(c.ux,c.uy,50,HO.blue,.7,.5)
       .fx('ho_wave',{ x:c.o[0],y:c.o[1],big:big,dur:1.08 });
-    if(big) c.flash(HO.glass,.07);
+    
     c.hits(function(x,y){ bits(c,x,y,[HO.blue,W],c.lite||c.calm?2:4,{ spd:60,up:90,grav:200,life:.6,size:2.6 }); },8);
   } }); });
 
