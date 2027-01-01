@@ -202,24 +202,50 @@ function beam(g, x0, y0, x1, y1, w, c1, c2, a) {
   [[w * 2.4, c1, 0.3], [w, c1, 0.9], [w * 0.4, c2, 1]].forEach(function (q) { g.globalAlpha = a * q[2]; g.strokeStyle = q[1]; g.lineWidth = q[0]; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); });
 }
 
-// ── 덴데: 내민 두 손에서 번지는 따뜻한 빛, 가장 다친 아군에게 먼저 닿는 빛줄기 ──
-X.kind('dd_hands', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a = fade(f, 0.15, 0.3), R = 6 + 30 * out(u01(f / 0.7));
-  g.save(); blob(g, x + p.dir * 8, y - 12, R, R * 0.6, '#fff8d0', a * 0.25, 0.08, time * 2); blob(g, x + p.dir * 8, y - 12, R * 0.4, R * 0.25, '#7ae07a', a * 0.5, 0.1, time * 2);
-  g.globalAlpha = a; g.fillStyle = '#7ae07a'; ell(g, x + p.dir * 7, y - 12, 2.4, 3.4, 0, 0, PI * 2); g.fill(); ell(g, x + p.dir * 11, y - 11, 2.4, 3.4, 0, 0, PI * 2); g.fill();
+// ── 덴데 (다시 그림 · 붓은 K.G): 내민 두 손 사이에 따뜻한 빛이 맺히고 발밑으로 풀빛 고리가 번진다. 가장 다친 아군에게 빛줄기가 먼저 닿고, 이어 모두에게 빛이 내려 빛가루가 떠오른다.
+//   각성은 하늘에서 빛기둥이 세 번 내린다. 조용한 기술이라 작게, 또렷하게. 박자와 숫자는 그대로, 그림만 바꿨다 ──
+var DD = { g: '#7ae07a', d: '#0a3a1a', w: '#fff8d0', l: '#c8ffc0' };
+X.kind('dd_hands', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G || p.track.cancel) return;
+  var t = f * p.dur, tm = V.calmN ? 0 : time, a = G.env(f, 0.12, 0.3), q = G.out(t / 0.5), hx = x + p.dir * 9, hy = y - 12, i, k;
+  g.save(); g.globalAlpha *= a;
+  G.pool(g, x, y + 4, 18 + 10 * q, DD.g, 0.45);
+  for (i = 0; i < 2; i++) { k = (t * 0.8 + i * 0.5) % 1; G.ring(g, x, y + 6, 8 + 40 * k, DD.g, (1 - k) * 0.5, { w: 1.2, core: false }); }      // 발밑으로 번지는 고리
+  if (!V.lite) { G.lines(g, hx, hy, 6, 12 + 6 * sin(tm * 4), 8, 3, DD.w, 0.35); G.embers(g, x, y + 6, 40, 34, tm * 0.9, 3, DD.l, 7, 0.9); }
+  G.orb(g, hx, hy, (2.4 + 2.6 * q) * (1 + 0.08 * sin(tm * 9)), DD.w, 1); G.glow(g, hx, hy, 12 + 5 * q, DD.g, 0.4);
   g.restore();
 } });
-X.kind('dd_ray', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a = 1 - f; g.save(); beam(g, x, y - 12, tx(p.x1), tx(p.y1) - 8, 2, '#7ae07a', '#fff8d0', a * 0.8); blob(g, tx(p.x1), tx(p.y1) - 8, 10 * (1 - f * 0.5), 8, '#fff8d0', a * 0.5, 0, 0); g.restore();
+// 빛줄기: 두 손에서 가장 다친 아군에게. 닿은 자리에 조여 드는 고리와 반짝임
+X.kind('dd_ray', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G || p.track.cancel) return;
+  var x0 = x + p.dir * 9, y0 = y - 12, x1 = tx(p.x1), y1 = tx(p.y1) - 8, k = G.out(f / 0.25), a = 1 - u01((f - 0.5) / 0.5), e = u01((f - 0.25) / 0.75), tm = V.calmN ? 0 : time;
+  G.beam(g, x0, y0, x0 + (x1 - x0) * k, y0 + (y1 - y0) * k, 1.2, DD.g, a * 0.9, tm); G.streak(g, x0, y0, x0 + (x1 - x0) * k, y0 + (y1 - y0) * k, 0.8, DD.w, a);
+  if (e > 0) { G.ring(g, x1, y1 + 9, 5 + 20 * (1 - G.out(e)), DD.g, 0.8 * a, { w: 1.5 }); G.flare(g, x1, y1, 12 * sin(PI * Math.min(1, e * 1.4)), DD.w, a, 0.4); G.glow(g, x1, y1, 14, DD.w, 0.5 * a); if (!V.lite) G.embers(g, x1, y1 + 12, 20, 30, tm * 1.4, 7, DD.l, 5, sin(PI * e)); }
+} });
+// 내리는 빛 (한 조각이 모두 그린다): 아군마다 부드러운 빛과 고리, 떠오르는 빛가루. 각성은 하늘에서 내리는 빛기둥
+X.kind('dd_bless', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G || p.track.cancel) return;
+  var A = p.A, t = f * p.dur, e = u01(t / 0.6), a = 1 - u01((t - 0.5) / (p.dur - 0.5)), tm = V.calmN ? 0 : time, i, top;
+  if (!p.col) G.ring(g, x, y + 6, 10 + 110 * G.out(e), DD.g, (1 - e) * 0.7, { w: 2.4 * (1 - e) + 0.6 });      // 쓰는 이에게서 번지는 물결
+  for (i = 0; i < A.length; i++) {
+    if (p.col) { top = Math.max(90, A[i][1] - V.cam.y + 20); G.pillar(g, A[i][0], A[i][1] + 14, (p.fin ? 13 : 10) * (1 - 0.5 * u01(t / 0.7)), top * G.out(t / 0.18), DD.g, a * 0.4); G.pillar(g, A[i][0], A[i][1] + 14, (p.fin ? 9 : 7) * (1 - 0.5 * u01(t / 0.7)), top * G.out(t / 0.18), DD.w, a * (p.fin ? 0.9 : 0.7)); }
+    G.glow(g, A[i][0], A[i][1], 16, DD.w, 0.8 * a * sin(PI * Math.min(1, e * 1.5 + 0.2))); G.pool(g, A[i][0], A[i][1] + 10, 16, DD.g, 0.6 * a); G.ring(g, A[i][0], A[i][1] + 9, 4 + 16 * G.out(e), DD.g, (1 - e) * 0.8, { w: 1.4 });
+    if (p.fin && e < 1) G.flare(g, A[i][0], A[i][1] - 4, 10 * sin(PI * e), DD.w, 1 - e, i);
+    if (!V.lite) G.embers(g, A[i][0], A[i][1] + 12, 18, 30, tm * 1.3, i + 5, i % 2 ? DD.l : DD.w, 4, a * u01(t * 5));
+  }
 } });
 [false, true].forEach(function (big) {
-  var S = DS.SKILLS[DS.wiUlt('dende', big)], B = S.beats, n = B.length;
+  var S = DS.SKILLS[DS.wiUlt('dende', big)], B = S.beats, n = B.length, Z = B[n - 1];
   K.reg('dende', big, { motion: big ? '신전의 빛을 세 번 내리기' : '두 손을 내밀어 위급한 아군부터 고치기',
-    cast: function (c) { con(c); c.castPose('#7ae07a').sfx('holy'); c.fx('dd_hands', { x: c.ux, y: c.uy, dir: c.dx >= 0 ? 1 : -1, dur: B[n - 1] + 0.5 }); },
+    cast: function (c) { con(c); var a = c.dd = { dir: c.dx >= 0 ? 1 : -1 }; c.dim(Z + 0.6).castPose(DD.g).sfx('holy'); K.G.buzz(c, 16); c.fx('dd_hands', { x: c.ux, y: c.uy, dir: a.dir, track: a, dur: Z + 0.7 }); },
+    cancel: function (c) { if (c.dd) c.dd.cancel = true; },
     beat: function (c, i, L) {
-      if (!i && !big) { var w = null, wr = 2; c.who(true, function (x, y, k, u) { var r = u.hp / u.mhp; if (r < wr) { wr = r; w = [x, y]; } }, 10); if (w) c.fx('dd_ray', { x: c.ux, y: c.uy, x1: w[0], y1: w[1], dur: 0.5 }); c.sfx('heal'); return; }
-      if (big) c.who(true, function (x, y) { c.fx('column', { x: x, y: y, w: 8, h: 50, c: '#fff8d0', a: 0.5, dur: 0.5 }); }, 8);
-      c.who(true, function (x, y) { c.burst(x, y - 0.5, ['#7ae07a', '#fff8d0'], c.lite ? 2 : 4, { spd: 14, up: 36, life: 0.6 }); }, 10); c.sfx(L ? 'heal' : 'buff');
+      var a = c.dd || (c.dd = { dir: 1 }), A = [], w = null, wr = 2;
+      c.who(true, function (x, y, k, u) { var r = u.hp / u.mhp; A.push([tx(x), tx(y) - 7]); if (r < wr) { wr = r; w = [x, y]; } }, 10);
+      if (!i && !big) { if (w) c.fx('dd_ray', { x: c.ux, y: c.uy, x1: w[0], y1: w[1], dir: a.dir, track: a, dur: 0.8 }); c.sfx('heal'); K.G.buzz(c, 18); return; }
+      c.fx('dd_bless', { x: c.ux, y: c.uy, A: A, col: big, fin: L, track: a, dur: L ? 1.6 : 0.9 });
+      c.who(true, function (x, y) { c.burst(x, y - 0.5, [DD.g, DD.w], c.lite ? 1 : 2, { spd: 14, up: 36, life: 0.6 }); }, 10);
+      c.sfx(L ? 'heal' : 'buff'); K.G.buzz(c, L ? [30, 20, 60] : 18); if (L) c.light(c.ux, c.uy, 40, DD.w, 0.5, 0.6);
     } });
 });
 
