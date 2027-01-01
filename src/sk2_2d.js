@@ -140,21 +140,73 @@ var b0 = Q.b, kind = b0.kind, sg = b0.sg, pts = b0.pts, poly = b0.poly, ell = b0
 function reg(id, big, o) { K.reg(id, big, o); }
 function two(id, fn) { fn(id, false, DS.SKILLS[DS.wiUlt(id, false)].beats); fn(id, true, DS.SKILLS[DS.wiUlt(id, true)].beats); }
 
-// ───────── 고스트 ─────────
-var GH = { ink: '#1c1828', w: '#f4f0ff', m: '#c0b8d8', d: '#6c6488' };
-function shade(g, ph, C, R) { sil(g, [['l', [[0, -16], [sin(ph) * 7, -8], [sin(ph) * 9 - 1, 0]], 2.7], ['l', [[0, -16], [-sin(ph) * 7, -8], [-sin(ph) * 9 - 1, 0]], 2.7], ['p', [[-9, -31], [-4, -35], [5, -35], [10, -31], [6, -14], [-5, -14]]], ['l', [[-7, -31], [-9 - sin(ph) * 3, -23], [-5 - sin(ph) * 7, -16]], 2], ['l', [[8, -31], [9 + sin(ph) * 3, -23], [8 + sin(ph) * 7, -17]], 2], ['d', 1, -42, 7, 7.4], ['p', [[-6, -43], [-12, -36], [-6, -33], [3, -34]]]], C, R, 1.2); disc(g, R, 4.4, -42, 1.2); }      // 두건 쓴 걷는 사람
-kind('gh_walk', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 두 겹으로 흔들리는 흐린 몸이 적들 한가운데를 걸어간다. 각성은 셋이 때를 달리해 걷는다
-  var el = f * p.dur, i, z, n = p.ts.length, a0 = min(1, f * 9) * min(1, (1 - f) * 6); for (z = 0; z < n; z++) { var u = X.ease(sg(el, p.ts[z] - 0.5, p.ts[z] + 0.12)), D = u * p.D, X1 = x + cos(p.a) * D, Y1 = y + 9 + sin(p.a) * D, j = V.calmN ? 3 : 3 + sin(el * 34 + z) * 2.4, fade = n > 1 ? [0.5, 0.95, 0.62][z] : 0.92; if (!u && z) continue; for (i = 1; i >= -1; i--) { put(g, X1 + i * j, Y1, p.s, 1, 0, function () { g.globalAlpha = a0 * fade * (i ? 0.34 : 0.85); shade(g, V.calmN ? 0.8 : u * 11, i ? GH.d : GH.ink, GH.w); }); } g.globalAlpha = a0 * 0.3; bf(g, GH.w, [[x + cos(p.a) * D * 0.3, Y1 - 20 - sin(p.a) * D * 0.7], [X1, Y1 - 20]], function (v) { return 7 * v; }); } g.globalAlpha = 1;
+// ───────── 고스트 (그림을 다시 다듬음 · 붓은 K.G): 찬 안개가 길을 따라 깔리고, 두건 쓴 흐린 몸이 잔상을 끌며 적들 한가운데를 지나간다.
+//   건너편에서 숨을 내쉬면 적마다 흰 그림자가 뽑혀 나와 모인다. 각성은 세 몸이 겹쳐 유리처럼 깨진다. 안개와 조각이 천천히 걷힌다. 박자와 숫자는 그대로 ─────────
+var GH = { ink: '#1c1828', w: '#f4f0ff', m: '#c0b8d8', d: '#6c6488', v: '#a898e8' };
+function ghWisp(g, ph, a, hollow) { var s = sin(ph) * 2.4; g.globalAlpha = a; pk(g, GH.d, hollow ? GH.m : GH.w, [[-8, -30], [-3, -37], [4, -37], [9, -30], [10, -12], [8 + s, 0], [4, -6], [0, 2 + s], [-4, -6], [-8 - s, 0], [-10, -12]], 1.5); if (!hollow) { poly(g, GH.m, [[3, -36], [9, -30], [10, -12], [8 + s, 0], [5, -8], [5, -28]]); disc(g, GH.ink, 1, -29, 5.4, 6); disc(g, W, -1.2, -29, 1.3); disc(g, W, 3.4, -29, 1.3); } }
+// 찬 안개 길 (바닥): 쓰기 전에 옅은 안개가 길을 따라 깔려 범위를 보여 주고, 끝난 뒤에는 서늘한 김이 뭉게뭉게 남아 천천히 걷힌다
+kind('gh_mist', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G) return; var t = f * p.dur, a = min(1, t * 5) * u01((p.dur - t) / 1.2), k = out(t / 0.45), ca = cos(p.a), sa = sin(p.a), i, d, z = u01((t - p.go) / 0.3), q, tt = G.t(V, t);
+  g.save(); g.globalAlpha *= a;
+  for (i = 0; i < 7; i++) { d = 8 + i / 6 * (p.D - 8) * k; G.soft(g, x + ca * d, y + 6 + sa * d, 26, '#181428', 0.45, 0.6); G.glow(g, x + ca * d + sin(tt * 1.3 + i) * 3, y + 6 + sa * d, 22, GH.v, 0.22 + 0.1 * z, 0.5); }
+  for (i = -1; i <= 1; i += 2) G.streak(g, x - sa * i * 14, y + 6 + ca * i * 10, x + ca * p.D * k - sa * i * 14, y + 6 + sa * p.D * k + ca * i * 10, 1.3, GH.m, 0.55 * (1 - z * 0.7));
+  if (z > 0) { q = u01((t - p.go) / 2.4); for (i = 0; i < 3; i++) G.dust(g, x + ca * (20 + i * 30), y + 6 + sa * (20 + i * 30), q, i * 3 + 2, 0.6 * (1 - q * q), i === 1, ['#6c6488', '#b8b0d0', '#f4f0ff']);
+    if (p.big && !V.lite) for (i = 0; i < 7; i++) { d = sin(PI * ((t * 0.9 + hs(i, 5)) % 1)); g.globalAlpha = a * d; star4(g, i % 2 ? GH.w : GH.v, x + ca * p.D + (hs(i, 7) - 0.5) * 70, y + 8 + sa * p.D + (hs(i, 9) - 0.5) * 34, 3.2 * d); } }
+  g.restore(); g.globalAlpha = 1;
 } });
-kind('gh_pull', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 적의 몸에서 뽑혀 나온 흰 그림자가 길게 늘어나 건너편으로 돌아온다
-  var q = U.follow(V, p), u = X.ease(sg(f, 0.1, 0.8)), a = 1 - sg(f, 0.8, 1), X1 = q[0] + (x - q[0]) * u, Y1 = q[1] + (y - q[1]) * u, i; g.globalAlpha = a * 0.7; bf(g, GH.w, [[q[0], q[1] - 4], [(q[0] + X1) / 2, (q[1] + Y1) / 2 - 12 * sin(PI * u)], [X1, Y1 - 8]], function (v) { return 2 + 6 * v; }); put(g, X1, Y1 + 8 - 14 * sin(PI * u), p.s, 1 - u * 0.3, 0.3, function () { g.globalAlpha = a * 0.9; sil(g, [['d', 0, -21, 5, 6], ['p', [[-6, -15], [6, -15], [4, 0], [1, 5], [-4, -1]]], ['l', [[-5, -13], [-12, -18]], 1.8], ['l', [[5, -13], [12, -20]], 1.8]], GH.w, GH.m, 1.2); g.globalAlpha = a; disc(g, GH.ink, -2, -21, 1.3); disc(g, GH.ink, 2.4, -21, 1.3); }); g.globalAlpha = 1;
+// 걷는 몸: 두건 쓴 흐린 몸이 잔상 셋을 끌며 길을 지나간다. 각성은 셋이 때를 달리해 걷는다 (이미 간 나, 지금 가는 나, 아직 안 간 나)
+kind('gh_walk', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G) return; var el = f * p.dur, i, z, n = p.ts.length, a0 = min(1, f * 9) * min(1, (1 - f) * 6), ca = cos(p.a), sa = sin(p.a);
+  for (z = 0; z < n; z++) { var u = X.ease(sg(el, p.ts[z] - 0.5, p.ts[z] + 0.12)), D = u * p.D, fade = n > 1 ? [0.6, 1, 0.75][z] : 1, mv = u > 0 && u < 1; if (!u && z) continue;
+    if (mv) G.streak(g, x + ca * max(0, D - 60), y - 12 + sa * max(0, D - 60), x + ca * D, y - 12 + sa * D, 7, z === 1 || n === 1 ? GH.w : GH.v, a0 * fade * 0.4);
+    G.pool(g, x + ca * D, y + 4 + sa * D, 18, GH.v, a0 * fade * 0.5); G.glow(g, x + ca * D, y - 12 + sa * D, 26, GH.w, a0 * fade * 0.35);
+    for (i = mv ? 3 : 0; i >= 0; i--) put(g, x + ca * (D - i * 11), y + 9 + sa * (D - i * 11) + (V.calmN ? 0 : sin(el * 9 + z + i) * 1.4), p.s * 0.86, 0.86, 0, function () { ghWisp(g, V.calmN ? 0.8 : el * 12 + z, a0 * fade * (i ? 0.26 - i * 0.05 : 0.92), i > 0); });
+    g.globalAlpha = 1; }
 } });
-kind('gh_glass', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 겹친 그림자가 유리처럼 깨진다
-  var i, k = sg(f, 0.26, 1), n = 13; for (i = 0; i < n; i++) { var b = i / n * PI * 2 + 0.2, b2 = b + PI * 2 / n, r = p.r * (0.8 + hs(i, 3) * 0.4), d = out(k * 1.5) * (14 + hs(i, 5) * 30); put(g, x + cos(b) * d, y - 10 + sin(b) * d * 0.8 + k * k * 24, 1, 1, k * (hs(i, 7) - 0.5) * 4, function () { g.globalAlpha = (1 - k) * 0.85; pk(g, GH.d, i % 3 ? GH.w : GH.m, [[0, 0], [cos(b) * r, sin(b) * r], [cos(b2) * r * 0.8, sin(b2) * r * 0.8]], 1.2); }); } g.globalAlpha = 1;
+// 지나가는 순간 (한 조각이 모두 그린다): 스친 적마다 찬 고리와 위로 새는 흰 김
+kind('gh_chill', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G) return; var j, q, k = out(f), a = 1 - f;
+  for (j = 0; j < p.Q.length; j++) { q = [p.Q[j][0] * 16 + 8, p.Q[j][1] * 16]; G.slash(g, q[0], q[1], p.a + PI / 2 * (j % 2 ? 1 : -1), 14, f, j % 2 ? GH.v : GH.w, { arc: 2.4, w: 0.28, dir: (p.i + j) % 2 ? 1 : -1, stay: 0.5 }); G.streak(g, q[0], q[1], q[0] + (hs(j, 3) - 0.5) * 8, q[1] - 22 * k, 2.2, GH.w, a * 0.8); G.ring(g, q[0], q[1] + 10, 5 + 16 * k, GH.v, a * a, { w: 1.6 }); if (f < 0.3) G.glow(g, q[0], q[1], 9, W, (1 - f / 0.3) * 0.6); }
+  g.globalAlpha = 1;
 } });
-two('ghost', function (id, big, B) { reg(id, big, { motion: big ? '때를 달리해 세 번 걷고 겹치기' : '적들을 걸어서 지나가기',
-  cast: function (c) { con(c); var D = 100, e = B[B.length - 1]; c.dim(e + 0.7).castPose(GH.w).sfx('curse').fx('gh_walk', { x: c.o[0], y: c.o[1], a: c.a0, s: c.s0, D: D, ts: B.slice(0, B.length - 1), dur: e + 0.25 }); },
-  beat: function (c, i, L) { var X1 = c.o[0] + cos(c.a0) * 6.2, Y1 = c.o[1] + sin(c.a0) * 6.2; if (!L) { c.sfx('dark').shake(0.08); return; } c.boom('dark').shake(big ? 0.36 : 0.24).stop(big ? 0.08 : 0.05).light(X1, Y1, 38, GH.w, 0.6, 0.5); marks(c).slice(0, 6).forEach(function (q) { c.fx('gh_pull', { x: X1, y: Y1, s: c.s0, tid: q[2], lx: q[0], ly: q[1], dur: 0.7 }); bits(c, q[0], q[1], [GH.w, GH.m], 4); }); if (big) { c.sfx('iceBreak').flash(GH.w, 0.09).fx('gh_glass', { x: c.cx, y: c.cy, r: 32, dur: 1 }); } } }); });
+// 숨을 내쉰다 (한 조각이 모두 그린다): 적마다 흰 그림자가 길게 뽑혀 나와 건너편의 한 점으로 모이고, 모인 자리에서 빛이 핀다
+kind('gh_pull', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G) return; var el = f * p.dur, a = 1 - sg(f, 0.8, 1), j, q, u, X1, Y1, e = sg(el, 0.55, p.dur);
+  for (j = 0; j < p.Q.length; j++) { q = mkAt(V, p.Q[j]); u = X.ease(sg(el, 0.06 + j * 0.03, 0.6 + j * 0.03)); if (u <= 0) continue; X1 = q[0] + (x - q[0]) * u; Y1 = q[1] - 8 + (y - 14 - q[1] + 8) * u - 14 * sin(PI * u);
+    if (el < 0.4) G.hit(g, q[0], q[1] - 8, 17, el / 0.4, GH.w, j + 1);
+    g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = a * 0.3 * (1 - u * 0.6); bf(g, GH.v, [[q[0], q[1] - 6], [(q[0] + X1) / 2, (q[1] - 6 + Y1) / 2 - 10 * sin(PI * u)], [X1, Y1]], function (v) { return 3 + 7 * v; }); g.globalAlpha = a * 0.8 * (1 - u * 0.6); bf(g, GH.w, [[q[0], q[1] - 6], [(q[0] + X1) / 2, (q[1] - 6 + Y1) / 2 - 10 * sin(PI * u)], [X1, Y1]], function (v) { return 1 + 3.4 * v; }); g.restore();
+    if (u < 1) put(g, X1, Y1 + 14, p.s * 0.62, 0.62 * (1 - u * 0.3), 0.3, function () { ghWisp(g, el * 14 + j, a * 0.95, false); });
+    g.globalAlpha = 1; }
+  if (e > 0) { G.orb(g, x, y - 14, 7 * (1 - e) + 2, GH.w, (1 - e)); G.flare(g, x, y - 14, 26 * sin(PI * min(1, e * 1.4)), GH.w, 1 - e, 0.3); G.ring(g, x, y + 4, 8 + 44 * out(e), GH.v, (1 - e) * (1 - e), { w: 2.6 }); if (!V.lite) G.embers(g, x, y - 4, 30, 40, G.t(V, time), 5, GH.w, 6, 1 - e); }
+  g.globalAlpha = 1;
+} });
+// 겹친 세 몸이 유리처럼 깨진다: 조각은 세 겹 (테 · 몸 · 빛나는 모서리) 으로 흩어져 떨어지고, 가운데서 두 겹 고리와 빠른 줄이 퍼진다
+kind('gh_glass', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G) return; var i, k = sg(f, 0.06, 1), n = V.lite ? 8 : 13, e = u01(f / 0.5);
+  if (e < 1) { G.hit(g, x, y - 12, 36, e, GH.v, 4); G.ring(g, x, y + 4, 16 + 90 * out(e), GH.w, (1 - e) * (1 - e), { w: 5 * (1 - e) + 1 }); G.ring(g, x, y + 4, 10 + 60 * out(e), GH.v, (1 - e) * (1 - e) * 0.8, { w: 2 }); }
+  for (i = 0; i < n; i++) { var b = i / n * PI * 2 + 0.2, b2 = b + PI * 2 / n, r = p.r * (0.7 + hs(i, 3) * 0.5), d = out(k * 1.5) * (16 + hs(i, 5) * 40);
+    put(g, x + cos(b) * d, y - 12 + sin(b) * d * 0.8 + k * k * 30, 1, 1, k * (hs(i, 7) - 0.5) * 5, function () { g.globalAlpha = (1 - k) * 0.9; pk(g, GH.d, i % 3 ? GH.w : GH.m, [[0, 0], [cos(b) * r, sin(b) * r], [cos(b2) * r * 0.8, sin(b2) * r * 0.8]], 1.2); poly(g, W, [[cos(b) * r * 0.3, sin(b) * r * 0.3], [cos(b) * r * 0.95, sin(b) * r * 0.95], [cos(b + 0.12) * r * 0.8, sin(b + 0.12) * r * 0.8]]); });
+    g.globalAlpha = 1; if (!V.lite && i % 3 === 0) G.flare(g, x + cos(b) * d * 1.1, y - 12 + sin(b) * d * 0.9 + k * k * 30, 7 * (1 - k), W, 1 - k, b); }
+  g.globalAlpha = 1;
+} });
+two('ghost', function (id, big, B) { var Z = B[B.length - 1]; reg(id, big, { motion: big ? '때를 달리해 세 번 걷고 겹치기' : '적들을 걸어서 지나가기',
+  cast: function (c) {
+    con(c); var D = 100, o = c.o;
+    c.dim(Z + 1.3).castPose(GH.w).sfx('curse'); K.G.buzz(c, 14);
+    c.gh = [c.fx('gh_mist', { x: o[0], y: o[1], a: c.a0, D: D, big: big, go: Z, dur: Z + 2.6 }), c.fx('gh_walk', { x: o[0], y: o[1], a: c.a0, s: c.s0, D: D, ts: B.slice(0, B.length - 1), dur: Z + 0.25 })];
+    c.fx('sk2_say', { x: o[0], y: o[1], tid: c.u.id, lx: o[0], ly: o[1], T: big ? '어디에도 없어.' : '지나갈게.', s: c.s0, c: [GH.ink, GH.w, GH.ink], dur: 0.8 });
+  },
+  beat: function (c, i, L) {
+    var X1 = c.o[0] + cos(c.a0) * 6.2, Y1 = c.o[1] + sin(c.a0) * 6.2, Q = [];
+    if (!L) { c.hits(function (x, y) { Q.push([x, y]); bits(c, x, y, [GH.w, GH.v], 2); }, 6); c.fx('gh_chill', { x: c.o[0], y: c.o[1], a: c.a0, Q: Q, i: i, dur: 0.4 }); c.sfx('dark').shake(0.13).stop(0.02).light(c.cx, c.cy, 34, GH.v, 0.5, 0.3); K.G.buzz(c, 24); return; }
+    Q = marks(c).slice(0, 6);
+    if (big) c.fx('gh_glass', { x: X1, y: Y1, r: 34, dur: 1.1 });
+    if (Q.length) c.fx('gh_pull', { x: X1, y: Y1, s: c.s0, Q: Q, dur: 1.0 });
+    c.boom('dark').shake(big ? 0.4 : 0.3).stop(big ? 0.09 : 0.07).flash(W, big ? 0.1 : 0.08).wash(GH.v, 0.08, 0.6).light(X1, Y1, 46, GH.w, 0.7, 0.5); K.G.buzz(c, [80, 40, 150]); if (big) c.sfx('iceBreak');
+    Q.forEach(function (q) { bits(c, q[0], q[1], [GH.w, GH.m], c.lite ? 2 : 5); });
+    c.at(0.2, function () { c.shake(0.14); }); c.at(0.42, function () { c.shake(0.07); });
+  },
+  cancel: function (c) { c.ghCut = true; (c.gh || []).forEach(function (p) { if (p) p.t = p.dur; }); } }); });
 
 // ───────── 리바이 (8.9.30 다시 그림 · 붓은 sk2_gfx.js 의 K.G): 두 줄을 쏘고 칼날 바퀴가 되어 적 사이를 구른다. 지나간 길은 비질한 듯 쓸리고, 내려서서 칼을 닦는다.
 //   각성은 먼지 한 톨에 다시 돌아 화면 위까지 솟는 회오리를 세우고, 걷힌 자리의 풀이 반짝인다. 박자와 숫자는 그대로, 그림만 바꿨다 ─────────
