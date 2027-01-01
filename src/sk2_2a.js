@@ -685,6 +685,7 @@ function gate(g, p, V, x, y, sky) {
     g.fillStyle = i % 3 ? light : edge;
     g.fillRect(Math.round(cos(b) * (r + l)), Math.round(sin(b) * (h + (l < 0 ? l * h / r : l))), i % 2 ? 2 : 1, 1);
   }
+  if (K.G) { var G = K.G; g.globalAlpha = 1; G.glow(g, 0, 0, r * 1.5, edge, 0.34 * a, h / r * 1.2 + 0.1); for (i = 0; i < (V.lite ? 5 : 11); i++) { b = i * 0.571 + phase * 0.9; G.streak(g, cos(b - 0.28) * (r + 1), sin(b - 0.28) * (h + 1), cos(b) * (r + 5 + 4 * hs(i, 9)), sin(b) * (h + 3), 0.9, i % 2 ? light : edge, 0.85 * a); } }      // 8.9.32 문 테두리의 빛과 튀는 불티
   g.restore();
 }
 kind('tr_low', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) { gate(g, p, V, x, y + 5, false); } });
@@ -763,6 +764,22 @@ kind('tr_land', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
     if (!V.calmN) g.fillRect(dx + cos(b) * u * 6, dy - u * (i % 3 + 1) * 4, 2, 3);
   }
 } });
+// 8.9.32 떨어진 순간의 빛과 (끝 박자는 하늘의 문에서 내리꽂히는 빛줄기), 남는 자리
+kind('tru_fin', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G) return; var el = f * p.dur, h = u01(el / 0.5), R = p.fin ? 52 : 36, a = 1 - u01((el - 0.15) / (p.dur - 0.15));
+  if (p.fin) { G.pillar(g, x, y + 8, 30 * (0.5 + 0.5 * a), 74, p.col, a * 0.8); G.beam(g, x, y - 62, x, y + 2, 5 * a + 1, p.col, a, G.t(V, time)); }
+  if (h < 1) { G.hit(g, x, y - 2, p.fin ? 34 : 22, h, TR.lit, 3); G.ring(g, x, y + 5, 10 + R * 1.2 * G.out(h), p.col, (1 - h) * (1 - h), { w: 3 * (1 - h) + 0.6, sq: 0.57 });
+    p.pts.forEach(function (q, j) { var px = x + q[0] * 16, py = y + q[1] * 16; G.flare(g, px, py - 4, 12 * (1 - h) + 3, TR.hot, 1 - h, 0.4); if (!V.lite) G.sparks(g, px, py - 2, h, j + 5, TR.lit, { n: 5, r: 18, up: 0.7, len: 6 }); });
+    if (!V.lite && p.fin) G.debris(g, x, y + 4, h, 8, '#8a7456', { n: 10, r: 44, h: 28, s: 3 }); }
+} });
+kind('tru_mark', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G) return; var el = f * p.dur, a = 1 - u01((el - p.dur + 1.2) / 1.2), hot = 1 - u01(el / 1.3), q = u01(el / (p.dur - 0.2)), t = G.t(V, time), i;
+  y += 5; g.save(); g.globalAlpha *= a;
+  G.soft(g, x, y, 96, '#140a06', 1, 0.6); G.soft(g, x, y, 62, '#140a06', 0.95, 0.6); G.crack(g, x, y - 4, 40 * G.out(el * 6), 9, 0.95, hot > 0 ? p.col : null);
+  for (i = 0; i < 2; i++) G.ring(g, x, y, (i ? 30 : 44) + 2 * sin(t * 2 + i), i ? TR.lit : p.col, (0.25 + 0.45 * hot) * (i ? 0.7 : 1), { w: 1.1, sq: 0.57 });
+  if (hot > 0) { G.pool(g, x, y - 4, 40, p.col, 0.6 * hot); G.embers(g, x, y, 70, 44, t * 1.3, 4, TR.lit, V.lite ? 4 : 10, hot); }
+  g.restore(); G.dust(g, x, y - 2, q, 51, 0.8 * (1 - Math.pow(q, 2.3)), true);
+} });
 two('toru', function (id, big, B) { reg(id, big, { motion: big ? '떨어뜨리고 되감아 다시 떨어뜨리기' : '발밑과 하늘에 문을 이어 떨어뜨리기',
   cast: function (c) {
     con(c); var e = B[B.length - 1], q = c.tr = { start: c.t0, by: c.u.id, ts: B, hit: -1, i: 0, ids: [] }; c.trFx = [];
@@ -787,7 +804,8 @@ two('toru', function (id, big, B) { reg(id, big, { motion: big ? '떨어뜨리�
     });
     c.boom(L ? 'slam' : 'kick').shake(L ? (big ? 0.42 : 0.3) : 0.18).stop(L ? 0.07 : 0.03).light(c.cx, c.cy, 38, col, 0.6, 0.3);
     c.trFx.push(c.fx('tr_land', { x: c.cx, y: c.cy, fin: L, aw: big, col: col, recall: !!q.until && !L, dur: L ? 0.54 : q.until ? max(0.04, q.until - q.hit) : 0.33 }));
-    if (L) c.fx('crack', { x: c.cx, y: c.cy + 0.3, r: 36, n: 9, c: col, dur: 2.2 });
+    var tq = []; c.hits(function (x, y) { tq.push([x - c.cx, y - c.cy]); }, 8); c.trFx.push(c.fx('tru_fin', { x: c.cx, y: c.cy, pts: tq, fin: L, col: col, dur: L ? 0.9 : 0.5 })); K.G.buzz(c, L ? [80, 40, 150] : 30);
+    if (L) { c.fx('tru_mark', { x: c.cx, y: c.cy, col: col, dur: 2.4 }); c.flash(W, 0.1).wash(col, 0.08, 0.6); [0.2, 0.45].forEach(function (t, j) { c.at(t, function (c2) { if (!q.cut) c2.shake(0.2 - 0.06 * j); }); }); }
     c.hits(function (x, y) { c.shape({ k: 'impact', x: x, y: y + 0.25, dur: 0.16, c: TR.lit, r: L ? 9 : 7 }); bits(c, x, y, [col, TR.lit, TR.hot], c.calm ? 1 : 3, { spd: 70, up: 50, grav: 180, life: 0.4, size: 1.7 }); }, 6);
   } }); });
 
