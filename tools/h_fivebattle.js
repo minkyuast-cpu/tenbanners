@@ -158,6 +158,19 @@ for (const side of ['ally','enemy']) for (const grade of [0,1,2]) {
   for (let i=0; i<72; i++) z.step();
   z.sim.hurt(v,100,u,{}); A.equal(v.hp,v.mhp-100);
 }
+// 두 진영 모두 체력을 넘긴 타격과 실제로 1을 남긴 타격을 전과에서 구분한다.
+for (const side of ['ally','enemy']) for (const keep of ['none','survivor','undying']) {
+  const z=pair(), v=z.sim.live(side)[0], u=z.sim.foes(v)[0];
+  u.busy=v.busy=10; v.hp=23; v.trait=keep==='survivor'?keep:null; v.survX=false;
+  v.fx={undying:keep==='undying'?2:0};
+  v.buffs.shd={p:10,t:2};
+  z.sim.hurt(v,100,u,{});
+  const hit=z.step().find(e=>e.t==='hit' && e.id===v.id);
+  A.equal(hit.v,90,'보호막 뒤의 원래 타격 숫자');
+  A.equal(z.dmg[u.id],keep==='none'?23:22);
+  A.equal(z.dmg[u.id],23-Math.max(0,v.hp));
+  A.equal(z.dmg[v.id],0);
+}
 // 실제 지휘 때부터 50틱만 기록한다. 엇박 대기, 과잉 피해, 반사, 다른 쪽의 전과와 분리한다.
 {
   const z=pair(), u=z.A[0], v=z.B[0], hits={};

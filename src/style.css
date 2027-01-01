@@ -12713,6 +12713,15 @@ html body #app#app .ov:is(.fv-home,.fv-fight,.fv-ask)>.sheet::after{inset:0}
 #app .fv-rewind b::before{content:"";display:inline-block;width:14px;height:10px;margin-right:6px;background:currentColor;clip-path:polygon(0 50%,50% 0,50% 50%,100% 0,100% 100%,50% 50%,50% 100%)}
 #app .fv-rewind span,#app .fv-slip{color:#ffe7c0;font-size:12px}
 #app .fv-rewind:active{background:#60411f}
+#app .fv-points{font-size:12px;color:#c5d5df;font-variant-numeric:tabular-nums;margin:9px 0}
+#app .fv-points div:first-child{display:flex;align-items:center;gap:3px;margin:0 0 5px}
+#app .fv-points div>b{margin-right:auto;color:#f1e9d8}
+#app .fv-points div+div{display:grid;grid-template-columns:repeat(auto-fit,minmax(60px,1fr));gap:5px}
+#app .fv-points button{min-height:46px;background:linear-gradient(#213f53,#142838);border:1px solid #476276;border-radius:6px;padding:3px;color:#f3f8ff;font-size:14px;touch-action:manipulation}
+#app .fv-points button:active{background:#31546a;border-color:#94e2f1}
+#app .fv-points small{display:block;font-size:13px;letter-spacing:1px}
+#app .fv-points strong{color:#82ead8}
+#app .fv-points em{color:#ffae91;font-style:normal;font-weight:700}
 #app .fv-report h2{margin:0;color:#ffdf9a;font-size:28px}
 #app .fv-report p{margin:4px 0}
 #app .fv-report h4{margin:14px 0 5px;color:#72e3d3;text-align:left;display:flex;gap:5px;justify-content:space-between;align-items:center}

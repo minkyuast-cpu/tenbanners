@@ -306,7 +306,7 @@ DS.fiveBattle = function (a, b, opt) {
       if (e.t !== 'hit' || !e.by) return;
       var by = sim.byId[e.by], unit = sim.byId[e.id];
       if (!by || !unit || by.side === unit.side) return;
-      var id = by.owner || by.id; if (D.dmg[id] != null) D.dmg[id] += e.v;
+      var id = by.owner || by.id; if (D.dmg[id] != null) D.dmg[id] += e.lost == null ? e.v : e.lost;
     });
     return ev;
   };
