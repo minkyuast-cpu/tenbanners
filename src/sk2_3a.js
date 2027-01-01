@@ -166,11 +166,11 @@ K.hero('marco', { arch: 'heal', c: ['#3ad0ff', '#0a2a48', '#fff2a8'],
 K.hero('kizaru', { arch: 'dash', c: ['#ffe14a', '#3a2e00', '#fffbe0'],
   base: { name: '야사카니노 마가타마', tg: 'enemy', rng: [1, 6], fx: 'meteor', ic: 'volley', beats: [0.3, 0.7],
     eff: [{ t: 'dmg', m: 1.53, b: 0 }, { t: 'chain', n: 3, r: 4, m: 1.53, b: 0 }, { t: 'dmg', m: 1.53, b: 1 }, { t: 'chain', n: 3, r: 4, m: 1.53, b: 1 }, { t: 'status', s: 'slow', dur: 8, to: 'foe', at: 'tgt', r: 4, b: 1 }, { t: 'wBehind', b: 1 }],
-    desc: '몸이 노란 빛줄기가 되어 적 넷 사이를 두 번 꺾으며 꿰뚫는다. 적마다 모두 230%. 지나간 빛 구슬이 늦게 터지고, 둘레 적을 8초 동안 느리게 한다. 첫 적의 등 뒤에서 사람 모습으로 나타난다.' },
+    desc: '몸이 노란 빛줄기가 되어 적 넷 사이를 오가며 빛탄을 두 차례 쏜다. 적마다 모두 230%. 둘레 적을 8초 동안 느리게 한다. 첫 적의 등 뒤에서 사람 모습으로 나타난다.' },
   aw: { name: '아마노 무라쿠모', tg: 'enemy', rng: [1, 6], fx: 'meteor', ic: 'volley', beats: [0.3, 0.62, 1.2],
     eff: [{ t: 'dmg', m: 0.9, b: 0 }, { t: 'chain', n: 5, r: 4, m: 0.9, b: 0 }, { t: 'dmg', m: 0.9, b: 1 }, { t: 'chain', n: 5, r: 4, m: 0.9, b: 1 }, { t: 'wBehind', b: 1 },
       { t: 'dmg', m: 1.59, to: 'foe', at: 'tgt', r: 1, b: 2 }, { t: 'status', s: 'slow', dur: 10, to: 'foe', at: 'tgt', r: 4, b: 2 }, { t: 'status', s: 'mark', dur: 10, p: 20, to: 'foe', at: 'tgt', r: 4, b: 2 }],
-    desc: '빛으로 빚은 긴 칼을 들고 적 여섯 사이를 번쩍번쩍 두 번 오간다 (적마다 모두 155%). 첫 적 뒤로 내려서서 하늘로 솟았다 빛 발차기 135% (곁의 적도). 둘레 적 10초 둔화, 받는 피해 +20%.' } });
+    desc: '빛으로 빚은 긴 칼을 들고 적 여섯 사이를 오가며 빛탄을 두 차례 쏜다 (적마다 모두 155%). 첫 적 뒤로 내려서서 하늘로 솟았다 빛 발차기 135% (곁의 적도). 둘레 적 10초 둔화, 받는 피해 +20%.' } });
 
 // ═════════ 소환수 그림 ═════════
 if (K.art) (function () {
@@ -583,31 +583,137 @@ X.kind('mc_wing', { L: 1, draw: function (g, p, f, time, V, x, y) {
     } });
 });
 
-// ── 키자루: 노란 빛줄기가 적 사이를 꺾으며 지나가고, 빛 구슬 자국이 늦게 터진다 ──
-X.kind('kz_beam', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var pts = p.pts, n = pts.length, a = f < 0.5 ? 1 : (1 - f) / 0.5, head = Math.min(1, f / 0.4) * (n - 1), i;
+// 빛의 몸과 탄환은 같은 경로를 쓴다. 선두가 방향을 틀 때 이전 마디에서 탄이 갈라져 실제 연쇄 적에게 닿는다.
+function prism(g, x, y, dx, dy, w, a, lite) {
+  var d = sqrt(dx * dx + dy * dy) || 1, nx = -dy / d, ny = dx / d;
+  function tip(k, h, c, alpha) {
+    g.fillStyle = c; g.globalAlpha = a * alpha;
+    g.beginPath(); g.moveTo(x - dx * k, y - dy * k);
+    g.lineTo(x + nx * h, y + ny * h); g.lineTo(x + ny * h * 1.8, y - nx * h * 1.8);
+    g.lineTo(x - nx * h, y - ny * h); g.fill();
+  }
+  if (!lite) tip(1, w * 1.7, '#ff9c21', 0.44);
+  tip(0.85, w, '#ffe52b', 1); tip(0.58, w * 0.58, '#fffde3', 1);
+}
+X.kind('kz_beam', { L: 1, ink: true, draw: function (g, p, f, time, V) {
+  var pts = p.pts, n = pts.length - 1, lite = V.lite || V.lowFx, calm = V.calmN;
+  if (!n || p.cut) return;
+  var head = calm ? n : (p.t / p.fly) * (n + (p.back ? 1 : 0)), d = p.back ? -1 : 1;
+  var x = tx(pts[0][0]) + p.startX, y = tx(pts[0][1]) - (p.back ? 0 : 6);
+  var a = Math.min(1, (1 - f) * 3);
   g.save();
-  [[5, '#ffe14a', 0.35], [2.2, '#fffbe0', 1]].forEach(function (q) { g.globalAlpha = a * q[2]; g.strokeStyle = q[1]; g.lineWidth = q[0]; g.beginPath();
-    for (i = 0; i <= head + 1e-6 && i < n; i++) { var P2 = pts[i]; g[i ? 'lineTo' : 'moveTo'](tx(P2[0]), tx(P2[1]) - 8); }
-    var j = Math.floor(head); if (j < n - 1) { var k = head - j; g.lineTo(tx(pts[j][0] + (pts[j + 1][0] - pts[j][0]) * k), tx(pts[j][1] + (pts[j + 1][1] - pts[j][1]) * k) - 8); }
-    g.stroke(); });
-  for (i = 1; i < n; i++) if (i <= head) { var s = 3 + (f > 0.5 ? (f - 0.5) * 14 : 0); g.globalAlpha = a; g.fillStyle = '#ffe14a'; g.beginPath(); ell(g, tx(pts[i][0]), tx(pts[i][1]) - 8, s, s, 0, 0, PI * 2); g.fill(); }
+  for (var i = 1; i <= n + (p.back ? 1 : 0); i++) {
+    var home = i > n, q = home ? p.land : pts[i], tx1 = tx(q[0]), ty1 = tx(q[1]) - 5;
+    // 체력 칸을 비워 두고 적의 옆구리를 스친다. 돌아올 때는 반대쪽을 지난다.
+    var side = (i % 2 ? 1 : -1) * d, ex = tx1 + (home ? 0 : 7 * side), ey = ty1 + (home ? 0 : d * 5);
+    var dx = ex - x, dy = ey - y, t = head - i + 1, k = u01(t);
+    if (t > 0) {
+      var hx = x + dx * k, hy = y + dy * k, trail = calm ? 0.48 : Math.max(0, 1 - Math.max(0, t - 1) / 2.6);
+      if (trail > 0) {
+        g.beginPath(); g.moveTo(x, y); g.lineTo(hx, hy);
+        g.globalAlpha = trail * a * 0.45; g.lineWidth = 3.2; g.strokeStyle = '#ffb627'; g.stroke();
+        g.globalAlpha = trail * a; g.lineWidth = 1.15; g.strokeStyle = '#fff6a2'; g.stroke();
+        if (!calm && t <= 1) {
+          var scale = Math.min(k, 17 / (sqrt(dx * dx + dy * dy) || 1));
+          prism(g, hx, hy, dx * scale, dy * scale, p.big ? 4 : 3, a, lite);
+          g.fillStyle = '#fffce1'; g.globalAlpha = a; g.fillRect(hx - 1.6, hy - 1.6, 3.2, 3.2);
+        }
+      }
+      if (!home) {
+        // 꺾이는 순간 궤적에서 떼어 쏜다. 빛탄은 바깥으로 휘어 돌아오며 한 점에 모인다.
+        var u = calm ? 1 : u01((t - 0.12) / (n > 1 ? 1.65 : 0.86));
+        var flash = calm ? a * 0.65 : a * u01(3.2 - t);
+        if (u > 0 && u < 1) {
+          var sx = x + dx * 0.22, sy = y + dy * 0.22, arc = sin(PI * u);
+          var bow = (p.back ? -1 : 1) * (p.big ? 17 : 14);
+          var bx = sx + (tx1 - sx) * u + side * arc * 10, by = sy + (ty1 - sy) * u - bow * arc;
+          var vx = tx1 - sx + side * cos(PI * u) * 31, vy = ty1 - sy - bow * PI * cos(PI * u);
+          var speed = 9 / (sqrt(vx * vx + vy * vy) || 1);
+          prism(g, bx, by, vx * speed, vy * speed, 1.77, a, lite);
+          if (!lite) {
+            g.globalAlpha = a; g.fillStyle = '#ffffd0'; g.fillRect(bx - 1.2, by - 1.2, 2.4, 2.4);
+            g.fillStyle = '#ffb225'; g.fillRect(bx - 1 - vx * speed * 1.12, by - 1 - vy * speed * 1.12, 1.6, 1.6);
+          }
+        }
+        if (flash > 0 && u > 0.88) {
+          g.save(); g.translate(tx1, ty1); g.rotate(0.44 * side);
+          g.globalAlpha = flash; g.fillStyle = '#ffcf25'; g.fillRect(-6, -0.75, 12, 1.5);
+          g.fillStyle = '#fffde2'; g.fillRect(-0.8, -6, 1.6, 12); g.fillRect(-1.5, -1.5, 3, 3); g.restore();
+        }
+      }
+    }
+    x = ex; y = ey;
+  }
   g.restore();
 } });
-X.kind('kz_sword', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a = fade(f, 0.1, 0.3); g.save(); g.globalAlpha = a * 0.4; g.fillStyle = '#ffe14a'; g.fillRect(x + 4, y - 30, 5, 26); g.globalAlpha = a; g.fillStyle = '#fffbe0'; g.fillRect(x + 5.5, y - 32, 2, 28); g.restore();
+X.kind('kz_sword', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var k = V.calmN ? 1 : out(u01(f * 2.6)), a = fade(f, 0.1, 0.3);
+  g.save(); g.translate(x + p.dx * 5, y - 4); g.rotate(p.dx * (0.9 - 0.55 * k));
+  prism(g, 0, -23 * k, 0, -26 * k, 1.6, a, V.lite);
+  g.globalAlpha = a; g.fillStyle = '#ffdb4a'; g.fillRect(-3.6, -2, 7.2, 1.4); g.restore();
+} });
+// 왕복의 끝점에서 빛이 솟고, 발끝이 훑는 궤도가 판정 순간 표적의 발밑을 지난다.
+X.kind('kz_heel', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  if (p.cut) return;
+  var t = p.t / p.wind, k = V.calmN ? 1 : u01(t), fadeOut = 1 - u01((p.t - p.wind) / 0.24);
+  var a = fadeOut * (V.calmN ? 0.64 : u01(k * 4)), sx = (tx(p.sx) - x) * p.dx, sy = tx(p.sy) - y;
+  g.save(); g.translate(x, y - 3); g.scale(p.dx, 1);
+  if (k < 0.42) {
+    var u = out(k / 0.42);
+    prism(g, sx - (19 + sx) * u, sy - (sy + 30) * u, -(19 + sx) * 0.4, -(sy + 30) * 0.4, 2.8, a, V.lite);
+  } else {
+    var q = (k - 0.42) / 0.58, angle = (q * q - 1) * 1.54 + (1 - fadeOut) * 0.72;
+    var arc = 0.32 + 1.5 * q, r = 25 + 4 * (1 - fadeOut);
+    g.translate(-r, -6); g.rotate(0.22 + angle);
+    moon(g, 0, 0, r + 2, -arc / 2, arc, 7, '#f49624', a * 0.78);
+    moon(g, 0, 0, r, -arc / 2, arc, 4.6, '#ffe848', a);
+    moon(g, 0, 0, r - 1, -arc / 2, arc, 2.2, '#fffde8', a);
+    if (!V.lite && !V.calmN) moon(g, 0, 0, r + 5, -arc / 2, arc * 0.68, 1.1, '#ffec85', a);
+    prism(g, r, 0, 1, 13, 3.2, a, V.lite);
+  }
+  g.restore();
 } });
 [false, true].forEach(function (big) {
   var S = DS.SKILLS[DS.wiUlt('kizaru', big)], B = S.beats;
-  K.reg('kizaru', big, { motion: big ? '빛의 칼로 적 여섯 사이를 오가고 빛 발차기' : '노란 빛줄기가 되어 적 사이를 꺾어 지나가기',
-    cast: function (c) { con(c); c.dim(B[B.length - 1] + 0.6).sfx('thunder'); if (big) c.fx('kz_sword', { x: c.ux, y: c.uy, dur: B[1] + 0.2 }); c.light(c.ux, c.uy, 20, '#ffe14a', 0.6, B[0]); },
+  K.reg('kizaru', big, { motion: big ? '빛칼과 빛탄으로 여섯을 오간 뒤 발차기' : '적 넷 사이를 왕복하며 빛탄을 쏘기',
+    cast: function (c) {
+      con(c); c.dim(B[B.length - 1] + 0.6).sfx('thunder');
+      if (big) c.fx('kz_sword', { x: c.ux, y: c.uy, dx: c.dx < 0 ? -1 : 1, dur: B[0] + 0.04 });
+      c.light(c.ux, c.uy, 20, '#ffe14a', 0.6, B[0]);
+    },
     beat: function (c, i, L) {
-      if (big && L) { c.hits(function (x, y) { c.fx('drop', { x: x, y: y, h: 90, head: 'star', s: 1.4, c: '#ffe14a', dur: 0.2 }); c.burst(x, y, ['#ffe14a', '#fffbe0'], c.lite ? 4 : 10, { spd: 90, up: 40, life: 0.5 }); c.light(x, y, 34, '#ffe14a', 0.7, 0.3); }, 1); c.boom('boom').shake(0.3); return; }
-      var pts = [[c.ux, c.uy]]; (c.ids || []).forEach(function (id) { var q = c.pos(id); if (q) pts.push(q); });
-      if (i % 2) pts = [pts[0]].concat(pts.slice(1).reverse());
-      if (pts.length > 1) c.fx('kz_beam', { x: c.ux, y: c.uy, pts: pts, dur: 0.6 });
-      if (!c.calm) c.streak(6, atan2(c.dy, c.dx), '#ffe14a', 0.25, 0.5);
+      if (big && L) {
+        c.hits(function (x, y) {
+          if (c.heel) { c.heel.x = x; c.heel.y = y; }
+          c.burst(x, y, ['#ffe14a', '#fffbe0'], c.lite ? 4 : 10, { spd: 90, up: 40, life: 0.5 });
+          c.light(x, y, 34, '#ffe14a', 0.7, 0.3);
+        }, 1); c.boom('boom').shake(0.3); return;
+      }
+      var q = c.ids && c.ids.length && c.pos(c.ids[0]);
+      if (!q) return;
+      var prev = c.ray && c.ray.pts, start = prev ? prev[prev.length - 1] : [c.ux, c.uy];
+      var fly = i ? 0.3 : B[1] - B[0], land = c.u ? [c.u.x, c.u.y] : [c.ux, c.uy];
+      c.ray = c.fx('kz_beam', { pts: [start, q], startX: prev ? (prev.length % 2 ? -7 : 7) : 0, land: land, back: !!i, big: big, fly: fly, dur: fly + 0.16 });
+      if (big && i) {
+        var wind = B[2] - B[1] - fly;
+        c.heel = c.fx('kz_heel', { x: q[0], y: q[1], sx: land[0], sy: land[1], dx: land[0] < q[0] ? -1 : 1,
+          d: fly, dur: wind + 0.24, wind: wind });
+      }
+      if (!c.calm && c.ray) c.pose('light', c.heel ? B[2] - B[1] : fly + (i ? 0 : 0.09));
       c.sfx('thunder').shake(0.12);
-    } });
+    },
+    // beat.ids 에는 첫 적만 들어온다. 엔진이 실제로 이은 마디만 같은 프레임 안에 순서대로 더한다.
+    chain: function (c, a, b) {
+      var p = c.ray;
+      if (!p || p.cut) return;
+      if (p.back) p.pts.splice(1, 0, b);
+      else p.pts.push(b);
+    },
+    cancel: function (c) {
+      if (c.ray) c.ray.cut = true;
+      if (c.heel) c.heel.cut = true;
+      if (c.v && c.v.skp && c.v.skp.k === 'light') c.v.skp = null;
+    }
+  });
 });
 })();

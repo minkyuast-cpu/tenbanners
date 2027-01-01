@@ -1229,13 +1229,36 @@ DS.gearValue = function (g,ch) {
   var score=g && DS.gearScore(g,ch);
   return isFinite(score) && g ? Math.round(score*10)/10 : 0;
 };
+// 입은 장비의 강화 단계로 맞춘다. 한도가 낮은 물건은 둘 다 닿을 수 있는 단계까지만.
+// 강화한 모형이 같은 이름의 다른 유품으로 취급되지 않도록 원래 식별자로 가치를 잰다.
+function equalGear(g, level) {
+  if (g.enh === level) return g;
+  var model = DS.gear(g.base + (level ? '+' + level : ''));
+  return model && Object.create(model, { id: { value: g.id } });
+}
+function gap(a, b) { return Math.round((b - a) * 10) / 10; }
+DS.gearEqualValue = function (g, ch) {
+  var cur = g && ch && DS.gear(ch[g.slot]);
+  if (!cur || cur.slot !== g.slot || (g.slot !== 'w' && g.slot !== 'a')) return null;
+  var level = Math.min(cur.enh, DS.enhTable(g).length - 1, DS.enhTable(cur).length - 1);
+  var a = equalGear(cur, level), b = equalGear(g, level);
+  if (!a || !b) return null;
+  var now = DS.gearValue(a, ch), next = DS.gearValue(b, ch);
+  return { level: level, now: now, next: next, diff: gap(now, next) };
+};
 DS.valueChip = function (g,ch,compare) {
-  var score=DS.gearValue(g,ch), delta='', diff;
+  var score=DS.gearValue(g,ch), delta='', equal='', diff;
   if (ch && compare) {
-    diff=Math.round((score-DS.gearValue(DS.gear(ch[g.slot]),ch))*10)/10;
+    var cur=DS.gear(ch[g.slot]), pair=DS.gearEqualValue(g,ch);
+    diff=gap(DS.gearValue(cur,ch),score);
     delta='<span class="'+(diff>0?'gain':diff<0?'loss':'')+'">'+(diff>0?'+':'')+(diff || '동일')+'</span>';
+    if (pair) {
+      var d=pair.diff;
+      equal='<span class="gequal">둘 다 +'+pair.level+'일 때 <span class="'+(d>0?'gain':d<0?'loss':'')+'">가치 '+
+        (d ? Math.abs(d)+(d>0?' 높음':' 낮음') : '같음')+'</span></span>';
+    }
   }
-  return '<i class="gvalue">가치 '+score+delta+'</i>';
+  return '<i class="gvalue">가치 '+score+delta+'</i>'+equal;
 };
 DS.gearTitle = function (g) { return '<b>' + gname(g) + ' <i class="own">' + gtag(g) + g.kind + '</i></b>'; };
 // 입은 사람 기준 글: 「병과 안 맞음 −50%」 (2.6.0 — 붉은 꼬리표. 옛 글 「맞지 않는 병과: 능력치 −10%」)
@@ -1511,7 +1534,7 @@ function detail(id, redraw) {
     var lk = !!g.bound || !!s.lock[id], h = '<div class="result ldet lr' + g.grade + (blade ? ' asura-gear' : '') + '">' + U.navTitle('<h2>' + art + gname(g) + '</h2>') + '<p class="lsub">' + DS.valueChip(g) + tagsH([DS.gearTag(g) ? esc(DS.gearTag(g)) : '', esc(g.kind), '×' + s.gear[id], lk ? '잠김' : '']) + '</p><p class="lstat">' + DS.statChips(g.stat) + '</p>';      // 3.0.0: 긴 풀이는 아래 「누가 입을까」 머리의 작은 글 한 줄로
     h += g.pouch ? DS.bellNotice.options(g) : g.bound ? '<button class="btn gold wide" data-asura-watch>'+DS.SKILLS[g.fx.ult].name+' 보기</button>' : '<div class="bagtrade"><button class="btn" data-loot-lock="1" aria-pressed="' + lk + '">' + (lk ? '잠금 해제' : '잠그기') + '</button>' +
       '<button class="btn red" data-loot-sell="1"' + (lk ? ' disabled' : '') + '>판매 +' + (+g.sell).toLocaleString() + '골드</button></div>';
-    h += '<p class="hint sm">가치는 능력치와 옵션을 합친 점수다. 가방은 부대 Lv '+DS.gearRefL()+' 기준이다. 아래는 각자 입었을 때의 가치와 지금 장비와의 차이다.</p>';
+    h += '<p class="hint sm">가치는 능력치와 옵션을 합친 점수다. 가방은 부대 Lv '+DS.gearRefL()+' 기준이다. 아래는 각자 입었을 때 지금 장비와의 차이다. 같은 강화 비교는 두 장비의 강화 단계만 맞춘 예상치다.</p>';
     var gs = DS.ghParts(s, id), gc = DS.ghChain(s, id);
     if (gs.length || gc) h += '<p class="lher">' + tagsH(gs.map(esc), 'gh') + (gs.length && gc ? '<br>' : '') + esc(gc) + '</p>';
     if (DS.hlHtml && DS.hlOf(s, id)) h += '<p class="lhlp">' + DS.hlHtml(s, id, null) + '</p>';      // 2.5.0 유품: 누구의 것 · 마지막 한마디 · 대를 넘긴 수 · 같은 가문의 덤

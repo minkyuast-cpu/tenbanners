@@ -162,10 +162,10 @@ K.hero('nupi', { arch: 'barrage', c: ['#c8a060', '#1a2a4a', '#fff0d0'],
   base: { name: '사랑의 주먹', tg: 'multi', area: 'single', n: 5, fx: 'fist', ic: 'gust', beats: [0.35, 1.0],
     eff: [{ t: 'dmg', m: 1.49, b: 0 }, { t: 'dmg', m: 1.49, to: 'foe', r: 2, b: 1 }, { t: 'knock', n: 2, to: 'foe', r: 2, b: 1 }],
     desc: '쌓아 둔 대포알을 맨손으로 집어 적 다섯에게 하나씩 던진다 (150%). 이어 가까운 적들에게 주먹을 내리꽂아 둘레 2칸에 150%, 두 칸 밀어낸다. 맞으면 정신이 번쩍 든다.' },
-  aw: { name: '은하 충격', tg: 'multi', area: 'single', n: 4, fx: 'fist', ic: 'gust', beats: [0.3, 0.55, 1.0, 1.35],
+  aw: { name: '갤럭시 임팩트', tg: 'multi', area: 'single', n: 4, fx: 'fist', ic: 'gust', beats: [0.3, 0.55, 1.0, 1.35],
     eff: [{ t: 'dmg', m: 0.92, b: 0 }, { t: 'dmg', m: 0.92, b: 1 }, { t: 'dmg', m: 1.13, to: 'foe', r: 2, b: 2 }, { t: 'dmg', m: 1.54, to: 'foe', r: 2, b: 3 }, { t: 'knock', n: 2, to: 'foe', r: 2, b: 3 },
       { t: 'status', s: 'slow', dur: 6, to: 'foe', r: 2, b: 3 }],
-    desc: '대포알 여덟 발을 쉴 새 없이 던진다 (같은 적에게 겹칠 수 있다, 모두 170%). 마지막에 주먹을 두 번 내리꽂아 둘레 2칸에 모두 250%. 땅이 한 번 접혔다 펴진다. 두 칸 밀어내고 6초 둔화.' } });
+    desc: '대포알 여덟 발을 쉴 새 없이 던진다 (같은 적에게 겹칠 수 있다, 모두 170%). 마지막에 주먹을 두 번 내리꽂아 둘레 2칸에 모두 250%. 첫 주먹이 힘을 한 점에 모으고 다음 한 방에 땅이 갈라진다. 두 칸 밀어내고 6초 둔화.' } });
 
 // ═════════ 소환수 그림 ═════════
 if (K.art) (function () {
@@ -500,26 +500,167 @@ X.kind('ms_ink', { L: 1, draw: function (g, p, f, time, V, x, y) {
     } });
 });
 
-// ── 가프: 맨손으로 던지는 대포알, 땅을 접는 주먹 ──
-X.kind('np_ball', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var x1 = tx(p.x1), y1 = tx(p.y1), q = f, cx = x + (x1 - x) * q, cy = y - 16 + (y1 - y + 8) * q - sin(q * PI) * 30, a = f > 0.92 ? 0 : 1;
-  g.save(); g.globalAlpha = a; g.fillStyle = '#1a1a20'; g.beginPath(); g.arc(cx, cy, 4.4, 0, PI * 2); g.fill(); g.fillStyle = '#6a6a74'; g.fillRect(cx - 2, cy - 2.4, 2, 1.4); g.restore();
+// 포탄은 겨눈 칸으로 먼저 날아가고, 실제로 맞은 상대에게만 파편이 튄다.
+X.kind('np_ball', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  if (p.cut) return;
+  var dx = tx(p.x1) - x, dy = tx(p.y1) - y + 6, h = V.calmN ? 0 : p.h;
+  var cx = x + dx * f, cy = y - 10 + dy * f - sin(f * PI) * h;
+  g.save(); g.translate(cx, cy);
+  if (!V.calmN && !V.lite) {
+    g.rotate(atan2(dy - PI * cos(PI * f) * h, dx));
+    g.globalAlpha = 0.6; g.fillStyle = '#ffc77a'; g.beginPath();
+    g.moveTo(-14, 0); g.lineTo(0, -2.5); g.lineTo(0, 2.5); g.fill();
+    g.globalAlpha = 1;
+  }
+  g.fillStyle = '#140f24'; g.beginPath(); g.arc(0, 0, 3.6, 0, PI * 2); g.fill();
+  g.fillStyle = '#545873'; g.beginPath(); g.arc(-0.5, -0.6, 2.6, 0, PI * 2); g.fill();
+  g.fillStyle = '#ecfaff'; g.fillRect(-2, -2, 1.9, 1.2); g.fillStyle = '#ed985e'; g.fillRect(0, 2, 2, 0.9);
+  g.restore();
 } });
-X.kind('np_fist', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var q = u01(f / 0.35), h = 50 * (1 - q), a = f < 0.5 ? 1 : (1 - f) / 0.5, s = p.big ? 1.3 : 1;
-  g.save(); g.translate(x + p.ox, y - 8 - h); g.scale(s, s); g.globalAlpha = a; g.fillStyle = '#e8c8a0'; g.beginPath(); g.ellipse(0, 0, 8, 7, 0, 0, PI * 2); g.fill();
-  g.fillStyle = '#c8a070'; for (var i = 0; i < 3; i++) g.fillRect(-5 + i * 3.4, -5, 1.2, 4); g.fillStyle = '#1a2a4a'; g.fillRect(-7, 6, 14, 6); g.restore();
-  if (f > 0.35) { g.save(); g.globalAlpha = a * 0.6; g.strokeStyle = '#c8a060'; g.lineWidth = 2; var k = out((f - 0.35) / 0.65); g.beginPath(); g.ellipse(x + p.ox, y + 4, 40 * k * s, 14 * k * s, 0, 0, PI * 2); g.stroke(); g.restore(); }
+// 주먹의 마디와 엄지. 뒤로 젖혔다가 판정 직전에 가속하고 접점에서 짧게 눌린다.
+X.kind('np_fist', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  if (p.cut) return;
+  var q = V.calmN ? 0 : 1 - u01(p.t / p.wind), rebound = u01((p.t - p.wind) / 0.18);
+  var h = (p.big ? 27 : 18) * (1 - Math.pow(1 - q, 4)), s = (p.big ? 1.28 : 0.94) * (1 - rebound * 0.28);
+  var ink = p.big ? '#291527' : '#21192e', lit = p.big ? '#fff6c0' : '#ffdbac';
+  g.save(); g.globalAlpha = (1 - rebound * rebound) * (1 - q * q);
+  g.translate(x - p.dx * h * 0.38, y - 3 - h - (V.calmN ? 0 : rebound * 6));
+  g.rotate(p.dx * (0.23 + q * 0.46)); g.scale(s * p.dx, s * (0.8 + q * 0.32));
+  if (p.big && !V.calmN) {
+    g.fillStyle = '#fb5035';
+    for (var i = 0; i < 5; i++) g.fillRect(-8 + i * 3.5, -9 - 6 * sin(PI * i / 4), 1.4, 11);
+  }
+  // 손목에서 바깥손날로 벌어지고 새끼 쪽으로 갈수록 낮아지는 주먹.
+  function plane(c, pts) {
+    g.fillStyle = c; g.beginPath(); g.moveTo(pts[0], pts[1]);
+    for (var k = 2; k < pts.length; k += 2) g.lineTo(pts[k], pts[k + 1]);
+    g.closePath(); g.fill();
+  }
+  var skin = p.big ? '#ff843d' : '#df925e', shade = p.big ? '#9e2939' : '#884442';
+  plane(ink, [-5,-11, 5,-12, 6,-7, 9,-3, 9,3, 6,6, -6,7, -10,3, -10,-3, -6,-6]);
+  plane(shade, [-4,-10, 4,-11, 5,-6, 8,-3, 7,3, -7,3, -7,-3, -4,-6]);
+  plane(skin, [-4,-10, 2,-10, 3,-6, 6,-3, 6,0, -5,-1, -3,-6]);
+  plane(lit, [-4,-9, -2,-10, -1,-7, -3,-5]);
+  for (var j = 0; j < 4; j++) {
+    var l = j * 3.9 - 7.2, b = j === 1 ? 1.2 : j === 3 ? -1.5 : 0.5;
+    g.save(); g.translate(l, b);
+    plane(ink, [-0.8,-2, 1,-4, 4,-2, 4,5.2, 3,6.5, 0,6.5, -0.8,5]);
+    plane(skin, [0,-1, 1,-2.4, 3,-1.5, 3,4, 1.8,5.4, 0,4]);
+    plane(lit, [0,2, 1,0, 3,2.6, 2,5.4, 0,4.6]);
+    g.restore();
+  }
+  plane(ink, [-10,1, -9,-4, -6,-5, -2,-4, -1,-2, -3,0, -6,0, -7,3, -9,3]);
+  plane(skin, [-9,1, -8,-3, -6,-4, -2.5,-3, -3,-1, -7,-1, -8,2]);
+  plane(lit, [-9,1, -8,-3, -6,-4, -5,-3, -7,-2, -8,2]);
+  g.restore();
 } });
+// 첫 타가 공기를 접점으로 끌어모으고, 결정타에 밀려난 공기층이 땅을 타고 갈라진다.
+X.kind('np_front', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  if (p.cut) return;
+  var calm = V.calmN, lite = V.lite || V.lowFx || calm, pull = p.pull;
+  var a = pull ? sin(f * PI) : 1 - f * f, q = calm ? 0.62 : pull ? 1 - f * f : out(u01(f * 1.4));
+  var r = (p.big ? 45 : 29) * (0.16 + q * 0.84);
+  g.save(); g.translate(x, y + 4);
+  if (p.big) {
+    blob(g, 0, 0, r, r * 0.58, '#651934', a * 0.48, 0.06, 0);
+    if (!pull) blob(g, 0, -3, r * 0.84, r * 0.55, '#ff7222', a * (1 - f) * 0.78, 0.12, 0);
+  }
+  // 결정타에 옆으로 밀려난 먼지의 뒤를 불규칙하게 뜯어 공기의 두께를 보인다.
+  if (p.big && !pull && !lite) {
+    g.save(); g.scale(1, 0.55);
+    for (var k = 0; k < 10; k++) {
+      var rot = k * PI / 5 + 0.2, z = r * (1.02 + hs(k, 64) * 0.29);
+      moon(g, 0, 0, z, rot, 0.55, 11 + hs(k, 23) * 12, '#8f2438', a * (1 - f));
+      moon(g, 0, 0, z + 3, rot - 0.03, 0.48, 6, '#ffa034', a * (1 - f));
+      moon(g, 0, 0, z + 4, rot, 0.36, 2.4, '#fffad4', a * (1 - f));
+    }
+    g.restore();
+  }
+  for (var i = 0; i < (lite ? 4 : 8); i++) {
+    var t = i * PI / (lite ? 2 : 4) + 0.08, d = r * (0.86 + hs(i, 37) * 0.38), h = (i % 3 - 1) * 6;
+    g.save(); g.scale(1, 0.64); g.rotate(t);
+    g.beginPath(); g.moveTo(3, 0); g.lineTo(d * 0.48, h); g.lineTo(d * 0.62, h - 4);
+    g.lineTo(d * 0.8, h + 1.5); g.lineTo(d + 5, h - 1);
+    g.globalAlpha = a; g.strokeStyle = '#361426'; g.lineWidth = p.big ? 4 : 2; g.stroke();
+    g.strokeStyle = p.big ? '#ff7143' : '#f3b553'; g.lineWidth = p.big ? 2.4 : 1; g.stroke();
+    if (!lite) { g.strokeStyle = '#fff8bc'; g.lineWidth = 0.9; g.stroke(); }
+    g.restore();
+  }
+  g.scale(1, 0.55);
+  for (var j = 0; j < 3; j++) {
+    var an = j * 2.094 + (pull ? q : q * 0.4);
+    moon(g, 0, 0, r, an, 1.92, p.big ? 7 : 3.5, p.big ? '#ff632f' : '#ffb760', a);
+    moon(g, 0, 0, r + 0.8, an, 1.82, 2.4, '#fff7cc', a);
+  }
+  g.restore();
+} });
+X.kind('np_surge', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var calm = V.calmN, a = 1 - f, q = calm ? 0.5 : out(u01(f * 1.65)), r = 7 + 34 * q;
+  g.save(); g.translate(x, y + 3);
+  // 지면에서 위로 벗겨지는 충격파. 가운데를 열어 두고 양끝에만 지면 조각을 싣는다.
+  g.save(); g.scale(1, 0.52);
+  moon(g, 0, 0, r, PI / 2, 2.6, 7, '#ef4430', a);
+  moon(g, 0, 0, r + 1, PI / 2, 2.4, 3.6, '#fff9c4', a); g.restore();
+  if (!calm) for (var i = 0; i < (V.lite || V.lowFx ? 4 : 12); i++) {
+    var d = i % 2 ? 1 : -1, k = hs(i, 71), px = d * (5 + (18 + k * 30) * q);
+    var py = (k - 0.45) * 12 - (9 + 24 * hs(i, 39)) * sin(f * PI);
+    g.save(); g.translate(px, py); g.rotate(d * (0.8 + k * 3) * f);
+    var w = 1 + k * 1.6;
+    g.globalAlpha = a; g.fillStyle = '#35182b'; g.beginPath(); g.moveTo(-w, -w);
+    g.lineTo(0, -w * 1.4); g.lineTo(w, -w * 0.5); g.lineTo(w * 0.6, w); g.lineTo(-w, w * 0.6); g.fill();
+    g.fillStyle = '#fb7441'; g.fillRect(-w, -w, w, w * 1.5);
+    g.fillStyle = '#fff8c4'; g.fillRect(-w, -w, w * 1.5, 0.7);
+    g.restore();
+  }
+  g.restore();
+} });
+// 포탄이 겨눈 네다섯 적과 주먹이 실제로 맞힌 근접 상대는 다르다.
+function fistHits(c, events, i) {
+  if (events[i].t !== 'beat' || !events[i].last) return;
+  for (var j = i + 1, n = 0; j < events.length && n < 6; j++) {
+    var e = events[j];
+    if (DS.ultMotion.beatBoundary(e.t)) break;
+    if (e.t !== 'hit' || e.by !== c.u.id || !(e.v > 0)) continue;
+    var t = c.pos(e.id);
+    if (!t || !c.V.onScreen(t[0], t[1])) continue;
+    c.burst(t[0], t[1], ['#ffe4a0', '#ea592b', '#803442'], c.lite ? 2 : 5, { spd: 62, up: 39, life: 0.32 });
+    n++;
+  }
+}
+function volley(c, dur) {
+  c.tiles.forEach(function (t, i) {
+    var d = i * 0.024;
+    var ball = c.fx('np_ball', { x: c.ux, y: c.uy, x1: t[0], y1: t[1], h: (i % 3 + 1) * 5, d: d, dur: dur - d });
+    if (ball) c.wind.push(ball);
+  });
+}
 [false, true].forEach(function (big) {
   var S = DS.SKILLS[DS.wiUlt('nupi', big)], B = S.beats, n = B.length;
-  K.reg('nupi', big, { motion: big ? '대포알 여덟을 던지고 주먹 두 번' : '대포알을 맨손으로 던지고 사랑의 주먹',
-    cast: function (c) { con(c); c.dim(B[n - 1] + 0.6).sfx('swoosh'); },
+  K.reg('nupi', big, { motion: big ? '포탄 연사 뒤 땅을 뒤집는 갤럭시 임팩트' : '대포알을 맨손으로 던지고 사랑의 주먹',
+    cast: function (c) {
+      con(c); c.dim(B[n - 1] + 0.6).sfx('swoosh'); c.wind = []; c.readBeat = fistHits; volley(c, B[0]);
+    },
     beat: function (c, i, L) {
       var throws = big ? i < 2 : i < 1;
-      if (throws) { var k = 0; c.hits(function (x, y) { c.fx('np_ball', { x: c.ux, y: c.uy, x1: x, y1: y, d: -0.28 + k * 0.03, dur: 0.3 }); k++; c.burst(x, y, ['#1a1a20', '#c8a060'], c.lite ? 1 : 3, { spd: 50, up: 30, life: 0.4 }); }, 6); c.sfx('boom').shake(0.12); return; }
-      c.fx('np_fist', { x: c.ux, y: c.uy, ox: c.dx * 14, big: big && L, dur: 0.6 }); c.fx('crack', { x: c.ux + c.dx, y: c.uy, r: 30, n: 6, c: '#c8a060', dur: 0.7 });
-      c.hits(function (x, y) { c.burst(x, y, ['#c8a060', '#fff0d0', '#1a2a4a'], c.lite ? 2 : 5, { spd: 70, up: 40, life: 0.45 }); }, 8); c.boom('quakeHit').shake(L ? 0.3 : 0.2);
-    } });
+      if (throws) {
+        c.hits(function (x, y) { c.burst(x, y, ['#1a1a20', '#c8a060'], c.lite ? 1 : 3, { spd: 50, up: 30, life: 0.4 }); }, 6);
+        c.sfx('boom').shake(0.12);
+        if (big && !i) { volley(c, B[1] - B[0]); return; }
+      }
+      if (!L) {
+        var lead = B[i + 1] - B[i], wind = Math.min(0.32, lead);
+        var fist = c.fx('np_fist', { x: c.ux, y: c.uy, ox: c.dx * 10, oy: c.dy * 10, dx: c.dx < 0 ? -1 : 1,
+          big: big && !throws, wind: wind, d: lead - wind, dur: wind + 0.18 });
+        if (fist) c.wind.push(fist);
+      }
+      if (throws) return;
+      var front = c.fx('np_front', { x: c.ux, y: c.uy, ox: c.dx * 7, oy: c.dy * 7, big: big, pull: !L, dur: L ? 0.67 : B[i + 1] - B[i] });
+      if (front && !L) c.wind.push(front);
+      if (big && L) c.fx('np_surge', { x: c.ux, y: c.uy, ox: c.dx * 7, oy: c.dy * 7, dur: 0.53 });
+      c.light(c.ux, c.uy, big && L ? 46 : 22, '#ff9552', 0.55, 0.25);
+      c.boom('quakeHit').shake(L ? 0.3 : 0.2).stop(big && L ? 0.06 : 0.025);
+    },
+    cancel: function (c) { c.wind.forEach(function (p) { p.cut = true; }); }
+  });
 });
 })();

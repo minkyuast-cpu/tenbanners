@@ -157,7 +157,7 @@ function pickWearer(id, parent) {
     var html = '<div class="row"><div class="tx">' + gearLine(g) + '</div></div>';
     partyFirst().filter(function (c) { return DS.canEquip(c, id); }).forEach(function (ch) {
       var cur = DS.gear(ch[g.slot]);
-      html += '<div class="row">' + gfC(ch, 2) + '<div class="tx"><b>' + esc(DS.charName(ch)) + benchTag(ch) + offTag(ch, g) + '</b><small>지금: ' + (cur ? esc(cur.name) : '없음') + '</small><small class="df">' + (DS.gearDiffHtml ? DS.gearDiffHtml(ch, g) : diffHtml(gearDiff(ch, id), 4)) + '</small></div>' +
+      html += '<div class="row">' + gfC(ch, 2) + '<div class="tx"><b>' + esc(DS.charName(ch)) + benchTag(ch) + offTag(ch, g) + '</b>' + DS.valueChip(g, ch, true) + '<small>지금: ' + (cur ? esc(cur.name) : '없음') + '</small><small class="df">' + (DS.gearDiffHtml ? DS.gearDiffHtml(ch, g) : diffHtml(gearDiff(ch, id), 4)) + '</small></div>' +
         '<button class="btn small gold" data-wear="' + ch.id + '">장착</button></div>';
     });
     return html;
@@ -512,7 +512,7 @@ function pickGear(chId, slot, parent) {
       html += '<button class="gpk-r' + (ok ? '' : ' dim') + (id === bb ? ' best' : '') + '"' + (ok ? ' data-on="' + esc(id) + '"' : ' disabled') + ' style="--gc:' + gcolOf(gr) + '">' + (DS.iconHtml ? DS.iconHtml('gear', id) : '') +
         '<span class="tx">' + gearRowName(g) + '<small class="gpk-m">' + DS.valueChip(g,ch,ok) + '<i class="lcnt">×' + s.gear[id] + '</i>' + offTag(ch, g) + (id === bb ? '<i class="gbest">가장 좋음</i>' : '') + '</small>' + (ok ? '<span class="df">' + (DS.gearDiffHtml ? DS.gearDiffHtml(ch, g) : diffHtml(gearDiff(ch, id), 4)) + '</span>' : '<small class="why">입을 수 없다</small>') + '</span></button>';
     });
-    if (list.length || !turns) html += '<p class="hint sm">가치는 이 사람의 레벨과 병과로 매긴 점수다. 옆의 수는 지금 장비와의 차이다. 능력치는 지금→입은 뒤 순서로 보인다. 줄을 누르면 바로 입는다. 벗은 것은 가방으로 간다.</p>';
+    if (list.length || !turns) html += '<p class="hint sm">가치는 이 사람의 레벨과 병과로 매긴 점수다. 옆의 수는 지금 장비와의 차이다. 같은 강화 비교는 둘의 강화 단계만 맞춘 예상치다. 능력치는 지금→입은 뒤 순서로 보인다. 줄을 누르면 바로 입는다. 벗은 것은 가방으로 간다.</p>';
     return html;
   }, 'sub');
   o.addEventListener('click', function (e) {

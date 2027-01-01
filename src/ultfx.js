@@ -85,6 +85,14 @@ U.contact = function (v, start, beat, tx, ty) {
     var sign = ((beat.i || 0) + i) % 2 ? -1 : 1;
     var dir = angle + sign * (m === cut ? 0.78 : 0.46) + p.vx * 0.01;
     p.k = { facet: m[0], ink: m[1], spin: sign, r: big ? 5 : 3.6 };
+    if (S.sk2) {
+      var hero = DS.sk2.HERO[S.wi];
+      p.k.stamp = m === cut ? 0 : m === rock || m === coal ? 1 : m[0] === 2 ? 2 : 3;
+      p.k.tone = hero && hero.c ? hero.c[0] : m[1][2];
+      p.x = tx * 16 + 8; p.y = ty * 16 + 5;
+      if (m === rock || m === coal) p.k.r *= 0.78;
+      if (i) p.k.r *= 0.7;
+    }
     p.vx = cos(dir) * m[2]; p.vy = sin(dir) * m[2] * 0.65 - m[3]; p.g = m[4];
     p.life = m[3] > 30 ? 0.53 : big ? 0.42 : 0.32;
   }
@@ -100,11 +108,29 @@ U.gift = function (c, start) {
     p.k = { facet: c.S.fx === 'ward' ? 3 : 0, ink: ['#53608a', p.c, p.c, '#fffde4'], spin: i % 2 ? 1 : -1, r: c.S.wa ? 6 : 4 };
   }
 };
+// 맞은 첫 찰나에만 부서지기 전의 모양을 보인다. 그 뒤에는 같은 알갱이가 원래 속도로 날아간다.
+// 칼날의 비낀 날, 돌의 눌린 면, 물방울의 목, 튕긴 불꽃은 각각 다른 윤곽을 쓴다.
+var splinters = [
+  ['M-13 0L-3 -2L1 -1L5 0L-3 2Z M-9 2L-5 2L-7 3Z', 'M-11 0L-2 -1.5L4 0L-3 1Z', 'M-8 0L-2 -1L4 0Z'],
+  ['M-8 0L-5 -1L-6 -3L-2 -2L2 -3L4 0L2 3L-3 2Z M-7 2L-5 3L-8 3Z', 'M-6 0L-2 -1L2 -2L3 0L1 2L-2 1Z', 'M-4 0L2 -2L3 0L0 0L-1 1Z'],
+  ['M-9 0Q-3 0.5 0 -2Q4 -3 4 0Q4 3 0 2Z M-6 -1Q-4 -3 -2 -3L-4 -1Z', 'M-7 0L0 -1.5Q4 -2 3 0Q2 2 0 1.5Z', 'M-4 0Q2 -3 2 -0.5L0 0Z'],
+  ['M-10 0L-2 -1L0 -4L1 -1L5 0L0 1L-2 3L-2 1Z', 'M-8 0L-2 -0.5L0 -3L0 0L3 0L-1 1Z', 'M-6 0L-1 -1L3 0L-1 0.7Z']
+];
+function recoil(g, p, k, angle) {
+  var art = splinters[k.stamp], t = p.t / 0.14, h = k.r / 5, s = (1 - t) * (1 - t);
+  if (typeof art[0] === 'string') for (var i = 0; i < 3; i++) art[i] = new Path2D(art[i]);
+  g.save(); g.translate(p.x, p.y); g.rotate(angle);
+  g.scale(h * (0.77 + 0.19 * s), h * k.spin * (0.72 + 0.26 * (1 - s)));
+  g.globalAlpha = min(0.94, (1 - t) * 3.6); g.fillStyle = '#1d172b'; g.fill(art[0]);
+  g.fillStyle = k.tone; g.fill(art[1]); g.fillStyle = '#fffde7'; g.fill(art[2]);
+  g.restore();
+}
 U.drawContact = function (g, p) {
   var k = p.k, f = p.t / p.life, a = Math.atan2(p.vy, p.vx);
+  if (k.stamp != null && p.t < 0.14) { recoil(g, p, k, a); if (p.t < 0.11) return; }
   if (k.facet === 1) a += k.spin * f * 4;
   if (k.facet === 2) a += PI;
-  U.facet(g, k.facet, k.ink, p.x, p.y, k.r * (1 - f * f * 0.64), a, f * k.spin, 3 * (1 - f));
+  U.facet(g, k.facet, k.ink, p.x, p.y, k.r * (1 - f * f * 0.64), a, f * k.spin, k.stamp != null && p.t < 0.14 ? (p.t - 0.11) / 0.03 : 3 * (1 - f));
 };
 // 맞은 이의 지금 화면 자리 (밀려나는 동안 따라간다). 사라졌으면 마지막 자리
 function follow(V, p) { var w = p.tid != null && V.vu ? V.vu[p.tid] : null; if (w) { p.lx = w.x; p.ly = w.y; } return [p.lx * 16 + 8, p.ly * 16 + 4]; }
@@ -124,7 +150,30 @@ U.combo = function (sid, o) {
 
 // 땅에 남는 긴 칼자국: 검게 패인 금과, 식어 가는 빛
 X.kind('uf_scar', { L: 0, draw: function (g, p, f, time, V, x, y) {
-  var n = 14, L = p.len * out(f * p.dur / p.grow), a = X.env(f, 0.01, 0.3), i, seg = [], q;
+  var n = 14, L = p.len * out(f * p.dur / (p.grow || 0.12)), a = X.env(f, 0.01, 0.3), i, seg = [], q;
+  if (p.sk2Hit && !V.calmN && !V.lite) {
+    var t = min(1, f * p.dur / (p.grow || 0.12)), cooling = u01(1 - f * 2);
+    frame(g, x, y, p.a, function () {
+      g.scale(out(t), 1);
+      if (!p.cleft) {
+        var path = p.cleft = new Path2D(), step = p.len / 8;
+        path.moveTo(0, 0);
+        for (i = 1; i < 8; i++) {
+          var dx = i * step, dy = (hs(i, p.sd) - 0.65) * p.w;
+          path.lineTo(dx - step * 0.46, dy); path.lineTo(dx, dy - p.w * 0.65);
+          if (i % 3 === 1) path.lineTo(dx - step * 0.39, dy - p.w * 1.9);
+        }
+        path.lineTo(p.len, 0); path.lineTo(step * 4, p.w * 0.58); path.closePath();
+      }
+      g.globalAlpha = a * 0.58; g.fillStyle = '#d7b998'; g.fill(p.cleft);
+      g.translate(0, -0.8); g.globalAlpha = a * 0.9; g.fillStyle = '#170f21'; g.fill(p.cleft);
+      if (cooling > 0) {
+        g.globalAlpha = a * cooling; g.fillStyle = p.c; lens(g, 0, p.len, p.w * 0.64); g.fill();
+        g.fillStyle = p.c2 || W; lens(g, p.len * (1 - cooling), p.len, p.w * 0.27); g.fill();
+      }
+    });
+    return;
+  }
   for (i = 0; i <= n; i++) seg.push([L * i / n, (hs(i, p.sd) - 0.5) * (i && i < n ? 4.2 : 0), (0.7 + hs(i + 40, p.sd)) * p.w * sin(PI * (0.08 + 0.88 * i / n))]);
   frame(g, x, y, p.a, function () {
     function shape(m) { g.beginPath(); g.moveTo(seg[0][0], seg[0][1]); for (i = 1; i <= n; i++) g.lineTo(seg[i][0], seg[i][1] - seg[i][2] * m); for (i = n; i >= 0; i--) g.lineTo(seg[i][0], seg[i][1] + seg[i][2] * m); g.closePath(); g.fill(); }
@@ -134,9 +183,24 @@ X.kind('uf_scar', { L: 0, draw: function (g, p, f, time, V, x, y) {
   });
   g.globalAlpha = 1;
 } });
+// 맞은 몸을 따라 칼이 들어간 쪽부터 벌리고, 손을 거두면 칼끝과 뒤쪽 날이 갈라져 걷힌다.
+function partBlade(g, p, f) {
+  var reach = out(f * 3), release = u01((f - 0.32) / 0.68), tail = p.len * (-0.28 - 0.23 * reach + 0.72 * release * release);
+  var tip = p.len * (0.08 + 0.46 * reach), w = p.w * (1 - release * release), h = w * 0.74, shoulder = tip - (tip - tail) * 0.31;
+  g.globalAlpha = min(1, (1 - f) * 3);
+  g.beginPath(); g.moveTo(tail, 0); g.lineTo(shoulder, -h); g.lineTo(tip, 0); g.lineTo((tail + shoulder) * 0.5, h); g.closePath();
+  g.strokeStyle = '#191428'; g.lineWidth = 1.25; g.lineJoin = 'bevel'; g.stroke(); g.fillStyle = p.c; g.fill();
+  g.beginPath(); g.moveTo(tail + w, 0); g.lineTo(shoulder, -h * 0.62); g.lineTo(tip, 0); g.lineTo(shoulder - w, h * 0.32);
+  g.fillStyle = p.core; g.fill();
+  var split = p.w * (0.6 + release * 1.3), back = -p.len * (0.32 + reach * 0.17), mid = p.len * (0.17 - release * 0.42);
+  g.beginPath(); g.moveTo(back, split * 0.42); g.lineTo(back + p.len * 0.24, split); g.lineTo(mid, split * 0.62); g.closePath();
+  g.fillStyle = p.c; g.fill();
+  g.beginPath(); g.moveTo(tip - w * 2.6, -h * 0.25); g.lineTo(tip, 0); g.lineTo(shoulder, -h); g.closePath(); g.fillStyle = W; g.fill();
+}
 // 가르는 한 줄: 맞은 이를 따라가며 비스듬히 번쩍
 X.kind('uf_slit', { L: 1, draw: function (g, p, f, time, V) {
   var t = follow(V, p), k = out(f * 2.6), w = p.w * (f < 0.3 ? 1 : 1 - (f - 0.3) / 0.7);
+  if (p.sk2Hit && !V.calmN && !V.lite) { frame(g, t[0] + p.jx, t[1] + p.jy, p.a, function () { partBlade(g, p, f); }); return; }
   frame(g, t[0] + p.jx, t[1] + p.jy, p.a, function () { U.slit(g, p.len * (0.35 + 0.65 * k), max(0.4, w), p.core, f < 0.18 ? W : p.c, p.c, 1); }); g.globalAlpha = 1;
 } });
 
