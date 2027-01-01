@@ -460,9 +460,19 @@ kind('dw_shake', { L: 1, draw: function (g, p, f, time, V, x, y) { var i, R = p.
 kind('dw_rain', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 비가 내리고, 모인 빗물이 큰 물결로 일어선다
   var el = f * p.dur, a = min(1, f * 5) * min(1, (1 - f) * 5), i, t = V.calmN ? 0 : el, u = X.ease(sg(el, p.go - 0.45, p.go)), v = sg(el, p.go, p.dur); for (i = 0; i < p.n; i++) { var k = (hs(i, 3) + t * 1.7) % 1; g.globalAlpha = a * 0.75; bf(g, DW.lit, [[x + (hs(i, 5) - 0.5) * 170 - k * 12, y - 90 + k * 130], [x + (hs(i, 5) - 0.5) * 170 - k * 12 - 2.4, y - 78 + k * 130]], 0.9); } if (u) { var R = 16 + out(v) * 46, h = 34 * u * (1 - v * 0.8), m = 60, A = [], C = []; for (i = 0; i <= m; i++) { var b = i / m * PI * 2, w = h * (0.9 + 0.1 * sin(b * 5 + t * 5)); A.push([x + cos(b) * R, y + 9 + sin(b) * R * 0.6]); C.push([x + cos(b) * R * 1.08, y + 9 - w + sin(b) * R * 0.6]); } g.globalAlpha = a * 0.7 * (1 - v); for (i = 0; i < m; i++) poly(g, Math.floor(i / 5) % 2 ? DW.b : DW.d, [A[i], A[i + 1], C[i + 1], C[i]]); g.globalAlpha = a * (1 - v * 0.7); bf(g, DW.lit, C, 1.7); } g.globalAlpha = 1;
 } });
+// 8.9.32 잔손질: 둘레 3칸에 물빛 고리가 먼저 번지고, 털 때마다 물 고리가 퍼지며 맞은 자리에 물보라가 선다. 끝에는 큰 물 고리가 터지고 젖은 바닥에 물빛이 오래 남는다
 two('daewi', function (id, big, B) { reg(id, big, { motion: big ? '집채만 한 해태와 비를 부르기' : '주먹을 맞대 해태 부르기',
-  cast: function (c) { con(c); var e = B[B.length - 1]; c.dim(e + 0.8, 0.8).castPose(DW.b).sfx('chant').fx('dw_cloud', { x: c.o[0], y: c.o[1], s: c.s0, big: big, sz: big ? 1.4 : 1, t0: B[0], dur: e + 0.3 }); c.at(0.2, function () { c.sfx('tellTick'); }); if (big) c.at(B[0] + 0.1, function () { c.sfx('shout').fx('dw_rain', { x: c.o[0], y: c.o[1], n: c.lite ? 20 : 48, go: e - B[0] - 0.1, dur: e - B[0] + 0.7 }); }); },
-  beat: function (c, i, L) { c.boom(L ? 'water' : 'splash').shake(L ? (big ? 0.38 : 0.24) : 0.16).stop(L ? 0.06 : 0.02).light(c.ux, c.uy, 40, DW.b, 0.5, 0.4).fx('dw_shake', { x: c.ux + c.s0 * 1.2, y: c.uy, r: 3.2, dur: 0.7 }); if (L) pals(c, 8).forEach(function (q) { c.burst(q[0], q[1], [DW.lit, DW.b], 5, { spd: 34, up: 60, grav: 30, life: 0.7, size: 2.2 }); c.fx('star', { x: q[0], y: q[1] - 0.4, s: 5, c: DW.lit, dur: 0.4 }); }); c.hits(function (x, y) { bits(c, x, y, [DW.b, DW.lit], 3); }, 7); } }); });
+  cast: function (c) { con(c); var e = B[B.length - 1]; c.dim(e + 0.8, 0.8).castPose(DW.b).sfx('chant').fx('dw_cloud', { x: c.o[0], y: c.o[1], s: c.s0, big: big, sz: big ? 1.4 : 1, t0: B[0], dur: e + 0.3 }); K.G.buzz(c, 16);
+    e5fx(c, 'e5_zone', { x: c.o[0], y: c.o[1], R: 58, c1: DW.b, c2: DW.lit, dk: '#0c2030', dur: e + 0.2 });
+    c.fx('sk2_say', { x: c.ux, y: c.uy, tid: c.u.id, lx: c.ux, ly: c.uy, T: big ? '비야 와라!' : '해태야!', s: c.s0, dur: 0.9 });
+    c.at(0.2, function () { c.sfx('tellTick'); }); if (big) c.at(B[0] + 0.1, function () { if (c.e5Cut) return; c.sfx('shout').fx('dw_rain', { x: c.o[0], y: c.o[1], n: c.lite ? 20 : 48, go: e - B[0] - 0.1, dur: e - B[0] + 0.7 }); }); },
+  cancel: e5cut,
+  beat: function (c, i, L) {
+    e5fx(c, 'e5_burst', { x: c.o[0], y: c.o[1], R: L ? (big ? 46 : 40) : 30, c1: DW.b, c2: DW.lit, sd: 2 + i, pil: big && L ? 16 : 0, dur: L ? (big ? 0.95 : 0.7) : 0.45 });
+    if (L) e5fx(c, 'e5_scar', { x: c.o[0], y: c.o[1], R: 50, c1: DW.b, dk: '#0c2030', dka: 0.6, nocrack: 1, hot: 2.2, dur: 2.6 });
+    c.boom(L ? 'water' : 'splash').shake(L ? (big ? 0.38 : 0.28) : 0.16).stop(L ? 0.07 : 0.02).light(c.ux, c.uy, 40, DW.b, 0.5, 0.4).fx('dw_shake', { x: c.ux + c.s0 * 1.2, y: c.uy, r: 3.2, dur: 0.7 });
+    if (L) { pals(c, 6).forEach(function (q) { c.burst(q[0], q[1], [DW.lit, DW.b], 5, { spd: 34, up: 60, grav: 30, life: 0.7, size: 2.2 }); c.fx('star', { x: q[0], y: q[1] - 0.4, s: 5, c: DW.lit, dur: 0.4 }); }); e5end(c, DW.b, big ? 0.24 : 0.2); }
+    c.hits(function (x, y) { bits(c, x, y, [DW.b, DW.lit], 3); }, 7); e5hit(c, i, L, { m: 'wet', c1: DW.b, c2: DW.lit, R: 13 }); } }); });
 
 // ───────── 조로 (8.9.30 다시 그림 · 붓은 sk2_gfx.js 의 K.G): 자신 있게 달리다 멈칫, 꺾고 또 꺾는다. 지나온 길이 가는 빛줄로 남고, 세 자루를 차례로 넣으면 그 길이 풀빛으로 갈라진다.
 //   각성은 꺾은 길이 세모 셋이 되고, 곧게 한 번 가르면 바람 기둥이 선다. 박자와 숫자, 달리는 길은 그대로, 그림만 바꿨다 ─────────
