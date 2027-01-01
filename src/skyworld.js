@@ -17,6 +17,7 @@ function db() {
   var o = D.Online;
   return o && o.st === 'ready' && !o.user && !o.room && o.db && o.db.runTransaction ? o.db : null;
 }
+N.canRead = function () { return !!db(); };
 N.ready = function () { return !!(db() && D.Online.canW !== false && uid(D.Online.uid)); };
 function run(write, work) {
   var store = db(), me = store && write && D.Online.uid, until = Date.now() + 12000;
@@ -55,11 +56,11 @@ function ahead(w, top) {
   return w.gen > top.gen || (w.gen === top.gen &&
     (w.rank > top.rank || (w.rank === top.rank && w.key < top.key)));
 }
-// 계정마다 마지막 승계 한 건과 이번 천마가 쓰러뜨린 내 부대원 수만 남긴다.
+// 계정마다 마지막 승계 한 건과 이번 천마가 내 결투에서 이긴 횟수만 남긴다.
 // 옛 천마의 기록이 뒤늦게 도착해도 새 천마의 수에는 들어가지 않는다.
 function world(snap, me) {
   if (!snap || pending(snap) || !Array.isArray(snap.docs)) throw err();
-  var top = { gen: 1, key: 'first', hero: null }, mine = {}, rows = [], kills = 0;
+  var top = { gen: 1, key: 'first', hero: null }, mine = {}, rows = [], wins = 0;
   snap.docs.forEach(function (d) {
     var s = record(doc(d));
     if (!uid(d.id) || !s) return;
@@ -71,9 +72,9 @@ function world(snap, me) {
   });
   rows.forEach(function (r) {
     var s = r.s;
-    if (s.round === top.gen && s.boss === top.key && whole(s.n, 1, Math.min(LIMIT, seq(s) * 100))) kills += s.n;
+    if (s.round === top.gen && s.boss === top.key && whole(s.n, 1, Math.min(LIMIT, seq(s) * 100))) wins += s.n;
   });
-  return { state: { gen: top.gen, key: top.key, hero: top.hero, kills: kills }, key: top.key, mine: mine, rows: rows };
+  return { state: { gen: top.gen, key: top.key, hero: top.hero, wins: wins }, key: top.key, mine: mine, rows: rows };
 }
 function query(store) { return store.collection('hall').where('lv.sky2.v', '==', 1); }
 function read(store, me) { return query(store).get({ source: 'server' }).then(function (s) { return world(s, me); }); }
@@ -92,7 +93,7 @@ N.watch = function (next, failed) {
     if (db() !== store) { fail(); return; }
     var w;
     try { w = world(s); } catch (e) { fail(e); return; }
-    var stamp = w.key + ':' + w.state.kills;
+    var stamp = w.key + ':' + w.state.wins;
     if (last !== stamp) { last = stamp; next(w.state); }
   }
   try {
@@ -186,7 +187,7 @@ function succeed(t, check) {
 }
 N.finish = function (trial, n, hero) {
   var t = trials.get(trial);
-  if (!t || !whole(n, 0, 100)) return Promise.reject(err('invalid'));
+  if (!t || !whole(n, 0, 1) || (n && hero)) return Promise.reject(err('invalid'));
   if (t.job) return t.job;
   if (t.n == null) {
     var c = null;

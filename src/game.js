@@ -768,7 +768,7 @@ function startScenario(s) {
   var wt1 = document.getElementById('wedtip'); if (wt1) wt1.remove();
   syncVitals();
   if (DS.stageClear) DS.stageClear(true);
-  var run = s.pit ? pitRunFor(s, me) : null;      // 2.18.1: 갱도는 1층부터 이어서 내려가는 한 판 (G.pitRun). 돌아갈 자리는 처음 들어온 자리
+  var run = s.pit ? pitRunFor(s, me) : null;      // 2.18.1: 갱도는 고른 층부터 이어서 내려가는 한 판 (G.pitRun). 돌아갈 자리는 처음 들어온 자리
   G.ret = run ? run.ret : G.keepRet || { zone: G.zone.id, pos: me ? { x: me.x, y: me.y } : null }; G.keepRet = null;
   sortieFree(function () { if (DS.mercTidy) DS.mercTidy(sv); });      // 2.2.8: 출전 목록 = 맹주 + 출전한 가주 둘 (+ 가문원) — 들판 싸움이 막 끝나지 않았어도 들어가기 전에 자리를 채운다
   sortieNote();
@@ -942,7 +942,7 @@ function standQuit() {      // 목표 줄을 누르면: 칼을 내려놓을까 (
   var o = overlay('<div class="result"><h2>' + esc(T.quitH || '칼을 내려놓을까?') + '</h2><p>' + esc((T.quitP || '지금까지 막은 물결 {w}번이 이 대의 기록이 된다. 다시 싸울 수 없다.').replace('{w}', S.std.w)) + '</p><button class="btn red wide" id="stdQuit">' + esc(T.quitY || '내려놓는다') + '</button><button class="btn wide" data-close>' + esc(T.quitN || '더 싸운다') + '</button></div>', 'modal center');
   $('#stdQuit', o).addEventListener('click', function () { o.close(); if (!G.stand || G.stand.fin) return; G.stand.std.end(G.sim, null); onEvents(G.sim.drain()); });
 }
-// ───────── 2.18.1 바닥 없는 갱도: 1층부터 이어서 내려간다 (마지막 물결처럼) ─────────
+// ───────── 2.18.1 바닥 없는 갱도: 고른 층부터 이어서 내려간다 (마지막 물결처럼) ─────────
 //   한 판(G.pitRun): 입구에서 1층으로 → 층의 갱도지기를 쓰러뜨리면 결과 창 없이 잠깐 숨을 고르고(물결 사이와 같은 회복) 다음 층이 저절로 열린다
 //   → 모두 쓰러지거나(전멸) 목표 줄의 「그만두기」로 끝 → 한 판의 결과 창 하나 → 들어간 자리(G.ret)로.
 //   쓰러진 이는 그 판에서만 빠진다: 가계 · 추모 · 숙적 · 장례 · 후계 · 가문원 잃기를 모두 건너뛴다 (onEvents 의 'die' · onLose · linEnd 대신 pitFall · pitEnd · pitLin).
@@ -977,7 +977,7 @@ function pitRunFor(s, me) {      // startScenario 가 갱도 층에 들 때: 판
   sv.pitCur = s.pit;
   return run;
 }
-DS.pitRunStart = function (f) {      // 입구 창의 「입장」 (ui.js DS.pitGo): 늘 1층부터
+DS.pitRunStart = function (f) {      // 입구 창에서 확인한 시작 층 (ui.js DS.pitGo)
   var me = G.sim && G.sim.byId[G.sel], sv = G.save;
   if (G.scn || !sv) return false;
   G.pitRun = pitRunNew(f || 1, { zone: G.zone ? G.zone.id : sv.town, pos: me ? { x: me.x, y: me.y } : null });
@@ -1584,8 +1584,12 @@ function exitAt(t) {
   for (var i = 0; i < ps.length; i++) { var p = ps[i]; if (p.t !== 'exit') continue; for (var k = 0; k < p.tiles.length; k++) if (Math.abs(p.tiles[k][0] - t.x) + Math.abs(p.tiles[k][1] - t.y) <= 1) return p.tiles[k]; }
   return null;
 }
+// 일반 들판에서는 적과 거리를 벌리면 떠날 수 있지만 천마와 맞선 동안은 결투를 마쳐야 한다.
+function skyDuelWhy() { return G.sim && G.sim.sky && G.sim.sky.engaged ? '천마와 결투 중에는 떠날 수 없습니다.' : ''; }
+DS.skyDuelWhy = skyDuelWhy;
 // 선두 가까이에 달려든 적이 있는가. 멀리서 이어지는 실랑이는 발목을 잡지 않는다.
 function pressed() {
+  if (skyDuelWhy()) return true;
   var sim = G.sim, me = sim && sim.byId[G.sel]; if (!me || !sim.combat) return false;
   return sim.units.some(function (u) { return u.side === 'enemy' && u.aggro && !u.dead && Math.abs(u.x - me.x) + Math.abs(u.y - me.y) <= 6; });
 }
@@ -2870,6 +2874,7 @@ function dangerGate(id) {      // true = 이번에는 멈추고 경고만
 function warpWhy(id) {      // '' = 지금 바로 갈 수 있다, 글 = 못 가는 까닭
   if (G.ending) return '결과를 다 본 뒤에 간다';
   if (G.scn) return '시나리오 안에서는 갈 수 없다. 끝내거나 물러난 뒤에';
+  var duel = skyDuelWhy(); if (duel) return duel;
   if (bossAsk()) return '필드 보스가 앞을 막았다. 맞설지 물러날지 먼저 고른다';      // 2.14.0: 맞설지 묻는 동안에는 지도로 빠져나가지 못한다 (물러나는 값을 건너뛰던 길). 둘레의 무리와 싸우는 중이어도 이 까닭이 먼저다
   var hw = hitWait(); if (hw > 0) return '방금 맞았다. ' + Math.ceil(hw) + '초 뒤에 갈 수 있다';      // 2.18.0: 싸움 중이어도 마지막으로 맞고 3초가 지나면 옮긴다
   return warpPlaceWhy(id);
@@ -2885,7 +2890,7 @@ function hitWait() {
 DS.hitWait = hitWait;
 function bossAsk() { var b = G.sim && G.sim.fld && G.sim.fld.boss; return !!(b && b.ask && !b.far && !G.scn); }
 DS.bossAsk = bossAsk;
-DS.travelHeld = function () { return !!(G.sim && (hitWait() > 0 || bossAsk())); };      // 지도의 단추를 흐리게 할 때 (작은 지도 · 지도 탭)
+DS.travelHeld = function () { return !!(G.sim && (hitWait() > 0 || bossAsk() || skyDuelWhy())); };      // 지도의 단추를 흐리게 할 때 (작은 지도 · 지도 탭)
 function frontOf(z, p) {
   if (!p) return null;
   if (p.t === 'exit') return { x: p.inx, y: p.iny };
