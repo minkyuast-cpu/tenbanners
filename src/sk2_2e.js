@@ -166,6 +166,66 @@ var b0 = Q.b, kind = b0.kind, sg = b0.sg, pts = b0.pts, poly = b0.poly, ell = b0
 function reg(id, big, o) { K.reg(id, big, o); }
 function two(id, fn) { fn(id, false, DS.SKILLS[DS.wiUlt(id, false)].beats); fn(id, true, DS.SKILLS[DS.wiUlt(id, true)].beats); }
 
+// ── 둘째 마당의 함께 쓰는 덧그림 (붓은 sk2_gfx.js 의 K.G · 그릴 때 찾는다). 조로 구역은 쓰지 않는다 ──
+//   e5_zone 여는 장면의 범위 (둘레나 곧은 길) · e5_hits 그 박자에 맞은 자리 모두 (한 조각) · e5_burst 끝내기 · e5_scar 남는 자국
+kind('e5_zone', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G) return; var el = f * p.dur, o = G.out(el / 0.32), a = G.env(f, 0.06, 0.3) * (p.al || 1), t = G.t(V, time), R = p.R * o, i;
+  g.save(); g.globalAlpha = a;
+  if (p.D) {      // 곧은 길: 어두운 띠, 두 줄의 빛, 앞으로 흐르는 꺾쇠
+    g.translate(x, y + 5); g.rotate(p.a); var D = p.D * o, w = p.wd || 11;
+    G.soft(g, D * 0.5, 0, D * 0.62, p.dk, 0.55, w * 1.7 / (D * 0.62 || 1));
+    g.globalCompositeOperation = 'lighter'; [-1, 1].forEach(function (s) { g.globalAlpha = a * 0.28; bf(g, p.c1, [[4, s * w], [D, s * w]], 2.2); g.globalAlpha = a * 0.8; bf(g, p.c2, [[4, s * w], [D, s * w]], 0.6); });
+    for (i = 0; i < 5; i++) { var d = ((t * 0.9 + i / 5) % 1) * D; g.globalAlpha = a * 0.5 * sin(PI * d / (D || 1)); bf(g, p.c1, [[d - 5, -w * 0.6], [d, 0], [d - 5, w * 0.6]], 0.9); }
+  } else {
+    G.soft(g, x, y + 4, R * 1.5, p.dk, 0.5, 0.62); G.ring(g, x, y + 4, R, p.c1, 0.8, { w: 2.2, sq: 0.62 }); G.ring(g, x, y + 4, R * 0.7, p.c1, 0.3, { w: 1, sq: 0.62, core: false });
+    G.lines(g, x, y + 4, R * 0.9, R * 1.08, 16, 3 + Math.floor(t * 6) % 2, p.c2, 0.45, 0.62);
+    if (!V.lite) G.embers(g, x, y + 8, R * 1.6, 24, t, 5, p.c1, 8, 0.8);
+  }
+  g.restore(); g.globalAlpha = 1;
+} });
+kind('e5_hits', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G, Q = p.Q, j, px, py, R = p.R || 14; if (!G) return;
+  g.save(); g.globalAlpha = 1;
+  for (j = 0; j < Q.length; j++) {
+    px = Q[j][0] * 16 + 8; py = Q[j][1] * 16 + 2;
+    if (p.m === 'slash') { G.slash(g, px, py, p.i * 2.1 + j * 1.3, R, f, j % 2 ? p.c2 : p.c1, { arc: 2.5, w: 0.34, dir: j % 2 ? 1 : -1, stay: 0.5 }); if (f < 0.3) G.glow(g, px, py, R * 0.7, p.c2, (1 - f / 0.3) * 0.6); }
+    else if (p.m === 'fire') { if (f < 0.25) G.glow(g, px, py, R * 0.6, W, (1 - f / 0.25) * 0.35); G.ring(g, px, py + 5, R * (0.3 + G.out(f) * 0.8), p.c1, (1 - f) * (1 - f), { w: 2 }); G.fire(g, px, py + 8, R * 1.1, R * 1.9 * G.env(f, 0.15, 0.6), G.t(V, time), j + p.i, 1 - f * f); }
+    else if (p.m === 'wet') G.splash(g, px, py + 4, R, f, j + p.i * 3, p.c1, 1);
+    else G.hit(g, px, py, R, f, p.c1, p.i * 5 + j);
+    if (!V.lite) G.sparks(g, px, py, f, p.i * 7 + j, p.c2, { n: p.big ? 8 : 5, r: p.big ? 30 : 18, up: 0.45, len: 5, w: 1.1 });
+    if (p.deb && !V.lite) G.debris(g, px, py + 6, f, p.i * 3 + j, p.deb, { n: 4, r: 18, h: 14, s: 2.6 });
+  }
+  g.restore(); g.globalAlpha = 1;
+} });
+kind('e5_burst', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 끝내기: 흰 섬광 한 번, 겹쳐 퍼지는 고리, 빠른 줄, 불티와 파편. pil 이면 화면 위까지 빛기둥
+  var G = K.G, R = p.R, j, k, a = 1 - G.u01(f); if (!G) return;
+  g.save(); g.globalAlpha = 1;
+  if (p.pil) { var h = max(90, y - V.cam.y + 40), e = G.u01((f - 0.5) / 0.5), up = G.out(f * 5); G.pillar(g, x, y + 8, p.pil * (0.5 + 0.5 * up) * (1 + e * 0.6), h * up, p.c1, (1 - e) * 0.85); if (!V.lite) G.embers(g, x, y, p.pil * 2.2, h * 0.9, G.t(V, time) * 2, 9, p.c2, 12, (1 - e)); }
+  if (f < 0.22) G.glow(g, x, y, R * (0.8 + f * 3), W, (1 - f / 0.22) * 0.6);
+  G.glow(g, x, y, R * (0.8 + G.out(f) * 0.9), p.c1, a * 0.7);
+  for (j = 0; j < 3; j++) { k = G.u01((f - j * 0.11) / (1 - j * 0.11)); if (k > 0) G.ring(g, x, y + 5, R * (0.25 + G.out(k) * (1.5 + j * 0.3)), j === 1 ? p.c2 : p.c1, (1 - k) * (1 - k), { w: 3.4 - j, sq: 0.55 }); }
+  G.lines(g, x, y, R * (0.4 + G.out(f) * 0.8), R * (1 + G.out(f) * 1.5), 14, p.sd || 2, p.c2, a * (f < 0.5 ? 1 : 2 - f * 2) * 0.8, 0.7);
+  if (f < 0.4) G.flare(g, x, y - 2, R * (0.9 + f), p.c2, 1 - f / 0.4, 0.5);
+  G.sparks(g, x, y, f, 11, p.c2, { n: G.n(V, 16), r: R * 1.7, up: 0.6, len: 7, w: 1.4 });
+  if (p.deb) G.debris(g, x, y + 6, f, 5, p.deb, { n: G.n(V, 9), r: R * 1.5, h: 26, s: 3.4 });
+  g.restore(); g.globalAlpha = 1;
+} });
+kind('e5_scar', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {      // 남는 자국: 그을린 바닥 두 겹, 빛이 새는 금, 떠오르는 빛가루, 천천히 걷히는 먼지
+  var G = K.G, el = f * p.dur, fo = G.u01((p.dur - el) / 1.2) * G.u01(el / 0.12), hot = 1 - G.u01(el / (p.hot || 1.5)), R = p.R, q; if (!G) return;
+  g.save(); g.globalAlpha = fo;
+  G.soft(g, x, y + 4, R * 2.7, p.dk, 1, 0.6); G.soft(g, x, y + 4, R * 1.9, p.dk, 1, 0.6);
+  if (!p.nocrack) { G.crack(g, x, y, R, p.sd2 || 3, 0.9); if (hot > 0.02) { g.globalAlpha = fo * hot; G.crack(g, x, y, R, p.sd2 || 3, 0.9, p.c1); g.globalAlpha = fo; } }
+  else if (hot > 0.02) G.pool(g, x, y, R * 1.2, p.c1, hot * 0.6);
+  G.embers(g, x, y + 6, R * 1.9, 30, G.t(V, time), 4, p.c1, G.n(V, 8), 0.35 + 0.65 * hot);
+  if (p.dust) { q = G.u01(el / (p.dur * 0.85)); g.globalAlpha = 1; G.dust(g, x, y + 2, q, 6, (1 - q * q) * 0.9, p.big, p.dcol); if (p.big) G.dust(g, x + R * 0.9, y + 6, q, 9, (1 - q * q) * 0.8, 0, p.dcol); }
+  g.restore(); g.globalAlpha = 1;
+} });
+function e5fx(c, k, o) { var p = c.fx(k, o); if (p) (c.e5p || (c.e5p = [])).push(p); return p; }      // 끊길 때 함께 거둘 조각
+function e5Q(c, n) { var Q = []; c.hits(function (x, y) { Q.push([x, y]); }, n || 8); return Q; }
+function e5hit(c, i, L, o) { var Q = e5Q(c); if (Q.length) e5fx(c, 'e5_hits', { x: Q[0][0], y: Q[0][1], Q: Q, i: i, big: L, m: o.m, c1: o.c1, c2: o.c2, deb: o.deb, R: (o.R || 14) * (L ? 1.35 : 1), dur: L ? 0.5 : 0.32 }); K.G.buzz(c, L ? [80, 40, 150] : 24); return Q; }
+function e5end(c, col, k) { c.flash(W, 0.1).wash(col, 0.09, 0.6); [0.2, 0.38, 0.55].forEach(function (d, j) { c.at(d, function (c2) { if (!c.e5Cut) c2.shake((k || 0.24) - 0.07 * j); }); }); }      // 끝내기 뒤에 잦아드는 흔들림
+function e5cut(c) { c.e5Cut = true; (c.e5p || []).forEach(function (p) { if (p) p.t = p.dur; }); }
+
 // ───────── 우디 ─────────
 var WY = { ink: '#38200c', wood: '#c08848', woodL: '#e8bc78', rope: '#f0d8a0', red: '#d84838', hat: '#8c5828', dust: '#e0cc98', foe: '#34285c', foeL: '#a890d8', sn: '#78b048', snL: '#c8e080', b: '#4878c8' };
 function toyhorse(g, t) {      // 바퀴 달린 나무 말과 모자 쓴 인형 그림자 (앞이 +x)
@@ -485,9 +545,30 @@ kind('sj_plate', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 동�
 kind('sj_heel', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 뛰어올라 뚜껑을 덮듯 내려찍는 불붙은 뒤꿈치
   var u = sg(f, 0, 0.55), th = sg(f, 0.55, 1), Y1 = y - 4 - 92 * (1 - u * u); g.globalAlpha = 1 - th; bf(g, SJ.o, [[x, Y1 - 74], [x, Y1]], function (v) { return 13 * v; }); bf(g, SJ.y, [[x, Y1 - 54], [x, Y1]], function (v) { return 8 * v; }); put(g, x, Y1, p.s, 1, 0.1, function () { pk(g, SJ.ink, SJ.suit, [[-7, -48], [7, -48], [6, -12], [-5, -12]], 2.8); pk(g, SJ.ink, SJ.suit, [[-7, -13], [7, -13], [21, -7], [21, 0], [5, 0], [4, 5], [-7, 5]], 2.6); bf(g, SJ.hot, [[-6, 4], [4, 4]], 1.4); }); if (th) { g.strokeStyle = SJ.st; g.lineWidth = 6 * (1 - th) + 0.5; ell(g, x, y + 5, 20 + th * 44, (20 + th * 44) * 0.6); g.stroke(); } g.globalAlpha = 1;
 } });
+// 8.9.32 잔손질 (붓은 K.G): 발밑에 불 고리가 먼저 번지고, 바퀴마다 붉은 · 주황 · 노란 세 겹의 불 호가 남는다. 끝에는 불꽃이 터지고 그을린 바닥이 천천히 식는다
+kind('sj_arc', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G, i, b, R = p.R, Y1 = y - p.h, t; if (!G) return; t = G.t(V, time);
+  g.save(); g.globalAlpha = 1;
+  G.slash(g, x, Y1, p.an, R * 1.1, f, SJ.r, { arc: 4.8, w: 0.44, dir: p.dr, sq: 0.46, stay: 0.5, tail: 0.72 });
+  G.slash(g, x, Y1, p.an, R, f, SJ.o, { arc: 4.5, w: 0.3, dir: p.dr, sq: 0.46, stay: 0.5, tail: 0.8 });
+  G.slash(g, x, Y1, p.an, R * 0.9, f, SJ.y, { arc: 4.1, w: 0.15, dir: p.dr, sq: 0.46, stay: 0.45 });
+  if (!V.lite) for (i = 0; i < 6; i++) { b = p.an + p.dr * (i / 5 - 0.5) * 4.2; G.fire(g, x + cos(b) * R, Y1 + sin(b) * R * 0.46 + 8, 9, (p.big ? 24 : 15) * G.env(f, 0.2, 0.55), t, i + p.i, 1 - f); }
+  g.restore(); g.globalAlpha = 1;
+} });
 two('sanji', function (id, big, B) { reg(id, big, { motion: big ? '식탁보 위에서 돌고 뒤꿈치로 덮기' : '손을 짚고 거꾸로 불 바퀴 돌기',
-  cast: function (c) { con(c); var T = big ? B.slice(0, 2) : B, e = B[B.length - 1]; c.dim(e + 0.8).castPose(SJ.o).sfx('emberPop'); if (big) c.sfx('open').fx('sj_cloth', { x: c.o[0], y: c.o[1], s: c.s0, go: e, dur: e + 0.8 }); c.at(big ? 0.22 : 0, function () { c.sfx('whirl').fx('sj_wheel', { x: c.o[0], y: c.o[1], s: c.s0, big: big, ts: T.map(function (t) { return t - (big ? 0.22 : 0); }), dur: T[T.length - 1] + 0.2 - (big ? 0.22 : 0) }); }); if (big) c.at(e - 0.32, function () { c.sfx('fallWhistle').fx('sj_heel', { x: c.o[0], y: c.o[1], s: c.s0, dur: 0.58 }); }); },
-  beat: function (c, i, L) { c.boom(L ? (big ? 'slam' : 'emberPop') : 'kick').shake(L ? (big ? 0.42 : 0.26) : 0.16).stop(L ? 0.06 : 0.02).light(c.ux, c.uy, 40, SJ.o, 0.6, 0.3); c.hits(function (x, y) { c.shape({ k: 'impact', x: x, y: y - 0.2, dur: 0.18, c: SJ.hot, r: 9 }); bits(c, x, y, [SJ.y, SJ.o, SJ.r], L ? 5 : 3); }, 6); if (big && L) c.flash(SJ.hot, 0.08).fx('crack', { x: c.ux, y: c.uy + 0.4, r: 36, n: 9, c: SJ.o, dur: 2 }); if (L) c.at(0.35, function () { c.sfx('coinLand'); pals(c, 7).forEach(function (q) { c.fx('sj_plate', { x: q[0], y: q[1], dur: 1.4 }); }); }); } }); });
+  cast: function (c) { con(c); var T = big ? B.slice(0, 2) : B, e = B[B.length - 1]; c.dim(e + 0.8).castPose(SJ.o).sfx('emberPop'); K.G.buzz(c, 16);
+    e5fx(c, 'e5_zone', { x: c.o[0], y: c.o[1], R: 42, c1: SJ.o, c2: SJ.y, dk: '#2a1208', al: big ? 0.7 : 1, dur: e + 0.25 });
+    if (big) c.sfx('open').fx('sj_cloth', { x: c.o[0], y: c.o[1], s: c.s0, go: e, dur: e + 0.8 });
+    c.at(big ? 0.22 : 0, function () { if (c.e5Cut) return; c.sfx('whirl').fx('sj_wheel', { x: c.o[0], y: c.o[1], s: c.s0, big: big, ts: T.map(function (t) { return t - (big ? 0.22 : 0); }), dur: T[T.length - 1] + 0.2 - (big ? 0.22 : 0) }); });
+    if (big) c.at(e - 0.32, function () { if (c.e5Cut) return; c.sfx('fallWhistle').fx('sj_heel', { x: c.o[0], y: c.o[1], s: c.s0, dur: 0.58 }); });
+    c.fx('sk2_say', { x: c.ux, y: c.uy, tid: c.u.id, lx: c.ux, ly: c.uy, T: big ? '후식입니다' : '뜨거워요!', s: c.s0, dur: 0.9 }); },
+  cancel: e5cut,
+  beat: function (c, i, L) {
+    if (L) { e5fx(c, 'e5_burst', { x: c.o[0], y: c.o[1], R: big ? 40 : 34, c1: SJ.o, c2: SJ.y, pil: big ? 15 : 0, deb: big ? '#5c4030' : null, dur: big ? 0.9 : 0.6 }); e5fx(c, 'e5_scar', { x: c.o[0], y: c.o[1], R: big ? 46 : 40, c1: SJ.o, dk: '#1c0e08', dust: big, big: big, dcol: ['#6c5a50', '#a09088', '#d8ccc0'], hot: 1.7, dur: 2.5 }); }
+    if (!(big && L)) e5fx(c, 'sj_arc', { x: c.o[0], y: c.o[1], an: i * 2.3 + 0.6, dr: i % 2 ? -1 : 1, R: L ? 46 : 38, h: big && !i ? 2 : 14, i: i, big: L, dur: L ? 0.5 : 0.34 });
+    c.boom(L ? (big ? 'slam' : 'emberPop') : 'kick').shake(L ? (big ? 0.42 : 0.3) : 0.16).stop(L ? 0.07 : 0.02).light(c.ux, c.uy, 40, SJ.o, 0.6, 0.3);
+    c.hits(function (x, y) { bits(c, x, y, [SJ.y, SJ.o, SJ.r], L ? 5 : 3); }, 6); e5hit(c, i, L, { m: 'fire', c1: SJ.o, c2: SJ.y, R: 12 });
+    if (L) { e5end(c, SJ.o, big ? 0.26 : 0.2); c.at(0.35, function () { if (c.e5Cut) return; c.sfx('coinLand'); pals(c, 6).forEach(function (q) { c.fx('sj_plate', { x: q[0], y: q[1], dur: 1.4 }); }); }); } } }); });
 
 // ───────── 고니 ─────────
 var GO={ ink:'#200f22', r:'#e32437', bk:'#80132c', w:'#fff8de', y:'#ffca53', n:'#121537', moon:'#fff3b7' }, goDeck=[];
