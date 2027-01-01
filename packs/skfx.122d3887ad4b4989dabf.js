@@ -185,6 +185,7 @@ CP.fx = function (k, o) {
   if (!this.ok()) return null;
   if (DECAL[k]) this.dn++;
   o.t = -(o.d || 0); o.dur = o.dur || 0.4; o.L = o.L != null ? o.L : (LAYER[k] != null ? LAYER[k] : X.KINDS[k] && X.KINDS[k].L != null ? X.KINDS[k].L : 1); o.sd = o.sd != null ? o.sd : (V.skfx.length * 7 + (o.x || 0) * 3 + (o.y || 0)) % 97;
+  if (this.S && this.S.sk2 && (k === 'arc' || k === 'crack' || k === 'impact' || k === 'uf_slit' || k === 'uf_scar')) o.sk2Hit = true;
   if (k === 'crack') o.seg = mkCrack(o.r || 14, o.n || 5, o.sd);
   if (k === 'zap' && !o.pts) { o.pts = mkZap(o.x0 * 16 + 8, o.y0 * 16 + 6 - (o.h0 || 0), o.x1 * 16 + 8, o.y1 * 16 + 6 - (o.h1 || 0), o.jit == null ? 4 : o.jit, o.segs); if (o.fork && !this.lite) { var m = (o.pts.length >> 2) << 1; o.fk = mkZap(o.pts[m], o.pts[m + 1], o.pts[m] + (Math.random() - 0.5) * 22, o.pts[m + 1] + 8 + Math.random() * 10, 3, 3); } }
   if (k === 'zap' && this.calm) o.nf = 1;      // 움직임 줄이기: 깜빡이지 않는 번개
@@ -408,6 +409,84 @@ VP.skZones = function (g) {
 
 
 
+
+
+X.kind('impact', { L: 1, draw: function (g, p, f, time, V, x, y) {
+  if (!p.sk2Hit || V.calmN || V.lite || V.fxK < 1 || (V.sim && V.sim.result)) return;
+  var t = p.tid != null && V.vu && V.vu[p.tid], n = p.n || 8, r = p.r || 20, dir = p.a || 0;
+  if (t && !t.gone) { x = t.x * 16 + 8; y = t.y * 16 + 5; }
+  var go = 0.36 + 0.64 * ease(Math.min(1, f * 1.65)), tail = 0.24 + 0.76 * ease(f);
+  var j, i, a, dx, dy, d, w, h, b, s, u = Math.min(2.05, r * 0.071) * (1 - f * f);
+  g.save(); g.translate(x, y); g.rotate(dir); g.globalAlpha = Math.min(0.89, (1 - f) * 1.95);
+  for (j = 0; j < 2; j++) {
+    g.beginPath();
+    for (i = 0; i < n; i++) {
+      a = (i + 0.57 * (hs(i, p.sd) - 0.5)) * 6.2832 / n;
+      dx = Math.cos(a); dy = Math.sin(a); d = r * go * (i % 2 ? 0.54 + 0.26 * hs(i + 2, p.sd) : i === 0 ? 1 : 0.78 + 0.22 * hs(i + 7, p.sd));
+      w = u * (i % 2 ? 0.62 : 1); b = d * tail; h = b + (d - b) * 0.31; s = j ? -0.12 : 1;
+      g.moveTo(dx * d, dy * d); g.lineTo(dx * h - dy * w * s, dy * h + dx * w * s);
+      g.lineTo(dx * b, dy * b); g.lineTo(dx * h + dy * w, dy * h - dx * w); g.closePath();
+    }
+    if (!j) { g.strokeStyle = '#241b32'; g.lineWidth = 0.81 * (1 - f); g.lineJoin = 'bevel'; g.stroke(); }
+    g.fillStyle = j ? '#fffde2' : p.c; g.fill();
+  }
+  g.restore();
+} });
+
+
+function fracture(g, p, f, x, y) {
+  var s = p.seg, n = s.length / 12, i, j, k, l, u, v, a, b, path, hot, dx, dy;
+  if (!p.fault) {
+    path = p.fault = new Path2D(); hot = p.seam = new Path2D();
+    for (i = 0; i < n; i++) {
+      j = i * 4; l = n * 4;
+      u = s[j + 2]; v = s[j + 3]; a = s[j + l + 2]; b = s[j + l + 3];
+      dx = -v * 1.6; dy = u; k = (i % 2 ? 1.18 : 1.93) / Math.max(1, Math.sqrt(dx * dx + dy * dy)); dx *= k; dy *= k * 0.7;
+      path.moveTo(0, 0); path.lineTo(u * 0.6 + dx, v * 0.6 + dy); path.lineTo(u, v);
+      path.lineTo(a + dx * 0.6, b + dy * 0.6); path.lineTo(s[j + l * 2 + 2], s[j + l * 2 + 3]);
+      path.lineTo(a - dx * 0.35, b - dy * 0.35); path.lineTo(u - dx * 1.3, v - dy * 1.3); path.closePath();
+      if (!(i % 2)) {
+        path.moveTo(u, v); path.lineTo(u + dx, v + dy); path.lineTo(u * 1.4 + dx * 4, v * 1.4 + dy * 4); path.closePath();
+      }
+      hot.moveTo(0, 0); hot.lineTo(u - dx * 0.55, v - dy * 0.55); hot.lineTo(a, b);
+    }
+  }
+  var grow = 0.16 + 0.84 * ease(Math.min(1, f * p.dur / 0.18)), fade = Math.min(1, (1 - f) * 3);
+  g.save(); g.translate(x, y); g.scale(grow, grow);
+  g.globalAlpha = fade * 0.45; g.fillStyle = '#eac18a'; g.fill(p.fault);
+  g.translate(0, -0.75); g.globalAlpha = fade * 0.88; g.fillStyle = '#191624'; g.fill(p.fault);
+  if (p.c && f < 0.48) {
+    g.globalAlpha = fade * (1 - f / 0.48); g.strokeStyle = p.c; g.lineWidth = 0.95; g.lineJoin = 'bevel'; g.stroke(p.seam);
+  }
+  g.restore();
+}
+
+
+function bladeArc(g, p, f, x, y, r, tail, head) {
+  var start = p.a0 + p.sw * tail, end = p.a0 + p.sw * head, span = end - start, rev = span < 0;
+  if (Math.abs(span) < 0.03) return;
+  var w = (p.w || 2) * 1.5 * Math.min(1, (1 - f) * 4), steps = Math.ceil(Math.abs(span) * 5) + 3;
+  g.save(); g.translate(x, y); g.scale(1, 0.62);
+  g.globalAlpha = Math.min(1, (1 - f) * 5);
+  g.beginPath(); g.arc(0, 0, r + w * 0.42, start, end, rev);
+  for (var j = 1; j <= steps; j++) {
+    var t = j / steps, a = end - span * t, b = r + w * (0.42 - Math.min(1, t * 5) * (1 - t) * 1.28);
+    g.lineTo(Math.cos(a) * b, Math.sin(a) * b);
+  }
+  g.closePath(); g.lineJoin = 'bevel'; g.lineWidth = 1.45; g.strokeStyle = '#1c1929'; g.stroke(); g.fillStyle = p.c; g.fill();
+  g.beginPath(); g.arc(0, 0, r + w * 0.42, start + span * 0.36, end, rev);
+  for (j = 1; j <= steps; j++) {
+    t = j / steps; a = end - span * t * 0.64; b = r + w * (0.42 - 0.32 * Math.sin(t * 3.1416));
+    g.lineTo(Math.cos(a) * b, Math.sin(a) * b);
+  }
+  g.fillStyle = '#fffdeb'; g.fill();
+  if (w >= 4) {
+    g.beginPath(); g.arc(0, 0, Math.max(1, r - w), start + span * 0.54, end - span * 0.12, rev);
+    g.lineWidth = 1; g.strokeStyle = p.c2 || p.c; g.stroke();
+  }
+  g.restore();
+}
+
 function arcSm(g, p, cx, cy, r, k, q) {      // 2.15.0 큰 호 (새 그림 모드): 꼬리 k ~ 머리 q
   var a0 = p.a0 + p.sw * k, a1 = p.a0 + p.sw * q, ccw = p.sw < 0, w = p.w || 2, ry = r * 0.62;
   if (Math.abs(a1 - a0) < 0.03) return;
@@ -440,6 +519,7 @@ function drawSk(g, p, f, time, V) {
       break;
     case 'crack':      // r 길이 · n 갈래 · c 달아오른 빛(없으면 검은 금만)
       if (!pxLine) break;
+      if (p.sk2Hit && SM() && !V.calmN && !V.lite) { fracture(g, p, f, cx, cy + 5); break; }
       n = p.seg.length >> 2; k = Math.ceil(n * Math.min(1, f * 6)); a = f < 0.75 ? 1 : (1 - f) / 0.25;
       if (p.c && f < 0.5) { g.globalAlpha = a * (1 - f * 2); g.fillStyle = p.c; for (j = 0; j < k; j++) pxLine(g, cx + p.seg[j * 4], cy + 6 + p.seg[j * 4 + 1], cx + p.seg[j * 4 + 2], cy + 6 + p.seg[j * 4 + 3], 1); }
       g.globalAlpha = a * 0.85; g.fillStyle = '#1b1626'; h = n / 3; for (j = 0; j < k; j++) pxLine(g, cx + p.seg[j * 4], cy + 5 + p.seg[j * 4 + 1], cx + p.seg[j * 4 + 2], cy + 5 + p.seg[j * 4 + 3], j < h && (p.r || 14) >= 12 ? 2 : 1);
@@ -483,6 +563,7 @@ function drawSk(g, p, f, time, V) {
       break;
     case 'arc':      // 가운데 (x,y) 둘레를 a0 에서 sw 만큼 휩쓰는 큰 호 · r 반지름 · w 굵기
       r = p.r || 16; q = Math.min(1, f * 1.5); k = f > 0.35 ? (f - 0.35) / 0.65 : 0; n = Math.max(8, Math.round(Math.abs(p.sw) * r / 1.4));
+      if (p.sk2Hit && SM() && !V.calmN && !V.lite) { bladeArc(g, p, f, cx, cy + 2, r, k, q); break; }
       if (SM()) { arcSm(g, p, cx, cy + 2, r, k, q); break; }      // 2.15.0: 어두운 테 · 빛깔 · 흰 머리, 세 획
       for (j = Math.floor(k * n); j <= Math.ceil(q * n); j++) {
         a = p.a0 + p.sw * j / n; h = (j / n - k) / ((q - k) || 1); w = h > 0.75 ? (p.w || 2) + 1 : h > 0.3 ? (p.w || 2) : 1;
