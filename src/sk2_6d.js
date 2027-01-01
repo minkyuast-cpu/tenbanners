@@ -259,7 +259,7 @@ X.kind('ak_school', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
 both('akua', function (big, S, B) {
   var last = B[B.length - 1];
   K.reg('akua', big, { motion: big ? '바다를 일으켜 상어까지 부르기' : '삼지창으로 땅을 쳐 물고기 떼 부르기',
-    cast: function (c) { open(c).dim(last + 0.7).castPose(AK.w).pose('sink', 0.2, 3).sfx('water').sfx('stab'); c.fx('ak_lane', { x: c.ux, y: c.uy, a: c.ang, len: 5, dur: last + 2.4 }); c.fx('ak_school', { x: c.ux, y: c.uy, a: c.ang, len: 5, at: B.slice(), shark: big, lean: c.lite, dur: last + 0.5 }); c.shake(0.14); if (K.G) K.G.buzz(c, [20, 30, 30]); },
+    cast: function (c) { open(c).dim(last + 0.7).castPose(AK.w).pose('sink', 0.2, 3).sfx('water').sfx('pike_thrust'); c.fx('ak_lane', { x: c.ux, y: c.uy, a: c.ang, len: 5, dur: last + 2.4 }); c.fx('ak_school', { x: c.ux, y: c.uy, a: c.ang, len: 5, at: B.slice(), shark: big, lean: c.lite, dur: last + 0.5 }); c.shake(0.14); if (K.G) K.G.buzz(c, [20, 30, 30]); },
     beat: function (c, i, L) { var G = K.G; c.sfx(L ? 'mar_surge' : 'mar_splash').shake(L ? (big ? 0.4 : 0.32) : 0.14).stop(L ? 0.06 : 0.02).light(c.cx, c.cy, 40, AK.wl, L ? 0.7 : 0.4, 0.25); if (G) G.buzz(c, L ? [70, 30, 110] : 24); if (L) { c.flash(AK.fo, 0.06); if (big) c.boom('quakeHit').wash(AK.w, 0.07, 0.5); }
       c.hits(function (x, y) { c.burst(x, y, [AK.s, AK.fo, AK.w], L ? 6 : 3, { spd: 60, up: 50, grav: 150, life: 0.45, size: 2 }); }, 6); } });
 });
@@ -290,7 +290,7 @@ both('blackmanta', function (big, S, B) {
   K.reg('blackmanta', big, { motion: big ? '작살로 모으고 굵은 눈빛으로 지지기' : '작살로 끌어오고 붉은 눈빛 쏘기',
     cast: function (c) { open(c).dim(dur).castPose(BM.r).sfx('swoosh').sfx('arrow'); var t = tgt(c); c.fx('bm_harpoon', { x: c.ux, y: c.uy, tid: t.id, lx: t.x, ly: t.y, go: B[0], eye: last, hold: big ? 0.5 : 0.32, w: big ? 4.4 : 3, big: big, dur: dur }); if (K.G) K.G.buzz(c, 16); c.at(last - 0.4, function (c2) { c2.sfx('charge'); }); },
     beat: function (c, i, L) { var t = tgt(c), G = K.G; c.sfx(L ? 'fire' : i ? 'whip' : 'stab').shake(L ? (big ? 0.4 : 0.32) : 0.18).stop(L ? 0.06 : 0.03); if (G) G.buzz(c, L ? (big ? [60, 30, 60, 30, 100] : [60, 30, 100]) : 28);
-      if (L) { c.boom('laser').flash(BM.r2, 0.07).wash(BM.r, 0.06, 0.5).light(t.x, t.y, 34, BM.r, 0.8, 0.4); c.fx('bm_scar', { x: t.x, y: t.y, dur: 2.6 }); c.at(big ? 0.5 : 0.32, function (c2) { c2.fx('bm_pop', { x: t.x, y: t.y, big: big, dur: 1.4 }); c2.boom('boom').shake(big ? 0.4 : 0.3).flash('#ffd0a0', 0.06); if (G) G.buzz(c2, [60, 30, 100]); }); c.burst(t.x, t.y - 0.4, [BM.r, BM.r2], 8, { spd: 70, up: 30, life: 0.4, size: 2 }); } } });
+      if (L) { c.boom('thunderBig').flash(BM.r2, 0.07).wash(BM.r, 0.06, 0.5).light(t.x, t.y, 34, BM.r, 0.8, 0.4); c.fx('bm_scar', { x: t.x, y: t.y, dur: 2.6 }); c.at(big ? 0.5 : 0.32, function (c2) { c2.fx('bm_pop', { x: t.x, y: t.y, big: big, dur: 1.4 }); c2.boom('boom').shake(big ? 0.4 : 0.3).flash('#ffd0a0', 0.06); if (G) G.buzz(c2, [60, 30, 100]); }); c.burst(t.x, t.y - 0.4, [BM.r, BM.r2], 8, { spd: 70, up: 30, life: 0.4, size: 2 }); } } });
 });
 
 // ── 오션 마스터 (둘째 마당에서 다시 그림 · 붓은 K.G): 꽂은 삼지창에서 물기둥이 줄지어 솟구친다. 각성은 물마루가 부채꼴로 다섯 번 밀려들고 마지막에 크게 덮친다 ──
@@ -908,7 +908,7 @@ both('puss', function (big, S, B) {
   K.reg('puss', big, { motion: big ? '아홉 번째 목숨으로 두 번 찌르기' : '눈망울로 방심시키고 찌르기',
     cast: function (c) { open(c).dim(B[0] + 0.6).castPose(PS.o).pose('sink', B[0], 2).sfx('swoosh').sfx('holy'); c.fx('ps_eyes', { x: c.ux, y: c.uy, dur: B[0] + 0.06 }); c.o = c.e && c.e.from || [c.ux, c.uy]; if (K.G) K.G.buzz(c, 14); },
     beat: function (c) { var G = K.G, P = [], o = c.o; c.hits(function (x, y) { P.push([x - o[0], y - o[1]]); }, 6); c.fx('ps_thrust', { x: o[0], y: o[1], a: c.ang, len: big ? 6 : 5, pts: P, big: big, dur: 1.5 });
-      c.boom('slash').sfx('stab').shake(big ? 0.36 : 0.28).stop(0.06).flash(PS.w, 0.06); if (G) G.buzz(c, big ? [50, 40, 50, 40, 90] : [60, 30, 90]); if (big) c.at(0.22, function (c2) { c2.sfx('slash').shake(0.24); });
+      c.boom('slash').sfx('pike_thrust').shake(big ? 0.36 : 0.28).stop(0.06).flash(PS.w, 0.06); if (G) G.buzz(c, big ? [50, 40, 50, 40, 90] : [60, 30, 90]); if (big) c.at(0.22, function (c2) { c2.sfx('slash').shake(0.24); });
       c.hits(function (x, y) { c.burst(x, y - 0.4, [PS.o, PS.st], 5, { spd: 80, up: 30, life: 0.35, size: 2 }); }, 6); } });
 });
 

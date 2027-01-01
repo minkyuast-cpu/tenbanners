@@ -252,7 +252,7 @@ X.kind('wv_form', { L: 1, ink: true, draw: function (g, p, f, time, V) {      //
 both('wolvie', function (big, S, B) {
   var last = B[B.length - 1];
   K.reg('wolvie', big, { motion: big ? '등을 굽히고 사방을 뛰며 찢기' : '쇠 발톱을 꺼내 둘레를 할퀴기',
-    cast: function (c) { open(c).dim(last + 0.6).castPose(WV.yl).pose(big ? 'shake' : 'sink', 0.25, 2).sfx(big ? 'shout' : 'slash').sfx('stab'); c.fx('wv_out', { tid: c.u.id, lx: c.ux, ly: c.uy, big: big, dur: last + 0.5 }); if (K.G) K.G.buzz(c, big ? [20, 30, 40] : 18); },
+    cast: function (c) { open(c).dim(last + 0.6).castPose(WV.yl).pose(big ? 'shake' : 'sink', 0.25, 2).sfx(big ? 'shout' : 'slash').sfx('pike_thrust'); c.fx('wv_out', { tid: c.u.id, lx: c.ux, ly: c.uy, big: big, dur: last + 0.5 }); if (K.G) K.G.buzz(c, big ? [20, 30, 40] : 18); },
     beat: function (c, i, L) { var P = [], G = K.G; c.hits(function (x, y) { P.push([x - c.ux, y - c.uy]); }, 8);
       if (P.length) c.fx('wv_rake', { x: c.ux, y: c.uy, pts: P, an: -0.7 + i * 1.1, fin: L, sd: i + 2, dur: L ? 0.5 : 0.3 }); c.fx('wv_big', { x: c.ux, y: c.uy, an: -0.7 + i * 2.2, fin: L, dur: L ? 1.5 : 0.8 }); if (L) c.fx('wv_scar', { x: c.ux, y: c.uy, pts: P, deep: -0.7 + i * 2.2, dur: 3 });
       c.sfx(L ? 'slam' : 'slash').shake(L ? (big ? 0.4 : 0.3) : 0.12).stop(L ? 0.06 : 0.015).lunge(cos(i * 1.7), sin(i * 1.7)); if (G) G.buzz(c, L ? [60, 30, 90] : 18);
@@ -523,7 +523,7 @@ both('cyclops', function (big, S, B) {
     cast: function (c) { open(c).dim(last + 0.8).castPose(CY.r).sfx('charge'); var o = { x: c.ux, y: c.uy, a: c.ang, len: big ? 5 : 4, at: B.slice(), sp: 0.3, line: big, w: big ? 7 : 6.4 };
       c.fx('cy_burn', { x: o.x, y: o.y, a: o.a, len: o.len, at: o.at, sp: o.sp, line: big, fin: last, dur: last + 2.4 }); o.dur = last + 0.7; c.fx('cy_sweep', o); if (K.G) K.G.buzz(c, [12, 100, 12, 100, 16]); },
     beat: function (c, i, L) { var G = K.G; c.sfx(L ? 'fire' : 'zap').boom(L ? 'laser' : 'zap').shake(L ? (big ? 0.42 : 0.32) : 0.16).stop(L ? 0.06 : 0.02).light(c.ux + c.dx * 2, c.uy + c.dy * 2, 40, CY.r, 0.6, 0.25); if (G) G.buzz(c, L ? [70, 30, 120] : 26);
-      c.hits(function (x, y) { c.burst(x, y - 0.4, [CY.r, CY.core], L ? 6 : 3, { spd: 70, up: 30, life: 0.35, size: 2 }); }, 6); if (L) { c.flash(CY.core, big ? 0.09 : 0.06); if (big) c.wash(CY.r, 0.07, 0.5); else c.at(0.14, function (c2) { c2.boom('laser').shake(0.3).flash(CY.core, 0.06); if (G) G.buzz(c2, [40, 20, 80]); }); } } });
+      c.hits(function (x, y) { c.burst(x, y - 0.4, [CY.r, CY.core], L ? 6 : 3, { spd: 70, up: 30, life: 0.35, size: 2 }); }, 6); if (L) { c.flash(CY.core, big ? 0.09 : 0.06); if (big) c.wash(CY.r, 0.07, 0.5); else c.at(0.14, function (c2) { c2.boom('thunderBig').shake(0.3).flash(CY.core, 0.06); if (G) G.buzz(c2, [40, 20, 80]); }); } } });
 });
 
 // ── 비스트 (둘째 마당에서 다시 그림 · 붓은 K.G): 푸른 공처럼 말려 공중제비로 덮치고, 누른 적 위에서 할퀴는 초승달이 엇갈린다. 끝에는 뒤로 넘으며 둥글게 걷어차고, 책이 펼쳐져 빛난다 ──

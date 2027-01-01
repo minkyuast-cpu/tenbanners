@@ -861,7 +861,7 @@ both('jjangi', function (big, S, B) {
   var last = B[B.length - 1];
   K.reg('jjangi', big, { motion: big ? '가짜 다섯과 함께 빔 흉내' : '강아지를 타고 엉덩이 흔들며 돌진',
     cast: function (c) { open(c).dim(last + 0.5).castPose(JJ.r).pose('shake', 0.4, 2).sfx('shout'); c.o = c.e && c.e.from || [c.ux, c.uy]; if (big) c.fx('jj_beam', { x: c.o[0], y: c.o[1], a: c.ang, len: 6, go: B[0], dur: B[0] + 0.6 }); if (K.G) K.G.buzz(c, 16); },
-    beat: function (c, i, L) { var G = K.G; if (big && !L) { c.sfx('zap').boom('laser').shake(0.2).stop(0.03).flash(JJ.yl, 0.05); if (G) G.buzz(c, [40, 30, 50]); return; }
+    beat: function (c, i, L) { var G = K.G; if (big && !L) { c.sfx('zap').boom('thunderBig').shake(0.2).stop(0.03).flash(JJ.yl, 0.05); if (G) G.buzz(c, [40, 30, 50]); return; }
       c.fx('jj_dog', { x: c.o[0], y: c.o[1], a: c.ang, len: 6, dur: 1.2 }); c.boom('kick').sfx('swoosh').shake(0.32).stop(0.05); if (G) G.buzz(c, [60, 30, 90]); c.at(0.28, function (c2) { c2.boom('slam').shake(0.24).flash('#ffffff', 0.05); });
       c.hits(function (x, y) { c.burst(x, y - 0.4, [JJ.r, JJ.y], 5, { spd: 70, up: 40, life: 0.4, size: 2 }); }, 6); } });
 });
@@ -905,7 +905,7 @@ X.kind('gb_cut', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {   
 both('gyebaek', function (big, S, B) {
   var last = B[B.length - 1];
   K.reg('gyebaek', big, { motion: big ? '결사대 여섯과 마지막 칼' : '칼을 꽂고 결사대를 일으키기',
-    cast: function (c) { open(c).dim(last + 0.7).castPose(GB.r).pose('sink', 0.25, 3).sfx('shout').sfx('stab'); c.gd = c.dx >= 0 ? 1 : -1; c.fx('gb_rank', { x: c.ux, y: c.uy, dir: c.gd, go: last, big: big, dur: last + 1.4 }); c.shake(0.14); if (K.G) K.G.buzz(c, [20, 40, 30]); },
+    cast: function (c) { open(c).dim(last + 0.7).castPose(GB.r).pose('sink', 0.25, 3).sfx('shout').sfx('pike_thrust'); c.gd = c.dx >= 0 ? 1 : -1; c.fx('gb_rank', { x: c.ux, y: c.uy, dir: c.gd, go: last, big: big, dur: last + 1.4 }); c.shake(0.14); if (K.G) K.G.buzz(c, [20, 40, 30]); },
     beat: function (c) { var G = K.G, P = []; c.hits(function (x, y) { P.push([x - c.ux, y - c.uy]); }, 8); if (P.length) c.fx('gb_cut', { x: c.ux, y: c.uy, pts: P, dur: 0.4 }); c.fx('gb_left', { x: c.ux, y: c.uy, dir: c.gd, dur: 3.2 });
       c.boom('slam').boom('quakeHit').sfx('slash').shake(big ? 0.44 : 0.34).stop(0.07).flash(GB.st, 0.06).light(c.ux, c.uy, 44, GB.r, 0.7, 0.3); if (big) c.wash(GB.r, 0.06, 0.5); if (G) G.buzz(c, [70, 30, 120]); c.at(0.16, function (c2) { c2.shake(0.2); }); } });
 });
