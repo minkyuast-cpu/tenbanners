@@ -4971,6 +4971,7 @@ DS.fiveBattle = function (a, b, opt) {
       var score = l.n - r.n || l.hp - r.hp;
       D.done = true; D.win = score > 0 ? 'ally' : score < 0 ? 'enemy' : 'draw';
       D.how = !l.n || !r.n ? 'ko' : 'time'; sim.result = D.how;
+      if (D.how === 'time') D.decision = { ally: l, enemy: r };
       sim.tele.forEach(function (T) { sim.emit({ t: 'castEnd', tid: T.id, cancel: true }); });
       sim.tele = []; sim.seqClear();
     }
@@ -5386,15 +5387,29 @@ function review(b,mine,foe,turns,peaks,trace,lastLoss) {
     attacker:attacker && attacker.generation, time:first && first.deadT, casts:first && b.ults[first.id], outcome:outcomes[b.win],
     places:mine.map(function(u){return {g:u.generation,p:u.slot};}), turns:turns};
 }
+function firstChange(now,last) {
+  var n=Math.min(last.turns.length,now.turns.length);
+  for(var i=0;i<n;i++)if(last.turns[i].grade!==now.turns[i].grade)return i;
+  return -1;
+}
+
+function earlierPoint(now,last) {
+  if(!now.lost)return null;
+  var i=firstChange(now,last);
+  if(i<0 || !last.turns[i+1])return null;
+  var old=last.turns[i], before=old.score, after=now.turns[i+1] && now.turns[i].score;
+  if(!before || (after && (before.us<after.us || before.them>after.them ||
+    (before.us===after.us && before.them===after.them))))return null;
+  return {order:old,turn:last.turns[i+1]};
+}
 function changes(now,last) {
   var moves=D.fiveMoves(last,now.places);
   var layout=D.fiveFlipLabel(moves,now.places) ||
     (!moves?'편성 변경':!moves.length?'같은 진형':moves.length===1?moves[0].g+'대 이동':moves.length+'명 이동');
   var title='<b>'+last.outcome+' → '+now.outcome+'</b> · '+layout;
-  var n=Math.min(last.turns.length,now.turns.length);
-  for(var i=0;i<n;i++){
+  var n=Math.min(last.turns.length,now.turns.length), i=firstChange(now,last);
+  if(i>=0){
     var prev=last.turns[i], turn=now.turns[i];
-    if(prev.grade===turn.grade)continue;
     var before=prev.score, after=turn.score, shift='';
     if(moves && !moves.length && before && after && (before.us!==after.us || before.them!==after.them))
       shift='<br>'+(turn.sec+EVERY/20)+'초 생존　우리 '+before.us+' → '+after.us+'명 · 상대 '+before.them+' → '+after.them+'명';
@@ -5504,7 +5519,24 @@ function returnPoints(now,retry) {
   return keys?'<div class="fv-points"><div><b>다시 지휘할 때를 고르세요</b>지휘 전 생존　<strong>우리</strong> : <em>상대</em></div>'+
     '<div>'+keys+'</div></div>':'';
 }
-function result(b,mine,foe,opt,next,now,retry) {
+function previousLine(back) {
+  if(!back)return '';
+  var order=back.order, s=order.score;
+  return '<button type="button" data-back class="fv-back"><span>지난 판 · '+order.sec+'초 '+orders[order.grade]+
+    '</span><b>'+back.turn.sec+'초로 돌아가기</b><small>우리 <strong>'+s.us+'</strong> : 상대 <em>'+s.them+'</em></small></button>';
+}
+function finishLine(b,guest) {
+  var time=b.t.toFixed(1)+'초';
+  if(!b.decision)return '전멸로 종료 · '+time;
+  var us=guest?b.decision.enemy:b.decision.ally, them=guest?b.decision.ally:b.decision.enemy;
+  var line='시간 종료 · '+time+'<br>생존　우리 '+us.n+'명 : 상대 '+them.n+'명';
+  if(us.n!==them.n)return line;
+
+  var exact=us.hp!==them.hp && Math.round(us.hp/1000)===Math.round(them.hp/1000);
+  function pct(hp){return (exact?hp/10000:Math.round(hp/1000)/10)+'%';}
+  return line+'<br>체력 비율 합　우리 '+pct(us.hp)+' : 상대 '+pct(them.hp);
+}
+function result(b,mine,foe,opt,next,now,retry,back) {
   var draw=b.win==='draw', win=b.win===(opt.guest?'enemy':'ally');
   var st=b.stats[opt.guest?'enemy':'ally'];
   function stats(line,title,red) {
@@ -5518,9 +5550,9 @@ function result(b,mine,foe,opt,next,now,retry) {
   }
   U.A(win?'win':'open');
   return '<div class="fv-report"><h2>'+(draw?'무승부':win?'승리':'패배')+'</h2><p>'+
-    (b.how==='time'?'시간 종료 · 생존 수와 남은 체력 비율로 판정':'전멸로 종료')+' · '+b.t.toFixed(1)+'초</p>'+
+    finishLine(b,opt.guest)+'</p>'+
     '<div class="fv-score"><b>정확한 지휘 '+st.perfect+'회</b><span>막은 피해 '+amount(st.blocked)+'</span><span>추가 피해 '+amount(st.extra)+'</span></div>'+
-    retryLine(retry)+(opt.guest?'':returnPoints(now,retry))+(now?reportDiff(b,mine,foe,now,opt.last):'')+
+    retryLine(retry)+(opt.guest?'':returnPoints(now,retry))+previousLine(back)+(now?reportDiff(b,mine,foe,now,opt.last):'')+
     '<div class="fv-stats"><span>맹주</span><b>피해</b><b>회복</b><b>방어</b></div>'+
     stats(mine,'우리 진형',false)+stats(foe,opt.foe,true)+'</div>'+
     '<footer><button class="btn" data-close>돌아가기</button>'+
@@ -5535,7 +5567,7 @@ function timing(p,zone){
 D.fiveField=function(a,b,opt,resume) {
   var guest=opt.guest, link=opt.link, side=guest?'enemy':'ally';
   var moves=!link && D.fiveMoves(opt.last,guest?b:a), same=moves?opt.last:null;
-  var replay=same && !moves.length && same.lost;
+  var rematch=same && !moves.length && same.lost, replay=rematch;
   var lastLoss=same && same.loss, trace=D.fiveTrace(side,lastLoss,!!link);
   var seed=opt.seed||1+Math.floor(Math.random()*2147483646), battle=D.fiveBattle(a,b,{seed:seed,trace:trace});
   if(!battle){U.toast('진형을 다시 확인해 주세요.');return null;}
@@ -5793,7 +5825,7 @@ D.fiveField=function(a,b,opt,resume) {
     });
     watch(!battle.done && !wait && p>=-PREVIEW && p<WINDOW?battle.tick:-1);
     if(marked || duel || risk || phase)pressure(p,ours,theirs);
-    put(banner,wait?'상대와 맞추는 중':last<start?(resume?resume.sec+'초 지휘 전 · '+battle.tick/20+'초부터':'우리 진영은 아래쪽'):'');
+    put(banner,wait?'상대와 맞추는 중':last<start?(resume?(opt.restored?'지난 판 ':'')+resume.sec+'초 지휘 전 · '+battle.tick/20+'초부터':'우리 진영은 아래쪽'):'');
     var grade=open && input==null?timing(p,zone):-1;
     pad.classList.toggle('open',open);
     pad.classList.toggle('fv-miss',grade===0);
@@ -5882,17 +5914,19 @@ D.fiveField=function(a,b,opt,resume) {
       if(turns)settle();
       var nowReview=link?null:review(battle,mine,foe,turns,peaks,trace,lastLoss);
       var retry=!guest && retryTurn(nowReview);
-      sheet.innerHTML=result(battle,mine,foe,opt,next,nowReview,retry);
+      var back=opt.sameBout && !guest && rematch && earlierPoint(nowReview,same);
+      sheet.innerHTML=result(battle,mine,foe,opt,next,nowReview,retry,back);
       if(nowReview && opt.remember)opt.remember(nowReview);
       if(!link){
         sheet.querySelector('[data-edit]').onclick=function(){o.close();opt.edit(nowReview,seed);};
-        function again(turn){
+        function again(turn,restore){
           if(!o.isConnected)return;
           o.close();
           if(next)next();
-          else D.fiveField(a,b,Object.assign({},opt,{seed:seed,last:nowReview}),turn);
+          else D.fiveField(a,b,Object.assign({},opt,{seed:seed,last:restore?same:nowReview,sameBout:true,restored:!!restore}),turn);
         }
         sheet.querySelector('[data-retry]').onclick=function(){again(null);};
+        if(back)sheet.querySelector('[data-back]').onclick=function(){again(back.turn,true);};
         var rewind=sheet.querySelector('[data-rewind]');
         if(rewind)rewind.onclick=function(){again(retry);};
         sheet.querySelectorAll('[data-return]').forEach(function(key){
