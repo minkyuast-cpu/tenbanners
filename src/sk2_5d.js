@@ -957,10 +957,10 @@ if (K.w5last) { K.w5last('edward', function (c) { c.fx('d5ed_arc', { x: c.cx, y:
   K.w5last('po', function (c) { c.fx('d5po_chi', { x: c.ux, y: c.uy, dur: 4.4 }); }); }
 function d5gouge(g, x, y, ang, len, w, hot, a, cool) { var ca = cos(ang), sa = sin(ang) * 0.5, nx = -sa, ny = ca * 0.5, x0 = x - ca * len, y0 = y - sa * len, x1 = x + ca * len, y1 = y + sa * len, b = len * 0.22; function lens(k) { g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(x + nx * (b + k), y + ny * (b + k), x1, y1); g.quadraticCurveTo(x + nx * (b - k), y + ny * (b - k), x0, y0); g.fill(); } g.save(); g.globalAlpha *= a; g.fillStyle = '#140c08'; lens(w); g.fillStyle = hot; g.globalAlpha *= 0.3 + 0.7 * cool; lens(w * 0.4); g.restore(); }
 function d5rock(g, x, y, r) { g.fillStyle = '#1c1814'; g.beginPath(); g.ellipse(x, y, r + 1.2, r * 0.78 + 1.2, 0, 0, TAU); g.fill(); g.fillStyle = '#8a8890'; g.beginPath(); g.ellipse(x, y, r, r * 0.78, 0, 0, TAU); g.fill(); g.fillStyle = '#c8c8d0'; g.beginPath(); g.ellipse(x - r * 0.25, y - r * 0.3, r * 0.45, r * 0.28, 0, 0, TAU); g.fill(); }
-kind('d5al_rubble', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 알폰스: 돌기둥이 무너져 돌무더기와 흙먼지로 오래 남고, 돌조각이 화면 위에서 떨어진다. 연성의 빛이 돌 사이에 남는다
+kind('d5al_rubble', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {      // 알폰스: 돌기둥이 무너져 돌무더기와 흙먼지로 오래 남고, 돌조각이 화면 위에서 떨어진다. 연성의 빛이 돌 사이에 남는다
   var G = K.G; if (!G) return; var L0 = V.cam.x - 10, W0 = V.W / V.k + 20, top = V.cam.y + 60 / V.k, t = f * p.dur, cool = 1 - u01((t - 1.4) / (p.dur - 1.4)), i, q; var k = out(u01(t / 0.3));
   G.soft(g, x, y + 4, 62, '#101014', 0.7 * cool, 0.5); G.crack(g, x, y + 2, 46, 55, 0.9 * cool, p.col); G.glow(g, x, y + 4, 46, p.col, 0.35 * cool, 0.5);
-  g.save(); g.globalAlpha *= cool; for (i = 0; i < 18; i++) { q = hs(i, 3) * TAU; var d = (8 + 74 * hs(i, 5)) * k; d5rock(g, x + cos(q) * d, y + 6 + sin(q) * d * 0.45, 4 + 7 * hs(i, 7)); } g.restore();
+  g.save(); g.globalAlpha *= cool; for (i = 0; i < 16; i++) { q = hs(i, 3) * TAU; var d = (14 + 70 * hs(i, 5)) * k; d5rock(g, x + cos(q) * d, y + 8 + sin(q) * d * 0.45, 2.6 + 3.4 * hs(i, 7)); } g.restore();
   if (V.calmN) return; 
 } });
 kind('d5rz_shots', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 리자: 화면 끝에서 날아오는 늦은 탄 다섯 발의 빛줄과, 달아오른 탄 자국, 화면 위까지 오르는 화약 연기
@@ -985,7 +985,7 @@ function d5bowl(g, x, y, r, rot) { g.save(); g.translate(x, y); g.rotate(rot); g
 kind('d5gd_bowls', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 고길동: 뒤집힌 밥상의 그릇들이 화면 위까지 튀어 올랐다가 한동안 쏟아지고, 먼지와 엎어진 그릇이 남는다
   var G = K.G; if (!G) return; var L0 = V.cam.x - 10, W0 = V.W / V.k + 20, top = V.cam.y + 60 / V.k, t = f * p.dur, cool = 1 - u01((t - 1.4) / (p.dur - 1.4)), i, q; var n = V.lite ? 5 : 9;
   G.soft(g, x, y + 4, 58, '#14100a', 0.6 * cool, 0.5); g.save(); g.globalAlpha *= cool; for (i = 0; i < 6; i++) { q = hs(i, 3) * TAU; var d = 12 + 36 * hs(i, 5); if (t > 0.7 + i * 0.25) d5bowl(g, x + cos(q) * d, y + 6 + sin(q) * d * 0.45, 5, PI + (hs(i, 7) - 0.5) * 0.5); } g.restore();
-  if (V.calmN) return; if (G.dust) G.dust(g, x, y + 6, u01(t / 2.6), 63, 0.6 * cool, 1.4);
+  if (V.calmN) return; if (G.dust) G.dust(g, x, y + 10, u01(t / 1.3), 63, 0.4 * (1 - u01((t - 0.7) / 0.7)), 0.8);
   g.save(); for (i = 0; i < n; i++) { var a = t - i * 0.12; if (a < 0 || a > 2.2) continue; q = a / 2.2; var bx = x + (hs(i, 9) - 0.5) * 150 * q * 1.4, by = y - 4 - (y - top) * 4 * q * (1 - q) * (0.7 + 0.3 * hs(i, 11)); g.globalAlpha = Math.min(1, (1 - q) * 5); d5bowl(g, bx, by, 5 + 2 * hs(i, 13), time * (3 + 3 * hs(i, 15)) * (i % 2 ? 1 : -1)); } g.restore();
 } });
 kind('d5hd_tears', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 희동이: 으앙 하고 쏟아진 눈물이 화면 위에서 한동안 굵게 내리고, 발밑에 눈물 웅덩이가 남는다

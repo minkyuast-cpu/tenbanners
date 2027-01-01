@@ -1030,7 +1030,8 @@ kind('b5td_clap', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {  
   G.soft(g, x, y + 4, 62, '#0a0a14', 0.75 * cool, 0.5); G.crack(g, x, y + 2, 50, 81, 0.9 * cool, col); G.glow(g, x, y + 4, 50, col, 0.4 * cool, 0.5);
   for (i = 0; i < 4; i++) { q = ((t * 0.55 + i / 4) % 1); G.ring(g, x, y + 4, 12 + 210 * q, i % 2 ? pale : col, (1 - q) * (1 - q) * 0.8 * cool, { w: 6 * (1 - q) + 1, sq: 0.75 }); }
   if (V.calmN) return; for (i = 0; i < n; i++) { q = hs(i, 3) * TAU; var d = 10 + 36 * hs(i, 5); G.fire(g, x + cos(q) * d, y + 4 + sin(q) * d * 0.45, 7, (16 + 12 * hs(i, 7)) * cool, time * 1.4, i + 10, Math.min(1, cool * 1.5), p.big ? ['#14060a', '#c81a2a', '#ff9aa0'] : ['#1a3a9a', '#4a9aff', '#e0f0ff']); }
-  G.embers(g, L0 + W0 / 2, top + 120, W0, 240, time * 1.4, 83, pale, V.lite ? 10 : 20, cool);
+  g.save(); g.lineCap = 'round'; g.lineJoin = 'round'; g.globalAlpha *= cool; for (i = 0; i < (V.lite ? 2 : 4); i++) { q = i / 4 * TAU + Math.floor(time * 5 + i) * 1.7; var d = 26 + 26 * hs(i + Math.floor(time * 5), 5), j; for (var ps = 0; ps < 2; ps++) { g.beginPath(); g.moveTo(x, y + 4); for (j = 1; j <= 5; j++) { var kk = j / 5, jt = (hs(j + Math.floor(time * 10), i + 7) - 0.5) * 16; g.lineTo(x + cos(q) * d * kk + jt, y + 4 + sin(q) * d * kk * 0.5 + jt * 0.4 - 10 * sin(kk * PI)); } g.strokeStyle = ps ? pale : (p.big ? '#14060a' : '#0a1430'); g.lineWidth = ps ? 0.9 : 3; g.stroke(); } } g.restore();
+  G.embers(g, x, y - 10, 150, 110, time * 1.4, 83, pale, V.lite ? 10 : 20, cool);
 } });
 kind('b5pd_quake', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 판다: 두드린 땅에서 길게 갈라진 금이 달아오른 채 남고, 돌멩이가 박자에 맞춰 거듭 튀어 오른다. 대나무 잎이 내린다
   var G = K.G; if (!G) return; var L0 = V.cam.x - 10, W0 = V.W / V.k + 20, top = V.cam.y + 60 / V.k, t = f * p.dur, cool = 1 - u01((t - 1.4) / (p.dur - 1.4)), i, q; var n = 9, k = out(u01(t / 0.25));
