@@ -236,7 +236,7 @@ kind('md_stuck', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {   
   G.soft(g, X1, Y1 + 1, 8, '#05070c', 0.9, 0.5); if (el < 0.8) G.glow(g, X1, Y1, 9, '#ffb070', 0.9 * (1 - el / 0.8)); if (Math.abs(tr) > 0.02) G.flare(g, X1 - p.s * 4, Y1 - 52, 7, MD.lit, min(1, Math.abs(tr) * 9), 0.3);
   g.restore();
 } });
-kind('md_pit', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {      // 창 둘레의 갈라진 금과 쇠빛 불티. 금에서 새는 빛이 천천히 식는다
+kind('c2md_pit', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {      // 창 둘레의 갈라진 금과 쇠빛 불티. 금에서 새는 빛이 천천히 식는다
   var G = K.G; if (!G) return; var el = f * p.dur, a = 1 - u01((el - p.dur + 1.2) / 1.2), hot = 1 - u01(el / 1.7), o = G.out(el * 6), q = u01(el / (p.dur - 0.2)), R = p.r, i, X1 = x + p.s * 12, Y1 = y + 6;
   g.save(); g.globalAlpha *= a; G.soft(g, X1, Y1, R * 2.6, MD.k, 1, 0.6); G.soft(g, X1, Y1, R * 1.8, MD.k, 0.95, 0.6);
   for (i = 0; i < 9; i++) { var b = i * 0.7 + 0.2, P = [[X1, Y1]], j; for (j = 1; j <= 4; j++) { var bb = b + (hs(i * 5 + j, 6) - 0.5) * 0.7, d = R * (0.5 + 0.7 * hs(i, 2)) * j / 4 * o; P.push([X1 + cos(bb) * d, Y1 + sin(bb) * d * 0.56]); } bf(g, '#04060a', P, function (v) { return 2.8 * (1 - v); }); if (hot > 0) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha *= hot; bf(g, '#ff9c50', P, function (v) { return 1.2 * (1 - v); }); g.restore(); } }
@@ -252,7 +252,7 @@ two('mando', function (id, big, B) { var e = B[2], R = 42; reg(id, big, { motion
     B.forEach(function (t, i) { c.at(max(0, t - 0.26), function (c2) { if (c.mdCut) return; c2.sfx('swoosh'); c3keep(c, 'md', c2.fx('md_spear', { x: c.ux, y: c.uy, s: i % 2 ? -1 : 1, b: i * 1.9 + (c.s0 > 0 ? 2 : -1), r: 36 + i * 4, dur: 0.62 })); }); }); },
   cancel: c3cut('md'),
   beat: function (c, i, L) { var G = K.G, P = [];
-    if (L) { c3keep(c, 'md', c.fx('md_pit', { x: c.ux, y: c.uy, s: c.s0, r: 34, dur: 2.8 })); c3keep(c, 'md', c.fx('md_stuck', { x: c.ux, y: c.uy, s: c.s0, dur: 2.7 })); c3keep(c, 'md', c.fx('md_slam', { x: c.ux, y: c.uy, s: c.s0, r: R + 8, dur: 0.9 })); }
+    if (L) { c3keep(c, 'md', c.fx('c2md_pit', { x: c.ux, y: c.uy, s: c.s0, r: 34, dur: 2.8 })); c3keep(c, 'md', c.fx('md_stuck', { x: c.ux, y: c.uy, s: c.s0, dur: 2.7 })); c3keep(c, 'md', c.fx('md_slam', { x: c.ux, y: c.uy, s: c.s0, r: R + 8, dur: 0.9 })); }
     if (!i) c.at(big ? 0.06 : 0.02, function (c2) { if (c.mdCut) return; var F = K.near({ units: Object.keys(c.V.vu).map(function (k) { return c.V.vu[k].u; }).filter(Boolean) }, c.u, 5, c.u, true).sort(function (a, b) { return (b.role === 'boss') - (a.role === 'boss') || b.hp - a.hp; }).slice(0, big ? 3 : 1); F.forEach(function (v, j) { if (big) c3keep(c, 'md', c2.fx('md_bird', { x: c.ux, y: c.uy, tid: v.id, lx: v.x, ly: v.y, b: j - 1, dur: 0.5 })); if (!j) c3keep(c, 'md', c2.fx('md_rope', { x: c.ux, y: c.uy, tid: v.id, lx: v.x, ly: v.y, dur: big ? 0.6 : 0.55 })); }); c2.sfx(big ? 'whirl' : 'hook'); });
     c.hits(function (x, y) { P.push([(x - c.ux) * 16, (y - c.uy) * 16]); bits(c, x, y, [MD.st, MD.y], 2); }, 6);
     if (P.length) c3keep(c, 'md', c.fx('c3_nick', { x: c.ux, y: c.uy, pts: P, cc: MD.st, c2: MD.y, an: i * 1.9 + 0.6, R: L ? 15 : 12, dur: 0.28 }));
