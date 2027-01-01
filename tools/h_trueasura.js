@@ -7,7 +7,7 @@ A.equal(secret,'sword.trueasura'); A.equal(sid,'asura_true');
 A.equal(R.info(null,true).name,'真아수라파천검'); A.equal(b.name,'真아수라파천무');
 A.equal(R.info(null).name,'아수라파천검'); A.equal(a.name,'아수라파천무');
 A.equal(R.info(null,true).stats,R.info(null).stats);
-for(const k of ['mp','tick','cd','tg','rng','beats']) A.deepEqual(a[k],b[k]);
+for(const k of ['mp','tick','cd','tg','area','beats']) A.deepEqual(a[k],b[k]);      // 8.9.24: 제 둘레 7칸 (rng 대신 area)
 A.deepEqual(a.eff.map(e=>e.t==='dmg'?{...e,afterDef:1.5}:e),b.eff);
 const s=D.newSave('시연','inf'), c=s.chars[s.hero];
 A(!R.has(s,true));A(!R.has(s));A(!Object.keys(D.UNIQ.sword).includes('trueasura'));
@@ -53,8 +53,10 @@ function strike(key,def) {
   A(demo.cast());
   for(let i=0;i<70;i++)m.update(.03);
   const events=m.drain(),hits=events.filter(e=>e.t==='hit');
-  A.equal(hits.length,6);A.equal(new Set(hits.map(e=>e.id)).size,1);
-  A(events.some(e=>e.t==='gauge'&&e.v===-25));
+  // 8.9.24: 둘레 7칸의 적 모두를 다섯 번 친다. 적마다 같은 순서로 견준다.
+  const foes=new Set(hits.map(e=>e.id)).size;
+  A(foes>=2);A.equal(hits.length,5*foes);
+  A(events.filter(e=>e.t==='gauge'&&e.v===-25).length===foes);
   return hits.map(h=>h.v);
 }
 for(const def of [0,20,160,1000]){
@@ -62,4 +64,4 @@ for(const def of [0,20,160,1000]){
   console.log(def,plain,enhanced);
   A.deepEqual(enhanced,plain.map(x=>Math.round(x*1.5)));
 }
-console.log('PASS 한 자루만 지급, 칼무덤·제물 제외, 10병과, 강화·계승, 방어 적용 후 여섯 타 피해와 게이지');
+console.log('PASS 한 자루만 지급, 칼무덤·제물 제외, 10병과, 강화·계승, 방어 적용 후 다섯 타 피해와 게이지');

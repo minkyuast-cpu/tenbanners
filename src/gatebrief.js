@@ -26,7 +26,7 @@ function shape(s) {
   if (s.tg === 'row') return '가로 한 줄';
   if (s.tg === 'dir') return '앞으로 ' + s.len + '칸' + (s.cone ? ' 부채꼴' : '');
   if (s.tg === 'self' && !s.area) return '보스 자신';
-  var n = { adj: '바로 옆 여덟 방향', cross: '긴 십자', ring: '고리 모양', r1: '둘레 1칸', r2: '둘레 2칸', r3: '둘레 3칸', r4: '둘레 4칸' }[s.area] || '한 칸';
+  var n = { adj: '바로 옆 여덟 방향', cross: '긴 십자', ring: '고리 모양', r1: '둘레 1칸', r2: '둘레 2칸', r3: '둘레 3칸', r4: '둘레 4칸', sq3: '둘레 가로세로 7칸' }[s.area] || '한 칸';
   if (s.tg === 'multi') return '최대 ' + s.n + '명 · 한 명마다 ' + n;
   if (s.tg === 'self') return '보스 ' + n;
   return (s.leap ? '뛰어들어 ' : '') + (s.rng ? (s.rng[0] === s.rng[1] ? s.rng[1] : s.rng.join('~')) + '칸 거리 · ' : '') + n;
