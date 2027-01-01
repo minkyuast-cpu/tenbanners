@@ -4,8 +4,8 @@ const A = require('assert').strict, D = require('./load')(), R = D.asura;
 const id = R.id, sid = R.sid, s = D.newSave('시연','inf'), c = s.chars[s.hero];
 const other = D.newSave('미당첨','cav'), gold = s.gold;
 A.equal(R.info(s).skill,'아수라파천무');
-A.deepEqual(Array.from(D.SKILLS[sid].beats),[.30,.50,.70,.90,1.30]);      // 8.9.24: 같은 박자의 네 칼, 두 배의 박자 뒤에 내려찍기
-A.equal(D.SKILLS[sid].tg,'self');A.equal(D.SKILLS[sid].area,'sq3');
+A.deepEqual(Array.from(D.SKILLS[sid].beats),[.60,1.00,1.40,1.80,2.20,3.00]);      // 8.9.25: 같은 박자의 다섯 칼, 두 배의 박자 뒤에 내려찍기
+A.equal(D.SKILLS[sid].tg,'self');A.equal(D.SKILLS[sid].area,'disc5');
 A.equal(R.has(s),false);
 A(!Object.keys(D.UNIQ.sword).includes('asura'));
 A(!D.legDex(s).some(x=>x.id===id));
@@ -66,14 +66,14 @@ A.equal(caster.mp,0);
 A.equal(caster.uc,0);
 A.equal(sim.cast(caster,sid,null),false);
 caster.busy=1e6;
-for(let i=0;i<70;i++)run.sim.update(.03);
+for(let i=0;i<125;i++)run.sim.update(.03);
 const out=run.sim.drain(), hits=out.filter(e=>e.t==='hit'), beats=out.filter(e=>e.t==='beat');
 A.equal(out.filter(e=>e.t==='ult').length,1);
-// 8.9.24: 제 둘레 가로세로 7칸의 적을 모두 다섯 번 친다. 게이지도 맞은 적마다 깎인다.
-const inArea=sim.units.filter(u=>u.side==='enemy' && Math.abs(u.x-caster.x)<=3 && Math.abs(u.y-caster.y)<=3).map(u=>u.id);
+// 8.9.25: 제 둘레 지름 11칸 원 안의 적을 모두 여섯 번 친다. 게이지도 맞은 적마다 깎인다.
+const inArea=sim.units.filter(u=>u.side==='enemy' && (u.x-caster.x)**2+(u.y-caster.y)**2<=30.25).map(u=>u.id);
 A(inArea.length>=2 && inArea.includes(target.id));
-A.equal(hits.length,5*inArea.length);
-A(inArea.every(id=>hits.filter(e=>e.id===id).length===5));
-A.deepEqual(beats.map(e=>e.i),[0,1,2,3,4]);
+A.equal(hits.length,6*inArea.length);
+A(inArea.every(id=>hits.filter(e=>e.id===id).length===6));
+A.deepEqual(beats.map(e=>e.i),[0,1,2,3,4,5]);
 A(inArea.every(id=>out.some(e=>e.t==='gauge' && e.id===id && e.v===-25)));
-console.log('PASS 아수라파천검 단독 지급, 도감, 칼무덤·제물 제외, 장착, 강화, 저장 복원, 아수라파천무 둘레 7칸 5타');
+console.log('PASS 아수라파천검 단독 지급, 도감, 칼무덤·제물 제외, 장착, 강화, 저장 복원, 아수라파천무 둘레 원 11칸 6타');

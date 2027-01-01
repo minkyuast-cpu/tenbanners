@@ -798,7 +798,7 @@ P.diamond = function (cx, cy, r) {
 // 기술이 닿는 칸 (tx,ty: 겨눈 칸 또는 대상의 칸)
 // 2.3.0: 큰 몸 둘레의 칸 — r: 몸에서 r 칸 안(마름모처럼) · adj: 몸에 닿는 여덟 방향 한 겹 · cross: 몸의 네 변에서 곧게 3칸 · ring: r0 ~ r 칸 띠
 P.rectArea = function (u, area, r0) {
-  var out = [], W = u.fw || 1, H = u.fh || 1, x, y, d, r = area === 'r1' ? 1 : area === 'r2' ? 2 : area === 'r3' ? 3 : area === 'r4' ? 4 : area === 'ring' ? 3 : area === 'sq3' ? 3 : area === 'adj' ? 1 : 0;
+  var out = [], W = u.fw || 1, H = u.fh || 1, x, y, d, r = area === 'r1' ? 1 : area === 'r2' ? 2 : area === 'r3' ? 3 : area === 'r4' ? 4 : area === 'ring' ? 3 : area === 'disc5' ? 5 : area === 'adj' ? 1 : 0;
   if (area === 'cross') {
     for (x = u.x; x < u.x + W; x++) for (var i = 1; i <= 3; i++) { if (this.inb(x, u.y - i)) out.push([x, u.y - i]); if (this.inb(x, u.y + H - 1 + i)) out.push([x, u.y + H - 1 + i]); }
     for (y = u.y; y < u.y + H; y++) for (var k = 1; k <= 3; k++) { if (this.inb(u.x - k, y)) out.push([u.x - k, y]); if (this.inb(u.x + W - 1 + k, y)) out.push([u.x + W - 1 + k, y]); }
@@ -807,7 +807,7 @@ P.rectArea = function (u, area, r0) {
   for (y = u.y - r; y < u.y + H + r; y++) for (x = u.x - r; x < u.x + W + r; x++) {
     if (!this.inb(x, y)) continue;
     if (area === 'adj') { if (x >= u.x && x < u.x + W && y >= u.y && y < u.y + H) continue; out.push([x, y]); continue; }
-    if (area === 'sq3') { out.push([x, y]); continue; }      // 8.9.24: 몸에서 세 칸까지의 네모
+    if (area === 'disc5') { var qx0 = x < u.x ? u.x - x : x > u.x + W - 1 ? x - (u.x + W - 1) : 0, qy0 = y < u.y ? u.y - y : y > u.y + H - 1 ? y - (u.y + H - 1) : 0; if (qx0 * qx0 + qy0 * qy0 <= 30.25) out.push([x, y]); continue; }      // 8.9.25: 몸에서 다섯 칸 반까지의 원
     d = dt(x, y, u);
     if (d > r || (area === 'ring' && d < (r0 || 2))) continue;
     out.push([x, y]);
@@ -845,8 +845,8 @@ P.areaTiles = function (u, S, tx, ty, ride) {
     case 'r3': return this.diamond(tx, ty, 3);
     case 'r4': return this.diamond(tx, ty, 4);
     case 'ring': return this.diamond(tx, ty, 3).filter(function (t) { return Math.abs(t[0] - tx) + Math.abs(t[1] - ty) >= (S.r0 || 2); });
-    case 'sq3':      // 8.9.24: 가로세로 7칸 네모 (아수라파천무)
-      for (var qy = -3; qy <= 3; qy++) for (var qx = -3; qx <= 3; qx++) if (this.inb(tx + qx, ty + qy)) out.push([tx + qx, ty + qy]);
+    case 'disc5':      // 8.9.25: 지름 11칸의 원 (아수라파천무). 가운데 칸에서 다섯 칸 반 안
+      for (var qy = -5; qy <= 5; qy++) for (var qx = -5; qx <= 5; qx++) if (qx * qx + qy * qy <= 30.25 && this.inb(tx + qx, ty + qy)) out.push([tx + qx, ty + qy]);
       return out;
     case 'adj':
       for (var ay = -1; ay <= 1; ay++) for (var ax = -1; ax <= 1; ax++) if ((ax || ay) && this.inb(tx + ax, ty + ay)) out.push([tx + ax, ty + ay]);

@@ -11,7 +11,7 @@ DS.thirdShape = function (s) {
   if (s.area === 'all') return '적 전체';
   if (s.area === 'ring') return '고리 2~3칸';
   if (s.area === 'cross') return '십자 3칸';
-  if (s.area === 'sq3') return '내 둘레 네모 7칸';
+  if (s.area === 'disc5') return '내 둘레 원 11칸';
   if (s.fist) return '접근 연타';
   if (s.leap) return '도약 ' + s.rng[1] + '칸';
   return (s.tg === 'self' ? '내 둘레 ' : '반경 ') + s.area.slice(1) + '칸';
