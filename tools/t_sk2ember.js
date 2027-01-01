@@ -262,6 +262,124 @@ module.exports = async function (page, shot, L) {
         });
         check(at(last, 'tg_ground').length === (big ? 0 : 1), '기본 막타에 땅을 쪼개기');
       },
+      storm({big, all, at, frames, check}) {
+        const [cloud] = all('st_cloud'), [bolt] = at(1, 'st_jump'), [back] = at(2, 'st_jump');
+        const chain = frames[1].filter(e => e.t === 'chain');
+        check(cloud?.big === big && cloud.rain != null && !at(0, 'st_jump').length, '먼저 젖은 뒤 벼락');
+        check(chain.length > 0 && bolt?.pts.length === 1 + chain.length && !bolt.back, '튄 적 수만큼 번개');
+        check(big ? back?.back && back.from === bolt?.pts.at(-1) : !back, '각성 벼락은 마지막 적에서 되돌아오기');
+      },
+      jonsnow({big, all, at, beats, zone, check}) {
+        const [ice] = all('jon_field');
+        check(ice && zone && ice.zid === zone.zid && ice.dur === zone.dur &&
+          JSON.stringify(ice.tiles) === JSON.stringify(zone.tiles), '실제 눈보라가 남은 칸과 시간');
+        check(at(0, 'jon_ridge')[0]?.big === big && all('jon_wolf').length === +big, '얼음 능선과 각성 때만 도는 흰 늑대');
+        check(at(beats.length - 1, 'jon_cleave')[0]?.big === big, '마지막에 내리긋는 칼날');
+      },
+      nobara({big, all, at, beats, check}) {
+        const [doll] = all('nb_doll');
+        check(doll?.fin && doll.next === beats.length && all('nb_nail').length === 3, '못 세 개와 망치');
+        beats.forEach((e, i) => {
+          const [p] = at(i, i < 3 ? 'nb_nail' : 'nb_echo');
+          check(p?.tid === e.ids[0] && p.big === big && (i < 3 ? p.ring != null : p.fin === e.last), '못과 울림이 닿은 적 ' + i);
+        });
+      },
+      alexander({big, all, at, beats, check}) {
+        const [loop] = at(0, 'q4al_knot'), [blade] = at(0, 'q4al_sword');
+        const end = beats.length - 1;
+        check(loop?.n === (big ? 3 : 2) && (big ? !blade : blade?.strike), '매듭 수와 한 칼');
+        check(at(end, 'q4al_cut')[0]?.big === big && all('q4al_ride').length === (big ? 2 : 1), '매듭이 끊기는 때와 돌진');
+        if (big) {
+          for (let i = 1; i <= end; i++) check(at(i, 'q4al_stab').length === 1, '창이 닿는 때 ' + i);
+          check(at(end, 'q4al_stab')[0]?.big && at(3, 'q4al_ride')[0]?.pass, '각성 마지막 돌진');
+        }
+      },
+      nightingale({big, all, at, frames, check}) {
+        check(all('ng_lamps')[0]?.big === big && all('night_glow').length > 0, '첫 등불과 집중 치료');
+        frames.forEach((events, i) => {
+          const healed = [...new Set(events.filter(e => e.t === 'heal' && e.v > 0 && !e.drain).map(e => e.id))];
+          const tid = events.find(e => e.t === 'mend')?.tid;
+          const rings = at(i, 'ng_mend'), focus = at(i, 'night_glow');
+          check(healed.length ? JSON.stringify(rings[0]?.to) === JSON.stringify(healed) : !rings.length, '실제 회복한 아군 ' + i);
+          check(healed.includes(tid) ? focus[0]?.tid === tid : !focus.length, '집중 치료를 받은 자리 ' + i);
+        });
+        const [speed] = at(0, 'ng_quick');
+        check(speed?.buffs.length && speed.buffs.every(b => b.p === (big ? 30 : 20)), '빠른 공격이 남은 동안의 심지');
+      },
+      stark({all, at, beats, big, check}) {
+        const [axe] = all('stark_axe');
+        check(axe?.big === big && axe.done && axe.n === (big ? 3 : 1), '도끼를 내려친 횟수');
+        beats.forEach((e, i) => {
+          const [split] = at(i, 'stark_rift'), [vent] = at(i, 'stark_vent');
+          const tip = e.tiles.at(-1);
+          check(split?.len === e.tiles.length && split.fin === e.last, '판정 칸에 맞춘 바위 틈 ' + i);
+          check(e.last ? vent?.x === tip[0] && vent.y === tip[1] : !vent, '마지막 칸에서만 분출 ' + i);
+        });
+      },
+      akainu({big, all, at, beats, check, zone, skill}) {
+        const [sea] = all('ak_sea'), [rain] = at(1, 'ak_hail');
+        check(zone && sea && sea.zid === zone.zid && sea.dur === zone.dur &&
+          JSON.stringify(sea.tiles) === JSON.stringify(zone.tiles), '용암이 남는 칸과 시간');
+        check(big ? rain?.dur === skill.beats[2] - skill.beats[1] : !rain, '두 번째 분출부터 유성까지');
+        beats.forEach((e, i) => {
+          const [p] = at(i, 'ak_vent');
+          check(p?.beat === i && p.big === big, '분화구 ' + i);
+        });
+      },
+      seosan({big, all, at, check, v, frames, skill}) {
+        const [ring] = at(0, 'ss_beads'), state = ring?.ss;
+        check(state?.big === big && ring.dur === skill.eff[2].dur && all('ss_swords').length === +big, '염주 수명과 검');
+        const guards = frames[0].filter(e => e.t === 'buff' && e.s === 'ctr');
+        check(guards.length && state?.gifts.length === guards.length, '실제 반격을 얻은 사람 수');
+        for (const {id} of guards) {
+          const w = v.vu[id], attire = D.ultMotion.worn(v, w);
+          check(attire && attire.a === state && attire.buff === w.u.buffs.ctr && !attire.riposte, '실제 반격 전 염주만 착용');
+          if (!attire) continue;
+          w.u.buffs.ctr = {...attire.buff};
+          check(!D.ultMotion.worn(v, w), '다른 반격으로 바뀌면 염주 풀기');
+        }
+      },
+      saruman({big, all, at, beats, check}) {
+        const [call] = all('sm_voice'), [pull] = at(0, 'sm_pull');
+        check(call && pull && call.x === pull.x && call.y === pull.y && pull.big === big, '같은 곳으로 이끄는 목소리');
+        for (let i = 1; i < beats.length; i++) {
+          const [p] = at(i, big ? 'sm_fire' : 'sm_quake');
+          check(p && p.fin === beats[i].last && p.pts.length === beats[i].ids.length, '지진과 불이 닿은 곳 ' + i);
+        }
+      },
+      curie({big, all, at, zone, history, skill, check}) {
+        const [glass] = all('cu_vial'), [shards] = at(0, 'cu_shatter'), [light] = at(0, 'cu_glow');
+        check(glass && shards && !shards.fin && light?.big === big && shards.x === light.x && shards.y === light.y, '약병이 깨진 자리');
+        const hazard = history.find(e => e.t === 'hazard' && e.k === 'poison');
+        check(light?.dur === skill.eff[2].dur && light.cells.length > 0 && light.cells.length === hazard?.tiles.length, '빛이 남는 시간');
+        const waves = all('cu_pulse');
+        check(big ? zone && waves.length === 4 && waves.every(p => p.zid === zone.zid) : !zone && !waves.length, '각성 때만 기력을 빼앗는 파동');
+        check(all('cu_shatter').filter(p => p.fin).length === +big, '각성 때만 마지막에 빛나는 결정');
+      },
+      goni({big, all, at, beats, check}) {
+        check(all('go_mat').length === 1 && all('go_peek').length === 1 && all('go_fly').length === 3, '담요를 편 뒤 세 번 던지는 패');
+        check(all('go_last').length === +big && all('go_moon').length === +big, '각성 때 마지막 패에서 나오는 달');
+        beats.forEach((e, i) => {
+          const hits = at(i, 'go_stamp');
+          check(hits.length === e.ids.length && hits.every(p => p.idx === i && e.ids.includes(p.tid)), '패가 닿은 적 ' + i);
+        });
+      },
+      hisoka({big, all, at, check}) {
+        const [wind] = all('hi_reel'), [snap] = at(1, 'hi_snap');
+        check(wind?.big === big && snap?.big === big && !at(0, 'hi_snap').length, '두 번째 박자에 줄 당김');
+        check(all('hi_gum').length >= 2, '껌으로 이은 적');
+        check(all('hi_cloth').length === +big && all('hi_rock').length === +big, '각성 때만 천을 걷고 바위를 당김');
+      },
+      luffy({big, all, at, skill, beats, check}) {
+        const salvo = all('lf_fists');
+        check(salvo.length === 6 && salvo[0].i === -1 && salvo[0].span === skill.beats[0], '첫 주먹을 당기는 구간');
+        check(beats.length === 5, '주먹 다섯 묶음');
+        beats.forEach((e, i) => {
+          const a = at(i, 'lf_fists'), p = a[0];
+          check(a.length === 1 && p.i === i && p.tid === e.ids[0] && p.fire === big, '실제 표적에 주먹 ' + i);
+          check(p?.fin === e.last && e.last === (i === 4), '끝에만 손바닥 ' + i);
+        });
+      },
     };
 
     const cancelled = [
@@ -272,7 +390,11 @@ module.exports = async function (page, shot, L) {
       'nl_bloom', 'hu_moth', 'hu_queen', 'jk_land', 'ea_guard', 'ea_block_go',
       'ky_road', 'zf_roar', 'gw_charge', 'gw_stele', 'ag_freeze', 'ag_eyes',
       'ag_cold', 'ag_hand', 'hw_blade', 'hk_salvo', 'hk_fuse', 'hk_smoke',
-      'tg_ground', 'tg_mark'
+      'tg_ground', 'tg_mark',
+      'st_jump', 'jon_field', 'jon_wolf', 'jon_ridge', 'jon_cleave', 'nb_nail', 'nb_echo',
+      'q4al_knot', 'q4al_stab', 'q4al_cut', 'ng_mend', 'night_glow', 'ng_quick', 'stark_rift', 'stark_vent',
+      'ak_sea', 'ak_vent', 'ak_hail', 'ak_slag', 'ss_beads', 'sm_pull', 'sm_quake', 'sm_fire',
+      'cu_glow', 'cu_pulse', 'cu_shatter', 'go_fly', 'go_last', 'go_moon', 'go_stamp', 'hi_gum', 'hi_rock', 'hi_snap'
     ];
     function run(id, big, cancel, openLane = false) {
       const w = D.WI[id], sid = D.wiUlt(id, big), skill = D.SKILLS[sid];
@@ -293,7 +415,7 @@ module.exports = async function (page, shot, L) {
       const all = kind => [...seen].filter(p => p.k === kind);
       const at = (i, kind) => (batch[i] || []).filter(p => p.k === kind);
       let stopped = false, zone;
-      const end = 115;
+      const end = id === 'curie' ? 185 : 115;
       for (let frame = -10; frame <= end; frame++) {
         m.update(.04);
         if (!frame) check(s.cast(), '첫 시전');
@@ -321,7 +443,10 @@ module.exports = async function (page, shot, L) {
           history.filter(e => e.t === 'leap').length === +openLane, '막힌 끝칸과 열린 끝칸');
       }
       if (!cancel) tests[id]({big, all, at, skill, beats, history, pulses, check, zone, frames, turns, v, wearer:v.vu[m.heroId]});
-      else check(cancelled.every(k => !all(k).length), '중단 뒤 남은 타격');
+      else {
+        check(cancelled.every(k => !all(k).length), '중단 뒤 남은 타격');
+        if (id === 'luffy') check(all('lf_fists').every(p => p.i === -1 && p.t >= p.dur), '당기던 주먹 회수');
+      }
     }
     for (const id of Object.keys(tests)) for (const big of [false, true]) {
       run(id, big, false); run(id, big, true);

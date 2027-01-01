@@ -238,7 +238,6 @@ function follow(V, p) { var w = p.tid != null && V.vu ? V.vu[p.tid] : null; if (
 function open(c) { if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c); return c; }
 function both(id, fn) { [false, true].forEach(function (big) { var S = DS.SKILLS[DS.wiUlt(id, big)]; if (S) fn(big, S, S.beats || [0.3]); }); }
 function px(V, id) { var w = V.vu && V.vu[id]; return w ? [w.x * 16 + 8, w.y * 16 + 4] : null; }
-function allies(c) { var to = [], id, w; for (id in c.V.vu) { w = c.V.vu[id]; if (to.length < 8 && w.u && !w.u.dead && w.u.side === c.u.side && w.u.role !== 'summon' && !(w.dying >= 0)) to.push(w.u.id); } return to; }
 
 // ── 아쿠아맨: 직선으로 쏟아져 지나가는 은빛 물고기 떼의 띠 ──
 var AK = { s: '#c8dcf0', s2: '#9ab8d8', d: '#2a4a6a', w: '#4a8ab8', fo: '#e8f6ff' };
@@ -318,15 +317,171 @@ both('robinhood', function (big, S, B) {
     beat: function (c, i, L) { var to = []; c.hits(function (x, y, k, u) { if (u) to.push(u.id); }, 4); if (!to.length) { var t = tgt(c); if (t.id != null) to.push(t.id); } c.fx('rh_shot', { x: c.ux, y: c.uy, to: to, split: big && L, dur: 0.75 }); c.sfx('arrow').shake(L ? 0.24 : 0.12); } });
 });
 
-// ── 나이팅게일: 다친 아군 곁마다 켜지는 등불 ──
-var NG = { y: '#ffd27a', w: '#fff8e8', d: '#6a5a3a', k: '#3a3a5a' };
-function lamp(g, x, y, s, fl) { frame(g, x, y, 0, function () { g.scale(s, s); g.globalAlpha *= 0.35; g.fillStyle = NG.y; el(g, 0, 0, 10 + fl, 10 + fl); g.fill(); g.globalAlpha /= 0.35; g.fillStyle = NG.d; poly(g, [-4, -6, 4, -6, 5, 4, -5, 4]); g.fillStyle = NG.y; poly(g, [-3, -5, 3, -5, 4, 3, -4, 3]); g.fillStyle = NG.w; el(g, 0, -1, 1.4, 2.4 + fl * 0.2); g.fill(); g.strokeStyle = NG.d; g.lineWidth = 1; g.beginPath(); g.arc(0, -8, 3, PI, 0); g.stroke(); }); }
-X.kind('ng_lamps', { L: 1, draw: function (g, p, f, time, V) { var a = fade(f, 0.88); g.save(); p.to.forEach(function (id, k) { var q = px(V, id); if (!q) return; var on = u01((f - k * 0.06) / 0.15), fl = V.calmN ? 0 : sin(time * 7 + k) * 1.2; if (on <= 0) return; g.globalAlpha = a * on; lamp(g, q[0] + 10, q[1] - 18, k < p.big ? 1.8 : 1.3, fl); }); if (p.big > 1) { var e = out(u01(f / 0.3)); g.globalAlpha = a * 0.5; g.strokeStyle = NG.y; g.lineWidth = 2.4; el(g, p.hx, p.hy + 4, 60 * e, 24 * e); g.stroke(); g.globalAlpha = a; lamp(g, p.hx, p.hy - 40, 2.6 * e, V.calmN ? 0 : sin(time * 5) * 2); } g.restore(); } });
+// ── 나이팅게일: 첫 불은 손잡이에 달린 한 등. 각성하면 빛살 사이로 작은 등이 갈라진다 ──
+var ngGold='#ffcd55', ngHot='#ffffda', ngMint='#7cfff3', ngBrass='#2b1934';
+// 유리와 등갓은 구워 두고, 심지 끝만 바람에 따라 기울인다.
+function ngLamp(g,x,y,s,lean,big) {
+  var cv=big ? ngLamp.blue : ngLamp.red, i, j, k;
+  if(!cv) {
+    var rows=['.....00000.....','....0300030....','....0.....0....','....0.....0....','.....00000.....',
+      '....0355220....','...032111220...','.0035333332200.','032222222222210','.0014444444100.',
+      '..02544444420..','.0205444444020.','.0305444444010.','.0304444444010.','.0204444444020.',
+      '..01444044410..','..00333222200..','...011111110...','..03533222210..','.0322221111120.','.0000000000000.'];
+    var pal=[ngBrass,big?'#185070':'#7a3626',big?'#1aacbb':'#d67026',ngGold,big?ngMint:'#ffab36',ngHot];
+    cv=document.createElement('canvas'); cv.width=15; cv.height=21;
+    var h=cv.getContext('2d');
+    for(i=0;i<21;i++) for(j=0;j<15;j++) if((k=rows[i][j])!=='.'){h.fillStyle=pal[k];h.fillRect(j,i,1,1);}
+    if(big) ngLamp.blue=cv; else ngLamp.red=cv;
+  }
+  g.save(); g.translate(x,y); g.scale(s,s); g.rotate(lean); g.imageSmoothingEnabled=false;
+  g.fillStyle=big?'#6cefff26':'#ffa12f36';
+  el(g,0,0,12,12); g.fill(); el(g,0,0,9,9); g.fill();
+  g.drawImage(cv,-7.5,-12);
+  g.fillStyle=ngHot; g.fillRect(-1.5,0,3,3); g.fillRect(-.5,-2,1,4);
+  g.fillRect(lean>0?.5:-1.5,-1,1,2); g.restore();
+}
+function ngLive(V,id) {
+  var w=V.vu[id]; return w&&w.u&&!w.gone&&!w.u.dead&&!w.u.veil ? w : null;
+}
+// 지난 박자에서 새 자리까지 금실을 당긴다. 같은 이가 다시 받으면 등불만 살짝 튄다.
+function ngFlight(g,V,p,u,x,y,q,index,back) {
+  var v=ngLive(V,u), a=V.calmN?1:out(u01(q)), big=p.big;
+  if(!v) return;
+  if(back) a=1-back*back*(3-2*back);
+  var dx=v.x*16+8+(v.x<=p.x?-16:16)-x, dy=v.y*16+4+(v.y>p.y?13:-12)-y;
+  var bx=dx*.5-10, by=dy*.5-(index%2?-12:15);
+  if(!V.calmN&&(q<1.6||back)) {
+    g.save(); g.globalAlpha*=back?sin(back*PI):u01(1.6-q); g.beginPath(); g.moveTo(x,y);
+    g.quadraticCurveTo(x+bx,y+by,x+dx,y+dy);
+    g.strokeStyle=big?'#259fa9':'#d97326'; g.lineWidth=2.5; g.stroke();
+    g.strokeStyle=ngHot; g.lineWidth=.8; g.stroke(); g.restore();
+  }
+  x+=2*a*(1-a)*bx+a*a*dx; y+=2*a*(1-a)*by+a*a*dy;
+  ngLamp(g,x,y,big?.77:1.15,V.calmN?0:sin(PI*q)*.3/(1+q),big);
+  if(!big) {p.lx=x;p.ly=y;}
+}
+X.kind('ng_lamps',{L:1,ink:true,draw:function(g,p,f,time,V){
+  var w=ngLive(V,p.by); if(!w) return;
+  var big=p.big, calm=V.calmN, t=p.t, up=calm?1:out(u01(t/.32)), a=fade(f,.81);
+  var x=w.x*16+8+p.dir*(11+up*(big?25:15)), y=w.y*16+1-18*up;
+  var pulse=calm?0:1-u01((t-p.beat)*2.7), i;
+  // 끝 박자에 회복할 이가 없어도, 나간 불은 거두되 새로 빛을 쏘지 않는다.
+  var back=calm||!p.recall?0:u01((t-p.recall)/.38);
+  g.save(); g.globalAlpha=a;
+  if(big) {
+    for(i=0;i<p.to.length;i++) ngFlight(g,V,p,p.to[i],x,y,(t-p.at[i])/.29,i,back);
+    // 여덟 면 렌즈가 벌어지며 각 면의 긴 빛과 짧은 빛이 번갈아 뻗는다.
+    g.save(); g.translate(x,y); g.rotate(calm?0:t*1.4+back*back*1.7);
+    var m=(V.lite||calm)?4:8;
+    for(i=0;i<m;i++) {
+      var r=up*((i%2?21:28)+(p.fin?18:9)*pulse+8*sin(back*PI))*(1-back*back);
+      g.rotate(2*PI/m); g.fillStyle='#17577c'; g.globalAlpha=.8*a;
+      poly(g,[5,-6,r*.72,-4,r,0,r*.72,4,5,6]);
+      g.globalAlpha=a; g.fillStyle=i%2?ngGold:ngMint;
+      poly(g,[8,-4,r*.72,-3,r,0,8,1]); g.fillStyle=ngHot;
+      g.fillRect(r-2,-1,4,2);
+      if(!calm&&!V.lite){g.fillRect(r+3,-.5,2,1);g.fillRect(r*.6,3,5,1);}
+    }
+    g.restore();
+  }
+  if(!big && p.at.length) {
+    ngFlight(g,V,p,p.tid,back?x:p.sx,back?y:p.sy,(t-p.at[0])/.28,p.round,back);
+  } else {
+    p.lx=x; p.ly=y;
+    ngLamp(g,x,y,(big?1.55:1.27)*(.4+.6*up)+pulse*.16,calm?0:sin(t*11)*.12,big);
+  }
+  g.restore();
+}});
+// 빛 웅덩이는 실제로 체력이 오른 발밑에만. 집중 치료는 빛이 한 번 더 솟는다.
+X.kind('ng_mend',{L:0,ink:true,draw:function(g,p,f,time,V){
+  var a=fade(f,.2), r=V.calmN?11:6+out(f)*(p.fin?20:11);
+  g.save();
+  for(var i=0;i<p.to.length;i++){
+    var w=ngLive(V,p.to[i]); if(!w) continue;
+    var x=w.x*16+8,y=w.y*16+13;
+    el(g,x,y,r,r*.36); g.fillStyle=p.big?ngMint:ngGold; g.globalAlpha=.32*a; g.fill();
+    g.strokeStyle=ngHot; g.lineWidth=1.2; g.globalAlpha=a; g.stroke();
+    g.globalAlpha=.2*a; poly(g,[x-r*.65,y,x-5,y-24,x+5,y-24,x+r*.65,y]);
+  }
+  g.restore();
+}});
+X.kind('night_glow',{L:1,ink:true,draw:function(g,p,f,time,V){
+  var w=ngLive(V,p.tid); if(!w) return;
+  var a=fade(f,.45), q=V.calmN?.5:out(f), r=(p.fin?20:13)*q;
+  g.save(); g.translate(w.x*16+8,w.y*16+10);
+  for(var i=-1;i<=1;i+=2){
+    var x=i*(6+r*.7), y=-q*(p.fin?31:21);
+    g.globalAlpha=.7*a; g.fillStyle=p.big?ngMint:ngGold;
+    poly(g,[i*4,1,x+i*2,y,x,y+10,i*9,2]);
+    g.globalAlpha=a; g.fillStyle=ngHot;
+    g.fillRect(x-1,y-3,2,7); g.fillRect(x-3,y-1,6,2);
+  }
+  g.restore();
+}});
+// 가호가 다른 것으로 바뀌면 남은 시간과 관계없이 발치의 불씨도 거둔다.
+X.kind('ng_quick',{L:1,ink:true,draw:function(g,p,f,time,V){
+  g.save();
+  var alive=false;
+  for(var i=0;i<p.to.length;i++){
+    var w=ngLive(V,p.to[i]), b=p.buffs[i]; if(!w||w.u.buffs.quick!==b||b.t<=0) continue;
+    alive=true;
+    var x=w.x*16+15,y=w.y*16+10;
+    g.globalAlpha=.86*u01(b.t*2); g.fillStyle=ngBrass;
+    poly(g,[x-2,y-4,x+2,y-1,x-2,y+2]);
+    g.fillStyle=p.big?ngMint:ngGold; poly(g,[x-1,y-3,x+2,y-1,x-1,y+1]);
+  }
+  if(!alive) p.t=p.dur;
+  g.restore();
+}});
+function ngRead(c,ev,i) {
+  var b=ev[i], big=!!c.S.wa, to=[], quick=[], buffs=[], tid=null, hit=null, lamp=c.lamp, e, w;
+  if(!b.ids||!b.ids.length) return;
+  for(i++;i<ev.length;i++){
+    e=ev[i]; if(DS.ultMotion.beatBoundary(e.t)) break;
+    if(e.t==='mend') {
+      if(e.id!==c.u.id||e.dark||e.ward) break;
+      tid=e.tid;continue;
+    }
+    w=ngLive(c.V,e.id);
+    if(!w||w.u.side!==c.u.side||b.ids.indexOf(e.id)<0) continue;
+    if(e.t==='heal'&&e.v>0&&!e.drain){
+      if(tid===e.id) hit=w;
+      if(to.indexOf(e.id)<0&&to.length<8) to.push(e.id);
+    }
+    if(!b.i&&e.t==='buff'&&e.s==='quick'&&e.p>0&&w.u.buffs.quick&&w.u.buffs.quick.p===e.p&&quick.length<8){
+      quick.push(e.id); buffs.push(w.u.buffs.quick);
+    }
+  }
+  if(quick.length) c.fx('ng_quick',{big:big,to:quick,buffs:buffs,dur:buffs[0].t});
+  if(!to.length) return;
+  c.sfx('heal');
+  c.beams.push(c.fx('ng_mend',{big:big,fin:b.last,to:to,dur:b.last?.66:.38}));
+  if(hit) c.beams.push(c.fx('night_glow',{x:hit.x,y:hit.y,big:big,tid:tid,fin:b.last,dur:b.last?.68:.4}));
+  if(!lamp) return;
+  lamp.beat=lamp.t; lamp.fin=b.last;
+  if(big) {
+    for(i=0;i<to.length&&lamp.to.length<3;i++) if(lamp.to.indexOf(to[i])<0) {
+      lamp.to.push(to[i]); lamp.at.push(lamp.t);
+    }
+  } else {
+    lamp.tid=hit?tid:to[0]; lamp.round=b.i; lamp.at[0]=lamp.t;
+    lamp.sx=lamp.lx; lamp.sy=lamp.ly;
+  }
+}
 both('nightingale', function (big, S, B) {
-  var last = B[B.length - 1], dur = last + 0.9;
+  var dur=B[B.length-1]+.75;
   K.reg('nightingale', big, { motion: big ? '다친 이마다 등불을 켜 두기' : '등불을 들고 병실을 돌기',
-    cast: function (c) { open(c).dim(dur).castPose(NG.y).sfx('holy'); c.fx('ng_lamps', { to: allies(c), big: big ? 3 : 1, hx: c.ux * 16 + 8, hy: c.uy * 16 + 4, dur: dur }); },
-    beat: function (c, i, L) { c.sfx('heal'); } });
+    cast:function(c){
+      open(c).dim(dur).castPose(ngGold).sfx('holy');
+      c.lamp=c.fx('ng_lamps',{x:c.ux,y:c.uy,lx:c.ux*16+8,ly:c.uy*16+4,by:c.u.id,tid:c.u.id,dir:c.u.face<0?-1:1,big:big,beat:-1,to:[],at:[],dur:dur});
+      c.readBeat=ngRead; c.beams=[c.lamp]; c.grip={cast:c.v&&c.v.cast};
+    },
+    beat:function(c,i,last){if(last&&c.lamp) c.lamp.recall=c.lamp.t+.22;},
+    cancel:function(c){
+      DS.ultMotion.cancelPose(c,c.grip);
+      c.beams.forEach(function(p){if(p) p.t=p.dur;});
+    }
+  });
 });
 
 // ── 뉴턴: 끌려가는 땅의 눈금과 사과. 껍질과 잘린 단면을 같은 팔레트로 찍는다 ──

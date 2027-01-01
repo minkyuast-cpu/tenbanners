@@ -508,24 +508,160 @@ both('jangyeongsil', function (big) {
     cancel: function (c) { if (c.jy) c.jy.forEach(function (p) { if (p) p.stop = true; }); } };
 });
 
-// ── 서산대사: 바닥에 둥글게 놓인 큰 염주 알과 반투명 결계 ──
-kind('ss_beads', { L: 0, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, drop = out(u01(el / 0.5)), a = Math.min(1, (p.dur - el) / 0.6), R = p.r * 16 + 6, n = p.big ? 18 : 12, i, t = V.calmN ? 0 : time * 0.4;
-  g.save();
-  for (var ring = 0; ring < (p.big ? 2 : 1); ring++) { var RR = R * (1 - ring * 0.3); g.globalAlpha = a * 0.16; g.fillStyle = '#fff4d8'; g.beginPath(); g.ellipse(x, y + 4, RR, RR * 0.46, 0, 0, TAU); g.fill();
-    g.globalAlpha = a * 0.5; g.strokeStyle = '#d8b87a'; g.lineWidth = 1.2; g.stroke(); }
-  for (i = 0; i < n; i++) { var an = i / n * TAU + t, bx = x + cos(an) * R, by = y + 4 + sin(an) * R * 0.46 - (1 - drop) * 40; dot(g, bx, by, 3.2, '#5a3a20', a); dot(g, bx - 1, by - 1, 1.2, '#d8b87a', a); }
+// ── 서산대사: 염주를 던져 펼치면 붉은 실이 팽팽해지고, 칼이 결계를 받친다. ──
+var ssInk = '#201525', ssGold = '#ffc554', ssLight = '#fffad2', ssRed = '#da3330';
+function ssBox(g, c, x, y, w, h) { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); }
+var ssWood, ssSteel;
+// 나뭇결과 구멍, 칼등과 금빛 코등이는 처음 한 번만 그린다.
+function ssPrint(blade) {
+  var cv = document.createElement('canvas'), g = cv.getContext('2d'), r = ssBox;
+  cv.width = 13; cv.height = blade ? 34 : 11;
+  if (!blade) {
+    r(g, ssInk, 3, 0, 5, 11); r(g, ssInk, 1, 1, 9, 9); r(g, ssInk, 0, 3, 11, 5);
+    r(g, '#642238', 2, 2, 7, 7); r(g, '#ac4825', 1, 3, 8, 4); r(g, '#e5792c', 2, 2, 6, 3);
+    r(g, ssGold, 3, 1, 4, 1); r(g, ssLight, 2, 3, 2, 2); r(g, ssGold, 4, 2, 2, 1);
+    r(g, '#f79738', 2, 6, 2, 1); r(g, '#ec7334', 4, 7, 3, 1); r(g, ssGold, 7, 6, 2, 1);
+    r(g, '#ff923a', 9, 4, 1, 3); r(g, ssInk, 7, 4, 2, 2);
+  } else {
+    r(g, ssInk, 3, 4, 7, 20); r(g, ssInk, 4, 2, 5, 5); r(g, ssInk, 5, 0, 3, 5);
+    r(g, '#439bba', 4, 5, 5, 17); r(g, '#aaffee', 5, 3, 3, 18);
+    r(g, ssLight, 4, 5, 2, 16); r(g, ssLight, 5, 3, 1, 4); r(g, ssLight, 6, 1, 1, 4);
+    r(g, '#226280', 6, 8, 1, 13); r(g, ssGold, 6, 17, 1, 5);
+    r(g, ssInk, 0, 21, 13, 5); r(g, ssInk, 4, 25, 5, 9);
+    r(g, ssGold, 1, 22, 11, 2); r(g, ssLight, 5, 21, 3, 2); r(g, ssRed, 5, 23, 3, 2);
+    for (var j = 26; j < 33; j += 2) r(g, j === 32 ? ssGold : ssRed, 5, j, 3, 1);
+  }
+  return cv;
+}
+function ssStrand(g, R, lift, turn, n, size, swing) {
+  var r = ssBox, d = Math.round(size / 2);
+  if (!ssWood) ssWood = ssPrint(false);
+  g.save(); g.translate(0, -lift);
+  g.beginPath(); g.ellipse(0, 0, R, R * 0.51, 0, 0, TAU);
+  g.lineWidth = 3; g.strokeStyle = ssInk; g.stroke();
+  g.lineWidth = 2; g.strokeStyle = ssRed; g.stroke();
+  g.lineWidth = 1; g.strokeStyle = ssGold; g.stroke();
+  for (var i = 0; i < n; i++) {
+    var a = (i / n + 0.25) * TAU + turn, x = Math.round(cos(a) * R), y = Math.round(sin(a) * R * 0.51);
+    if (!i && size > 8) {
+      // 큰 알 아래 매듭, 세 갈래 술
+      g.save(); g.translate(x, y + d - 1); g.rotate(swing);
+      r(g, ssInk, -3, 0, 6, 7); r(g, ssRed, -2, 1, 4, 5); r(g, ssGold, -3, 2, 6, 2);
+      for (var j = -1; j <= 1; j++) {
+        r(g, '#841b39', j * 3 - 1, 5, 3, 6 - j * j);
+        r(g, ssRed, j * 3 - 1, 5, 2, 5 - j * j); r(g, ssGold, j * 3, 6, 1, 2);
+      }
+      g.restore();
+    }
+    g.drawImage(ssWood, 0, 0, 11, 11, x - d, y - d, size, size);
+  }
   g.restore();
+}
+// 던진 줄 두 개가 서로 반대로 돌아 내려앉는다. 발동 박자에 바닥 그림으로 바꾼다.
+kind('ss_throw', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var a = p.ss, w = DS.ultMotion.visibleCaster(V, a);
+  if (!w || a.lock != null) return;
+  var q = V.calmN ? 0.65 : u01(p.t / a.span), u = out(q), h = V.calmN ? 14 : 12 * (1 - q) + 24 * sin(PI * q);
+  g.translate(w.x * 16 + 8, w.y * 16 + 12); g.imageSmoothingEnabled = false;
+  g.globalAlpha = V.calmN ? 0.74 : 1;
+  if (a.big) ssStrand(g, 14 + 34 * u, h, 1.3 * (q - 1), 16, Math.round(6 + u * 5), q - 1);
+  ssStrand(g, 8 + (a.big ? 26 : 30) * u, a.big ? h * 0.46 : h, 1 - q, 12, Math.round(5 + u * (a.big ? 3 : 6)), 1 - q);
 } });
-kind('ss_monk', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 칼을 세운 승복 그림자
-  var a = fade(f, 0.2, 0.3) * 0.8; g.save(); g.translate(x, y + 4); g.scale(0.6, 0.6); g.globalAlpha = a; g.fillStyle = '#4a3a2c'; g.beginPath(); g.moveTo(-6, 0); g.lineTo(-7, -16); g.quadraticCurveTo(0, -20, 7, -16); g.lineTo(6, 0); g.fill();
-  g.beginPath(); g.arc(0, -20, 3.6, 0, TAU); g.fill(); g.strokeStyle = '#e8e0d0'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(5, -10); g.lineTo(8, -30); g.stroke(); g.restore();
+function ssLive(a) {
+  if (a.cut) return false;
+  for (var i = 0; i < a.gifts.length; i++) {
+    var h = a.gifts[i];
+    if (!h.u.dead && h.u.buffs.ctr === h.b && h.b.t > 0) return true;
+  }
+  return false;
+}
+kind('ss_beads', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  if (!ssLive(p.ss)) return;
+  var t = V.calmN ? 2 : p.t, big = p.ss.big, R = big ? 48 : 38, fadeOut = u01((p.dur - p.t) * 2);
+  var jolt = sin(PI * u01(t / 0.31)), flare = 1 - u01(t / 1.3), rise = out(t / 0.31);
+  var lean = DS.ultMotion.compact(V), t0 = V.calmN ? 0 : t;
+  g.translate(x, y + 4); g.imageSmoothingEnabled = false;
+  // 옥빛 막과 그 위에 비치는 칼빛
+  g.beginPath(); g.ellipse(0, 0, R, R * (0.51 + 0.36 * rise), 0, PI, TAU);
+  g.ellipse(0, 0, R, R * 0.51, 0, 0, PI);
+  g.globalAlpha = fadeOut * (0.13 + 0.28 * flare); g.fillStyle = big ? '#41ffec' : ssGold; g.fill();
+  g.globalAlpha = fadeOut * (0.52 + 0.48 * flare); g.strokeStyle = ssLight; g.lineWidth = 1 + 2 * flare; g.stroke();
+  if (!lean && flare) for (var i = 0; i < 20; i++) {
+    var ang = i * TAU / 20, d = R + 13 * rise, h = (i % 3 ? 8 : 16) * flare;
+    ssBox(g, i % 2 ? ssLight : ssGold, d * cos(ang), d * sin(ang) * 0.5 - h, 2, h);
+  }
+  g.globalAlpha = fadeOut * (0.82 + 0.18 * flare);
+  var swing = sin(t0 * 16) * flare * 0.46, turn = 0.12 * sin(t0 * 1.6);
+  if (big) ssStrand(g, R, jolt * 10, turn, 16, Math.round(9 + 2 * flare), swing);
+  ssStrand(g, big ? 34 : 38, jolt * 6, -turn, 12, Math.round((big ? 6 : 9) + 2 * flare), -swing);
 } });
+kind('ss_swords', { L: 0, ink: true, draw: function (g, p, f, time, V) {
+  var a = p.ss, ready = a.lock == null, w = ready && DS.ultMotion.visibleCaster(V, a);
+  if (ready ? !w : !ssLive(a)) return;
+  var still = V.calmN, t = still ? 1 : ready ? p.t - a.span : V.gclk - a.lock;
+  var fan = out((t + a.span) / a.span), settle = out(t / 0.4), lift = sin(PI * u01(t / 0.53));
+  var lean = DS.ultMotion.compact(V), n = lean ? 6 : 10;
+  if (!ssSteel) ssSteel = ssPrint(true);
+  g.translate((w ? w.x : a.x) * 16 + 8, (w ? w.y : a.y) * 16 + 12);
+  g.imageSmoothingEnabled = false; g.globalAlpha = u01((p.dur - p.t) * 1.45) * (still ? 0.75 : 1);
+  for (var i = 0; i < n; i++) {
+    var angle = TAU * i / n, dx = cos(angle), dy = sin(angle), h = 1 - 0.25 * Math.abs(dy);
+    g.save();
+    g.translate(dx * (11 + 22 * fan + 8 * settle), dy * (8 + 13 * fan) - 4 * lift);
+    g.rotate(dx * (0.13 + 0.53 * (1 - settle))); g.scale(1, h * (1 + 0.27 * lift));
+    g.drawImage(ssSteel, -6, -34);
+    if (!lean) {
+      var z = 2 + Math.round(4 * lift + 1.7 * sin(t * 8 + i));
+      if (z > 2) { ssBox(g, ssGold, -2, -36, 5, 5); ssBox(g, ssLight, -1, -35, 3, 3); }
+      ssBox(g, ssLight, -z, -34, z * 2 + 1, 1); ssBox(g, ssLight, 0, -34 - z, 1, z * 2);
+    }
+    g.restore();
+  }
+} });
+// 각자 받은 되치기가 남은 동안만 발치에 알을 단다. 실제로 맞받은 쪽으로 칼날을 젖힌다.
+function ssGuard(g, a, w, V, front) {
+  if (!front || a.cut) return;
+  var q = w.attire.riposte, t = q && (V.gclk - q.at) / 0.28;
+  g.globalAlpha *= u01(w.attire.buff.t * 3); g.imageSmoothingEnabled = false;
+  if (!ssWood) ssWood = ssPrint(false);
+  for (var i = -1; i <= 1; i += 2) g.drawImage(ssWood, 0, 0, 11, 11, i * 6 - 2, -4, 5, 5);
+  if (!q || t >= 1 || V.calmN) return;
+  if (!ssSteel) ssSteel = ssPrint(true);
+  g.translate(q.dx * 16 * (w.u.face < 0 ? -1 : 1), q.dy * 16 - 9);
+  g.globalAlpha *= 1 - t * t; g.rotate(2.4 * out(t) - 0.94);
+  g.drawImage(ssSteel, -4, -14, 9, 24);
+  if (a.big) { g.rotate(-1.48); g.drawImage(ssSteel, -4, -14, 9, 24); }
+}
+function ssRead(c, events, i) {
+  var M = DS.ultMotion;
+  while (++i < events.length && !M.beatBoundary(events[i].t)) {
+    var e = events[i], w = c.V.vu[e.id];
+    if (e.t !== 'buff' || e.s !== 'ctr' || !w || w.u.side !== c.u.side) continue;
+    var gift = { V: c.V, u: w.u, motionState: c.ss }, b = M.selfBuff(gift, events, i, 'ctr');
+    if (!b) continue;
+    c.ss.gifts.push({ u: w.u, b: b });
+    if (w.attire) M.worn(c.V, w);
+    if (!w.attire) M.wear(gift, 'ctr', ssGuard);
+  }
+}
 both('seosan', function (big) {
   return { motion: big ? '두 겹 염주 결계와 승병을 세우기' : '염주를 던져 결계 치기',
-    cast: function (c) { open(c, '#d8b87a', 1.2, 'chant'); },
-    beat: function (c) { c.fx('ss_beads', { x: c.ux, y: c.uy, r: big ? 3 : 2, big: big, dur: big ? 16 : 15 }); c.sfx('shieldUp').light(c.ux, c.uy, 50, '#fff4d8', 0.5, 0.6);
-      if (big) for (var i = 0; i < 8; i++) { var an = i / 8 * TAU; c.fx('ss_monk', { x: c.ux + cos(an) * 2.6, y: c.uy + sin(an) * 1.6, dur: 3 }); } } };
+    cast: function (c) {
+      open(c, '#d8b87a', 1.2, 'chant');
+      var a = DS.ultMotion.bindCast(c, 'ss', ssRead, { big: big, span: c.S.beats[0], gifts: [] });
+      if (big) c.swords = c.fx('ss_swords', { x: c.ux, y: c.uy, ss: a, dur: a.span + 3 });
+      c.toss = c.fx('ss_throw', { x: c.ux, y: c.uy, ss: a, dur: a.span + 0.12 });
+    },
+    beat: function (c) {
+      var a = c.ss; a.x = c.ux; a.y = c.uy; a.lock = c.V.gclk;
+      c.fx('ss_beads', { x: a.x, y: a.y, ss: a, dur: c.S.eff[2].dur });
+      c.sfx('shieldUp').light(a.x, a.y, 50, ssLight, 0.5, 0.6);
+    },
+    cancel: function (c) {
+      DS.ultMotion.cancelCast(c);
+      if (c.swords) c.swords.t = c.swords.dur;
+      if (c.toss) c.toss.t = c.toss.dur;
+    } };
 });
 
 // ── 허준: 시전할 때와 전장에 남을 때 같은 옹기와 화로를 쓴다 ──

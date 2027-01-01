@@ -483,23 +483,131 @@ both('panda', function (big) {
     beat: function (c, i, L) { if (c.ape) c.ape.hitT = c.ape.t; c.fx('pd_ring', { x: c.ux, y: c.uy, r: L ? 2.4 : 1.8, dur: 0.5 }); c.sfx(L ? 'slam' : 'punch').shake(L ? 0.3 : 0.12); if (L) c.stop(0.05); } };
 });
 
-// ── 노바라: 멀리 적에 박힌 못 셋과 짚 인형 위로 내리치는 망치 ──
-kind('nb_nail', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 날아가 박히는 못 (박힌 뒤에는 적을 따라간다)
-  var o = follow(V, p), q = out(u01(f * p.dur / 0.14)), sx = p.sx, sy = p.sy, ex = o[0] + p.ox, ey = o[1] - 12 + p.oy, bx = sx + (ex - sx) * q, by = sy + (ey - sy) * q, an = Math.atan2(ey - sy, ex - sx), a = 1 - u01((f - 0.85) / 0.15), glow = p.ring ? u01(1 - (p.t - p.ring) / 0.4) : 0;
-  frame(g, bx, by, an, function () { g.globalAlpha = a; g.fillStyle = '#c8ccd4'; g.fillRect(-9, -0.9, 9, 1.8); g.fillStyle = '#8a8e96'; g.fillRect(-10, -2.4, 2, 4.8); });
-  if (glow > 0) { dot(g, ex, ey, 5 + 6 * (1 - glow), p.big ? '#1a0a18' : '#e85a8a', glow * 0.7); }
+// ── 노바라: 세 못이 부채꼴로 박힌다. 짚단을 친 박자에만 세 머리가 함께 울린다. ──
+var nbInk = '#210e25', nbPink = '#ff3869', nbGold = '#ffcc55', nbWhite = '#fff9ea';
+function nbSpike(g, x, y, ang, hot, big) {
+  g.save(); g.translate(x, y); g.rotate(ang);
+  g.fillStyle = nbInk; g.fillRect(-15,-4,4,8); g.fillRect(-12,-2,11,4); g.fillRect(-1,-1,2,2);
+  g.fillStyle = hot ? nbPink : '#8c9ac0'; g.fillRect(-11,-1,10,2);
+  g.fillStyle = nbWhite; g.fillRect(-11,-1,8,1); g.fillRect(-3,0,4,1);
+  g.fillStyle = big ? nbPink : nbGold; g.fillRect(-14,-3,2,6);
+  g.fillStyle = nbWhite; g.fillRect(-14,-3,2,2);
+  if (hot) { g.fillRect(-14,-6,1,12); g.fillRect(-18,-1,10,1); }
+  g.restore();
+}
+kind('nb_nail', { L: 1, ink: true, draw: function (g, p, f, time, V) {
+  var o = follow(V,p), a = p.ang, t = p.t, h = p.ring == null ? t : t - p.ring;
+  g.translate(o[0],o[1]); g.rotate(a);
+  g.globalAlpha = u01((p.dur - t) * 5);
+  if (!V.calmN && t < 0.16) {
+    g.fillStyle = nbPink; g.fillRect(-27,-1,17,2);
+    g.fillStyle = nbWhite; g.fillRect(-24,-1,14,1);
+    if (p.big && !V.lite) path(g,[[-14,-3],[-18,-8],[-20,-6],[-23,-11]],nbInk,1.5,g.globalAlpha);
+  }
+  nbSpike(g,-2 - (V.calmN ? 0 : 4 * (1 - out(h * 6))),0,0,h < 0.15,p.big);
 } });
-kind('nb_doll', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 짚 인형과 내려치는 망치
-  var a = fade(f, 0.1, 0.25), sw = p.hits, k = 0, i; for (i = 0; i < sw.length; i++) { var d = f * p.dur - sw[i]; if (d > -0.15 && d < 0.1) k = Math.max(k, 1 - Math.abs(d) / 0.15); }
-  g.save(); g.translate(x + 10, y - 6); g.globalAlpha = a; g.strokeStyle = '#8a6a2a'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, 8); g.lineTo(0, -6); g.moveTo(-6, -1); g.lineTo(6, -1); g.stroke(); g.fillStyle = '#d8b45a'; g.beginPath(); g.arc(0, -8, 3.4, 0, TAU); g.fill();
-  g.save(); g.translate(8, -18); g.rotate(-1.1 + k * 1.3); g.fillStyle = '#5a3a20'; g.fillRect(-1, 0, 2, 13); g.fillStyle = '#6a6e76'; g.fillRect(-4, -3, 8, 4); g.restore(); g.restore();
+kind('nb_doll', { L: 1, ink: true, draw: function (g,p,f,time,V,x,y) {
+  var t = p.t, i, b = p.bt, dir = p.dir, calm = V.calmN, a = fade(f,0.07,0.22);
+  var dt = p.strike == null ? -1 : t - p.strike, hit = dt < 0 ? 0 : u01(1 - dt * 5);
+  var lift = p.next < 3 ? 0.3 + (calm ? 0 : 0.36 * u01((b[p.next] - t) * 8)) :
+    p.fin ? 0.38 * out((dt - 0.1) * 5) : out((t - (p.strike || b[2]) - 0.08) * 5.8) * out((b[p.next] - t) * 5);
+  var angle = -(calm ? 0.42 : 1.35) * lift;
+  g.translate(x,y); g.scale(dir,1); g.globalAlpha = a;
+  for (i = p.next; i < 3; i++) {
+    var q = calm ? 0 : u01((t - b[i] + 0.13) / 0.13), dy = (i - 1) * 8 - 8, start = Math.min(31, p.tx - 5);
+    nbSpike(g,start + (p.tx - start) * q,dy + (p.ty - dy) * q,Math.atan2(p.ty - dy,p.tx) + (1 - i) * 0.25,q > 0,p.big);
+  }
+  // 붉은 실로 묶은 짚단. 마지막에만 실이 풀리며 짚이 흩어진다.
+  if (p.next >= 3) {
+    var rip = p.fin && !calm ? out(dt * 2.6) : 0;
+    g.save(); g.translate(16,-7 + hit * 2); g.scale(1, (1 - hit * 0.28) * (calm ? 1 : out((t - b[2]) * 7)));
+    g.fillStyle = nbInk; g.fillRect(-9,4,18,5); g.fillStyle = nbGold; g.fillRect(-8,5,16,3);
+    g.fillStyle = '#ffefaf'; g.fillRect(-8,5,16,1);
+    for (i = -4; i <= 4; i++) {
+      g.save(); g.translate(i * (1.2 + rip * 4),rip * (16 - 34 * hs(i,6))); g.rotate(i * (-0.025 + rip));
+      g.fillStyle = nbInk; g.fillRect(-1.6,0,3.2,16 + i % 3);
+      g.fillStyle = i % 2 ? nbGold : '#c7742f'; g.fillRect(-1,1,2,14 + i % 3);
+      g.fillStyle = '#fff4ab'; g.fillRect(-1,1,1,8); g.restore();
+    }
+    g.globalAlpha = a * (1 - rip); g.fillStyle = nbInk; g.fillRect(-6,5,12,4);
+    g.fillStyle = nbPink; g.fillRect(-5,6,10,2); g.fillStyle = nbWhite; g.fillRect(-4,6,4,1); g.restore();
+  }
+  g.translate(-5,-17);
+  if (!calm && !V.lite && (hit || p.next >= 3 && !p.fin && t > b[p.next] - 0.16)) {
+    g.beginPath(); g.arc(0,0,27,-1.48,angle); g.lineTo(18*cos(angle),18*sin(angle)); g.quadraticCurveTo(25,-17,2,-27); g.closePath();
+    g.globalAlpha = a * 0.5 * (hit || 1); g.fillStyle = p.big ? nbInk : nbPink; g.fill();
+    g.lineWidth = 1.4; g.strokeStyle = nbWhite; g.stroke(); g.globalAlpha = a;
+  }
+  g.rotate(angle);
+  // 쇠망치의 맞날, 황동 쐐기와 손잡이 감개
+  g.fillStyle = nbInk; g.fillRect(-6,-3,24,6); g.fillRect(15,-9,12,18);
+  g.fillStyle = '#b85036'; g.fillRect(-5,-2,21,4);
+  g.fillStyle = nbGold; g.fillRect(-5,-2,2,4); g.fillRect(11,-2,3,4);
+  g.fillStyle = '#ffac79'; for (i = -2; i < 11; i += 3) g.fillRect(i,-2,1,3);
+  g.fillStyle = p.big ? '#492742' : '#697199'; g.fillRect(16,-8,10,16);
+  g.fillStyle = p.big ? nbPink : '#ccedff'; g.fillRect(16,-7,2,14); g.fillRect(19,-7,1,14);
+  g.fillStyle = nbInk; g.fillRect(19,-3,5,6);
+  g.fillStyle = nbGold; g.fillRect(20,-2,3,4);
+  for (i = -1; i <= 1; i += 2) {
+    g.fillStyle = nbInk; g.fillRect(13,i*8-3,16,6);
+    g.fillStyle = p.big ? nbPink : '#8794b5'; g.fillRect(14,i*8-2,14,4);
+    g.fillStyle = nbWhite; g.fillRect(14,i*8-2,11,1); g.fillRect(15,i*8-1,2,2);
+  }
 } });
-both('nobara', function (big) { var Bt = S('nobara', big).beats;
+// 타격점에서 울리는 세 겹의 파문. 각성의 두 번째 벼락은 밀려난 몸까지 이어진다.
+kind('nb_echo', { L: 1, ink: true, draw: function (g,p,f,time,V,x,y) {
+  var o = follow(V,p), a = 1 - f, calm = V.calmN, lite = V.lite || V.fxK < 1;
+  var r = (calm ? 0.65 : 0.4 + out(f * 1.6) * 0.6) * (p.big ? p.fin ? 38 : 24 : 29), i, w = 0.6 + a * 1.7;
+  g.translate(o[0],o[1]); g.lineJoin = 'bevel'; g.beginPath();
+  var dx = p.sx - o[0], dy = p.sy - o[1];
+  g.moveTo(dx,dy); g.lineTo(dx*0.55,dy*0.55-4); g.lineTo(dx*0.61,dy*0.61+2); g.lineTo(0,0);
+  if (p.big) {
+    var n = lite ? 3 : p.fin ? 7 : 4;
+    for (i = 0; i < n; i++) {
+      var len = r * (0.7 + hs(i,7)*0.5), j = len * (i % 3 ? -0.19 : 0.21), h = w * (i % 2 ? 0.65 : 1.2);
+      g.save(); g.rotate(TAU * (i + hs(i,2)*0.38) / n + p.ang - 0.25);
+      g.moveTo(len * f * 0.56,0); g.lineTo(len*0.43,j-h); g.lineTo(len*0.38,-h);
+      g.lineTo(len*0.86,-j); g.lineTo(len*0.48,h); g.lineTo(len*0.52,j+h); g.closePath();
+      if (!lite) {
+        g.moveTo(len*0.43,j); g.lineTo(len*0.53,1.6*j); g.lineTo(len*0.61,1.4*j); g.lineTo(len*0.74,2*j);
+        g.moveTo(len*0.96,-j); g.lineTo(len*1.08,-1.5*j);
+      }
+      g.restore();
+    }
+  } else for (i = 0; i < (lite ? 1 : 3); i++) {
+    var rx = r * (1 - i * 0.26), phase = i * 2.3;
+    g.moveTo(rx*cos(phase),rx*0.6*sin(phase)); g.ellipse(0,0,rx,rx*0.6,0,phase,phase+5.5);
+  }
+  g.globalAlpha = a * (calm ? 0.6 : 1); g.strokeStyle = nbPink; g.lineWidth = w * 1.9; g.stroke();
+  g.strokeStyle = nbWhite; g.lineWidth = w * 1.25; g.stroke();
+  g.strokeStyle = p.big ? nbInk : '#b82052'; g.lineWidth = w * 0.7; g.stroke();
+  if (p.big) { g.fillStyle = nbInk; g.fill(); }
+} });
+both('nobara', function (big) { var Bt = S('nobara', big).beats, fin = Bt[Bt.length - 1];
   return { motion: big ? '못 셋을 박고 인형을 두 번 내리치기' : '못 셋을 박고 짚 인형을 내리치기',
-    cast: function (c) { open(c, '#e85a8a', Bt[Bt.length - 1] + 0.6, 'swoosh'); c.nails = []; c.fx('nb_doll', { x: c.ux, y: c.uy, hits: Bt.slice(3), dur: Bt[Bt.length - 1] + 0.5 }); },
-    beat: function (c, i, L) { var id = (c.ids || [])[0], q = id != null ? c.pos(id) : null;
-      if (i < 3) { if (q) c.nails.push(c.fx('nb_nail', { x: q[0], y: q[1], tid: id, lx: q[0], ly: q[1], sx: c.ux * 16 + 8, sy: c.uy * 16 - 10, ox: (i - 1) * 5, oy: (i % 2) * 4, big: big, dur: Bt[Bt.length - 1] - Bt[i] + 0.6 })); c.sfx('tap'); return; }
-      c.nails.forEach(function (n) { n.ring = n.t; }); c.sfx(L ? 'slam' : 'hit').shake(L ? 0.3 : 0.16); if (q) c.burst(q[0], q[1] - 0.6, big ? ['#1a0a18', '#e85a8a', '#ffffff'] : ['#e85a8a', '#ffe0ec'], 8, { spd: 60, up: 30, life: 0.4 }); } };
+    cast: function (c) {
+      open(c, '#e85a8a', fin + 0.6, 'swoosh'); c.nails = [];
+      var dir = c.dx < 0 ? -1 : 1;
+      c.straw = c.fx('nb_doll', { x:c.ux, y:c.uy, dir:dir, bt:Bt, next:0, big:big, tx:(c.cx-c.ux)*16*dir, ty:(c.cy-c.uy)*16-4, dur:fin+0.5 });
+    },
+    cancel: function (c) { if (c.straw) c.straw.dur = c.straw.t; c.nails.forEach(function (n) { n.dur = n.t; }); },
+    beat: function (c, i, L) {
+      var id = (c.ids || [])[0], q = id != null ? c.pos(id) : null, s = c.straw;
+      if (s) s.next = i + 1;
+      if (i < 3) {
+        if (q) {
+          var n = c.fx('nb_nail', { x:q[0], y:q[1], tid:id, lx:q[0], ly:q[1], ang:c.ang+(1-i)*0.65*(c.dx < 0 ? -1 : 1), big:big, dur:fin-Bt[i]+0.36 });
+          if (n) c.nails.push(n);
+        }
+        c.sfx('tap'); return;
+      }
+      if (s) { s.strike = s.t; s.fin = L; }
+      c.sfx(L ? 'slam' : 'hit').shake(L ? 0.3 : 0.16);
+      if (!q) return;
+      c.nails.forEach(function (n) { if (n.tid === id) n.ring = n.t; });
+      c.fx('nb_echo', { x:q[0], y:q[1], tid:id, lx:q[0], ly:q[1], ang:c.ang, sx:s ? s.x*16+8+s.dir*16 : c.ux*16+8, sy:s ? s.y*16+1 : c.uy*16+8, big:big, fin:L, dur:L ? 0.51 : 0.35 });
+      c.burst(q[0], q[1] - 0.6, big ? ['#1a0a18', '#e85a8a', '#ffffff'] : ['#e85a8a', '#ffe0ec'], 8, { spd: 60, up: 30, life: 0.4 });
+    } };
 });
 
 // ── 이누마키: 퍼져 나가는 둥근 소리 고리와 회색으로 굳은 적 ──
