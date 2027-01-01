@@ -686,7 +686,7 @@ kind('rb_hit', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   var G = K.G, el = f * p.dur, low = V.calmN || V.lite || V.fxK < 1, ca = cos(p.a), sa = sin(p.a), L = p.len * 16, i, q, a;
   if (!p.fin) { G.slash(g, x, y - 8, p.n * 2.2 + 0.6, p.r * 16 + 8, f, '#ffe03a', { arc: 2.8, w: 0.3, sq: 0.55, dir: 1 });
     (p.pts || []).forEach(function (b, k) { var h = u01(f * 1.2); if (h < 1 && !V.calmN) { G.flare(g, b[0], b[1] - 5, 9 * (1 + h), '#fff8c8', 1 - h, 0.4 + k); G.ring(g, b[0], b[1] + 4, 4 + 10 * out(h), '#ffe03a', (1 - h) * 0.8, { w: 1.5 }); } }); return; }
-  if (el < 0.45 && !V.calmN) { q = out(el / 0.16); a = 1 - u01((el - 0.2) / 0.25); G.beam(g, x + ca * 8, y - 10 + sa * 8, x + ca * (8 + L * q), y - 10 + sa * (8 + L * q), 1.8, '#ffe03a', a, time);
+  if (el < 0.45 && !V.calmN) { q = out(el / 0.16); a = 1 - u01((el - 0.2) / 0.25); G.beam(g, x + ca * 8, y - 10 + sa * 8, x + ca * (8 + L * q), y - 10 + sa * (8 + L * q), 2.6, '#ffe03a', a, time); G.flare(g, x + ca * (8 + L * q), y - 10 + sa * (8 + L * q), 18, '#fff8c8', a, 0.3);
     G.bolt(g, x + ca * 8, y - 12 + sa * 8, x + ca * (8 + L * q), y - 12 + sa * (8 + L * q), '#fff8c8', a * 0.9, Math.floor(el * 30), { jit: 5, w: 1.2, fork: low ? 0 : 2 }); }
   if (p.big) { q = u01((el - 0.5) / (p.dur - 0.5)); G.soft(g, x + ca * L * 0.55, y + 5 + sa * L * 0.55, L * 0.55, '#1c1a0a', (1 - q) * 0.45, 0.35); G.crack(g, x + ca * L * 0.55, y + sa * L * 0.55, 30 * (V.calmN ? 1 : out(el / 0.14)), 9, (1 - q) * 0.9, q < 0.7 ? '#ffe03a' : null); }
   (p.pts || []).forEach(function (b, k) { var h = u01(el / 0.45); if (h < 1) { G.hit(g, b[0], b[1] - 5, p.big ? 18 : 15, h, '#ffe03a', k + 3); if (!low) G.sparks(g, b[0], b[1] - 5, h, k + 7, '#fff8c8', { n: 5, r: 22, up: 0.5 }); } });
@@ -695,7 +695,7 @@ kind('rb_hit', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
 [false, true].forEach(function (big) {
   var S = DS.SKILLS[DS.wiUlt('robin', big)], B = S.beats, d = B[B.length - 1] + 0.5;
   K.reg('robin', big, { motion: big ? '긴 봉으로 세 바퀴 돌고 내려찍기' : '봉을 짚고 두 바퀴 돌고 찌르기',
-    cast: function (c) { start(c, '#ffe03a', 'back'); c.sfx('whip'); c.fx('rb_pole', { x: c.ux, y: c.uy, spins: big ? 3 : 2, r: big ? 2 : 1, kk: (B[B.length - 2] + 0.08) / d, a: c.ang, len: S.len, dur: d }); },
+    cast: function (c) { start(c, '#ffe03a', 'back'); c.sfx('whip'); c.ring(c.ux, c.uy + 0.3, big ? 40 : 26, '#ffe03a', { dur: 0.45, w: 2 }); c.fx('sk2_say', { x: c.ux, y: c.uy, tid: c.u.id, lx: c.ux, ly: c.uy, T: big ? '이럴 수가!' : '간다!', s: c.dx < -0.01 ? -1 : 1, c: ['#1a3a10', '#fffbe0', '#a81a1a'], dur: 0.7 }); K.G.buzz(c, 12); c.fx('rb_pole', { x: c.ux, y: c.uy, spins: big ? 3 : 2, r: big ? 2 : 1, kk: (B[B.length - 2] + 0.08) / d, a: c.ang, len: S.len, dur: d }); },
     beat: function (c, i, L) { var pts = []; c.hits(function (tx, ty) { pts.push([tx * 16 + 8, ty * 16 + 8]); }, 8);
       c.fx('rb_hit', { x: c.ux, y: c.uy, a: c.ang, len: S.len, r: big ? 2 : 1, n: i, pts: pts, fin: L, big: big, dur: L ? 2 : 0.32 });
       c.sfx(L ? 'slam' : 'punch').shake(L ? (big ? 0.42 : 0.32) : 0.12).stop(L ? 0.07 : 0.025); K.G.buzz(c, L ? [80, 40, 150] : 24); if (L) c.boom('quakeHit').sfx('thunder').flash('#fff8c8', big ? 0.09 : 0.06);
@@ -842,9 +842,12 @@ kind('ga_draw', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
 kind('ga_pop', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   var G = K.G, el = f * p.dur, low = V.calmN || V.lite || V.fxK < 1, d = el - 0.24, h = u01(d / 0.45), q;
   if (d < 0) return;
+  q = u01((d - 0.3) / (p.dur - 0.54)); G.soft(g, x, y + 5, 22, '#0c1c08', (1 - q) * 0.6, 0.5); G.crack(g, x, y + 1, (p.big ? 26 : 19) * (V.calmN ? 1 : out(d / 0.12)), 4, (1 - q) * 0.9, q < 0.7 ? '#5ac84a' : null);
+  q = u01(d / 0.5); G.ring(g, x, y + 3, 6 + (p.big ? 44 : 32) * out(q), '#9af08a', (1 - q) * 0.9, { w: 3 * (1 - q) + 0.8, sq: 0.55 });
   if (h < 1) { G.hit(g, x, y - 6, p.big ? 22 : 18, h, '#5ac84a', 3); if (!low) G.sparks(g, x, y - 6, h, 7, '#e8ffe0', { n: 8, r: 28, up: 0.5 }); }
   (p.sides || []).forEach(function (b, k) { var s2 = u01((d - 0.1) / 0.3); if (s2 > 0 && s2 < 1 && !V.calmN) G.flare(g, b[0], b[1] - 6, 9 * (1 + s2), '#e8ffe0', 1 - s2, k); });
-  if (p.big) { q = u01((d - 0.25) / 0.5); if (q > 0) { G.ring(g, x, y + 2, 6 + 30 * out(q), '#5ac84a', (1 - q * q) * 0.9, { w: 1.6, sq: 0.6 }); G.ring(g, x, y + 2, 4 + 18 * out(q), '#9af08a', (1 - q * q) * 0.8, { w: 1.2, sq: 0.6 }); } }
+  if (p.big) { q = u01((d - 0.25) / 0.5); if (q > 0) { var r2 = 6 + 34 * out(q), j; G.ring(g, x, y + 2, r2, '#5ac84a', (1 - q * q) * 0.9, { w: 1.6, sq: 0.6 }); G.ring(g, x, y + 2, r2 * 0.62, '#9af08a', (1 - q * q) * 0.8, { w: 1.2, sq: 0.6 }); G.ring(g, x, y + 2, r2 * 0.3, '#9af08a', (1 - q * q) * 0.7, { w: 1, sq: 0.6 });
+      for (j = 0; j < 8; j++) G.streak(g, x, y + 2, x + cos(j * PI / 4) * r2, y + 2 + sin(j * PI / 4) * r2 * 0.6, 0.9, '#9af08a', (1 - q * q) * 0.7); } }      // 빛나는 그물: 세 겹의 테와 여덟 살
   q = u01((d - 0.2) / (p.dur - 0.44)); if (q > 0 && !V.calmN) G.drift(g, x, y + 12, 70, 56, time * 0.8, 5, ['#5ac84a', '#9af08a', '#e8ffe0'], low ? 6 : 12, Math.min(1, (1 - q) * 1.8), { s: 2.2, fall: 0.45, sway: 5 });
 } });
 [false, true].forEach(function (big) {
