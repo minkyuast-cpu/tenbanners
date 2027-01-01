@@ -252,6 +252,7 @@ A.tag = function (V,g,boxes,R) {
   if (pos.x < -10*k || pos.x > V.W+10*k || pos.y < top-11*k || pos.y > bot+19*k) return;
   var p = plate(V,v,state.gen,(state.kills || 0)+(S.slain || 0));
   var ward = u.aggro, left = u.skyOpen - V.sim.t;
+  var secs = max(0,Math.ceil(S.until - V.sim.t)), locked = u.hp <= DS.skyField.floor(u);
   var cast = u.casting, danger = cast && A.move(cast.sk), w = p.w, r = w/2, h = p.h + (danger || ward ? 15 : 0);
   // 위로 쏘는 기술과 군림보의 피해 칸을 가리지 않게 이름판을 옮긴다.
   var sq = V.sim.sq, step = danger && cast.sk === 'sky_step';
@@ -278,6 +279,10 @@ A.tag = function (V,g,boxes,R) {
   g.fillStyle = rose; g.fillRect(bx,32,bw*hp,3); g.fillStyle = '#ff9b71'; g.fillRect(bx,32,bw*hp,1);
   if (u.aggro) { g.fillStyle = gold; g.fillRect(bx,36,bw*G.u01(u.gauge/100),1); }
   if (u.buffs && u.buffs.shd) { g.fillStyle = '#c4eaff'; g.fillRect(bx,31,bw*G.u01(u.buffs.shd.p/u.mhp),1); }
+  if (ward && !(left > 0)) {
+    var mark = Math.round(bx + bw * DS.skyField.floor(u) / u.mhp);
+    g.fillStyle = '#dbb0ff'; g.fillRect(mark-1,31,2,5);
+  }
   if (V.fbPips) V.fbPips(g,u,v,bx,0,bw,V.time);
   if (danger) {
     g.fillStyle = '#210a1c'; g.fillRect(bx,39,bw,16);
@@ -291,7 +296,10 @@ A.tag = function (V,g,boxes,R) {
     if (left > 0) { g.fillStyle = '#186457'; g.fillRect(bx,39,bw*G.u01(left/DS.skyField.GAP),16); }
     g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = DS.cvFont(10);
     g.fillStyle = left > 0 ? '#defff5' : '#edccff';
-    g.fillText(left > 0 ? '빈틈  '+(Math.ceil(left*10)/10).toFixed(1)+'초' : '호신강기',0,47,bw-3);
+    var label = left > 0 ? '빈틈 '+(Math.ceil(left*10)/10).toFixed(1)+'초' : locked ? '비켜서 반격' : '호신강기';
+    g.fillText(label, -15,47,bw-33);
+    g.fillStyle = secs <= 10 ? '#ffb296' : cream;
+    g.fillText(secs+'초',bw/2-15,47,27);
     boxes.push(x,y+47,w);
   }
   g.restore();
