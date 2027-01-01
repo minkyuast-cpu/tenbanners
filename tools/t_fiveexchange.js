@@ -29,6 +29,11 @@ module.exports=async function(p,shot,L){
       const land=field.querySelector('.fv-land canvas');
       return rect.height>rect.width && land.clientHeight>land.clientWidth &&
         [...row.children].every(x=>x.scrollWidth<=x.clientWidth) &&
+        [...keys].every(k=>{
+          const r=k.getBoundingClientRect();
+          const point=document.elementFromPoint(r.x+r.width/2,r.bottom-3);
+          return r.height>=44 && r.width>=44 && k.contains(point);
+        }) &&
         [...row.querySelectorAll('b')].every((x,i)=>x.offsetLeft===keys[i].offsetLeft &&
           x.offsetWidth===keys[i].offsetWidth && keys[i].getBoundingClientRect().bottom<=rect.bottom+1);
     },panel),width+'폭 세로 전장과 버튼별 피해 정렬');
