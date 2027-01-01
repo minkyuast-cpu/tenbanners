@@ -442,7 +442,7 @@ X.kind('bg_fin', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
 [false, true].forEach(function (big) {
   var S = DS.SKILLS[DS.wiUlt('buggy', big)], B = S.beats;
   K.reg('buggy', big, { motion: big ? '조각난 몸 사이로 빨간 폭탄 굴리기' : '몸을 조각내 날리고 빨간 코 띄우기',
-    cast: function (c) { con(c); c.dim(B[1] + 0.9).sfx('whoosh'); K.G.buzz(c, [10, 20, 10, 20, 10, 20, 10]);
+    cast: function (c) { con(c); c.dim(B[1] + 0.9).sfx('swoosh'); K.G.buzz(c, [10, 20, 10, 20, 10, 20, 10]);
       var ex = c.ux + c.dx * 6, ey = c.uy + c.dy * 6, o = c.bgo = [c.ux, c.uy, c.dx, c.dy], dx = c.dx, dy = c.dy;
       c.fx('a3bg_open', { x: o[0], y: o[1], dur: B[0] - 0.18 }); c.fx('sk2_say', { x: o[0], y: o[1], tid: c.u.id, lx: o[0], ly: o[1], T: '축제다!', s: dx < -0.05 ? -1 : 1, dur: 0.7 });
       c.fx('bg_nose', { x: o[0] + dx * 2, y: o[1] + dy * 2, d: 0.1, dur: 5 });
@@ -677,7 +677,7 @@ X.kind('kb_after', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) { 
 [false, true].forEach(function (big) {
   var S = DS.SKILLS[DS.wiUlt('koby', big)], B = S.beats, n = B.length;
   K.reg('koby', big, { motion: big ? '여러 팔로 몰아치고 파도와 함께 한 주먹' : '한 적에게 붙어 주먹 네 번',
-    cast: function (c) { con(c); c.dim(B[n - 1] + 0.8).sfx('whoosh'); if (!c.calm) c.pose('back', B[0] - 0.05, 2); c.fx('kb_ready', { x: c.ux, y: c.uy, s: c.dx >= 0 ? 1 : -1, dur: B[0] + 0.03 }); K.G.buzz(c, [12, 40, 12]); },
+    cast: function (c) { con(c); c.dim(B[n - 1] + 0.8).sfx('swoosh'); if (!c.calm) c.pose('back', B[0] - 0.05, 2); c.fx('kb_ready', { x: c.ux, y: c.uy, s: c.dx >= 0 ? 1 : -1, dur: B[0] + 0.03 }); K.G.buzz(c, [12, 40, 12]); },
     beat: function (c, i, L) {
       var a = atan2(c.cy - c.uy, c.cx - c.ux), s = c.dx >= 0 ? 1 : -1, first = 1;
       c.hits(function (x, y) { if (!first) return; first = 0;
@@ -923,7 +923,7 @@ X.kind('us_bloom', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) { 
 [false, true].forEach(function (big) {
   var S = DS.SKILLS[DS.wiUlt('usopp', big)], B = S.beats, col = big ? '#ff6a2a' : '#7ae06a';
   K.reg('usopp', big, { motion: big ? '불씨 씨앗을 쏘아 불꽃 꽃 포탑 키우기' : '새총으로 씨앗을 쏘아 덩굴 포탑 키우기',
-    cast: function (c) { con(c); c.dim(B[0] + 0.9).sfx('whoosh'); c.fx('us_sling', { x: c.ux, y: c.uy, qx: c.cx, qy: c.cy, dir: c.dx >= 0 ? 1 : -1, c: col, go: B[0] - 0.3, dur: B[0] + 0.1 }); c.pose('back', B[0] - 0.25, 3); K.G.buzz(c, [8, 60, 8, 60, 8]);
+    cast: function (c) { con(c); c.dim(B[0] + 0.9).sfx('swoosh'); c.fx('us_sling', { x: c.ux, y: c.uy, qx: c.cx, qy: c.cy, dir: c.dx >= 0 ? 1 : -1, c: col, go: B[0] - 0.3, dur: B[0] + 0.1 }); c.pose('back', B[0] - 0.25, 3); K.G.buzz(c, [8, 60, 8, 60, 8]);
       c.fx('sk2_say', { x: c.ux, y: c.uy, tid: c.u.id, lx: c.ux, ly: c.uy, T: big ? '필살, 불새 별!' : '필살, 초록별!', s: c.dx < -0.05 ? -1 : 1, dur: B[0] + 0.3 });
       c.at(B[0] - 0.3, function (c2) { c2.fx('us_seed', { x: c.ux, y: c.uy, qx: c.cx, qy: c.cy, c: col, big: big, fly: 0.28, dur: 0.38 }); c2.sfx('arrow').shake(0.08); K.G.buzz(c2, 30); }); },
     beat: function (c) { c.fx('us_bloom', { x: c.cx, y: c.cy, qx: c.cx, qy: c.cy, big: big, dur: 2.4 });
@@ -972,12 +972,12 @@ X.kind('br_chill', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) { 
 [false, true].forEach(function (big) {
   var S = DS.SKILLS[DS.wiUlt('brook', big)], B = S.beats, Z = B[B.length - 1];
   K.reg('brook', big, { motion: big ? '둘째 곡으로 상처를 메우는 뱃노래' : '바이올린으로 옛 뱃노래 켜기',
-    cast: function (c) { con(c); c.castPose(BK.v).sfx('harp'); c.fx('br_bow', { x: c.ux, y: c.uy, dur: Z + 0.6 }); K.G.buzz(c, [10, 50, 10]); },
+    cast: function (c) { con(c); c.castPose(BK.v).sfx('hf_note'); c.fx('br_bow', { x: c.ux, y: c.uy, dur: Z + 0.6 }); K.G.buzz(c, [10, 50, 10]); },
     beat: function (c, i, L) {
       var P = [], col = i && big ? '#7ad0ff' : BK.y;
       c.who(true, function (x, y) { P.push([x, y]); }, 10);
       if (!i) { P.forEach(function (q, k) { if (k < 8) c.fx('br_note', { x: q[0], y: q[1], ph: k * 1.7, c: BK.y, dur: Z - B[0] + 1.2 }); }); c.sfx('buff'); }
-      else c.sfx(L ? 'harp' : 'buff');
+      else c.sfx(L ? 'hf_note' : 'buff');
       c.fx('br_wave', { x: c.ux, y: c.uy, pts: P, c: col, last: L, dur: 0.7 }); c.light(c.ux, c.uy, 34, col, 0.5, 0.35).shake(0.05); K.G.buzz(c, L ? [40, 30, 70] : 20);
       if (L && big) { c.fx('br_chill', { x: c.ux, y: c.uy, a: atan2(c.dy, c.dx), dur: 0.9 }); c.sfx('wind'); }
     } });
@@ -1240,7 +1240,7 @@ X.kind('mc_land', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {  
       var A = [], F = [];
       c.who(true, function (x, y) { A.push([x, y]); }, 8); c.hits(function (x, y) { F.push([x, y]); }, 8);
       c.fx('mc_pass', { x: c.ux, y: c.uy, al: A, fo: F, last: L, i: i, dur: 0.6 });
-      c.sfx(L ? 'holy' : 'whoosh').shake(L ? 0.3 : 0.1 + 0.02 * i).stop(L ? 0.06 : 0.02); K.G.buzz(c, L ? [70, 40, 130] : 22);
+      c.sfx(L ? 'holy' : 'swoosh').shake(L ? 0.3 : 0.1 + 0.02 * i).stop(L ? 0.06 : 0.02); K.G.buzz(c, L ? [70, 40, 130] : 22);
       if (L) { c.fx('mc_land', { x: c.ux, y: c.uy, r: Rr, big: big, dur: 2.2 }); c.boom('fire').flash(MC.y, 0.07).wash(MC.b, 0.06, 0.5).light(c.ux, c.uy, Rr, MC.b, 0.7, 0.5); c.at(0.25, function (c2) { c2.shake(0.14); }); }
     } });
 });
