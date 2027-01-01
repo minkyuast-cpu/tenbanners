@@ -408,18 +408,20 @@ X.kind('sn_cloak', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) { 
 X.kind('sn_flick', { L: 1, ink: true, draw: function (g, p, f, time, V) {      // 한 번 긋기: 지팡이 끝에서 적까지 스치는 가는 줄과, 적의 몸에 그어지는 초승달
   var G = K.G; if (!G || p.track.cancel) return; var q = c3At(V, p.tid, p.lx, p.ly), x = q[0], y = q[1] - 8, x0 = tx(p.ux) + p.s * 9, y0 = tx(p.uy) - 13;
   if (f < 0.5) G.streak(g, x0 + (x - x0) * u01(f * 2 - 0.3), y0 + (y - y0) * u01(f * 2 - 0.3), x0 + (x - x0) * G.out(f * 2.4), y0 + (y - y0) * G.out(f * 2.4), 0.9, SN.l, 0.7 * (1 - f * 2));
-  G.slash(g, x, y, -0.9 + p.i * 1.3, 13, f, p.i % 2 ? SN.l : SN.v, { arc: 2.2, w: 0.24, dir: p.i % 2 ? -1 : 1, stay: 0.5 }); if (!V.lite) G.sparks(g, x, y, f, p.i + 3, SN.l, { n: 4, r: 14, up: 0.3, len: 4, w: 0.9 });
+  G.slash(g, x, y, -0.9 + p.i * 1.3, 19, f, p.i % 2 ? SN.l : SN.v, { arc: 2.4, w: 0.26, dir: p.i % 2 ? -1 : 1, stay: 0.5 }); G.pool(g, x, y + 12, 18, SN.p, 0.5 * (1 - f)); if (!V.lite) G.sparks(g, x, y, f, p.i + 3, SN.l, { n: 4, r: 14, up: 0.3, len: 4, w: 0.9 });
 } });
 X.kind('sn_cuts', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 몸에 남은 금들: 가늘게 숨 쉬듯 빛난다 (상태 조각)
   var G = K.G, a = f < 0.9 ? 0.5 + 0.3 * sin(time * 8) : (1 - f) / 0.1, i, an; if (!G) return;
-  G.glow(g, x, y - 8, 12, SN.p, 0.35 * a); for (i = 0; i < 4; i++) { an = -0.9 + i * 1.3; G.streak(g, x - cos(an) * 9, y - 8 - sin(an) * 9, x + cos(an) * 9, y - 8 + sin(an) * 9, 0.6, SN.l, a); }
+  G.soft(g, x, y + 5, 20, SN.d, 0.45, 0.6); G.pool(g, x, y + 4, 20, SN.p, 0.5); G.ring(g, x, y + 5, 26 - 18 * f, SN.v, 0.35 + 0.5 * f, { w: 1 + f });      // 조여 오는 테: 터질 때가 다가온다
+  G.glow(g, x, y - 8, 12, SN.p, 0.35 * a); for (i = 0; i < 4; i++) { an = -0.9 + i * 1.3; G.streak(g, x - cos(an) * 11, y - 8 - sin(an) * 11, x + cos(an) * 11, y - 8 + sin(an) * 11, 0.8, SN.l, a); }
+  if (!V.lite) for (i = 0; i < 3; i++) G.soft(g, x + sin(time * 2 + i * 2.1) * 9, y - 4 - ((time * 0.5 + i / 3) % 1) * 22, 5, i % 2 ? SN.p : SN.d, 0.4 * sin(PI * ((time * 0.5 + i / 3) % 1)));
 } });
 X.kind('sn_pop', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 한꺼번에 터진다: 검은 속, 보랏빛 반구, 엇갈린 초승달 넷, 어두운 김
   var G = K.G, i, an; if (!G) return; y -= 8;
   if (f < 0.15) G.glow(g, x, y, 30, '#ffffff', (1 - f / 0.15) * 0.7);
-  G.soft(g, x, y, 10 + 18 * G.out(f), SN.d, 0.8 * (1 - f)); c3Dome(g, x, y, 26 * G.back(f / 0.3), (1 - u01((f - 0.3) / 0.5)) * 0.8, [SN.l, SN.v, SN.p]);
-  for (i = 0; i < 4; i++) { an = -0.9 + i * 1.3; G.slash(g, x, y, an, 17 + 8 * G.out(f), f, i % 2 ? SN.l : SN.v, { arc: 2.4, w: 0.3, dir: i % 2 ? -1 : 1, stay: 0.5 }); }
-  G.ring(g, x, y + 8, 8 + 34 * G.out(f), SN.v, (1 - f) * (1 - f), { w: 4 * (1 - f) + 0.8 });
+  c3Scorch(g, x, y + 12, 34, 0.8 * (1 - f)); G.soft(g, x, y, 12 + 22 * G.out(f), SN.d, 0.8 * (1 - f)); c3Dome(g, x, y, 34 * G.back(f / 0.3), (1 - u01((f - 0.3) / 0.5)) * 0.85, [SN.l, SN.v, SN.p]); if (f < 0.7) G.pillar(g, x, y + 13, 9 * (1 - f), 70 * G.back(f / 0.2), SN.v, (1 - f / 0.7) * 0.7);
+  for (i = 0; i < 4; i++) { an = -0.9 + i * 1.3; G.slash(g, x, y, an, 24 + 10 * G.out(f), f, i % 2 ? SN.l : SN.v, { arc: 2.4, w: 0.3, dir: i % 2 ? -1 : 1, stay: 0.5 }); }
+  G.ring(g, x, y + 8, 8 + 46 * G.out(f), SN.v, (1 - f) * (1 - f), { w: 4 * (1 - f) + 0.8 });
   if (!V.lite) { G.sparks(g, x, y, f, 7, SN.l, { n: 12, r: 40, up: 0.4, len: 6 }); for (i = 0; i < 3; i++) G.soft(g, x + (i - 1) * 9, y - 6 - 18 * f - i * 3, 7 + 6 * f, i % 2 ? SN.p : SN.d, 0.5 * (1 - f)); }
 } });
 [false, true].forEach(function (big) {
@@ -939,7 +941,8 @@ X.kind('kr_cut', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   for (j = 0; j < Q.length; j++) {
     q = c3At(V, Q[j][2], Q[j][0], Q[j][1]); an = 0.5 + j * 0.9; ca = cos(an); sa = sin(an); q[1] -= 8;
     if (!open) { G.streak(g, q[0] - ca * 13, q[1] - sa * 13, q[0] + ca * 13, q[1] + sa * 13, 0.7, KR.w, 0.55 + 0.35 * sin(time * 20 + j)); continue; }
-    w = 5 * sin(PI * Math.min(1, e * 1.3)) + 0.6; G.streak(g, q[0], q[1], q[0] + ca * 20, q[1] + sa * 20, w, KR.y, fo); G.streak(g, q[0], q[1], q[0] - ca * 20, q[1] - sa * 20, w, KR.y, fo);
+    G.soft(g, q[0], q[1] + 14, 15, '#070403', 0.7 * fo, 0.55); G.streak(g, q[0] - ca * 16, q[1] + 14 - sa * 7, q[0] + ca * 16, q[1] + 14 + sa * 7, 1.4 + 1.6 * (1 - e), KR.o, fo * (0.4 + 0.6 * (1 - e)));      // 바닥에 남는 금빛 자국
+    w = 7 * sin(PI * Math.min(1, e * 1.3)) + 0.6; G.streak(g, q[0], q[1], q[0] + ca * 24, q[1] + sa * 24, w, KR.y, fo); G.streak(g, q[0], q[1], q[0] - ca * 24, q[1] - sa * 24, w, KR.y, fo); if (!V.lite && e >= 1) G.embers(g, q[0], q[1] + 16, 28, 26, time, j + 3, KR.y, 4, fo);
     if (e < 1) { G.hit(g, q[0], q[1], 15, e, KR.y, j + 2); if (!V.lite) { G.sparks(g, q[0], q[1], e, j + 9, KR.w, { n: 7, r: 26, up: 0.5, len: 6 }); G.debris(g, q[0], q[1] + 10, e, j + 4, '#5a4a38', { n: 3, r: 14, h: 10, s: 2 }); } }
   }
 } });
