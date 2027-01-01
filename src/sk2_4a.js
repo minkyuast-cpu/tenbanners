@@ -1163,10 +1163,10 @@ function dvGlove(g, grip, red) {      // 장갑 낀 손: 둥근 손등, 마디�
   var i, pass, l = red ? '#ff5a4a' : '#8a8aa4', W = [5.4, 3.8, 1.2], C = ['#050508', '#26262f', '#4a4a5c'];
   g.lineCap = 'round'; g.lineJoin = 'round';
   for (pass = 0; pass < 3; pass++) { g.strokeStyle = C[pass]; g.lineWidth = W[pass];
-    for (i = 0; i < 4; i++) { var fx = -7.5 + i * 5, sp = (i - 1.5) * 1.6, k1 = 7 + grip * 1.5, k2 = 12 + grip * 2, tx = fx + sp * (1 - grip) - (fx) * grip * 0.45, off = pass === 2 ? -0.9 : 0;
+    for (i = 0; i < 4; i++) { var fx = -7.5 + i * 5, sp = (i - 1.5) * 3 * (1 - grip), k1 = 9.5 + grip * 1.5, k2 = 18 - grip * 3, tx = fx + sp * (1 - grip) - (fx) * grip * 0.45, off = pass === 2 ? -0.9 : 0;
       g.beginPath(); g.moveTo(fx + off, 2); g.lineTo(fx + sp * 0.6 + off, k1); g.lineTo(tx + off, k2 - grip * 6); g.stroke(); }
     g.beginPath(); g.moveTo(9 + (pass === 2 ? -0.8 : 0), 0); g.lineTo(14 - grip * 3, 5); g.lineTo(11 - grip * 6, 9 - grip * 2); g.stroke(); }      // 엄지
-  ob(g, 0, 0, 11.4, 7.4, '#050508'); ob(g, 0, -0.5, 10, 6.2, '#26262f'); ob(g, -2, -2.4, 6, 2.6, '#3c3c4a');
+  ob(g, 0, 0, 11, 6.2, '#050508'); ob(g, 0, -0.4, 9.8, 5.1, '#26262f'); ob(g, -2, -2, 6, 2, '#3c3c4a');
   g.fillStyle = '#050508'; g.fillRect(-8, -11, 16, 6); g.fillStyle = '#1c1c26'; g.fillRect(-7, -10.4, 14, 5); g.fillStyle = l; g.fillRect(-7, -6.6, 14, 1.3);      // 소매 끝과 테
 }
 kind('dv_aura', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {      // 쓰는 이 발밑의 검은 숨결과 겨눈 자리의 그늘
@@ -1185,7 +1185,8 @@ kind('dv_hand', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   G.soft(g, hx, hy + 4, 30, '#050508', a * 0.5); G.glow(g, hx, hy + 14, 20 + 8 * (1 - sq), col, a * (0.28 + 0.4 * (n ? 1 - sq : 0)));
   if (!V.calmN && sl < 0) { g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = col; g.lineWidth = 1.1;      // 손에서 목으로 내려오는 조이는 힘
     for (i = 0; i < 5; i++) { var q = (el * 1.6 + i / 5) % 1; g.globalAlpha = a * (1 - q) * 0.7; g.beginPath(); g.ellipse(hx, hy + 12 + q * 22, 11 - 6 * q, 3.4 - 1.6 * q, 0, 0, PI2); g.stroke(); } g.restore(); }
-  g.save(); g.translate(hx, hy); g.scale(1.15 + 0.12 * (n ? 1 - sq : 0), 1.15 + 0.12 * (n ? 1 - sq : 0)); g.globalAlpha = a; dvGlove(g, grip, red); g.restore();
+  if (n && sq < 1 && sl < 0 && !V.calmN) for (i = 0; i < 3; i++) G.bolt(g, hx + (i - 1) * 7, hy + 12, o[0] + (i - 1) * 3, o[1] - 6, col, a * (1 - sq), n * 5 + i + Math.floor(el * 30), { jit: 4, w: 1.2, fork: 1, segs: 5 });      // 쥘 때마다 손끝에서 내리꽂히는 힘
+  g.save(); g.translate(hx, hy); g.scale(1.25 + 0.14 * (n ? 1 - sq : 0), 1.25 + 0.14 * (n ? 1 - sq : 0)); g.globalAlpha = a; dvGlove(g, grip, red); g.restore();
 } });
 kind('dv_pull', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 쥘 때마다 안으로 조여드는 어둠의 고리와 줄
   var G = K.G, o = at(V, p), q = out(f), a = 1 - f, col = p.big ? '#ff6a6a' : '#b0b0c8', R = p.fin ? 30 : 44;

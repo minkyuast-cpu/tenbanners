@@ -409,9 +409,10 @@ kind('ww_fin', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {     
   var G = K.G, el = f * p.dur, low = V.calmN || V.lite || V.fxK < 1, ca = cos(p.a), sa = sin(p.a), L = p.len * 16, i, q, a;
   if (el < 0.4 && !V.calmN) { q = el / 0.4; a = 1 - q; for (i = 0; i <= 5; i++) { G.glow(g, x + ca * L * i / 5, y + 2 + sa * L * i / 5, 22 * (0.6 + 0.6 * q), '#ffd23a', a * 0.3, 0.6); G.glow(g, x + ca * L * i / 5, y - 12 * out(q * 2) + sa * L * i / 5, 6, '#fff4c0', a * 0.7, 2.8); }
     G.lines(g, x + ca * L * 0.5, y - 4 + sa * L * 0.5, 20 + 30 * out(q), 40 + 50 * out(q), low ? 8 : 14, 7, '#fff4c0', a * 0.8, 0.7); }
+  q = u01((el - 0.3) / (p.dur - 0.3)); for (i = 0; i <= 6; i++) { G.soft(g, x + ca * L * i / 6, y + 5 + sa * L * i / 6, 13, '#2a1608', (1 - q) * 0.55, 0.5); G.glow(g, x + ca * L * i / 6, y + 5 + sa * L * i / 6, 8, '#ffd23a', (1 - q) * (1 - q) * 0.5, 0.35); }      // 줄에 남는 금빛 자국
   q = u01(el / 0.6); G.ring(g, x + ca * L * 0.5, y + 2 + sa * L * 0.5, 10 + (p.big ? 64 : 50) * out(q), '#ffd23a', (1 - q) * 0.9, { w: 3.4 * (1 - q) + 0.8, sq: 0.6 });
   (p.pts || []).forEach(function (b, k) { var h = u01(el / 0.45); if (h < 1) { G.hit(g, b[0], b[1] - 5, p.big ? 15 : 13, h, '#ffd23a', k + 3); if (!low) G.sparks(g, b[0], b[1] - 5, h, k + 9, '#fff4c0', { n: 6, r: 24, up: 0.6 }); } });
-  q = u01((el - 0.2) / (p.dur - 0.2)); if (q > 0 && !V.calmN) G.drift(g, x + ca * L * 0.5, y + 8 + sa * L * 0.5, L + 40, 70, time * 0.8, 5, ['#ffd23a', '#fff4c0', '#ffb020'], low ? 8 : 18, Math.min(1, (1 - q) * 1.7), { s: 2, fall: 0.4, sway: 5, round: 1 });
+  q = u01((el - 0.2) / (p.dur - 0.2)); if (q > 0 && !V.calmN) G.drift(g, x + ca * L * 0.5, y + 8 + sa * L * 0.5, L + 40, 70, time * 0.8, 5, ['#ffd23a', '#fff4c0', '#ffb020'], low ? 10 : 24, Math.min(1, (1 - q) * 1.8), { s: 2.8, fall: 0.4, sway: 6 });
 } });
 [false, true].forEach(function (big) {
   var S = DS.SKILLS[DS.wiUlt('wonder', big)], B = S.beats;
