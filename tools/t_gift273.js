@@ -31,7 +31,7 @@ module.exports = async function (page, shot, L) {
   // 5.70.0 성탄 선물: 하던 판에 한 번만 10장. 새로 시작한 판, 이 판에서 시작한 저장, 기한이 지난 뒤에는 오지 않는다
   const g = await page.evaluate(() => {
     const d = DS, o = {}, old = v => { const s = d.newSave('그날', 'inf'); s.ver = v; s.tickets = 3; return s; }, rd = s => d.Save.read(JSON.stringify(s));
-    d.GIFT_MAIL = d.GIFT_MAIL.filter(m => m.id !== 'war1227');      // 하루짜리 긴급 우편은 t_giftdue.js 가 본다
+    d.GIFT_MAIL = d.GIFT_MAIL.filter(m => m.id !== 'war1227' && m.id !== 'ny2027');      // 하루짜리 긴급 우편은 t_giftdue.js 가 본다
     let s = rd(old('5.69.0')); o.mail = (s.pmail || []).length; o.before = s.tickets;
     s = rd(s); o.twice = (s.pmail || []).length;
     d.giftClaim(s, ['xmas26']); o.after = s.tickets; d.giftClaim(s, ['xmas26']); s = rd(s); o.again = [s.tickets, (s.pmail || []).length];

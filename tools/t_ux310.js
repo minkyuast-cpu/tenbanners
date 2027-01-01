@@ -87,13 +87,13 @@ module.exports = async function (page, shot, L) {
   A(/세 번째 판이 열렸다/.test(c.t) && /마을/.test(c.t) && /전투/.test(c.t) && /첫 화면/.test(c.t) && !/선물이 우편|모집권 30장|모집권 3장/.test(c.t) && /깃발을 든다/.test(c.t) && !bad(c.t), 'welcome text: 「' + c.t.slice(0, 120) + '」');
   await page.click('[data-w3go="1"]'); await sleep(1500);
   c = await ev(() => ({ run: !!DS.G.running, w3: !!document.querySelector('.w3'), notes: !!document.querySelector('.ov .notes, .ov.notes'), pm: (DS.G.save.pmail || []).map(function (m) { return m.id; }).join(), meta: DS.Save.meta(), ver: DS.VERSION }));
-  A(c.run && !c.w3 && c.pm === '' && c.meta.seenVer === c.ver, '「깃발을 든다」 goes on into the game; no expired mail ' + JSON.stringify(c));
+  A(c.run && !c.w3 && (c.pm === '' || c.pm === 'ny2027') && c.meta.seenVer === c.ver, '「깃발을 든다」 goes on into the game; no expired mail ' + JSON.stringify(c));
 
   await L.closeAll(page);
   A(await ev(() => {
     const t = JSON.parse(localStorage.getItem(DS.Save.KEY)); t.pmail = [{id:'v3open',tk:9999,ltk:999}];
     const s = DS.Save.read(JSON.stringify(t));
-    return !s.pmail && !DS.giftTake(s,'v3open') && s.tickets === t.tickets && (s.ltk||0) === (t.ltk||0);
+    return !(s.pmail || []).some(m => m.id === 'v3open') && !DS.giftTake(s,'v3open') && s.tickets === t.tickets && (s.ltk||0) === (t.ltk||0);
   }), 'expired welcome gifts cannot be claimed even if restored by hand');
 
   // ── 그 뒤의 첫 화면: 맞이 표시가 사라지고, 다시 이어 해도 맞이는 없다 ──

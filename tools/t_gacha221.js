@@ -37,6 +37,7 @@ module.exports = async function (page, shot, L) {
   A(!/희귀/.test(c.r) && (c.r.match(/%/g) || []).length === 4 && /20%/.test(c.r) && /30%/.test(c.r) && /위인은 5%다/.test(c.w), 'the rates line shows four grades and the 위인 share 「' + c.r + ' / ' + c.w + '」');
   // 5.32.0: 모집권은 한 가지다. 위인 모집권(2.21.0)의 줄 · 단추 · 가방 줄은 없어졌고, 옛 저장의 것은 영웅 모집권으로 합쳐진다 (자세한 검사는 t_oneticket)
   A(await ev(() => {
+    DS.GIFT_MAIL = DS.GIFT_MAIL.filter(m => m.id !== 'ny2027');      // 8.9.14 새해 우편(모두에게, 1월 7일까지)은 여기서 보지 않는다
     const f = DS.newSave('새판', 'inf'), o = DS.newSave('옛판','inf');
     o.ver = '2.20.0'; o.pmail = [{id:'wi2210',wtk:999}];
     const t = DS.Save.read(JSON.stringify(o));
