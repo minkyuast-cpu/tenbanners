@@ -402,7 +402,7 @@ both('rocklee', function (big, S, B) {
       c.ring(c.ux, c.uy + 0.3, 24, big ? RLc.red : RLc.g, { dur: 0.4, w: 2 }).light(c.ux, c.uy, 26, big ? RLc.red : RLc.g, 0.5, 0.4); if (big) c.wash('#5a0a08', 0.06, last); if (K.G) K.G.buzz(c, 18); },
     beat: function (c, i, L) { var t = tgt(c), G = K.G;
       if (!L) { if (i) c.fx('rl_kick', { tid: t.id, lx: t.x, ly: t.y, amp: AMP, an: i * 2.4 + 0.5, dir: i % 2 ? 1 : -1, big: big, sd: i + 2, dur: 0.24 }); if (i && i % 3 === 1) c.ghost(t.x - c.ux + (i % 2 ? 0.8 : -0.8), t.y - c.uy - 0.8, big ? RLc.lotus : RLc.g, 0.24, 0.5);
-        c.sfx(i % 2 ? 'kick' : 'punch').shake(i ? 0.1 : 0.2).stop(i ? 0 : 0.03); if (G) G.buzz(c, 16); if (i === B.length - 2) c.at(0.05, function (c2) { c2.sfx('whip'); }); return; }
+        c.sfx(i % 2 ? 'kick' : 'punch').shake(i ? 0.1 : 0.2).stop(i ? 0 : 0.03); if (G) G.buzz(c, 16); if (i === B.length - 2) c.at(0.05, function (c2) { c2.sfx('hf_whip'); }); return; }
       c.fx('rl_slam', { x: t.x, y: t.y, big: big, dur: big ? 2.8 : 2 }); c.fx('rl_pit', { x: t.x, y: t.y, r: big ? 32 : 24, big: big, dur: big ? 3.2 : 2.6 });
       c.boom('slam').boom('quakeHit').shake(big ? 0.5 : 0.38).stop(0.08).flash('#ffffff', big ? 0.1 : 0.07).light(t.x, t.y, 44, big ? RLc.lotus : RLc.g, 0.7, 0.4); if (big) c.wash(RLc.lotus, 0.07, 0.6); if (G) G.buzz(c, big ? [80, 40, 150, 40, 90] : [70, 30, 100]);
       c.at(0.18, function (c2) { c2.shake(0.2); }); c.burst(t.x, t.y, [RLc.band, big ? RLc.lotus : RLc.g, RLc.dk], 14, { spd: 90, up: 50, grav: 150, life: 0.6, size: 3 }); } });
@@ -747,7 +747,7 @@ X.kind('kk_scar', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
 } });
 both('kakashi', function (big, S, B) {
   K.reg('kakashi', big, { motion: big ? '개들로 묶고 보랏빛 번개로 찌르기' : '닌자견을 풀고 뒤에서 번개로',
-    cast: function (c) { open(c).dim(B[0] + 1).castPose(big ? KK.vio : KK.b).pose('sink', B[0], 3).sfx('swoosh').sfx('stone'); var t = tgt(c); c.kk = [c.ux, c.uy];
+    cast: function (c) { open(c).dim(B[0] + 1).castPose(big ? KK.vio : KK.b).pose('sink', B[0], 3).sfx('swoosh').sfx('quakeHit'); var t = tgt(c); c.kk = [c.ux, c.uy];
       c.fx('kk_seal', { x: c.ux, y: c.uy, qx: t.x, qy: t.y, big: big, go: B[0], dur: B[0] + 0.9 }); if (K.G) K.G.buzz(c, 18); c.at(B[0] - 0.12, function (c2) { c2.sfx('charge'); }); },
     beat: function (c) { var t = tgt(c), C = kkC(big), o = c.kk || [c.ux, c.uy], dx = t.x - o[0], dy = t.y - o[1], L = Math.sqrt(dx * dx + dy * dy) || 1;
       c.fx('kk_bolt', { x: o[0], y: o[1], qx: t.x, qy: t.y, bx: t.x + dx / L * 0.9, by: t.y + dy / L * 0.9, big: big, dur: 1.1 }); c.fx('kk_scar', { x: t.x, y: t.y, big: big, dur: 2.6 });
@@ -800,7 +800,7 @@ X.kind('ks_leap', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
 both('kisame', function (big, S, B) {
   var last = B[B.length - 1];
   K.reg('kisame', big, { motion: big ? '상어 떼의 바다를 세우기' : '물 감옥 안에 상어를 풀기',
-    cast: function (c) { open(c).dim(last + 1).castPose(KS.w).pose('sink', 0.2, 3).sfx('water').sfx('stab'); var span = last + 1.2 + (big ? 5 : 4), o = { x: c.ux, y: c.uy, r: big ? 56 : 42, n: big ? 5 : 2, tq: last, lean: c.lite, dur: span };
+    cast: function (c) { open(c).dim(last + 1).castPose(KS.w).pose('sink', 0.2, 3).sfx('water').sfx('pike_thrust'); var span = last + 1.2 + (big ? 5 : 4), o = { x: c.ux, y: c.uy, r: big ? 56 : 42, n: big ? 5 : 2, tq: last, lean: c.lite, dur: span };
       c.fx('ks_dome', o); c.fx('ks_wall', { x: c.ux, y: c.uy, r: o.r, tq: last, dur: span }); c.shake(0.16).light(c.ux, c.uy, 40, KS.w, 0.5, 0.5); if (K.G) K.G.buzz(c, [20, 40, 30]); },
     beat: function (c, i, L) { var P = [], G = K.G; c.hits(function (x, y) { P.push([x - c.ux, y - c.uy]); c.burst(x, y, [KS.w, KS.foam], 4, { spd: 50, up: 50, grav: 150, life: 0.5, size: 2 }); }, 10);
       if (big && L) c.fx('ks_leap', { x: c.ux, y: c.uy, dur: 1.4 });
@@ -963,7 +963,7 @@ both('jiraiya', function (big, S, B) {
   K.reg('jiraiya', big, { motion: big ? '두꺼비 위에서 바람 구슬을 꽂기' : '큰 두꺼비를 떨어뜨리기',
     cast: function (c) { open(c).dim(0.5 + B[B.length - 1] + 0.8).castPose(JR.or).pose('sink', 0.2, 3).sfx('magic'); c.fx('jr_drop', { lx: c.cx, ly: c.cy, land: T0, fl: c.cx < c.ux, dur: T0 + 1.7 }); if (K.G) K.G.buzz(c, 16); c.at(T0 - 0.3, function (c2) { c2.sfx('wind'); }); },
     beat: function (c, i, L) { var G = K.G;
-      if (i === 0) { c.fx('jr_pit', { x: c.cx, y: c.cy, dur: 3 }); c.boom('slam').boom('quakeHit').sfx('smoke').shake(0.38).stop(0.07).flash(JR.smoke, 0.07).light(c.cx, c.cy, 50, JR.or, 0.5, 0.4); if (G) G.buzz(c, [70, 30, 100]); c.at(0.18, function (c2) { c2.shake(0.18); }); c.burst(c.cx, c.cy, [JR.smoke, JR.or], 10, { spd: 80, up: 50, life: 0.6, size: 3 }); if (big) c.at(B[1] - B[0] - 0.25, function (c2) { c2.sfx('charge'); }); return; }
+      if (i === 0) { c.fx('jr_pit', { x: c.cx, y: c.cy, dur: 3 }); c.boom('slam').boom('quakeHit').sfx('hf_pop').shake(0.38).stop(0.07).flash(JR.smoke, 0.07).light(c.cx, c.cy, 50, JR.or, 0.5, 0.4); if (G) G.buzz(c, [70, 30, 100]); c.at(0.18, function (c2) { c2.shake(0.18); }); c.burst(c.cx, c.cy, [JR.smoke, JR.or], 10, { spd: 80, up: 50, life: 0.6, size: 3 }); if (big) c.at(B[1] - B[0] - 0.25, function (c2) { c2.sfx('charge'); }); return; }
       c.fx('jr_ball', { x: c.cx, y: c.cy, dur: 1.2 }); c.boom('quakeHit').sfx('wind').sfx('thunder').shake(0.46).stop(0.08).flash('#ffffff', 0.09).wash(JR.wind, 0.08, 0.6).light(c.cx, c.cy, 50, JR.wind, 0.8, 0.5); if (G) G.buzz(c, [80, 40, 150, 40, 90]);
       [0.15, 0.3].forEach(function (t, j) { c.at(t, function (c2) { c2.shake(0.26 - 0.08 * j); }); }); c.burst(c.cx, c.cy, [JR.wind, '#ffffff'], 12, { spd: 100, up: 40, life: 0.5, size: 2 }); } });
 });
