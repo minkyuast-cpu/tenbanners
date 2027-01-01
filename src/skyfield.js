@@ -1,5 +1,5 @@
 // 대전시민천문대의 천마. 계승하는 것은 도전자 자신의 능력과 기술이다.
-// 전투 중의 체력, 순찰 위치와 퇴각 결정은 각자 다르고 같은 대의 주인과 처치 수만 공유한다.
+// 전투 중의 체력, 순찰 위치와 항복 결정은 각자 다르고 같은 대의 주인과 승수만 공유한다.
 var DS = globalThis.DS = globalThis.DS || {};
 (function (D) {
 'use strict';
@@ -11,10 +11,12 @@ F.floor = function (b) { return Math.ceil(b.mhp * .2); };
 var paths = [[70,28],[70,21],[62,21],[62,27]];
 F.localState = function (s) {
   var v = s.skyLocal, hero = v && D.skyClean(v.hero);
-  if (v && v.era === ERA && Number.isSafeInteger(v.kills) && v.kills >= 0 && v.kills <= 1e9 && Number.isSafeInteger(v.gen) && v.gen <= 1e9 &&
+  // 같은 대의 기존 기록을 이어받고 다음 정산부터 결투 단위로 센다.
+  var wins = v && (v.wins == null ? v.kills : v.wins);
+  if (v && v.era === ERA && Number.isSafeInteger(wins) && wins >= 0 && wins <= 1e9 && Number.isSafeInteger(v.gen) && v.gen <= 1e9 &&
       (v.gen === 1 && v.hero == null || v.gen > 1 && hero))
-    return { era:ERA, gen:v.gen, kills:v.kills, hero:hero };
-  return { era:ERA, gen:1, kills:0, hero:null };
+    return { era:ERA, gen:v.gen, wins:wins, hero:hero };
+  return { era:ERA, gen:1, wins:0, hero:null };
 };
 function here(sim) { return !!(D.G && D.G.sim === sim && D.G.save === sim.fld.save && !D.G.ending && !sim.result); }
 function say(sim, text) { if (D.ui && here(sim)) D.ui.toast(text, 3800); }
@@ -31,7 +33,7 @@ function spawn(sim) {
   // 오른쪽 입구로 통하는 길을 막지 않게 북쪽의 넓은 터에서 순찰을 시작한다.
   var u = a.u = sim.add(spec);
   if (!u) { a.due = sim.t + 3; return; }
-  a.due = 0; a.slain = 0; a.way = 1; a.last = null; a.stuck = 0;
+  a.due = 0; a.way = 1; a.last = null; a.stuck = 0;
   u.skipT = u.calmT = u._invT = Infinity;
   u.busy = .45;
 }
@@ -83,13 +85,30 @@ function remove(sim) {
   a.u = null; a.ask = a.engaged = false; a.ticket = null;
   if (a.panel && a.panel.isConnected) a.panel.close();
 }
+function title(r) { return r.gen + '대 · ' + r.wins + '승'; }
+// 모바일 체력 막대는 칭호 줄을 기술 예고에 쓴다. 긴 이름이 잘려도 승수는 앞에 남긴다.
+function meter(sim) {
+  var a = sim.sky;
+  if (!here(sim) || D.G.bossId !== a.u.id) return;
+  var box = document.getElementById('boss');
+  D.G.bossTitle = a.u.title;
+  box.querySelector('em').textContent = a.u.title;
+  box.querySelector('b').textContent = a.state.wins + '승 · ' + a.u.name;
+}
 function sync(sim, state) {
   var a = sim.sky, old = a.state;
   if (a.closed || sim.result) return;
   if (a.pending) { a.pending.latest = state; return; }
   if (old && state.gen < old.gen) return;
   if (old && old.key === state.key) {
-    old.kills = Math.max(old.kills, state.kills);
+    if (old.wins === state.wins) return;
+    old.wins = state.wins;
+    if (a.panel) a.panel.querySelector('[data-sky-record]').textContent = old.wins + '승';
+    if (a.engaged && a.u) {
+      a.u.title = title(old);
+      meter(sim);
+    }
+    a.nextFrame = 0;
     return;
   }
   var engaged = a.engaged;
@@ -99,7 +118,8 @@ function sync(sim, state) {
   spawn(sim);
 }
 F.enter = function (sim, save) {
-  var a = sim.sky = { state:null, u:null, approach:null, engaged:false, slain:0, ask:false, remote:api.ready() };
+  var write = api.ready(), remote = write || api.canRead();
+  var a = sim.sky = { state:null, u:null, approach:null, engaged:false, ask:false, remote:remote, readOnly:remote && !write };
   if (!a.remote) sync(sim, F.localState(save));
   else a.account = D.Online.uid;
 };
@@ -136,20 +156,20 @@ F.celebrate = function (G) {
   q.shift();
   if (!q.length) rites.delete(G.save);
 };
-function publish(sim, ticket, slain, hero) {
+function publish(sim, ticket, wins, hero) {
   var a = sim.sky, job = {tries:0};
   a.pending = job;
   function send() {
-    api.finish(ticket, slain, hero).then(function (result) {
+    api.finish(ticket, wins, hero).then(function (result) {
       a.pending = null;
       var old = a.state;
       if (result.status === 'won') succeed(sim,old,result.crowned || result.state,a.account);
       if (a.closed || sim.result) return;
       a.state = result.state; a.due = sim.t + 2;
       var fresh = job.latest;
-      if (fresh && (fresh.gen > a.state.gen || fresh.key === a.state.key && fresh.kills > a.state.kills)) a.state = fresh;
-      if (result.status !== 'won') say(sim, result.status === 'stale' || fresh && fresh.key !== old.key ?
-        '먼저 끝난 결투가 있습니다. 천마를 다시 확인합니다.' : '천마가 길을 떠났습니다.');
+      if (fresh && (fresh.gen > a.state.gen || fresh.key === a.state.key && fresh.wins > a.state.wins)) a.state = fresh;
+      if (result.status === 'stale' || result.status !== 'won' && fresh && fresh.key !== old.key)
+        say(sim, '먼저 끝난 결투가 있습니다. 천마를 다시 확인합니다.');
     }, function (e) {
       // 같은 판을 다시 보내므로 첫 응답만 사라져도 두 번 세지 않는다. 패배 후 화면이 바뀌어도 두 번 더 시도한다.
       if (api.ready() && D.Online.uid === a.account && job.tries < 2 &&
@@ -163,15 +183,16 @@ function publish(sim, ticket, slain, hero) {
   }
   send();
 }
-function end(sim, hero) {
-  var a = sim.sky, r = a.state, ticket = a.ticket, slain = a.slain;
+// 한 판을 항복이나 패배로 마칠 때만 천마에게 1승. 추적 취소와 시간 종료에는 기록이 없다.
+function end(sim, hero, loss) {
+  var a = sim.sky, r = a.state, ticket = a.ticket, wins = loss ? 1 : 0;
   remove(sim);
-  if (a.remote && ticket && (hero || slain)) {
-    publish(sim, ticket, slain, hero);
+  if (a.remote && ticket && (hero || wins)) {
+    publish(sim, ticket, wins, hero);
     return;
   }
-  if (!a.remote && (hero || slain)) {
-    a.state = sim.fld.save.skyLocal = {era:ERA, gen:hero ? r.gen+1 : r.gen, kills:hero ? 0 : r.kills+slain, hero:hero || r.hero};
+  if (!a.remote && (hero || wins)) {
+    a.state = sim.fld.save.skyLocal = {era:ERA, gen:hero ? r.gen+1 : r.gen, wins:hero ? 0 : Math.min(1e9, r.wins+wins), hero:hero || r.hero};
     if (hero) succeed(sim,r,a.state);
     if (here(sim) && D.ui) D.ui.persist();
   }
@@ -185,8 +206,7 @@ F.down = function (sim, v, by) {
     if (!hero) say(sim, '마지막 일격을 가한 이가 없어 천마가 돌아옵니다.');
     end(sim, hero);
   } else if (v.side === 'ally') {
-    if ((v.role === 'cmd' || v.role === 'merc') && by && (by === a.u || by.owner === a.u.id)) a.slain++;
-    if (sim.result) end(sim, null);
+    if (sim.result) end(sim, null, sim.result === 'lose');
     else if (v.role === 'cmd') checkLow(sim);
   }
 };
@@ -198,14 +218,14 @@ function engage(sim) {
   b.gcd = 0; b.gauge = 100; b.uc = 0; b.busy = .3;
   b.skipT = b.calmT = b._invT = 0; b.home = {x:b.x,y:b.y};
   sim.rouse(b); sim.lastHit = sim.t;
-  b.title = a.state.gen + '대 · ' + a.state.kills + '명 처치';
-  if (here(sim) && D.showBoss) D.showBoss(b);
+  b.title = title(a.state);
+  if (here(sim) && D.showBoss) { D.showBoss(b); meter(sim); }
   checkLow(sim);
 }
 F.start = function (sim, ticket) {
   var a = sim.sky, me = lead(sim);
   if (!a || !a.u || a.u.dead || a.engaged || !me || sim.result || a.closed || a.pending ||
-      (a.remote && (!ticket || ticket.key !== a.state.key))) return false;
+      (a.remote && !a.readOnly && (!ticket || ticket.key !== a.state.key))) return false;
   a.ticket = ticket; a.approach = me;
   if (D.skyMarch && here(sim)) D.skyMarch(me, a.u);
   else sim.setOrder(me.id, {t:'attack', tid:a.u.id});
@@ -295,16 +315,23 @@ F.guard = function (sim, v, dmg, src) {
   }
   return n;
 };
-F.retreat = function (sim) {
+F.beg = function (sim) {
   var a = sim.sky, spot = D.fieldSafeSpot(sim);
-  if (!a || !a.engaged || !spot || sim.result) return false;
-  end(sim, null);
+  if (!a || a.closed || !a.engaged || !a.ask || !spot || sim.result) return false;
+  // 정산과 이동은 선택 즉시 한 번만 한다. 의식 중에 다른 사람이 승계해도 자비를 베푼 천마가 나온다.
+  var r = a.state;
+  end(sim, null, true);
   D.fieldCalm(sim, 15); sim.seqClear(); sim.rsvClear(); sim.hunt = false;
   D.fieldTeleport(sim, spot.x, spot.y);
   if (here(sim)) {
     D.G.goal = D.G.pendPoi = D.G.guideExit = null;
     if (D.G.view) { D.G.view.pan = {x:0,y:0}; D.G.view.tgt = null; }
-    if (D.ui) { D.ui.persist(); say(sim, '천마에게서 물러나 들머리로 돌아왔습니다.'); }
+    if (D.ui) {
+      D.ui.persist();
+      D.skyRite.show({mercy:true, gen:r.gen, hero:r.hero}, function () {
+        say(sim, a.pending && a.pending.retry ? '천마 표식을 눌러 결과를 다시 보내세요.' : '천마가 목숨을 살려 주었습니다. 들머리로 돌아왔습니다.');
+      });
+    }
   }
   return true;
 };
@@ -316,19 +343,20 @@ function card(sim, danger) {
   var next = u.skyHero, pct = Math.max(1, Math.floor(100 * me.hp / me.mhp)), skill = next && D.SKILLS[next.ult];
   var intro = '<div class="sky-head"><span></span><div><small>' +
     (a.remote ? '모두의 천마' : '이 저장의 천마') + ' · ' + r.gen + '대</small><h2>' +
-    U.esc(desc(r)) + '</h2><b>' + (r.kills + a.slain) + '명 처치</b>' +
+    U.esc(desc(r)) + '</h2><b data-sky-record>' + r.wins + '승</b>' +
     (danger ? '' : '<br><small>체력 ' + u.mhp.toLocaleString('ko-KR') + '</small>') + '</div></div>';
   var body = danger ?
-    '<h3>물러나시겠습니까?</h3><p>' + U.esc(me.name) + '의 체력 <b>' + pct + '%</b> · 천마 ' +
-    Math.ceil(100*u.hp/u.mhp) + '%</p><p>지금 떠나면 남은 체력 그대로 들머리로 돌아갑니다.</p>' :
+    '<h3>천마에게 자비를 빌겠습니까?</h3><p>' + U.esc(me.name) + '의 체력 <b>' + pct + '%</b> · 천마 ' +
+    Math.ceil(100*u.hp/u.mhp) + '%</p><p>목숨을 빌면 남은 체력 그대로 들머리로 돌아갑니다. ' +
+    (a.readOnly ? '연습 결투는 기록에 남지 않습니다.' : '<b>천마의 1승</b>으로 기록됩니다.') + '</p>' :
     '<p>마지막 일격을 가한 이의 기술을 잇습니다. 공방은 1.5배, 최대 체력은 100배입니다.</p>' +
     '<div class="sky-arts"><b>천마군림보</b> 세 번째 발길에 밀려납니다.<br><b>월식참</b> 두 칸 너비로 달려듭니다.<br><b>흑풍장</b> 멀리 있는 적을 끌어옵니다.' +
     (skill ? '<br><b>이어받은 필살기</b> ' + U.esc(skill.name) : '') + '</div>' +
     '<p><b>결투 '+F.limit(u)+'초</b> · 호신강기가 피해를 80% 줄이고 마지막 체력 20%를 지킵니다. 마지막 타격 전에 <b>비키기</b>나 직접 이동으로 붉은 칸을 벗어나세요.</p>' +
     '<p><b>빈틈 '+F.GAP+'초</b> · '+(next ? '피해 3배, 두 칸 안에서 6배' : '호신강기 해제, 두 칸 안에서 피해 2배')+'</p>';
-  var tip = danger ? '' : '<p class="sky-tip">체력 30% 이하에서 퇴각 가능<br>' +
-    (a.remote ? '승계 시 캐릭터와 지휘관 이름이 공개됩니다.' : '다른 접속자에게는 기록이 보이지 않습니다.') + '</p>';
-  var buttons = danger ? '<button class="btn" data-sky-stay>계속 싸운다</button><button class="btn gold" data-sky-flee>도망간다</button>' :
+  var tip = danger ? '' : '<p class="sky-tip">체력 30% 이하에서 목숨을 빌 수 있습니다.<br>' +
+    (a.readOnly ? '연습 결투 · 로그인하면 결과를 함께 기록합니다.' : a.remote ? '승계 시 캐릭터와 지휘관 이름이 공개됩니다.' : '다른 접속자에게는 기록이 보이지 않습니다.') + '</p>';
+  var buttons = danger ? '<button class="btn" data-sky-stay>계속 싸운다</button><button class="btn gold" data-sky-beg>살려달라고 빌기</button>' :
     '<button class="btn" data-close>돌아가기</button><button class="btn gold" data-sky-start>맞선다</button>';
   var o = a.panel = U.overlay('<div class="sky-info">' + intro + body + '</div>' + tip + '<div class="sky-keys">' + buttons + '</div>', 'modal center sky-card' + (danger ? ' sky-low' : ''));
   if (D.skyArt) {
@@ -348,7 +376,7 @@ function card(sim, danger) {
   o.onclose = function () { a.panel = null; };
   if (danger) {
     o.querySelector('[data-sky-stay]').onclick = function () { a.ask = false; o.close(); };
-    o.querySelector('[data-sky-flee]').onclick = function () { F.retreat(sim); };
+    o.querySelector('[data-sky-beg]').onclick = function () { if (a.panel === o && here(sim)) F.beg(sim); };
     return;
   }
   var start = o.querySelector('[data-sky-start]');
@@ -356,10 +384,13 @@ function card(sim, danger) {
     function go(ticket) {
       if (!here(sim) || a.panel !== o || u !== a.u) return;
       o.close();
-      if (ticket && ticket.key !== r.key) { sync(sim, ticket); return; }
+      if (ticket && (ticket.key !== r.key || ticket.wins > r.wins)) {
+        sync(sim, ticket);
+        if (ticket.key !== r.key) return;
+      }
       if (F.start(sim, ticket)) U.A('ok');
     }
-    if (!a.remote) { go(null); return; }
+    if (!a.remote || a.readOnly) { go(null); return; }
     start.disabled = true; start.textContent = '확인 중';
     api.begin().then(go, function () {
       if (a.panel !== o) return;
@@ -387,7 +418,6 @@ F.open = function (sim) {
 };
 function detach(sim) {
   var a = sim.sky;
-  if (a.engaged && a.slain) end(sim, null);
   a.closed = true;
   if (a.panel && a.panel.isConnected) a.panel.close();
   if (a.unwatch) a.unwatch();
@@ -399,8 +429,8 @@ F.frame = function (sim, now) {
   var a = sim && sim.sky, G = D.G;
   if (!a || a.closed) return;
   if (!here(sim)) { detach(sim); return; }
-  var remote = api.ready();
-  if (remote !== a.remote || remote && a.account !== D.Online.uid) {
+  var write = api.ready(), remote = write || api.canRead();
+  if (remote !== a.remote || remote && (a.account !== D.Online.uid || a.readOnly !== (remote && !write))) {
     remove(sim); detach(sim);
     F.enter(sim,sim.fld.save); a = sim.sky;
   }
@@ -420,7 +450,7 @@ F.frame = function (sim, now) {
   if (a.engaged) return;
   var me = lead(sim), who = a.u, label = who ? who.name : '천마';
   var sub = a.pending ? a.pending.retry ? '결과 다시 전송' : '결과 전송 중' :
-    a.approach ? '추적 취소' : who && me ? D.fpDist(who, me) + '칸 · ' + a.state.kills + '명 처치' :
+    a.approach ? '추적 취소' : who && me ? D.fpDist(who, me) + '칸 · ' + a.state.wins + '승' :
     a.error ? '연결 재시도' : a.state ? '다시 오는 중' : '확인 중';
   if (label !== a.label) { a.label = label; a.badge.querySelector('b').textContent = label; }
   if (sub !== a.sub) { a.sub = sub; a.badge.querySelector('small').textContent = sub; }
