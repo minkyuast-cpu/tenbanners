@@ -739,11 +739,11 @@ function d3Ghost(g, G, C, a, time) {
 }
 X.kind('jt_stand', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   var a = p.track, G = K.G; if (!G || a.cancel) return;
-  var t = f * p.dur, tm = V.calmN ? 0 : time, al = G.env(f, 0.1 / p.dur, 0.5 / p.dur), s = (0.5 + 0.5 * G.back(t / 0.22)) * 1.15, d, C = p.C || [JT.d, JT.b, JT.l];      // C · pc · blade: 다른 영웅(폴나레프, 죠스케)이 제 빛깔로 쓴다
+  var t = f * p.dur, tm = V.calmN ? 0 : time, al = G.env(f, 0.1 / p.dur, 0.5 / p.dur), s = (0.5 + 0.5 * G.back(t / 0.22)) * 1.15 * (p.sc || 1), d, C = p.C || [JT.d, JT.b, JT.l];      // C · pc · blade: 다른 영웅(폴나레프, 죠스케)이 제 빛깔로 쓴다
   if (p.cx == null) { p.cx = x; p.cy = y; } p.cx += (a.sx - p.cx) * 0.4; p.cy += (a.sy - p.cy) * 0.4; d = a.dir;
   if (t < 0.35) { G.ring(g, x, y + 6, 6 + 30 * G.out(t / 0.35), C[1], (1 - t / 0.35), { w: 2 }); if (!V.lite) G.lines(g, x, y - 10, 10, 24 + 20 * t, 9, 2, C[2], (1 - t / 0.35) * 0.7); }
   G.pool(g, p.cx, p.cy + 4, 20, p.pc || JT.v, 0.5 * al);
-  g.save(); g.translate(p.cx, p.cy + 2 + sin(tm * 6) * 1.5); g.scale(d * s, s); d3Ghost(g, G, C, al, tm); if (p.blade) { g.globalAlpha *= al; G.blade(g, 20, -16, 0.04, 24, 0.9, '#f0f4ff', { hilt: C[0], guard: C[1], glint: 0.8 }); } g.restore();
+  g.save(); g.translate(p.cx, p.cy + 2 + sin(tm * 6) * 1.5); g.scale(d * s, s); d3Ghost(g, G, C, al * (p.ga || 1), tm); if (p.blade) { g.globalAlpha *= al; G.blade(g, 20, -16, 0.04, 24, 0.9, '#f0f4ff', { hilt: C[0], guard: C[1], glint: 0.8 }); } g.restore();
   if (!V.lite) G.embers(g, p.cx, p.cy + 4, 24, 40, tm * 1.5, 5, C[2], 6, al * 0.9);
 } });
 // 주먹들 (한 조각이 모두 그린다): 투사 쪽에서 날아와 꽂히고, 맞은 자리에 작은 섬광과 고리. 멎은 시간 속에서는 자국이 얼어 있다가 한꺼번에 터진다
@@ -933,30 +933,44 @@ X.kind('pn_plates', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
     } });
 });
 
-// ── 죠스케: 분홍 투사의 주먹, 거꾸로 날아와 붙는 조각들 ──
-X.kind('js_mend', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a = f < 0.85 ? 1 : (1 - f) / 0.15, i;
-  g.save();
-  for (i = 0; i < 7; i++) { var q = 1 - u01((f - i * 0.04) / 0.6), an = hs(i, p.s) * PI * 2, r = 4 + 22 * q; g.save(); g.translate(x + cos(an) * r, y - 8 + sin(an) * r * 0.6); g.rotate(q * 5 + i); g.globalAlpha = a; g.fillStyle = i % 2 ? '#ff8ac8' : '#fff0f8'; g.beginPath(); g.moveTo(-3, -2); g.lineTo(3, -3); g.lineTo(2, 3); g.fill(); g.restore(); }
-  blob(g, x, y - 8, 8 * (1 - f), 6 * (1 - f), '#ff8ac8', a * 0.3, 0.1, time * 3, 10);
-  g.restore();
-} });
-X.kind('js_stand', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a = fade(f, 0.12, 0.2) * 0.75, d = p.dir, bob = sin(time * 6) * 1.5;
-  g.save(); g.translate(x + d * 4, y - 14 + bob); g.scale(d, 1);
-  blob(g, 0, -14, 7, 8, '#ff8ac8', a, 0.05, time); blob(g, 0, 3, 10, 12, '#ff8ac8', a, 0.05, time + 1);
-  g.globalAlpha = a; g.fillStyle = '#fff0f8'; g.fillRect(-5, -15, 10, 1.6); g.fillRect(-1, -20, 2, 3);      // 얼굴 없이, 머리 위 작은 장식만
+// ── 죠스케 (다시 그림 · 붓은 K.G): 분홍 투사의 그림자가 가장 다친 아군 곁에 붙어 분홍 주먹을 툭툭 꽂으면, 흩어졌던 조각이 거꾸로 돌아와 붙고 고리가 조여 든다.
+//   각성은 주먹이 여덟 번 이어지며 둘레 아군 모두에게 되감기는 빛이 돈다. 박자와 숫자는 그대로, 그림만 바꿨다 ──
+var JS = { d: '#5a1040', p: '#ff8ac8', l: '#ffd8ec', w: '#fff0f8', g: '#8af0c0' };
+// 되감기 (한 조각이 모두 그린다): 가운데 아군에게 조각이 거꾸로 날아와 붙고, 거꾸로 도는 초승달 둘과 조여 드는 고리. 다른 아군들에게는 작은 고리와 반짝임
+X.kind('js_mend', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G || p.track.cancel) return;
+  var a = G.env(f, 0.06, 0.25), q = 1 - G.out(f / 0.62), cy = y - 7, i, an, r, px, py, A = p.all || [], e = u01((f - 0.55) / 0.45), tm = V.calmN ? 0 : time, R = p.big ? 30 : 24;
+  g.save(); g.globalAlpha *= a;
+  G.glow(g, x, cy, 14 + 8 * (1 - q), JS.p, 0.35 + 0.3 * (1 - q)); G.ring(g, x, cy + 9, 5 + R * q, JS.p, 0.7 * (1 - q * 0.5), { w: 1.6 });
+  if (f < 0.62) { G.slash(g, x, cy, -time * 0 + p.sd, 15, f / 0.62, JS.l, { arc: 2.8, w: 0.2, dir: -1, stay: 0.3 }); G.slash(g, x, cy, PI + p.sd, 15, f / 0.62, JS.p, { arc: 2.8, w: 0.2, dir: -1, stay: 0.3 }); }      // 거꾸로 도는 초승달
+  for (i = 0; i < (V.lite ? 5 : 9); i++) {
+    an = hs(i, p.sd) * PI * 2; r = (8 + R * (0.6 + 0.6 * hs(i, p.sd + 2))) * u01(q * 1.25 - i * 0.02) + 2; px = x + cos(an) * r; py = cy + sin(an) * r * 0.7;
+    if (r < 3) continue; G.streak(g, x + cos(an) * (r + 9), cy + sin(an) * (r + 9) * 0.7, px, py, 0.8, JS.l, 0.45);
+    g.save(); g.translate(px, py); g.rotate(q * 6 + i); g.fillStyle = JS.d; g.beginPath(); g.moveTo(-4, -2.6); g.lineTo(4, -3.6); g.lineTo(2.8, 4); g.fill(); g.fillStyle = i % 2 ? JS.p : JS.l; g.beginPath(); g.moveTo(-3, -2); g.lineTo(3, -3); g.lineTo(2, 3); g.fill(); g.fillStyle = JS.w; g.beginPath(); g.moveTo(-3, -2); g.lineTo(3, -3); g.lineTo(0, -0.6); g.fill(); g.restore();
+  }
+  if (e > 0) { G.flare(g, x, cy, (p.big ? 18 : 13) * sin(PI * Math.min(1, e * 1.3)), JS.w, 1 - e, 0.4); G.ring(g, x, cy + 9, 6 + (p.big ? 34 : 22) * G.out(e), JS.g, (1 - e) * 0.8, { w: 1.4 }); if (!V.lite) G.embers(g, x, cy + 12, 22, 30, tm * 1.5, p.sd + 3, JS.g, 5, sin(PI * e)); }
+  for (i = 0; i < A.length; i++) { G.ring(g, A[i][0], A[i][1] + 9, 4 + 14 * q, JS.p, 0.55, { w: 1.1 }); if (e > 0) { G.flare(g, A[i][0], A[i][1], 8 * sin(PI * Math.min(1, e * 1.3)), JS.w, 1 - e, i); if (!V.lite) G.embers(g, A[i][0], A[i][1] + 12, 16, 24, tm * 1.5, i + 11, JS.g, 3, sin(PI * e)); } }
   g.restore();
 } });
 [false, true].forEach(function (big) {
-  var S = DS.SKILLS[DS.wiUlt('josuke', big)], B = S.beats, n = B.length;
+  var S = DS.SKILLS[DS.wiUlt('josuke', big)], B = S.beats, n = B.length, Z = B[n - 1], C = [JS.d, JS.p, JS.l];
   K.reg('josuke', big, { motion: big ? '주먹이 여덟 번 이어지며 둘레를 되감기' : '분홍 투사의 주먹으로 상처를 되감기',
-    cast: function (c) { con(c); c.sfx('punch'); c.fx('js_stand', { x: c.ux, y: c.uy, dir: c.dx >= 0 ? 1 : -1, dur: B[n - 1] + 0.4 }); },
+    cast: function (c) {
+      con(c); var d = c.dx >= 0 ? 1 : -1, a = c.js = { hit: [], dir: d, sx: tx(c.ux) - d * 9, sy: tx(c.uy) - 2 };
+      c.sfx('punch').castPose(JS.p); K.G.buzz(c, [14, 30, 14]);
+      c.fx('jt_stand', { x: c.ux, y: c.uy, track: a, C: C, pc: JS.p, sc: 0.8, ga: 0.78, dur: Z + 0.8 });
+      c.fx('jt_rush', { x: c.ux, y: c.uy, track: a, c: C, dur: Z + 0.6 });
+    },
+    cancel: function (c) { if (c.js) c.js.cancel = true; },
     beat: function (c, i, L) {
-      var w = null, wr = 2; c.who(true, function (x, y, k, u) { var r = u.hp / u.mhp; if (r < wr) { wr = r; w = [x, y]; } }, 10);
-      if (w) c.fx('js_mend', { x: w[0], y: w[1], s: i * 7 + 1, dur: 0.6 });
-      if (!i) c.who(true, function (x, y) { c.burst(x, y - 0.5, ['#ff8ac8', '#fff0f8'], c.lite ? 2 : 3, { spd: 14, up: 30, life: 0.5 }); }, 10);
-      c.sfx(i % 2 ? 'heal' : 'punch');
+      var a = c.js || (c.js = { hit: [], dir: 1, sx: tx(c.ux), sy: tx(c.uy), cancel: true }), w = null, wr = 2, all = [], px, py;
+      c.who(true, function (x, y, k, u) { var r = u.hp / u.mhp; all.push([tx(x), tx(y) - 7]); if (r < wr) { wr = r; w = [x, y]; } }, 10);
+      if (!w) w = [c.ux, c.uy]; px = tx(w[0]); py = tx(w[1]) - 7;
+      a.sx = px - a.dir * 15; a.sy = tx(w[1]) - 2; if (a.hit.length > 20) a.hit.shift();
+      a.hit.push({ t: c.V.gclk + 0.04, x: px - a.dir * 2 + (hs(i, 3) - 0.5) * 6, y: py + (hs(i, 7) - 0.5) * 6, a: a.dir > 0 ? 0.1 : PI - 0.1, big: false });
+      c.fx('js_mend', { x: w[0], y: w[1], track: a, sd: i * 7 + 1, big: L, all: (big ? i % 2 === 0 : !i) ? all.filter(function (q) { return Math.abs(q[0] - px) + Math.abs(q[1] - py) > 4; }) : null, dur: L ? 0.9 : 0.6 });
+      c.sfx(i % 2 ? 'heal' : 'punch').shake(0.04); K.G.buzz(c, L ? [30, 20, 60] : 14);
+      if (L) c.light(w[0], w[1], 30, JS.p, 0.6, 0.5);
     } });
 });
 
