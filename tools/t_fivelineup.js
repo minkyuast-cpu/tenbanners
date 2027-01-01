@@ -1,7 +1,7 @@
 // 포격대 1016. 직전 배치를 실제로 다시 적용해서 같은 전투가 나오는지 검사한다.
 'use strict';
 module.exports=async function(p,shot,L){
-  const {ev,tap,start,until}=require('./fiveplay')(p),check=L.assert;
+  const {ev,tap,start,until,parry}=require('./fiveplay')(p),check=L.assert;
   const end=async()=>{await until(1800);await p.waitForSelector('.fv-fight:not(.ghost) .fv-report');};
   const slot=i=>tap('[data-slot="'+i+'"]');
   const layout=()=>ev(()=>Array.from(document.querySelectorAll('.fv-home:not(.ghost) [data-slot].fv-taken'),el=>
@@ -58,4 +58,12 @@ module.exports=async function(p,shot,L){
   await end();
   check(await ev(()=>b.hash()===2706139389 && !document.querySelector('[data-lineup]') &&
     !DS.G.save.five && !Object.keys(db.docs).length),'같은 배치의 같은 승리, 시험용 편성은 남기지 않음');
+  // 같은 배치로 돌아와도 첫 지휘를 다르게 쓰면 다음 안내는 끊겨야 한다.
+  await tap('[data-edit]');await slot(4);await slot(3);await start(play);await end();
+  await tap('[data-lineup]');await start(play);
+  await until(15);
+  check(await ev(()=>document.querySelector('.fv-fight:not(.ghost) .fv-pad p').textContent.includes('이긴 판 4초 방어')),'이긴 진형의 첫 수');
+  await until(44);await parry();await until(205);
+  check(await ev(()=>!document.querySelector('.fv-fight:not(.ghost) .fv-pad p').textContent.includes('이긴 판')),'첫 수를 바꾸면 이긴 판 안내 중단');
+  await end();check(await ev(()=>b.hash()===710280692),'지휘를 다르게 해도 실제 전투만 반영');
 };

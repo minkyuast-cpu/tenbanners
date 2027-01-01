@@ -53,6 +53,15 @@ module.exports=async function(p,shot,L){
   for(const [width,height] of [[390,844],[844,390],[320,640]]){
     await p.setViewportSize({width,height});await L.sleep(320);
     const original=await map();
+    const period='[data-fv=period]';
+    check(await ev(()=>document.querySelector('.fv-home:not(.ghost) [data-fv=period]').getBoundingClientRect().height>=44),'첫 탈락자 피해 비교 버튼');
+    await tap(period);
+    const early=await map();
+    check(early[0].includes('우리 4대\n받은 피해 없음 · 5,081 줌') && early[1]==='-/-/-/-/-' &&
+      !early[2] && early[3] && early[4]===original[4] && await untouched(),width+' · 끌지 않고 개전 피해 확인');
+    await shot('early'+width);await tap(period);
+    check(await untouched() && JSON.stringify(original)===JSON.stringify(await map()),width+' · 탈락 피해로 복귀');
+    await shot('fall'+width);
     check((await drag(12,1))?.includes('1대와 교환') && await places()==='12,3,5,1,9',width+' · 맞바꾸기 미리 보기');
     const blank=await map();
     check(blank[0].includes('우리 4대\n받은 피해 없음 · 5,081 줌') && blank[1]==='-/-/-/-/-' && blank[4]===original[4],
