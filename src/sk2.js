@@ -53,7 +53,7 @@ K.pet = function (key, def) { def.key = key; K.PET[key] = def; return def; };
 function spawn(sim, u, D, e, at, life) {
   var m = DS.MERCS[D.base || 'm_sword'], o = D.over || {}, k = e.k || 0.6, pow = Math.max(u.atk || 0, u.mag || 0);
   var s = { side: u.side, role: 'summon', owner: u.id, type: D.base || 'm_sword', pet: D.key, name: D.name, L: u.L, sprite: D.sprite, pal: D.pal || null,
-    hp: Math.round(u.mhp * (e.kh || k) * (D.hp || 1)), mp: 0, mmp: 0, atk: Math.round(pow * (e.ka || k) * (D.at || 1)), mag: Math.round(pow * (e.ka || k) * (D.at || 1)),
+    hp: Math.round(u.mhp / (u.sky && u.hpK || 1) * (e.kh || k) * (D.hp || 1)), mp: 0, mmp: 0, atk: Math.round(pow * (e.ka || k) * (D.at || 1)), mag: Math.round(pow * (e.ka || k) * (D.at || 1)),
     def: Math.round((u.def || 0) * (e.kd || k + 0.2)), res: Math.round((u.res || 0) * (e.kd || k + 0.2)), spd: o.spd || m.spd, mv: o.mv != null ? o.mv : m.mv, mt: o.mt || m.mt,
     rng: (o.rng || m.rng).slice(), atkKind: o.atk || m.atk, dtype: o.dtype || m.dtype, kind: o.kind || m.kind, tags: (o.tags || m.tags || []).slice(), life: life, x: at.x, y: at.y };
   if (o.kite != null ? o.kite : m.kite) s.kite = o.kite != null ? o.kite : m.kite;
@@ -148,9 +148,12 @@ FX.wForm = function (sim, u, e) {
 };
 var hurt0 = P.hurt;
 P.hurt = keep(function (v, dmg, src, o) {
+  if (src && src.sky && src.dead || v.sky && !v.aggro) return;
   var B = v && v.sk2S, k, D, F, r, inn = this._sk2in;
   if (B && !inn && dmg > 0 && !v.dead) { for (k in B) { D = K.STATE[k]; if (D && D.pre) { this._sk2in = 1; try { dmg = D.pre(this, v, dmg, src, o || {}, B[k]); } finally { this._sk2in = 0; } if (!(dmg > 0)) return 0; } } }
+  var skyHp = (v.sky || src && src.sky) && v.hp;
   r = hurt0.call(this, v, dmg, src, o);
+  if (skyHp) dmg = Math.min(dmg, Math.max(0, skyHp - v.hp));
   if (inn || this.result || !(dmg > 0)) return r;
   if (B) for (k in B) { D = K.STATE[k]; if (D && D.took) { this._sk2in = 1; try { D.took(this, v, dmg, src, o || {}, B[k]); } finally { this._sk2in = 0; } } }
   if (!src || src.dead || (o && (o.refl || o.soft || o.type === 'poison' || o.type === 'burn' || o.type === 'reflect'))) return r;
@@ -158,7 +161,7 @@ P.hurt = keep(function (v, dmg, src, o) {
   if (o && o.skill) return r;      // 아래는 평타만
   F = src.sk2F; D = src.pet && K.PET[src.pet];
   if (F && F.e.hit && this.t <= F.until) { this._sk2in = 1; try { this.emit({ t: 'sk2FormHit', id: src.id, tid: v.id, ids: sub(this, src, F.sid, v, F.e) }); } finally { this._sk2in = 0; } }
-  else if (D) { var ow = this.byId[src.owner]; if (D.on && !v.dead) this.addStatus(v, D.on[0], D.on[1] || 3, D.on[2] || 0, ow || src); if (D.leech && ow && !ow.dead) this.heal(ow, Math.max(1, Math.round(dmg * D.leech)), true, ow); }
+  else if (D) { var ow = this.byId[src.owner]; if (D.on && !v.dead) this.addStatus(v, D.on[0], D.on[1] || 3, D.on[2] || 0, ow && ow.sky ? ow.id : ow || src); if (D.leech && ow && !ow.dead) this.heal(ow, Math.max(1, Math.round(dmg * D.leech)), true, ow); }
   return r;
 }, hurt0);
 // ───────── ⑧ 영웅만의 상태 ─────────
@@ -178,7 +181,7 @@ K.off = function (sim, v, name, why) {
   if (D && D.end) { var inn = sim._sk2in; sim._sk2in = 1; try { D.end(sim, v, st, why || 'off'); } finally { sim._sk2in = inn; } }
 };
 K.sub = sub; K.near = near; K.away = away; K.dist = dist;
-K.deal = function (sim, src, v, dmg, type) { if (!v || v.dead || !(dmg >= 1)) return; var inn = sim._sk2in; sim._sk2in = 1; try { hurt0.call(sim, v, Math.round(dmg), src && !src.dead ? src : null, { type: type || 'phys', refl: true }); } finally { sim._sk2in = inn; } };
+K.deal = function (sim, src, v, dmg, type) { if (!v || v.dead || src && src.sky && src.dead || !(dmg >= 1)) return; var inn = sim._sk2in; sim._sk2in = 1; try { hurt0.call(sim, v, Math.round(dmg), src && !src.dead ? src : null, { type: type || 'phys', refl: true }); } finally { sim._sk2in = inn; } };
 FX.wState = function (sim, u, e, T) { (T || []).forEach(function (v) { K.put(sim, v, e.s, { dur: e.dur, by: u, e: e, half: e.half !== 0 }); }); };
 // ───────── ⑦ 그 밖 ─────────
 FX.wCull = function (sim, u, e, T) {      // 보통 적만 (우두머리 · 큰 몸 · 사람 상대는 아니다)
