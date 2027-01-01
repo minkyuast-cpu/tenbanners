@@ -1146,23 +1146,61 @@ kind('lu_sweep',{ L:1, ink:true, draw:function(g,p,f,time,V,x,y) {
     g.restore();
   }
 } });
+// 8.9.32 다듬기 (붓은 K.G): 달릴 길이 먼저 붉게 그을리고, 쓸 때마다 길을 가르는 붉은 날빛과 말발굽 먼지. 지나간 골이 달아올랐다가 천천히 식는다
+kind('lu_trail', { L:0, ink:true, draw:function(g,p,f,time,V) {
+  var G=K.G, P=p.pts, n=P&&P.length; if (!G || !n || V.calmN) return;
+  var t=p.t, i, q, age, k, d, x0=p.sx, y0=p.sy, x1=P[n-1][0], y1=P[n-1][1], fin=p.fat!=null ? t-p.fat : -1, cool=fin>0.5 ? 1-u01((fin-0.5)/1.7) : 1;
+  g.globalAlpha*=Math.min(1,t*9)*u01((p.dur-t)/0.6);
+  for (i=0;i<n;i++) { k=out(u01((t-i*0.03)/0.22)); G.soft(g,P[i][0],P[i][1],14*k,'#14060a',0.62,0.55); }
+  G.glow(g,x0,y0,20,luRed,0.4*(fin<0 ? 1 : cool),0.5);
+  if (p.at.length) {      // 창끝이 땅을 긁고 간 골: 어두운 줄 위에 달아오른 빛
+    g.save(); g.lineCap='round'; g.strokeStyle='#1c060c'; g.lineWidth=3.6; g.beginPath(); g.moveTo(x0,y0+2); g.lineTo(x1,y1+2); g.stroke(); g.restore();
+    G.streak(g,x0,y0+2,x1,y1+2,1.6+1.2*cool,'#ff3a2a',(0.15+0.5*cool)*(fin<0 ? 1 : cool));
+    if (!V.lite) G.embers(g,(x0+x1)/2,(y0+y1)/2+8,Math.abs(x1-x0)+24,Math.abs(y1-y0)+34,time*1.5,7,'#ff8a4a',p.big ? 14 : 9,cool);
+  }
+  for (q=0;q<p.at.length;q++) {
+    age=t-p.at[q]; if (age<0 || age>1.5) continue; k=out(u01(age/0.2));
+    if (age<0.45) G.streak(g,x0+(x1-x0)*Math.max(0,k-0.6),y0+(y1-y0)*Math.max(0,k-0.6)-8,x0+(x1-x0)*k,y0+(y1-y0)*k-8,p.big ? 9 : 7.5,q ? luGold : luRed,1-age/0.45);
+    for (i=0;i<n;i+=1) { d=u01((age-i*0.025)/1.3); if (d>0 && d<1 && (i+q)%2===0) G.puff(g,P[i][0],P[i][1]+5,d,i+q*5,'#c9b79a',0.6,{ n:2,r:9,s:6.5,rise:8,flat:1 }); }      // 말발굽 먼지
+  }
+} });
+// 끝내기 (그림만): 쓸고 지나간 골이 앞에서부터 차례로 붉게 터져 오른다. 각성은 두 겹의 붉은 원이 땅에 찍힌다
+kind('lu_burst', { L:1, ink:true, draw:function(g,p,f,time,V) {
+  var G=K.G, P=p.pts, n=P&&P.length, i, d, k, t=p.t; if (!G || !n || V.calmN) return;
+  for (i=0;i<n;i++) {
+    d=(t-i*0.045)/0.55; if (d<=0 || d>=1) continue; k=d<0.2 ? G.back(d/0.2) : 1-G.io((d-0.2)/0.8);
+    G.fire(g,P[i][0],P[i][1]+5,12,(p.big ? 46 : 34)*k,time,i+9,Math.min(1,k*1.5),['#c8102a','#ff4a2a','#ffd0a0']);
+    if (d<0.3) { G.glow(g,P[i][0],P[i][1]-6,15,luHot,(1-d/0.3)*0.6); G.ring(g,P[i][0],P[i][1]+4,4+15*out(d/0.3),luRed,(1-d/0.3)*0.9,{ w:2 }); }
+    if (!V.lite && i%2===0) G.debris(g,P[i][0],P[i][1]+3,d,i+4,'#6a3a30',{ n:4,r:16,h:18,s:2.4 });
+  }
+  if (p.big && t<0.7) { k=t/0.7; G.ring(g,p.ex,p.ey+4,10+52*out(k),luRed,(1-k)*(1-k),{ w:5*(1-k)+1 }); G.ring(g,p.ex,p.ey+4,6+34*out(k),luGold,(1-k)*0.9,{ w:2.4 }); }
+} });
 both('lubu', function (big) { var B=S('lubu',big).beats, L=B[B.length-1];
   return { motion: big ? '붉은 원 두 겹으로 두 번 쓸기' : '말 위에서 긴 창을 돌리며 쓸기',
     cast: function(c) {
-      open(c,'#e8283a',L+0.6,'swoosh');
+      open(c,'#e8283a',L+1.6,'swoosh'); var T=c.tiles||[];
+      if (T.length) c.luTrail=c.fx('lu_trail',{x:T[0][0],y:T[0][1],x1:T[T.length-1][0],y1:T[T.length-1][1],sx:c.ux*16+8,sy:c.uy*16+8,pts:T.map(function (q) { return [q[0]*16+8,q[1]*16+8]; }),big:big,at:[],dur:L+2.6});
+      c.light(c.ux,c.uy,26,luRed,0.5,0.4); K.G.buzz(c,16);
       c.lu=c.fx('lu_ring',{x:c.ux,y:c.uy,tid:uid(c),lx:c.ux,ly:c.uy,a:c.ang,big:big,tick:0,span:B[0],dur:L+0.4});
     },
     beat: function(c,i,fin) {
       var p=c.lu, pts=[];
       if (p) { p.tick=p.t; p.span=fin ? 0.4 : B[i+1]-B[i]; p.fin=fin; }
       c.luCut=c.fx('lu_sweep',{x:c.ux,y:c.uy,a:c.ang,len:c.tiles.length*16,back:!!i,pts:pts,dur:0.35});
-      c.streak(5,c.ang,'#e8283a',0.35,0.3).sfx(fin ? 'slam' : 'slash').shake(fin ? 0.3 : 0.14);
+      var tr=c.luTrail; if (tr) { tr.at.push(tr.t); if (fin) tr.fat=tr.t; }
+      c.streak(5,c.ang,'#e8283a',0.35,0.3).sfx(fin ? 'slam' : 'slash').shake(fin ? 0.3 : 0.18).stop(fin ? 0.05 : 0.03); K.G.buzz(c,fin ? 40 : 26);
+      if (fin && tr && !c.luCutOff) c.at(0.26,function (c2) {
+        if (c.luCutOff) return; var Q=tr.pts, e=Q[Q.length-1];
+        c.luBurst=c2.fx('lu_burst',{x:tr.x,y:tr.y,x1:tr.x1,y1:tr.y1,pts:Q,ex:e[0],ey:e[1],big:big,dur:0.55+Q.length*0.045});
+        c2.flash(luHot,0.07).wash(luRed,0.07,0.7).boom('slam').boom('fireRoar').shake(big ? 0.45 : 0.32).stop(big ? 0.08 : 0.06).light(tr.x1,tr.y1,44,luRed,0.8,0.5); K.G.buzz(c2,[80,40,150]);
+        c2.at(0.22,function (c3) { c3.shake(0.18); });
+      });
       c.hits(function(tx,ty) {
         pts.push([tx*16+8,ty*16]);
         c.burst(tx,ty-0.3,['#e8283a','#ffd0c0'],5,{spd:60,up:30,life:0.4});
       },10);
     },
-    cancel:function(c) { if(c.lu)c.lu.t=c.lu.dur; if(c.luCut)c.luCut.t=c.luCut.dur; } };
+    cancel:function(c) { c.luCutOff=true; if(c.lu)c.lu.t=c.lu.dur; if(c.luCut)c.luCut.t=c.luCut.dur; if(c.luTrail)c.luTrail.t=c.luTrail.dur; if(c.luBurst)c.luBurst.t=c.luBurst.dur; } };
 });
 
 // ── 장비: 장팔사모를 세우면 호령이 퍼지고, 각성 때는 다리 널이 다시 한번 들썩인다 ──
