@@ -83,7 +83,7 @@ DS.gearSellL = function () {
   var t = 0; ls.forEach(function (L) { t += L; });
   return Math.round(t / ls.length);
 };
-DS.gearFits = function (cls, g) { var G = DS.CLS_GEAR[cls], X = DS.GEAR_ALSO && DS.GEAR_ALSO[cls]; return !!(g && G && (g.pouch || (G[g.slot] && G[g.slot].indexOf(g.cat) >= 0) || (X && X[g.slot] && X[g.slot].indexOf(g.cat) >= 0))); };      // 2.2.6: GEAR_ALSO (무투가의 옛 성구 · 로브)
+DS.gearFits = function (cls, g) { var G = DS.CLS_GEAR[cls], X = DS.GEAR_ALSO && DS.GEAR_ALSO[cls]; return !!(g && G && (g.pouch || g.anycls || (G[g.slot] && G[g.slot].indexOf(g.cat) >= 0) || (X && X[g.slot] && X[g.slot].indexOf(g.cat) >= 0))); };      // 2.2.6: GEAR_ALSO (무투가의 옛 성구 · 로브)
 
 DS.gearAt = function (g, L, cls, te) {
   if (!g) return null;
@@ -1789,6 +1789,7 @@ function build(id) {
       else if (k === 'dtype') { f.dtype = X.dtype; g.special.push('기본 공격이 ' + (X.dtype === 'holy' ? '신성' : X.dtype) + ' 속성이 된다 (마공으로 친다)'); }
       else if (k === 'eng') { f.eng = DS.fxMerge(f.eng, X.eng); g.special = g.special.concat(engText(X.eng)); }
       else if (k === 'enx') g.special.push('강화 효과가 ' + X.enx + '배 (단계마다 공격, 마공 +' + pct(DS.ENH.amp * X.enx) + '%, 치명타 +' + pct(DS.ENH.crit * X.enx) + '%)');
+      else if (k === 'anycls') { g.anycls = true; g.special.push('어느 병과든 제 힘을 낸다: 병과가 맞지 않아도 수치가 깎이지 않는다'); }      // 8.9.27 (주인의 말): 아수라파천검
       else if (k === 'nobrk') { g.nobrk = true; g.special.push('닳지 않는다: 강화에 실패해도 부서지지 않는다. 대신 +5부터 잘 안 된다 (40%, 30%, 20%, 그 뒤 10%)'); }
       else if (k === 'pair') {
         f.eng = DS.fxMerge(f.eng, { pair: X.pair + '.' + p[0] });

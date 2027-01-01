@@ -6,7 +6,8 @@ var id = 'sword.asura', sid = 'asura_dance', key = 'raid:sun1227';
 var trueId = 'sword.trueasura', trueSid = 'asura_true', trueKey = 'raid:sun1227true';
 
 
-var beats = [.60,1.00,1.40,1.80,2.20,3.00];
+
+var beats = [.60,1.10,1.60,2.10,2.60,3.60];
 
 
 var skill = D.SKILLS[sid] = {
@@ -20,11 +21,11 @@ var trueSkill = D.SKILLS[trueSid] = Object.assign({},skill,{
   eff:skill.eff.map(function(e){return Object.assign({},e,e.t==='dmg'?{afterDef:1.5}:{});}),
   desc:'내 둘레 지름 11칸의 땅을 푸른 용암으로 가르고, 그 안의 적을 모두 다섯 번 베고 내려찍는다. 여섯 번 모두 아수라파천무 피해의 1.5배. 맞은 적의 행동 게이지를 25 깎는다.'
 });
-var sword = {n:'아수라파천검',pow:1.4,crit:.12,spd:.08,bound:true,x:{nobrk:1,ult:sid},from:key,
+var sword = {n:'아수라파천검',pow:1.4,crit:.12,spd:.08,bound:true,x:{nobrk:1,anycls:1,ult:sid},from:key,
   lore:'한빛탑 위로 검은 구름이 걷히자 칼 다섯 자루가 땅에 꽂혔다. 여섯 번째는 이미 내 손에 있었다.'};
 
 Object.defineProperty(D.UNIQ.sword,'asura',{value:sword,enumerable:false});
-var trueSword = Object.assign({},sword,{n:'真아수라파천검',x:{nobrk:1,ult:trueSid},from:trueKey,
+var trueSword = Object.assign({},sword,{n:'真아수라파천검',x:{nobrk:1,anycls:1,ult:trueSid},from:trueKey,
   lore:'불꽃이 사그라든 뒤에도 칼날에 푸른빛이 감겼다. 검을 한 번 휘두르자 갑천에 비친 달이 여섯 조각으로 갈라졌다.'});
 Object.defineProperty(D.UNIQ.sword,'trueasura',{value:trueSword,enumerable:false});
 function has(s,rare) { return !!(s && s.chars && D.legFound(s,rare===true?trueId:id)); }
@@ -71,7 +72,7 @@ function info(s,rare) {
   var item=rare===true?trueSword:sword, move=rare===true?trueSkill:skill;
   var L = s && s.party && s.chars ? D.partyL(s) : 55, a = D.gearAt(D.gear(rare===true?trueId:id),L);
   return {name:item.n,skill:move.name,
-    stats:'공격력 +'+a.pow+' · 치명타 +'+Math.round(a.crit*100)+'% · 행동 회복 +'+Math.round(a.spd*100)+'% (Lv'+L+' 검 병과 기준)',
+    stats:'공격력 +'+a.pow+' · 치명타 +'+Math.round(a.crit*100)+'% · 행동 회복 +'+Math.round(a.spd*100)+'% (Lv'+L+' 기준 · 어느 병과든 같다)',
     level:L,pow:a.pow,crit:a.crit,spd:a.spd,
     extra:'강화 실패 시 파괴되지 않음 · 판매 및 제물 불가',
     cost:'필살 게이지 100% · 마나 소모 없음',
@@ -95,7 +96,7 @@ function preview(rare) {
   var U = D.ui, isTrue = rare===true, a = info(D.G.save,isTrue);
   var o = U.overlay('<div class="result asura-preview">'+U.navTitle('<h2>'+D.iconHtml('gear',isTrue?trueId:id,{size:32})+' '+a.name+'</h2>')+
     '<div class="asura-stats"><span>공격력<b>+'+a.pow+'</b></span><span>치명타<b>+'+Math.round(a.crit*100)+'%</b></span><span>행동 회복<b>+'+Math.round(a.spd*100)+'%</b></span></div>'+
-    '<p class="asura-note">Lv'+a.level+' 검 병과 기준 · 다른 병과는 수치 절반<br>'+a.extra+'</p>'+
+    '<p class="asura-note">Lv'+a.level+' 기준 · 어느 병과든 수치가 깎이지 않음<br>'+a.extra+'</p>'+
     '<canvas class="px" aria-label="'+a.skill+' 여섯 연속 공격 시연"></canvas>'+
     '<p class="asura-name"><b>'+a.skill+'</b> · '+a.cost+'</p><p>'+a.desc+'</p>'+
     '<div class="bagtrade"><button class="btn gold" data-replay>다시 보기</button><button class="btn" data-close>닫기</button></div></div>','center');
@@ -118,7 +119,7 @@ function preview(rare) {
       r.sim.update(dt);
       if (!fired && r.sim.t >= .4) { fired = true; r.cast(); }
       v.frame(dt,r.sim.drain());
-      if (r.sim.t < 5.3) frame = requestAnimationFrame(tick);
+      if (r.sim.t < 7.4) frame = requestAnimationFrame(tick);
     }
     frame = requestAnimationFrame(tick);
   }
@@ -342,6 +343,7 @@ function letter(i){
 
 
 function KG(){return D.sk2&&D.sk2.G;}
+var PYRE=3;      // 불기둥이 서 있는 시간 (초). 마지막 1초는 잦아든다
 var FLAME={n:{a:'#ff3616',b:'#ff9a2a',c:'#ffe27a',dk:'#2a0a14'},r:{a:'#2b3cff',b:'#39b8ff',c:'#d8fbff',dk:'#0a1030'}};
 var RAD=88,STROKE=[-.21,1.05,2.3,.42,1.68];      // 원의 반지름(5칸 반)과 다섯 획의 방향. 잇닿은 두 획이 크게 엇갈린다
 function hs(i,k){var v=Math.sin(i*127.1+k*311.7)*43758.5453;return v-Math.floor(v);}
@@ -390,7 +392,7 @@ paint('asuraField',0,function(g,p,f,time,V,x,y){
   var a=p.track,G=KG();if(!G||a.cancel)return;
   if(!p.geo)p.geo=cracks();
   var pal=FLAME[a.rare?'r':'n'],small=simple(V),t=f*p.dur,now=V.gclk,tm=V.calmN?0:time;
-  var end=a.end!=null,u=end?cap((now-a.end)/1.55):0,hot=!end&&a.n>=5?cap((now-a.at[4])/.8):0;
+  var end=a.end!=null,u=end?cap((now-a.end-PYRE+1)/1.15):0,ue=end?cap((now-a.end)/1.1):0,hot=!end&&a.n>=5?cap((now-a.at[4])/1):0;
   var grow=G.out(t/.5),pulse=.72+.28*Math.sin(tm*5.2),A,i,k;
   g.translate(x,y);g.globalAlpha*=cap(t*12)*(1-u*u);
   var R0=RAD*Math.max(.05,grow)*1.2,shade=g.createRadialGradient(0,0,0,0,0,R0);      // 식은 용암의 검은 땅: 가장자리로 갈수록 풀린다 (뚝 끊기지 않게)
@@ -421,11 +423,11 @@ paint('asuraField',0,function(g,p,f,time,V,x,y){
     g.restore();
   }
   if(!small&&!end)G.embers(g,0,RAD*.7,RAD*2,RAD*1.5,tm,21,pal.b,12+Math.round(12*hot),.85);
-  if(end){
-    k=G.out(u/.5);
-    G.ring(g,0,0,RAD*(.15+1.3*k),pal.b,(1-u)*(1-u),{w:7*(1-u)+1,sq:1});
-    if(u>.1)G.ring(g,0,0,RAD*(.1+1.15*G.out((u-.1)/.5)),pal.c,(1-u)*.7,{w:2.6,sq:1});
-    if(u<.16)G.glow(g,0,0,RAD*1.3,pal.c,(1-u/.16)*.55);
+  if(end&&ue<1){
+    k=G.out(ue/.5);
+    G.ring(g,0,0,RAD*(.15+1.3*k),pal.b,(1-ue)*(1-ue),{w:7*(1-ue)+1,sq:1});
+    if(ue>.1)G.ring(g,0,0,RAD*(.1+1.15*G.out((ue-.1)/.5)),pal.c,(1-ue)*.7,{w:2.6,sq:1});
+    if(ue<.16)G.glow(g,0,0,RAD*1.3,pal.c,(1-ue/.16)*.55);
   }
 });
 
@@ -500,16 +502,16 @@ function pyreSprite(pal,G){
 paint('asuraPyre',1,function(g,p,f,time,V,x,y){
   var G=KG();if(!G)return;
   var pal=FLAME[p.rare?'r':'n'],small=simple(V),t=f*p.dur,T=p.tiles,i,q,tt,k,fall,H,px,py,tm=V.calmN?0:time,spr=pyreSprite(pal,G),ws,A,tall,top=V.cam.y-24,j,yy,an,vis,on,s;
-  var hold=p.dur-.62,helix=[];
+  var wane=cap((t-(p.dur-1))/1),helix=[];      // 마지막 1초: 모든 기둥이 함께 낮아지고 가늘어진다
   g.save();g.globalCompositeOperation='lighter';g.imageSmoothingEnabled=true;A=g.globalAlpha;
   for(i=0;i<T.length;i++){
     q=T[i];tt=t-q[2];if(tt<0)continue;
     tall=q[3]||((q[0]+q[1])&1)===0;if(small&&!q[3]&&(i%3||!tall))continue;
-    k=G.back(tt/.2);fall=cap((tt-hold)/.42);if(fall>=1)continue;
+    k=G.back(tt/.2);fall=wane*wane*(.6+.4*hs(i,8))+wane*.25;if(fall>=1)continue;
     px=x+q[0]*16;py=y+q[1]*16+5;
-    H=(tall?Math.max(120,py-top):34+10*hs(i,5))*k*(1-.3*fall)*(.96+.04*Math.sin(tm*21+i*1.7));
-    ws=(q[3]?1.12:tall?.9:.7)*(1-.45*fall)*(1+.07*Math.sin(tm*15+i));
-    g.globalAlpha=A*(1-fall)*(q[3]?.8:tall?.4:.7);
+    H=(tall?Math.max(120,py-top):34+10*hs(i,5))*k*(1-.82*Math.min(1,fall*1.1))*(.96+.04*Math.sin(tm*21+i*1.7));
+    ws=(q[3]?1.12:tall?.9:.7)*(1-.4*fall)*(1+.07*Math.sin(tm*15+i));
+    g.globalAlpha=A*(1-fall*fall)*(q[3]?.8:tall?.4:.7);
     g.drawImage(spr,px-24*ws,py-H*1.016,48*ws,H*1.04);
     if(tall&&!small&&(q[3]||i%2===0))helix.push([px,py,H,i,q[3]?7.5:5.5,1-fall]);
   }
@@ -529,12 +531,12 @@ paint('asuraPyre',1,function(g,p,f,time,V,x,y){
           }
         }
       }
-      g.strokeStyle=pass?pal.c:pal.a;g.lineWidth=pass?1.1:3.2;g.globalAlpha=A*(pass?.95:.8)*(1-cap((t-hold)/.42));g.stroke();
+      g.strokeStyle=pass?pal.c:pal.a;g.lineWidth=pass?1.1:3.2;g.globalAlpha=A*(pass?.95:.8)*(1-wane);g.stroke();
     }
   }
   g.restore();
   if(small)return;
-  if(t<p.dur-.3)G.embers(g,x,y+RAD*.6,RAD*2,RAD*2.6,tm*3.2,57,pal.c,18,cap(t/.15)*(1-cap((t-hold)/.4)));      // 위로 빨려 오르는 불티
+  G.embers(g,x,y+RAD*.6,RAD*2,RAD*2.6,tm*3.2,57,pal.c,18,cap(t/.15)*(1-wane*.8));      // 위로 빨려 오르는 불티
   for(i=0;i<T.length;i++){      // 적이 선 칸의 덧그림: 밑동의 터짐과 튀는 불티
     q=T[i];tt=t-q[2];if(!q[3]||tt<0||tt>.5)continue;
     px=x+q[0]*16;py=y+q[1]*16+5;
@@ -545,7 +547,7 @@ paint('asuraPyre',1,function(g,p,f,time,V,x,y){
 
 paint('asuraGlyph',1,function(g,p,f,time,V,x,y){
   var a=p.track,G=KG();if(!G||a.cancel||!a.n)return;
-  var pal=FLAME[a.rare?'r':'n'],small=simple(V),now=V.gclk,end=a.end!=null,u=end?cap((now-a.end-.5)/1.05):0,size=27,i;
+  var pal=FLAME[a.rare?'r':'n'],small=simple(V),now=V.gclk,end=a.end!=null,u=end?cap((now-a.end-PYRE+1)/1.05):0,size=27,i;
   var k=V.k||2,m=size*.62,x0=V.cam.x+m+4/k,x1=V.cam.x+V.W/k-m-4/k,y0=V.cam.y+m+84/k,y1=V.cam.y+V.H/k-m-150/k;
   if(x1<x0){x0=x1=(x0+x1)/2;}if(y1<y0){y0=y1=(y0+y1)/2;}
   for(i=0;i<Math.min(6,a.n);i++){
@@ -563,9 +565,9 @@ paint('asuraGlyph',1,function(g,p,f,time,V,x,y){
 });
 var swordFx=X.reg(sid,{tier:4,cast:function(c){
   var rare=c.id===trueSid,a=c.asura={x:c.ux,y:c.uy,n:0,at:[],rare:rare},pal=FLAME[rare?'r':'n'];
-  c.dim(beats[5]+1.4).castPose(rare?'#39b8ff':ember).sfx('ready');
-  c.fx('asuraField',{x:a.x,y:a.y,track:a,dur:beats[5]+1.7});
-  c.fx('asuraGlyph',{x:a.x,y:a.y,track:a,dur:beats[5]+1.65});
+  c.dim(beats[5]+PYRE).castPose(rare?'#39b8ff':ember).sfx('ready');
+  c.fx('asuraField',{x:a.x,y:a.y,track:a,dur:beats[5]+PYRE+.2});
+  c.fx('asuraGlyph',{x:a.x,y:a.y,track:a,dur:beats[5]+PYRE+.1});
   c.boom('quakeHit').light(a.x,a.y,44,pal.b,.6,.5);
   if(!simple(c.V))c.shake(.22);
   buzz(c,[30,40,30]);
@@ -600,13 +602,14 @@ var swordFx=X.reg(sid,{tier:4,cast:function(c){
   });
   tiles.sort(function(p,q){return p[1]-q[1]||p[0]-q[0];});
   c.fx('asuraFall',{x:x,y:y,rare:rare,dur:.85});
-  c.fx('asuraPyre',{x:x,y:y,tiles:tiles,rare:rare,dur:1.6});
+  c.fx('asuraPyre',{x:x,y:y,tiles:tiles,rare:rare,dur:PYRE});
   if(pts.length)c.fx('asuraNick',{x:x,y:y,i:0,pts:pts,big:1,rare:rare,dur:.42});
   if(!simple(c.V))c.spray(x,y,[pal.b,pal.a,white],22,-pi/2,1.5,{spd:78,grav:150,life:.7,size:1.5});
   c.flash(white,.1).wash(pal.a,.1,.7).light(x,y,44,pal.c,.75,.5);
-  if(!simple(c.V)){c.shake(.45).stop(.08);c.at(.3,function(c2){c2.shake(.3);}).at(.6,function(c2){c2.shake(.22);});}      // 불기둥이 솟는 동안 땅이 계속 운다
+  if(!simple(c.V)){c.shake(.45).stop(.08);[.3,.6,.9,1.2,1.5,1.8].forEach(function(t,j){c.at(t,function(c2){c2.shake(.3-.03*j);});});}      // 불기둥이 타는 2초 동안 땅이 계속 운다
   c.sfx('slam').boom('quakeHit');
-  buzz(c,[80,40,160,40,120]);
+  c.at(.9,function(c2){c2.boom('quakeHit');});
+  buzz(c,[90,40,170,40,130,60,110,70,100,80,90,90,70,110,50]);
 }});
 X.reg(trueSid,{tier:4,cast:swordFx.cast,beat:swordFx.beat,cancel:swordFx.cancel});
 })(DS);
