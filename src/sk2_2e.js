@@ -1346,7 +1346,7 @@ dvFX('walk', function (g,p,f,V,q) {
   }
 });
 two('davinci', function (id, big, B) { reg(id, big, { motion: big ? '공책의 그림들을 차례로 일으키기' : '허공에 사자를 그려 걸어 나오게 하기',
-  cancel: function (c) { if (c.dv) c.dv.cancel=true; },
+  cancel: function (c) { if (c.dv) c.dv.cancel=true; e5cut(c); },
   cast: function (c) {
     con(c);
     var e=B[B.length-1], q=c.dv={ s:c.s0, gold:big, ox:(c.ux-c.cx)*16*c.s0, oy:(c.uy-c.cy)*16 };
@@ -1354,6 +1354,8 @@ two('davinci', function (id, big, B) { reg(id, big, { motion: big ? '공책의 �
     q.pet=big ? 'dv_lion2' : 'dv_lion';
     q.prev=Object.keys(c.V.vu);
     c.dim(e+0.8,0.8).castPose(DV.y).sfx('open');
+    // 8.9.32 잔손질: 불씨가 떨어질 자리에 금빛 고리가 먼저 켜지고, 불씨마다 작은 불꽃이 핀다. 사자가 걸어 나오면 금빛 고리가 퍼지고 그을린 바닥이 천천히 식는다
+    K.G.buzz(c, 16); e5fx(c, 'e5_zone', { x: c.cx, y: c.cy, R: 42, c1: DV.g, c2: DV.y, dk: '#2a160c', dur: e + 0.2 });
     if (big) c.fx('dv_book',{ x:c.ux,y:c.uy,seq:q,dur:B[2]+0.22 });
     q.px=big ? c.cx : c.ux+c.s0*1.6; q.py=big ? c.cy : c.uy;
     var delay=big ? B[2]+0.06 : 0;
@@ -1379,7 +1381,9 @@ two('davinci', function (id, big, B) { reg(id, big, { motion: big ? '공책의 �
       var x=P.x, y=P.y;
       c.fx('dv_walk',{ L:0,x:x,y:y,seq:q,tid:P.id,sx:(q.px-x)*16*q.s,sy:(q.py-y)*16,dur:1.3 });
     });
-    c.boom(L ? 'open' : 'emberPop').shake(L ? 0.24 : 0.18).stop(L ? 0.05 : 0.02).light(c.cx, c.cy, 40, DV.o, 0.6, 0.3); c.hits(function (x, y) { bits(c, x, y, [DV.y, DV.o, DV.pap], 3); }, 6); if (L && big) { c.flash(DV.y, 0.07).sfx('shieldUp'); pals(c, 6).forEach(function (q) { c.burst(q[0], q[1], [DV.y, DV.g], 5, { spd: 30, up: 60, grav: -12, life: 0.8, size: 2.2 }); }); } } }); });
+    c.boom(L ? 'open' : 'emberPop').shake(L ? 0.24 : 0.18).stop(L ? 0.05 : 0.02).light(c.cx, c.cy, 40, DV.o, 0.6, 0.3); c.hits(function (x, y) { bits(c, x, y, [DV.y, DV.o, DV.pap], 3); }, 6); e5hit(c, i, L, { m: 'fire', c1: DV.o, c2: DV.y, R: 10 });
+    if (L) { e5fx(c, 'e5_burst', { x: c.cx, y: c.cy, R: big ? 42 : 34, c1: DV.g, c2: DV.y, sd: 7, pil: big ? 12 : 0, dur: big ? 0.85 : 0.6 }); e5fx(c, 'e5_scar', { x: c.cx, y: c.cy, R: 40, c1: DV.o, dk: '#1c100a', hot: 1.8, dur: 2.4 }); e5end(c, DV.g, 0.2); }
+    if (L && big) { c.flash(DV.y, 0.07).sfx('shieldUp'); pals(c, 6).forEach(function (q) { c.burst(q[0], q[1], [DV.y, DV.g], 5, { spd: 30, up: 60, grav: -12, life: 0.8, size: 2.2 }); }); } } }); });
 
 // ───────── 영우 ─────────
 var YW = { ink: '#102c48', b: '#3c80c8', l: '#80c0f8', w: '#f0faff', sea: '#50a8e0', star: '#fff4b0' };
