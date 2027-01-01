@@ -990,4 +990,26 @@ kind('b5gd_dawn', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {  
   g.restore(); if (!V.lite) G.embers(g, x, y - 30, 170, 170, time, 6, '#ffffff', 16, cool);
 } });
 if (K.w5last) K.w5last('gandal', function (c) { c.fx('b5gd_dawn', { x: c.cx, y: c.cy, dir: c.dx < 0 ? -1 : 1, dur: 4.2 }); });
+
+kind('b5yt_well', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 유타: 터진 자리에 검붉은 기운이 우물처럼 고여 오래 끓고, 검은 줄기와 분홍 불티가 화면 위까지 오른다
+  var G = K.G; if (!G) return; var L0 = V.cam.x - 10, W0 = V.W / V.k + 20, top = V.cam.y + 60 / V.k, t = f * p.dur, cool = 1 - u01((t - 1.4) / (p.dur - 1.4)), i, q; var n = V.lite ? 3 : 6;
+  G.soft(g, x, y + 4, 60, '#0c0410', 0.8 * cool, 0.5); G.soft(g, x, y + 4, 36, '#0c0410', 0.6 * cool, 0.5); G.crack(g, x, y + 2, 44, 15, 0.9 * cool, '#ff5aa0'); G.glow(g, x, y + 4, 50, '#c81a6a', 0.4 * cool, 0.5);
+  if (V.calmN) return; g.save(); g.lineCap = 'round'; g.globalAlpha *= cool * Math.min(1, t * 4);
+  for (i = 0; i < n; i++) { var bx = x + (hs(i, 3) - 0.5) * 70, H = (y - V.cam.y + 20) * (0.55 + 0.45 * hs(i, 5)) * out(u01(t / 0.5)), j; for (var ps = 0; ps < 2; ps++) { g.beginPath(); for (j = 0; j <= 10; j++) { q = j / 10; g.lineTo(bx + sin(q * 5 + time * 3 + i) * (3 + 7 * q), y + 4 - H * q); } g.strokeStyle = ps ? '#ff7ab8' : '#14060f'; g.lineWidth = ps ? 1 : 4.4 * (1 - 0.1 * i); g.stroke(); } }
+  g.restore(); G.embers(g, x, y - 30, 160, 200, time * 1.4, 9, '#ff7ab8', V.lite ? 10 : 20, cool);
+} });
+kind('b5mg_pool', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {      // 메구미: 그림자 웅덩이가 넓게 번져 오래 남고, 가장자리에서 그림자 가닥이 일렁인다
+  var G = K.G; if (!G) return; var L0 = V.cam.x - 10, W0 = V.W / V.k + 20, top = V.cam.y + 60 / V.k, t = f * p.dur, cool = 1 - u01((t - 1.4) / (p.dur - 1.4)), i, q; var R = 60 * out(u01(t / 0.5)), n = 28; y += 4;
+  g.save(); g.globalAlpha *= 0.82 * cool; g.fillStyle = '#0a0814'; g.beginPath(); for (i = 0; i <= n; i++) { q = i / n * TAU; var r = R * (1 + 0.1 * sin(q * 5 + time * 1.6) + 0.06 * sin(q * 9 - time * 2.2)); g.lineTo(x + cos(q) * r, y + sin(q) * r * 0.46); } g.closePath(); g.fill();
+  g.strokeStyle = '#5a4ac8'; g.lineWidth = 1.6; g.stroke(); g.restore(); G.glow(g, x, y, R * 0.8, '#3a2a9a', 0.3 * cool, 0.5);
+  for (i = 0; i < 3; i++) { q = ((time * 0.5 + i / 3) % 1); G.ring(g, x, y, 6 + R * 0.8 * q, '#8a7aff', (1 - q) * 0.5 * cool, { w: 1.2 }); }
+} });
+kind('b5mg_rise', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 웅덩이에서 화면 위까지 오르는 그림자 가닥 (보랏빛 테) 과 보랏빛 알갱이
+  var G = K.G; if (!G || V.calmN) return; var L0 = V.cam.x - 10, W0 = V.W / V.k + 20, top = V.cam.y + 60 / V.k, t = f * p.dur, cool = 1 - u01((t - 1.4) / (p.dur - 1.4)), i, q; var n = V.lite ? 4 : 7, j;
+  g.save(); g.lineCap = 'round'; g.globalAlpha *= cool * Math.min(1, t * 4);
+  for (i = 0; i < n; i++) { q = i / n * TAU; var bx = x + cos(q) * 46, by = y + 4 + sin(q) * 20, H = (y - V.cam.y + 20) * (0.4 + 0.6 * hs(i, 3)) * out(u01((t - i * 0.05) / 0.6)); for (var ps = 0; ps < 2; ps++) { g.beginPath(); for (j = 0; j <= 10; j++) { var k = j / 10; g.lineTo(bx + sin(k * 4 + time * 2.4 + i) * (2 + 9 * k), by - H * k); } g.strokeStyle = ps ? '#0a0814' : '#5a4ac8'; g.lineWidth = ps ? 3.4 : 5.4; g.stroke(); } }
+  g.restore(); G.embers(g, x, y - 30, 150, 190, time, 12, '#8a7aff', V.lite ? 8 : 16, cool);
+} });
+if (K.w5last) { K.w5last('yuta', function (c) { c.fx('b5yt_well', { x: c.cx, y: c.cy, dur: 4.4 }); });
+  K.w5last('megumi', function (c) { c.fx('b5mg_pool', { x: c.cx, y: c.cy, dur: 4.6 }); c.fx('b5mg_rise', { x: c.cx, y: c.cy, dur: 4.6 }); }); }
 })();
