@@ -1048,16 +1048,50 @@ both('zhugeliang', function (big) {
       c.hits(function (tx, ty) { c.burst(tx, ty - 0.3, ['#e85a3a', '#ffd080'], 3, { spd: 50, up: 30, life: 0.4 }); }, 8); } };
 });
 
-// ── 유비: 땅에 꽂힌 큰 깃발과 아군 머리 위마다 켜진 작은 깃발 빛 ──
-kind('lb_banner', { L: 1, draw: function (g, p, f, time, V, x, y) { var up = out(u01(f * p.dur / 0.3)), a = fade(f, 0.05, 0.2), w = V.calmN ? 0 : sin(time * 5) * 3; g.save(); g.translate(x - 8, y + 4); g.globalAlpha = a;
-  g.strokeStyle = '#5a3a20'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -48 * up); g.stroke(); g.fillStyle = '#c8282a'; g.beginPath(); g.moveTo(0, -48 * up); g.lineTo(-22, -46 * up + w); g.lineTo(-21, -26 * up + w); g.lineTo(0, -28 * up); g.fill();
-  g.strokeStyle = '#e8c84a'; g.lineWidth = 1.4; g.strokeRect(-17, -43 * up + w * 0.6, 12, 11 * up); g.restore(); } });
-kind('lb_mini', { L: 1, draw: function (g, p, f, time, V, x, y) { var o = follow(V, p), up = out(u01(f / 0.2)), a = fade(f, 0.1, 0.3); g.save(); g.translate(o[0], o[1] - 30 - up * 4); g.globalAlpha = a; dot(g, 0, 0, 7, '#e8c84a', a * 0.3);
-  g.strokeStyle = '#5a3a20'; g.lineWidth = 1; g.beginPath(); g.moveTo(0, 4); g.lineTo(0, -6); g.stroke(); g.fillStyle = '#c8282a'; g.fillRect(-6, -6, 6, 4); g.restore(); } });
+// ── 유비 (8.9.32 다듬기, 붓은 K.G): 땅에 꽂힌 큰 붉은 깃발에서 금빛 물결이 퍼지고, 아군 발밑마다 따뜻한 빛과 작은 깃발이 선다 ──
+var LB = { r: '#c8282a', rd: '#6a1014', rl: '#f0645a', y: '#e8c84a', yl: '#fff4d0', k: '#1c100c' };
+kind('lb_banner', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G) return; var t = p.t, a = fade(f, 0.04, 0.16), up = V.calmN ? 1 : G.back(u01(t / 0.3)), H = 52 * up, w = V.calmN ? 0 : sin(time * 5), w2 = V.calmN ? 0 : sin(time * 5 + 1.2), top = V.cam.y - 16, i, q, age, px = x - 9, py = y + 5;
+  g.globalAlpha *= a;
+  G.soft(g, px, py, 40, '#140c06', 0.6, 0.5); G.glow(g, px, py, 44, LB.y, 0.3 + 0.1 * sin(time * 4), 0.5);      // 발밑의 따뜻한 자리
+  if (!V.calmN) G.lines(g, px, py, 14, 46, 14, 3, LB.yl, 0.22, 0.5);
+  if (t < 0.5) G.pillar(g, px, py, 10, py - top, LB.y, (1 - t / 0.5) * 0.8);      // 꽂는 순간 하늘까지 서는 빛
+  for (q = 0; q < p.at.length; q++) {      // 박자마다 퍼지는 금빛 물결
+    age = t - p.at[q]; if (age < 0 || age > 1) continue;
+    G.ring(g, px, py, 10 + 130 * out(age), LB.y, (1 - age) * (1 - age), { w: 5 * (1 - age) + 1 }); if (age > 0.1) G.ring(g, px, py, 8 + 100 * out(age - 0.1), LB.yl, (1 - age) * 0.7, { w: 2 });
+    if (age < 0.3) G.glow(g, px + 10, py - H + 12, 30, LB.yl, (1 - age / 0.3) * 0.7);
+  }
+  g.save(); g.translate(px, py);
+  G.shadow(g, 0, -3, 8, 0.35);
+  g.fillStyle = LB.k; g.fillRect(-1.8, -H - 1, 3.6, H + 2); g.fillStyle = '#6a4a2a'; g.fillRect(-1, -H, 2, H); g.fillStyle = '#c09a60'; g.fillRect(-1, -H, 0.8, H); g.fillStyle = LB.y; g.fillRect(-2, -H - 3.4, 4, 3.4); g.fillStyle = LB.yl; g.fillRect(-2, -H - 3.4, 4, 1.2);
+  for (i = 0; i < 3; i++) {      // 어두운 테 · 그늘진 천 · 붉은 천 (안에 글자처럼 보이는 것은 두지 않는다)
+    var m = i === 0 ? 1.1 : 0, y0 = -H + 1, h2 = 21 * up;
+    g.fillStyle = i === 0 ? LB.k : i === 1 ? LB.rd : i === 2 ? LB.r : LB.rl;
+    g.beginPath(); g.moveTo(1 - m, y0 - m); g.quadraticCurveTo(12, y0 - 3 + w * 2.6 - m, 26 + m, y0 + 2 + w2 * 2.6 - m); g.lineTo(25 + m, y0 + (i > 1 ? (i === 3 ? 0.4 : 0.8) : 1) * h2 + w2 * 2.6 + m); g.quadraticCurveTo(12, y0 + (i > 1 ? (i === 3 ? 0.36 : 0.74) : 0.94) * h2 + w * 2.6 + m, 1 - m, y0 + (i > 1 ? (i === 3 ? 0.4 : 0.8) : 1) * h2 + m); g.closePath(); g.fill();
+  }
+  g.fillStyle = LB.y; g.fillRect(25, -H + 2 + w2 * 2.6, 1.6, 20 * up); g.fillStyle = LB.rl; g.beginPath(); g.moveTo(2, -H + 2); g.quadraticCurveTo(12, -H - 1.5 + w * 2.6, 24, -H + 3.5 + w2 * 2.6); g.lineTo(24, -H + 6 + w2 * 2.6); g.quadraticCurveTo(12, -H + 1 + w * 2.6, 2, -H + 4.5); g.fill();      // 금빛 끝단과 윗단의 밝은 면
+  g.restore();
+  if (!V.lite && !V.calmN) G.embers(g, px, py + 4, 70, 60, time * 0.9, 13, LB.yl, 10, 0.9);
+} });
+kind('lb_mini', { L: 1, ink: true, draw: function (g, p, f, time, V) {      // 아군마다 (한 조각이 모두): 발밑의 빛 웅덩이, 머리 위로 솟는 가는 빛과 작은 깃발
+  var G = K.G; if (!G) return; var I = p.ids, j, w, px, py, up = V.calmN ? 1 : G.back(u01(f / 0.25)), a = fade(f, 0.08, 0.35);
+  g.globalAlpha *= a;
+  for (j = 0; j < I.length; j++) {
+    w = V.vu[I[j]]; if (!w || w.gone) continue; px = w.x * 16 + 8; py = w.y * 16 + 4;
+    G.pool(g, px, py + 4, 15, LB.y, 0.7); G.ring(g, px, py + 8, 4 + 12 * out(f), LB.yl, (1 - f) * 0.9, { w: 1.6 });
+    G.pillar(g, px, py + 8, 5, 46, LB.y, 0.55 * (1 - f * 0.6));
+    g.save(); g.translate(px + 7, py - 26 - up * 5); G.glow(g, 0, -3, 9, LB.y, 0.7);
+    g.fillStyle = LB.k; g.fillRect(-0.9, -9, 1.8, 14); g.fillStyle = '#c09a60'; g.fillRect(-0.4, -8.5, 0.8, 13); g.fillStyle = LB.k; g.fillRect(-8.6, -9.6, 8.6, 6.8); g.fillStyle = LB.r; g.fillRect(-8, -9, 8, 5.6); g.fillStyle = LB.rl; g.fillRect(-8, -9, 8, 1.6); g.fillStyle = LB.y; g.fillRect(-8, -4.4, 8, 1); g.restore();
+    if (f < 0.5) G.flare(g, px, py - 12, 9, LB.yl, 1 - f / 0.5, 0.3);
+    if (!V.lite && !V.calmN) G.embers(g, px, py + 6, 16, 34, time * 1.6 + j, j + 3, LB.yl, 4, 1);
+  }
+} });
 both('liubei', function (big) { var L = last('liubei', big);
   return { motion: big ? '깃발 빛을 세 번 켜기' : '인덕의 깃발을 꽂기',
-    cast: function (c) { open(c, '#e8c84a', L + 0.8, 'chant'); c.fx('lb_banner', { x: c.ux, y: c.uy, dur: L + 1 }); },
-    beat: function (c) { c.sfx('heal'); (c.ids || []).slice(0, c.lite ? 4 : 8).forEach(function (id) { var q = c.pos(id); if (q) c.fx('lb_mini', { x: q[0], y: q[1], tid: id, lx: q[0], ly: q[1], dur: 0.9 }); }); } };
+    cast: function (c) { open(c, '#e8c84a', L + 1.4, 'chant'); c.lbB = c.fx('lb_banner', { x: c.ux, y: c.uy, at: [], dur: L + 2 }); c.light(c.ux, c.uy, 30, LB.y, 0.5, 0.5); c.shake(0.12); K.G.buzz(c, 18); },
+    beat: function (c, i, fin) { var I = (c.ids || []).slice(0, c.lite ? 4 : 8); if (c.lbB) c.lbB.at.push(c.lbB.t);
+      c.sfx('heal').light(c.ux, c.uy, 40, LB.yl, 0.6, 0.4); K.G.buzz(c, fin ? [40, 30, 80] : 22); if (fin) c.flash(LB.yl, 0.06).wash(LB.y, 0.06, 0.8);
+      if (I.length) { var q = c.pos(I[0]); if (q) c.fx('lb_mini', { x: q[0], y: q[1], ids: I, dur: fin ? 1.3 : 0.9 }); } } };
 });
 
 // ── 여포: 방천화극을 돌리면 날을 따라 감긴 붉은 띠가 박자마다 길 위로 풀려나간다 ──
