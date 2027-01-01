@@ -302,6 +302,7 @@ P.step = function (u, j) {
   } else this.occ[fy * w + fx] = null;
   this.occ[j] = u; u.x = x; u.y = y; if (x !== fx) u.face = x > fx ? 1 : -1; u._stT = this.t;
   if (this.gap) DS.gapFoot(this,u,fy);
+  if (this.sky && this.sky.engaged && u.order && u.order.t === 'move') DS.skyField.evade(this,u,fx,fy);
   u.gauge -= c;
   var fast = !c && !this.paced(u);
   var dur = (fast ? 0.13 : 0.2) * Math.max(0.8, Math.min(1.5, this.cst[MT[u.mt]][j] * u.mv));
