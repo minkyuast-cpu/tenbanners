@@ -295,16 +295,6 @@ function f1lick(g, x, y, w, h, t, k, c1, c2) {
   for (j = 0; j < 2; j++) { hh = h * (j ? 0.62 : 1) * (0.7 + 0.3 * Math.abs(sin(t * (5 + k % 3) + k * 1.9 + j))); sw = sin(t * 6 + k * 2.3 + j) * w * 0.5;
     g.fillStyle = j ? c2 : c1; g.beginPath(); g.moveTo(x - w * (j ? 0.55 : 1), y); g.quadraticCurveTo(x - w * 0.7 + sw * 0.4, y - hh * 0.55, x + sw, y - hh); g.quadraticCurveTo(x + w * 0.7 + sw * 0.4, y - hh * 0.55, x + w * (j ? 0.55 : 1), y); g.fill(); }
 }
-// 머리 위의 한마디 (말풍선). p: tid 따라갈 이 · lx ly 자리 · s 보는 쪽 · T 글 · c [먹, 종이]
-kind('f1_say', { L: 1, ink: true, draw: function (g, p, f, time, V) {      // ink: 글자를 쓰려면 붓 덧칠을 거치지 않은 본래 화면이어야 한다
-  var G = K.G, q = at(V, p), el = f * p.dur, a = Math.min(1, el / 0.06, (p.dur - el) / 0.22), k = V.calmN || !G ? 1 : G.back(u01(el / 0.18)), T = p.T, w, s = p.s || 1, C = p.c || ['#101010', '#ffffff'];
-  g.save(); g.globalAlpha *= Math.max(0, a); g.translate(q[0] - s * (p.bx == null ? 12 : p.bx), q[1] - (p.by || 40)); g.scale(k, k);
-  g.font = '700 8.5px "TB Body B", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; w = g.measureText(T).width + 11;
-  g.fillStyle = C[0]; g.beginPath(); g.moveTo(-w / 2 - 1.2, -9.2); g.lineTo(w / 2 + 1.2, -9.2); g.lineTo(w / 2 + 1.2, 7.2); g.lineTo(3.4 * s + 3, 7.2); g.lineTo(-1 * s, 13.4); g.lineTo(3.4 * s - 4.6, 7.2); g.lineTo(-w / 2 - 1.2, 7.2); g.closePath(); g.fill();
-  g.fillStyle = C[1]; g.beginPath(); g.moveTo(-w / 2, -8); g.lineTo(w / 2, -8); g.lineTo(w / 2, 6); g.lineTo(3.4 * s + 1.8, 6); g.lineTo(-0.6 * s, 11); g.lineTo(3.4 * s - 3.4, 6); g.lineTo(-w / 2, 6); g.closePath(); g.fill();
-  g.fillStyle = C[0]; g.fillText(T, 0, -0.6);
-  g.restore();
-} });
 function f1buzz(c, ms) { if (K.G) K.G.buzz(c, ms); }
 // 8.9.30 잔손질: 옛 그림책의 파도처럼 (짙은 테 · 푸른 몸 · 밝은 물결 줄 · 흰 물마루) 박자마다 다른 칼길을 긋는다.
 //   ① 가로로 크게 감는 물결 ② 세로로 도는 물레방아 ③ 솟구쳐 감기는 소용돌이 (각성의 넷째는 땅에 긋는 큰 원과 떠오르는 해).
@@ -410,7 +400,7 @@ kind('tn_fin', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
       var B = start(c, big ? '#ff6a1a' : '#3aa8ff', 'back'), T = B[B.length - 1], a = c.tna = { n: 0, at: [], tx: c.cx, ty: c.cy }, s = c.cx < c.ux - 0.05 ? -1 : 1;
       c.dim(T + 1.4).sfx('charge');
       c.fx('tn_pool', { x: c.ux, y: c.uy, a: a, fire: big, dur: T + (big ? 2.8 : 2.4) });
-      if (c.u && !c.lite) c.fx('f1_say', { x: c.ux, y: c.uy, tid: c.u.id, lx: c.ux, ly: c.uy, s: s, T: '후우…', c: big ? ['#3a0a06', '#fff0d0'] : ['#0a2a5a', '#f0faff'], dur: Math.max(0.55, B[0] + 0.3) });
+      if (c.u && !c.lite) c.fx('sk2_say', { x: c.ux, y: c.uy, tid: c.u.id, lx: c.ux, ly: c.uy, s: s, T: '후우…', c: big ? ['#3a0a06', '#fff0d0'] : ['#0a2a5a', '#f0faff'], dur: Math.max(0.55, B[0] + 0.3) });
       c.ring(c.ux, c.uy + 0.3, 30, big ? '#ffd05a' : '#bfe6ff', { dur: 0.4, inv: true });
       c.light(c.ux, c.uy, 28, big ? '#ff6a1a' : '#3aa8ff', 0.5, 0.3); f1buzz(c, 16);
     },
@@ -902,7 +892,7 @@ function cut(c) { if (c.lf) c.lf.t = c.lf.dur; }
       c.dim(T + 1.3).sfx('charge');
       c.fx('lf_stage', { x: c.ux, y: c.uy, lx: c.cx, ly: c.cy, a: a, fire: big, kn: big ? 2 : 1, dur: T + (big ? 2.6 : 2.2) });
       if (c.u) c.fx('lf_cloud', { x: c.ux, y: c.uy, uid: c.u.id, lx: c.cx, ly: c.cy, a: a, fire: big, wind: B[0], dur: T + 1.5 });
-      if (c.u && !c.lite) c.fx('f1_say', { x: c.ux, y: c.uy, tid: c.u.id, lx: c.ux, ly: c.uy, s: s, T: big ? '타올라라!' : '간다!', c: big ? ['#3a0a06', '#fff0d0'] : null, dur: Math.max(0.6, T) });
+      if (c.u && !c.lite) c.fx('sk2_say', { x: c.ux, y: c.uy, tid: c.u.id, lx: c.ux, ly: c.uy, s: s, T: big ? '타올라라!' : '간다!', c: big ? ['#3a0a06', '#fff0d0', '#3a0a06'] : null, dur: Math.max(0.6, T) });
       c.light(c.ux, c.uy, 26, big ? '#ff6a1a' : '#ffe0a0', 0.5, 0.3); f1buzz(c, 18);
       strike(c, -1, false);
     },
@@ -1007,7 +997,7 @@ kind('nr_orb', { L: 1, ink: true, draw: function (g, p, f, time, V) {
       c.dim(T + 1.5).sfx('magic');
       c.fx('nr_field', { x: c.ux, y: c.uy, a: a, big: big, dur: T + (big ? 3 : 2.6) });
       if (c.u) { c.fx('nr_orb', { x: c.ux, y: c.uy, tid: c.u.id, lx: c.ux, ly: c.uy, a: a, big: big, tail: big ? 1.9 : 1.6, dur: T + (big ? 2.2 : 1.9) });
-        if (!c.lite) c.fx('f1_say', { x: c.ux, y: c.uy, tid: c.u.id, lx: c.ux, ly: c.uy, s: a.s, T: '분신술!', c: ['#3a1a06', '#fff6dc'], dur: Math.max(0.6, B[0] + 0.3) }); }
+        if (!c.lite) c.fx('sk2_say', { x: c.ux, y: c.uy, tid: c.u.id, lx: c.ux, ly: c.uy, s: a.s, T: '분신술!', c: ['#3a1a06', '#fff6dc', '#3a1a06'], dur: Math.max(0.6, B[0] + 0.3) }); }
       c.light(c.ux, c.uy, 30, '#ff9a2a', 0.5, 0.3); f1buzz(c, [18, 30, 18]);
     },
     beat: function (c, i, L) {

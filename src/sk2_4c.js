@@ -190,14 +190,6 @@ function burstAll(c, cols, n) { c.hits(function (tx, ty) { c.burst(tx, ty - 0.4,
 //   → 큰 초승달 (각성은 검은 두 줄이 엇갈린다) 이 길 끝에서 화면 위까지 솟는다 → 칼자국의 빛과 기운이 천천히 잦아든다.
 //   길잡이(a): n 맞은 박자 수 · at[] 그 시각 · ang 방향 · end 끝난 시각 · cancel 끊김
 var IC = { w: { g: '#3a8aff', o: '#2a7aff', b: '#e4f3ff', e: '#ffffff', k: '#0a1430' }, d: { g: '#ff2a1a', o: '#e0181a', b: '#07070b', e: '#ff9a8a', k: '#050508' } };
-function icSay(g, G, x, y, s, T, el, dur, calm) {      // 머리 위의 한마디 (말풍선)
-  var a = Math.min(1, el / 0.06, (dur - el) / 0.22), k = calm ? 1 : G.back(u01(el / 0.18)), w;
-  g.save(); g.globalAlpha *= Math.max(0, a); g.translate(x - s * 12, y - 40); g.scale(k, k);
-  g.font = '700 8.5px "TB Body B", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; w = g.measureText(T).width + 11;
-  g.fillStyle = '#0a0a0e'; g.beginPath(); g.moveTo(-w / 2 - 1.2, -9.2); g.lineTo(w / 2 + 1.2, -9.2); g.lineTo(w / 2 + 1.2, 7.2); g.lineTo(3.4 * s + 3, 7.2); g.lineTo(-1 * s, 13.4); g.lineTo(3.4 * s - 4.6, 7.2); g.lineTo(-w / 2 - 1.2, 7.2); g.closePath(); g.fill();
-  g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(-w / 2, -8); g.lineTo(w / 2, -8); g.lineTo(w / 2, 6); g.lineTo(3.4 * s + 1.8, 6); g.lineTo(-0.6 * s, 11); g.lineTo(3.4 * s - 3.4, 6); g.lineTo(-w / 2, 6); g.closePath(); g.fill();
-  g.fillStyle = '#0a0a0e'; g.fillText(T, 0, -0.6); g.restore();
-}
 function icLick(g, x, y, w, h, t, k, c1, c2) {      // 기운의 불혀 (더하는 겹 안에서 부른다)
   var j, hh, sw;
   for (j = 0; j < 2; j++) { hh = h * (j ? 0.62 : 1) * (0.7 + 0.3 * Math.abs(sin(t * (5 + k % 3) + k * 1.9 + j))); sw = sin(t * 6 + k * 2.3 + j) * w * 0.5;
@@ -244,7 +236,6 @@ kind('ic_aura', { L: 1, ink: true, draw: function (g, p, f, time, V) {
   for (i = 0; i < (V.lite ? 3 : 6); i++) icLick(g, x + (i / 5 - 0.5) * 24, y + 2 - 3 * sin(i * 2.1), 3.4, (12 + 12 * hs(i, 3)) * (1 + 0.4 * sin(t * 3 + i)) * (i === 2 || i === 3 ? 0.55 : 1), t, i, C.g, p.dark ? '#ff8a6a' : C.o);
   g.restore();
   if (!V.lite) G.embers(g, x, y, 26, 50, t * 1.6, 7, p.dark ? C.g : C.o, 8, al);
-  if (p.say && el < p.say) { g.save(); icSay(g, G, x, o[1], p.s, '벤다!', el, p.say, V.calmN); g.restore(); }
   if (a.g0 != null && !end) {      // 모으기
     q = G.io(u01((now - a.g0) / a.gap)); var tx = x + p.s * 5, ty = y - 34 - 5 * q;
     G.lines(g, tx, ty, 8 + 40 * (1 - q), 18 + 60 * (1 - q), 14, 3, C.e, 0.25 + 0.6 * q, 1);
@@ -306,7 +297,8 @@ kind('ic_edge', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {    
       var B = start(c, big ? '#ff3a2a' : '#ffffff', 'back'), T = B[B.length - 1], a = c.ica = { n: 0, at: [], ang: c.ang }, s = c.dx < -0.01 ? -1 : 1;
       c.dim(T + 1.5).sfx('charge');
       c.fx('ic_lane', { x: c.ux, y: c.uy, a: a, len: S.len, dark: big, dur: T + 2.6 });
-      if (c.u) c.fx('ic_aura', { x: c.ux, y: c.uy, tid: c.u.id, lx: c.ux, ly: c.uy, a: a, s: s, dark: big, say: c.lite ? 0 : Math.max(0.55, B[0] + 0.3), dur: T + 1.2 });
+      if (c.u) c.fx('ic_aura', { x: c.ux, y: c.uy, tid: c.u.id, lx: c.ux, ly: c.uy, a: a, s: s, dark: big, dur: T + 1.2 });
+      if (c.u && !c.lite) c.fx('sk2_say', { x: c.ux, y: c.uy, tid: c.u.id, lx: c.ux, ly: c.uy, s: s, T: '벤다!', dur: Math.max(0.6, B[0] + 0.35) });
       c.boom('quakeHit').shake(0.16).light(c.ux, c.uy, 34, big ? '#ff2a1a' : '#5aa8ff', 0.6, 0.4);
       if (K.G) K.G.buzz(c, [24, 30, 24]);
     },
