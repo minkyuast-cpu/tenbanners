@@ -553,7 +553,7 @@ X.kind('gy_after', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) { 
       if (L) { c.fx('gy_after', { x: c.ux, y: c.uy, dur: 2.2 }); c.fx('gy_cut', { x: c.ux, y: c.uy, a: c.ang, big: big, dur: 1.0 }); }
       c.hits(function (x, y) { c.burst(x, y, ['#3a8fe0', '#e0f2ff'], c.lite ? 2 : 5, { spd: 50, up: 30, life: 0.4 }); if (!L) c.ring(x, y + 0.2, 10, gyMint, { dur: 0.3 }); }, 8);
       c.sfx(L ? 'slash' : 'water').shake(L ? (big ? 0.4 : 0.32) : 0.12).stop(L ? 0.07 : 0.02); K.G.buzz(c, L ? [80, 40, 150] : 22);
-      if (L) { c.boom('water').flash(gyFoam, 0.07).wash(gyBlue, 0.07, 0.5).light(c.ux, c.uy, 42, gyBlue, 0.75, 0.45); c.at(0.26, function (c2) { c2.sfx('splash').shake(0.14); }); }
+      if (L) { c.boom('water').flash(gyFoam, 0.07).wash(gyBlue, 0.07, 0.5).light(c.ux, c.uy, 42, gyBlue, 0.75, 0.45); c.at(0.26, function (c2) { c2.sfx('water').shake(0.14); }); }
     },
     cancel: function (c) { if (c.gy) c.gy.dur = 0.001; } });
 });
