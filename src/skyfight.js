@@ -95,7 +95,11 @@ function clean(c) {
     if (!known(SK,c.ult) || !SK[c.ult].ult || h.merc) return null;
     if (blade || h.tk) {
       if (c.ult !== (blade || D.ASC[h.tk].ul)) return null;
-    } else if (!known(D.ULTS,c.ult) || (SK[c.ult].wi && SK[c.ult].wi !== h.wi)) return null;
+    } else {
+      // 8단부터 일반 가주가 쓰는 윗길 필살기는 본디 필살기와 다른 표에 있다.
+      if (!known(D.ULTS,c.ult) && !(h.L > 70 && known(D.ULTX,c.ult))) return null;
+      if (SK[c.ult].wi && SK[c.ult].wi !== h.wi) return null;
+    }
     h.ult = c.ult;
   }
   return h;
@@ -130,7 +134,7 @@ function successor(h) {
   var u = D.arenaChampSpec(h), M = h.type && D.MERCS[h.type], Q = D.QUIRKS[h.quirk] || {};
   delete u.hero; delete u.arKey;
   u.tier = D.tierOfL(h.L); u.look[1] = u.tier;
-  u.hp = u.mhp = h.hp * 20; u.hpK = 20;
+  u.hpK = 100; u.hp = u.mhp = h.hp * u.hpK;
   ['atk','mag','def','res'].forEach(function (k) { u[k] = Math.round(h[k] * 1.5); });
   u.mv = h.mv; u.mt = h.mt; u.trait = h.trait;
   if (h.wi) u.wiSt = h.wi;
@@ -149,7 +153,7 @@ D.skySpec = function (hero,x,y) {
   var h = D.skyClean(hero);
   // 첫 주인의 사양은 뒤의 천마에게 물려주지 않는다. 다음 싸움마다 바로 전 승자를 본뜬다.
   var u = h ? successor(h) : {
-    name:'이천상', L:110, tier:11, cls:'inf', hp:62000, mhp:62000, mp:0, mmp:0,
+    name:'이천상', L:110, tier:11, cls:'inf', hp:310000, mhp:310000, mp:0, mmp:0,
     atk:2050, mag:1845, def:480, res:370, spd:18, mv:1, mt:'foot', rng:[1,2],
     atkKind:'melee', dtype:'phys', kind:'inf', basic:1, crit:.06, tags:[], skills:[]
   };

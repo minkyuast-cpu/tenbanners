@@ -768,7 +768,7 @@ function startScenario(s) {
   var wt1 = document.getElementById('wedtip'); if (wt1) wt1.remove();
   syncVitals();
   if (DS.stageClear) DS.stageClear(true);
-  var run = s.pit ? pitRunFor(s, me) : null;      // 2.18.1: 갱도는 1층부터 이어서 내려가는 한 판 (G.pitRun). 돌아갈 자리는 처음 들어온 자리
+  var run = s.pit ? pitRunFor(s, me) : null;      // 2.18.1: 갱도는 고른 층부터 이어서 내려가는 한 판 (G.pitRun). 돌아갈 자리는 처음 들어온 자리
   G.ret = run ? run.ret : G.keepRet || { zone: G.zone.id, pos: me ? { x: me.x, y: me.y } : null }; G.keepRet = null;
   sortieFree(function () { if (DS.mercTidy) DS.mercTidy(sv); });      // 2.2.8: 출전 목록 = 맹주 + 출전한 가주 둘 (+ 가문원) — 들판 싸움이 막 끝나지 않았어도 들어가기 전에 자리를 채운다
   sortieNote();
@@ -942,7 +942,7 @@ function standQuit() {      // 목표 줄을 누르면: 칼을 내려놓을까 (
   var o = overlay('<div class="result"><h2>' + esc(T.quitH || '칼을 내려놓을까?') + '</h2><p>' + esc((T.quitP || '지금까지 막은 물결 {w}번이 이 대의 기록이 된다. 다시 싸울 수 없다.').replace('{w}', S.std.w)) + '</p><button class="btn red wide" id="stdQuit">' + esc(T.quitY || '내려놓는다') + '</button><button class="btn wide" data-close>' + esc(T.quitN || '더 싸운다') + '</button></div>', 'modal center');
   $('#stdQuit', o).addEventListener('click', function () { o.close(); if (!G.stand || G.stand.fin) return; G.stand.std.end(G.sim, null); onEvents(G.sim.drain()); });
 }
-// ───────── 2.18.1 바닥 없는 갱도: 1층부터 이어서 내려간다 (마지막 물결처럼) ─────────
+// ───────── 2.18.1 바닥 없는 갱도: 고른 층부터 이어서 내려간다 (마지막 물결처럼) ─────────
 //   한 판(G.pitRun): 입구에서 1층으로 → 층의 갱도지기를 쓰러뜨리면 결과 창 없이 잠깐 숨을 고르고(물결 사이와 같은 회복) 다음 층이 저절로 열린다
 //   → 모두 쓰러지거나(전멸) 목표 줄의 「그만두기」로 끝 → 한 판의 결과 창 하나 → 들어간 자리(G.ret)로.
 //   쓰러진 이는 그 판에서만 빠진다: 가계 · 추모 · 숙적 · 장례 · 후계 · 가문원 잃기를 모두 건너뛴다 (onEvents 의 'die' · onLose · linEnd 대신 pitFall · pitEnd · pitLin).
@@ -977,7 +977,7 @@ function pitRunFor(s, me) {      // startScenario 가 갱도 층에 들 때: 판
   sv.pitCur = s.pit;
   return run;
 }
-DS.pitRunStart = function (f) {      // 입구 창의 「입장」 (ui.js DS.pitGo): 늘 1층부터
+DS.pitRunStart = function (f) {      // 입구 창에서 확인한 시작 층 (ui.js DS.pitGo)
   var me = G.sim && G.sim.byId[G.sel], sv = G.save;
   if (G.scn || !sv) return false;
   G.pitRun = pitRunNew(f || 1, { zone: G.zone ? G.zone.id : sv.town, pos: me ? { x: me.x, y: me.y } : null });
@@ -3591,7 +3591,10 @@ function loop(now) {
 function loop1(now) {
   var raw = Math.max(0, (now - G.last) / 1000 || 0), dt = Math.min(0.1, raw); G.last = now;      // r38: 0.05 → 0.1 — 프레임이 20 아래로 떨어지면(중저가 폰의 시나리오·갱도 난전) 게임 시간이 실제보다 느리게 흘러 배속이 덜 먹었다. 0.1 을 넘는 끊김(창 전환 등)만 버린다
   var sim = G.sim, evs = [];
-  if (DS.skyField && (sim && sim.sky || DS.skyField.active)) DS.skyField.frame(sim, now);
+  if (DS.skyField) {
+    if (sim && sim.sky || DS.skyField.active) DS.skyField.frame(sim, now);
+    DS.skyField.celebrate(G);
+  }
   if (!G.pause && !document.hidden) G.save.time = (G.save.time || 0) + Math.min(1, raw);      // 플레이 시간(초): 멈춤과 가려진 화면은 세지 않는다 (가게·부대 창을 보는 시간은 센다)
   if (G.softUntil && (now >= G.softUntil || !G.pause)) softResume();      // r8 hud: 첫 회 안내의 잠깐 멈춤은 저절로 풀린다
   if (G.hold > 0) {
