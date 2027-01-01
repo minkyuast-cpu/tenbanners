@@ -369,9 +369,17 @@ X.kind('ne_crush', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
   }
   g.globalAlpha = 1;
 } });
+// 8.9.32 잔손질: 이 파일의 영웅들이 함께 쓰는 여운 조각 (붓은 K.G). 그을린 바닥과 빛이 새는 금, 퍼지는 고리, 튀는 불티와 돌, 천천히 걷히는 먼지.
+//   p: c 빛깔 · w 흰 쪽 빛깔 · dc 먼지 빛깔 셋 · big 크게 · quiet 섬광 없이
+X.kind('f1a_after', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) { var B = K.G, el = f * p.dur, S2 = p.big ? 1.35 : 1, q, fade = 1 - u01((el - p.dur + 0.8) / 0.8); if (!B) return;
+  g.save(); g.globalAlpha *= fade; B.soft(g, x, y + 5, 50 * S2, '#0a0608', 0.5, 0.5); B.crack(g, x, y, (20 + 18 * B.out(el * 3)) * S2, 6, 0.9, el < 1.3 ? p.c : null); g.restore();
+  q = u01(el / (p.dur - 0.1)); B.dust(g, x, y + 4, q, 23, 0.55 * (1 - Math.pow(q, 2.2)), !!p.bd, p.dc);
+  if (!p.quiet && el < 0.14) B.glow(g, x, y - 8, 60 * S2, '#ffffff', (1 - el / 0.14) * 0.5);
+  if (el < 0.7) { q = el / 0.7; B.ring(g, x, y + 4, (10 + 66 * B.out(q)) * S2, p.w || '#ffffff', (1 - q) * (1 - q), { w: 3.4 * (1 - q) + 0.6 }); if (el > 0.08) B.ring(g, x, y + 4, (8 + 48 * B.out((el - 0.08) / 0.62)) * S2, p.c, (1 - q) * 0.75, { w: 2 }); }
+  if (!V.lite) { if (el < 0.9) { B.sparks(g, x, y - 8, el / 0.9, 5, p.w || p.c, { n: 14, r: 48 * S2, up: 0.8, len: 8 }); B.debris(g, x, y + 2, el / 0.9, 8, '#6a5c50', { n: 9, r: 38 * S2, h: 26, s: 2.8 }); } B.embers(g, x, y + 8, 60 * S2, 44, time, 7, p.c, 8, 1 - u01(el / 1.6)); } } });
 both(function (big) { K.reg('nelson', big, { motion: big ? '무게를 뒤집어 운석을 두 번 내리박기' : '무게로 누르고 운석 떨어뜨리기',
   cast: function (c) {
-    open(c).dim(c.Z + 0.5).castPose(NE.v).sfx('dark');
+    open(c).dim(c.Z + 1.3).castPose(NE.v).sfx('dark'); if (K.G) K.G.buzz(c, 16);
     c.press = c.fx('ne_press', { x: c.cx, y: c.cy, at: c.T, big: big, dur: c.Z + 0.52 });
     c.rock = c.fx('ne_rock', { x: c.cx, y: c.cy, hit: c.T[2], again: c.Z - c.T[2], big: big, dur: c.Z + 0.4 });
     c.at(c.T[2] - 0.62, function () { if (!c.neCut) c.sfx('fallWhistle'); });
@@ -379,9 +387,10 @@ both(function (big) { K.reg('nelson', big, { motion: big ? '무게를 뒤집어 
   cancel: function (c) { c.neCut = true; if (c.press) c.press.t = c.press.dur; if (c.rock) c.rock.t = c.rock.dur; if (c.crush) c.crush.t = c.crush.dur; },
   beat: function (c, i, L) {
     var x = c.cx, y = c.cy, p = c.rock;
-    if (i < 2) { c.boom('quakeHit').shake(0.18); c.ring(x, y + 0.2, 44, NE.v, { dur: 0.35, w: 3, inv: 1 }); return; }
+    if (i < 2) { c.boom('quakeHit').shake(0.18); if (K.G) K.G.buzz(c, [30, 30, 40]); c.ring(x, y + 0.2, 44, NE.v, { dur: 0.35, w: 3, inv: 1 }); return; }
     if (p) { p.stage = L ? 2 : 1; p.t = 0; p.dur = L ? 0.35 : p.again + 0.4; }
-    bang(c, L, 'meteorHit', x, y, NE.f, [NE.r2, NE.r, NE.f], -PI / 2, 3);
+    bang(c, L, 'meteorHit', x, y, NE.f, [NE.r2, NE.r, NE.f], -PI / 2, 3); if (K.G) K.G.buzz(c, L ? [90, 40, 160] : [60, 40, 100]);
+    if (L || !big) c.fx('f1a_after', { x: x, y: y, c: NE.f, w: NE.fy, dc: ['#2a1c1c', '#5a4440', '#94807a'], big: L, quiet: 1, dur: 2.2 });
     c.fx('crack', { x: x, y: y + 0.3, r: 44, n: 11, c: NE.f, dur: 1.8 });
     c.fx('shock', { x: x, y: y + 0.2, r0: 8, r: L ? 56 : 43, w: 5, c: NE.fy, dust: NE.r2, dur: 0.5 });
     c.crush = c.fx('ne_crush', { x: x, y: y, fin: L, dur: 0.61 });
@@ -1068,7 +1077,8 @@ both(function (big) { K.reg('williamtell', big, { motion: big ? '빛의 별에 �
     c.fx('wt_bow', on({ id: c.u.id, x: c.ux, y: c.uy }, { seq: c.wt, big: big, hit: c.T[0], last: c.Z, dur: big ? c.Z + 0.25 : 2 }));
     if (big) c.fx('wt_star', { x: q.x, y: q.y, seq: c.wt, dur: c.T[0] + 1.13 }); },
   cancel: function (c) { if (c.wt) c.wt.cancel = true; },
-  beat: function (c, i) { var q = tgt(c); c.boom('arrow').shake(0.16);
+  beat: function (c, i) { if (K.G) K.G.buzz(c, i === c.S.beats.length - 1 ? [70, 40, 130] : 24);      // 8.9.32: 박자마다 진동
+ var q = tgt(c); c.boom('arrow').shake(0.16);
     if (i) { c.wt.done = true; bang(c, true, 'thunder', q.x, q.y, WT.w, [WT.b, WT.w, WT.p], c.ang, 1); c.fx('wt_last', on(q, { ux: c.ux * 16 + 8, uy: c.uy * 16 - 3, dur: 0.5 })); }
     else { c.wt.first = true; c.burst(q.x, q.y - 0.3, [WT.b, WT.w], 6, { spd: 60, up: 20, life: 0.35 }); for (var k = 1; k < 7; k++) c.at(k * 0.17, function () { if (!c.wt.cancel) c.sfx('arrow').shake(0.08); }); }
   } }); });
@@ -1082,7 +1092,8 @@ X.kind('hi_back_go', { L: 1, draw: function (g, p, f, time, V, x, y) { var i, a 
 X.kind('hi_veil', { L: 1, draw: function (g, p, f, time, V, x, y) { var el = f * p.dur, a = env(el, p.dur, 0.2, 0.4), n = p.big ? 6 : 2, i, R = (p.big ? 92 : 54) * out(el * 2.4), P = []; for (i = 0; i < 6; i++) P.push(x + cos(i * PI / 3 + PI / 6) * R, y - 8 + sin(i * PI / 3 + PI / 6) * R * 0.66); g.globalAlpha = a * 0.16; col(g, HI.a, P); g.fillStyle = HI.p; for (i = 0; i < 6; i++) { g.globalAlpha = a * 0.8; band(g, [[P[i * 2], P[i * 2 + 1]], [P[(i * 2 + 2) % 12], P[(i * 2 + 3) % 12]]], function () { return 1.1; }); } for (i = 0; i < n; i++) { var j = p.big ? i : i * 3, k = i % 2; at(g, P[j * 2], P[j * 2 + 1], 0.3 * sin(el * 6 + i), 1, function () { g.globalAlpha = a; wing(g, 9, k ? HI.b : HI.a); }); } g.globalAlpha = 1; } });
 both(function (big) { K.reg('hippocrates', big, { motion: big ? '여섯 빛으로 싸움터를 되감기' : '귤빛 막에 지금을 기억하기',
   cast: function (c) { open(c).dim(1).castPose(HI.a).sfx('holy').light(c.ux, c.uy, 36, HI.a, 0.5, 0.5); c.fx('hi_veil', { x: c.ux, y: c.uy, big: big, dur: 1.5 }); },
-  beat: function (c) { c.boom('heal').ring(c.ux, c.uy, big ? 84 : 50, HI.p, { dur: 0.6, w: 2, inv: 1 }); c.who(true, function (x, y, i) { c.at(i * 0.05, function () { c.burst(x, y - 0.4, [HI.a, HI.w], 5, { spd: 22, up: 34, life: 0.7, grav: -6 }); }); }, 6); } }); });
+  beat: function (c, i) { if (K.G) K.G.buzz(c, i === c.S.beats.length - 1 ? [70, 40, 130] : 24);      // 8.9.32: 박자마다 진동
+ c.boom('heal').ring(c.ux, c.uy, big ? 84 : 50, HI.p, { dur: 0.6, w: 2, inv: 1 }); c.who(true, function (x, y, i) { c.at(i * 0.05, function () { c.burst(x, y - 0.4, [HI.a, HI.w], 5, { spd: 22, up: 34, life: 0.7, grav: -6 }); }); }, 6); } }); });
 
 // ───────── 게토 ─────────
 var GT = { k: '#150c26', d: '#33205a', v: '#8a5cc8', y: '#ffd84a', p: '#e6d4ff', r: '#c8324a' };
@@ -1098,7 +1109,8 @@ X.kind('gt_pop', { L: 1, draw: function (g, p, f, time, V, x, y) { var i; for (i
 X.kind('gt_swirl', { L: 1, draw: function (g, p, f, time, V, x, y) { var i, k = f < 0.5 ? 1 - X.ease(f * 2) : 0, b = (f - 0.5) * 2, j; if (f < 0.55) for (j = 0; j < 5; j++) { var P = []; for (i = 0; i <= 12; i++) { var t = i / 12, r = (6 + 50 * t) * (0.15 + 0.85 * k), z = j * 1.257 + t * 3 + f * 9; P.push([x + cos(z) * r, y - 8 + sin(z) * r * 0.66]); } g.globalAlpha = 0.95; g.fillStyle = GT.k; band(g, P, function (v) { return 6 * v * (0.3 + 0.7 * k) + 1; }); g.fillStyle = j % 2 ? GT.v : GT.d; band(g, P, function (v) { return 3.4 * v * (0.3 + 0.7 * k) + 0.5; }); for (i = 4; i <= 12; i += 4) { ball(g, GT.y, P[i][0], P[i][1], 2 * (0.4 + 0.6 * k)); } } g.globalAlpha = 1; if (f < 0.55) ball(g, GT.k, x, y - 8, 5 + 4 * (1 - k)); else { g.globalAlpha = 1 - b; ball(g, GT.k, x, y - 8, 12 + 34 * out(b), 9 + 26 * out(b)); g.fillStyle = GT.v; ring(g, x, y - 8, 14 + 40 * out(b), 10 + 28 * out(b), 5 * (1 - b)); g.fillStyle = GT.p; star(g, x, y - 8, 30 * (1 - b)); } g.globalAlpha = 1; } });
 both(function (big) { K.reg('frankenstein', big, { motion: big ? '저주를 풀고 소용돌이로 거두기' : '소매에서 눈 지네를 쏟아 내기',
   cast: function (c) { open(c).dim(c.Z + 0.5).castPose(GT.v).sfx('curse'); c.fx('gt_sleeve', { x: c.ux, y: c.uy, tx: c.cx, ty: c.cy, hit: c.Z, big: big, dur: c.Z + 0.4 }); },
-  beat: function (c) { bang(c, big, 'slam', c.cx, c.cy, GT.v, [GT.d, GT.v, GT.y], -PI / 2, 3); c.fx('crack', { x: c.cx, y: c.cy + 0.3, r: 24, n: 7, c: GT.v, dur: 1.4 }); c.fx('stain', { x: c.cx, y: c.cy + 0.3, r: 24, c: GT.k, c2: GT.v, dur: 1.6 }); } }); });
+  beat: function (c, i) { if (K.G) K.G.buzz(c, i === c.S.beats.length - 1 ? [70, 40, 130] : 24);      // 8.9.32: 박자마다 진동
+ bang(c, big, 'slam', c.cx, c.cy, GT.v, [GT.d, GT.v, GT.y], -PI / 2, 3); c.fx('crack', { x: c.cx, y: c.cy + 0.3, r: 24, n: 7, c: GT.v, dur: 1.4 }); c.fx('stain', { x: c.cx, y: c.cy + 0.3, r: 24, c: GT.k, c2: GT.v, dur: 1.6 }); } }); });
 
 // ───────── 켄파치 ─────────
 var DQ = { y: '#ffd23a', o: '#d8860c', w: '#fffbd6', k: '#171310', s: '#cfd2d8', sd: '#6a6e78' };
