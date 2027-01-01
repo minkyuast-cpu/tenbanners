@@ -83,7 +83,7 @@ DS.gearSellL = function () {
   var t = 0; ls.forEach(function (L) { t += L; });
   return Math.round(t / ls.length);
 };
-DS.gearFits = function (cls, g) { var G = DS.CLS_GEAR[cls], X = DS.GEAR_ALSO && DS.GEAR_ALSO[cls]; return !!(g && G && (g.pouch || (G[g.slot] && G[g.slot].indexOf(g.cat) >= 0) || (X && X[g.slot] && X[g.slot].indexOf(g.cat) >= 0))); };      // 2.2.6: GEAR_ALSO (무투가의 옛 성구 · 로브)
+DS.gearFits = function (cls, g) { var G = DS.CLS_GEAR[cls], X = DS.GEAR_ALSO && DS.GEAR_ALSO[cls]; return !!(g && G && (g.pouch || g.anycls || (G[g.slot] && G[g.slot].indexOf(g.cat) >= 0) || (X && X[g.slot] && X[g.slot].indexOf(g.cat) >= 0))); };      // 2.2.6: GEAR_ALSO (무투가의 옛 성구 · 로브)
 // 입은 사람 기준의 수치. L = 입은 사람의 레벨, cls = 그 병과 (없으면 깎지 않는다), te = 눈금을 바로 줄 때 (기본 장비 stdGear 의 단 — 용병·연무장 기준치)
 DS.gearAt = function (g, L, cls, te) {
   if (!g) return null;

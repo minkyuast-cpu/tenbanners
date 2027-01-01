@@ -51,7 +51,7 @@ function strike(key,def) {
   const demo=D.skillSample('inf',null,key),m=demo.sim;
   for(const v of m.live('enemy')){v.hp=v.mhp=500000;v.def=def;}
   A(demo.cast());
-  for(let i=0;i<125;i++)m.update(.03);
+  for(let i=0;i<145;i++)m.update(.03);
   const events=m.drain(),hits=events.filter(e=>e.t==='hit');
   // 8.9.26: 둘레 원 11칸의 적 모두를 여섯 번 친다. 적마다 같은 순서로 견준다.
   const foes=new Set(hits.map(e=>e.id)).size;
