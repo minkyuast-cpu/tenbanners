@@ -1157,7 +1157,7 @@ both(function (big) { K.reg('muyeong', big, { motion: big ? '해를 쥐고 그�
     c.fx('my_splinter',on(q,{ seq:s, i:i, fin:L, dur:L?0.44:0.23, battleOnly:true }));
     c.fx('my_snap',on(q,{ seq:s, i:i, fin:L, dur:L?0.32:0.19, battleOnly:true }));
     if (!i) { c.boom('blink').shake(0.16).stop(0.04); return; }
-    c.boom(L?'drain':'hit').shake(L?0.34:0.15).stop(L?0.07:0.03);
+    c.boom(L?'dark':'hit').shake(L?0.34:0.15).stop(L?0.07:0.03);
     chips(c,[MY.v,MY.k,MY.w],L?7:3);
     if (L) {
       if (big && !c.calm) c.flash(MY.y,0.08);
