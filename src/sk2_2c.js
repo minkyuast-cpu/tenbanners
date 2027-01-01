@@ -375,6 +375,23 @@ function ggRead(c, ev, i) {
     c.fx('gg_glow', { a: a, sx: c.ux, sy: c.uy, tid: id, x: w.x, y: w.y, ward: !e.i && a.party.indexOf(id) >= 0, heal: heal, focus: !!e.i, dur: e.last ? .76 : .46 });
   });
 }
+// 8.9.32 덧그림 (붓은 K.G, 앞의 그림은 그대로 두고 그 위에 얹는다): 발밑에 비취빛 못이 번지고 잔물결이 퍼진다. 박자마다 빛이 동료에게 건너가 (각성은 별이 내려앉아) 빛기둥으로 서고, 빛가루가 오래 떠오른다
+kind('gg2_aura', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G) return; var el = f * p.dur, a = c3env(el, p.dur, 0.3, 1.1), t = G.t(V, time), i, q, P = p.pts || []; y += 5;
+  g.save(); g.globalAlpha *= a;
+  G.soft(g, x, y, 70 * G.out(el * 2), '#0c2418', 0.5, 0.6); G.pool(g, x, y - 4, 64 * G.out(el * 2), GG.b, 0.5); G.pool(g, x, y - 4, 26, GG.lit, 0.5);
+  for (i = 0; i < 3; i++) { q = (el * 0.55 + i / 3) % 1; G.ring(g, x, y, 8 + 84 * q, GG.b, sin(PI * q) * 0.5, { w: 1.2 }); }      // 잔물결
+  p.ts.forEach(function (T, j) { var z = (el - T) / 0.7; if (z > 0 && z < 1) G.ring(g, x, y, 10 + (j === p.ts.length - 1 ? 150 : 110) * G.out(z), j % 2 ? GG.lit : GG.b, (1 - z) * (1 - z), { w: 3 * (1 - z) + 0.6 }); });
+  for (i = 0; i < P.length; i++) { G.pool(g, x + P[i][0], y - 4 + P[i][1], 15, GG.b, 0.55); G.embers(g, x + P[i][0], y + P[i][1], 16, 30, t * 1.1, 3 + i, i % 2 ? GG.lit : GG.b, V.lite ? 2 : 4, 0.9); }
+  G.embers(g, x, y, 110, 46, t, 9, GG.lit, V.lite ? 5 : 11, 0.8);
+  g.restore();
+} });
+kind('gg2_bloom', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 빛이 동료에게 건너가 (각성은 별이 내려와) 빛기둥으로 선다
+  var G = K.G; if (!G) return; var el = f * p.dur, P = p.pts || [], i;
+  for (i = 0; i < P.length; i++) { var tx = x + P[i][0], ty = y + P[i][1], u = u01((el - i * 0.04) / 0.3), h = u01((el - 0.3 - i * 0.04) / (p.dur - 0.5)), m = 1 - u;
+    if (u > 0 && u < 1) { var sx = p.star ? tx + 14 : x, sy = p.star ? ty - 74 : y - 12, px = sx + (tx - sx) * G.io(u), py = sy + (ty - 8 - sy) * G.io(u) - (p.star ? 0 : sin(PI * u) * 22); G.streak(g, px - (tx - sx) * 0.16 * m - 0.01, py - (ty - 8 - sy) * 0.16 * m - 3 * m, px, py, 1.6, GG.b, 0.9); if (p.star) G.flare(g, px, py, 7, GG.lit, 1, el * 3 + i); else G.orb(g, px, py, 2.6, GG.b, 1); }
+    if (h > 0 && h < 1) { G.pillar(g, tx, ty + 6, 7, (p.fin ? 52 : 36) * G.out(h * 3), GG.b, (1 - h) * (p.fin ? 0.8 : 0.55)); G.ring(g, tx, ty + 6, 5 + 13 * G.out(h * 2), GG.lit, (1 - h) * 0.9, { w: 1.3 }); if (h < 0.5) G.flare(g, tx, ty - 16, (p.fin ? 12 : 8) * (1 - h), GG.lit, 1 - h * 2, 0.4); if (!V.lite) G.sparks(g, tx, ty - 6, h, i + 3, GG.lit, { n: 5, r: 16, grav: -14, up: 0.8, len: 3 }); } }
+} });
 two('grogu', function (id, big, B) { reg(id, big, { motion: big ? '모든 것을 멈추고 두 손 들기' : '작은 손을 대고 눈 감기',
   cast: function (c) {
     con(c); var e = B[B.length - 1];
@@ -383,9 +400,13 @@ two('grogu', function (id, big, B) { reg(id, big, { motion: big ? '모든 것을
     [.12,.24,.4].forEach(function (t) { c.at(t, function () { if (!a.cut && !c.u.dead) c.sfx(t === .4 ? 'chant' : 'step'); }); });
     c.fx('gg_lift', { a: a, x: c.o[0], y: c.o[1], s: c.s0, big: big, go: e, dur: e + 1.3 });
     if (big) c.fx('gg_still', { a: a, x: c.o[0], y: c.o[1], dur: e + .44 });
+    c.gg2 = []; var A = []; pals(c, 8).forEach(function (q) { if (q[0] !== c.ux || q[1] !== c.uy) A.push([(q[0] - c.ux) * 16, (q[1] - c.uy) * 16]); }); c.gg2P = A;
+    c3keep(c, 'gg2', c.fx('gg2_aura', { x: c.ux, y: c.uy, pts: A, ts: B, dur: e + 2.4 })); K.G.buzz(c, 14);
   },
-  cancel: function (c) { DS.ultMotion.cancelCast(c); },
-  beat: function (c, i) { c.sfx(i ? 'heal' : 'ward').light(c.ux, c.uy, 42, GG.b, .5, .5); }
+  cancel: function (c) { DS.ultMotion.cancelCast(c); c3cut('gg2')(c); },
+  beat: function (c, i, L) { c.sfx(i ? 'heal' : 'ward').light(c.ux, c.uy, 42, GG.b, .5, .5);
+    c3keep(c, 'gg2', c.fx('gg2_bloom', { x: c.ux, y: c.uy, pts: c.gg2P || [], star: big ? 1 : 0, fin: L ? 1 : 0, dur: L ? 1.5 : 0.9 })); K.G.buzz(c, L ? [30, 40, 60] : 18);
+    if (L) { c.wash(GG.b, 0.07, 0.8).shake(0.08); [0.25, 0.5].forEach(function (t) { c.at(t, function (c2) { if (!c.gg2Cut) c2.light(c.ux, c.uy, 60, GG.lit, 0.35, 0.5); }); }); } }
 }); });
 
 // ───────── 루크 ─────────
