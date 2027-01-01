@@ -591,16 +591,22 @@ X.kind('hu_queen',{L: 0, ink: true, draw: function(g,p,f,time,V,x,y) {
   }
   g.restore();
 } });
+// 8.9.32 잔손질: 발밑에 번지는 보랏빛 꽃밭의 빛과 날리는 비늘 가루, 끝난 뒤에도 잠깐 떠도는 가루 (나비 그림은 그대로)
+X.kind('hu_glade', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) { var B = K.G, el = f * p.dur, a = env(el, p.dur, 0.3, 1), t = V.calmN ? 0 : time, k, i, q; if (!B) return; k = B.out(el / 0.4);
+  g.save(); g.globalAlpha *= a; B.soft(g, x, y + 4, 60 * k, '#140a24', 0.4, 0.6); B.glow(g, x, y + 4, 52 * k, HU.v, 0.22 + 0.05 * sin(t * 3), 0.6);
+  for (i = 0; i < 2; i++) { q = (el * 0.5 + i / 2) % 1; B.ring(g, x, y + 4, 8 + 48 * q, i ? HU.p : HU.g, (1 - q) * 0.4, { w: 1, core: false }); }
+  if (!V.lite) { B.embers(g, x, y + 14, 110, 70, t * 0.7, 11, HU.p, 12, 0.9); B.embers(g, x, y + 14, 90, 60, t * 0.5 + 3, 13, HU.g, 6, 0.8); }
+  g.restore(); } });
 both(function (big) { K.reg('huatuo', big, { motion: big ? '나비 셋을 풀고 큰 나비로 모으기' : '나비를 놓아 상처와 적을 오가기',
   cast: function (c) {
-    open(c).dim(1.2).castPose(HU.v).sfx('chant').light(c.ux,c.uy,32,HU.v,.5,.4);
+    open(c).dim(c.Z+1).castPose(HU.v).sfx('chant').light(c.ux,c.uy,32,HU.v,.5,.4); c.fx('hu_glade',{x: c.ux,y: c.uy,dur: c.Z+2.4}); if (K.G) K.G.buzz(c,14);
     c.bud=c.fx('hu_bud',{x: c.ux,y: c.uy,big: big,dur: c.T[0]+.06});
   },
   cancel: function(c) {
     if (c.bud) c.bud.t=c.bud.dur;
   },
   beat: function(c,i) {
-    c.sfx('heal');
+    c.sfx('heal'); if (K.G) K.G.buzz(c,i ? [30,30,50] : 18);
     c.hits(function(x,y) { c.burst(x,y-.3,[HU.v,HU.p,HU.g],c.calm ? 1 : 4,{spd: 20,up: 30,life: .7,grav: -8}); },6);
     if (i) {
       c.sfx('swoosh').ring(c.ux,c.uy,56,HU.p,{dur: .6,w: 2}).light(c.ux,c.uy,44,HU.v,.6,.5);
