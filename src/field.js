@@ -142,6 +142,7 @@ DS.fieldEnter = function (sim, z, save, o) {
   var F = sim.fld = { zone: z.id, def: DS.ZONES[z.id], save: save, bot: !!o.bot, rnd: o.bot ? r : Math.random, t: 0, kills: 0, n: 0,
     ambNext: A_.grace, bossNext: 0, killGoal: 0, amb: null, boss: null, slowUntil: 0, ambDue: false, bossDue: false };
   F.killGoal = B_.kills[0] + Math.floor(F.rnd() * (B_.kills[1] - B_.kills[0] + 1));
+  if (z.id === 'starfall' && !F.bot && DS.skyField) DS.skyField.enter(sim, save);
   return F;
 };
 // 저절로 일어나도 되는가
@@ -283,6 +284,7 @@ DS.fieldFlee = function (sim) {
   sim.emit({ t: 'fBoss', k: 'flee', lost: lost, name: B.def.name, x: spot && spot.x, y: spot && spot.y });
   return { lost: lost, spot: spot, name: B.def.name };
 };
+DS.fieldCalm = calmAll;
 function calmAll(sim, s) {
   sim.units.forEach(function (e) { if (!e.dead && e.side === 'enemy' && e.aggro) { e.aggro = false; e.calmT = sim.t + s; e.stuck = 0; sim.emit({ t: 'calm', id: e.id }); } });
   if (sim.tele.length) { sim.tele = sim.tele.filter(function (T) { if (T.u.side === 'enemy') { T.u.casting = null; sim.emit({ t: 'castEnd', tid: T.id, cancel: true }); return false; } return true; }); sim.reDanger(); }
@@ -368,6 +370,10 @@ function bossStep(sim, F, B) {
 // ───────── 틱 ─────────
 function step(sim, dt) {
   var F = sim.fld; F.t += dt; DS.fieldStats.ft += dt;
+  if (sim.sky) {
+    DS.skyField.tick(sim);
+    if (sim.sky.engaged || sim.sky.approach) return;
+  }
   if (F.amb) ambStep(sim, F, F.amb);
   if (F.boss && (!F.amb || F.boss.far)) bossStep(sim, F, F.boss);      // 2.14.0: 기습 중에도 터의 보스는 가만히 기다린다
   if (F.amb || (F.boss && !F.boss.far) || sim.result) return;      // 2.14.0: 보스가 먼 터에서 기다리는 동안에도 기습은 온다
@@ -401,7 +407,8 @@ if (P) {
     var F = this.fld; if (!F || !v || v.dead) return kill0.call(this, v, by);
     var n = this.ev.length; kill0.call(this, v, by);
     if (v.side === 'ally' && (F.amb || F.boss)) { if (v.role === 'cmd') DS.fieldStats.cmdDie++; else if (v.role === 'merc') DS.fieldStats.mercDie++; }      // 기습·보스 중에 쓰러진 우리 사람 (봇 보고용)
-    if (v.side !== 'enemy') return;
+    if (this.sky && v.dead) DS.skyField.down(this, v, by);
+    if (v.side !== 'enemy' || v.sky) return;
     if (!v.summoned) F.kills++;
     if (v.fa || v.fb) for (var i = n; i < this.ev.length; i++) { var e = this.ev[i]; if (e.t === 'reward') { if (v.fa) e.fa = 1; if (v.fb === 1) e.fb = 1; } }
     var A = F.amb; if (A && v.fa === A.id) { A.kg += v.gold || 0; A.ke += v.exp || 0; A.dead++; }
