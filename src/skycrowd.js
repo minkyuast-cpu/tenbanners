@@ -298,6 +298,9 @@ function tail(g,t) {
   box(g,'#e38145',55,35,4,1); box(g,'#b15239',57,42,1,27);
   box(g,'#cf5235',56,68,4,16); box(g,'#edac53',56,65,4,4);
 }
+function stance(a,lead,bow) {
+  return round(5*smooth((lead-a.wait)/.34)+8*smooth((bow-a.wait)/.44));
+}
 function line(g,lead,bow) {
   for (var i=0; i<ranks.length; i++) {
     var row = ranks[i], p = row.people;
@@ -311,8 +314,7 @@ function line(g,lead,bow) {
     }
     g.globalAlpha = .68+.30*row.d;
     for (var j=p.length-1; j>=0; j--) {
-      var a = p[j], q = lead-a.wait, f = bow-a.wait;
-      var pose = round(5*smooth(q/.34)+8*smooth(f/.44));
+      var a = p[j], pose = stance(a,lead,bow);
       g.drawImage(sheet,pose*38,a.v*40,38,40,a.x-round(a.w*.38),a.y-a.h,a.w,a.h);
       if (light>.24 && j%2===i%2) box(g,'#ffe69a',a.x+a.w*.23,a.y-a.h*.58,1,2);
     }
@@ -365,7 +367,12 @@ function paint(g,t) {
   fade(g,354,116,['#dc282100','#be30162b','#48091314','#34071300']);
   fade(g,645,115,['#08031700','#09031728','#0301128c']);
 }
-D.skyCrowd = { draw:function(g,t,still) {
+// 함성에 맞춰 포권하고 숙이는 실제 머리 위를 말풍선의 끝으로 쓴다.
+D.skyCrowd = { head:function(i,j,right) {
+  var a=ranks[i].people[j], t=tick/24, k=stance(a,t-(right ? 2.55 : 1.35),t-3.85);
+  var x=a.x+round(a.w*(1+sat(k/5)+11*sat((k-5)/8))/38);
+  return {x:right ? 390-x : x, y:a.y-a.h+round(a.h*(2+2*sat(k/5)+9*sat((k-5)/8))/40)};
+}, draw:function(g,t,still) {
   if (!frame) prepare();
   var k = still ? 144 : Math.max(0,round(t*24));
   if (k !== tick) { paint(frame.getContext('2d'),k/24); tick = k; }

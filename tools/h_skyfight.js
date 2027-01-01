@@ -20,7 +20,7 @@ function duel(a,h,seed) {
   a.x = 14; a.y = 20;
   var me = sim.add(a), b = sim.add(D.skySpec(h,14,14));
   sim.hunt = true; sim.leader = sim.heroId = me.id;
-  sim.sky = {u:b,engaged:true,slain:0,state:{gen:h ? 2 : 1,kills:0,hero:h || null}};
+  sim.sky = {u:b,engaged:true,state:{gen:h ? 2 : 1,wins:0,hero:h || null}};
   b.aggro = sim.combat = true; b.gcd = 0; b.busy = .3;
   return {s:sim,me:me,b:b};
 }
@@ -33,7 +33,7 @@ function verify(s) {
   var b = D.skySpec(copy(h),3,5);
   A.equal(b.role,'boss'); A.equal(b.side,'enemy'); A.ok(b.sky && b.big);
   A.equal(b.fw,2); A.equal(b.fh,2); A.equal(b.grp,undefined);
-  A.equal(b.mhp,a.mhp*20); A.equal(b.hp,b.mhp); A.equal(b.mp,a.mmp);
+  A.equal(b.hpK,100); A.equal(b.mhp,a.mhp*b.hpK); A.equal(b.hp,b.mhp); A.equal(b.mp,a.mmp);
   ['atk','mag','def','res'].forEach(function (k) { A.equal(b[k],Math.round(a[k]*1.5),a.name+' '+k); });
   ['spd','mv','mt','rng','dtype','kind','atkKind','basic','drain','crit','wiSt','ult','ultP','ultR'].forEach(function (k) {
     A.deepEqual(b[k],a[k],a.name+' '+k);
@@ -80,8 +80,31 @@ home.lin = {P:{6:{id:6,hb:1,kinArt:['keen','guard']}}};
 var person = D.partyMercSpec(home,home.chars[1],m), side = duel(unit(home),null), ally = side.s.add(person);
 var heir = D.skySnap(home,side.s,ally), clone = D.skySpec(heir,1,1);
 A.equal(heir.name,m.n); A.equal(heir.type,m.type); A.equal(heir.w,''); A.equal(heir.a,'');
-A.equal(clone.hp,ally.mhp*20); A.equal(clone.kinArt.name,person.kinArt.name);
+A.equal(clone.hpK,100); A.equal(clone.hp,ally.mhp*clone.hpK); A.equal(clone.kinArt.name,person.kinArt.name);
 A.deepEqual(clone.skills.slice(3),ally.skills);
+
+// 일반 가주가 천마를 쓰러뜨려도 윗길 필살기를 잃거나 승계 기록이 비면 안 된다.
+function inherit(L,finish) {
+  var s=setup('inf',L>100?'arc+cav+inf':null,null,L), ch=s.chars[1];
+  var who={id:21,L:L,g:4,n:'다래',type:'m_sword',h:1,o:ch.id,fz:1,tm:[0,0,0,0,0,0]};
+  if (ch.tk) { who.tk=ch.tk; who.tz=1; who.asU=ch.asU; }
+  s.hero=2; s.mercs.push(who);
+  var t=duel(D.partyCmdSpec(s,ch,who),null), q=t.s, u=t.me, b=t.b;
+  if (L>100) A.equal(u.ult,D.ASC[ch.tk].ul);
+  else A.ok(L>70 ? D.ULTX[u.ult] : D.ULTS[u.ult]);
+  b.hp=1; b.skyOpen=q.t+3; u.busy=b.busy=999;
+  q.fld={save:s,kills:0};
+  if (finish==='poison') {
+    q.addStatus(b,'poison',8,4,u.id); b.st.poison.acc=2; q.tick(.05);
+  } else if (finish==='summon') {
+    q.hurt(b,40,{id:'pet',owner:u.id,role:'summon',side:'ally',x:u.x,y:u.y},{});
+  } else q.hurt(b,40,u,{});
+  A.ok(b.dead && s.skyLocal && s.skyLocal.gen===2,'가주 승계 '+L+' '+finish);
+  var h=D.skyClean(copy(s.skyLocal.hero));
+  A.equal(h.name,who.n); A.equal(h.ult,u.ult); A.equal(D.skySpec(h,3,5).ult,u.ult);
+  if (L===70) A.equal(D.skyClean(Object.assign(copy(h),{ult:D.ultUp(h.ult,71)})),null);
+}
+inherit(70,'hit'); inherit(71,'hit'); inherit(81,'poison'); inherit(100,'summon'); inherit(110,'hit');
 
 // 예고 칸을 벗어나면 나머지 박자에는 맞지 않는다. 마지막 발은 그때 안에 있는 사람을 민다.
 var arena = duel(unit(home),null), field = arena.s, lord = arena.me, first = arena.b;

@@ -17,6 +17,7 @@ function db() {
   var o = D.Online;
   return o && o.st === 'ready' && !o.user && !o.room && o.db && o.db.runTransaction ? o.db : null;
 }
+N.canRead = function () { return !!db(); };
 N.ready = function () { return !!(db() && D.Online.canW !== false && uid(D.Online.uid)); };
 function run(write, work) {
   var store = db(), me = store && write && D.Online.uid, until = Date.now() + 12000;
@@ -37,7 +38,8 @@ function doc(d) {
   if (pending(d)) throw err();
   return d && (typeof d.exists === 'function' ? d.exists() : d.exists !== false) ? d.data() : null;
 }
-function record(h) { return h && h.v === 1 && h.lv && h.lv.sky && h.lv.sky.v === 1 ? h.lv.sky : null; }
+// 새 시즌은 sky2만 읽고 쓴다. 구버전의 sky는 전당에 그대로 둔다.
+function record(h) { return h && h.v === 1 && h.lv && h.lv.sky2 && h.lv.sky2.v === 1 ? h.lv.sky2 : null; }
 // 순위는 승계 당시의 후보 수다. 나중에 후보가 전당을 떠나도 조회와 거래에서 같은 승자를 본다.
 function victory(s) {
   var w = s.win;
@@ -50,11 +52,15 @@ function victory(s) {
   } catch (e) {}
   return null;
 }
-// 계정마다 마지막 승계 한 건과 이번 천마가 쓰러뜨린 내 부대원 수만 남긴다.
+function ahead(w, top) {
+  return w.gen > top.gen || (w.gen === top.gen &&
+    (w.rank > top.rank || (w.rank === top.rank && w.key < top.key)));
+}
+// 계정마다 마지막 승계 한 건과 이번 천마가 내 결투에서 이긴 횟수만 남긴다.
 // 옛 천마의 기록이 뒤늦게 도착해도 새 천마의 수에는 들어가지 않는다.
 function world(snap, me) {
   if (!snap || pending(snap) || !Array.isArray(snap.docs)) throw err();
-  var top = { gen: 1, key: 'first', hero: null }, mine = {}, rows = [], kills = 0;
+  var top = { gen: 1, key: 'first', hero: null }, mine = {}, rows = [], wins = 0;
   snap.docs.forEach(function (d) {
     var s = record(doc(d));
     if (!uid(d.id) || !s) return;
@@ -62,16 +68,15 @@ function world(snap, me) {
     if (d.id === me) mine = s;
     if (!s.win || !whole(s.win.gen, top.gen, LIMIT)) return;
     var w = victory(s);
-    if (w && (w.gen > top.gen || (w.gen === top.gen &&
-        (w.rank > top.rank || (w.rank === top.rank && w.key < top.key))))) top = w;
+    if (w && ahead(w, top)) top = w;
   });
   rows.forEach(function (r) {
     var s = r.s;
-    if (s.round === top.gen && s.boss === top.key && whole(s.n, 1, Math.min(LIMIT, seq(s) * 100))) kills += s.n;
+    if (s.round === top.gen && s.boss === top.key && whole(s.n, 1, Math.min(LIMIT, seq(s) * 100))) wins += s.n;
   });
-  return { state: { gen: top.gen, key: top.key, hero: top.hero, kills: kills }, key: top.key, mine: mine, rows: rows };
+  return { state: { gen: top.gen, key: top.key, hero: top.hero, wins: wins }, key: top.key, mine: mine, rows: rows };
 }
-function query(store) { return store.collection('hall').where('lv.sky.v', '==', 1); }
+function query(store) { return store.collection('hall').where('lv.sky2.v', '==', 1); }
 function read(store, me) { return query(store).get({ source: 'server' }).then(function (s) { return world(s, me); }); }
 N.read = function () {
   return run(false, function (store) { return read(store).then(function (w) { return w.state; }); });
@@ -88,7 +93,7 @@ N.watch = function (next, failed) {
     if (db() !== store) { fail(); return; }
     var w;
     try { w = world(s); } catch (e) { fail(e); return; }
-    var stamp = w.key + ':' + w.state.kills;
+    var stamp = w.key + ':' + w.state.wins;
     if (last !== stamp) { last = stamp; next(w.state); }
   }
   try {
@@ -112,7 +117,7 @@ N.begin = function () {
 function ref(t, id) { return t.store.doc('hall/' + id); }
 function put(tx, t, h, s) {
   // 한 번에 lv와 lvTo만 쓴다. 전당, 결투, 구경, 두 토벌과 역대 맹주 진형은 그대로 남긴다.
-  var lv = Object.assign({}, h.lv || {}, { sky: s });
+  var lv = Object.assign({}, h.lv || {}, { sky2: s });
   tx.update(ref(t, t.me), { lv: lv, lvTo: h.lvTo || null });
 }
 // 같은 계정의 다른 창도 서로 다른 판이면 둘 다 센다. 보관한 판보다 더 오래된 재전송은 거절한다.
@@ -142,7 +147,7 @@ function submit(t, check) {
           tx.set(ref(t, t.me), seed);
           return 'seed';
         }
-        if (h.v !== 1 || (h.lv && h.lv.sky && !record(h))) throw err('version');
+        if (h.v !== 1 || (h.lv && h.lv.sky2 && !record(h))) throw err('version');
         if (!allowed(t, s)) return false;
         if (t.hero) {
           if (s.join !== t.gen) put(tx, t, h, Object.assign({}, s, { v: 1, join: t.gen }));
@@ -182,7 +187,7 @@ function succeed(t, check) {
 }
 N.finish = function (trial, n, hero) {
   var t = trials.get(trial);
-  if (!t || !whole(n, 0, 100)) return Promise.reject(err('invalid'));
+  if (!t || !whole(n, 0, 1) || (n && hero)) return Promise.reject(err('invalid'));
   if (t.job) return t.job;
   if (t.n == null) {
     var c = null;
@@ -199,6 +204,17 @@ N.finish = function (trial, n, hero) {
       check();
       return read(store, me);
     }).then(function (w) {
+      // 승계 직후 다른 사람이 이어받아도 이번 판의 즉위식은 내 기록으로 보여 준다.
+      var mine = t.hero && victory(w.mine);
+      if (mine && mine.key === t.id && mine.gen === t.gen + 1 && w.state.gen > mine.gen) {
+        // 늦게 도착한 낮은 순위의 후보도 자기 문서에는 기록이 남을 수 있다.
+        var beaten = w.rows.some(function (r) {
+          var s = r.s, rival = s.win && s.win.gen === mine.gen && victory(s);
+          return (rival && ahead(rival, mine)) ||
+            (s.round === mine.gen && token(s.boss) && s.boss !== mine.key && seq(s) > 0);
+        });
+        if (!beaten) return { state: w.state, status: 'won', crowned: { gen: mine.gen, hero: mine.hero } };
+      }
       var won = t.hero && w.key === t.id;
       var lost = !t.hero && w.key === t.key && (empty || seen(w.mine).indexOf(t.id) >= 0);
       return { state: w.state, status: won ? 'won' : lost ? 'lost' : 'stale' };
