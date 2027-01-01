@@ -68,7 +68,7 @@
 ## 둘째 마당에서 더 배운 것
 
 - **점수는 본보기와 한 장에 나란히 붙여 놓고 매긴다.** 제 것만 보고 매기면 8 이 느슨해진다 (일꾼 6 이 나란히 붙여 보고 스무 명의 점수를 스스로 내렸다). 본보기는 화면 위쪽까지 쓰는 큰 그림과 긴 뒤끝이 있다.
-- **없는 효과음 이름은 오류 없이 소리만 안 난다.** `c.sfx('이름')` 의 이름은 `DS.Audio.has('이름')` 이 참이어야 한다. 8.9.39 에서 열두 개가 그랬다. 바꿔 쓸 이름: chime → cle_bell · gandalHorn → shout · harp → hf_note · land → quakeHit · laser → hf_laser · smoke → hf_pop · spellHoly → holy · splash → mar_splash · stab → pike_thrust · stone → quakeHit · whip → hf_whip · whoosh → swoosh. 있는 이름은 `node -e "const D=require('./tools/load')({});console.log(D.Audio.names().sfx.join(' '))"`.
+- **없는 효과음 이름은 오류 없이 소리만 안 난다.** `c.sfx('이름')` 의 이름은 `DS.Audio.has('이름')` 이 참이어야 한다. 8.9.39 에서 열두 개가 그랬다. 바꿔 쓸 이름: chime → cle_bell · gandalHorn → shout · harp → hf_note · land → quakeHit · laser → hf_laser · smoke → hf_pop · spellHoly → holy · splash → mar_splash · stab → pike_thrust · stone → quakeHit · whip → hf_whip · whoosh → swoosh. 있는 이름은 `node -e "const D=require('./tools/load')({});console.log(D.Audio.names().sfx.join(' '))"`. `tools/sk2scan.js` 가 이제 기술이 실제로 부른 소리 가운데 없는 이름을 끝 줄에 적는다 (조건식이나 `c.boom( )` 안에 숨은 것도 잡힌다): 제 영웅이 그 줄에 없어야 한다.
 - **틀(Ctx)의 칸을 덮어쓰지 않는다.** 안무에서 `c.<이름> = …` 으로 제 것을 둘 때 id V e S u v tier B qid lite calm pk pn sn dn gn t0 i ids ux uy ally on mine tiles cx cy dx dy dist ang cn 은 피한다. 겹치면 오류 없이 그 뒤의 조각이 꺼진다 (`tools/h_sk2.js` 가 잡는다).
 - **kind 이름은 모든 파일이 함께 쓴다.** 저마다의 가지에서는 안 겹쳐도 합치면 겹친다 (헐크와 후크의 `hk_boom`). 새 kind 에는 파일 이름까지 넣는다 (`e5hk_…`).
 - **`K.G.streak` 같은 빛의 붓에 어두운 색을 넣으면 흰 줄이 된다** (더하는 겹이다). 땅의 어두운 자국은 보통 선으로 그린다.
