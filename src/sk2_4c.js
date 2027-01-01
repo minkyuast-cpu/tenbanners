@@ -343,15 +343,15 @@ kind('yr_flash', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   p.pts.forEach(function (b, k) { var h = u01(f * 1.1 - k * 0.1), sx = b[0] + d[0] * 26, sy = b[1] - 8 + d[1] * 18 - (d[1] < 0 ? 18 : 0); if (h <= 0) return;
     if (!V.calmN) { G.streak(g, sx + d[0] * 20, sy + d[1] * 14, sx - d[0] * 18 * out(h), sy - d[1] * 12 * out(h), 3, '#ffffff', (1 - h) * 0.8); G.soft(g, sx, sy, 9, '#3a1a5a', (1 - h) * 0.6); }      // 스치는 잔상
     G.slash(g, b[0], b[1] - 7, Math.atan2(-d[1], -d[0]), 14, h, k % 2 ? '#ffd84a' : '#ffffff', { arc: 2.4, w: 0.4, sq: 0.8, dir: p.side % 2 ? 1 : -1 });
-    if (p.fin && h < 0.6 && !V.calmN) G.bolt(g, b[0] + 4, b[1] - 70, b[0], b[1] - 6, '#ffffff', 1 - h / 0.6, k + p.side, { jit: 5, w: 1.6, fork: low ? 0 : 2 });      // 위에서 내려찍는다
-    w4pop(g, V, b, h, '#ffd84a', p.fin, k); });
+    if (p.fin && h < 0.6 && !V.calmN) G.bolt(g, b[0] + 4, b[1] - 70, b[0], b[1] - 6, '#ffd84a', (1 - h / 0.6) * 0.85, k + p.side, { jit: 5, w: 1.1, fork: low ? 0 : 1 });      // 위에서 내려찍는다
+    w4pop(g, V, b, h, '#ffd84a', false, k); });
 } });
 kind('yr_burst', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   var G = K.G, el = f * p.dur, low = w4low(V), q = u01(el / 0.5), i, an, seed = Math.floor(el * 20), cool = u01((el - 0.4) / (p.dur - 0.4));
   G.soft(g, x, y + 5, 30, '#1a0a2a', (1 - cool) * 0.55, 0.5);
   G.ring(g, x, y + 4, 8 + (p.big ? 60 : 44) * out(q), '#ffffff', (1 - q) * 0.95, { w: 3.6 * (1 - q) + 0.8, sq: 0.5 });
   q = u01((el - 0.08) / 0.5); if (q > 0) G.ring(g, x, y + 4, 6 + 34 * out(q), '#ffd84a', (1 - q) * 0.8, { w: 2, sq: 0.5 });
-  if (el < 0.4 && !V.calmN) for (i = 0; i < (low ? 4 : 8); i++) { an = i / 8 * PI2 + 0.2; G.bolt(g, x, y - 8, x + cos(an) * (p.big ? 50 : 38), y - 8 + sin(an) * (p.big ? 30 : 23), i % 2 ? '#ffd84a' : '#ffffff', 1 - el / 0.4, seed + i, { jit: 5, w: 1.4, fork: 1 }); }
+  if (el < 0.4 && !V.calmN) for (i = 0; i < (low ? 3 : 6); i++) { an = i / 6 * PI2 + 0.2; G.bolt(g, x + cos(an) * 10, y - 8 + sin(an) * 6, x + cos(an) * (p.big ? 54 : 42), y - 8 + sin(an) * (p.big ? 32 : 25), i % 2 ? '#ffd84a' : '#ffffff', (1 - el / 0.4) * 0.8, seed + i, { jit: 5, w: 1.1, fork: 1 }); }
   if (!V.calmN && cool < 0.9) for (i = 0; i < (low ? 2 : 4); i++) { an = hs(i, seed) * PI2; var r = 10 + 24 * hs(i, seed + 3); G.bolt(g, x + cos(an) * r, y + 5 + sin(an) * r * 0.5, x + cos(an + 0.8) * (r + 8), y + 3 + sin(an + 0.8) * (r + 8) * 0.5, '#ffd84a', (1 - cool) * 0.8, seed + i * 5, { jit: 3, w: 0.9, fork: 0, segs: 4 }); }      // 땅에 남아 튀는 잔불꽃
 } });
 [false, true].forEach(function (big) {
@@ -388,16 +388,16 @@ kind('hg_coil', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   for (k = 0; k < 20; k++) { var t = head - k * 0.09; if (t < 0) break; var j = Math.min(n - 1, Math.floor(t)), u = t - j, A2 = P[j], B2 = P[j + 1]; S.push([A2[0] + (B2[0] - A2[0]) * u + sin(t * 5) * 6, A2[1] + (B2[1] - A2[1]) * u - 10 + cos(t * 5) * 4, 9 - k * 0.4]); }
   for (i = 1; i <= n; i++) if (head >= i) hgCrystal(g, P[i][0], P[i][1], 1, a * 0.9);      // 감아 굳은 얼음 결정
   if (!S.length) return;
-  if (!V.calmN) for (k = 0; k < S.length; k += 3) G.glow(g, S[k][0], S[k][1], S[k][2] * 1.8, '#7ac0f0', a * 0.3);
+  if (!V.calmN) for (k = 0; k < S.length; k += 4) G.glow(g, S[k][0], S[k][1], S[k][2] * 1.8, '#7ac0f0', a * 0.14);
   g.save(); g.globalAlpha = a;
-  for (pass = 0; pass < 3; pass++) for (k = S.length - 1; k >= 0; k--) { var r = S[k][2] * [1.18, 1, 0.5][pass]; ob(g, S[k][0], S[k][1] - (pass === 2 ? r * 0.5 : 0), r, r * 0.82, ['#1a4a7a', k % 2 ? '#7ac0f0' : '#9ad8ff', '#ffffff'][pass]); }      // 세 겹의 몸
+  for (pass = 0; pass < 3; pass++) for (k = S.length - 1; k >= 0; k--) { var r = S[k][2] * [1.32, 1, 0.42][pass]; ob(g, S[k][0], S[k][1] - (pass === 2 ? r * 0.7 : 0), r, r * 0.82, ['#12365e', k % 2 ? '#5aa8e0' : '#9ad8ff', '#ffffff'][pass]); }      // 세 겹의 몸
   var hx = S[0][0], hy = S[0][1]; poly(g, [[hx - 5, hy - 6], [hx - 10, hy - 20], [hx - 1, hy - 9]], '#1a4a7a'); poly(g, [[hx - 4.4, hy - 7], [hx - 8.6, hy - 17], [hx - 1.6, hy - 9]], '#e8f8ff'); poly(g, [[hx + 1, hy - 8], [hx + 4, hy - 21], [hx + 7, hy - 7]], '#1a4a7a'); poly(g, [[hx + 2, hy - 8], [hx + 4, hy - 18], [hx + 6, hy - 7.6]], '#e8f8ff');      // 뿔
-  ob(g, hx + 4.6, hy - 1.6, 2.2, 2.2, '#1a3a5a'); g.restore(); G.glow(g, hx + 4.6, hy - 1.6, 4, '#ffffff', a);
+  poly(g, [[hx + 6, hy + 1], [hx + 16, hy + 2], [hx + 9, hy + 6.6], [hx + 2, hy + 6]], '#12365e'); poly(g, [[hx + 6.6, hy + 2], [hx + 13.6, hy + 2.6], [hx + 8.6, hy + 5.4], [hx + 3, hy + 5]], '#cfeeff'); ob(g, hx + 4.6, hy - 1.6, 2.4, 2.4, '#12365e'); g.restore(); G.glow(g, hx + 4.6, hy - 1.6, 3, '#ffffff', a);      // 주둥이와 눈
   if (!low) G.sparks(g, hx, hy, (f * 5) % 1, Math.floor(f * 5), '#e8f8ff', { n: 4, r: 12, up: -0.4, grav: 10 });
 } });
 kind('hg_break', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   var G = K.G, el = f * p.dur, low = w4low(V), q;
-  (p.pts || []).forEach(function (b, k) { var h = u01(el / 0.45); w4pop(g, V, b, h, '#9ad8ff', true, k); if (h < 1 && !low) G.debris(g, b[0], b[1] + 3, h, k + 7, '#dff2ff', { n: 5, r: 18, h: 16, s: 2.4, dark: '#4a7ab0' });
+  (p.pts || []).forEach(function (b, k) { var h = u01(el / 0.45); if (el < 1.1) hgCrystal(g, b[0] + (k % 2 ? 7 : -7), b[1] + 2, 0.7, 1 - el / 1.1); w4pop(g, V, b, h, '#9ad8ff', true, k); if (h < 1 && !low) G.debris(g, b[0], b[1] + 3, h, k + 7, '#dff2ff', { n: 5, r: 18, h: 16, s: 2.4, dark: '#4a7ab0' });
     q = u01((el - 0.15) / (p.dur - 0.15)); if (q > 0 && !V.calmN) G.puff(g, b[0], b[1] - 2, q, k * 3 + 1, '#eaf6ff', 0.45, { n: 3, r: 11, s: 8, rise: 14 }); });
 } });
 [false, true].forEach(function (big) {
