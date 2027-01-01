@@ -24,7 +24,7 @@ module.exports=async function(p,shot,L){
   const retry='.fv-fight:not(.ghost) [data-rewind]';
   check(await ev(sel=>{
     const key=document.querySelector(sel);
-    return b.hash()===2085064990 && b.win==='enemy' && key.textContent==='14초 다시 지휘엇박 돌파 0.05초 늦음' &&
+    return b.hash()===2085064990 && b.win==='enemy' && key.textContent==='14초 다시 지휘엇박 돌파 0.05초 늦음방어 : 방어' &&
       key.scrollWidth<=key.clientWidth && key.offsetHeight>=44;
   },retry),'320폭에서 지난 입력과 마지막 금빛 간격');
   await shot('missed');

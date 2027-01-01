@@ -160,8 +160,10 @@ for (const side of ['ally','enemy']) for (const grade of [0,1,2]) {
 }
 // 두 진영 모두 체력을 넘긴 타격과 실제로 1을 남긴 타격을 전과에서 구분한다.
 for (const side of ['ally','enemy']) for (const keep of ['none','survivor','undying']) {
-  const z=pair(), v=z.sim.live(side)[0], u=z.sim.foes(v)[0];
-  u.busy=v.busy=10; v.hp=23; v.trait=keep==='survivor'?keep:null; v.survX=false;
+  const trace=D.fiveTrace(side), hits={};
+  const z=D.fiveBattle([ten[0]],[ten[0]],{seed:78,trace}), v=z.sim.live(side)[0], u=z.sim.foes(v)[0];
+  u.busy=v.busy=10; trace.begin(0); z.guard(side,0,hits); z.step();
+  v.hp=23; v.trait=keep==='survivor'?keep:null; v.survX=false;
   v.fx={undying:keep==='undying'?2:0};
   v.buffs.shd={p:10,t:2};
   z.sim.hurt(v,100,u,{});
@@ -170,6 +172,17 @@ for (const side of ['ally','enemy']) for (const keep of ['none','survivor','undy
   A.equal(z.dmg[u.id],keep==='none'?23:22);
   A.equal(z.dmg[u.id],23-Math.max(0,v.hp));
   A.equal(z.dmg[v.id],0);
+  A.equal(trace.exchange(100).received,z.dmg[u.id]);
+  A.deepEqual(hits[v.generation],{count:1,damage:hit.lost,by:{[u.generation]:hit.lost}});
+}
+// 한 방을 버티고도 체력이 줄지 않았다면 지휘 피격과 협공 인원 모두 0명이다.
+for(const side of ['ally','enemy']){
+  const trace=D.fiveTrace(side), hits={};
+  const z=D.fiveBattle([ten[0]],[ten[0]],{seed:78,trace}), v=z.sim.live(side)[0], u=z.sim.foes(v)[0];
+  v.hp=1; v.trait='survivor'; v.fx={};
+  z.guard(side,1,hits); z.sim.hurt(v,100,u,{});
+  A.equal(v.hp,1); A.ok(v.surv); A.equal(z.active(side),null);
+  A.deepEqual(hits,{}); A.equal(trace.attackers(0,v),0);
 }
 // 실제 지휘 때부터 50틱만 기록한다. 엇박 대기, 과잉 피해, 반사, 다른 쪽의 전과와 분리한다.
 {
@@ -190,10 +203,11 @@ for (const side of ['ally','enemy']) for (const keep of ['none','survivor','undy
 }
 // 소환수가 주인과 같은 대수를 가져도 주인의 칸에 대신 적지 않는다.
 for(const side of ['ally','enemy']){
-  const z=make(army,opponent), v=z.sim.live(side)[0], [a,b]=z.sim.foes(v), hits={};
+  const z=make(ten.slice(0,2),ten.slice(0,2)), v=z.sim.live(side)[0], [a,b]=z.sim.foes(v), hits={};
   z.guard(side,0,hits);
+  v.fx={};
   for(const [src,n] of [[a,21],[b,33],[a,15],[{side:a.side,role:'summon',generation:a.generation},19]])
-    z.sim.fiveGuard(v,n,src,{});
+    z.sim.hurt(v,n,src,{});
   A.deepEqual(hits[v.generation],{count:4,damage:88,by:{[a.generation]:36,[b.generation]:33}});
 }
 // 최근 1초에 직접 때린 맹주 수. 실시간에서도 같은 대수의 양 진영을 구분한다.
@@ -202,6 +216,10 @@ for(const side of ['ally','enemy'])for(const live of [false,true]){
   const a={side:side==='ally'?'enemy':'ally',role:'cmd',generation:1}, b={...a,generation:2};
   // 두 구간의 양끝, 소환수 제외, 불완전한 복기와 다음 지휘의 초기화
   const duel=D.fiveTrace(side,null,live), me={...v,role:'cmd'};
+  // 첫 판정 이전의 연타는 한 명으로 모은다. 실시간과 아직 지휘 전인 판에는 열지 않는다.
+  duel.hit(79,me,a,12); duel.hit(80,me,a,21); duel.hit(80,me,b,6);
+  duel.hit(80,me,{...a,role:'summon'},100); duel.hit(80,a,me,14);
+  A.equal(duel.opening(),null);
   duel.begin(80);
   for(const t of [80,81,130,131,180,181]){
     duel.hit(t,me,a,t);duel.hit(t,a,me,2*t);
@@ -211,6 +229,9 @@ for(const side of ['ally','enemy'])for(const live of [false,true]){
   A.deepEqual(duel.exchange(180),live?null:{start:80,received:211,dealt:422,late:622});
   duel.begin(280);
   A.equal(duel.exchange(400),null);
+  A.deepEqual(duel.opening(),live?null:{
+    [side]:{1:{damage:39,by:{1:33,2:6}}},[a.side]:{1:{damage:14,by:{1:14}}}
+  });
   // 지난 탈락 틱 이후, 우리 맹주 본인이 살아서 적 맹주에게 가한 피해만 센다.
   const extra={tick:358,g:1,damage:0};
   duel.begin(280,extra);
@@ -336,10 +357,13 @@ A.equal(x.active('ally'),null); A.equal(x.guard('enemy',3),false);
   const z = pair();
   z.A[0].busy = z.B[0].busy = 100;
   end(z); A.equal(z.t,90); A.equal(z.win,'draw'); A.equal(z.how,'time');
+  A.deepEqual(z.decision,{ally:{n:1,hp:1000000},enemy:{n:1,hp:1000000}});
   const w = pair(); w.max = 0.05; w.A[0].hp--; w.step(); A.equal(w.win,'enemy');
+  A.ok(w.decision.ally.hp<w.decision.enemy.hp);
   const v = make(ten.slice(0,2),[ten[0]]); v.max = 0.05;
   v.A.forEach(u=>u.hp=1); v.step(); A.equal(v.win,'ally');
-  const r = pair(); r.sim.kill(r.A[0]); r.sim.kill(r.B[0]); r.step(); A.equal(r.win,'draw');
+  A.equal(v.decision.ally.n,2); A.ok(v.decision.ally.hp<v.decision.enemy.hp);
+  const r = pair(); r.sim.kill(r.A[0]); r.sim.kill(r.B[0]); r.step(); A.equal(r.win,'draw'); A.equal(r.decision,undefined);
 }
 // ORDERS=48 · 같은 열 명, 같은 위치와 전투 씨앗으로 한쪽의 지휘만 바꿔 네 판씩 진행한다.
 if (+process.env.ORDERS) {

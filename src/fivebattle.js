@@ -107,11 +107,14 @@ function credit(by, g, damage) { by[g] = (by[g] || 0) + damage; }
 // 복기를 위해 최근 50틱과 지난 탈락 시각의 같은 구간도 계산한다.
 DS.fiveTrace = function (side, prior, live) {
   var period, follow, latest = { ally: {}, enemy: {} }, recent = {}, compared = {}, span = RULE.rally;
+  var opening = live ? null : { ally: {}, enemy: {} };
   function summary(by) {
     var ids = Object.keys(by);
     return { by: by, count: ids.length, damage: ids.reduce(function (sum, g) { return sum + by[g]; }, 0) };
   }
   return {
+    // 첫 지휘가 적용되기 전까지 양쪽 맹주가 직접 받은 피해를 나눠 둔다.
+    opening: function () { return period ? opening : null; },
     // 패링과 돌파는 지휘 직후, 엇박 돌파는 그 다음 구간이다. 실제로
     // 맹주끼리 주고받은 피해만 세며 두 구간을 끝까지 봐야 비교한다.
     begin: function (tick, afterFall) {
@@ -128,6 +131,11 @@ DS.fiveTrace = function (side, prior, live) {
       if (src.side === v.side || src.role !== 'cmd' || damage <= 0) return;
       var g = v.generation, line = latest[v.side], by = line[g] || (line[g] = {});
       by[src.generation] = tick;
+      if (!period && opening) {
+        var start = opening[v.side][g] || (opening[v.side][g] = { damage: 0, by: {} });
+        start.damage += damage;
+        credit(start.by, src.generation, damage);
+      }
       if (period && tick > period.start) {
         // 직전 패배에서 쓰러진 틱은 제외한다. 다음 지휘 때 추적을 끝낸다.
         if (follow && tick > follow.tick && src.side === side && src.generation === follow.g && !src.dead)
@@ -234,23 +242,31 @@ DS.fiveBattle = function (a, b, opt) {
     if (grade >= 2) D.stats[side].perfect++;
     return true;
   };
+  function direct(v, src, o) {
+    return v.role === 'cmd' && src && src.side !== v.side &&
+      !o.refl && !o.hz && o.type !== 'poison' && o.type !== 'burn' && o.type !== 'reflect';
+  }
+  // 구사일생과 불사까지 처리한 뒤, 결과표와 같은 체력 손실을 복기에 쓴다.
+  sim.five.record = function (v, src, o, taken) {
+    if (!direct(v, src, o)) return;
+    var period = watch[v.side];
+    if (opt && opt.trace) opt.trace.hit(D.tick, v, src, taken);
+    if (period && D.tick <= period.until) {
+      var entry = period.hits[v.generation] || (period.hits[v.generation] = { count: 0, damage: 0, by: {} });
+      // 소환수가 준 피해도 전체 피격에는 들어간다. 출발 칸에는 맹주 본인의 피해만 적는다.
+      if (src.role === 'cmd') credit(entry.by, src.generation, taken);
+      entry.count++; entry.damage += taken;
+    }
+  };
   // 회피와 보호막 뒤에 돌파 → 패링 순으로 계산한다. 쓰러진 뒤의 초과 피해는 전과에서 뺀다.
   sim.fiveGuard = function (v, dmg, src, o) {
-    if (v.role !== 'cmd' || !src || src.side === v.side || dmg <= 0 ||
-        o.refl || o.hz || o.type === 'poison' || o.type === 'burn' || o.type === 'reflect') return dmg;
+    if (dmg <= 0 || !direct(v, src, o)) return dmg;
     var def = D.active(v.side), atk = src.role === 'cmd' && D.active(src.side);
     var rate = def && RULE.guard[def.grade] || 0;
     var bonus = atk && atk.grade === 3 ? Math.round(dmg * RULE.drive) : 0;
     var hit = dmg + bonus;
     var final = rate || bonus ? Math.max(1, hit - Math.round(hit * rate)) : dmg;
-    var period = watch[v.side], taken = Math.min(v.hp, final);
-    if (opt && opt.trace) opt.trace.hit(D.tick, v, src, taken);
-    if (period && D.tick <= period.until && v.hp > 0) {
-      var entry = period.hits[v.generation] || (period.hits[v.generation] = { count: 0, damage: 0, by: {} });
-      // 소환수가 준 피해도 전체 피격에는 들어간다. 출발 칸에는 맹주 본인의 피해만 적는다.
-      if (src.role === 'cmd' && taken > 0) credit(entry.by, src.generation, taken);
-      entry.count++; entry.damage += taken;
-    }
+    var taken = Math.min(v.hp, final);
     if (hit > dmg) {
       var extra = taken - Math.min(v.hp, Math.max(1, dmg - Math.round(dmg * rate)));
       if (extra > 0) {
@@ -295,6 +311,7 @@ DS.fiveBattle = function (a, b, opt) {
       var score = l.n - r.n || l.hp - r.hp;
       D.done = true; D.win = score > 0 ? 'ally' : score < 0 ? 'enemy' : 'draw';
       D.how = !l.n || !r.n ? 'ko' : 'time'; sim.result = D.how;
+      if (D.how === 'time') D.decision = { ally: l, enemy: r };
       sim.tele.forEach(function (T) { sim.emit({ t: 'castEnd', tid: T.id, cancel: true }); });
       sim.tele = []; sim.seqClear();
     }
