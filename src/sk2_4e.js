@@ -344,6 +344,20 @@ X.kind('q4al_cut', { L:1, ink:true, draw:function (g,p,f,time,V) {
   }
   g.restore();
 } });
+// ── 둘째 마당: 이 파일의 영웅들이 함께 쓰는 끝내기의 여운 (붓은 sk2_gfx.js 의 K.G) ──
+//   그을린 땅과 빛이 새는 금, 퍼지는 고리, 맞은 자리의 번쩍임, 천천히 가라앉는 흙먼지와 떠오르는 빛가루. c: 빛깔, rad: 크기, pts: 맞은 자리, plain: 금 없이
+X.kind('q4_after', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var B = K.G, el = f * p.dur, low = V.calmN || V.lite || V.fxK < 1, R = p.rad || 36, cool = u01((el - 0.5) / (p.dur - 0.5)), a = 1 - cool * cool, q, i, an; y += 4;
+  B.soft(g, x, y, R * 1.25, '#161008', a * 0.6, 0.5);
+  if (!p.plain) B.crack(g, x, y - 4, R * (V.calmN ? 1 : out(el * 7)), p.sd || 5, a * 0.9, cool < 0.8 ? p.c : null);
+  q = u01(el / 0.5); B.ring(g, x, y, 8 + R * 1.25 * out(q), p.c, (1 - q) * 0.95, { w: 3.8 * (1 - q) + 0.8, sq: 0.5 });
+  q = u01((el - 0.08) / 0.5); if (q > 0) B.ring(g, x, y, 6 + R * 0.8 * out(q), '#ffffff', (1 - q) * 0.7, { w: 2, sq: 0.5 });
+  (p.pts || []).forEach(function (b, k) { var h = u01(el / 0.45); if (h < 1) { B.hit(g, b[0], b[1] - 5, 15, h, p.c, k + 3); if (!low) B.sparks(g, b[0], b[1] - 5, h, k + 9, '#ffffff', { n: 5, r: 22, up: 0.5 }); } });
+  if (!low && el < 0.7 && !p.plain) B.debris(g, x, y, el / 0.7, 7, '#8a7a5a', { n: 7, r: R * 0.8, h: 22, s: 2.5, dark: '#2a2014' });
+  q = u01((el - 0.08) / (p.dur - 0.08)); if (q > 0 && !V.calmN) for (i = 0; i < (low ? 3 : 5); i++) { an = i / 5 * 2 * PI + 0.5; B.dust(g, x + cos(an) * R * 0.7, y + 3 + sin(an) * R * 0.35, q, i * 4 + 3, 0.7 * (1 - q * q), false); }
+  if (!low) B.embers(g, x, y, R * 1.5, 30, time, 4, p.c, 8, a * 0.9);
+} });
+function q4pts(c) { var o = []; c.hits(function (tx, ty) { o.push([tx * 16 + 8, ty * 16 + 8]); }, 8); return o; }
 both(function (big) { K.reg('alexander', big, { motion: big ? '세 겹 매듭을 말과 함께 꿰뚫기' : '매듭으로 묶고 매듭째 한 칼에 끊기',
   cast:function (c) {
     open(c).dim(c.Z).castPose(AL.y).sfx('charge');
@@ -351,6 +365,8 @@ both(function (big) { K.reg('alexander', big, { motion: big ? '세 겹 매듭을
   },
   beat:function (c,i,L) {
     var q=tgt(c), a=c.a0, rem=c.Z-c.T[i];
+    K.G.buzz(c, L ? [80,40,150] : 24);      // 둘째 마당: 박자마다 진동, 끝 박자의 여운
+    if(L) { c.fx('q4_after',{ x:q.x, y:q.y, c:AL.y, rad:big?42:32, pts:q4pts(c), dur:2.4 }); c.boom('quakeHit'); }
     if(!i) {
       c.knot=c.fx('q4al_knot',on(q,{ n:big?3:2, hit:rem, dur:rem+.3, battleOnly:true }));
       if(!big) c.sword=c.fx('q4al_sword',on(q,{ s:c.s, hit:rem, dur:rem+.37, battleOnly:true }));
@@ -498,7 +514,8 @@ both(function (big) { K.reg('leonidas', big, { motion: big ? '두 줄 방패로 
   cancel: function (c) { if (c.spear) c.spear.t = c.spear.dur; if (c.wall) c.wall.t = c.wall.dur; },
   beat: function (c) {
     if (big) { c.sfx('arrow'); c.fx('q4ln_arrows', { x: c.ux, y: c.uy, s: c.fs, lean: c.lite, dur: 1.4, battleOnly: true }); }
-    c.boom('guard').shake(0.34).stop(0.05); c.sfx('slam'); c.fx('shock', { x: c.ux + c.fs * 1.5, y: c.uy + 0.3, r0: 8, r: 44, w: 4, c: LN.l, dust: '#c8b08a', dur: 0.45 }); c.who(true, function (x, y) { c.ring(x, y + 0.2, 13, LN.b, { dur: 0.5, rise: 9 }); }, 6); } }); });
+    c.fx('q4_after', { x: c.ux + c.fs * 1.5, y: c.uy, c: LN.l, rad: big ? 50 : 42, plain: 1, dur: 2.2 }); c.boom('quakeHit').flash(LN.l, 0.06); K.G.buzz(c, [80, 40, 150]);      // 둘째 마당: 방패를 내리찍는 순간의 고리와 흙먼지
+    c.boom('guard').shake(big ? 0.42 : 0.34).stop(0.06); c.sfx('slam'); c.fx('shock', { x: c.ux + c.fs * 1.5, y: c.uy + 0.3, r0: 8, r: 44, w: 4, c: LN.l, dust: '#c8b08a', dur: 0.45 }); c.who(true, function (x, y) { c.ring(x, y + 0.2, 13, LN.b, { dur: 0.5, rise: 9 }); }, 6); } }); });
 
 // ───────── 토르 ─────────
 var TH = { b:'#64f5ff', d:'#226af3', k:'#10132e', y:'#ffd24d', v:'#946aff' };
@@ -830,6 +847,8 @@ both(function (big) { K.reg('achilles', big, { motion: big ? '창의 숲 끝에 
   },
   beat: function (c, i, L) {
     var q = tgt(c), a = Math.atan2(q.y - c.uy, q.x - c.ux), last = c.Z - c.T[i], fan = big ? [-0.64,0.64,-0.33,0.33,0] : [-0.15,0.17,-0.26,0.1];
+    K.G.buzz(c, L ? [80, 40, 150] : 22);      // 둘째 마당: 박자마다 진동, 끝 박자의 여운
+    if (L) { c.fx('q4_after', { x: q.x, y: q.y, c: AC.y, rad: big ? 40 : 30, pts: q4pts(c), dur: 2.4 }); c.boom('quakeHit'); }
     if (!L) {
       if (!i && c.ready) c.ready.t = c.ready.dur;
       c.fx('q4ac_thrust', on(q, { a: a + fan[i % fan.length], big: big, dur: big ? last + 0.05 : 0.24 }));
