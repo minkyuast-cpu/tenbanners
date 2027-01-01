@@ -354,7 +354,8 @@ function forgeOpen(ref, opt) {
         again('다시', left, rk2);
       } else {
         box.classList.add('fail'); blade.classList.add('broken');
-        $('.fr', o).textContent = '부서졌다'; $('.fr2', o).textContent = res.from.name + '. 산산조각 났다.' + (own ? ' ' + josa(DS.charName(own), '은는') + ' 지금 ' + enhBare(res.from) + '이다.' : '');
+        $('.fr', o).textContent = '부서졌다'; $('.fr2', o).textContent = res.from.name + '. 산산조각 났다.' + (own ? ' ' + josa(DS.charName(own), '은는') + ' 지금 ' + enhBare(res.from) + '이다.' : '') +
+          (!res.from.pouch && res.from.enh < DS.protMax ? ' ' + DS.ITEMS.prot.name + '을 바르면 +' + DS.protMax + '까지는 실패해도 남는다.' : '');      // 8.9.22: 부서진 자리에서 막는 법을 알려 준다
         A('crit'); setTimeout(function () { if (box.isConnected) A('lose'); }, 200);
         var sw = $('#swapEnh', o); if (sw) sw.hidden = false;
         if (!own && s.gear[ref.id] > 0) {      // 가방에 같은 장비가 더 있으면 그것으로 다시
