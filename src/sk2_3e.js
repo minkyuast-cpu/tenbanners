@@ -279,12 +279,45 @@ X.kind('e3dc_fin', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
     G.flare(g, px, py - 24 * k, 4 + 6 * (1 - e), DC.c, fo, tm * 2); if (e < 1) G.ring(g, px, py + 5, 6 + 26 * e, DC.c, (1 - e) * 0.8, { w: 1.2 });
     if (!V.lite) G.embers(g, px, py + 6, 22, 34, tm * 1.1, j + 3, DC.y, 5, fo); }
 } });
+// 저승 명부의 긴 두루마리: 덕춘의 손에서 풀려 나와 아군 둘레를 크게 한 바퀴 감싸 돈다. 종이에는 붉은 줄과 먹빛 글줄 자국뿐 (글자는 없다). 끝나면 빛으로 풀어진다
+X.kind('e3dc_scroll', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G || p.a.cut) return; var t = f * p.dur, rot = V.calmN ? 0.6 : t * 0.9, open = out(u01(t / 0.55)), end = u01((t - (p.dur - 0.7)) / 0.7), n = V.lite ? 22 : 36, rx = p.rx, ry = p.ry, h = 13, i, pass, z, z1, px, py, qx, qy, bk, lit, k, m;
+  g.save(); g.globalAlpha *= u01(t * 8) * (1 - end);
+  for (pass = 0; pass < 2; pass++) for (i = 0; i < n; i++) {      // 뒤쪽 절반을 먼저, 앞쪽 절반을 나중에
+    if (i / n > open) break; z = rot + p.s * i / n * PI * 2; z1 = z + p.s * PI * 2 / n; bk = sin(z + p.s * PI / n) < 0; if (bk !== !pass) continue;
+    px = x + cos(z) * rx; py = y - 4 + sin(z) * ry; qx = x + cos(z1) * rx; qy = y - 4 + sin(z1) * ry; k = bk ? 0.55 : 1; m = 2.2 * sin(z * 3 + t * 3);
+    g.globalAlpha = u01(t * 8) * (1 - end) * k;
+    g.fillStyle = DC.k; g.beginPath(); g.moveTo(px, py - h - 1.2 + m); g.lineTo(qx, qy - h - 1.2 + m); g.lineTo(qx, qy + 1.2 + m); g.lineTo(px, py + 1.2 + m); g.fill();
+    g.fillStyle = bk ? '#d8c07a' : (i % 2 ? '#ffe9a0' : '#fff2bc'); g.beginPath(); g.moveTo(px, py - h + m); g.lineTo(qx, qy - h + m); g.lineTo(qx, qy + m); g.lineTo(px, py + m); g.fill();
+    g.strokeStyle = DC.r; g.lineWidth = 1; g.beginPath(); g.moveTo(px, py - h + 2 + m); g.lineTo(qx, qy - h + 2 + m); g.moveTo(px, py - 2 + m); g.lineTo(qx, qy - 2 + m); g.stroke();
+    if (i % 2 === 0) { g.strokeStyle = bk ? '#8a7a4a' : DC.k; g.lineWidth = 1.1; g.globalAlpha *= 0.75; g.beginPath(); g.moveTo((px + qx) / 2, (py + qy) / 2 - h + 4 + m); g.lineTo((px + qx) / 2, (py + qy) / 2 - h + 4 + m + 2.4 + 4 * hs(i, 3)); g.moveTo((px + qx) / 2, (py + qy) / 2 - 3.4 + m); g.lineTo((px + qx) / 2, (py + qy) / 2 - 3.4 + m - 1.6 - 2 * hs(i, 5)); g.stroke(); }      // 글줄 자국
+    lit = 0; for (k = 0; k < p.a.at.length; k++) if (p.a.at[k] != null) lit = Math.max(lit, 1 - u01((V.gclk - p.a.at[k] - i / n * 0.35) / 0.3));
+    if (lit > 0 && !bk) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = lit * 0.6 * (1 - end); g.fillStyle = DC.y; g.beginPath(); g.moveTo(px, py - h + m); g.lineTo(qx, qy - h + m); g.lineTo(qx, qy + m); g.lineTo(px, py + m); g.fill(); g.restore(); }
+  }
+  g.restore();
+  if (open < 1) { z = rot + p.s * open * PI * 2; G.flare(g, x + cos(z) * rx, y - 10 + sin(z) * ry, 9, DC.c, 1, t * 6); }      // 풀려 나가는 끝
+  if (end > 0 && !V.lite) for (i = 0; i < 12; i++) { z = rot + i / 12 * PI * 2; G.glow(g, x + cos(z) * rx, y - 8 + sin(z) * ry - 26 * end, 3.4 * (1 - end) + 0.6, i % 2 ? DC.c : DC.y, 1 - end); }
+} });
+// 땅에 남는 빛의 글줄 (바닥): 두루마리가 돈 자리 아래로 금빛 짧은 줄이 세 겹 둥글게 새겨지고, 회복 박자마다 밝아진다. 끝난 뒤에도 남았다 천천히 꺼진다
+X.kind('e3dc_lines', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G || p.a.cut) return; var t = f * p.dur, a = u01((p.dur - t) / 1.1), pulse = 0, i, j, n, R, z, on, k;
+  for (k = 0; k < p.a.at.length; k++) if (p.a.at[k] != null) pulse = Math.max(pulse, 1 - u01((V.gclk - p.a.at[k]) / 0.5));
+  g.save(); g.translate(x, y + 5); g.scale(1, p.ry / p.rx); g.lineCap = 'round';
+  G.soft(g, 0, 0, p.rx * 1.2, '#2a1c0c', 0.36 * a, 1);      // 글줄이 놓인 자리의 옅은 그늘
+  for (j = 0; j < 3; j++) { R = p.rx * (0.62 + 0.2 * j); n = 16 + 6 * j;
+    for (i = 0; i < n; i++) { on = u01(t * 2.6 - j * 0.25 - i / n * 0.8); if (on <= 0) continue; z = i / n * PI * 2 + j * 0.3; k = (hs(i + j * 31, 7) > 0.25 ? 0.6 : 0.25) * PI * 2 / n;
+      g.strokeStyle = '#4a2e0a'; g.globalAlpha = a * on * 0.85; g.lineWidth = 4.4; g.beginPath(); g.arc(0, 0, R, z, z + k); g.stroke();
+      g.strokeStyle = i % 5 ? DC.y : DC.c; g.globalAlpha = a * on * (0.85 + 0.15 * pulse); g.lineWidth = 2.2; g.beginPath(); g.arc(0, 0, R, z, z + k); g.stroke(); } }
+  g.strokeStyle = DC.r; g.globalAlpha = a * 0.6 * u01(t * 2); g.lineWidth = 1.2; g.beginPath(); g.arc(0, 0, p.rx * 1.12, 0, PI * 2); g.stroke(); g.beginPath(); g.arc(0, 0, p.rx * 0.5, 0, PI * 2); g.stroke();
+  g.restore();
+} });
 [false, true].forEach(function (big) {
   var S = DS.SKILLS[DS.wiUlt('dukchun', big)], B = S.beats, n = B.length;
   K.reg('dukchun', big, { motion: big ? '부적 고리를 돌리고 빛의 비를 내리기' : '두 손 모아 빌고 부적 막으로 대신 맞기',
     cast: function (c) { var a = c.dc = { at: [] }, s = c.dx < 0 ? -1 : 1, Q = [], w = null, wr = 2;
       con(c); c.dim(B[n - 1] + 0.7).castPose(DC.y).sfx('chant'); K.G.buzz(c, [12, 40, 12]);
       c.fx('dc_floor', { x: c.ux, y: c.uy, a: a, dur: B[n - 1] + 1.8 }); c.fx('e3dc_pray', { x: c.ux, y: c.uy, a: a, s: s, B: B, dur: B[n - 1] + 0.5 });
+      c.fx('e3dc_lines', { x: c.ux, y: c.uy, a: a, rx: big ? 64 : 56, ry: big ? 36 : 32, dur: B[n - 1] + 3.0 }); c.fx('e3dc_scroll', { x: c.ux, y: c.uy, a: a, s: s, rx: big ? 64 : 56, ry: big ? 36 : 32, dur: B[n - 1] + (big ? 1.5 : 1.8) });
       if (big) c.fx('e3dc_rain', { x: c.ux, y: c.uy, a: a, B: B, dur: B[n - 1] + 0.6 });
       c.who(true, function (x, y, k, u) { Q.push([x, y, u.id]); if (u.id === c.u.id) return; var r = u.hp / u.mhp; if (r < wr) { wr = r; w = [x, y, u.id]; } }, 10);
       if (Q.length) c.fx('e3dc_slips', { x: c.ux, y: c.uy, a: a, Q: Q, s: s, t0: B[0] - 0.26, dur: B[n - 1] + 1.6 });
