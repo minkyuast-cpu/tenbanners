@@ -464,6 +464,27 @@ X.kind('hw_blade', { L: 1, ink: true, draw: function (g, p, f, time, V) {
   }
   g.restore();
 } });
+// 8.9.31 다듬기 (붓은 K.G): 쓸 때마다 회오리 둘레에 얼음빛 초승달이 잠깐 남는다. 내리벤 자리에는 위에서 아래로 긋는 흰 줄과 퍼지는 고리, 그을린 땅의 금이 빛나다 식는다
+X.kind('hw_cuts', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G || p.a.cut) return; var R = p.a.r * 1.05, d = p.i % 2 ? -1 : 1;
+  G.slash(g, x, y - 6, p.i * 2.2, R, f, ice, { arc: 3.6, w: 0.22, dir: d, sq: 0.7, stay: 0.45 });
+  G.slash(g, x, y - 6, p.i * 2.2 + PI, R * 0.8, f, p.a.big ? red : white, { arc: 3.0, w: 0.16, dir: d, sq: 0.7, stay: 0.45 });
+  if (!V.lite) G.sparks(g, x, y - 6, f, p.i + 3, white, { n: 6, r: R, up: 0.3, len: 5, w: 1 });
+} });
+X.kind('hw_end', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G || p.a.cut) return; var t = f * p.dur, e = u01(t / 0.5), big = p.a.big, R = p.a.r, top = Math.max(90, y - V.cam.y + 10), col = big ? red : ice;
+  if (t < 0.3) { G.streak(g, x - 6, y - top, x, y + 2, 4.5 * (1 - t / 0.3) + 0.6, white, 1 - t / 0.3); G.streak(g, x - 6, y - top, x, y + 2, 9 * (1 - t / 0.3), col, (1 - t / 0.3) * 0.5); }      // 위에서 아래로 긋는 한 줄
+  if (t < 0.1) G.glow(g, x, y - 4, R * 1.1, white, (1 - t / 0.1) * 0.55);
+  if (e < 1) { G.hit(g, x, y - 2, R * 0.7, e, col, 5); G.ring(g, x, y + 5, 8 + R * 1.5 * out(e), col, (1 - e) * (1 - e), { w: 4.5 * (1 - e) + 1, sq: 0.7 });
+    if (!V.lite) { G.debris(g, x, y + 2, e, 9, '#2a2838', { n: big ? 10 : 7, r: R * 1.2, h: 22, s: 2.8 }); G.sparks(g, x, y - 4, e, 11, white, { n: big ? 14 : 9, r: R * 1.3, up: 0.6, len: 7 }); } }
+  if (!V.lite) G.embers(g, x, y + 10, R * 1.6, 44, (V.calmN ? 0 : time) * 1.1, 13, col, big ? 10 : 6, u01(t * 4) * u01((p.dur - t) / 0.8));
+} });
+X.kind('hw_scar', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G || p.a.cut) return; var t = f * p.dur, a = u01(t * 10) * u01((p.dur - t) / 0.8), hot = 1 - u01(t / 1.3), R = p.a.r, col = p.a.big ? red : ice;
+  g.save(); g.globalAlpha *= a; G.soft(g, x, y + 5, R * 1.1, '#07060c', 0.7, 0.62); G.soft(g, x, y + 5, R * 0.6, '#07060c', 0.6, 0.62);
+  G.crack(g, x, y, R * 0.95, 7, 0.8); if (hot > 0) { g.globalAlpha *= hot; G.crack(g, x, y, R * 0.95, 7, 0.9, col); }
+  g.restore();
+} });
 [false, true].forEach(function (big) {
   var B = DS.SKILLS[DS.wiUlt('haewonmaek', big)].beats, n = B.length;
   K.reg('haewonmaek', big, { motion: big ? '붉은 패가 섞인 칼바람으로 넓게 쓸기' : '칼바람 회오리로 가두고 내리베기',
@@ -481,11 +502,14 @@ X.kind('hw_blade', { L: 1, ink: true, draw: function (g, p, f, time, V) {
       if (!L) {
         c.fx('hw_sweep', QD.on(q, { a: a, i: i, dur: 0.23 }));
         if (i === n - 2) c.fx('hw_blade', QD.on(q, { a: a, dur: a.last - B[i] }));
+        c.fx('hw_cuts', { x: q.x, y: q.y, a: a, i: i, dur: 0.34 }); c.shake(0.12); K.G.buzz(c, 24);      // 8.9.31
         c.hits(function (x, y) { c.burst(x, y, ['#2a2a3a', '#e8e8f0'], c.lite ? 1 : 2, { spd: 50, up: 20, life: 0.3 }); }, 8); c.sfx('slash'); return;
       }
       a.done = true;
       c.fx('hw_blade', QD.on(q, { a: a, fin: true, dur: 0.55 }));
-      c.hits(function (x, y) { c.burst(x, y, ['#0a0a10', '#e8243a', '#e8e8f0'], c.lite ? 3 : 6, { spd: 70, up: 30, life: 0.45 }); }, 6); c.boom('slam').shake(0.26).stop(0.05);
+      c.hits(function (x, y) { c.burst(x, y, ['#0a0a10', '#e8243a', '#e8e8f0'], c.lite ? 3 : 6, { spd: 70, up: 30, life: 0.45 }); }, 6); c.boom('slam').shake(big ? 0.4 : 0.32).stop(big ? 0.08 : 0.06);
+      c.fx('hw_scar', { x: q.x, y: q.y, a: a, dur: 2.4 }); c.fx('hw_end', { x: q.x, y: q.y, a: a, dur: 1.8 });      // 8.9.31: 끝내기의 한 줄과 고리, 남는 자국
+      c.flash(white, big ? 0.09 : 0.06).light(q.x, q.y, 40, big ? red : ice, 0.7, 0.45); K.G.buzz(c, [80, 40, 150]); if (big) c.at(0.18, function (c2) { c2.shake(0.2); });
     },
     cancel: function (c) { DS.ultMotion.cancelCast(c); }
   });
@@ -896,7 +920,7 @@ X.kind('dr_door', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
 });
 
 // ── 기영이 (8.9.31 다듬기 · 붓은 K.G): 흙먼지를 차며 달리고, 벗겨진 고무신 한 짝이 빙글빙글 날아가 통 하고 맞는다. 길에는 바나나 껍질이 톡톡 놓여 가끔 반짝인다.
-//   밟으면 껍질이 쌩 날아가고 별이 돈다. 박자와 숫자는 그대로, 그림만 바꿨다 ──
+//   밟으면 껍질이 휙 날아가고 별이 돈다. 박자와 숫자는 그대로, 그림만 바꿨다 ──
 var KY = { y: '#ffe14a', yd: '#c89a1c', c: '#fff6c8', k: '#1c1a14', br: '#8a6a1a', w: '#ffffff' };
 function kyShoe(g) { g.fillStyle = '#000000'; g.beginPath(); g.ellipse(0, 0, 8, 3.8, 0, 0, PI * 2); g.fill(); g.fillStyle = '#2c2c34'; g.beginPath(); g.ellipse(0, -0.4, 7, 3, 0, 0, PI * 2); g.fill(); g.fillStyle = '#0c0c10'; g.beginPath(); g.ellipse(-1.6, -0.2, 3.6, 1.7, 0, 0, PI * 2); g.fill(); g.fillStyle = '#8a8a98'; g.fillRect(1.6, -2.6, 4, 0.9); }      // 검은 고무신: 테 · 몸 · 신 안 · 코의 빛
 function kyPeel(g, open) {      // 바나나 껍질: 네 갈래 (먹선 · 노랑 · 속살빛), 갈색 꼭지
@@ -931,7 +955,7 @@ X.kind('ky_peel', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
 } });
 X.kind('ky_peel_go', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   var G = K.G, k = out(f), a = 1 - f, i, an; if (!G) return;
-  g.save(); g.globalAlpha *= a; for (i = 0; i < 3; i++) G.streak(g, x - 8 + i * 2, y + 6 - i * 4, x + 22 * k + i * 3, y + 5 - i * 4, 1.3, i % 2 ? KY.w : KY.y, 0.9);      // 쌩 미끄러지는 줄
+  g.save(); g.globalAlpha *= a; for (i = 0; i < 3; i++) G.streak(g, x - 8 + i * 2, y + 6 - i * 4, x + 22 * k + i * 3, y + 5 - i * 4, 1.3, i % 2 ? KY.w : KY.y, 0.9);      // 휙 미끄러지는 줄
   g.save(); g.translate(x + 30 * k, y + 2 - 22 * sin(PI * f)); g.rotate(f * 14); g.scale(0.9, 0.9); kyPeel(g, 0.8); g.restore();
   for (i = 0; i < 3; i++) { an = f * 9 + i * 2.1; G.flare(g, x + cos(an) * 9, y - 20 + sin(an) * 3, 4.4, KY.y, 1, an); }      // 머리 위를 도는 별
   if (!V.lite) G.dust(g, x, y + 9, f, 3, 0.3);
