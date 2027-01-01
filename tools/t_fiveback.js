@@ -53,6 +53,12 @@ module.exports=async function(p,shot,L){
     return k?.textContent==='앞선 판 · 14초 한 번 방어24초로 돌아가기우리 4 : 상대 2방어 : 돌파' &&
       f.querySelectorAll('[data-back]').length===1 && f.querySelector('[data-return="24"]').textContent==='24초3 : 3패링 : 돌파';
   },back),'3 대 3에서 패링한 뒤 패배해도 앞선 판의 4 대 2를 한 자리 유지');
+  check(await ev(()=>{
+    const book=document.querySelector('.fv-fight:not(.ghost) .fv-trials');
+    return book?.firstElementChild.textContent.includes('24초 지휘 → 34초 생존') &&
+      book.querySelector('[aria-current]')?.textContent.startsWith('패링') &&
+      book.children[3].textContent==='돌파미기록';
+  }),'14초에 쓴 돌파를 24초 선택지에 섞지 않음');
   await shot('fork');
   check(await start('[data-back]')===slots,'같은 편성과 배치');
   await preview('앞선 판','42');
@@ -68,6 +74,7 @@ module.exports=async function(p,shot,L){
   await until(579);
   check(!await p.$('.fv-safe'),'4대가 쓰러지면 생존 표시 해제');
   const report=await end();
+  check(!await p.$('.fv-fight:not(.ghost) .fv-trials'),'14초 선택이 다른 경로에 직전 판의 지휘 비교를 옮기지 않음');
   check(await state()==='ally,802,2065637561' && report.includes('처음 달라진 지휘 · 24초') &&
     report.includes('앞선 판　한 번 방어 3,801 막음') && report.includes('이번 판　패링 22,367 막음') &&
     !await p.$('.fv-opening') &&

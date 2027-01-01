@@ -149,6 +149,31 @@ function firstChange(now,last) {
   for(var i=0;i<n;i++)if(last.turns[i].grade!==now.turns[i].grade)return i;
   return -1;
 }
+// 같은 대진에서 처음 달라진 한 시점만 모은다. 다음 지휘 직전의 숫자만 복사해
+// 그 뒤의 선택이나 최종 승패를 앞선 지휘의 효과로 돌리지 않는다.
+function compareOrders(now,last) {
+  var old=last.trials, i=firstChange(now,last);
+  if(i<0 && old)i=old.index;
+  if(i<0 || !now.turns[i])return null;
+  for(var j=0;j<=i;j++)if(now.turns[j].foe!==last.turns[j].foe)return null;
+  var scores=old && old.index===i?old.scores.slice():[null,null,null,null];
+  [last.turns[i],now.turns[i]].forEach(function(t){
+    if(t.grade && t.score)scores[t.grade-1]={us:t.score.us,them:t.score.them};
+  });
+  return {index:i,scores:scores};
+}
+function trialNote(now) {
+  var book=now.trials;
+  if(!book || book.scores.filter(Boolean).length<2)return '';
+  var t=now.turns[book.index];
+  if(!t.score || !t.grade)return '';
+  return '<div class="fv-trials"><div><b>'+t.sec+'초 지휘 → '+(t.sec+EVERY/20)+'초 생존</b>　<strong>우리</strong> : <em>상대</em></div>'+
+    book.scores.map(function(s,i){
+      var current=t.grade===i+1;
+      return '<div'+(current?' aria-current="true"':'')+'>'+shortOrder(i+1)+(current?' · 이번':'')+
+        (s?'<div><strong>'+s.us+'</strong> : <em>'+s.them+'</em></div>':'<div>미기록</div>')+'</div>';
+    }).join('')+'</div>';
+}
 // 같은 대진에서 실제로 접한 다음 지휘만 되살린다. 양쪽 인원이 함께 늘거나 줄면 우열을 단정하지 않는다.
 function earlierPoint(now,last) {
   if(!last || !now.lost)return null;
@@ -435,7 +460,7 @@ function result(b,mine,foe,opt,next,now,retry,back) {
   return '<div class="fv-report"><h2>'+(draw?'무승부':win?'승리':'패배')+'</h2><p>'+
     finishLine(b,opt.guest)+'</p>'+
     '<div class="fv-score"><b>정확한 지휘 '+st.perfect+'회</b><span>막은 피해 '+amount(st.blocked)+'</span><span>추가 피해 '+amount(st.extra)+'</span></div>'+
-    retryLine(retry,back)+(opt.guest?'':returnPoints(now,retry,back))+previousLine(back)+(now?reportDiff(b,mine,foe,now,opt.last,opt.restored||'지난 판',opt.branch):'')+
+    (now?trialNote(now):'')+retryLine(retry,back)+(opt.guest?'':returnPoints(now,retry,back))+previousLine(back)+(now?reportDiff(b,mine,foe,now,opt.last,opt.restored||'지난 판',opt.branch):'')+
     '<div class="fv-stats"><span>맹주</span><b>피해</b><b>회복</b><b>방어</b></div>'+
     stats(mine,'우리 진형',false)+stats(foe,opt.foe,true)+'</div>'+
     '<footer><button class="btn" data-close>돌아가기</button>'+
@@ -598,10 +623,15 @@ D.fiveField=function(a,b,opt,resume) {
   function rewindTitle(){
     banner.classList.add('fv-resume');
     var i=(gate-FIRST)/EVERY, prev=same.turns[i-1], score=prev && prev.score;
+    var book=same.trials;
     intro=(opt.restored?from+' ':'')+resume.sec+'초 지휘 전 · '+battle.tick/20+'초부터';
     if(score){
       openingTitle=score.us+' : '+score.them+' · ';
       intro+='\n'+from+' '+resume.sec+'초 판정 때　우리 '+score.us+' : 상대 '+score.them;
+    }
+    if(book && book.index===i && !opt.restored){
+      var left=book.scores.map(function(s,k){return s?'':orders[k+1];}).filter(Boolean);
+      if(left.length && left.length<=2)intro+='\n아직 기록 없는 수 · '+left.join(' / ');
     }
   }
   function showExchange(data) {
@@ -871,6 +901,7 @@ D.fiveField=function(a,b,opt,resume) {
       if(turns)settle();
       var nowReview=link?null:review(battle,mine,foe,turns,peaks,trace,lastLoss);
       if(nowReview && nowReview.lost && same)nowReview.lineup=otherLineup(same,moves);
+      if(opt.sameBout && !guest && rematch && !opt.restored)nowReview.trials=compareOrders(nowReview,same);
       var retry=!guest && retryTurn(nowReview);
       // 바로 전 판에서 더 나은 시점을 찾으면 교체한다. 복기끼리는 연결하지 않는다.
       var back=opt.sameBout && !guest && rematch &&
