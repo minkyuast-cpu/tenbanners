@@ -65,9 +65,10 @@ function ashes(g,t,past) {
   }
   g.restore();
 }
-function rise(g,t,body,mask) {
+function rise(g,t,body,mask,force) {
   var q = sat((t-3.85)*3.5), surge = 1-sat((t-3.85)/.78), i;
   var h = round(102+18*sat(t/3.85)+q*(12+surge*15));
+  if (force != null) h += round(13+force*7);
   g.save(); g.translate(195,364);
   g.globalCompositeOperation = 'lighter';
   // 발끝에서 갈라진 기운이 두 번 감기고 마지막 함성에 위로 터진다.
@@ -90,8 +91,7 @@ function rise(g,t,body,mask) {
   g.globalAlpha = sat((t-1.14)*3.5);
   g.imageSmoothingEnabled = D.ART !== 'pixel';
   g.drawImage(body,-round(h/2),4-h,h,h);
-  g.globalAlpha *= (1-q)*.91;
-  g.drawImage(mask,-round(h/2),4-h,h,h);
+  if (q<1) { g.globalAlpha *= (1-q)*.91; g.drawImage(mask,-round(h/2),4-h,h,h); }
   g.restore();
   for (i=0; i<62; i++) {
     var f = (i*.318+t*(.23+i%9*.013))%1;
@@ -159,19 +159,150 @@ function paint(g,t,stage,r,body,mask,still) {
   }
   g.restore();
 }
+// 자비를 구하는 도전자는 검을 눕혀 내려놓고, 허락을 받아야 일어나 뒷걸음친다.
+function petitioner(g,t,leave) {
+  var retreat = sat((leave-.3)/1.56), stand = sat(leave*3), bow = sat((t-.33)*2.7)*(1-stand);
+  var stride = sin(retreat*7*pi), y = 559+round(238*retreat*retreat);
+  g.save(); g.translate(195,y); g.scale(1+retreat*.53,1+retreat*.53);
+  g.fillStyle='#0b0614c9'; g.beginPath(); g.ellipse(0,0,28,6,0,0,2*pi); g.fill();
+  var ink='#0a0716', leg=round(stand*14);
+  for (var i=-1;i<=1;i+=2) {
+    g.save(); g.scale(i,1);
+    var lift=round(Math.max(0,stride*i)*6);
+    polygon(g,ink,[2,-11-leg,10,-12-leg,12,-lift-3,15,-lift,4,-lift]);
+    polygon(g,'#775260',[8,-9-leg,10,-8-leg,12,-lift-3,9,-lift-4]);
+    g.restore();
+  }
+  g.translate(0,-leg+round(2*Math.abs(stride)));
+  // 등 뒤의 닳은 망토와 빛 받는 어깨선
+  var h=round(-32+bow*13), a=round(bow*8);
+  polygon(g,ink,[-7,h-4,7,h-4,18,h+3,21,-7,13,-3,-13,-3,-21,-7,-18,h+3]);
+  polygon(g,'#677390',[-17,h+4,-9,h,-10,h+9,-17,-8,-19,-9]);
+  polygon(g,'#464766',[17,h+4,9,h,10,h+9,17,-8,19,-9]);
+  polygon(g,'#ffbf74',[-18,h+4,-8,h,-6,h+2,-16,h+6]);
+  polygon(g,'#ec945c',[18,h+4,8,h,6,h+2,16,h+6]);
+  polygon(g,ink,[-9,h+3,9,h+3,14,-10,18,1,4,-2,-6,1,-18,0,-13,-11]);
+  polygon(g,'#344167',[-8,h+4,8,h+3,11,-10,15,-2,4,-5,-7,-1,-15,-2]);
+  polygon(g,'#889abb',[-8,h+4,-5,h+6,-11,-4,-15,-2]);
+  polygon(g,'#16203c',[0,h+4,5,h+6,12,-4,4,-6,1,-10,-4,-5]);
+  polygon(g,'#a04c36',[-9,h+4,8,h+4,5,h+8,0,h+11,-10,h+7]);
+  polygon(g,gold,[-8,h+4,8,h+4,3,h+6,-8,h+5]);
+  g.save(); g.translate(0,h);
+  polygon(g,ink,[-9,-2,-8,-12,-4,-16,4,-16,9,-12,8,0,4,4,-6,3]);
+  polygon(g,'#583443',[-9,-7,-8,-12,-4,-15,4,-15,7,-12,-2,-12]);
+  polygon(g,'#f18b50',[-7,-13,-4,-16,4,-16,6,-14,-3,-14]);
+  g.fillStyle='#87353c'; g.fillRect(-8,-8,16,3); g.fillStyle=gold; g.fillRect(-7,-8,5,1);
+  g.restore();
+  g.translate(15,-13+a); g.rotate(-.95*(1-bow)+.19);
+  g.fillStyle=ink; g.fillRect(-7,-2,34,5); g.fillRect(1,-5,4,11);
+  g.fillStyle=gold; g.fillRect(2,-4,2,9); g.fillStyle='#8f9cb0'; g.fillRect(5,-1,20,2);
+  g.fillStyle=white; g.fillRect(5,-1,19,1);
+  g.restore();
+}
+// 천마가 발을 구르자 계단을 타고 내려온 파문이 무릎 앞에서 양쪽으로 갈라진다.
+function command(g,t) {
+  for (var i=0;i<2;i++) {
+    var p=sat((t-i*.14)/.79);
+    if (!p || p>=1) continue;
+    g.save(); g.translate(195,366+152*p); g.globalAlpha=sin(pi*p);
+    var w=33+205*p;
+    for (var d=-1;d<=1;d+=2) {
+      g.save(); g.scale(d,1);
+      polygon(g,'#fe522c99',[0,8,w*.7,-10,w,-44,w*.71,0,0,17]);
+      polygon(g,white,[0,10,w*.66,-7,w,-44,w*.69,-5,0,13]);
+      for (var j=0;j<8;j++) {
+        var x=16+j*10+p*j*16, y=-x*.19-sin(p*pi)*(12+j%3*10);
+        polygon(g,j%2 ? gold : '#d84d2b',[x,y,x+3,y-4,x+12,y-9,x+6,y-2]);
+      }
+      g.restore();
+    }
+    g.restore();
+  }
+}
+function bubble(g,text,row,n,right,beat) {
+  var head=D.skyCrowd.head(row,n,right), y=head.y-33, h=18;
+  g.save(); g.font='700 17px "TB Body B",sans-serif';
+  var w=Math.min(79,Math.ceil(g.measureText(text).width/2)+12);
+  var x=Math.max(w+9,Math.min(177-w,right ? 390-head.x : head.x));
+  if (right) x=390-x;
+  var point=Math.max(x-w+13,Math.min(x+w-13,head.x));
+  var l=x-w,r=x+w,b=y+h,u=y-h;
+  g.shadowBlur=6; g.shadowColor='#0d0414';
+  polygon(g,beat ? '#6c1727' : '#fff0cf',[l+6,u,r-6,u,r,u+6,r,b-6,r-6,b,point+8,b,head.x,head.y-2,point-6,b,l+6,b,l,b-6,l,u+6]);
+  g.shadowBlur=0; g.strokeStyle=beat ? gold : '#451629'; g.lineWidth=1.6; g.stroke();
+  g.fillStyle=beat ? white : '#341321'; g.fillText(text,x,y+1,2*w-16); g.restore();
+}
+// 명이 떨어지면 신도들이 엎드린 사이, 발치부터 산문까지 불길이 양 옆으로 길을 튼다.
+function part(g,t) {
+  var reach=sat(t*1.4);
+  g.save(); g.translate(195,406); g.globalCompositeOperation='lighter';
+  for (var d=-1;d<=1;d+=2) {
+    g.save(); g.scale(d,1);
+    for (var j=0;j<30;j++) {
+      var y=round(352*j*j/900), x=round(20+y*.157), f=sat((reach-y/352)*6);
+      if (!f) break;
+      var h=round(f*(12+y*.14)*(1+.34*sin(8*t-j)));
+      g.globalAlpha=.54*f;
+      polygon(g,'#c93e18',[x,y+6,x+4,y-h*.54,x+12,y-h,x+8,y+5]);
+      polygon(g,'#ffb034',[x,y+7,x+3,y-h*.36,x+4,y+6]);
+      g.globalAlpha=.8*f; g.fillStyle=gold; g.fillRect(x+round(6*sin(j)),y-h-9,2,3);
+    }
+    g.restore();
+  }
+  g.restore();
+}
+var mercyDelay=.95, pardon='하하, 살려는 드릴게.';
+function mercy(g,t,k,r,body,mask,still) {
+  var now=still ? 6 : 4.7+t, call=Math.max(0,t-mercyDelay);
+  var leave=k===4 ? (still ? .3 : call-beats[4]) : 0;
+  g.save(); g.textAlign='center'; g.textBaseline='middle';
+  D.skyCrowd.draw(g,call,still); dais(g,now);
+  rise(g,now,body,mask,still ? 1 : .5+.5*Math.cos(3*t));
+  if (k===4) part(g,still ? 1 : leave);
+  if (!still) command(g,k===4 ? leave : t-.2);
+  petitioner(g,still ? 1 : t,leave);
+  if (!k || k===4) {
+    line(g,'제'+r.gen+'대 천마  '+(r.hero ? r.hero.name : '이천상'),71,19,gold,250);
+    line(g,k ? '길을 열어라!' : pardon,123,k ? 36 : 28,white,278);
+    if (!k) {
+      shade(g,397,95); line(g,'“제발… 살려 주십시오.”',446,18,white);
+    } else {
+      shade(g,406,82); line(g,'그 목숨, 귀히 쓰거라.',447,20,white);
+    }
+  } else {
+    cry(g,k,still ? 1 : call-beats[k]);
+    if (k===1) {
+      bubble(g,'천세!',13,1,false,true);
+      bubble(g,'저 나약한 녀석!',16,1,true);
+    } else if (k===2) {
+      bubble(g,'천세!',13,2,true,true);
+      bubble(g,'칼은 장식이냐?',16,2,false);
+    } else {
+      bubble(g,'천천세!',13,2,false,true);
+      bubble(g,'천천세!',14,1,true,true);
+      bubble(g,'다리가 떨리는군!',17,1,false);
+      bubble(g,'목숨은 건졌구나!',18,1,true);
+    }
+  }
+  g.restore();
+}
 D.skyRite = { show:function (r,done) {
-  var U = D.ui, still = U.calm(), body = D.skyArt.effigy({skyHero:r.hero});
-  if (!still && !r.replay) r.previous = D.skyArt.effigy({skyHero:r.past});
-  var mask = document.createElement('canvas'); mask.width = mask.height = body.width;
-  var m = mask.getContext('2d'); m.drawImage(body,0,0); m.globalCompositeOperation = 'source-in';
-  m.fillStyle = '#120719'; m.fillRect(0,0,mask.width,mask.height);
+  var U = D.ui, still = U.calm(), body = r.mercy ? D.skyArt.regalia({skyHero:r.hero}) : D.skyArt.effigy({skyHero:r.hero});
+  var draw = r.mercy ? mercy : paint, delay = r.mercy ? mercyDelay : 0;
+  if (!still && !r.replay && !r.mercy) r.previous = D.skyArt.effigy({skyHero:r.past});
+  var mask;
+  if (!r.mercy && !still) {
+    mask = document.createElement('canvas'); mask.width = mask.height = body.width;
+    var m = mask.getContext('2d'); m.drawImage(body,0,0); m.globalCompositeOperation = 'source-in';
+    m.fillStyle = '#120719'; m.fillRect(0,0,mask.width,mask.height);
+  }
   var o = U.overlay('<canvas role="img"></canvas><button data-close type="button">건너뛰기</button>','modal center sky-rite');
   var c = o.querySelector('canvas'), g = c.getContext('2d'), btn = o.querySelector('button');
   c.width = 780; c.height = 1520; g.scale(2,2);
-  c.setAttribute('aria-label','천세! 천세! 천천세! 마교의 새 주인, 제'+r.gen+'대 천마 '+r.hero.name);
+  c.setAttribute('aria-label',r.mercy ? '천마의 자비. '+pardon+' 천세! 천세! 천천세! 길을 열어라!' : '천세! 천세! 천천세! 마교의 새 주인, 제'+r.gen+'대 천마 '+r.hero.name);
   // 조작하던 손이 느린 기기의 첫 그림을 건너뛰지 않도록 실제 표시 시간부터 센다.
   btn.disabled = true;
-  try { paint(g,0,0,r,body,mask,still); }
+  try { draw(g,0,0,r,body,mask,still); }
   catch (e) { o.close(); throw e; }
   active = true;
   var frame, last, elapsed = 0, stage = -1, prev = -1;
@@ -180,21 +311,21 @@ D.skyRite = { show:function (r,done) {
     if (last && !document.hidden) elapsed += Math.min(100,now-last);
     last = now;
     if (btn.disabled && elapsed>=800) btn.disabled = false;
-    if (elapsed>=7350) { o.close(); return; }
+    if (elapsed>=7350+delay*1000) { o.close(); return; }
     var t = elapsed/1000, k = 0;
-    while (k+1<beats.length && beats[k+1]<=t) k++;
+    while (k+1<beats.length && beats[k+1]+delay<=t) k++;
     var changed = k!==stage;
     if (changed) {
-      stage = k; o.dataset.rite = k;
+      stage = k; o.dataset[r.mercy ? 'mercy' : 'rite'] = k;
       if (k===4) btn.textContent = '들판으로';
-      U.A(['bossIn','boom','slam','thunderBig','rare'][k]);
+      U.A(k===4 && r.mercy ? 'boom' : ['bossIn','boom','slam','thunderBig','rare'][k]);
       if (k>=1 && k<=3) {
         U.A(k===3 ? 'skyBow' : 'skyHail');
         if (!still) U.haptic(k===3 ? 48 : 16);
       }
     }
     var tick = Math.floor(t*30);
-    if (changed || (!still && tick!==prev)) { paint(g,t,k,r,body,mask,still); prev = tick; }
+    if (changed || (!still && tick!==prev)) { draw(g,t,k,r,body,mask,still); prev = tick; }
     frame = requestAnimationFrame(render);
   }
   o.onclose = function () { active = false; cancelAnimationFrame(frame); done(); };

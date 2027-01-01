@@ -8260,6 +8260,24 @@ html.lux body #app#app .ov:not(.story) .sh h3::before { border-top-color: transp
 .pitw .cavestrip li.off { opacity: .6; }
 .pitres .pitcaves { margin: 0 0 4px; text-align: center; font-size: var(--fs-s); color: var(--mute); overflow-wrap: anywhere; }
 
+/* 갱도 재도전. 양쪽은 바로 옆 시작 층, 가운데는 먼 굴로 한 번에 옮기는 손잡이. */
+.pitpick { margin:0 0 10px; padding:9px 10px 7px; border:1px solid #80643c; border-radius:10px; background:linear-gradient(130deg,#30271c,#171512 65%); }
+.pit-at,.pit-scale { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.pit-at { padding:0 2px 7px; font-size:var(--fs-s); line-height:1.4; color:#e1d9c9; }
+.pit-at b { flex:none; font-size:var(--fs-m); color:#ffdc96; }
+.pit-at span { text-align:right; word-break:keep-all; }
+html body #app#app .pit-scale button { flex:none; display:flex; gap:6px; align-items:center; justify-content:center; padding:0 8px; min-width:66px; min-height:44px; font:600 14px var(--f-ui); border-radius:8px; color:#ffdf9b; background:#392d20; border:1px solid #94754a; }
+.pit-scale button::before { content:""; width:7px; height:7px; border-top:2px solid; border-left:2px solid; transform:rotate(-45deg); }
+.pit-scale button:last-child::before { order:1; transform:rotate(135deg); }
+html body #app#app .pit-scale button:disabled { opacity:.45; }
+html body #app#app .pit-scale button:active:not(:disabled) { background:#614524; }
+html body #app#app .pit-scale input[type=range] { flex:1; min-width:0; width:0; height:44px; margin:0; padding:0; border:0; background:transparent; box-shadow:none; cursor:pointer; touch-action:pan-y; appearance:none; }
+.pit-scale input::-webkit-slider-runnable-track { background:linear-gradient(to right,#e9b669 var(--depth),#605443 var(--depth)); height:5px; border-radius:5px; }
+.pit-scale input::-webkit-slider-thumb { appearance:none; width:18px; height:18px; margin-top:-6.5px; border-radius:50%; border:2px solid #fff1cf; background:#e4ad5e; box-shadow:0 0 0 4px #ffda9122; }
+.pit-scale input::-moz-range-track { background:#605443; height:5px; }
+.pit-scale input::-moz-range-progress { background:#e9b669; height:5px; }
+.pit-scale input::-moz-range-thumb { width:16px; height:16px; border:2px solid #fff1cf; border-radius:50%; background:#e4ad5e; }
+
 /* ── 5.2.0 갱도 이어하기: 입장 창 아래 단추 셋 (닫기 · 1층부터 · N층부터) ── */
 .sheet > .sfoot.two.pit3 { grid-template-columns: auto 1fr 1.4fr; }
 
@@ -12760,6 +12778,8 @@ html body #app#app .ov:is(.fv-home,.fv-fight,.fv-ask)>.sheet::after{inset:0}
 .sky-arts b{color:#efc2ff}
 .sky-keys{display:flex;flex:none;gap:8px;margin-top:9px}
 .sky-keys button{flex:1;min-height:46px}
+#app .sky-low .sky-keys button{font-size:15px;white-space:nowrap;padding-inline:4px}
+#app .sky-low [data-sky-beg]{flex:1.35}
 #app .ov.sky-rite,#app .ov.sky-rite .sheet{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0!important;border:0!important;border-radius:0;animation:none!important;overflow:hidden;background:#0d0612!important;box-shadow:none;z-index:1100}
 #app .ov.sky-rite .sheet::before,#app .ov.sky-rite .sheet::after{display:none}
 .sky-rite canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
