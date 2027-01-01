@@ -314,7 +314,7 @@ X.kind('ea_block_go', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y)
 } });
 both(function (big) { K.reg('earhart', big, { motion: big ? '깃으로 가두고 두 깃칼로 가르기' : '깃을 흩어 보냈다가 날개로 거두기',
   cast: function (c) {
-    open(c).dim(c.Z + 0.3).castPose(EA.r).pose('rise', 0.5, 5).sfx('swoosh');
+    open(c).dim(c.Z + 0.8).castPose(EA.r).pose('rise', 0.5, 5).sfx('swoosh'); if (K.G) K.G.buzz(c, 16);
     if (c.v) { c.eaPose = c.v.skp; if (c.mine && c.on) c.eaDim = c.V.ultDim; }
     var T = [], r = 30;
     (c.tiles || []).forEach(function (q) {
@@ -338,7 +338,9 @@ both(function (big) { K.reg('earhart', big, { motion: big ? '깃으로 가두고
   },
   beat: function (c, i, L) {
     if (c.ea) { c.ea.hit = i; c.ea.mark = c.V.gclk; }
-    c.boom(big && (i === 1 || i === 2) ? 'slash' : 'arrow').shake(L ? 0.24 : 0.16).stop(0.03);
+    c.boom(big && (i === 1 || i === 2) ? 'slash' : 'arrow').shake(L ? 0.28 : 0.16).stop(L ? 0.05 : 0.03).light(c.m[0], c.m[1], 40, EA.r, 0.5, 0.25);
+    if (K.G) K.G.buzz(c, L ? [60, 40, 110] : 24);      // 8.9.32: 박자마다 진동과 빛 (그림은 그대로)
+    if (L) { c.flash(EA.w, 0.06); c.ring(c.m[0], c.m[1] + 0.3, 44, EA.l, { dur: 0.5, w: 2 }); }
     chips(c, [EA.r, EA.w, EA.l], c.calm ? 1 : 4);
     if (big && L) bang(c, true, 'arrow', c.m[0], c.m[1], EA.w, [EA.r, EA.l, EA.w], -PI / 2, 3);
   } }); });
