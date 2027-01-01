@@ -1885,10 +1885,9 @@ kind('a5jy_sky', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {   
 } });
 kind('a5hj_herb', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 허준: 약탕기의 김이 화면 위까지 오래 오르고 약초 잎이 흩날린다. 발밑에 옥빛이 고인다
   var G = K.G; if (!G) return; var L0 = V.cam.x - 10, W0 = V.W / V.k + 20, top = V.cam.y + 60 / V.k, t = f * p.dur, cool = 1 - u01((t - 1.4) / (p.dur - 1.4)), i, q;
-  G.soft(g, x, y + 4, 52, '#08140e', 0.5 * cool, 0.5); G.glow(g, x, y + 4, 52, hjMint, 0.4 * cool, 0.5); G.ring(g, x, y + 4, 44, '#f3ffcf', 0.6 * cool, { w: 1.6 });
-  for (i = 0; i < 3; i++) { q = ((time * 0.5 + i / 3) % 1); G.ring(g, x, y + 4, 8 + 36 * q, hjMint, (1 - q) * 0.5 * cool, { w: 1.2 }); }
+  G.soft(g, x, y + 4, 52, '#08140e', 0.5 * cool, 0.5); G.glow(g, x, y + 4, 84, hjMint, 0.4 * cool, 0.5); G.ring(g, x, y + 4, 78, '#f3ffcf', 0.6 * cool, { w: 1.6 });
+  for (i = 0; i < 3; i++) { q = ((time * 0.5 + i / 3) % 1); G.ring(g, x, y + 4, 8 + 70 * q, hjMint, (1 - q) * 0.5 * cool, { w: 1.2 }); }
   if (V.calmN) return; a5puffs(g, x, y - 8, top, time, V.lite ? 5 : 9, '#f4fff0', cool, 50);
-  G.drift(g, L0 + W0 / 2, top + 110, W0, 240, time, 23, ['#4aa85a', '#9ad86a', '#d8f0a0'], V.lite ? 10 : 20, Math.min(1, t * 3) * cool, { s: 4, fall: 0.35, sway: 12 });
 } });
 kind('a5sm_halo', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 사명대사: 큰 염주 한 벌이 땅에 둥글게 놓여 천천히 돌고, 금빛 세 줄기가 화면 위에서 오래 내려온다
   var G = K.G; if (!G) return; var L0 = V.cam.x - 10, W0 = V.W / V.k + 20, top = V.cam.y + 60 / V.k, t = f * p.dur, cool = 1 - u01((t - 1.4) / (p.dur - 1.4)), i, q; var n = 18, R = 50 * out(u01(t / 0.3));
@@ -1899,22 +1898,20 @@ kind('a5sm_halo', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {  
 } });
 kind('a5jg_steam', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 장금: 수라상의 따뜻한 김이 화면 위까지 오래 피어오르고 밥 짓는 빛이 발밑에 남는다
   var G = K.G; if (!G) return; var L0 = V.cam.x - 10, W0 = V.W / V.k + 20, top = V.cam.y + 60 / V.k, t = f * p.dur, cool = 1 - u01((t - 1.4) / (p.dur - 1.4)), i, q;
-  G.soft(g, x, y + 4, 52, '#140c04', 0.5 * cool, 0.5); G.glow(g, x, y + 4, 54, '#ffb050', 0.45 * cool, 0.5); G.ring(g, x, y + 4, 44, '#ffe0a8', 0.6 * cool, { w: 1.8 });
+  G.soft(g, x, y + 4, 52, '#140c04', 0.5 * cool, 0.5); G.glow(g, x, y + 4, 80, '#ffb050', 0.45 * cool, 0.5); G.ring(g, x, y + 4, 72, '#ffe0a8', 0.6 * cool, { w: 1.8 });
   for (i = 0; i < 3; i++) { q = ((time * 0.5 + i / 3) % 1); G.ring(g, x, y + 4, 8 + 36 * q, '#ffd08a', (1 - q) * 0.5 * cool, { w: 1.2 }); }
-  if (V.calmN) return; a5puffs(g, x, y - 6, top, time, V.lite ? 6 : 12, '#fff6e6', cool, 90);
+  if (V.calmN) return; a5puffs(g, x, y - 6, top, time, V.lite ? 6 : 12, '#fff6e6', cool * 1.7, 90);
   for (i = 0; i < (V.lite ? 4 : 8); i++) { q = ((time * 0.3 + hs(i, 3)) % 1); G.flare(g, x + (hs(i, 5) - 0.5) * 150, y - (y - top) * q, 4 + 3 * hs(i, 7), '#fff0c0', cool * (1 - q) * Math.min(1, q * 8), time * 2 + i); }
 } });
 kind('a5jk_dust', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 정약용: 돌이 내려앉은 자리에 흙먼지가 크게 일어 오래 남고, 돌가루가 화면 위에서 떨어진다
   var G = K.G; if (!G) return; var L0 = V.cam.x - 10, W0 = V.W / V.k + 20, top = V.cam.y + 60 / V.k, t = f * p.dur, cool = 1 - u01((t - 1.4) / (p.dur - 1.4)), i, q;
   G.soft(g, x, y + 4, 62, '#141008', 0.7 * cool, 0.5); G.crack(g, x, y + 2, 50, 19, 0.9 * cool, p.col); G.glow(g, x, y + 4, 50, p.col, 0.3 * cool, 0.5);
   if (V.calmN) return; if (G.dust) { G.dust(g, x - 26, y + 6, u01(t / 2.8), 3, 0.75 * cool, 1.5); G.dust(g, x + 28, y + 2, u01((t - 0.15) / 2.8), 8, 0.7 * cool, 1.3); }
-  G.drift(g, L0 + W0 / 2, top + 110, W0, 240, time * 1.6, 29, ['#6a5a48', '#a89478', '#d8c8a8'], V.lite ? 10 : 22, Math.min(1, t * 3) * cool, { s: 2.6, fall: 0.9, sway: 3 });
 } });
-kind('a5ss_lotus', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 서산대사: 연꽃잎이 화면 위에서 오래 내리고, 발밑에 금빛 연꽃 자리가 남는다
-  var G = K.G; if (!G) return; var L0 = V.cam.x - 10, W0 = V.W / V.k + 20, top = V.cam.y + 60 / V.k, t = f * p.dur, cool = 1 - u01((t - 1.4) / (p.dur - 1.4)), i, q; var n = 8, R = 34 * out(u01(t / 0.4));
+kind('a5ss_lotus', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {      // 서산대사: 연꽃잎이 화면 위에서 오래 내리고, 발밑에 금빛 연꽃 자리가 남는다
+  var G = K.G; if (!G) return; var L0 = V.cam.x - 10, W0 = V.W / V.k + 20, top = V.cam.y + 60 / V.k, t = f * p.dur, cool = 1 - u01((t - 1.4) / (p.dur - 1.4)), i, q; var n = 12, R = 58 * out(u01(t / 0.5));
   G.soft(g, x, y + 4, 52, '#140c08', 0.5 * cool, 0.5); G.glow(g, x, y + 4, 50, ssGold, 0.4 * cool, 0.5);
   g.save(); g.translate(x, y + 4); g.scale(1, 0.46); g.globalAlpha *= 0.85 * cool; for (i = 0; i < n; i++) { g.save(); g.rotate(i / n * TAU + time * 0.15); g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(R * 0.5, -R * 0.34, R, 0); g.quadraticCurveTo(R * 0.5, R * 0.34, 0, 0); g.strokeStyle = '#6a3a10'; g.lineWidth = 2.4; g.stroke(); g.fillStyle = i % 2 ? '#ffd0dc' : '#fff0f4'; g.fill(); g.restore(); } g.fillStyle = ssGold; g.beginPath(); g.arc(0, 0, 7, 0, TAU); g.fill(); g.restore();
-  if (V.calmN) return; G.drift(g, L0 + W0 / 2, top + 110, W0, 240, time, 31, ['#ffd0dc', '#ffffff', '#ffa8c0'], V.lite ? 10 : 22, Math.min(1, t * 3) * cool, { s: 4.4, fall: 0.4, sway: 14 });
 } });
 kind('a5gw_rain', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 권율: 돌이 화면 위에서 한동안 더 쏟아지고, 흙먼지와 박힌 돌이 오래 남는다
   var G = K.G; if (!G) return; var L0 = V.cam.x - 10, W0 = V.W / V.k + 20, top = V.cam.y + 60 / V.k, t = f * p.dur, cool = 1 - u01((t - 1.4) / (p.dur - 1.4)), i, q; var n = V.lite ? 5 : 9;
@@ -1934,8 +1931,7 @@ kind('a5ay_tide', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {  
 kind('a5jp_trail', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 정평구: 나는 수레가 화면 위쪽을 가로질러 떠나며 연기 자국을 남기고, 떨어진 자리에 흙먼지가 오래 남는다
   var G = K.G; if (!G) return; var L0 = V.cam.x - 10, W0 = V.W / V.k + 20, top = V.cam.y + 60 / V.k, t = f * p.dur, cool = 1 - u01((t - 1.4) / (p.dur - 1.4)), i, q; var q2 = out(u01(t / 1.2)), n = 14;
   G.soft(g, x, y + 4, 60, '#141008', 0.7 * cool, 0.5); G.crack(g, x, y + 2, 46, 27, 0.9 * cool, p.col); G.glow(g, x, y + 4, 46, p.col, 0.3 * cool, 0.5);
-  if (V.calmN) return; if (G.dust) G.dust(g, x, y + 6, u01(t / 2.8), 13, 0.7 * cool, 1.5);
-  for (i = 0; i < n; i++) { q = i / n; if (q > q2) break; var sx = L0 + W0 * (p.dir < 0 ? 1 - q : q), sy = top + 40 - 30 * sin(q * PI), age = q2 - q; g.save(); g.globalAlpha *= 0.5 * cool * (1 - age * 0.5); g.fillStyle = i % 2 ? '#e8e0d0' : '#c8bca8'; g.beginPath(); g.arc(sx, sy + age * 8, 6 + 10 * age, 0, TAU); g.fill(); g.restore(); }
+  if (V.calmN) return; for (i = 0; i < n; i++) { q = i / n; if (q > q2) break; var sx = L0 + W0 * (p.dir < 0 ? 1 - q : q), sy = top + 40 - 30 * sin(q * PI), age = q2 - q; g.save(); g.globalAlpha *= 0.5 * cool * (1 - age * 0.5); g.fillStyle = i % 2 ? '#e8e0d0' : '#c8bca8'; g.beginPath(); g.arc(sx, sy + age * 8, 6 + 10 * age, 0, TAU); g.fill(); g.restore(); }
   if (q2 < 1) { var hx = L0 + W0 * (p.dir < 0 ? 1 - q2 : q2), hy = top + 40 - 30 * sin(q2 * PI); G.streak(g, hx - p.dir * 26, hy + 2, hx, hy, 6, p.col, 0.8); G.flare(g, hx, hy, 9, '#fff4bb', 0.9, time); }
 } });
 K.w5last('heojun', function (c) { c.fx('a5hj_herb', { x: c.ux, y: c.uy, dur: 4.4 }); });

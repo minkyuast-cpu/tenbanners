@@ -1151,7 +1151,6 @@ kind('e5hk_smoke', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) { 
   G.soft(g, x, y + 4, 64, '#100a06', 0.8 * cool, 0.5); G.crack(g, x, y + 2, 46, 95, 0.8 * cool, '#ff8a30'); G.glow(g, x, y + 4, 50, '#ff5a10', 0.4 * cool, 0.5);
   if (V.calmN) return; for (i = 0; i < n; i++) { q = hs(i, 3) * TAU; var d = 10 + 38 * hs(i, 5); G.fire(g, x + cos(q) * d, y + 4 + sin(q) * d * 0.45, 8, (18 + 14 * hs(i, 7)) * cool, time, i + 14, Math.min(1, cool * 1.5)); }
   e5curl(g, x, y, top, time, V.lite ? 2 : 3, ['#0e0c0c', '#5a5450'], cool * Math.min(1, t * 3));
-  G.drift(g, L0 + W0 / 2, top + 110, W0, 240, time, 97, ['#2a1c14', '#8a2a1c', '#d8c8a8'], V.lite ? 8 : 16, Math.min(1, t * 3) * cool, { s: 5.4, fall: 0.45, sway: 16 });
 } });
 kind('e5an_hearts', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 아냐: 분홍 하트가 화면 위까지 오래 둥실 떠오르고, 발밑에 분홍 빛이 남는다
   var G = K.G; if (!G) return; var L0 = V.cam.x - 10, W0 = V.W / V.k + 20, top = V.cam.y + 60 / V.k, t = f * p.dur, cool = 1 - u01((t - 1.4) / (p.dur - 1.4)), i, q; var n = V.lite ? 7 : 14;
@@ -1193,7 +1192,6 @@ kind('e5hy_aura', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {  
 kind('e5sn_bow', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 선녀: 무지개 한 줄이 화면 위쪽에 끝에서 끝까지 걸려 오래 남고, 꽃잎이 내린다
   var G = K.G; if (!G || V.calmN) return; var L0 = V.cam.x - 10, W0 = V.W / V.k + 20, top = V.cam.y + 60 / V.k, t = f * p.dur, cool = 1 - u01((t - 1.4) / (p.dur - 1.4)), i, q; var k = out(u01(t / 0.9)), cx = L0 + W0 / 2, cy = top + 150, R = W0 * 0.56;
   g.save(); g.lineCap = 'round'; for (i = 0; i < 5; i++) { g.globalAlpha = 0.6 * cool; g.strokeStyle = snSilk[i]; g.lineWidth = 4.4; g.beginPath(); g.ellipse(cx, cy, R - i * 4.4, 130 - i * 4.4, 0, PI, PI + PI * k); g.stroke(); } g.restore();
-  G.drift(g, cx, top + 110, W0, 240, time, 113, ['#ffd0e8', '#ffffff', '#ffe27b'], V.lite ? 10 : 20, Math.min(1, t * 3) * cool, { s: 4, fall: 0.4, sway: 14 });
 } });
 kind('e5sc_lamps', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 심청: 연꽃 등이 물 위에서 화면 위까지 오래 둥실 떠오르고, 발밑 물에 동심원이 퍼진다
   var G = K.G; if (!G) return; var L0 = V.cam.x - 10, W0 = V.W / V.k + 20, top = V.cam.y + 60 / V.k, t = f * p.dur, cool = 1 - u01((t - 1.4) / (p.dur - 1.4)), i, q; var n = V.lite ? 5 : 9, j;
