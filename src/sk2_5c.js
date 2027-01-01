@@ -946,6 +946,34 @@ kind('zg_stones', { L: 0, ink: true, draw: function (g,p,f,time,V,x,y) {
     g.drawImage(zgFlame(true),-3,-12-h,h*1.5,h); g.restore();
   }
 } });
+// 8.9.32 다듬기: 길 위의 빛과 불 (한 조각이 모두 그린다. 붓은 sk2_gfx.js 의 K.G). 깃부채 · 돌무더기 · 말리는 바람은 앞서 그린 그대로 둔다.
+//   먼저 길이 그을리며 범위가 보이고, 바람마다 빛줄기가 길을 훑고, 마지막 바람에 길 전체가 불길로 선다. 끝나면 숯불이 천천히 식는다
+kind('zg_blaze', { L: 0, ink: true, draw: function (g,p,f,time,V) {
+  var G=K.G, P=p.pts, n=P&&P.length; if (!G || !n || V.calmN) return;
+  var t=p.t, tm=time, lite=V.lite, i, q, age, k, d, x0=P[0][0], y0=P[0][1], x1=P[n-1][0], y1=P[n-1][1], fin=p.fat!=null ? t-p.fat : -1, H=p.big ? 74 : 52;
+  var a=Math.min(1,t*8)*u01((p.dur-t)/0.7), cool=fin>1 ? 1-u01((fin-1)/1.6)*0.8 : 1;
+  g.globalAlpha*=a;
+  for (i=0;i<n;i++) { k=out(u01((t-i*0.035)/0.25)); G.soft(g,P[i][0],P[i][1],15*k,'#120806',0.62,0.6); }      // 그을리는 길 (범위)
+  for (i=0;i<n;i+=2) G.glow(g,P[i][0],P[i][1],17,p.big ? '#ff5a24' : '#ff8a3a',(fin>=0 ? 0.5*cool : 0.16+0.1*sin(tm*6+i)),0.55);
+  for (q=0;q<p.at.length;q++) {      // 바람 한 번마다: 길을 훑는 빛줄기와 뒤따르는 작은 불
+    age=t-p.at[q]; if (age<0 || age>0.7) continue; k=out(u01(age/0.28)); d=1-u01((age-0.25)/0.45);
+    var hx=x0+(x1-x0)*k, hy=y0+(y1-y0)*k, bx=x0+(x1-x0)*Math.max(0,k-0.45), by=y0+(y1-y0)*Math.max(0,k-0.45), hot=q>0||p.fat===p.at[q];
+    G.streak(g,bx,by-6,hx,hy-6,p.big ? 7 : 5.5,hot ? '#ff7a2a' : '#6af0d0',d);
+    if (age<0.3) G.ring(g,hx,hy,6+14*k,hot ? '#ffd080' : '#c8fff0',(1-age/0.3)*0.8,{ w:1.6 });
+    if (!lite) for (i=0;i<n;i++) if ((i+0.5)/n<k) G.fire(g,P[i][0],P[i][1]+4,9,(9+5*q)*d,tm,i+q*7,0.8*d,hot ? null : ['#1a8a7a','#4ad8b8','#d8fff0']);
+  }
+  if (fin>=0) {      // 마지막 바람: 길 전체가 불길로 선다
+    k=fin<0.18 ? G.back(fin/0.18) : 1-0.85*G.io(u01((fin-0.9)/0.9));
+    for (i=0;i<n;i++) { d=u01((fin-i*0.03)/0.12); if (d>0) G.fire(g,P[i][0],P[i][1]+5,17,H*k*d*(0.8+0.3*hs(i,3)),tm,i+3,Math.min(1,k*1.5)); }
+    if (fin<0.2) for (i=0;i<n;i+=2) G.glow(g,P[i][0],P[i][1]-8,26,'#ffe6a0',(1-fin/0.2)*0.55);
+    if (fin<0.5) G.ring(g,(x0+x1)/2,(y0+y1)/2,10+(p.len*0.7)*out(fin/0.5),'#ffb050',Math.pow(1-fin/0.5,2),{ w:3 });
+    if (p.big && fin<1.1) for (i=1;i<n;i+=3) { d=u01((fin-0.08*i)/0.2)*(1-u01((fin-0.6)/0.5)); G.pillar(g,P[i][0],P[i][1]+4,17,130,'#ff6a20',0.9*d); }      // 적벽: 불기둥이 줄지어 솟는다
+    if (!lite) {
+      G.embers(g,(x0+x1)/2,(y0+y1)/2+8,Math.abs(x1-x0)+30,Math.abs(y1-y0)+60,tm*1.8,11,'#ffb040',p.big ? 18 : 12,cool);
+      if (fin>0.5) for (i=0;i<n;i+=2) G.puff(g,P[i][0],P[i][1]-10,u01((fin-0.5-0.05*i)/1.8),i+5,'#3a3038',0.5,{ n:2,r:9,s:8,rise:22 });      // 걷히는 연기
+    }
+  }
+} });
 // 밀린 시전자 대신 실제 판정 칸의 양 끝을 잡아 짧게 끊긴 가장자리도 맞춘다.
 function zgLine(c,big,fin,e) {
   var T=c.tiles, first=T[0], tail=T[T.length-1]; if (!first) return;
@@ -956,14 +984,18 @@ function zgLine(c,big,fin,e) {
 both('zhugeliang', function (big) {
   return { motion: big ? '진 위로 붉은 불바람 세 번' : '돌무더기로 팔진도를 펴기',
     cast: function (c) {
-      var t=last('zhugeliang',big); open(c,'#e85a3a',t+0.6,'wind');
+      var t=last('zhugeliang',big), T=c.tiles||[]; open(c,'#e85a3a',t+2,'wind');
+      if (T.length) c.zgBlaze=c.fx('zg_blaze',{x:T[0][0],y:T[0][1],x1:T[T.length-1][0],y1:T[T.length-1][1],pts:T.map(function (q) { return [q[0]*16+8,q[1]*16+8]; }),len:T.length*16,big:big,at:[],dur:t+3});
       c.zgFan=c.fx('zg_fan',{x:c.ux,y:c.uy,sign:c.dx<-0.5 ? -1 : 1,big:big,i:-1,tick:0,dur:t+0.36});
+      c.light(c.ux,c.uy,26,'#ffd080',0.45,0.4); K.G.buzz(c,14);
     },
-    cancel: function (c) { if (c.zgFan) c.zgFan.t=c.zgFan.dur; if (c.zgWind) c.zgWind.t=c.zgWind.dur; },
+    cancel: function (c) { if (c.zgFan) c.zgFan.t=c.zgFan.dur; if (c.zgWind) c.zgWind.t=c.zgWind.dur; if (c.zgBlaze) c.zgBlaze.t=c.zgBlaze.dur; },
     zone: function (c,e) { zgLine(c,big,true,e); },
     beat: function (c,i,L) {
       var fan=c.zgFan; if (fan) { fan.tick=fan.t; fan.i=i; fan.fin=L; }
-      c.zgWind=zgLine(c,big,L); c.sfx(L ? 'fire' : 'wind').shake(L ? 0.2 : 0.08);
+      var bz=c.zgBlaze; if (bz) { bz.at.push(bz.t); if (L) bz.fat=bz.t; }
+      c.zgWind=zgLine(c,big,L); c.sfx(L ? 'fire' : 'wind').shake(L ? (big ? 0.42 : 0.32) : 0.14).stop(L ? 0.06 : 0.02); K.G.buzz(c,L ? [80,40,150] : 24);
+      if (L) { c.flash('#ffe6a0',0.07).wash('#ff5a24',0.07,0.8).boom('fireRoar').light(c.cx,c.cy,44,'#ffb050',0.8,0.6); [0.3,0.6].forEach(function (d,j) { c.at(d,function (c2) { c2.shake(0.2-0.06*j); }); }); }
       c.hits(function (tx, ty) { c.burst(tx, ty - 0.3, ['#e85a3a', '#ffd080'], 3, { spd: 50, up: 30, life: 0.4 }); }, 8); } };
 });
 
