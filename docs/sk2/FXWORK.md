@@ -84,6 +84,16 @@
 - 제 파일의 영웅이 다른 영웅의 조각(kind)을 빌려 쓰는 일이 있다. 조각을 고치거나 거둘 때는 먼저 그 이름을 온 `src/` 에서 찾는다.
 - 올리기 전에 `tools/sk2scan.js` 로 **390명을 모두** 한 번씩 돌린다 (서너 분, 쓰는 법은 GFX.md 의 「검사」). 터진 기술이 0 이어야 한다. 보고에 그 줄을 적는다.
 
+## 올리기 전에 돌릴 것 (8.9.41 이 두 번 멈춘 뒤 정함)
+다른 개발자가 다시 그린 영웅(`docs/sk2/redesign.json`)은 화면 시험이 **조각 이름과 칸**을 본다. 그 영웅을 다시 그릴 때 옛 조각을 부르는 줄을 빼면 시험이 떨어진다 (그로구의 `gg_lift`): 새 그림이 옛 이름과 옛 칸을 그대로 쓰게 한다.
+올리기 전마다 (제 가지에서, `origin/source` 를 합친 뒤):
+
+```
+node tools/h_sk2.js && node tools/h_sk2kit.js && node tools/h_ultfx.js      # h_ultfx 는 없는 소리 이름도 잡는다
+PAGE=../dist/test.html OUT=/tmp/s DSF=1 W=390 H=844 node tools/shot.js tools/sk2scan.js      # 터진 기술 0, 「없는 효과음 이름」 줄에 제 영웅이 없을 것
+for t in sk2crest sk2ember sk2forge sk2gale sk2prism sk2silk sk2tide sk214; do PAGE=../dist/test.html OUT=/tmp/t DSF=1 W=390 H=844 node tools/shot.js tools/t_$t.js | tail -1; done
+```
+
 ## 점수의 뜻 (첫 묶음들을 받고 정함)
 - 본보기가 8 이다. 스스로 **7.5 아래로 매긴 영웅은 끝난 것이 아니다**: 보고에 넣지 말고 다시 한다.
 - 「있던 그림 위에 빛만 얹은 것」은 대개 7 아래다. 첫 마당에서 합격한 것은 모두 물체(무기, 탈것, 손, 짐승)를 붓의 결로 다시 그렸다. 코덱스의 점 그림 위에 붓의 빛을 덧입히면 결이 섞인다: 그 영웅만큼은 다시 그려 하나로 맞춘다 (다른 시험이 보는 조각 이름과 칸은 지킨다).
