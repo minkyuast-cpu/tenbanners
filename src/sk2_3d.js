@@ -567,134 +567,85 @@ X.kind('cm_powder', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
 });
 })();
 
-// ── 척준경: 칼날을 낮춰 뽑고, 적을 지난 자리에서 손목을 꺾어 되벤다 ──
+// ── 척준경 (8.9.34 다시 그림 · 붓은 K.G): 고리 자루의 큰 칼을 낮춰 뽑고 (날을 타고 빛이 흐른다), 한 줄의 금빛으로 적을 꿰뚫고 지나가 등 뒤에서 손목을 꺾는다.
+//   돌아서며 크게 한 바퀴 베면 둘레에 둥근 칼자국이 남아 빛나다 식는다 (각성은 앞뒤로 두 번 꿰뚫고 붉은 날이 겹친다). 박자와 숫자는 그대로 ──
 (function () {
-var ink = '#281929', gold = '#ffb443', light = '#fffbd7', blood = '#b32630', red = '#ff6033';
-function cut(g, c, a) {
-  g.fillStyle = c; g.beginPath(); g.moveTo(a[0], a[1]);
-  for (var i = 2; i < a.length; i += 2) g.lineTo(a[i], a[i+1]);
-  g.fill();
+var CJ = { ink: '#281929', gold: '#ffb443', light: '#fffbd7', blood: '#b32630', red: '#ff6033', steel: '#b6dcf2' };
+// 고리 자루의 큰 칼 (오른쪽을 본다, 자루 끝이 0): 고리와 붉은 술, 날은 붓의 칼날
+function cjSword(g, G, big, t, len) {
+  var d = sin(t * 7) * 2, i;
+  for (i = 0; i < 2; i++) { g.fillStyle = i ? CJ.red : CJ.blood; g.beginPath(); g.moveTo(-3, i ? -0.6 : 0.6); g.quadraticCurveTo(-9, d + (i ? -3 : 3), -15 - i * 2, d * 1.4 + (i ? -1 : 5)); g.quadraticCurveTo(-9, d + (i ? -1 : 5), -3, i ? 0.8 : 2); g.closePath(); g.fill(); }      // 붉은 술 두 가닥
+  g.strokeStyle = CJ.ink; g.lineWidth = 2.6; g.beginPath(); g.arc(-2.4, 0, 2.6, 0, PI * 2); g.stroke(); g.strokeStyle = CJ.gold; g.lineWidth = 1.2; g.beginPath(); g.arc(-2.4, 0, 2.6, 0, PI * 2); g.stroke();      // 고리
+  G.blade(g, 0, 0, 0, len, big ? 2.5 : 2.1, big ? '#ffd08a' : CJ.steel, { hilt: '#6a2a2a', guard: CJ.gold });
 }
-// 환두, 감은 자루, 두 갈래 매듭, 두께가 줄어드는 칼등과 도금한 날
-function sword(g, b, t, length) {
-  var d = Math.round(sin(t * 6) * 2);
-  cut(g, blood, [-7,0,-14,d,-20,d+4,-15,d+3,-17,d+5,-10,2]);
-  cut(g, red, [-7,0,-13,d-2,-19,d,-13,d]);
-  g.fillStyle = ink; g.fillRect(-9,-2,11,4); g.fillRect(-1,-5,3,10);
-  g.fillStyle = gold; g.fillRect(-9,-1,2,2); g.fillRect(0,-4,1,8);
-  g.fillStyle = blood; g.fillRect(-6,-1,5,2);
-  g.fillStyle = light; g.fillRect(-5,-1,1,1); g.fillRect(-3,-1,1,1); g.fillRect(0,-3,1,2);
-  g.scale(length / 24, b ? 1.15 : 0.86);
-  cut(g, ink, [1,-3,14,-3,26,-5,21,0,14,2,1,3]);
-  cut(g, b ? blood : '#56617c', [1,-2,14,-2,24,-4,17,0,1,2]);
-  cut(g, b ? gold : '#b6dcf2', [1,0,13,-1,24,-4,19,0,1,2]);
-  cut(g, light, [1,1,15,0,24,-4,20,0,14,1,1,2]);
-  g.fillStyle = gold; g.fillRect(1,-2,2,4);
-}
-// 칼끝을 따라 휘는 날. 안쪽은 비우고 끝에 다가갈수록 짧고 두꺼운 면을 포갠다.
-function edge(g, r, head, span, w, c) {
-  var i, a, t, h;
-  g.fillStyle = c; g.beginPath();
-  for (i = 0; i <= 32; i++) {
-    t = i <= 16 ? i / 16 : 2 - i / 16;
-    a = head - span * (1 - t); h = r - (i <= 16 ? 0 : w * t * Math.min(1, (1-t)*4));
-    g.lineTo(Math.round(cos(a)*h), Math.round(sin(a)*h));
-  }
-  g.fill();
-}
+// 바닥: 꿰뚫고 간 길의 긁힌 자국, 마지막에는 둥근 칼자국과 금. 금빛(각성은 붉은빛)으로 빛나다 식고 흙먼지와 불티가 오른다
+X.kind('d3cj_ground', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var a = p.track, G = K.G; if (!G || a.cancel || V.sim && V.sim.result) return;
+  var t = f * p.dur, now = V.gclk, tm = V.calmN ? 0 : time, fo = u01((p.dur - t) / 0.9), hotc = p.big ? CJ.red : CJ.gold, i, c, hot, R = p.big ? 33 : 28, k;
+  g.save(); g.globalAlpha *= fo;
+  G.pool(g, x, y + 4, 22, CJ.gold, 0.4 * (1 - u01(t / 0.5)));
+  for (i = 0; i < a.cuts.length; i++) { c = a.cuts[i]; hot = 1 - u01((now - c.t) / 1.2); for (k = 0; k <= 5; k++) G.soft(g, c.x0 + (c.x1 - c.x0) * k / 5, c.y0 + (c.y1 - c.y0) * k / 5 + 5, 7, '#0c0806', 0.65, 0.55); G.streak(g, c.x0, c.y0 + 5, c.x1, c.y1 + 5, 1.4 + 1.8 * hot, hotc, 0.25 + 0.7 * hot); }
+  if (a.end) { c = a.end; hot = 1 - u01((now - c.t) / 1.6); k = u01((now - c.t) / 0.25);
+    G.soft(g, c.x, c.y + 5, R * 1.4, '#0c0806', 0.6, 0.75); G.ring(g, c.x, c.y + 5, R * k, '#0c0806', 0.8, { w: 2.6, sq: 0.75, core: false }); G.ring(g, c.x, c.y + 5, R * k, hotc, hot, { w: 1.2 + 2.2 * hot, sq: 0.75 });
+    G.crack(g, c.x, c.y, R * 0.8, 7, 0.6); if (hot > 0) { g.save(); g.globalAlpha *= hot; G.crack(g, c.x, c.y, R * 0.8, 7, 0.8, hotc); g.restore(); if (!V.lite) G.embers(g, c.x, c.y + 12, R * 2.2, 40, tm, 9, hotc, 9, hot); } }
+  g.restore();
+} });
 X.kind('cj_pierce', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
-  if (p.cancel || V.sim && V.sim.result) return;
-  var b = p.big, hot = b ? red : gold, pale = b ? gold : '#b6dcf2', t, k, r, a, w, i;
-  // 칼날 앞줄과 뒷줄 모두 체력 막대의 두 줄은 남긴다.
-  g.save(); g.beginPath(); g.rect(x-120,y-120,240,240);
-  for (var id in V.vu) {
-    var v = V.vu[id], u = v.u;
-    if (!u || v.dying >= 0 || Math.abs(v.x-p.x)>6 || Math.abs(v.y-p.y)>7) continue;
-    if (u.hp >= u.mhp && !(u.side === 'ally' ? u.role === 'cmd' : u.aggro)) continue;
-    var top = v.y*16 - (u.big ? 13 : 5) - (u.tags && u.tags.indexOf('fly')>=0 ? 3 : 0) - Math.round(38*((v.bz||1)-1))/2;
-    g.rect(v.x*16+(u.big ? 19 : 15), top, u.big ? -22 : -14, 2);
-  }
-  g.clip();
-  g.translate(x, y-1); g.rotate(p.ang); g.scale(1, p.flip);
-  g.globalAlpha = p.calm ? 0.74 : 1;
-  if (p.drawBack) {
-    g.globalAlpha *= u01(f*5); g.translate(6 - out(f)*7, 2);
-    g.rotate(-0.48*(1-out(f))); sword(g, b, f, 11 + out(f)*3);
-  } else if (!p.last) {
-    t = out(f / 0.52); k = out((f-0.5)/0.49);
-    var sx = p.sx * (1-t) + p.ex*t, sy = p.ey*t, h = p.back ? -1 : 1;
-    g.globalAlpha *= 1-u01((f-0.85)*6);
-    g.save(); g.globalAlpha *= 1-k*0.9;
-    cut(g, b ? blood : ink, [p.sx-12,5, -2,-2, p.ex+17,-3, 1,2]);
-    cut(g, pale, [p.sx-12,5,0,-1,p.ex+12,-2,1,1]);
-    cut(g, light, [p.sx-3,3,0,-1,p.ex+11,-2]);
-    if (!p.lite) {
-      cut(g, hot, [p.sx-8,8,-3,3,7,3]);
-      cut(g, light, [p.sx+2,-3,2,-4,10,-6]);
-    }
+  var G = K.G; if (!G || p.cancel || V.sim && V.sim.result) return;
+  var b = p.big, hot = b ? CJ.red : CJ.gold, pale = b ? CJ.gold : CJ.steel, tm = V.calmN ? 0 : time, t, k, r, a, i, al, sx, sy, h, e;
+  g.save(); g.translate(x, y - 1); g.rotate(p.ang); g.scale(1, p.flip); g.globalAlpha *= p.calm ? 0.8 : 1;
+  if (p.drawBack) {      // 낮춰 뽑는다: 날을 타고 흐르는 빛, 발밑의 고리와 먼지
+    k = out(f); g.save(); g.globalAlpha *= u01(f * 5); G.ring(g, 0, 7, 6 + 22 * k, hot, (1 - f) * 0.8, { w: 1.6 }); if (!p.lite) G.dust(g, -8, 8, f, 3, 0.26 * (1 - f));
+    for (i = 0; i < 6; i++) { a = i * 1.05 + 0.4; G.streak(g, cos(a) * (30 - 16 * k), sin(a) * (22 - 12 * k), cos(a) * (18 - 12 * k), sin(a) * (13 - 9 * k), 0.8, CJ.light, 0.7 * (1 - f)); }      // 모이는 기운
+    g.translate(-9 - k * 5, 3); g.rotate(-0.55 * (1 - k)); cjSword(g, G, b, f, 15 + k * 4); G.flare(g, 4 + (15 + k * 4) * f, 0.6, 5, CJ.light, sin(PI * f), f * 4); g.restore();      // 몸 옆으로 낮게 당긴 칼
+  } else if (!p.last) {      // 꿰뚫는다: 한 줄의 빛, 곁을 달리는 가는 줄, 적을 지난 자리에서 꺾이는 칼
+    t = out(f / 0.45); k = out((f - 0.5) / 0.49); sx = p.sx * (1 - t) + p.ex * t; sy = p.ey * t; h = p.back ? -1 : 1; al = 1 - u01((f - 0.8) * 5);
+    g.save(); g.globalAlpha *= (1 - k * 0.9) * al;
+    G.streak(g, p.sx - 10, 0, sx + 14, sy, 5, hot, 0.9); G.streak(g, p.sx - 10, 0, sx + 14, sy, 1.8, CJ.light, 1);
+    if (!p.lite) for (i = -1; i <= 1; i += 2) G.streak(g, p.sx, i * 6, sx - 6, sy + i * 6, 0.8, pale, 0.6);
     g.restore();
-    g.save(); g.translate(sx+4-k*6, sy + h);
-    g.rotate((p.calm ? 0.35 : 1) * (h*k*1.48 - 0.15));
-    sword(g, b, f, (b ? 23 : 18) - k*5); g.restore();
-    g.globalAlpha *= 1-u01((f-0.25)*2.1);
-    g.scale(1-0.5*f, h*(1-f*0.66));
-    cut(g, hot, [-4,9,-2,1,-9,0,-1,-2,5,-9,3,-2,10,-1,2,1]);
-    cut(g, light, [-3,7,0,0,-6,0,0,-1,4,-7,1,-1,7,-1,1,0]);
-  } else {
-    t = 1 - Math.pow(1-u01(f/0.76), 2);
-    a = -2.75 + (p.calm ? 4.8 : 7.4)*t;
-    r = (b ? 33 : 28) + 6 * t; w = (b ? 13 : 10)*(1-f*f);
-    k = (0.7 + 4.1*out(f*2.6))*(1-u01((f-0.47)/0.51));
-    g.globalAlpha *= 1-u01((f-0.5)*2);
-    g.save(); g.scale(1,0.75);
-    edge(g,r+1,a,k,w+3,ink);
-    edge(g,r,a,k,w+1,b ? blood : '#5c6479');
-    edge(g,r-1,a,k*0.92,w*0.75,pale);
-    edge(g,r-1,a,k*0.76,w*0.42,light);
-    if (b) {
-      edge(g,r-10,a-0.25,k*0.74,w*0.52,red);
-      edge(g,r-10,a-0.25,k*0.6,w*0.26,light);
-    }
-    if (!p.lite) {
-      edge(g,r+4,a-0.5,k*0.46,2,hot);
-      edge(g,r+5,a-1.8,k*0.37,1.5,light);
-      for (i=0; i<11; i++) {
-        var ang = a*0.35 + 2.4*i, d = r + (i%4+1)*f*6;
-        g.fillStyle = i%2 ? hot : light; g.fillRect(Math.round(cos(ang)*d), Math.round(sin(ang)*d), 2, i%3+1);
-      }
-    }
+    if (f < 0.5) { e = f / 0.5; G.slash(g, 0, -2, h * 0.5, 15, e, hot, { arc: 2.2, w: 0.3, dir: h, stay: 0.5 }); if (e < 0.35) G.glow(g, 0, -2, 14, CJ.light, (1 - e / 0.35) * 0.7); if (!p.lite) G.sparks(g, 2, -2, e, p.back ? 7 : 3, CJ.light, { n: 8, r: 26, up: 0.3, len: 6 }); }      // 꿰뚫린 자리
+    g.save(); g.globalAlpha *= al; g.translate(sx + 4 - k * 6, sy + h); g.rotate((p.calm ? 0.35 : 1) * (h * k * 1.48 - 0.15)); cjSword(g, G, b, f, (b ? 25 : 20) - k * 4); G.flare(g, ((b ? 25 : 20) - k * 4) * 1.15, 0, 6, CJ.light, 0.9, tm * 4); g.restore();
+  } else {      // 돌아서며 크게 한 바퀴: 굵은 초승달이 둘레를 돌고 (각성은 붉은 날이 안쪽에 겹친다), 칼이 그 끝을 따라간다
+    t = 1 - Math.pow(1 - u01(f / 0.7), 2); a = -2.75 + (p.calm ? 4.8 : 7.4) * t; r = (b ? 33 : 28) + 5 * t; al = 1 - u01((f - 0.5) * 2);
+    g.save(); g.scale(1, 0.75);
+    G.slash(g, 0, 0, a - 1.4, r, Math.min(0.54, f * 0.9), pale, { arc: 3.2, w: 0.34, dir: 1, tail: 0.25 + 0.5 * f, stay: 0.45 });
+    g.save(); g.globalAlpha *= al; G.slash(g, 0, 0, a - 1.5, r, 0.3, hot, { arc: 3.0, w: 0.3, dir: 1, tail: 0.18 }); if (b) G.slash(g, 0, 0, a - 1.8, r - 10, 0.3, CJ.red, { arc: 2.6, w: 0.26, dir: 1, tail: 0.2 }); g.restore();
+    if (!p.lite) for (i = 0; i < 10; i++) { e = a - i * 0.5; if (i * 0.07 < f) G.glow(g, cos(e) * (r + 3 + 6 * f), sin(e) * (r + 3 + 6 * f), 2.4, i % 2 ? hot : CJ.light, al * (1 - i / 10)); }
     g.restore();
-    g.globalAlpha *= 1-u01((f-0.36)*4);
-    g.translate(cos(a)*9, sin(a)*7); g.scale(1,0.75); g.rotate(a+0.13);
-    sword(g, b, f, r-9);
+    g.save(); g.globalAlpha *= 1 - u01((f - 0.45) * 4); g.translate(cos(a) * 8, sin(a) * 6); g.scale(1, 0.75); g.rotate(a + 0.13); cjSword(g, G, b, f, r - 7); g.restore();
+    e = u01(f / 0.6); g.scale(1, 0.75); if (f < 0.14) G.glow(g, 0, 0, r * 1.5, '#ffffff', (1 - f / 0.14) * 0.6); G.ring(g, 0, 6, 8 + (r * 2.1) * G.out(e), hot, (1 - e) * (1 - e), { w: 5 * (1 - e) + 1, sq: 1 });
+    if (b && f > 0.1) { k = u01((f - 0.1) / 0.6); G.ring(g, 0, 6, 6 + r * 1.6 * G.out(k), CJ.red, (1 - k) * 0.8, { w: 2.2, sq: 1 }); }
+    if (!p.lite && e < 1) { G.sparks(g, 0, 0, e, 11, CJ.light, { n: b ? 16 : 12, r: r * 1.8, up: 0.5, len: 7 }); G.debris(g, 0, 6, e, 5, '#5a4638', { n: 6, r: r * 1.4, h: 18, s: 2.4 }); }
   }
   g.restore();
 } });
 [false, true].forEach(function (big) {
-  var B = DS.SKILLS[DS.wiUlt('cheokjungyeong', big)].beats;
+  var B = DS.SKILLS[DS.wiUlt('cheokjungyeong', big)].beats, Z = B[B.length - 1];
   K.reg('cheokjungyeong', big, { motion: big ? '앞뒤로 두 번 꿰뚫고 둘레를 베기' : '홀로 적을 꿰뚫고 등 뒤에서 둘레 베기',
     cast: function (c) {
-      con(c); c.dim(B[B.length-1]+0.6).sfx('sword'); K.G.buzz(c, [14, 30, 14]);
-      c.cjx = c.u.x; c.cjy = c.u.y;
-      c.cj = c.fx('cj_pierce', { x: c.cjx, y: c.cjy, ang: c.ang, flip: c.dx < 0 ? -1 : 1, big: big, drawBack: true, calm: c.calm, dur: B[0] });
+      con(c); c.dim(Z + 0.8).sfx('sword'); K.G.buzz(c, [14, 30, 14]);
+      c.cjx = c.u.x; c.cjy = c.u.y; c.cjt = { cuts: [] };
+      c.fx('d3cj_ground', { x: c.cjx, y: c.cjy, track: c.cjt, big: big, dur: Z + 2.4 });
+      c.cj = c.fx('cj_pierce', { x: c.cjx, y: c.cjy, ang: c.ang, flip: c.dx < 0 ? -1 : 1, big: big, drawBack: true, calm: c.calm, lite: c.lite, dur: B[0] });
+      if (!c.calm) c.pose('sink', B[0], 3);
     },
-    cancel: function (c) { if (c.cj) c.cj.cancel = true; },
+    cancel: function (c) { if (c.cj) c.cj.cancel = true; if (c.cjt) c.cjt.cancel = true; },
     beat: function (c, i, L) {
-      var v = c.ids && c.V.sim && c.V.sim.byId[c.ids[0]], x = v ? v.x : c.cx, y = v ? v.y : c.cy;
-      var dx = x-c.cjx, dy = y-c.cjy, a = atan2(dy,dx), flip = dx<0 ? -1 : 1;
-      var ex = c.u.x-x, ey = c.u.y-y, moved = c.cjx !== c.u.x || c.cjy !== c.u.y;
+      var v = c.ids && c.V.sim && c.V.sim.byId[c.ids[0]], x = v ? v.x : c.cx, y = v ? v.y : c.cy, T = c.cjt || (c.cjt = { cuts: [], cancel: true });
+      var dx = x - c.cjx, dy = y - c.cjy, a = atan2(dy, dx), flip = dx < 0 ? -1 : 1;
+      var ex = c.u.x - x, ey = c.u.y - y, moved = c.cjx !== c.u.x || c.cjy !== c.u.y;
       if (c.cj) c.cj.cancel = true;
-      c.cj = c.fx('cj_pierce', { x: x, y: y, x1: c.cjx, y1: c.cjy, ang: a, flip: flip, big: big, back: i===1, last: L,
-        sx: -16*sqrt(dx*dx+dy*dy), ex: moved ? 16*(ex*cos(a)+ey*sin(a)) : -10, ey: moved ? 16*(ey*cos(a)-ex*sin(a))*flip : 0,
-        calm: c.calm, lite: c.lite, dur: L ? big ? 0.79 : 0.67 : B[i+1]-B[i] });
+      c.cj = c.fx('cj_pierce', { x: x, y: y, x1: c.cjx, y1: c.cjy, ang: a, flip: flip, big: big, back: i === 1, last: L,
+        sx: -16 * sqrt(dx * dx + dy * dy), ex: moved ? 16 * (ex * cos(a) + ey * sin(a)) : -10, ey: moved ? 16 * (ey * cos(a) - ex * sin(a)) * flip : 0,
+        calm: c.calm, lite: c.lite, dur: L ? big ? 0.85 : 0.75 : B[i + 1] - B[i] });
+      if (!L) T.cuts.push({ x0: tx(c.cjx), y0: tx(c.cjy), x1: tx(c.u.x), y1: tx(c.u.y), t: c.V.gclk }); else T.end = { x: tx(x), y: tx(y), t: c.V.gclk };
+      if (!L && !c.calm) c.ghost(-cos(a) * 1.2, -sin(a) * 1.2, big ? CJ.red : CJ.gold, 0.28, 0.5);
       c.cjx = c.u.x; c.cjy = c.u.y;
-      c.hits(function (x,y) { c.burst(x,y,[light, gold, big ? red : '#a0b6d4'], c.lite ? 2 : L ? 6 : 4, { spd: L ? 70 : 60, up: 24, life: L ? 0.45 : 0.35 }); }, L ? 8 : 2);
-      var E = []; c.hits(function (x, y) { E.push([x * 16 + 8, y * 16 + 1]); }, 8);
-      c.fx('d3_fin', { x: x, y: y, E: E, c: [gold, light, '#4a3a30'], r: L ? 36 : 22, big: L, dur: L ? 1.6 : 0.5 });      // 꿰뚫린 자리의 불티와 둘레 베기의 고리 (덧그림)
-      if (L) c.fx('d3_scorch', { x: x, y: y, r: 30, c: big ? red : gold, sd: 3, dur: 2.2 });
+      c.hits(function (hx, hy) { c.burst(hx, hy, [CJ.light, CJ.gold, big ? CJ.red : '#a0b6d4'], c.lite ? 2 : L ? 6 : 4, { spd: L ? 70 : 60, up: 24, life: L ? 0.45 : 0.35 }); }, L ? 8 : 2);
       K.G.buzz(c, L ? [80, 40, 150] : 30);
-      if (!L) c.sfx('slash').shake(0.18).stop(0.03);
-      else c.boom('slash').shake(0.36).stop(0.07).flash(light, 0.06).light(x, y, 40, gold, 0.7, 0.4);
+      if (!L) c.sfx('slash').shake(0.2).stop(0.03).light(x, y, 30, CJ.gold, 0.5, 0.3);
+      else { c.boom('slash').sfx('whirl').shake(big ? 0.42 : 0.36).stop(0.08).flash(CJ.light, 0.07).light(x, y, 42, big ? CJ.red : CJ.gold, 0.75, 0.45); c.at(0.24, function (c2) { c2.boom('quakeHit').shake(0.14); }); }
     } });
 });
 })();
