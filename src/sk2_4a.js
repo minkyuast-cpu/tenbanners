@@ -72,10 +72,10 @@ K.hero('link', { solo: MUTE, arch: 'time', c: ['#ffd23a', '#2a4a10', '#fff8c8'],
 
 // ───────── 루피 · 한 적 앞에 주먹 구름 ─────────
 K.hero('luffy', { solo: MUTE, arch: 'flurry', c: ['#ff3a2a', '#3a0a06', '#ffe0a0'],
-  base: { name: '고무고무 총난타', tg: 'enemy', rng: [1, 4], fx: 'fist', fist: true, ic: 'fist', beats: [0.2, 0.34, 0.48, 0.62, 0.8],
+  base: { name: '고무고무 총난타', tg: 'enemy', rng: [1, 4], fx: 'fist', fist: true, ic: 'fist', beats: [0.4, 0.54, 0.68, 0.82, 1.0],
     eff: [{ t: 'dmg', m: 0.6 }, E({ t: 'dmg', m: 0.6 }, 1), E({ t: 'dmg', m: 0.6 }, 2), E({ t: 'dmg', m: 0.6 }, 3), E({ t: 'dmg', m: 0.6 }, 4), E({ t: 'knock', n: 1 }, 4)],
     desc: '팔을 고무처럼 뒤로 늘였다가 튕겨 4칸 안의 적 하나에게 주먹 구름을 다섯 묶음 퍼붓는다. 모두 300%. 마지막에 두 손바닥으로 밀어 날린다. 그 적이 쓰러지면 남은 주먹은 곁의 적에게.' },
-  aw: { name: '고무고무 화식권', tg: 'enemy', rng: [1, 4], fx: 'fist', fist: true, ic: 'fist', beats: [0.22, 0.4, 0.58, 0.76, 1.0],
+  aw: { name: '고무고무 화식권', tg: 'enemy', rng: [1, 4], fx: 'fist', fist: true, ic: 'fist', beats: [0.42, 0.6, 0.78, 0.96, 1.2],
     eff: [{ t: 'dmg', m: 0.75 }, E({ t: 'dmg', m: 0.75 }, 1), E({ t: 'dmg', m: 0.75 }, 2), E({ t: 'dmg', m: 0.75 }, 3), E({ t: 'dmg', m: 0.75 }, 4), E({ t: 'knock', n: 2 }, 4), E({ t: 'status', s: 'burn', dur: 6, p: 3 }, 4)],
     desc: '주먹에 불이 붙고 주먹 구름이 붉게 타오른다. 적 하나에게 다섯 묶음 모두 375%. 마지막 손바닥이 불기둥처럼 뻗어 불태우고 2칸 밀어낸다.' } });
 
@@ -280,21 +280,147 @@ kind('dra_thread', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
 });
 
 // ───────── 탄지로 · 몸을 비틀어 솟구치는 물결 소용돌이 (납작한 고리가 아니라 올라가며 감기는 물줄기와 물마루)
-kind('tan_wave', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a = f < 0.65 ? 1 : (1 - f) / 0.35, sw = out(u01(f / 0.6)), n = 30, i, C = p.fire ? ['#7a1a06', '#ff6a1a', '#ffe08a'] : ['#0a3a7a', '#3aa8ff', '#e8f8ff'], R = p.r, H = p.big ? 44 : 30, turns = p.big ? 1.6 : 1.2;
-  g.save(); g.translate(x, y - 2); g.lineCap = 'round';
-  function pt(u) { var an = p.a0 + p.dir * u * turns * PI2 * sw, r = R * (0.55 + 0.45 * u); return [cos(an) * r, sin(an) * r * 0.5 - u * H * sw]; }
-  [[11, C[0], 0.75], [7, C[1], 1], [2.4, C[2], 1]].forEach(function (L) { g.globalAlpha = a * L[2]; g.strokeStyle = L[1]; g.lineWidth = L[0] * (p.big ? 1.25 : 1); g.beginPath();
-    for (i = 0; i <= n; i++) { var q = pt(i / n); g[i ? 'lineTo' : 'moveTo'](q[0], q[1]); } g.stroke(); });
-  var h = pt(1); g.globalAlpha = a; for (i = 0; i < 5; i++) { var an = i * 1.25 + time * 6; ob(g, h[0] + cos(an) * 6, h[1] - 4 + sin(an) * 4, 3.2, 2.4, C[2]); }      // 물마루의 흰 거품
-  if (!V.calmN) for (i = 0; i < (p.lean ? 5 : 12); i++) { var q2 = pt(hs(i, 3)), dr = u01(f * 2 - hs(i, 5)); g.globalAlpha = a * (1 - dr); ob(g, q2[0] + (hs(i, 7) - 0.5) * 16, q2[1] + dr * 18, 1.8, 2.6, C[2]); }      // 떨어지는 물방울
+// ── 8.9.30 주인공급 다듬기: 탄지로 · 루피 · 나루토가 함께 쓰는 작은 손 (붓은 sk2_gfx.js 의 K.G. 이름 앞에 f1 을 붙여 남의 것과 겹치지 않게 한다) ──
+// 먼지 · 연기 덩이: 세 빛깔(그늘 · 몸 · 밝은 면)의 둥근 덩이가 부풀며 천천히 떠오른다. q 0~1 = 나이, a = 진하기, s = 크기
+function f1dust(g, x, y, q, seed, a, s, C) {
+  if (!(a > 0.01)) return; var n = s > 1.4 ? 8 : 5, k = 1 - Math.pow(1 - q, 3), i; C = C || ['#a8946e', '#d2c09a', '#efe4c6'];
+  g.save(); g.globalAlpha *= a;
+  for (i = 0; i < n; i++) { var an = hs(i, seed) * PI2, d = 15 * s * k * (0.45 + 0.55 * hs(i, seed + 1)), r = 7 * Math.sqrt(s) * (0.55 + 0.75 * k) * (0.7 + 0.6 * hs(i, seed + 2)), cx = x + cos(an) * d, cy = y + sin(an) * d * 0.42 - (6 + 14 * hs(i, seed + 3)) * q * s - r * 0.3;
+    ob(g, cx, cy + r * 0.22, r * 1.06, r * 0.9, C[0]); ob(g, cx, cy, r, r * 0.84, C[1]); ob(g, cx - r * 0.22, cy - r * 0.26, r * 0.62, r * 0.48, C[2]); }
   g.restore();
+}
+// 작은 불혀 (더하는 겹 안에서 부른다): 바깥 · 속 두 겹이 흔들린다
+function f1lick(g, x, y, w, h, t, k, c1, c2) {
+  var j, hh, sw;
+  for (j = 0; j < 2; j++) { hh = h * (j ? 0.62 : 1) * (0.7 + 0.3 * Math.abs(sin(t * (5 + k % 3) + k * 1.9 + j))); sw = sin(t * 6 + k * 2.3 + j) * w * 0.5;
+    g.fillStyle = j ? c2 : c1; g.beginPath(); g.moveTo(x - w * (j ? 0.55 : 1), y); g.quadraticCurveTo(x - w * 0.7 + sw * 0.4, y - hh * 0.55, x + sw, y - hh); g.quadraticCurveTo(x + w * 0.7 + sw * 0.4, y - hh * 0.55, x + w * (j ? 0.55 : 1), y); g.fill(); }
+}
+function f1buzz(c, ms) { if (K.G) K.G.buzz(c, ms); }
+// 8.9.30 잔손질: 옛 그림책의 파도처럼 (짙은 테 · 푸른 몸 · 밝은 물결 줄 · 흰 물마루) 박자마다 다른 칼길을 긋는다.
+//   ① 가로로 크게 감는 물결 ② 세로로 도는 물레방아 ③ 솟구쳐 감기는 소용돌이 (각성의 넷째는 땅에 긋는 큰 원과 떠오르는 해).
+//   길잡이(a): n 맞은 박자 수 · at[] 그 시각 · tx ty 맞는 적의 자리(칸) · end 끝난 시각 · cancel 끊김
+var TN = { w: { d: '#0a2a6a', m: '#2a8ae8', l: '#bfe6ff', g: '#3aa8ff' }, f: { d: '#5a0a06', m: '#ff5a1a', l: '#ffd05a', g: '#ff6a1a' } };
+function tnBand(g, P, wf, col) {      // 길을 따라 굵기가 달라지는 띠 (wf(q) = 반 굵기)
+  var n = P.length, i, L = [], R = [], dx, dy, d, w;
+  for (i = 0; i < n; i++) { dx = P[Math.min(n - 1, i + 1)][0] - P[Math.max(0, i - 1)][0]; dy = P[Math.min(n - 1, i + 1)][1] - P[Math.max(0, i - 1)][1]; d = Math.sqrt(dx * dx + dy * dy) || 1; w = wf(i / (n - 1)); L.push([P[i][0] - dy / d * w, P[i][1] + dx / d * w]); R.push([P[i][0] + dy / d * w, P[i][1] - dx / d * w]); }
+  g.fillStyle = col; g.beginPath(); for (i = 0; i < n; i++) g[i ? 'lineTo' : 'moveTo'](L[i][0], L[i][1]); for (i = n - 1; i >= 0; i--) g.lineTo(R[i][0], R[i][1]); g.closePath(); g.fill();
+}
+// 물결 칼길 한 줄: 짙은 테, 몸, 밝은 물결 줄 둘, 머리 쪽의 흰 물마루 (불길이면 바깥으로 타는 불혀)
+function tnRibbon(g, G, P, W, C, fire, t, al, lite) {
+  var n = P.length, i, q, prof = function (k) { return function (q) { return (W * Math.pow(sin(PI * Math.min(1, q * 0.92 + 0.08)), 0.6) + (k > 0 ? 1.5 : 0)) * (k < 0 ? 0.32 : 1); }; };
+  if (n < 3 || !(al > 0)) return;
+  g.save(); g.globalAlpha *= al;
+  tnBand(g, P, prof(1), C.d); tnBand(g, P, prof(0), C.m);
+  g.lineCap = 'round'; g.strokeStyle = C.l; g.lineWidth = 0.9;
+  [-0.5, 0.42].forEach(function (off) { g.beginPath(); for (i = 1; i < n - 1; i++) { var dx = P[i + 1][0] - P[i - 1][0], dy = P[i + 1][1] - P[i - 1][1], d = Math.sqrt(dx * dx + dy * dy) || 1, w = prof(0)(i / (n - 1)) * off; g[i > 1 ? 'lineTo' : 'moveTo'](P[i][0] - dy / d * w, P[i][1] + dx / d * w); } g.stroke(); });
+  tnBand(g, P, prof(-1), '#ffffff');
+  if (fire) { g.globalCompositeOperation = 'lighter'; for (i = 2; i < n - 1; i += lite ? 4 : 2) { q = i / (n - 1); f1lick(g, P[i][0], P[i][1] - 1, 3.4, (7 + 9 * hs(i, 3)) * sin(PI * q), t, i, C.m, C.l); } }
+  else for (i = Math.max(1, Math.floor(n * 0.55)); i < n; i += lite ? 3 : 2) {      // 물마루: 흰 거품 알 (짙은 테가 있다)
+    var dx2 = P[i][0] - P[i - 1][0], dy2 = P[i][1] - P[i - 1][1], d2 = Math.sqrt(dx2 * dx2 + dy2 * dy2) || 1, w2 = prof(0)(i / (n - 1)) + 1.5, r = 1.6 + 2 * hs(i, 5), fx = P[i][0] + dy2 / d2 * w2, fy = P[i][1] - dx2 / d2 * w2;
+    ob(g, fx, fy, r + 0.9, r + 0.9, C.d); ob(g, fx, fy, r, r, '#ffffff'); ob(g, fx + 0.5, fy + 0.5, r * 0.45, r * 0.45, C.l); }
+  g.restore();
+  G.glow(g, P[n - 1][0], P[n - 1][1], W * 2.2, C.g, 0.7 * al);
+}
+// 바닥: 쓰는 이와 맞는 적 사이에 깔리는 물거울과 잔물결 (각성은 달아오른 땅). 끝나면 웅덩이에 물결이 잦아든다 (각성은 그을린 큰 원에 불이 남는다)
+kind('tn_pool', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var a = p.a, G = K.G; if (!G || a.cancel) return;
+  var C = TN[p.fire ? 'f' : 'w'], el = f * p.dur, now = V.gclk, end = a.end != null, ue = end ? now - a.end : 0, fade = 1 - u01((el - p.dur + 1) / 1), t = G.t(V, time), tx = a.tx * 16 + 8, ty = a.ty * 16 + 10, mx = (x + tx) / 2, my = (y + 2 + ty) / 2, k = G.out(el / 0.35), R = 36, i, q;
+  g.save(); g.globalAlpha *= fade;
+  G.soft(g, mx, my, R * 1.5 * k, p.fire ? '#1a0604' : '#061a3a', 0.5 * u01(el / 0.2), 0.6);
+  G.glow(g, mx, my, R * 1.3 * k, C.g, (p.fire ? 0.3 : 0.22) * (0.8 + 0.2 * sin(t * 4)), 0.55);
+  for (i = 0; i < 3; i++) { q = (el * 0.9 + i / 3) % 1; G.ring(g, i ? tx : x, (i ? ty : y + 2), 4 + R * 0.9 * q, p.fire ? C.l : C.l, (1 - q) * 0.5 * k, { w: 1.1, core: false }); }      // 잔물결 (각성은 열기의 고리)
+  for (i = 0; i < Math.min(a.n, 4); i++) { q = (now - a.at[i]) / 0.5; if (q < 1) G.ring(g, tx, ty, 6 + 34 * G.out(q), '#ffffff', (1 - q) * 0.8, { w: 2 * (1 - q) + 0.5 }); }
+  if (!V.lite) { if (p.fire) G.embers(g, mx, my + 8, R * 2, 40, t, 7, C.l, 10, k); else for (i = 0; i < 9; i++) { q = (t * 0.9 + hs(i, 2)) % 1; G.glow(g, mx + (hs(i, 3) - 0.5) * R * 2.2, my + (hs(i, 4) - 0.5) * R * 0.9, 1.5 + 1.5 * sin(PI * q), '#ffffff', 0.8 * sin(PI * q) * k); } }      // 물비늘
+  if (end && p.fire) {      // 그을린 큰 원: 검은 홈에 불씨가 남아 잦아든다
+    q = 1 - u01(ue / 2.2);
+    g.save(); g.translate(tx, ty - 2); g.scale(1, 0.5); g.strokeStyle = '#1a0a08'; g.lineWidth = 4; g.globalAlpha = fade * 0.75; g.beginPath(); g.arc(0, 0, 30, 0, PI2); g.stroke();
+    g.globalCompositeOperation = 'lighter'; g.strokeStyle = C.m; g.lineWidth = 2.2; g.globalAlpha = fade * q; g.beginPath(); g.arc(0, 0, 30, 0, PI2); g.stroke(); g.strokeStyle = C.l; g.lineWidth = 0.8; g.beginPath(); g.arc(0, 0, 30, 0, PI2); g.stroke(); g.restore();
+    g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha *= q;
+    for (i = 0; i < (V.lite ? 6 : 14); i++) { var an = i / 14 * PI2; f1lick(g, tx + cos(an) * 30, ty - 2 + sin(an) * 15, 3.6, (8 + 8 * hs(i, 6)) * (0.4 + 0.6 * q), t, i, C.m, C.l); }
+    g.restore();
+  }
+  g.restore();
+} });
+// 칼길 한 번. cut: 0 가로로 감는 물결 · 1 세로 물레방아 · 2 솟구치는 소용돌이 · 3 땅에 긋는 큰 원
+kind('tn_cut', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G) return;
+  var C = TN[p.fire ? 'f' : 'w'], t = G.t(V, time), tx = x + p.qx * 16, ty = y + p.qy * 16, d = p.dir, an0 = Math.atan2(ty - y, tx - x), D = Math.sqrt((tx - x) * (tx - x) + (ty - y) * (ty - y)), n = V.lite ? 16 : 28, i, P = [];
+  var hq = G.out(u01(f / 0.42)), tq = G.out(u01((f - 0.3) / 0.62)) * 0.96, al = f < 0.6 ? 1 : (1 - f) / 0.4, W = p.cut > 1 ? 6.5 : 5.2;
+  function pt(u) {
+    var an, r;
+    if (p.cut === 0) { an = an0 + d * (u - 0.5) * 2.7; r = D + 7; return [x + cos(an) * r, y - 8 + sin(an) * r * 0.66]; }
+    if (p.cut === 1) { an = -PI / 2 - d * 0.5 + d * u * PI2 * 1.2; return [tx + cos(an) * 12 * (0.7 + 0.3 * u), ty - 15 + sin(an) * 20 * (0.7 + 0.3 * u)]; }
+    if (p.cut === 2) { an = an0 + PI + d * u * PI2 * 1.7; r = 24 * (0.45 + 0.55 * u); return [tx + cos(an) * r, ty - 2 + sin(an) * r * 0.46 - u * 50]; }
+    an = an0 + PI + d * u * PI2 * 1.06; return [tx + cos(an) * 30, ty - 2 + sin(an) * 15];
+  }
+  if (hq <= tq + 0.02) return;
+  for (i = 0; i <= n; i++) P.push(pt(tq + (hq - tq) * i / n));
+  tnRibbon(g, G, P, W, C, p.fire, t, al, V.lite);
+  var h = P[n];
+  if (f < 0.45) { G.flare(g, h[0], h[1], 11, p.fire ? C.l : '#ffffff', 1 - f / 0.45, t * 2); if (!V.lite) G.sparks(g, h[0], h[1], f / 0.45, 3 + p.cut, p.fire ? C.l : C.l, { n: 7, r: 20, up: 0.5, len: 6 }); }
+  if (!p.fire && !V.calmN) for (i = 0; i < (V.lite ? 4 : 10); i++) { var q2 = pt(tq + (hq - tq) * hs(i, 3 + p.cut)), dr = u01(f * 1.8 - hs(i, 5)); g.save(); g.globalAlpha *= al * (1 - dr); ob(g, q2[0] + (hs(i, 7) - 0.5) * 14, q2[1] + 4 + dr * 16, 1.5, 2.4, '#ffffff'); ob(g, q2[0] + (hs(i, 7) - 0.5) * 14, q2[1] + 5 + dr * 16, 1, 1.5, C.l); g.restore(); }      // 떨어지는 물방울
+} });
+// 맞은 자리들 (한 조각이 모두 그린다): 물보라나 불티, 어긋난 칼금 하나씩
+kind('tn_nick', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G, C = TN[p.fire ? 'f' : 'w'], P = p.pts, j; if (!G) return;
+  for (j = 0; j < P.length; j++) { var px = x + P[j][0] * 16, py = y + P[j][1] * 16 - 9, an = p.i * 1.3 + j * 0.8, ca = cos(an) * 13, sa = sin(an) * 9;
+    if (p.fire) { G.glow(g, px, py, 10 + 8 * f, C.m, (1 - f) * 0.8); if (!V.lite) G.sparks(g, px, py, f, j + 2, C.l, { n: 6, r: 18, up: 0.8, len: 6 }); } else G.splash(g, px, py + 8, 11, f, j + p.i, C.l, 0.9);
+    if (f < 0.7) G.streak(g, px - ca, py - sa, px + ca, py + sa, 1.7, '#ffffff', 1 - f / 0.7); }
+} });
+// 끝내기. 기본: 솟는 물기둥과 큰 물보라, 흰 거품의 고리, 그 뒤에 내리는 빗줄기와 물안개. 각성: 떠오르는 해와 화면 위로 솟는 불기둥
+kind('tn_fin', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G) return;
+  var C = TN[p.fire ? 'f' : 'w'], el = f * p.dur, t = G.t(V, time), lite = V.lite, i, q, k, al;
+  if (el < 0.14) G.glow(g, x, y - 8, 60, '#ffffff', (1 - el / 0.14) * 0.7);
+  if (el < 0.75) { q = el / 0.75; G.ring(g, x, y + 4, 10 + 64 * G.out(q), '#ffffff', (1 - q) * (1 - q), { w: 3.4 * (1 - q) + 0.6 }); if (el > 0.08) G.ring(g, x, y + 4, 8 + 48 * G.out((el - 0.08) / 0.67), C.g, (1 - q) * 0.8, { w: 2.2 }); }
+  if (p.fire) {
+    var top = Math.max(120, y + 4 - (V.cam.y - 20)), hh = top * G.back(el / 0.22) * (1 - 0.85 * u01((el - 0.75) / 0.5)), sy = y - 40 - 16 * G.out(el / 0.7), sr;
+    al = 1 - u01((el - 0.8) / 0.45);
+    if (al > 0) { G.pillar(g, x, y + 6, 24 * (0.96 + 0.06 * sin(t * 21)), hh, C.g, al); G.pillar(g, x, y + 6, 12, hh * 0.96, C.l, al * 0.9); }
+    sr = 18 * G.back(el / 0.26) * (1 + 0.25 * u01((el - 0.7) / 0.6)); al = 1 - u01((el - 0.7) / 0.6);      // 해: 번짐 · 붉은 테 · 주황 몸 · 밝은 속, 둘레의 햇살
+    if (al > 0) { G.glow(g, x, sy, sr * 2.6, C.g, 0.55 * al); G.lines(g, x, sy, sr * 1.15, sr * (1.7 + 0.25 * sin(t * 6)), 18, 9, C.l, 0.8 * al, 1);
+      g.save(); g.globalAlpha *= al; ob(g, x, sy, sr + 1.6, sr + 1.6, C.d); ob(g, x, sy, sr, sr, C.m); ob(g, x, sy, sr * 0.78, sr * 0.78, '#ff8a2a'); ob(g, x - sr * 0.12, sy - sr * 0.12, sr * 0.52, sr * 0.52, C.l); g.restore(); G.glow(g, x, sy, sr * 0.8, '#ffffff', 0.6 * al); }
+    if (!lite) { G.embers(g, x, y + 8, 70, 120, t * 2.4, 13, C.l, 16, Math.min(1, el * 6) * (1 - u01((el - 1) / 1))); if (el < 0.9) { G.sparks(g, x, y - 6, el / 0.9, 6, C.l, { n: 16, r: 50, up: 1, len: 9 }); G.debris(g, x, y + 4, el / 0.9, 9, '#5a2a1a', { n: 8, r: 36, h: 24, s: 2.6 }); } }
+    q = u01((el - 0.5) / (p.dur - 0.5)); if (q > 0) f1dust(g, x, y - 6, q, 41, 0.5 * (1 - Math.pow(q, 2)), 1, ['#3a2a2a', '#6a5650', '#a4928a']);
+    return;
+  }
+  al = 1 - u01((el - 0.35) / 0.35); k = G.back(el / 0.2);      // 물기둥
+  if (al > 0) { G.pillar(g, x, y + 6, 18, 86 * k, C.g, al); G.pillar(g, x, y + 6, 8, 76 * k, '#ffffff', al * 0.8); }
+  if (el < 0.9) { G.splash(g, x, y + 4, 34, el / 0.9, 4, C.l, 1); q = G.out(el / 0.6);      // 흰 거품의 고리 (짙은 테)
+    g.save(); g.globalAlpha *= 1 - u01((el - 0.45) / 0.45); for (i = 0; i < (lite ? 8 : 16); i++) { var an = i / 16 * PI2 + hs(i, 2), r = (12 + 34 * q) * (0.9 + 0.2 * hs(i, 3)), br = 2.2 + 2.4 * hs(i, 4), fx = x + cos(an) * r, fy = y + 4 + sin(an) * r * 0.5 - 12 * sin(PI * Math.min(1, el / 0.6)) * hs(i, 5); ob(g, fx, fy, br + 0.9, br + 0.9, C.d); ob(g, fx, fy, br, br, '#ffffff'); } g.restore(); }
+  al = Math.min(1, el * 5) * (1 - u01((el - 1.1) / 0.8));      // 빗줄기: 솟았던 물이 비가 되어 내린다
+  if (al > 0 && !V.calmN) { g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = C.l; g.lineWidth = 1; g.lineCap = 'round'; g.beginPath();
+    for (i = 0; i < (lite ? 10 : 24); i++) { q = (t * 1.9 + hs(i, 6)) % 1; var rx = x + (hs(i, 7) - 0.5) * 96, ry = y - 70 + q * 78; g.moveTo(rx, ry); g.lineTo(rx - 1.5, ry + 7); }
+    g.globalAlpha *= al * 0.7; g.stroke(); g.restore(); }
+  q = u01(el / p.dur); for (i = 0; i < (lite ? 2 : 5); i++) G.soft(g, x + (hs(i, 8) - 0.5) * 60 + sin(t * 0.7 + i) * 4, y + 2 - 6 * q - 8 * hs(i, 9), 16 + 10 * q, '#e8f6ff', 0.32 * sin(PI * Math.min(1, q * 1.15)));      // 물안개
 } });
 [false, true].forEach(function (big) {
   K.reg('tanjiro', big, { motion: big ? '불길 칼로 둘레를 감아 돌고 큰 원 긋기' : '몸을 비틀어 물결 칼로 감아 돌기',
-    cast: function (c) { start(c, big ? '#ff6a1a' : '#3aa8ff', 'back'); c.sfx('charge'); },
-    beat: function (c, i, L) { var d = i % 2 ? -1 : 1; c.fx('tan_wave', { x: c.ux, y: c.uy, r: L && big ? 34 : 24 + i * 3, a0: i * 1.3, dir: d, big: L, fire: big, lean: c.lite, dur: 0.7 });
-      c.sfx(big ? 'fire' : 'water'); c.hits(function (tx, ty) { c.burst(tx, ty - 0.3, big ? ['#ffe08a', '#ff6a1a'] : ['#e8f8ff', '#3aa8ff'], c.lite ? 2 : 5, { spd: 60, up: 30, life: 0.45 }); }, 6); if (L) c.shake(big ? 0.3 : 0.2).stop(0.05); } });
+    cast: function (c) {
+      var B = start(c, big ? '#ff6a1a' : '#3aa8ff', 'back'), T = B[B.length - 1], a = c.tna = { n: 0, at: [], tx: c.cx, ty: c.cy }, s = c.cx < c.ux - 0.05 ? -1 : 1;
+      c.dim(T + 1.4).sfx('charge');
+      c.fx('tn_pool', { x: c.ux, y: c.uy, a: a, fire: big, dur: T + (big ? 2.8 : 2.4) });
+      if (c.u && !c.lite) c.fx('sk2_say', { x: c.ux, y: c.uy, tid: c.u.id, lx: c.ux, ly: c.uy, s: s, T: '후우…', c: big ? ['#3a0a06', '#fff0d0'] : ['#0a2a5a', '#f0faff'], dur: Math.max(0.55, B[0] + 0.3) });
+      c.ring(c.ux, c.uy + 0.3, 30, big ? '#ffd05a' : '#bfe6ff', { dur: 0.4, inv: true });
+      c.light(c.ux, c.uy, 28, big ? '#ff6a1a' : '#3aa8ff', 0.5, 0.3); f1buzz(c, 16);
+    },
+    beat: function (c, i, L) {
+      var a = c.tna || (c.tna = { n: 0, at: [], tx: c.cx, ty: c.cy }), id = c.ids && c.ids[0], q = id != null && c.pos(id) || [a.tx, a.ty], now = c.V.gclk, pts = [], x = c.ux, y = c.uy, C = TN[big ? 'f' : 'w'];
+      a.n = i + 1; a.at[i] = now; a.tx = q[0]; a.ty = q[1];
+      if (L) { a.end = now; c.fx('tn_fin', { x: q[0], y: q[1], fire: big, dur: big ? 2.3 : 2 }); }      // 끝내기의 큰 조각을 먼저
+      c.fx('tn_cut', { x: x, y: y, qx: q[0] - x, qy: q[1] - y, cut: L ? (big ? 3 : 2) : i % 3, dir: i % 2 ? -1 : 1, fire: big, dur: L ? 0.8 : 0.55 });
+      c.hits(function (tx, ty) { pts.push([tx - x, ty - y]); }, 6);
+      if (pts.length) c.fx('tn_nick', { x: x, y: y, pts: pts, i: i, fire: big, dur: 0.45 });
+      c.sfx(big ? 'fire' : 'water').sfx('slash').light(q[0], q[1], 30, C.g, 0.55, 0.25);
+      if (!c.calm) c.pose('spin', 0.22, 3);
+      if (!L) { c.shake(0.13).stop(0.025); f1buzz(c, 24); return; }
+      c.shake(big ? 0.45 : 0.3).stop(big ? 0.09 : 0.06).flash('#ffffff', big ? 0.1 : 0.07).boom('quakeHit').sfx('slam');
+      if (big) c.wash('#ff4a1c', 0.1, 0.9);
+      c.hits(function (tx, ty) { c.burst(tx, ty - 0.3, big ? ['#ffe08a', '#ff6a1a'] : ['#e8f8ff', '#3aa8ff'], c.lite ? 2 : 5, { spd: 60, up: 30, life: 0.45 }); }, 6);
+      f1buzz(c, big ? [80, 40, 150, 40, 100] : [70, 40, 130]);
+      if (big && !c.calm) [0.25, 0.5].forEach(function (t, j) { c.at(t, function (c2) { if (!a.cancel) c2.shake(0.2 - 0.06 * j); }); });
+    },
+    cancel: function (c) { if (c.tna) c.tna.cancel = true; } });
 });
 // ───────── 존 스노우 · 눈보라에 솟은 얼음 능선을 한칼에 가른다 ─────────
 // 칸마다 갈라진 빙판. 얼음 아래로 물결이 지나가고, 실제 자리가 걷히면 눈발도 멎는다.
@@ -639,41 +765,261 @@ kind('lf_fists', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
     }
   });
 } });
+// ── 8.9.30 잔손질: 주먹 하나가 아니라 주먹 구름이 보이게 (잔상 주먹과 늘어난 팔), 발밑과 맞는 자리의 땅, 끝내기의 큰 터짐과 오래 남는 먼지 ──
+//   한 기술에 길잡이(a) 하나: n 맞은 박자 수 · at[] 그 시각 · tid 지금 맞는 적 · end 끝난 시각 · hx hy ang 마지막에 맞은 자리와 방향 · cancel 끊김
+// 바닥: 디딘 발의 먼지, 맞는 자리의 그늘과 테, 박자마다 깊어지는 금. 끝난 뒤에는 밀려난 쪽으로 패인 골 (불주먹은 타는 길)
+kind('lf_stage', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var a = p.a, G = K.G; if (!G || a.cancel) return;
+  var C = p.fire ? ember : honey, now = V.gclk, el = f * p.dur, end = a.end != null, ue = end ? now - a.end : 0, fade = 1 - u01((el - p.dur + 0.9) / 0.9), t = G.t(V, time), o, i, q;
+  if (!end) { p.tid = a.tid; o = at(V, p); o = [o[0], o[1] + 4]; } else o = [a.hx * 16 + 8, a.hy * 16 + 8];
+  if (el < 0.5) { q = el / 0.5; G.ring(g, x, y + 5, 5 + 24 * G.out(q), '#ffffff', (1 - q) * 0.7, { w: 1.4 }); if (!V.lite) G.puff(g, x, y + 7, q, 3, '#d8cdb4', 0.55, { n: 6, r: 20, s: 5, rise: 3, flat: 1 }); }
+  g.save(); g.globalAlpha *= fade;
+  G.soft(g, o[0], o[1] + 2, 24 + 3 * a.n, '#0a0406', (0.2 + 0.07 * a.n) * u01(el / 0.18), 0.46);
+  if (p.fire) G.glow(g, o[0], o[1] + 2, 20 + 4 * a.n, C[3], (0.12 + 0.07 * a.n) * (end ? 1 - u01(ue / 1.6) : 1), 0.46);
+  if (!end) G.ring(g, o[0], o[1] + 1, 15 - 2.5 * Math.abs(sin(t * 9)), p.fire ? C[4] : '#ffffff', 0.55 * u01(el / 0.15), { w: 1.2 });
+  if (a.n) G.crack(g, o[0], o[1] - 3, 9 + 5 * a.n, 7, Math.min(1, 0.4 + 0.15 * a.n), p.fire ? C[3] : null);
+  if (end) {
+    var L = (20 + p.kn * 16) * G.out(ue * 5), ca = cos(a.ang), sa = sin(a.ang);
+    fr(g, o[0], o[1] + 1, a.ang, function () {      // 밀려난 쪽으로 패인 골: 그늘 · 흙 · 밝은 턱
+      g.scale(1, 0.62 + 0.38 * Math.abs(ca));
+      G.soft(g, L * 0.5, 0, L * 0.75, p.fire ? '#140606' : '#2a1c0e', 0.5, 0.3);
+      poly(g, [[-5, -3.4], [L, -5], [L + 10, 0], [L, 5], [-5, 3.4]], p.fire ? '#1a0a08b0' : '#5a402890');
+      poly(g, [[-3, -1.6], [L, -2.6], [L + 6, 0], [L, 2.6], [-3, 1.6]], p.fire ? '#3a1410d0' : '#3a2816b0');
+      if (p.fire) G.glow(g, L * 0.5, 0, L * 0.7, C[3], 0.5 * (1 - u01(ue / 2)), 0.25); else poly(g, [[0, -3.2], [L, -4.8], [L, -4], [0, -2.6]], '#d8c89cb0');
+    });
+    if (p.fire && ue < 2.2) {      // 타는 길: 불혀가 잦아들고 불티가 오른다
+      q = 1 - u01((ue - 0.5) / 1.7);
+      g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha *= q;
+      for (i = 0; i < (V.lite ? 3 : 7); i++) { var d = (i + 0.5) / 7 * (L + 8); f1lick(g, o[0] + ca * d + (hs(i, 3) - 0.5) * 5, o[1] + 3 + sa * d, 4.4, (11 + 9 * hs(i, 5)) * (0.5 + 0.5 * q), t, i, C[3], C[5]); }
+      g.restore();
+      if (!V.lite) G.embers(g, o[0] + ca * L * 0.5, o[1] + 4 + sa * L * 0.5, L + 24, 40, t, 9, C[4], 9, q);
+    }
+  }
+  g.restore();
+} });
+// 주먹 구름: 박자마다 잔상 주먹 여섯이 늘어난 팔 끝에서 엇갈려 꽂힌다. 맞는 자리마다 별빛, 쓰는 이의 몸에서는 김이 오른다
+kind('lf_cloud', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var a = p.a, G = K.G, u = V.vu[p.uid]; if (!G || a.cancel || !u || u.gone || u.dying >= 0 || u.u && u.u.dead) return;
+  var C = p.fire ? ember : honey, now = V.gclk, el = f * p.dur, end = a.end != null, lite = V.lite || V.calmN, t = G.t(V, time), o, i, j, q, age;
+  if (!end) { p.tid = a.tid; o = at(V, p); } else o = [a.hx * 16 + 8, a.hy * 16 + 4];
+  var dx = o[0] - x, dy = o[1] + 4 - y, D = Math.sqrt(dx * dx + dy * dy) || 1, img = hand(false, C);
+  if (!end || now - a.end < 0.3) fr(g, x, y - 11, Math.atan2(dy, dx), function () {
+    if (dx < 0) g.scale(1, -1);
+    for (i = 0; i < Math.min(a.n, 4); i++) {
+      age = now - a.at[i]; if (age < 0 || age > 0.4) continue;
+      q = age / 0.3; if (q < 1) { G.ring(g, D, 0, 6 + 24 * G.out(q), C[5], (1 - q) * 0.9, { w: 2.2 * (1 - q) + 0.5, sq: 1 }); if (!lite) G.sparks(g, D, 0, q, i + 3, C[5], { n: 8, r: 30, grav: 0, up: 0, len: 7 }); }
+      for (j = 0; j < (lite ? 3 : 6); j++) {
+        q = u01((age - j * 0.024) / 0.22); if (q <= 0 || q >= 1) continue;
+        var z = (hs(j, i * 7 + 1) - 0.5) * 40, th = G.out(Math.min(1, q / 0.42)), back = q > 0.42 ? (q - 0.42) / 0.58 : 0, d = D - 13 - (1 - th) * D * 0.6 - back * 22, al = 0.92 * (1 - back * back), bend = z * 1.5 + (j % 2 ? 7 : -7);
+        g.save(); g.globalAlpha *= al; g.lineCap = 'round';
+        [[4.6, C[0]], [3, C[3]], [0.9, C[5]]].forEach(function (s) { g.strokeStyle = s[1]; g.lineWidth = s[0]; g.beginPath(); g.moveTo(0, z * 0.08); g.quadraticCurveTo(d * 0.42, bend, d - 10, z); g.stroke(); });      // 늘어난 팔: 먹 · 살빛 · 밝은 줄
+        g.translate(d, z); g.rotate((j % 2 ? 1 : -1) * 0.12); g.scale(0.8, 0.8); g.imageSmoothingEnabled = false; g.drawImage(img, -15, -12);
+        g.restore();
+        if (back <= 0) G.streak(g, d - 40 - 14 * hs(j, i), z, d - 9, z, p.fire ? 4.2 : 2, p.fire ? C[3] : '#ffffff', (p.fire ? 0.75 : 0.5) * th);      // 주먹 뒤의 바람 (불주먹은 불꼬리)
+        if (q > 0.36 && q < 0.8) G.flare(g, D - 2 + (hs(j, i + 9) - 0.5) * 12, z * 0.62, 10 + 5 * hs(j, 2), p.fire ? C[4] : C[5], 1 - (q - 0.36) / 0.44, j * 0.7);      // 꽂힌 자리의 별빛
+      }
+    }
+  });
+  if (!a.n && !V.calmN) {      // 여는 장면: 한 팔을 등 뒤 멀리까지 늘인다. 팽팽한 떨림, 뒤로 쓸리는 먼지, 모여드는 바람
+    q = u01(el / p.wind); var k2 = G.out(q), Ls = 16 + 62 * k2, tr = sin(time * 70) * 1.2 * q;
+    fr(g, x, y - 11, Math.atan2(dy, dx), function () {
+      if (dx < 0) g.scale(1, -1);
+      g.save(); g.lineCap = 'round'; g.globalAlpha *= u01(q * 5);
+      [[5.2 - 2 * k2, C[0]], [3.6 - 1.6 * k2, C[3]], [1, C[5]]].forEach(function (s) { g.strokeStyle = s[1]; g.lineWidth = s[0]; g.beginPath(); g.moveTo(-2, -2); g.quadraticCurveTo(-Ls * 0.5, -9 + tr, -Ls, -5 + tr * 0.5); g.stroke(); });
+      g.translate(-Ls - 8, -5 + tr * 0.5); g.scale(-0.95, 0.95); g.imageSmoothingEnabled = false; g.drawImage(img, -15, -12); g.restore();
+      for (i = 0; i < (lite ? 3 : 7); i++) { var lx = -Ls * (0.2 + 0.8 * hs(i, 21)), ly = (hs(i, 22) - 0.5) * 30; G.streak(g, lx + 26 * (1 - q), ly, lx - 8, ly, 1.4, '#ffffff', 0.45 * q); }
+      G.flare(g, -Ls - 10, -5, 8 + 10 * q, p.fire ? C[3] : C[5], q * 0.9, time * 3);
+    });
+    G.lines(g, x, y - 11, 14 + 46 * (1 - k2), 30 + 70 * (1 - k2), 12, 5, p.fire ? C[4] : '#ffffff', 0.2 + 0.45 * q, 0.8);
+    if (p.fire) G.glow(g, x, y - 11, 12 + 16 * q, C[3], 0.35 + 0.4 * q);
+  }
+  q = Math.min(1, el / 0.25) * (1 - u01((el - p.dur + 0.8) / 0.8));      // 달아오른 몸에서 오르는 김 (불주먹은 열기)
+  for (i = 0; i < (lite ? 3 : 7); i++) { var r = (t * 0.7 + hs(i, 11)) % 1; G.soft(g, x + (hs(i, 12) - 0.5) * 16 + sin(t * 2 + i) * 2, y - 8 - r * 30, 4 + 5 * r, p.fire ? '#ffb070' : '#ffe2e2', 0.42 * q * sin(PI * r)); }
+  if (p.fire && !lite) G.embers(g, x, y + 2, 22, 34, t, 5, C[4], 5, q);
+} });
+// 끝내기: 만화 같은 별 모양 터짐, 밀어내는 쪽으로 뻗는 바람 줄기와 고리, 튀는 흙. 불주먹은 손바닥에서 불기둥이 옆으로 뻗는다. 먼지는 오래 남아 천천히 걷힌다
+kind('lf_blast', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G) return;
+  var C = p.fire ? ember : honey, el = f * p.dur, ca = cos(p.a), sa = sin(p.a), lite = V.lite, t = G.t(V, time), hy = y - 12, i, k, q, L, al;
+  var DC = p.fire ? ['#3a2a2a', '#6a5650', '#a4928a'] : null;
+  q = u01(el / (p.dur - 0.1));                                                                   // 먼지 (별 뒤에 깔린다)
+  for (i = 2; i >= 0; i--) { var d = 16 + i * 15, tt = u01((el - 0.04 - i * 0.05) / (p.dur - 0.5)); if (d > p.kn * 16 + 22 || tt <= 0) continue; f1dust(g, x + ca * d, y + 2 + sa * d * 0.8, tt, 21 + i, 0.7 * (1 - Math.pow(tt, 2.2)), 0.7, DC); }
+  f1dust(g, x, y + 3, q, 61, 0.8 * (1 - Math.pow(q, 2.4)), 1.3, DC);
+  if (p.fire && el < 0.62) {                                                                     // 옆으로 뻗는 불기둥
+    L = (p.kn * 16 + 36) * G.out(el / 0.14); al = 1 - u01((el - 0.24) / 0.38);
+    G.beam(g, x - ca * 10, hy - sa * 10, x + ca * L, hy + sa * L, 7.5, C[3], al, t); G.beam(g, x - ca * 6, hy - sa * 6, x + ca * L, hy + sa * L, 3, C[5], al, t + 1);
+    g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha *= al;
+    for (i = 0; i < (lite ? 4 : 9); i++) { k = (i + 0.5) / 9 * L; f1lick(g, x + ca * k, hy + sa * k + 5, 5, 15 + 11 * hs(i, 2), t, i, C[3], C[5]); }
+    g.restore();
+  }
+  if (p.fire && el < 1.5) G.fire(g, x, y + 4, 26, 40 * (1 - el / 1.5), t, 5, 1 - u01((el - 0.9) / 0.6));
+  if (el < 0.5) {
+    al = 1 - el / 0.5;
+    for (i = 0; i < (lite ? 5 : 11); i++) { var an = p.a + ((i + hs(i, 6) * 0.6) / 11 - 0.5) * 1.5, r0 = 16 + (38 + 40 * hs(i, 7)) * G.out(el / 0.3), r1 = r0 + 22 + 26 * hs(i, 8); G.streak(g, x + cos(an) * r0, hy + sin(an) * r0 * 0.85, x + cos(an) * r1, hy + sin(an) * r1 * 0.85, 2.4, i % 3 ? '#ffffff' : C[4], al * al); }      // 밀어내는 쪽의 바람 줄기
+  }
+  if (el < 0.44) {                                                                               // 별 모양 터짐: 먹 · 빛깔 · 흰 심
+    k = V.calmN ? 1 : G.back(el / 0.13); al = el < 0.2 ? 1 : 1 - (el - 0.2) / 0.24;
+    g.save(); g.globalAlpha *= al; g.translate(x + ca * 4, hy + sa * 4); g.rotate(p.a); g.scale(1.3 * k, k);
+    [[34, C[0]], [31, p.fire ? C[3] : C[4]], [21, p.fire ? C[5] : C[5]], [12, C[6]]].forEach(function (S2) { g.fillStyle = S2[1]; g.beginPath(); for (i = 0; i < 20; i++) { var r = S2[0] * (i % 2 ? 0.5 : 0.8 + 0.4 * hs(i, 4)), a2 = i / 20 * PI2; g[i ? 'lineTo' : 'moveTo'](cos(a2) * r, sin(a2) * r); } g.closePath(); g.fill(); });
+    g.restore();
+  }
+  if (el < 0.6) G.hit(g, x, hy, 32, el / 0.6, p.fire ? C[4] : C[5], 3);
+  if (el < 0.7) { q = el / 0.7; G.ring(g, x, y + 4, 10 + 66 * G.out(q), '#ffffff', (1 - q) * (1 - q), { w: 3.4 * (1 - q) + 0.6 }); if (el > 0.08) G.ring(g, x, y + 4, 8 + 50 * G.out((el - 0.08) / 0.62), p.fire ? C[3] : C[4], (1 - q) * 0.7, { w: 2 }); }
+  if (!lite && el < 0.8) { G.sparks(g, x, hy, el / 0.8, 5, C[5], { n: 14, r: 44, up: 0.55, len: 9 }); G.debris(g, x, y + 2, el / 0.8, 8, p.fire ? '#5a2a1a' : '#8a7456', { n: 9, r: 36, h: 24, s: 2.8 }); }
+} });
 function cut(c) { if (c.lf) c.lf.t = c.lf.dur; }
 [false, true].forEach(function (big) {
   function strike(c, i, L) {
     cut(c);
-    var id = c.ids && c.ids[0], q = id != null ? c.pos(id) : [c.cx, c.cy], B = c.S.beats;
+    var id = c.ids && c.ids[0], q = id != null ? c.pos(id) : [c.cx, c.cy], B = c.S.beats, a = c.lfa;
     if (!q || !c.u) return;
     var span = L ? 0.4 : B[i + 1] - (B[i] || 0);
+    if (L) c.fx('lf_blast', { x: q[0], y: q[1], a: Math.atan2(q[1] - c.uy, q[0] - c.ux), fire: big, kn: big ? 2 : 1, dur: big ? 2.5 : 2.1 });      // 끝내기의 큰 조각을 먼저
     c.lf = c.fx('lf_fists', { x: c.ux, y: c.uy, uid: c.u.id, tid: id, lx: q[0], ly: q[1], i: i, fin: L, fire: big, lean: c.lite, span: span, dur: L ? span : span + 0.12, d: L ? 0 : c.V.gdt });
     if (i < 0) return;
-    c.sfx('punch').shake(L ? (big ? 0.34 : 0.26) : 0.1);
-    if (L) { c.stop(0.06); c.burst(q[0], q[1] - 0.3, big ? ['#ff6a1a', '#ffe08a'] : ['#ffd0a8', '#ffffff'], c.lite ? 4 : 8, { spd: 80, up: 20, life: 0.4 }); }
+    if (a) { a.n = i + 1; a.at[i] = c.V.gclk; a.tid = id; if (L) { a.end = c.V.gclk; a.hx = q[0]; a.hy = q[1]; a.ang = Math.atan2(q[1] - c.uy, q[0] - c.ux); } }
+    c.sfx('punch').light(q[0], q[1], 26, big ? '#ff8a2a' : '#ffe8a2', 0.5, 0.2);
+    if (!L) { c.shake(0.12).stop(0.02); f1buzz(c, 22); c.burst(q[0], q[1] - 0.4, big ? ['#ff6a1a', '#ffe08a'] : ['#ffe8a2', '#ffffff'], c.lite ? 2 : 4, { spd: 70, up: 24, life: 0.3 }); return; }
+    c.shake(big ? 0.45 : 0.32).stop(big ? 0.09 : 0.07).flash('#ffffff', big ? 0.1 : 0.08).boom('quakeHit').sfx('slam').light(q[0], q[1], 40, big ? '#ff6a1a' : '#fff4c8', 0.75, 0.5);
+    if (big) { c.wash('#ff4a1c', 0.1, 0.8); c.sfx('fire'); }
+    c.burst(q[0], q[1] - 0.3, big ? ['#ff6a1a', '#ffe08a'] : ['#ffd0a8', '#ffffff'], c.lite ? 4 : 8, { spd: 80, up: 20, life: 0.4 });
+    f1buzz(c, big ? [80, 40, 150, 40, 90] : [80, 40, 150]);
+    if (!c.calm) [0.3, 0.6].forEach(function (t, j) { c.at(t, function (c2) { if (!a || !a.cancel) c2.shake(0.14 - 0.05 * j); }); });      // 먼지가 걷히는 동안 땅이 잠깐 더 운다
   }
   K.reg('luffy', big, { motion: big ? '불붙은 주먹 구름을 퍼붓기' : '고무 팔로 주먹 구름을 퍼붓기',
-    cast: function (c) { start(c, '#ff3a2a', 'back'); c.sfx('charge'); strike(c, -1, false); },
-    beat: strike, cancel: cut });
+    cast: function (c) {
+      var B = start(c, '#ff3a2a', 'back'), T = B[B.length - 1], a = c.lfa = { n: 0, at: [], tid: null }, s = c.cx < c.ux - 0.05 ? -1 : 1;
+      c.dim(T + 1.3).sfx('charge');
+      c.fx('lf_stage', { x: c.ux, y: c.uy, lx: c.cx, ly: c.cy, a: a, fire: big, kn: big ? 2 : 1, dur: T + (big ? 2.6 : 2.2) });
+      if (c.u) c.fx('lf_cloud', { x: c.ux, y: c.uy, uid: c.u.id, lx: c.cx, ly: c.cy, a: a, fire: big, wind: B[0], dur: T + 1.5 });
+      if (c.u && !c.lite) c.fx('sk2_say', { x: c.ux, y: c.uy, tid: c.u.id, lx: c.ux, ly: c.uy, s: s, T: big ? '타올라라!' : '간다!', c: big ? ['#3a0a06', '#fff0d0', '#3a0a06'] : null, dur: Math.max(0.6, T) });
+      c.light(c.ux, c.uy, 26, big ? '#ff6a1a' : '#ffe0a0', 0.5, 0.3); f1buzz(c, 18);
+      strike(c, -1, false);
+    },
+    beat: strike, cancel: function (c) { cut(c); if (c.lfa) c.lfa.cancel = true; } });
 });
 })();
 
 // ───────── 나루토 · 펑 터지는 연기와 회오리 주먹 ─────────
-kind('nr_pop', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var w = V.vu[p.uid], a = 1 - f, k = out(u01(f / 0.35)), i; if (w) w.alpha = Math.min(1, Math.max(0.02, (f - 0.15) / 0.3));
-  g.save(); for (i = 0; i < 7; i++) { var an = i * PI2 / 7, r = 6 + k * 10; g.globalAlpha = a * 0.85; ob(g, x + cos(an) * r, y - 8 + sin(an) * r * 0.6 - k * 4, 6 * (1 - f * 0.5), 5 * (1 - f * 0.5), i % 2 ? '#f4f0e8' : '#d8d4cc'); } g.restore();
+// 8.9.30 잔손질: 나뭇잎이 도는 둘레(범위) → 펑 터지는 연기와 사방에서 꽂히는 주황 줄기 → 손에서 자라는 회오리 구슬 → 갈아 내는 큰 구슬과 패인 소용돌이 자국 → 흩날리는 나뭇잎.
+//   길잡이(a): s 보는 쪽 · g0 gap 구슬을 모으기 시작한 때와 길이 · end 터진 때 · ix iy 터진 자리(칸) · cancel 끊김
+var NR = { a: '#3a8aff', b: '#9ad4ff', d: '#0c2c7a', o: '#ff9a2a', g: '#ffd23a' };
+// 회오리 구슬: 바깥 번짐 · 푸른 몸(속이 밝다) · 엇갈려 도는 흰 줄 · 둘레를 감는 바람 (각성은 금빛 바람)
+function nrBall(g, G, x, y, R, t, al, gold) {
+  if (!(al > 0) || !(R > 0.5)) return; var i, gr, r, a0;
+  G.glow(g, x, y, R * 2.6, gold ? NR.o : NR.a, 0.5 * al);
+  g.save(); g.globalAlpha *= al;
+  gr = g.createRadialGradient(x - R * 0.25, y - R * 0.3, R * 0.1, x, y, R); gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.35, NR.b); gr.addColorStop(0.8, NR.a); gr.addColorStop(1, NR.d);
+  g.fillStyle = gr; g.beginPath(); g.arc(x, y, R, 0, PI2); g.fill();
+  g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; g.strokeStyle = '#ffffff';
+  for (i = 0; i < 7; i++) { r = R * (0.22 + 0.11 * i); a0 = t * (13 - i) * (i % 2 ? 1 : -1) + i * 1.7; g.globalAlpha = al * (0.9 - i * 0.08); g.lineWidth = Math.min(2.6, Math.max(0.7, R * 0.09)); g.beginPath(); g.arc(x, y, r, a0, a0 + 1.6 + 0.2 * i); g.stroke(); }
+  g.strokeStyle = gold ? NR.g : NR.b; for (i = 0; i < 4; i++) { a0 = -t * 9 + i * PI / 2; g.globalAlpha = al * 0.6; g.lineWidth = Math.min(2.4, Math.max(0.8, R * 0.12)); g.beginPath(); g.ellipse(x, y, R * 1.35, R * (0.5 + 0.2 * (i % 2)), i * 0.8 + t * 2, a0, a0 + 1.1); g.stroke(); }
+  g.restore(); G.glow(g, x, y, R * 0.7, '#ffffff', al);
+}
+function nrLeaf(g, x, y, an, s) { fr(g, x, y, an, function () { g.scale(s, s); lens(g, -3.6, 3.6, 1.9, '#1e5a16'); lens(g, -3, 3, 1.2, '#5aa83a'); lens(g, -2.4, 1, 0.5, '#b6e88a'); }); }
+// 분신이 나타나는 연기: 흰 섬광, 세 빛깔 연기 덩이, 퍼지는 고리 (분신의 몸은 연기 속에서 서서히 드러난다)
+kind('nr_pop', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var w = V.vu[p.uid], G = K.G, i; if (w) w.alpha = Math.min(1, Math.max(0.02, (f - 0.15) / 0.3)); if (!G) return;
+  if (f < 0.3) { G.glow(g, x, y - 8, 12 + 40 * f, '#ffffff', (1 - f / 0.3) * 0.9); G.lines(g, x, y - 8, 6 + 30 * f, 14 + 50 * f, 8, 3, '#ffffff', 1 - f / 0.3, 0.8); }
+  G.ring(g, x, y + 4, 4 + 18 * G.out(f), '#ffffff', (1 - f) * (1 - f), { w: 1.6 });
+  f1dust(g, x, y - 3, f, 5 + (p.uid % 7 || 0), 0.95 * (1 - Math.pow(f, 2)), 0.9, ['#aaa8b4', '#e4e2ea', '#ffffff']);
 } });
-kind('nr_rasen', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a = f < 0.7 ? 1 : (1 - f) / 0.3, R = (p.big ? 14 : 10) * (0.6 + 0.4 * out(u01(f / 0.3))), t = V.calmN ? 0 : time * 14, i, cy = y - 12 - (p.big ? (1 - u01(f / 0.5)) * 40 : 0);
-  g.save(); g.globalAlpha = a * 0.4; ob(g, x, cy, R + 8, R + 8, '#7ac8ff'); g.globalAlpha = a; ob(g, x, cy, R, R, '#3a8aff'); ob(g, x, cy, R * 0.6, R * 0.6, '#cfeaff');
-  g.strokeStyle = '#ffffff'; g.lineWidth = 1.4; for (i = 0; i < 4; i++) { g.beginPath(); g.arc(x, cy, R * (0.3 + i * 0.18), t + i * 1.4, t + i * 1.4 + 2.2); g.stroke(); }
+// 바닥: 둘레(2칸)를 도는 나뭇잎과 테. 구슬을 모으면 나뭇잎이 안으로 빨려 들고, 터진 자리에는 갈려 패인 소용돌이 자국이 남는다
+kind('nr_field', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var a = p.a, G = K.G; if (!G || a.cancel) return;
+  var el = f * p.dur, now = V.gclk, end = a.end != null, ue = end ? now - a.end : 0, fade = 1 - u01((el - p.dur + 0.9) / 0.9), t = G.t(V, time), R = 40, k = G.out(el / 0.3), gq = a.g0 != null && !end ? u01((now - a.g0) / a.gap) : 0, i, n = V.lite ? 7 : 14;
+  g.save(); g.globalAlpha *= fade;
+  G.soft(g, x, y, R * 1.55 * k, '#050a16', 0.42 * u01(el / 0.2) * (end ? 1 - u01(ue / 1.3) : 1));
+  if (!end) { G.ring(g, x, y, R * k, NR.o, 0.5 + 0.3 * gq, { w: 1.3 + gq, sq: 1 }); G.ring(g, x, y, R * k * (1 - 0.72 * gq), p.big ? NR.g : NR.b, 0.5 * gq, { w: 1.2, sq: 1, core: false }); }
+  if (!end || ue < 0.5) for (i = 0; i < n; i++) {      // 도는 나뭇잎 (터지면 바깥으로 날린다)
+    var an = i / n * PI2 + t * (1.6 + 0.8 * hs(i, 2)) + gq * 3, r = R * k * (0.55 + 0.45 * hs(i, 3)) * (1 - 0.6 * gq * gq) + (end ? 90 * G.out(ue / 0.5) : 0);
+    g.save(); g.globalAlpha *= end ? 1 - ue / 0.5 : u01(el / 0.25); nrLeaf(g, x + cos(an) * r, y + sin(an) * r * 0.9, an + 1.9 + sin(t * 5 + i), 0.8 + 0.5 * hs(i, 4)); g.restore();
+  }
+  if (end) {
+    var ix = a.ix * 16 + 8, iy = a.iy * 16 + 10, S2 = p.big ? 1.7 : 1, gk = G.out(ue / 0.25), lit = 1 - u01(ue / 1.4);
+    G.soft(g, ix, iy, 34 * S2 * gk, '#0a0a10', 0.6, 0.6);
+    g.save(); g.translate(ix, iy); g.scale(1, 0.58); g.lineCap = 'round';
+    for (i = 0; i < 6; i++) { var rr = (6 + i * 5) * S2 * gk, a0 = hs(i, 7) * PI2 + i * 0.9;      // 갈린 자국: 어두운 홈 · 밝은 턱 · 식어 가는 푸른 빛
+      g.globalAlpha = fade * 0.55; g.strokeStyle = '#2a2420'; g.lineWidth = 1.8; g.beginPath(); g.arc(0, 0, rr, a0, a0 + 2.2 + 0.5 * hs(i, 8)); g.stroke();
+      g.strokeStyle = '#8a7a66'; g.lineWidth = 0.8; g.beginPath(); g.arc(0, 1.4, rr, a0 + 0.2, a0 + 1.9); g.stroke();
+      if (lit > 0) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha *= lit * 0.8; g.strokeStyle = NR.a; g.lineWidth = 1.6; g.beginPath(); g.arc(0, 0, rr, a0, a0 + 2.2); g.stroke(); g.restore(); } }
+    g.restore();
+    if (lit > 0) G.glow(g, ix, iy, 30 * S2, NR.a, 0.4 * lit, 0.6);
+  }
   g.restore();
+} });
+// 사방에서 달려드는 분신: 적마다 주황 줄기 둘이 엇갈려 지나가고 그 자리에 별빛이 터진다 (한 조각이 모두 그린다)
+kind('nr_rush', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G, P = p.pts, j, m; if (!G) return;
+  for (j = 0; j < P.length; j++) {
+    var tx = x + P[j][0] * 16, ty = y + P[j][1] * 16 - 10, b = hs(j, 3) * PI2;
+    for (m = 0; m < 2; m++) { var an = b + m * 1.9 + 0.3, h = -36 + 74 * G.out(u01((f - m * 0.12) / 0.4)), tl = -36 + 66 * G.out(u01((f - m * 0.12 - 0.22) / 0.5)), ca = cos(an), sa = sin(an) * 0.75;
+      if (h > tl + 1) G.streak(g, tx + ca * tl, ty + sa * tl, tx + ca * h, ty + sa * h, 3, NR.o, 1 - u01((f - 0.65) / 0.35));
+      if (f < 0.35 && !V.lite) G.puff(g, tx - ca * 36, ty - sa * 36 + 8, f / 0.35, j * 3 + m, '#ffffff', 0.5, { n: 3, r: 8, s: 5 }); }
+    if (f > 0.14) G.hit(g, tx, ty, 10, u01((f - 0.14) / 0.7), '#ffc46a', j + 1);
+  }
+} });
+// 회오리 구슬: 손끝에서 자라고 (각성은 머리 위 높이 떠올라 커진다), 박자에 꽂혀 크게 부풀며 갈아 낸다. 그 뒤 바람이 풀리고 나뭇잎이 흩날린다
+kind('nr_orb', { L: 1, ink: true, draw: function (g, p, f, time, V) {
+  var a = p.a, G = K.G, u = V.vu[p.tid]; if (!G || a.cancel || !u || u.gone || u.dying >= 0) return;
+  var o = at(V, p), now = V.gclk, el = f * p.dur, end = a.end != null, ue = end ? now - a.end : 0, t = G.t(V, time), lite = V.lite, big = p.big, hx = o[0] + a.s * 9, hy = o[1] - 8, i, q, R;
+  if (a.g0 == null) {      // 여는 장면: 맞댄 손끝의 빛과 모여드는 바람
+    q = u01(el / 0.3); G.flare(g, o[0] + a.s * 3, o[1] - 10, 6 + 8 * q, NR.g, 0.9 * q, t * 2); G.lines(g, o[0], o[1] - 8, 12 + 36 * (1 - q), 22 + 54 * (1 - q), 10, 4, '#ffffff', 0.5 * q, 0.8); return;
+  }
+  if (!end) {
+    q = u01((now - a.g0) / a.gap); var k = G.io(q); R = big ? 4 + 15 * k : 2.5 + 7.5 * k; if (big) { hx = o[0]; hy = o[1] - 18 - 44 * k; }
+    G.pool(g, o[0], o[1] + 6, 18 + 14 * k, NR.a, 0.5 * k);
+    G.lines(g, hx, hy, R + 4 + 30 * (1 - k), R + 12 + 52 * (1 - k), lite ? 8 : 16, 6, NR.b, 0.25 + 0.55 * q, 1);
+    if (!lite) for (i = 0; i < 8; i++) { var r2 = (t * 1.4 + hs(i, 5)) % 1, an = hs(i, 6) * PI2 + t * 4; nrLeaf(g, hx + cos(an) * (R + 40 * (1 - r2)), hy + sin(an) * (R + 40 * (1 - r2)) * 0.8, an + 2, 0.7); }      // 빨려 드는 나뭇잎
+    nrBall(g, G, hx, hy, R, t, 1, big);
+    if (q > 0.8) G.flare(g, hx, hy, R + 30 * (q - 0.8), '#ffffff', (q - 0.8) / 0.2, 0.3);
+    return;
+  }
+  var ix = a.ix * 16 + 8, iy = a.iy * 16 + 2, S2 = big ? 1.75 : 1, R0 = big ? 19 : 10, grow = G.out(ue / 0.22), al = 1 - u01((ue - 0.32) / 0.5);
+  if (big && ue < 0.5) { G.beam(g, ix, iy - 150 * (1 - u01(ue / 0.1)) - 60, ix, iy, 9 * (1 - ue / 0.5), NR.b, 1 - ue / 0.5, t); }      // 하늘에서 내리꽂힌 자취
+  if (ue < 1.3) {      // 갈아 내는 바람: 납작한 고리들이 엇갈려 돌며 풀린다
+    g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; g.translate(ix, iy + 6);
+    for (i = 0; i < (lite ? 5 : 10); i++) { var rr = (14 + i * 5.5) * S2 * (0.5 + 0.5 * grow) * (1 + 0.5 * ue), a1 = t * (9 - i * 0.5) * (i % 2 ? 1 : -1) + i * 2.1;
+      g.globalAlpha = (1 - ue / 1.3) * (0.85 - i * 0.05); g.strokeStyle = i % 3 === 0 ? '#ffffff' : big && i % 3 === 1 ? NR.g : NR.b; g.lineWidth = 2.2 - i * 0.12; g.beginPath(); g.ellipse(0, -i * 2.4 * S2, rr, rr * 0.42, 0, a1, a1 + 1.5 + 0.5 * hs(i, 9)); g.stroke(); }
+    g.restore();
+  }
+  nrBall(g, G, ix, iy, R0 * (1 + 1.5 * grow), t, al, big);
+  if (ue < 0.16) G.glow(g, ix, iy, 70 * S2, '#ffffff', (1 - ue / 0.16) * 0.8);
+  if (ue < 0.7) { q = ue / 0.7; G.ring(g, ix, iy + 6, (10 + 62 * G.out(q)) * S2, '#ffffff', (1 - q) * (1 - q), { w: 3.6 * (1 - q) + 0.6 }); if (ue > 0.09) G.ring(g, ix, iy + 6, (8 + 48 * G.out((ue - 0.09) / 0.61)) * S2, big ? NR.g : NR.b, (1 - q) * 0.8, { w: 2.2 }); G.lines(g, ix, iy, (18 + 30 * G.out(q)) * S2, (34 + 60 * G.out(q)) * S2, 14, 8, '#ffffff', (1 - q) * 0.8, 0.8); }
+  if (!lite && ue < 0.9) { G.sparks(g, ix, iy, ue / 0.9, 4, NR.b, { n: 16, r: 50 * S2, up: 0.6, len: 9 }); G.debris(g, ix, iy + 6, ue / 0.9, 6, '#7a6a54', { n: 10, r: 40 * S2, h: 26, s: 2.8 }); }
+  q = u01(ue / (p.tail || 1.6)); f1dust(g, ix, iy + 9, q, 31, 0.45 * (1 - Math.pow(q, 2.2)), big ? 1.2 : 0.8);
+  if (!lite) G.drift(g, ix, iy + 10, 110 * S2, 90, t + 3, 12, ['#5aa83a', '#b6e88a', '#1e5a16'], big ? 14 : 9, Math.min(1, ue * 4) * (1 - u01((ue - 0.9) / 0.9)), { s: 2.6, fall: 0.45, sway: 9 });      // 흩날리는 나뭇잎
 } });
 [false, true].forEach(function (big) {
   K.reg('naruto', big, { motion: big ? '분신이 던져 올린 하늘에서 회오리 꽂기' : '연기 속 분신과 회오리 주먹',
-    cast: function (c) { start(c, '#ff9a2a', 'sink'); c.sfx('magic'); },
-    beat: function (c, i, L) { if (!L) { c.sfx('curse'); return; } c.fx('nr_rasen', { x: c.ux + c.dx * 0.6, y: c.uy + c.dy * 0.6, big: big, dur: 0.6 }); c.boom('whirl').shake(big ? 0.34 : 0.24).stop(0.05); c.hits(function (tx, ty) { c.burst(tx, ty - 0.3, ['#3a8aff', '#cfeaff', '#ffffff'], c.lite ? 3 : 6, { spd: 70, up: 20, life: 0.4 }); }, 8); } });
+    cast: function (c) {
+      var B = start(c, '#ff9a2a', 'sink'), T = B[B.length - 1], a = c.nra = { s: face(c) };
+      c.dim(T + 1.5).sfx('magic');
+      c.fx('nr_field', { x: c.ux, y: c.uy, a: a, big: big, dur: T + (big ? 3 : 2.6) });
+      if (c.u) { c.fx('nr_orb', { x: c.ux, y: c.uy, tid: c.u.id, lx: c.ux, ly: c.uy, a: a, big: big, tail: big ? 1.9 : 1.6, dur: T + (big ? 2.2 : 1.9) });
+        if (!c.lite) c.fx('sk2_say', { x: c.ux, y: c.uy, tid: c.u.id, lx: c.ux, ly: c.uy, s: a.s, T: '분신술!', c: ['#3a1a06', '#fff6dc', '#3a1a06'], dur: Math.max(0.6, B[0] + 0.3) }); }
+      c.light(c.ux, c.uy, 30, '#ff9a2a', 0.5, 0.3); f1buzz(c, [18, 30, 18]);
+    },
+    beat: function (c, i, L) {
+      var a = c.nra || (c.nra = { s: face(c) }), now = c.V.gclk, B = c.S.beats, pts = [], x = c.ux, y = c.uy;
+      c.hits(function (tx, ty) { pts.push([tx - x, ty - y]); }, 8);
+      if (!L) {
+        a.g0 = now; a.gap = B[1] - B[0];
+        if (pts.length) c.fx('nr_rush', { x: x, y: y, pts: pts, dur: 0.5 });
+        c.sfx('curse').sfx('swoosh').shake(0.16).stop(0.03).light(x, y, 40, '#ffb04a', 0.5, 0.25); f1buzz(c, 26);
+        if (!c.calm) c.pose(big ? 'hop' : 'sink', a.gap, big ? 16 : 3);
+        c.at(0.08, function (c2) { if (!a.cancel) { c2.sfx('charge'); f1buzz(c2, [10, 60, 10, 60, 10]); } });
+        return;
+      }
+      a.end = now; a.ix = x + (big ? 0 : a.s * 0.85); a.iy = y;
+      c.boom('whirl').boom('quakeHit').sfx('slam').shake(big ? 0.45 : 0.32).stop(big ? 0.09 : 0.07).flash('#ffffff', big ? 0.1 : 0.08).light(a.ix, a.iy, 44, NR.b, 0.8, 0.5);
+      if (big) c.wash(NR.a, 0.1, 0.8);
+      c.hits(function (tx, ty) { c.burst(tx, ty - 0.3, [NR.a, '#cfeaff', '#ffffff'], c.lite ? 3 : 6, { spd: 70, up: 20, life: 0.4 }); }, 8);
+      f1buzz(c, big ? [90, 40, 160, 40, 100] : [80, 40, 150]);
+      if (!c.calm) [0.25, 0.5, 0.75].forEach(function (t, j) { c.at(t, function (c2) { if (!a.cancel) c2.shake(0.2 - 0.05 * j); }); });      // 구슬이 갈아 내는 동안 땅이 운다
+    },
+    cancel: function (c) { if (c.nra) c.nra.cancel = true; } });
 });
-
 // ───────── 요다 · 초록 막 안에서 적과 돌이 떠오른다 (맞은 적마다 들어 올리는 빛과 떠도는 돌)
 kind('yd_dome', { L: 0, draw: function (g, p, f, time, V, x, y) {
   var a = env(f, 0.06, 0.18), R = (p.big ? 40 : 32) * out(u01(f / 0.15));
