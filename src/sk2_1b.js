@@ -670,7 +670,8 @@ X.kind('sc_fix', { L: 1, draw: function (g, p, f, time, V, x, y) { var el = f * 
 X.kind('sc_plate', { L: 1, draw: function (g, p, f, time, V) { var q = F(V, p), a = env(f * p.dur, p.dur, 0.2, 0.2); g.globalAlpha = a * 0.95; [-1, 1].forEach(function (s) { at(g, q[0] + s * 5.4, q[1] + 3, 0, [s * 0.62, 0.62], function () { g.fillStyle = SC.sd; g.beginPath(); g.ellipse(0, 0, 5.4, 4.4, 0.4, 0, 7); g.fill(); g.fillStyle = SC.s; g.beginPath(); g.ellipse(0, -0.4, 4.2, 3.2, 0.4, 0, 7); g.fill(); ball(g, SC.y, 0.4, 0, 1); }); }); g.globalAlpha = 1; } });
 both(function (big) { K.reg('schweitzer', big, { motion: big ? '큰 작업대로 쇠 어깨받이 채우기' : '가방을 펼쳐 작업대 세우기',
   cast: function (c) { open(c).dim(1).castPose(SC.y).pose('sink', 0.5, 3).sfx('slam'); c.fx('sc_open', { x: c.ux, y: c.uy, dur: 1.25 }); },
-  beat: function (c) { c.boom('shieldUp').shake(0.14).sfx('heal'); c.who(true, function (x, y, i) { c.at(i * 0.06, function () { c.burst(x, y - 0.4, [SC.y, SC.w, SC.s], 6, { spd: 40, up: 40, life: 0.6, grav: 90 }).ring(x, y + 0.2, 13, SC.y, { dur: 0.5, rise: 6 }); }); }, 6); } }); });
+  beat: function (c, i) { if (K.G) K.G.buzz(c, i === c.S.beats.length - 1 ? [70, 40, 130] : 24);      // 8.9.32: 박자마다 진동
+ c.boom('shieldUp').shake(0.14).sfx('heal'); c.who(true, function (x, y, i) { c.at(i * 0.06, function () { c.burst(x, y - 0.4, [SC.y, SC.w, SC.s], 6, { spd: 40, up: 40, life: 0.6, grav: 90 }).ring(x, y + 0.2, 13, SC.y, { dur: 0.5, rise: 6 }); }); }, 6); } }); });
 
 // ───────── 핸콕 ─────────
 var MD = { p: '#ff75bc', d: '#c72163', k: '#401938', w: '#fff5dc', y: '#ffce69', s: '#8991a7', sd: '#302b45', sl: '#e5eaf6' };

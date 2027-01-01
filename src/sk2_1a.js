@@ -1077,7 +1077,8 @@ both(function (big) { K.reg('williamtell', big, { motion: big ? '빛의 별에 �
     c.fx('wt_bow', on({ id: c.u.id, x: c.ux, y: c.uy }, { seq: c.wt, big: big, hit: c.T[0], last: c.Z, dur: big ? c.Z + 0.25 : 2 }));
     if (big) c.fx('wt_star', { x: q.x, y: q.y, seq: c.wt, dur: c.T[0] + 1.13 }); },
   cancel: function (c) { if (c.wt) c.wt.cancel = true; },
-  beat: function (c, i) { var q = tgt(c); c.boom('arrow').shake(0.16);
+  beat: function (c, i) { if (K.G) K.G.buzz(c, i === c.S.beats.length - 1 ? [70, 40, 130] : 24);      // 8.9.32: 박자마다 진동
+ var q = tgt(c); c.boom('arrow').shake(0.16);
     if (i) { c.wt.done = true; bang(c, true, 'thunder', q.x, q.y, WT.w, [WT.b, WT.w, WT.p], c.ang, 1); c.fx('wt_last', on(q, { ux: c.ux * 16 + 8, uy: c.uy * 16 - 3, dur: 0.5 })); }
     else { c.wt.first = true; c.burst(q.x, q.y - 0.3, [WT.b, WT.w], 6, { spd: 60, up: 20, life: 0.35 }); for (var k = 1; k < 7; k++) c.at(k * 0.17, function () { if (!c.wt.cancel) c.sfx('arrow').shake(0.08); }); }
   } }); });
@@ -1091,7 +1092,8 @@ X.kind('hi_back_go', { L: 1, draw: function (g, p, f, time, V, x, y) { var i, a 
 X.kind('hi_veil', { L: 1, draw: function (g, p, f, time, V, x, y) { var el = f * p.dur, a = env(el, p.dur, 0.2, 0.4), n = p.big ? 6 : 2, i, R = (p.big ? 92 : 54) * out(el * 2.4), P = []; for (i = 0; i < 6; i++) P.push(x + cos(i * PI / 3 + PI / 6) * R, y - 8 + sin(i * PI / 3 + PI / 6) * R * 0.66); g.globalAlpha = a * 0.16; col(g, HI.a, P); g.fillStyle = HI.p; for (i = 0; i < 6; i++) { g.globalAlpha = a * 0.8; band(g, [[P[i * 2], P[i * 2 + 1]], [P[(i * 2 + 2) % 12], P[(i * 2 + 3) % 12]]], function () { return 1.1; }); } for (i = 0; i < n; i++) { var j = p.big ? i : i * 3, k = i % 2; at(g, P[j * 2], P[j * 2 + 1], 0.3 * sin(el * 6 + i), 1, function () { g.globalAlpha = a; wing(g, 9, k ? HI.b : HI.a); }); } g.globalAlpha = 1; } });
 both(function (big) { K.reg('hippocrates', big, { motion: big ? '여섯 빛으로 싸움터를 되감기' : '귤빛 막에 지금을 기억하기',
   cast: function (c) { open(c).dim(1).castPose(HI.a).sfx('holy').light(c.ux, c.uy, 36, HI.a, 0.5, 0.5); c.fx('hi_veil', { x: c.ux, y: c.uy, big: big, dur: 1.5 }); },
-  beat: function (c) { c.boom('heal').ring(c.ux, c.uy, big ? 84 : 50, HI.p, { dur: 0.6, w: 2, inv: 1 }); c.who(true, function (x, y, i) { c.at(i * 0.05, function () { c.burst(x, y - 0.4, [HI.a, HI.w], 5, { spd: 22, up: 34, life: 0.7, grav: -6 }); }); }, 6); } }); });
+  beat: function (c, i) { if (K.G) K.G.buzz(c, i === c.S.beats.length - 1 ? [70, 40, 130] : 24);      // 8.9.32: 박자마다 진동
+ c.boom('heal').ring(c.ux, c.uy, big ? 84 : 50, HI.p, { dur: 0.6, w: 2, inv: 1 }); c.who(true, function (x, y, i) { c.at(i * 0.05, function () { c.burst(x, y - 0.4, [HI.a, HI.w], 5, { spd: 22, up: 34, life: 0.7, grav: -6 }); }); }, 6); } }); });
 
 // ───────── 게토 ─────────
 var GT = { k: '#150c26', d: '#33205a', v: '#8a5cc8', y: '#ffd84a', p: '#e6d4ff', r: '#c8324a' };
@@ -1107,7 +1109,8 @@ X.kind('gt_pop', { L: 1, draw: function (g, p, f, time, V, x, y) { var i; for (i
 X.kind('gt_swirl', { L: 1, draw: function (g, p, f, time, V, x, y) { var i, k = f < 0.5 ? 1 - X.ease(f * 2) : 0, b = (f - 0.5) * 2, j; if (f < 0.55) for (j = 0; j < 5; j++) { var P = []; for (i = 0; i <= 12; i++) { var t = i / 12, r = (6 + 50 * t) * (0.15 + 0.85 * k), z = j * 1.257 + t * 3 + f * 9; P.push([x + cos(z) * r, y - 8 + sin(z) * r * 0.66]); } g.globalAlpha = 0.95; g.fillStyle = GT.k; band(g, P, function (v) { return 6 * v * (0.3 + 0.7 * k) + 1; }); g.fillStyle = j % 2 ? GT.v : GT.d; band(g, P, function (v) { return 3.4 * v * (0.3 + 0.7 * k) + 0.5; }); for (i = 4; i <= 12; i += 4) { ball(g, GT.y, P[i][0], P[i][1], 2 * (0.4 + 0.6 * k)); } } g.globalAlpha = 1; if (f < 0.55) ball(g, GT.k, x, y - 8, 5 + 4 * (1 - k)); else { g.globalAlpha = 1 - b; ball(g, GT.k, x, y - 8, 12 + 34 * out(b), 9 + 26 * out(b)); g.fillStyle = GT.v; ring(g, x, y - 8, 14 + 40 * out(b), 10 + 28 * out(b), 5 * (1 - b)); g.fillStyle = GT.p; star(g, x, y - 8, 30 * (1 - b)); } g.globalAlpha = 1; } });
 both(function (big) { K.reg('frankenstein', big, { motion: big ? '저주를 풀고 소용돌이로 거두기' : '소매에서 눈 지네를 쏟아 내기',
   cast: function (c) { open(c).dim(c.Z + 0.5).castPose(GT.v).sfx('curse'); c.fx('gt_sleeve', { x: c.ux, y: c.uy, tx: c.cx, ty: c.cy, hit: c.Z, big: big, dur: c.Z + 0.4 }); },
-  beat: function (c) { bang(c, big, 'slam', c.cx, c.cy, GT.v, [GT.d, GT.v, GT.y], -PI / 2, 3); c.fx('crack', { x: c.cx, y: c.cy + 0.3, r: 24, n: 7, c: GT.v, dur: 1.4 }); c.fx('stain', { x: c.cx, y: c.cy + 0.3, r: 24, c: GT.k, c2: GT.v, dur: 1.6 }); } }); });
+  beat: function (c, i) { if (K.G) K.G.buzz(c, i === c.S.beats.length - 1 ? [70, 40, 130] : 24);      // 8.9.32: 박자마다 진동
+ bang(c, big, 'slam', c.cx, c.cy, GT.v, [GT.d, GT.v, GT.y], -PI / 2, 3); c.fx('crack', { x: c.cx, y: c.cy + 0.3, r: 24, n: 7, c: GT.v, dur: 1.4 }); c.fx('stain', { x: c.cx, y: c.cy + 0.3, r: 24, c: GT.k, c2: GT.v, dur: 1.6 }); } }); });
 
 // ───────── 켄파치 ─────────
 var DQ = { y: '#ffd23a', o: '#d8860c', w: '#fffbd6', k: '#171310', s: '#cfd2d8', sd: '#6a6e78' };
