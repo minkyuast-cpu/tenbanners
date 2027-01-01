@@ -549,10 +549,53 @@ X.kind('jb_spout', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) { 
   if (!V.lite) G.drift(g, x, y + 6, 100, 90, tm, 5, [JB.w, JB.b, '#9fd4ff'], 14, u01(t * 3), { s: 1.5, fall: 0.8, sway: 2, round: 1 });
   g.restore();
 } });
+// 다음 바퀴에서 더함: 발밑에 끝까지 남는 젖은 땅과 웅덩이 (a3jb_sea), 마지막 정권에 앞으로 뻗는 큰 물의 주먹 (a3jb_fist)
+X.kind('a3jb_sea', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G) return; var t = f * p.dur, a = u01(t / 0.25) * u01((p.dur - t) / 0.9), tm = V.calmN ? 0 : time, R = p.r * out(u01(t / 0.5)), i, an, d, k, gr, px, py, pr;
+  g.save(); g.translate(x, y + 4); var A = g.globalAlpha;
+  gr = g.createRadialGradient(0, 0, R * 0.15, 0, 0, R); gr.addColorStop(0, 'rgba(6,26,48,0.7)'); gr.addColorStop(0.8, 'rgba(8,34,58,0.55)'); gr.addColorStop(1, 'rgba(8,34,58,0)');
+  g.globalAlpha = A * a; g.fillStyle = gr; g.beginPath(); ell(g, 0, 0, R, R * 0.5, 0, 0, PI * 2); g.fill();
+  // 도는 해류: 가운데로 감기는 호
+  if (t < p.swirl) { k = u01((p.swirl - t) / 0.4) * u01(t / 0.2); g.lineCap = 'round';
+    for (i = 0; i < (V.lite ? 4 : 7); i++) { an = i / 7 * PI * 2 + tm * 2.6; d = R * (0.35 + 0.5 * hs(i, 5)); g.globalAlpha = A * a * k * 0.75; g.strokeStyle = i % 2 ? JB.w : JB.b; g.lineWidth = 2.4 - (i % 3) * 0.5;
+      g.beginPath(); ell(g, 0, 0, d, d * 0.5, 0, an, an + 0.9); g.stroke(); } }
+  // 웅덩이: 짙은 물, 밝은 가장자리, 흔들리는 하늘빛
+  for (i = 0; i < p.n; i++) { an = hs(i, 11 + p.sd) * PI * 2; d = R * (0.25 + 0.62 * hs(i, 12 + p.sd)); px = cos(an) * d; py = sin(an) * d * 0.5; pr = 10 + 11 * hs(i, 13 + p.sd); k = u01((t - 0.15 - i * 0.05) / 0.3); if (k <= 0) continue;
+    g.globalAlpha = A * a * k * 0.9; g.fillStyle = JB.d; g.beginPath(); ell(g, px, py + 0.8, pr * k * 1.08, pr * 0.46 * k, 0, 0, PI * 2); g.fill(); g.globalAlpha = A * a * k * 0.95; g.fillStyle = '#2a7cc4'; g.beginPath(); ell(g, px, py, pr * k, pr * 0.42 * k, 0, 0, PI * 2); g.fill();
+    g.globalAlpha = A * a * k * 0.95; g.strokeStyle = '#bfe6ff'; g.lineWidth = 1.3; g.beginPath(); ell(g, px, py, pr * k, pr * 0.42 * k, 0, PI * 0.9, PI * 1.9); g.stroke();
+    g.globalAlpha = A * a * k * (0.45 + 0.3 * sin(tm * 3 + i)); g.fillStyle = JB.w; g.beginPath(); ell(g, px - pr * 0.25, py - pr * 0.08, pr * 0.35, pr * 0.1, 0, 0, PI * 2); g.fill();
+    k = (t * 0.6 + hs(i, 14)) % 1; g.globalAlpha = A * a * (1 - k) * 0.5; g.strokeStyle = JB.w; g.lineWidth = 0.8; g.beginPath(); ell(g, px, py, pr * k, pr * 0.42 * k, 0, 0, PI * 2); g.stroke(); }
+  g.globalAlpha = A; if (!V.lite) G.drift(g, 0, 0, R * 1.7, R * 0.9, tm, 6, [JB.w, '#9fd4ff'], 10, a * 0.8, { s: 1.2, fall: 0.5, sway: 2, round: 1 });
+  g.restore();
+} });
+X.kind('a3jb_fist', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G) return; var t = f * p.dur, go = G.back ? out(u01(t / 0.2)) : u01(t / 0.2), br = u01((t - 0.34) / 0.4), a = u01(t / 0.05) * (1 - br), S = p.S * (0.7 + 0.3 * go) * (1 + 0.25 * br), s = p.s, i, k,
+    hx = x + s * (6 + p.reach * go), hy = y - 12, tm = V.calmN ? 0 : time;
+  if (a <= 0) return; g.save(); var A = g.globalAlpha;
+  // 뒤로 끌리는 물줄기
+  for (i = 0; i < 4; i++) { k = (i - 1.5) * S * 0.28; G.streak(g, x + s * 2, hy + k * 0.6, hx - s * S * 0.5, hy + k, S * (0.34 - 0.04 * abs(i - 1.5)), i % 2 ? JB.b : JB.m, a * 0.75); }
+  g.translate(hx, hy); g.scale(s, 1);
+  // 주먹의 몸: 짙은 물 덩이 위에 밝은 물
+  g.globalAlpha = A * a * 0.9; g.fillStyle = JB.d; g.beginPath(); ell(g, -S * 0.1, 1.5, S * 0.86, S * 0.68, 0, 0, PI * 2); g.fill();
+  g.globalAlpha = A * a * 0.92; g.fillStyle = JB.m; g.beginPath(); ell(g, -S * 0.12, 0, S * 0.8, S * 0.62, 0, 0, PI * 2); g.fill();
+  g.globalAlpha = A * a * 0.85; g.fillStyle = JB.b; g.beginPath(); ell(g, -S * 0.2, -S * 0.12, S * 0.62, S * 0.42, 0, 0, PI * 2); g.fill();
+  // 손가락 마디 넷과 엄지
+  for (i = 0; i < 4; i++) { k = -S * 0.42 + i * S * 0.28; g.globalAlpha = A * a * 0.95; g.fillStyle = JB.m; g.beginPath(); ell(g, S * 0.56, k, S * 0.34, S * 0.155, 0, 0, PI * 2); g.fill();
+    g.fillStyle = JB.b; g.beginPath(); ell(g, S * 0.52, k - S * 0.03, S * 0.28, S * 0.1, 0, 0, PI * 2); g.fill();
+    g.globalAlpha = A * a * 0.9; g.fillStyle = JB.w; g.beginPath(); ell(g, S * 0.68, k - S * 0.08, S * 0.09, S * 0.04, 0, 0, PI * 2); g.fill(); }
+  g.globalAlpha = A * a * 0.9; g.fillStyle = JB.m; g.beginPath(); ell(g, S * 0.18, S * 0.52, S * 0.36, S * 0.16, -0.25, 0, PI * 2); g.fill();
+  g.globalAlpha = A * a * 0.8; g.strokeStyle = JB.w; g.lineWidth = 1.6; g.lineCap = 'round'; g.beginPath(); ell(g, -S * 0.12, 0, S * 0.8, S * 0.62, 0, PI * 1.05, PI * 1.75); g.stroke();
+  g.globalAlpha = A * a * 0.55; g.fillStyle = JB.w; g.beginPath(); ell(g, -S * 0.35, -S * 0.3, S * 0.3, S * 0.09, -0.2, 0, PI * 2); g.fill();
+  g.restore();
+  // 앞머리의 흰 물마루와 터지는 물보라
+  if (t < 0.3) G.flare(g, hx + s * S * 0.8, hy, S * 0.9 * (1 - t / 0.3) + 4, '#ffffff', (1 - t / 0.3) * 0.9, 0.35);
+  if (br > 0) { G.splash(g, hx + s * S * 0.3, y + 4, S * 1.5, br, 5, JB.w, 1); G.splash(g, hx - s * S * 0.2, y + 6, S * 1.1, br, 9, JB.b, 0.9); G.ring(g, hx, y + 5, S * (0.8 + 1.6 * br), JB.w, (1 - br) * 0.7, { w: 2 }); }
+} });
 [false, true].forEach(function (big) {
   var S = DS.SKILLS[DS.wiUlt('jinbe', big)], B = S.beats;
   K.reg('jinbe', big, { motion: big ? '바닥을 울리는 정권과 고래상어 · 상어 떼' : '정권으로 물결 세 번, 물 고래상어 부르기',
-    cast: function (c) { con(c); c.dim(B[2] + 1.0).castPose(JB.b).sfx('water'); if (!c.calm) c.pose('sink', B[0] - 0.05, 2); c.fx('jb_gather', { x: c.ux, y: c.uy, s: c.dx >= 0 ? 1 : -1, dur: B[0] + 0.04 }); K.G.buzz(c, [12, 40, 12, 40, 12]); },
+    cast: function (c) { con(c); c.dim(B[2] + 1.0).castPose(JB.b).sfx('water'); if (!c.calm) c.pose('sink', B[0] - 0.05, 2); c.fx('jb_gather', { x: c.ux, y: c.uy, s: c.dx >= 0 ? 1 : -1, dur: B[0] + 0.04 }); K.G.buzz(c, [12, 40, 12, 40, 12]);
+      c.fx('a3jb_sea', { x: c.ux, y: c.uy, r: 3.5 * 16, n: big ? 9 : 7, sd: big ? 3 : 0, swirl: B[2] + 0.5, dur: B[2] + (big ? 3.1 : 2.8) }); },
     beat: function (c, i, L) {
       var P = [], s = c.dx >= 0 ? 1 : -1;
       c.fx('jb_wave', { x: c.ux, y: c.uy, r: 3.4 * 16, i: i, dur: 0.7 });
@@ -560,7 +603,7 @@ X.kind('jb_spout', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) { 
       c.hits(function (x, y) { P.push([x, y]); c.burst(x, y, [JB.b, JB.w, JB.m], c.lite ? 1 : 3, { spd: 50, up: 50, life: 0.5, grav: 120 }); }, 10);
       if (P.length) c.fx('jb_hits', { x: P[0][0], y: P[0][1], pts: P, big: L, dur: 0.55 });
       c.sfx(L ? 'water' : 'slam').boom(L ? 'quakeHit' : 'mar_splash').shake(L ? 0.32 : 0.14).stop(L ? 0.06 : 0.02); K.G.buzz(c, L ? [80, 40, 150] : 30);
-      if (L) { c.fx('jb_spout', { x: c.ux + s * 1.2, y: c.uy, big: big, dur: 2.4 }); c.flash(JB.w, 0.06).light(c.ux, c.uy, 50, JB.b, 0.6, 0.5); }
+      if (L) { c.fx('a3jb_fist', { x: c.ux, y: c.uy, s: s, S: big ? 30 : 24, reach: big ? 44 : 36, dur: 0.8 }); c.fx('jb_spout', { x: c.ux + s * 1.2, y: c.uy, big: big, d: 0.3, dur: 2.4 }); c.flash(JB.w, 0.06).light(c.ux, c.uy, 50, JB.b, 0.6, 0.5); }
     } });
 });
 
