@@ -724,7 +724,7 @@ kind('hk_fear', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
   if (p.rat != null) { age = t - p.rat; for (i = 0; i < 2; i++) { q = u01((age - i * 0.1) / 0.6); if (q > 0 && q < 1) G.ring(g, x, y, 8 + R * 1.5 * out(q), i ? '#ffd0a0' : '#c8282a', (1 - q) * (1 - q), { w: (4 - i) * (1 - q) + 1 }); } }      // 겁을 주는 고리
   if (fin >= 0) for (j = 0; j < P.length; j++) { G.soft(g, P[j][0], P[j][1] + 4, 18, '#140808', 0.8, 0.55); G.glow(g, P[j][0], P[j][1] + 4, 15, '#ff7a2a', 0.5 * cool, 0.5); G.crack(g, P[j][0], P[j][1], 11, j + 3, 0.8, cool > 0.4 ? '#ffb04a' : null); }
 } });
-kind('hk_boom', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 첫 포가 떨어진 자리들 (한 조각이 모두): 불덩이와 고리, 피어오르는 화약 연기
+kind('hkc_boom', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 첫 포가 떨어진 자리들 (한 조각이 모두): 불덩이와 고리, 피어오르는 화약 연기
   var G = K.G; if (!G || V.calmN) return; var P = p.pts, j, t = f * p.dur, q, k;
   for (j = 0; j < P.length; j++) { q = u01((t - j * 0.03) / 0.6); if (q <= 0) continue; k = q < 0.2 ? q / 0.2 : 1 - G.io(u01((q - 0.2) / 0.8));
     if (q < 1) { G.glow(g, P[j][0], P[j][1] - 8, 22 * (0.5 + 0.5 * k), '#b8200c', 0.8 * k); G.glow(g, P[j][0], P[j][1] - 8, 14 * k, '#ffb04a', 0.9 * k); G.glow(g, P[j][0], P[j][1] - 8, 7 * k, '#ffffff', k); G.fire(g, P[j][0], P[j][1] + 4, 11, 22 * k, time, j + 5, Math.min(1, k * 1.4)); G.ring(g, P[j][0], P[j][1] + 4, 5 + 22 * out(q), '#ffd0a0', (1 - q) * (1 - q), { w: 3 * (1 - q) + 1 }); if (!V.lite) G.sparks(g, P[j][0], P[j][1] - 8, q, j + 9, '#ffd0a0', { n: 6, r: 22, up: 0.9, len: 6 }); }
@@ -743,7 +743,7 @@ both('captainhook', function (big) {
     beat:function(c,i){
       if(!i){c.deck.ready=c.V.gclk;if(c.hkF)c.hkF.rat=c.hkF.t;c.sfx('shout').shake(0.14).light(c.ux,c.uy,40,'#ffd0a0',0.6,0.3);K.G.buzz(c,[20,40,20]);c.fx('sk2_say',{x:c.ux,y:c.uy,tid:c.u.id,lx:c.ux,ly:c.uy,T:'겁먹었나!',s:c.u.face<0?-1:1,dur:0.8});return;}
       var pts=[];c.hits(function(tx,ty){pts.push([tx*16+8,ty*16+4]);},8);
-      if(pts.length)c.fx('hk_boom',{x:(pts[0][0]-8)/16,y:(pts[0][1]-4)/16,pts:pts,dur:2});
+      if(pts.length)c.fx('hkc_boom',{x:(pts[0][0]-8)/16,y:(pts[0][1]-4)/16,pts:pts,dur:2});
       if(c.hkF){c.hkF.fat=c.hkF.t;c.hkF.pts=pts;}
       c.deck.shot=c.V.gclk;c.sfx('boom').boom('slam').flash('#ffd0a0',0.08).wash('#ff7a2a',0.06,0.7).stop(0.06).light(c.ux,c.uy,50,'#ffb04a',0.8,0.5);if(!c.calm)c.shake(big?0.45:0.34);K.G.buzz(c,[80,40,150]);
       [0.22,0.44].forEach(function(d,j){c.at(d,function(c2){c2.shake(0.2-0.07*j);});});

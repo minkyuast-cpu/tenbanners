@@ -982,7 +982,7 @@ X.kind('pn_plates', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   var S = DS.SKILLS[DS.wiUlt('polnareff', big)], B = S.beats, n = B.length, Z = B[n - 1], C = [PN.d, PN.s, PN.w];
   K.reg('polnareff', big, { motion: big ? '갑옷을 벗어 던지고 잔상 넷과 찌르기' : '은빛 기사가 다섯 번 찌르고 잔상이 남기',
     cast: function (c) {
-      con(c); var d = c.dx >= 0 ? 1 : -1, a = c.pn = { hit: [], dir: d, sx: tx(c.ux) - d * 9, sy: tx(c.uy) - 2, fx: tx(c.cx), fy: tx(c.cy) - 7 };
+      con(c); var d = c.dx >= 0 ? 1 : -1, a = c.pnf = { hit: [], dir: d, sx: tx(c.ux) - d * 9, sy: tx(c.uy) - 2, fx: tx(c.cx), fy: tx(c.cy) - 7 };
       c.dim(Z + 0.7).sfx('sword').shake(0.06); K.G.buzz(c, [14, 30, 14]);
       c.fx('jt_ground', { x: c.cx, y: c.cy, track: a, r: 22, c: C, dur: Z + 1.8 });
       c.fx('jt_stand', { x: c.ux, y: c.uy, track: a, C: C, pc: PN.b, blade: 1, dur: Z + 0.7 });
@@ -990,9 +990,9 @@ X.kind('pn_plates', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
       if (big) c.fx('pn_plates', { x: c.ux, y: c.uy, dur: 1.5 });
       c.at(Math.max(0.05, B[0] - 0.12), function () { a.sx = tx(c.cx) - d * 26; a.sy = tx(c.cy) - 2; });
     },
-    cancel: function (c) { if (c.pn) c.pn.cancel = true; },
+    cancel: function (c) { if (c.pnf) c.pnf.cancel = true; },
     beat: function (c, i, L) {
-      var a = c.pn || (c.pn = { hit: [], dir: 1, sx: tx(c.ux), sy: tx(c.uy), cancel: true }), now = c.V.gclk, base = atan2(c.cy - c.uy, c.cx - c.ux), first = true, k;
+      var a = c.pnf || (c.pnf = { hit: [], dir: 1, sx: tx(c.ux), sy: tx(c.uy), cancel: true }), now = c.V.gclk, base = atan2(c.cy - c.uy, c.cx - c.ux), first = true, k;
       c.hits(function (x, y) { if (!first) return; first = false; var px = tx(x), py = tx(y) - 7; a.fx = px; a.fy = py;
         a.hit.push({ t: now, x: px + (L ? 0 : (hs(i, 3) - 0.5) * 6), y: py + (L ? 0 : (hs(i, 5) - 0.5) * 6), a: base + (L ? 0 : (i % 2 ? 1 : -1) * (0.25 + 0.2 * (i >> 1))), big: L });
         if (L && big) for (k = 1; k < 4; k++) a.hit.push({ t: now + k * 0.03, x: px, y: py, a: base + k * PI / 2 + 0.3, big: true });      // 잔상들도 네 쪽에서 함께
