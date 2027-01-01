@@ -281,29 +281,66 @@ X.kind('kt_fist', { L: 1, draw: function (g, p, f, time, V, x, y) {
     } });
 });
 
-// ── 도플라밍고: 손끝에서 적에게 가는 실, 하늘에서 내려와 조이는 실 새장 ──
-X.kind('df_threads', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a = f < 0.7 ? 1 : (1 - f) / 0.3, k = out(u01(f / 0.3)), L = p.to || [];
-  g.save(); g.lineWidth = 0.8;
-  L.forEach(function (q, i) { var x1 = x + (tx(q[0]) - x) * k, y1 = y - 14 + (tx(q[1]) - 4 - (y - 14)) * k; g.globalAlpha = a * 0.9; g.strokeStyle = i % 2 ? '#ffffff' : '#ffd0e8'; g.beginPath(); g.moveTo(x + (i % 3 - 1) * 2, y - 14); g.quadraticCurveTo((x + x1) / 2, Math.min(y, y1) - 20, x1, y1); g.stroke(); });
+// ── 도플라밍고 (8.9.32 다시 그림 · 붓은 K.G): 손끝에서 빛나는 실이 뻗어 적을 꿰고, 하늘에서 실 새장이 내려와 조여 든다. 각성은 다섯 빛깔 실이 두 번 엇갈려 내리친다.
+//   끝난 뒤 끊어진 실이 반짝이며 흩어지고 땅에 가는 칼금이 남는다. 박자와 숫자는 그대로 ──
+var DF = { p: '#ff7ab8', l: '#ffd0e8', w: '#ffffff', dk: '#10060c', five: ['#ff5a7a', '#ffb03a', '#fff06a', '#6ae0a0', '#6ab8ff'] }, DF_R = 3.3 * 16;
+function dfThread(g, x0, y0, cx, cy, x1, y1, col, a, w) {      // 실 한 가닥: 분홍 번짐 · 제 빛깔 · 흰 심
+  var A = g.globalAlpha, i; g.lineCap = 'round';
+  for (i = 0; i < 3; i++) { g.strokeStyle = i === 2 ? DF.w : col; g.globalAlpha = A * a * (i === 0 ? 0.25 : i === 1 ? 0.85 : 1); g.lineWidth = (i === 0 ? 3.6 : i === 1 ? 1.3 : 0.5) * (w || 1); g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(cx, cy, x1, y1); g.stroke(); }
+  g.globalAlpha = A;
+}
+X.kind('df_ground', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G, a = p.track; if (!G || a.cancel) return;
+  var t = f * p.dur, fo = u01((p.dur - t) / 1.0), end = a.end != null, ue = end ? V.gclk - a.end : 0, hot = end ? 1 - u01(ue / 1.6) : 0, R = DF_R * G.out(t / 0.3), i, an;
+  g.save(); g.globalAlpha *= u01(t * 8) * fo; G.soft(g, x, y + 4, R * 1.3, DF.dk, 0.6, 0.6); G.ring(g, x, y + 4, R, DF.p, end ? 0.5 * hot : 0.45, { w: 1.1, sq: 0.45 });
+  if (end) { for (i = 0; i < 5; i++) { an = -0.9 + i * 0.45; G.streak(g, x - cos(an) * R * 0.8, y + 4 - sin(an) * R * 0.36, x + cos(an) * R * 0.8, y + 4 + sin(an) * R * 0.36, 0.9, '#1a0a12', 0.8); if (hot > 0) G.streak(g, x - cos(an) * R * 0.8, y + 4 - sin(an) * R * 0.36, x + cos(an) * R * 0.8, y + 4 + sin(an) * R * 0.36, 0.8 + hot, p.big ? DF.five[i] : DF.l, hot); }
+    if (!V.lite) G.drift(g, x, y + 10, R * 2, 80, V.calmN ? 0 : time, 5, [DF.w, DF.l, DF.p], 12, u01(ue * 3) * (0.3 + 0.7 * hot), { s: 2.4, fall: 0.28, sway: 9 }); }
   g.restore();
 } });
-X.kind('df_cage', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var q = out(u01(f / 0.35)), sq = f > 0.35 ? 1 - 0.35 * out(u01((f - 0.35) / 0.3)) : 1, a = f < 0.75 ? 1 : (1 - f) / 0.25, R = p.r * sq, H = 70, top = y - H - (1 - q) * 60, n = p.n || 12;
-  g.save(); g.lineWidth = 1;
-  for (var i = 0; i < n; i++) { var an = i / n * PI * 2, bx = x + cos(an) * R, by = y + 4 + sin(an) * R * 0.45; g.globalAlpha = a * (sin(an) > 0 ? 0.9 : 0.45); g.strokeStyle = i % 2 ? '#ffffff' : '#ff9ad0'; g.beginPath(); g.moveTo(x, top); g.quadraticCurveTo(x + cos(an) * R * 1.1, (top + by) / 2, bx, by - (1 - q) * 40); g.stroke(); }
-  g.globalAlpha = a * 0.8; g.strokeStyle = '#ffffff'; g.beginPath(); ell(g, x, y + 4, R, R * 0.45, 0, 0, PI * 2); g.stroke();
+X.kind('df_threads', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G || p.track.cancel) return;
+  var a = f < 0.75 ? 1 : (1 - f) / 0.25, k = G.out(u01(f / 0.22)), L = p.to || [], t = f * p.dur;
+  g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha *= a;
+  L.forEach(function (q, i) { var ex = tx(q[0]), ey = tx(q[1]) - 6, x0 = x + (i % 3 - 1) * 2, y0 = y - 14, x1 = x0 + (ex - x0) * k, y1 = y0 + (ey - y0) * k, cx = (x0 + x1) / 2, cy = Math.min(y0, y1) - 20, u = (t * 2 + i * 0.3) % 1;
+    dfThread(g, x0, y0, cx, cy, x1, y1, i % 2 ? DF.l : DF.p, 1);
+    G.glow(g, (1 - u) * (1 - u) * x0 + 2 * (1 - u) * u * cx + u * u * x1, (1 - u) * (1 - u) * y0 + 2 * (1 - u) * u * cy + u * u * y1, 2.4, DF.w, 0.9);      // 실을 타고 가는 빛
+    if (k > 0.9) G.flare(g, ex, ey, 5 + 5 * (1 - u01((t - 0.2) * 3)), DF.w, 0.9, i); });
+  g.restore(); G.orb(g, x, y - 14, 2.4, DF.p, a);
+} });
+X.kind('df_cage', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G || p.track.cancel) return;
+  var q = G.out(u01(f / 0.3)), sq = f > 0.3 ? 1 - 0.35 * G.out(u01((f - 0.3) / 0.3)) : 1, a = f < 0.72 ? 1 : (1 - f) / 0.28, R = p.r * sq, H = 74, top = y - H - (1 - q) * 60, n = p.n || 12, t = V.calmN ? 0 : time, i, an, bx, by, back, e;
+  g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha *= a;
+  for (back = 1; back >= 0; back--) for (i = 0; i < n; i++) { an = i / n * PI * 2 + 0.13; if ((sin(an) <= 0) !== !!back) continue; bx = x + cos(an) * R; by = y + 4 + sin(an) * R * 0.45;
+    dfThread(g, x, top, x + cos(an) * R * 1.1, (top + by) / 2, bx, by - (1 - q) * 40, i % 2 ? DF.w : DF.p, back ? 0.4 : 1);
+    if (!back && f > 0.3 && f < 0.7) G.glow(g, bx, by, 3 + 2 * sin(t * 20 + i), DF.w, 0.9); }
   g.restore();
+  g.save(); g.globalAlpha *= a; G.ring(g, x, y + 4, R, DF.l, 0.9, { w: 1.6, sq: 0.45 }); G.flare(g, x, top, 7 + 3 * sin(t * 9), DF.w, 0.9, t);
+  if (f > 0.3 && f < 0.75) { e = (f - 0.3) / 0.45; G.ring(g, x, y + 4, R * (1.3 - 0.3 * e), DF.p, (1 - e) * 0.7, { w: 2.4 * (1 - e) + 0.6, sq: 0.45 }); if (!V.lite) for (i = 0; i < 4; i++) { an = i / 4 * PI * 2 + 0.6; G.sparks(g, x + cos(an) * R, y + 4 + sin(an) * R * 0.45, e, i + 3, DF.w, { n: 4, r: 14, up: 0.8, len: 4, w: 0.9 }); } }
+  g.restore();
+} });
+// 다섯 빛깔 실: 비스듬히 한꺼번에 내리쳐 둘레를 가른다. 맞은 자리마다 가는 칼자국 (한 조각이 모두)
+X.kind('df_five', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G || p.track.cancel) return;
+  var t = f * p.dur, Q = p.Q, i, j, k, e, o, dx = p.s * 0.55, dy = 0.84, L = 150;
+  for (i = 0; i < 5; i++) { k = G.out(u01((t - i * 0.02) / 0.08)); e = 1 - u01((t - 0.14 - i * 0.02) / 0.3); if (k <= 0 || e <= 0) continue; o = (i - 2) * 15 * p.s;
+    G.streak(g, x + o - dx * L * 0.6, y - 4 - dy * L * 0.6, x + o - dx * L * 0.6 + dx * L * k, y - 4 - dy * L * 0.6 + dy * L * k, 2.4 * e + 0.5, DF.five[i], e); G.streak(g, x + o - dx * L * 0.6, y - 4 - dy * L * 0.6, x + o - dx * L * 0.6 + dx * L * k, y - 4 - dy * L * 0.6 + dy * L * k, 0.7, DF.w, e); }
+  e = u01(t / 0.5); G.ring(g, x, y + 4, DF_R * (0.4 + 0.8 * G.out(e)), DF.l, (1 - e) * (1 - e), { w: 3 * (1 - e) + 0.8, sq: 0.45 });
+  for (j = 0; j < Q.length; j++) { G.slash(g, tx(Q[j][0]), tx(Q[j][1]) - 6, p.s > 0 ? 1 : 2.1, 12, u01(t / 0.4), DF.five[j % 5], { arc: 2.2, w: 0.24, dir: p.s, stay: 0.5 }); if (!V.lite) G.sparks(g, tx(Q[j][0]), tx(Q[j][1]) - 6, u01(t / 0.45), j + 2, DF.w, { n: 4, r: 16, up: 0.4, len: 4, w: 0.9 }); }
 } });
 [false, true].forEach(function (big) {
-  var S = DS.SKILLS[DS.wiUlt('doflamingo', big)], B = S.beats, R = 3.3 * 16;
+  var S = DS.SKILLS[DS.wiUlt('doflamingo', big)], B = S.beats, Z = B[B.length - 1];
   K.reg('doflamingo', big, { motion: big ? '실 분신 넷과 다섯 가닥 실로 내리치기' : '실 분신을 세우고 실 새장으로 조이기',
-    cast: function (c) { con(c); c.dim(B[B.length - 1] + 0.7).castPose('#ff7ab8').sfx('curse'); },
+    cast: function (c) { var a = c.df = {}; con(c); c.dim(Z + 0.9).castPose(DF.p).sfx('curse'); K.G.buzz(c, 12); c.fx('df_ground', { x: c.ux, y: c.uy, track: a, big: big, dur: Z + 2.3 }); },
+    cancel: function (c) { if (c.df) c.df.cancel = true; },
     beat: function (c, i, L) {
-      if (!i) { var to = []; c.hits(function (x, y) { to.push([x, y]); }, 8); c.fx('df_threads', { x: c.ux, y: c.uy, to: to, dur: 0.9 }); c.sfx('whirl'); return; }
-      if (i === 1) c.fx('df_cage', { x: c.ux, y: c.uy, r: R, n: big ? 10 : 12, dur: 0.9 });
-      if (big) c.hits(function (x, y) { c.fx('zap', { x0: x, y0: y, x1: x, y1: y, h0: 70, h1: 0, w: 1, c: '#ffffff', jit: 0, dur: 0.25 }); }, 5);
-      c.hits(function (x, y) { c.burst(x, y, ['#ff7ab8', '#ffffff'], c.lite ? 2 : 4, { spd: 40, up: 20, life: 0.4 }); }, 8); c.sfx(L ? 'slash' : 'whirl').shake(L ? 0.2 : 0.08);
+      var a = c.df || (c.df = {}), Q = [];
+      c.hits(function (x, y) { Q.push([x, y]); c.burst(x, y - 0.3, [DF.p, DF.w], c.lite ? 2 : 4, { spd: 40, up: 20, life: 0.4 }); }, 8);
+      if (!i) { c.fx('df_threads', { x: c.ux, y: c.uy, track: a, to: Q, dur: 0.9 }); c.sfx('whirl').shake(0.1); K.G.buzz(c, 22); return; }
+      if (i === 1) c.fx('df_cage', { x: c.ux, y: c.uy, track: a, r: DF_R, n: big ? 10 : 12, dur: big ? 1.0 : 0.95 });
+      if (big) c.fx('df_five', { x: c.ux, y: c.uy, track: a, Q: Q, s: i === 1 ? 1 : -1, dur: 0.6 });
+      if (L) { a.end = c.V.gclk; c.boom('slash').flash(DF.w, 0.06).stop(0.06).light(c.ux, c.uy, 44, DF.p, 0.6, 0.45); }
+      c.sfx(L ? 'slash' : 'whirl').shake(L ? 0.3 : 0.14); K.G.buzz(c, L ? [80, 40, 150] : 24);
     } });
 });
 
