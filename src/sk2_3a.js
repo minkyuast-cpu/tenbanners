@@ -1720,9 +1720,11 @@ X.kind('a3kz_burn', { L: 0, ink: true, draw: function (g, p, f, time, V) {
   for (i = 0; i < n; i++) {
     k = u01(head - i); if (k <= 0) break;
     x0 = tx(P[i][0]); y0 = tx(P[i][1]) + 4; x1 = x0 + (tx(P[i + 1][0]) - x0) * k; y1 = y0 + (tx(P[i + 1][1]) + 4 - y0) * k;
-    for (var j = 1; j <= 3; j++) G.soft(g, x0 + (x1 - x0) * j / 4, y0 + (y1 - y0) * j / 4, 10 + 4 * hs(i, j), '#0a0702', 0.6 * al * k, 0.5);
-    g.save(); g.globalAlpha *= 0.75 * al; g.strokeStyle = '#0a0702'; g.lineWidth = 1.8; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.restore();
-    if (hot > 0) G.streak(g, x0, y0, x1, y1, 0.5 + 1.6 * hot, '#ffa030', hot * 0.9 * al);
+    for (var j = 1; j <= 3; j++) G.soft(g, x0 + (x1 - x0) * j / 4, y0 + (y1 - y0) * j / 4, (10 + 4 * hs(i, j)) * (p.wide ? 1.5 : 1), '#0a0702', 0.6 * al * k, 0.5);
+    g.save(); g.globalAlpha *= (p.wide ? 0.9 : 0.75) * al; g.strokeStyle = '#0a0702'; g.lineCap = 'round'; g.lineWidth = p.wide ? 5.5 : 1.8; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+    if (p.wide) { g.strokeStyle = '#3a1c06'; g.lineWidth = 2; g.beginPath(); g.moveTo(x0, y0 - 2.4); g.lineTo(x1, y1 - 2.4); g.stroke(); }
+    g.restore();
+    if (hot > 0) G.streak(g, x0, y0, x1, y1, (0.5 + 1.6 * hot) * (p.wide ? 1.7 : 1), '#ffa030', hot * 0.9 * al);
     if (k >= 1) { G.soft(g, x1, y1, 14, '#0a0702', 0.5 * al, 0.55); if (hot > 0) G.glow(g, x1, y1, 11, '#ffb030', hot * 0.7 * al, 0.55); }
   }
   if (!V.lite) for (i = 1; i <= n; i++) if (head >= i) G.embers(g, tx(P[i][0]), tx(P[i][1]) - 2, 22, 30, (V.calmN ? 0 : time) * 1.2, i + 17, '#ffc840', 4, al * (0.3 + 0.7 * hot));
@@ -1730,12 +1732,12 @@ X.kind('a3kz_burn', { L: 0, ink: true, draw: function (g, p, f, time, V) {
 X.kind('a3kz_rain', { L: 1, ink: true, draw: function (g, p, f, time, V) {
   var G = K.G, P = p.ref && p.ref.pts; if (!G || !P || P.length < 2 || p.ref.cut || V.calmN) return;
   var t = f * p.dur, n = P.length - 1, sd = p.back ? 1 : -1, i, j, e, x1, y1, x0, y0, hx, hy, q;
-  for (i = 1; i <= n; i++) for (j = 0; j < (p.more ? 5 : 3); j++) {
+  for (i = 1; i <= n; i++) for (j = 0; j < (p.thin ? 1 : p.more ? 5 : 3); j++) {
     e = (t - (i - 0.5) / n * p.fly - j * 0.08) / 0.13; if (e <= 0 || e > 3) continue;
     x1 = tx(P[i][0]) + (hs(i, j + 2) - 0.5) * 22; y1 = tx(P[i][1]) + 2 + (hs(i, j + 9) - 0.5) * 12; x0 = x1 + sd * (70 + 18 * j); y0 = y1 - 170;
     if (e < 1) { q = e * e; hx = x0 + (x1 - x0) * q; hy = y0 + (y1 - y0) * q;
       G.streak(g, x0 + (x1 - x0) * Math.max(0, q - 0.45), y0 + (y1 - y0) * Math.max(0, q - 0.45), hx, hy, 3.2, '#ffe14a', 0.9); G.glow(g, hx, hy, 7, '#ffffff', 0.9); }
-    else { q = (e - 1) / 2; G.ring(g, x1, y1, 3 + 15 * out(q), '#ffe14a', (1 - q) * 0.9, { w: 2.4 * (1 - q) + 0.4 }); if (q < 0.3) G.flare(g, x1, y1 - 3, 8 * (1 - q / 0.3) + 2, '#fffbe0', 1 - q / 0.3, j); }
+    else { q = (e - 1) / 2; if (!p.thin) G.ring(g, x1, y1, 3 + 15 * out(q), '#ffe14a', (1 - q) * 0.9, { w: 2.4 * (1 - q) + 0.4 }); if (q < 0.3) G.flare(g, x1, y1 - 3, 8 * (1 - q / 0.3) + 2, '#fffbe0', 1 - q / 0.3, j); }
   }
 } });
 X.kind('a3kz_mark', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
@@ -1748,10 +1750,36 @@ X.kind('a3kz_mark', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
     if (hot > 0) G.streak(g, x, y, x + cos(a) * r, y + sin(a) * r * 0.55, 0.5 + 1.8 * hot, '#ffa030', hot * al);
   }
   if (hot > 0) G.glow(g, x, y, R * 0.5, '#ffb030', hot * 0.8 * al, 0.55);
-  if (V.calmN) return;
+  if (V.calmN || p.plain) return;
   if (t < 0.55) { e = t / 0.55; G.pillar(g, x, y, (p.big ? 18 : 13) * (1 - e) + 2, top * G.back(u01(t / 0.12)), '#fff3a0', (1 - e) * 0.7); }
   for (i = 0; i < 2; i++) { e = u01((t - i * 0.14) / 0.6); if (e > 0 && e < 1) G.ring(g, x, y, 8 + R * 1.5 * out(e), i ? '#fffbe0' : '#ffe14a', (1 - e) * 0.9, { w: 4 * (1 - e) + 0.8 }); }
   if (!V.lite) G.embers(g, x, y - 6, R * 1.6, 44, time * 1.1, 23, '#ffc840', p.big ? 12 : 8, al * (0.35 + 0.65 * hot));
+} });
+// 다섯째 손질 (기본기 · 덜어내고 하나를 크게): 작은 고리와 빛탄을 덜고, 돌아온 뒤 하늘에서 굵은 빛기둥 하나가 적들 한가운데로 비스듬히 꽂힌다.
+//   꽂힌 자리는 넓게 타서 검은 별 꼴 자국으로 끝까지 남는다. 고리는 하나뿐이다.
+X.kind('a3kz_lance', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G) return; var t = f * p.dur, al = u01((p.dur - t) / 0.6), hot = 1 - u01((t - 0.3) / 1.7), R = 54, i, a, r, e, sx = x - p.sd * 120, sy = y - 250;
+  y += 4;
+  // 땅: 넓은 그을음과 길게 탄 살
+  e = V.calmN ? 1 : out(u01((t - 0.1) / 0.2));
+  if (e > 0) {
+    G.soft(g, x, y, R * 1.15 * e, '#0a0702', 0.7 * al, 0.5); G.soft(g, x, y, R * 0.55 * e, '#040200', 0.75 * al, 0.5);
+    for (i = 0; i < 7; i++) {
+      a = i * 2 * PI / 7 + 0.5; r = R * (i % 2 ? 0.85 : 1.25) * (0.85 + 0.3 * hs(i, 6)) * e;
+      g.save(); g.globalAlpha *= 0.72 * al; g.fillStyle = '#0a0702'; g.beginPath(); g.moveTo(x - sin(a) * 4.5, y + cos(a) * 2.5); g.lineTo(x + cos(a) * r, y + sin(a) * r * 0.5); g.lineTo(x + sin(a) * 4.5, y - cos(a) * 2.5); g.fill(); g.restore();
+      if (hot > 0) G.streak(g, x + cos(a) * r * 0.1, y + sin(a) * r * 0.05, x + cos(a) * r * 0.8, y + sin(a) * r * 0.4, 0.8 + 2.4 * hot, '#ffa030', hot * al);
+    }
+    if (hot > 0) G.glow(g, x, y, R * 0.7, '#ffb030', hot * 0.85 * al, 0.5);
+  }
+  if (V.calmN) return;
+  // 빛기둥: 0.1초에 내려와 0.3초 머물고 가늘어진다
+  if (t < 0.75) {
+    var k = u01(t / 0.1), w = t < 0.4 ? 1 : 1 - u01((t - 0.4) / 0.35), hx = sx + (x - sx) * k, hy = sy + (y - sy) * k;
+    G.streak(g, sx, sy, hx, hy, 22 * w + 2, '#ff9a18', 0.4 * w + 0.1); G.streak(g, sx, sy, hx, hy, 12 * w + 1.5, '#ffe14a', 0.85 * w + 0.1); G.streak(g, sx, sy, hx, hy, 4.5 * w + 0.8, '#fffbe0', 1);
+    if (k >= 1) G.glow(g, x, y - 2, 20 * w + 6, '#fff3a0', 0.6 * w, 0.6);
+  }
+  e = u01((t - 0.1) / 0.5); if (e > 0 && e < 1) G.ring(g, x, y, 10 + R * 1.7 * out(e), '#ffe14a', (1 - e) * 0.9, { w: 5 * (1 - e) + 1 });
+  if (!V.lite && t > 0.1) { e = u01((t - 0.1) / 0.5); if (e < 1) G.debris(g, x, y - 2, e, 31, '#2a1808', { n: 9, r: R * 1.2, up: 26, sz: 3 }); G.embers(g, x, y - 4, R * 1.5, 46, time * 1.1, 41, '#ffc840', 9, al * (0.3 + 0.7 * hot)); }
 } });
 [false, true].forEach(function (big) {
   var S = DS.SKILLS[DS.wiUlt('kizaru', big)], B = S.beats;
@@ -1780,8 +1808,10 @@ X.kind('a3kz_mark', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
           d: fly, dur: wind + 0.24, wind: wind });
       }
       if (!c.calm && c.ray) c.pose('light', c.heel ? B[2] - B[1] : fly + (i ? 0 : 0.09));
-      if (c.ray) { c.fx('kz_trail', { x: q[0], y: q[1], ref: c.ray, wait: fly * 0.5, dur: fly + 1.3 }); c.fx('a3kz_burn', { x: q[0], y: q[1], ref: c.ray, fly: fly, big: big, dur: fly + (big ? 3.2 : 2.8) - (i ? 0.3 : 0) }); c.fx('a3kz_rain', { x: q[0], y: q[1], ref: c.ray, fly: fly, back: !!i, dur: fly + 0.7 }); }
-      if (i && !big) c.at(fly, function (c2) { c2.fx('kz_burst', { x: land[0], y: land[1], dur: 1.3 }); c2.fx('a3kz_mark', { x: land[0], y: land[1], dur: 2.5 }); if (c2.ray) c2.fx('a3kz_rain', { x: land[0], y: land[1], ref: c2.ray, fly: 0.5, back: false, more: 1, dur: 1.1 }); c2.at(0.3, function (c3) { c3.sfx('thunder').shake(0.16); K.G.buzz(c3, [18, 30, 18, 30, 18]); }); c2.boom('boom').shake(0.26).flash('#fffbe0', 0.06); K.G.buzz(c2, [70, 40, 120]); });
+      if (c.ray) { c.fx('kz_trail', { x: q[0], y: q[1], ref: c.ray, wait: fly * 0.5, dur: fly + 1.3 }); c.fx('a3kz_burn', { x: q[0], y: q[1], ref: c.ray, fly: fly, big: big, wide: !big, dur: fly + (big ? 3.2 : 3.6) - (i ? 0.3 : 0) }); c.fx('a3kz_rain', { x: q[0], y: q[1], ref: c.ray, fly: fly, back: !!i, thin: !big, dur: fly + 0.7 }); }
+      if (i && !big) c.at(fly, function (c2) { c2.fx('kz_burst', { x: land[0], y: land[1], dur: 1.3 }); c2.fx('a3kz_mark', { x: land[0], y: land[1], plain: 1, dur: 2.5 });
+        var kp = c2.ray && c2.ray.pts, kx = 0, ky = 0, kn = 0, kj; if (kp) for (kj = 0; kj < kp.length; kj++) { kx += kp[kj][0]; ky += kp[kj][1]; kn++; }
+        if (kn) c2.at(0.22, function (c3) { c3.fx('a3kz_lance', { x: kx / kn, y: ky / kn, sd: land[0] <= kx / kn ? 1 : -1, dur: 3.0 }); c3.light(kx / kn, ky / kn, 40, '#ffe14a', 0.7, 0.4); c3.at(0.1, function (c4) { c4.sfx('thunder').shake(0.3).stop(0.05); K.G.buzz(c4, [60, 30, 110]); }); }); c2.boom('boom').shake(0.26).flash('#fffbe0', 0.06); K.G.buzz(c2, [70, 40, 120]); });
       K.G.buzz(c, [18, 30, 18, 30, 18]);
       c.sfx('thunder').shake(0.14);
     },
