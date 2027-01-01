@@ -506,6 +506,14 @@ kind('fl_return', { L: 1, ink: true, draw: function (g, p, f, time, V) {
   }
   g.restore();
 } });
+// 둘째 마당 다듬기: 색이 돌아오는 순간 달린 길이 번개 자국으로 한 번 더 빛나고, 맞은 자리마다 번쩍임과 불티, 땅의 그을음이 천천히 식는다 (fl_after). 붓은 K.G
+kind('fl_after', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G, el = f * p.dur, P = p.pts, low = V.calmN || V.lite || V.fxK < 1, a = 1 - u01((el - 0.15) / 0.5), cool = u01((el - 0.3) / (p.dur - 0.3)), i, h;
+  for (i = 0; i < P.length; i++) { G.soft(g, P[i][0], P[i][1] + 5, 13, '#14100a', (1 - cool) * 0.5, 0.5); if (!low) G.crack(g, P[i][0], P[i][1] + 1, 12, i + 3, (1 - cool) * 0.8, cool < 0.7 ? p.C[1] : null); }
+  if (a > 0 && !V.calmN) for (i = 0; i < P.length - 1; i++) G.bolt(g, P[i][0], P[i][1] - 4, P[i + 1][0], P[i + 1][1] - 4, p.C[1], a * 0.9, i * 3 + Math.floor(el * 24), { jit: 6, w: 1.5, fork: low ? 0 : 2 });
+  h = u01(el / 0.42); if (h < 1) for (i = 1; i < P.length - 1; i++) { G.hit(g, P[i][0], P[i][1] - 5, 15, h, p.C[1], i + 2); if (!low) G.sparks(g, P[i][0], P[i][1] - 5, h, i + 8, p.C[2], { n: 6, r: 24, up: 0.5 }); }
+  if (!low && cool < 0.8) for (i = 1; i < P.length - 1; i++) G.embers(g, P[i][0], P[i][1] + 2, 16, 22, time, i, p.C[1], 3, (1 - cool / 0.8) * 0.9);
+} });
 [false, true].forEach(function (big) {
   var B = DS.SKILLS[DS.wiUlt('flash', big)].beats, C = big ? flBlue : flGold;
   K.reg('flash', big, { motion: big ? '멈춘 세상을 두 바퀴 달리기' : '멈춘 세상 속을 번개로 달리기',
@@ -530,8 +538,10 @@ kind('fl_return', { L: 1, ink: true, draw: function (g, p, f, time, V) {
         for (j = 0; j <= pts.length; j++) { path.push(flPath(A, pts[j] || home, (j % 2 ? -1 : 1) * (i ? -1 : 1))); A = pts[j]; }
         c.fl.push(c.fx('fl_bolt', { x: c.ux, y: c.uy, C: C, path: path, bars: bars, rev: i, low: c.flLow, span: B[i + 1] - B[i], dur: B[i + 1] - B[i] + 0.18 }));
       }
-      if (!i) { c.sfx('wind'); return; }
-      c.sfx('thunder').shake(L ? 0.26 : 0.12); c.hits(function (tx, ty) { c.burst(tx, ty - 0.4, big ? ['#7ad0ff', '#ffffff'] : ['#ffe03a', '#ffffff'], c.lite ? 3 : 6, { spd: 70, up: 30, life: 0.35 }); }, 6); } });
+      if (!i) { c.sfx('wind'); c.ring(c.ux, c.uy + 0.2, 46, C[1], { dur: 0.5, w: 2 }); K.G.buzz(c, 18); return; }
+      if (L && pts.length) { c.fl.push(c.fx('fl_after', { x: c.ux, y: c.uy, pts: [home].concat(pts, [home]), C: C, dur: 2 })); c.boom('quakeHit').flash(C[2], big ? 0.1 : 0.07).stop(0.07); }
+      K.G.buzz(c, L ? [80, 40, 150] : 26);
+      c.sfx('thunder').shake(L ? (big ? 0.4 : 0.32) : 0.14); c.hits(function (tx, ty) { c.burst(tx, ty - 0.4, big ? ['#7ad0ff', '#ffffff'] : ['#ffe03a', '#ffffff'], c.lite ? 3 : 6, { spd: 70, up: 30, life: 0.35 }); }, 6); } });
 });
 
 // ───────── 슈퍼맨 · 하늘의 실루엣에서 내리꽂는 두 줄기 붉은 빛 ─────────
