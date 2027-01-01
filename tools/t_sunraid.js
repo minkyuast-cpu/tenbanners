@@ -7,7 +7,8 @@ module.exports=async(p,shot,L)=>{
   const fit=()=>ev(()=>[...document.querySelectorAll('.sr-pop:not(.ghost) .sr-scroll,.sr-banner,.sr-details')].every(el=>el.scrollWidth<=el.clientWidth+1));
   await sleep(1300);await shot('title');await tap('.sr-banner');A(await fit(),'시작 화면과 공지');
   A(await ev(()=>document.querySelector('.sr-details').textContent.includes('21:30 대기실 · 22:00 개전')),'한국 시각 공지');
-  A(await ev(()=>!document.querySelector('.sr-pop').textContent.includes('真')&&!JSON.stringify(DS.NOTES[0]).includes('真')),'추첨 전에는 일반 검만 소개');
+  // 8.9.24: 맨 위 공지는 판마다 바뀐다 (지금은 두 검의 기술 변경을 알린다). 추첨 전 안내 창만 본다.
+  A(await ev(()=>!document.querySelector('.sr-pop').textContent.includes('真')),'추첨 전에는 일반 검만 소개');
   await shot('notice');await tap('[data-preview]');await sleep(350);await shot('weapon');
   await tap('.asura-preview .nav-exit');await tap('.sr-head [data-close]');
   await L.newGame(p,{cls:'inf',plain:true,name:'한빛'});await L.closeAll(p);

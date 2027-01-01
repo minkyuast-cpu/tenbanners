@@ -66,11 +66,11 @@ module.exports=async function(page,shot,L){
     return name&&name.clientWidth>0&&name.textContent===DS.SKILLS[DS.asura.trueSid].name&&name.scrollWidth<=name.clientWidth+1;
   },null,{timeout:3000});
   await L.sleep(350);await shot('cut');
-  await page.waitForFunction(()=>fired.filter(t=>t==='beat').length===6,null,{timeout:7000});
+  await page.waitForFunction(()=>fired.filter(t=>t==='beat').length===5,null,{timeout:7000});
   await shot('field');
   A(await ev(()=>{
     const s=DS.G.save,h=s.chars[s.hero];DS.unequip(s,h,'w');DS.refreshUnits();
     return DS.ultU().ult===DS.ASC[h.tk].ul&&original===JSON.stringify(h.ps.asU||[])&&
       !DS.ascUltSk(DS.asura.trueSid)&&DS.G.save.gear[DS.asura.trueId]===1&&fired.filter(t=>t==='ult').length===1;
-  }),'필살기 한 번, 6타, 해제 시 11단 필살기와 계승 보존');
+  }),'필살기 한 번, 5타, 해제 시 11단 필살기와 계승 보존');
 };
