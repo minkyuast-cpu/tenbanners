@@ -891,7 +891,7 @@ both('shoko', function (big) { var L = last('shoko', big);
       L2.forEach(function (v, j) { c.fx('sk_stitch', { x: v.x, y: v.y, tid: v.id, lx: v.x, ly: v.y, sd: j + 1, wait: j * 0.28, dur: j * 0.28 + 1.1 }); }); K.G.buzz(c, 12); },
     cancel: function (c) { if (c.skW) c.skW.t = c.skW.dur; },
     beat: function (c, i, Lb) { c.sfx('heal'); if (c.skW) { c.skW.at.push(c.skW.t); if (Lb) c.skW.fat = c.skW.t; } K.G.buzz(c, Lb ? [40, 30, 90] : 20);
-      if (Lb) { var M = c.skM || []; if (M.length) c.fx('sk_mend', { x: M[0].lx, y: M[0].ly, m: M, dur: 0.9 }); c.sfx('chime').flash(SK5.w, 0.06).wash(SK5.g, 0.05, 0.7).shake(0.12).light(c.ux, c.uy, 60, SK5.g, 0.7, 0.6); } } };
+      if (Lb) { var M = c.skM || []; if (M.length) c.fx('sk_mend', { x: M[0].lx, y: M[0].ly, m: M, dur: 0.9 }); c.sfx('cle_bell').flash(SK5.w, 0.06).wash(SK5.g, 0.05, 0.7).shake(0.12).light(c.ux, c.uy, 60, SK5.g, 0.7, 0.6); } } };
 });
 
 // ── 간달 (8.9.32 다듬기, 붓은 K.G): 땅에 꽂힌 흰 깃발, 둘레를 도는 굵은 칼빛, 마지막에 꽂히는 큰 칼. 각성은 푸른 망령 병사들이 둘러서서 함께 휘두르고 빛가루로 흩어진다 ──
@@ -964,6 +964,19 @@ both('gandal', function (big) { var L = last('gandal', big);
       [0.22, 0.42].forEach(function (d, j) { c.at(d, function (c2) { c2.shake(0.2 - 0.07 * j); }); }); } };
 });
 
-// 8.9.32 덧그림: 먼저 다시 그려 둔 두 영웅 밑에 그을린 자리, 박자 고리, 끝내기의 기둥과 남는 빛을 얹는다 (틀은 sk2_5a.js 의 K.w5over).
-if (K.w5over) { K.w5over('leejema', { at: 'u', R: 34, heal: 1 }); K.w5over('jeonwoochi', { at: 'c', R: 42 }); }
+// 8.9.39 뒤: 같은 덧그림은 거두고 그 영웅의 물건으로 끝낸다 (K.w5last 는 sk2_5a.js: 마지막 박자에만 한 번 더 부른다).
+// 전우치: 마지막에 큰 부적 한 장이 하늘에서 내려와 가운데 땅에 붙고, 불이 붙어 타오르며 재가 날린다.
+kind('b5jw_seal', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G) return; var t = f * p.dur, top = V.cam.y - 14, fall = u01(t / 0.16), by = y - 6 - (y - top) * (1 - fall * fall), hit = t - 0.16, burn = u01((hit - 0.25) / 0.7), cool = 1 - u01((t - 1) / (p.dur - 1)), i, k; y += 4;
+  G.soft(g, x, y, 34, '#14100a', 0.7 * cool, 0.5); if (hit > 0) { G.crack(g, x, y, 26, 5, 0.9 * cool, '#ffd84a'); G.glow(g, x, y, 26, '#ffd84a', 0.4 * cool, 0.5); for (i = 0; i < 3; i++) { k = u01((hit - i * 0.09) / 0.7); if (k > 0 && k < 1) G.ring(g, x, y, 10 + 70 * out(k), i === 1 ? '#fff8d0' : '#ffd84a', (1 - k) * (1 - k), { w: (7 - i * 2) * (1 - k) + 1 }); } }
+  if (burn < 1) { g.save(); g.translate(x, hit > 0 ? y - 16 : by); g.rotate(hit > 0 ? 0 : (1 - fall) * 2); g.scale(1.6, 1.6); g.globalAlpha *= 1 - burn; g.lineJoin = 'round';      // 큰 부적: 먹빛 테 · 누런 종이 · 붉은 물결 줄 (읽히는 글자 아님)
+    g.fillStyle = '#2a1408'; g.fillRect(-6.4, -12.4, 12.8, 24.8); g.fillStyle = '#ffd84a'; g.fillRect(-5.4, -11.4, 10.8, 22.8 * (1 - burn)); g.fillStyle = '#fff8d0'; g.fillRect(-5.4, -11.4, 3, 22.8 * (1 - burn));
+    g.strokeStyle = '#c8281a'; g.lineWidth = 1.6; g.beginPath(); for (i = 0; i < 6; i++) g.lineTo(i % 2 ? 3 : -3, -8 + i * 3.4); g.stroke(); g.restore();
+    if (hit > 0 && !V.calmN) G.fire(g, x, y - 2, 16, 44 * Math.min(1, burn * 2 + 0.2), time, 5, 1 - burn * 0.5); }
+  if (hit > 0 && hit < 0.3) G.flare(g, x, y - 14, 16 * (1 - hit / 0.3), '#fff8d0', (1 - hit / 0.3) * 0.9, 0.4);
+  if (!V.lite && !V.calmN && hit > 0.2) G.embers(g, x, y + 6, 80, 70, time * 1.4, 7, '#ffd84a', 12, 0.9 * cool);
+} });
+// 이누마키와 쇼코가 쓰던 없는 소리 이름은 cle_bell 로 바꿨다.
+if (K.w5last) { K.w5last('leejema', function (c) { K.w5calm(c, '#e8b84a', '#fffacd'); });
+  K.w5last('jeonwoochi', function (c, big) { c.fx('b5jw_seal', { x: c.cx, y: c.cy, dur: 2.6 }); c.at(0.16, function (c2) { K.w5hit(c2, '#ffd84a', '#fff8d0', big); c2.boom('slam'); }); }); }
 })();

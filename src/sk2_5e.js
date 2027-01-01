@@ -839,7 +839,7 @@ both('anya', function (big) { var Z = last('anya', big);
     beat: function (c, i, L) { var I = (c.ids || []).slice(0, c.lite ? 4 : 8), q; if (c.anB) c.anB.at.push(c.anB.t);
       if (I.length && (q = c.pos(I[0]))) c.fx('an_nut', { x: q[0], y: q[1], ids: I, sx: c.ux * 16 + 8, sy: c.uy * 16 - 14, dur: 1.1 });
       c.sfx(i ? 'tap' : 'heal').light(c.ux, c.uy, 40, AY.pl, 0.5, 0.4); K.G.buzz(c, L ? [40, 30, 80] : 20);
-      if (L) { c.fx('an_love', { x: c.ux, y: c.uy, dur: 1.8 }); c.sfx('chime').flash(AY.pl, 0.06).wash(AY.p, 0.06, 0.8).shake(0.14); } } };
+      if (L) { c.fx('an_love', { x: c.ux, y: c.uy, dur: 1.8 }); c.sfx('cle_bell').flash(AY.pl, 0.06).wash(AY.p, 0.06, 0.8).shake(0.14); } } };
 });
 
 // ── 차현수 (8.9.32 다듬기, 붓은 K.G): 팔에서 돋은 큰 검은 날개 (어두운 몸 · 보랏빛 깃 테 · 밝은 깃 끝), 휩쓸 때마다 남는 굵은 보랏빛 호, 발밑에 흩어지는 검은 깃, 끝에는 보랏빛 기둥과 남는 금 ──
@@ -1099,6 +1099,16 @@ both('chrollo', function (big) { var Z = last('chrollo', big);
       c.sfx(L ? 'slash' : 'dark').shake(L ? (big ? 0.42 : 0.34) : 0.2).stop(L ? 0.07 : 0.03); K.G.buzz(c, L ? [80, 40, 150] : 34); if (L) { c.boom('slam').flash(CR.vl, 0.07).wash(CR.v, 0.07, 0.7); c.at(0.22, function (c2) { c2.shake(0.18); }); } } };
 });
 
-// 8.9.32 덧그림: 먼저 다시 그려 둔 두 영웅 밑에 그을린 자리, 박자 고리, 끝내기의 기둥과 남는 빛을 얹는다 (틀은 sk2_5a.js 의 K.w5over).
-if (K.w5over) { K.w5over('seonnyeo', { at: 'u', R: 42 }); K.w5over('simcheong', { at: 'u', R: 34, heal: 1 }); }
+// 8.9.39 뒤: 같은 덧그림은 거두고 그 영웅의 물건으로 끝낸다 (K.w5last 는 sk2_5a.js).
+// 선녀: 마지막에 다섯 빛깔 날개옷 띠가 몸 둘레를 감아 돌며 하늘로 오르고, 발밑에 오색 고리가 번진다.
+kind('e5sn_rise', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G) return; var o = follow(V, p), t = f * p.dur, top = V.cam.y - 14, H = (o[1] + 6 - top) * out(u01(t / 0.45)), a = 1 - u01((t - 0.8) / 0.6), i, j, n = 16, cx = o[0], cy = o[1] + 6, k;
+  for (i = 0; i < 5; i++) { k = u01((t - i * 0.07) / 0.8); if (k > 0 && k < 1) G.ring(g, cx, cy, 8 + (44 + i * 8) * out(k), snSilk[i], (1 - k) * (1 - k), { w: 4 * (1 - k) + 1 }); }
+  if (a <= 0) return; g.save(); g.globalAlpha *= a; g.lineCap = 'round'; g.lineJoin = 'round';
+  for (j = 0; j < (V.lite ? 3 : 5); j++) for (var pass = 0; pass < 2; pass++) { g.strokeStyle = pass ? '#ffffff' : snSilk[j]; g.lineWidth = pass ? 0.9 : 3.6; g.beginPath();
+    for (i = 0; i <= n; i++) { var q = i / n, an = q * 7 + j / 5 * TAU + time * 3, r = 16 * (1 - q * 0.6); g.lineTo(cx + cos(an) * r, cy - H * q + sin(an) * r * 0.4); } g.stroke(); }
+  g.restore(); G.glow(g, cx, cy - H, 14, '#fff0f8', 0.7 * a);
+} });
+if (K.w5last) { K.w5last('seonnyeo', function (c, big) { c.fx('e5sn_rise', { x: c.ux, y: c.uy, tid: uid(c), lx: c.ux, ly: c.uy, dur: 1.6 }); K.w5hit(c, '#f0a8d8', '#fff0f8', big); });
+  K.w5last('simcheong', function (c) { K.w5calm(c, '#ff9ac0', '#fff0f6'); }); }
 })();

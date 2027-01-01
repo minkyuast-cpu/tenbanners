@@ -1826,37 +1826,40 @@ both('gwonyul', function (big) { var Bt = S('gwonyul', big).beats;
       if (last2) c.boom('quakeHit').flash(GW.y, 0.07).wash(GW.s, 0.05, 0.6).light(c.cx, c.cy, 60, GW.y, 0.7, 0.5); } };
 });
 
-// ── 8.9.32 덧그림 (붓은 K.G): 먼저 다시 그려 둔 영웅의 그림은 그대로 두고, 그 밑에 그을린 자리와 박자 고리, 끝내기의 기둥과 남는 빛만 얹는다 ──
-// K.w5over(영웅, { at: 'u' 나 · 'c' 겨눈 곳 · 'e' 줄 끝, R: 반지름(px), heal: 아군을 돕는 기술 (부서지는 흙 없이 잔잔하게) })
-// 그 영웅의 cast · beat · cancel 을 감싸 조각 하나(w5_over)를 깐다. 숫자와 박자, 원래 조각은 건드리지 않는다. sk2_5b · sk2_5e 도 이 함수를 쓴다.
-kind('w5_over', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
-  var G = K.G, o = p.o; if (!G) return; var t = p.t, A = p.at || [], R = o.R || 36, i, q, hot = A.length ? 1 : 0.4, fin = p.fat != null ? t - p.fat : -1, cool = fin > 0.9 ? 1 - u01((fin - 0.9) / 1.5) : 1, C = p.c[0], Dk = o.heal ? '#0a1410' : '#0c0a08', W = p.c[2], top = V.cam.y - 14; y += 4;
-  g.globalAlpha *= Math.min(1, t * 8) * u01((p.dur - t) / 0.6);
-  G.soft(g, x, y, R * 1.25, Dk, (o.heal ? 0.45 : 0.72) * hot, 0.5); if (!o.heal) G.soft(g, x, y, R * 0.8, Dk, 0.45 * hot, 0.5); G.glow(g, x, y, R * 1.1, C, 0.3 * cool * hot, 0.5); G.ring(g, x, y, R, C, 0.5 * cool * hot, { w: 1.4 });
-  for (i = 0; i < A.length; i++) { q = u01((t - A[i]) / 0.5); if (q < 1) G.ring(g, x, y, 8 + (R + 6) * out(q), i % 2 ? W : C, (1 - q) * (1 - q), { w: 5 * (1 - q) + 1 }); }
-  if (fin < 0) return;
-  if (fin < 0.6) { q = 1 - fin / 0.6; G.pillar(g, x, y, (p.big ? 30 : 22) * q * (o.heal ? 0.7 : 1), y - top, C, (o.heal ? 0.6 : 0.8) * q); G.pillar(g, x, y, (p.big ? 9 : 7) * q * (o.heal ? 0.6 : 1), y - top, W, (o.heal ? 0.5 : 0.85) * q); }
-  for (i = 0; i < 3; i++) { q = u01((fin - i * 0.09) / 0.7); if (q > 0 && q < 1) G.ring(g, x, y, 10 + (R + 34) * out(q), i === 1 ? W : C, (1 - q) * (1 - q), { w: (7 - i * 2) * (1 - q) + 1 }); }
-  if (!o.heal) { G.crack(g, x, y, R * 0.95, 5, 0.9 * cool, C); G.crack(g, x, y, R * 0.55, 9, 0.6 * cool, W); if (!V.lite && !V.calmN && fin < 0.6) G.debris(g, x, y, fin / 0.6, 7, p.c[1], { n: 10, r: R * 1.2, h: 24, s: 2.8, dark: Dk }); }
-  else G.glow(g, x, y, R * 0.9, W, 0.3 * cool, 0.5);
-  if (V.calmN) return;
-  if (!V.lite) G.embers(g, x, y + R * 0.3, R * 2.2, R * 1.6, time, 7, o.heal ? W : C, 10, 0.8 * cool);
+// ── 8.9.39 뒤: 같은 덧그림(K.w5over)은 거뒀다. 열한 명이 모두 같은 기둥과 고리로 닮아 보였기 때문이다. 끝내기와 여운은 그 영웅의 물건으로 따로 그린다.
+// K.w5last(영웅, fn): 그 영웅의 beat 를 감싸 마지막 박자에만 fn(c, big) 을 한 번 더 부른다 (원래 함수를 먼저 그대로 부른다). 그림은 넣지 않는다: 울림과 그 영웅만의 조각을 부르는 자리다.
+K.w5last = function (id, fn) { [false, true].forEach(function (big) { var sp = DS.SKFX[DS.wiUlt(id, big)]; if (!sp || sp.w5) return; sp.w5 = 1; var b0 = sp.beat;
+  sp.beat = function (c, i, L) { var r = b0 ? b0.apply(this, arguments) : undefined; if (L) fn(c, big); return r; }; }); };
+function w5hit(c, col, pale, big) { c.flash(pale, 0.07).wash(col, 0.06, 0.7).shake(big ? 0.42 : 0.32).stop(0.06).light(c.cx, c.cy, 60, col, 0.7, 0.6); K.G.buzz(c, [80, 40, 150]); c.at(0.22, function (c2) { c2.shake(0.18); }); }
+function w5calm(c, col, pale) { c.flash(pale, 0.05).wash(col, 0.04, 0.7).shake(0.1).light(c.ux, c.uy, 60, col, 0.6, 0.6); K.G.buzz(c, [40, 30, 90]); }
+K.w5hit = w5hit; K.w5calm = w5calm;
+// 장영실: 마지막 화살 뒤, 땅에 꽂힌 신기전들이 한동안 타오른다 (그을린 자리와 불티).
+kind('a5jy_stuck', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G) return; var t = f * p.dur, i, an, d, cool = 1 - u01((t - 0.9) / (p.dur - 0.9)), R = 40, n = V.lite ? 5 : 9, k = out(u01(t / 0.15)); y += 4;
+  g.globalAlpha *= u01((p.dur - t) / 0.5); G.soft(g, x, y, R * 1.2, '#140806', 0.75, 0.5); G.soft(g, x, y, R * 0.7, '#140806', 0.5, 0.5); G.glow(g, x, y, R, jyFire, 0.3 * cool, 0.5); G.crack(g, x, y, R * 0.8, 5, 0.8 * cool, jyFire);
+  for (i = 0; i < 3; i++) { an = u01((t - i * 0.09) / 0.7); if (an > 0 && an < 1) G.ring(g, x, y, 10 + (R + 30) * out(an), i === 1 ? jyLit : jyFire, (1 - an) * (1 - an), { w: (7 - i * 2) * (1 - an) + 1 }); }
+  for (i = 0; i < n; i++) { an = hs(i, 3) * TAU; d = R * (0.25 + 0.7 * hs(i, 7)); var ax = x + cos(an) * d, ay = y + sin(an) * d * 0.46, lean = (hs(i, 9) - 0.5) * 0.9;      // 비스듬히 꽂힌 화살: 살대와 깃, 타는 약통
+    g.save(); g.translate(ax, ay); g.rotate(lean); g.scale(k, k); g.strokeStyle = jyInk; g.lineWidth = 2.4; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -13); g.stroke(); g.strokeStyle = '#c89a5a'; g.lineWidth = 1.1; g.stroke();
+    g.fillStyle = jyInk; g.fillRect(-1.8, -9, 3.6, 4.4); g.fillStyle = jyRed; g.fillRect(-1.2, -8.4, 2.4, 3.2); g.fillStyle = jyLit; g.beginPath(); g.moveTo(-2.4, -13); g.lineTo(0, -16); g.lineTo(2.4, -13); g.lineTo(0, -11.4); g.fill(); g.restore();
+    if (!V.calmN) G.fire(g, ax + sin(lean) * 8, ay - 8, 5, 12 * cool * (0.7 + 0.5 * hs(i, 5)), time, i + 3, Math.min(1, cool * 1.4)); }
+  if (!V.lite && !V.calmN) G.embers(g, x, y + 8, R * 2, R * 1.5, time * 1.4, 7, '#ffb050', 10, 0.9 * cool);
 } });
-K.w5over = function (id, o) { o = o || {}; [false, true].forEach(function (big) {
-  var sp = DS.SKFX[DS.wiUlt(id, big)], sk = DS.SKILLS[DS.wiUlt(id, big)], H = K.HERO[id]; if (!sp || !sk || !H || sp.w5) return; sp.w5 = 1;
-  var c0 = sp.cast, b0 = sp.beat, x0 = sp.cancel, Z = sk.beats[sk.beats.length - 1] + ((sk.fall && sk.fall.delay) || 0), col = H.c;
-  sp.cast = function (c) { var r = c0 ? c0.apply(this, arguments) : undefined, T = c.tiles || [], e = o.at === 'e' && T.length ? T[T.length - 1] : null, ax = e ? e[0] : o.at === 'u' ? c.ux : c.cx, ay = e ? e[1] : o.at === 'u' ? c.uy : c.cy;
-    c.w5o = c.fx('w5_over', { x: ax, y: ay, o: o, c: col, big: big, at: [], dur: Z + 2.9 }); K.G.buzz(c, 12); return r; };
-  sp.beat = function (c, i, L) { var r = b0 ? b0.apply(this, arguments) : undefined, p = c.w5o; if (p) { p.at.push(p.t); if (L) p.fat = p.t; }
-    if (L) { c.flash(col[2], o.heal ? 0.05 : 0.07).wash(col[0], o.heal ? 0.04 : 0.06, 0.7).shake(o.heal ? 0.12 : (big ? 0.42 : 0.32)).light(p ? p.x : c.ux, p ? p.y : c.uy, 60, col[0], 0.7, 0.6); if (!o.heal) c.stop(0.06); K.G.buzz(c, o.heal ? [40, 30, 90] : [80, 40, 150]); } else K.G.buzz(c, 24);
-    return r; };
-  sp.cancel = function (c) { if (c.w5o) c.w5o.t = c.w5o.dur; return x0 ? x0.apply(this, arguments) : undefined; };
-}); };
-K.w5over('jangyeongsil', { at: 'c', R: 42 });
-K.w5over('seosan', { at: 'u', R: 42, heal: 1 });
-K.w5over('heojun', { at: 'u', R: 30, heal: 1 });
-K.w5over('gwakjaeu', { at: 'e', R: 28 });
-K.w5over('janggeum', { at: 'u', R: 30, heal: 1 });
-K.w5over('jeongyakyong', { at: 'c', R: 28 });
-K.w5over('jeongpyeonggu', { at: 'c', R: 28 });
+K.w5last('jangyeongsil', function (c, big) { c.fx('a5jy_stuck', { x: c.cx, y: c.cy, dur: 2.6 }); w5hit(c, jyFire, jyLit, big); c.boom('fireRoar'); });
+// 곽재우: 줄 끝에서 붉은 옷자락 두 가닥이 하늘로 풀려 오르고, 땅에는 붉은 금이 남는다.
+kind('a5gj_rise', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G) return; var t = f * p.dur, top = V.cam.y - 14, H = (y + 4 - top) * out(u01(t / 0.3)), a = 1 - u01((t - 0.5) / 0.5), i, j, k, cool = 1 - u01((t - 0.9) / (p.dur - 0.9)); y += 4;
+  G.soft(g, x, y, 24, '#14060a', 0.7 * cool, 0.5); G.crack(g, x, y, 22, 5, 0.9 * cool, gjRed); G.glow(g, x, y, 20, gjRed, 0.4 * cool, 0.5);
+  for (i = 0; i < 3; i++) { k = u01((t - i * 0.09) / 0.7); if (k > 0 && k < 1) G.ring(g, x, y, 8 + 60 * out(k), i === 1 ? gjIvory : gjRed, (1 - k) * (1 - k), { w: (7 - i * 2) * (1 - k) + 1 }); }
+  if (a <= 0) return; g.save(); g.globalAlpha *= a; g.lineJoin = 'round'; g.lineCap = 'round';
+  for (j = 0; j < 2; j++) { var T = [], B2 = [], n = 14; for (i = 0; i <= n; i++) { var q = i / n, w = (j ? 6 : 9) * (1 - q * 0.7), sx = x + sin(q * 7 + time * 6 + j * PI) * (5 + 9 * q) * (j ? -1 : 1), sy = y - H * q; T.push([sx - w / 2, sy]); B2.push([sx + w / 2, sy]); }
+    g.beginPath(); for (i = 0; i <= n; i++) g.lineTo(T[i][0], T[i][1]); for (i = n; i >= 0; i--) g.lineTo(B2[i][0], B2[i][1]); g.closePath(); g.strokeStyle = gjInk; g.lineWidth = 2; g.stroke(); g.fillStyle = j ? gjFire : gjRed; g.fill();
+    g.strokeStyle = gjGold; g.lineWidth = 1.1; g.beginPath(); for (i = 0; i <= n; i++) g.lineTo(T[i][0] + 0.8, T[i][1]); g.stroke(); }
+  g.restore();
+} });
+K.w5last('gwakjaeu', function (c, big) { var T = c.tiles || [], e = T.length ? T[T.length - 1] : [c.cx, c.cy]; c.fx('a5gj_rise', { x: e[0], y: e[1], dur: 2.4 }); w5hit(c, gjRed, gjIvory, big); c.boom('slam'); });
+K.w5last('seosan', function (c) { w5calm(c, ssGold, ssLight); });
+K.w5last('heojun', function (c) { w5calm(c, hjMint, '#f3ffcf'); });
+K.w5last('janggeum', function (c) { w5calm(c, '#ffd08a', '#fff4d8'); });
+K.w5last('jeongyakyong', function (c, big) { w5hit(c, big ? jkJade : jkGold, jkPale, big); c.boom('quakeHit'); });
+K.w5last('jeongpyeonggu', function (c, big) { w5hit(c, big ? '#56f6dc' : '#ffbc49', '#fff4bb', big); c.boom('quakeHit'); });
 })();
