@@ -350,12 +350,13 @@ kind('hd_toy', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {     
   var T2 = p.toys || [p], G = K.G, j, fl = u01(f / 0.55), hit = (f - 0.55) / 0.45;
   for (j = 0; j < T2.length; j++) { var o = follow(V, T2[j]), ex = o[0], ey = o[1] - 8;
     if (hit < 0) toy(g, V, p, T2[j], fl, G);
-    else if (G) { G.flare(g, ex, ey, (p.fin ? 15 : 11) * (1 - hit * 0.5), HD.w, (1 - hit) * 0.9, j); G.ring(g, ex, ey + 10, 4 + 16 * out(hit), j % 2 ? HD.y : HD.p, (1 - hit) * (1 - hit), { w: 2.2 }); g.save(); g.globalAlpha *= 1 - hit; for (var i = 0; i < (V.lite ? 2 : 4); i++) { var an = i / 4 * TAU + j; hdStar(g, ex + cos(an) * 15 * out(hit), ey + sin(an) * 11 * out(hit) - 5 * hit, 3.6, i % 2 ? HD.y : HD.p, hit * 4 + i); } g.restore(); } }
+    else if (G) { G.flare(g, ex, ey, (p.fin ? 15 : 11) * (1 - hit * 0.5), HD.w, (1 - hit) * 0.9, j); g.save(); g.globalAlpha *= 1 - hit; hdStar(g, ex, ey, (p.fin ? 11 : 8) * (0.5 + 0.5 * out(hit)), j % 2 ? HD.y : HD.p, hit * 3); hdStar(g, ex, ey, (p.fin ? 6 : 4.4) * (0.5 + 0.5 * out(hit)), HD.w, hit * 3); g.restore(); G.ring(g, ex, ey + 10, 4 + 16 * out(hit), j % 2 ? HD.y : HD.p, (1 - hit) * (1 - hit), { w: 2.2 }); g.save(); g.globalAlpha *= 1 - hit; for (var i = 0; i < (V.lite ? 2 : 4); i++) { var an = i / 4 * TAU + j; hdStar(g, ex + cos(an) * 15 * out(hit), ey + sin(an) * 11 * out(hit) - 5 * hit, 3.6, i % 2 ? HD.y : HD.p, hit * 4 + i); } g.restore(); } }
 } });
 function toy(g, V, p, t, q, G) {
   var o = follow(V, t), bx = p.sx + (o[0] - p.sx) * q, by = p.sy + (o[1] - 8 - p.sy) * q - Math.abs(sin(q * PI * 2)) * 20, k = t.sd % 3, q0 = Math.max(0, q - 0.16), px = p.sx + (o[0] - p.sx) * q0, py = p.sy + (o[1] - 8 - p.sy) * q0 - Math.abs(sin(q0 * PI * 2)) * 20;
-  if (G) { G.streak(g, px, py, bx, by, 5, k === 0 ? HD.b : k === 1 ? HD.p : HD.y, 0.75); G.glow(g, bx, by, 9, HD.w, 0.5); }
-  frame(g, bx, by, q * 8, function () { g.scale(1.7, 1.7); if (k === 0) { g.fillStyle = HD.k; g.fillRect(-3, -8, 6, 12); g.fillStyle = '#f4f4f4'; g.fillRect(-2, -5, 4, 8); g.fillStyle = HD.b; g.fillRect(-2, -1, 4, 4); g.fillStyle = HD.p; g.fillRect(-1.4, -7, 2.8, 2); }      // 젖병
+  if (G) { G.streak(g, px, py, bx, by, 9, k === 0 ? '#2a6aa8' : k === 1 ? HD.pd : '#c89a1a', 0.7); G.streak(g, px, py, bx, by, 5, k === 0 ? HD.b : k === 1 ? HD.p : HD.y, 0.9); G.glow(g, bx, by, 12, HD.w, 0.5); }
+  if (G) G.shadow(g, bx, o[1] + 4 + (p.sy + 12 - o[1]) * (1 - q), 5, 0.3);
+  frame(g, bx, by, q * 8, function () { g.scale(2.5, 2.5); if (k === 0) { g.fillStyle = HD.k; g.fillRect(-3, -8, 6, 12); g.fillStyle = '#f4f4f4'; g.fillRect(-2, -5, 4, 8); g.fillStyle = HD.b; g.fillRect(-2, -1, 4, 4); g.fillStyle = HD.p; g.fillRect(-1.4, -7, 2.8, 2); }      // 젖병
     else if (k === 1) { dot(g, 0, -3, 4, HD.k, 1); dot(g, 0, -3, 3, HD.y, 1); dot(g, -1, -4, 1, HD.w, 1); g.fillStyle = HD.k; g.fillRect(-1.4, 0, 2.8, 5); g.fillStyle = '#c86a2a'; g.fillRect(-0.8, 0, 1.6, 4); }      // 딸랑이
     else { dot(g, 0, 0, 4.4, HD.k, 1); dot(g, 2.6, -2.6, 2.8, HD.k, 1); dot(g, 0, 0, 3.4, HD.y, 1); dot(g, 2.6, -2.6, 1.8, HD.y, 1); dot(g, -1, -1, 1.2, HD.w, 1); g.fillStyle = '#ff8a2a'; g.fillRect(4, -3, 2.4, 1.4); } });      // 고무 오리
 }
@@ -375,7 +376,7 @@ both('huidong', function (big) { var Z = last('huidong', big);
     cancel: function (c) { if (c.hdB) c.hdB.t = c.hdB.dur; if (c.hdC) c.hdC.t = c.hdC.dur; },
     beat: function (c, i, L) { var T2 = []; onIds(c, 5, function (id, q, k) { T2.push({ tid: id, lx: q[0], ly: q[1], sd: i + k }); });
       if (c.hdB) c.hdB.at.push(c.hdB.t); if (c.hdC) { c.hdC.at.push(c.hdC.t); if (L) c.hdC.fat = c.hdC.t; }
-      if (T2.length) c.fx('hd_toy', { x: T2[0].lx, y: T2[0].ly, toys: T2, fin: L, sx: c.ux * 16 + 16, sy: c.uy * 16 - 8, d: -0.12, dur: 0.3 });
+      if (T2.length) c.fx('hd_toy', { x: T2[0].lx, y: T2[0].ly, toys: T2, fin: L, sx: c.ux * 16 + 16, sy: c.uy * 16 - 8, d: -0.14, dur: 0.44 });
       c.sfx(L ? 'boom' : 'tap').shake(L ? (big ? 0.4 : 0.3) : 0.08); K.G.buzz(c, L ? [80, 40, 150] : 18);
       if (L) c.boom('slam').stop(0.06).flash(HD.w, 0.07).wash(HD.p, 0.05, 0.6).light(c.ux, c.uy, 56, HD.p, 0.7, 0.5); } };
 });
