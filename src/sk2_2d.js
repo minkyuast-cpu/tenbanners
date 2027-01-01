@@ -626,38 +626,38 @@ function ssPx(g,c,x,y,w,h) {
   g.fillStyle=c; g.fillRect(Math.round(x),Math.round(y),w,h);
 }
 // 껍질에 박힌 눈과 포슬한 속살. 쪼갤 때는 자른 면이 서로 마주 보고 착지할 때는 위를 향한다.
-function ssHalf(g,x,y,s,k,r) {
-  put(g,x,y,s*k,k,r,function(){
-    function b(c,a,d,w,h){ ssPx(g,c,a,d,w,h); }
-    b(SS.ink,-9,-5,18,10); b(SS.ink,-7,-7,14,14); b(SS.ink,-4,6,9,2);
-    b(SS.skin,-8,-4,16,8); b(SS.skin,-6,0,12,6); b('#793433',-4,5,8,2);
-    b(SS.gold,-8,-3,16,5); b(SS.gold,-6,-6,12,4); b(SS.hot,-7,-4,14,4);
-    b(SS.hot,-4,-6,7,7); b(SS.steam,-5,-4,5,2); b(SS.steam,2,-3,3,2);
-    b('#793433',-5,3,2,1); b('#793433',3,2,2,2); b(SS.gold,-1,3,2,1);
+function ssHalf(g,x,y,s,k,r) {      // 8.9.39 붓으로 다시 그렸다 (도트 조각을 걷었다): 둥근 껍질, 김 나는 노란 자른 면, 아래 그늘과 껍질의 눈
+  put(g,x,y,s*k,k,r,function(){ var A=g.globalAlpha, q;
+    function e(c,ex,ey,rx,ry,h){ g.beginPath(); g.ellipse(ex,ey,rx,ry,0,0,h?PI:PI*2); g.fillStyle=c; g.fill(); }
+    e(SS.ink,0,0,9.6,7.6); e(SS.skin,0,0.4,8.4,6.4); e('#793433',0,3.2,7,3.2,1);
+    q=g.createRadialGradient(-2,-3,0.5,0,-1,8); q.addColorStop(0,SS.steam); q.addColorStop(0.55,SS.hot); q.addColorStop(1,SS.gold); e(q,0,-1.3,7.4,4.5);
+    e('#5a2422',-4.6,3.6,0.8,0.6); e('#5a2422',3.4,3.2,0.8,0.6); e('#d88a48',0.4,4.6,1.6,0.5);
+    g.globalAlpha=A*0.75; e('#ffffff',-2.8,-2.8,2.4,0.9); g.globalAlpha=A;
   });
 }
-// 무쇠솥. 뚜껑이 들리면 국물이 튀고, 마지막 화살이 꽂힌 뒤엔 도로 꼭 닫힌다.
+// 무쇠솥 (8.9.39 붓으로 다시 그렸다): 배가 부른 검푸른 몸에 왼쪽 빛줄, 쇠 테와 귀 두 개, 둥근 뚜껑과 금빛 꼭지. 뚜껑이 들리면 금빛 국물이 끓고, 마지막 화살 뒤엔 도로 닫힌다
 function ssPot(g,x,y,lift,t) {
-  var n=SS.ink, h=SS.hot, l=SS.steel, d=SS.iron, i;
-  function b(c,a,z,w,v){ ssPx(g,c,x+a,y+z,w,v); }
-  b(n,-20,-5,40,6); b(l,-18,-4,36,2); b(d,-18,-2,36,2);
-  b(n,-15,-7,30,12); b(n,-13,4,26,4); b(n,-10,8,20,2);
-  b(d,-13,-5,26,9); b(d,-11,3,22,3); b(d,-8,6,16,2);
-  b('#516789',-12,-4,15,8); b(l,-11,-3,4,6); b(W,-11,-3,2,3);
-  b(l,10,-3,2,4); b(SS.skin,-8,7,16,1);
-  b(n,-16,-10,32,5); b(l,-14,-7,28,1);
-  if(lift){
-    b(SS.skin,-13,-10,26,3); b(SS.gold,-12,-10,24,2);
-    for(i=-1;i<=1;i++){
-      var z=-11-Math.round(1.5*sin(t*9+i*4));
-      b(SS.gold,i*7-3,z,6,3); b(h,i*7-2,z-1,4,3); b(W,i*7-2,z,2,1);
-      b('#95cb35',i*7+2,z-2,3,2);
-    }
-  }
-  y-=lift;
-  b(n,-17,-11,34,4); b(n,-13,-14,26,4); b(n,-8,-16,16,3);
-  b(d,-12,-12,24,3); b(l,-10,-13,13,2); b(l,-15,-10,30,1); b(W,-10,-12,4,1);
-  b(n,-4,-19,8,5); b(SS.gold,-3,-18,6,3); b(h,-3,-18,4,1);
+  var i, q, A=g.globalAlpha;
+  function e(c,ex,ey,rx,ry){ g.beginPath(); g.ellipse(ex,ey,rx,ry,0,0,PI*2); g.fillStyle=c; g.fill(); }
+  g.save(); g.translate(Math.round(x),Math.round(y)); g.lineJoin='round';
+  e(SS.ink,-19,-3,3.4,2.6); e(SS.ink,19,-3,3.4,2.6); e(SS.steel,-19.4,-3.4,1.8,1.2); e('#516789',19.4,-3.4,1.8,1.2);
+  g.beginPath(); g.moveTo(-16.5,-5); g.bezierCurveTo(-18,6,-13,10.5,-8,10.5); g.lineTo(8,10.5); g.bezierCurveTo(13,10.5,18,6,16.5,-5); g.closePath();
+  q=g.createLinearGradient(-17,0,17,0); q.addColorStop(0,'#3a4c6c'); q.addColorStop(0.28,'#6a82a6'); q.addColorStop(0.55,SS.iron); q.addColorStop(1,'#161c2c');
+  g.fillStyle=q; g.fill(); g.lineWidth=1.5; g.strokeStyle=SS.ink; g.stroke();
+  bf(g,'#c8dce6',[[-11.5,-2],[-12,3],[-10,7.5]],function(v){ return 1.5*sin(PI*v)+0.2; });
+  bf(g,'#0e1220',[[-9,9.4],[0,10],[9,9.4]],0.7);
+  e(SS.ink,0,-5,18.4,3.8); e(SS.steel,0,-5.4,17,2.9);
+  if(lift){ q=g.createRadialGradient(-3,-6,1,0,-5,15); q.addColorStop(0,SS.hot); q.addColorStop(0.6,SS.gold); q.addColorStop(1,SS.skin); e(q,0,-5.2,15.4,2.3);
+    for(i=-1;i<=1;i++){ var z=-6.4-1.5*sin(t*9+i*4); e(SS.skin,i*7,z,3.2,2.6); e(SS.gold,i*7,z-0.3,2.6,2.1); e('#ffffff',i*7-0.9,z-1,0.9,0.6); e('#95cb35',i*7+2.6,z-1.6,1.3,0.8); } }
+  else e('#1c2538',0,-5.2,15.4,2.3);
+  g.translate(0,-lift);
+  g.beginPath(); g.moveTo(-17.5,-7); g.bezierCurveTo(-15,-16,15,-16,17.5,-7); g.closePath();
+  q=g.createLinearGradient(-16,-15,14,-6); q.addColorStop(0,'#9ec4cc'); q.addColorStop(0.4,'#516789'); q.addColorStop(1,'#1c2538');
+  g.fillStyle=q; g.fill(); g.strokeStyle=SS.ink; g.stroke();
+  bf(g,'#ffffff',[[-12,-9.6],[-7,-12.8],[-1,-13.6]],function(v){ return 1.1*sin(PI*v)+0.15; });
+  bf(g,SS.ink,[[-17.5,-7],[17.5,-7]],1.1); bf(g,SS.steel,[[-16,-7.6],[10,-7.6]],0.45);
+  e(SS.ink,0,-15.6,4.4,2.8); e(SS.gold,0,-16,3.2,1.9); e(SS.hot,-0.8,-16.6,1.5,0.7);
+  g.restore(); g.globalAlpha=A;
 }
 kind('ss_bait',{ L:1, ink:true, draw:function(g,p,f,time,V,x,y){
   if(p.off || p.owner.dead) return;
@@ -694,15 +694,7 @@ kind('ss_bait',{ L:1, ink:true, draw:function(g,p,f,time,V,x,y){
   g.globalAlpha=1;
 } });
 // 화살촉을 원점으로 잡아 날아가는 방향과 꽂히는 자리를 맞춘다.
-function ssArrow(g,x,y,angle,fin) {
-  put(g,x,y,fin?1.08:.86,fin?1.08:.86,angle,function(){
-    ssPx(g,SS.ink,-21,-1,18,3); ssPx(g,SS.gold,-19,0,15,1);
-    ssPx(g,SS.ink,-6,-3,3,7); ssPx(g,SS.ink,-3,-2,2,5); ssPx(g,SS.ink,-1,-1,2,3);
-    ssPx(g,SS.steel,-5,-2,2,5); ssPx(g,W,-5,-1,3,2); ssPx(g,W,-2,0,2,1);
-    ssPx(g,SS.ink,-21,-3,5,7);
-    ssPx(g,fin?'#ff552a':SS.gold,-21,-2,4,5); ssPx(g,SS.steam,-19,0,5,1);
-  });
-}
+function ssArrow(g,x,y,angle,fin) { var A=g.globalAlpha; ssShaft(g,x,y,angle,fin?1.05:0.82,A,0); g.globalAlpha=A; }      // 8.9.39 도트 화살을 걷고 다시 그린 화살(ssShaft)을 쓴다
 kind('ss_rain',{ L:1, ink:true, draw:function(g,p,f,time,V,x,y){
   var z=p.bait;
   if(z.off || z.owner.dead) return;
@@ -712,23 +704,18 @@ kind('ss_rain',{ L:1, ink:true, draw:function(g,p,f,time,V,x,y){
   var x0=z.ax*16+8, y0=z.ay*16-(big?24:14), s=z.s;
   if(!hit && !p.fin) put(g,x0,y0,s,1,0,function(){
     g.globalAlpha=a*(p.first?min(1,p.t*8):1);
+    var A0=g.globalAlpha, LB=[[-3,-14],[3,-9.5],[6.4,-4.5],[7.6,0],[6.4,4.5],[3,9.5],[-3,14]];      // 8.9.39 붓으로 다시 그린 나뭇가지와 활
     if(big) {
-      for(i=0;i<9;i++){
-        ssPx(g,SS.ink,-30+i*5,17-i,7,5); ssPx(g,SS.skin,-29+i*5,17-i,6,2);
-        if(i<4 || i===8){
-          ssPx(g,'#183b25',-36+i*6,12-i%3*3,11,7);
-          ssPx(g,'#64aa38',-35+i*6,11-i%3*3,9,5);
-          ssPx(g,'#bbed4c',-33+i*6,11-i%3*3,4,2);
-        }
-      }
+      bf(g,SS.ink,[[-32,18],[-12,14],[14,9.5]],function(v){ return 3.4-1.2*v; }); bf(g,'#7c4a22',[[-32,18],[-12,14],[14,9.5]],function(v){ return 2.4-1*v; }); bf(g,'#c08a4c',[[-30,16.8],[-12,13],[12,8.8]],0.5);
+      [[-31,12,7,4.4],[-22,8,6.4,4],[-13,11,5.6,3.6],[-27,20,5.4,3.2],[13,5,5.6,3.6]].forEach(function(q){
+        g.beginPath(); g.ellipse(q[0],q[1],q[2],q[3],-0.3,0,PI*2); g.fillStyle='#183b25'; g.fill();
+        g.beginPath(); g.ellipse(q[0]+0.4,q[1]-0.6,q[2]-1.3,q[3]-1.2,-0.3,0,PI*2); g.fillStyle='#64aa38'; g.fill();
+        g.beginPath(); g.ellipse(q[0]-0.8,q[1]-1.4,q[2]*0.4,q[3]*0.32,-0.3,0,PI*2); g.fillStyle='#bbed4c'; g.fill(); });
     }
     bf(g,SS.steam,[[-3,-14],[-4-draw*10,0],[-3,14]],.65);
-    for(i=-7;i<=7;i++){
-      var d=7-Math.round(i*i*.21);
-      ssPx(g,SS.ink,d-2,i*2-2,5,5); ssPx(g,SS.skin,d-1,i*2-1,3,3);
-      ssPx(g,Math.abs(i)>5?SS.hot:SS.gold,d,i*2-1,2,2);
-    }
-    ssPx(g,SS.ink,5,-3,5,7); ssPx(g,SS.gold,6,-2,3,4);
+    bf(g,SS.ink,LB,function(v){ return 1.9+0.9*sin(PI*v); }); bf(g,'#7c3c18',LB,function(v){ return 1.1+0.9*sin(PI*v); }); bf(g,SS.skin,LB.map(function(q){ return [q[0]+0.4,q[1]]; }),function(v){ return 0.6+0.6*sin(PI*v); }); bf(g,'#f0a868',LB.map(function(q){ return [q[0]+0.9,q[1]]; }),0.3);
+    pk(g,SS.ink,SS.gold,[[5.2,-3],[9.6,-3],[9.6,3],[5.2,3]],0.9); poly(g,SS.hot,[[6,-2.4],[7.2,-2.4],[7.2,2.4],[6,2.4]]);
+    [-1,1].forEach(function(m){ pk(g,SS.ink,SS.gold,[[-4.4,m*13],[-1.8,m*13],[-2.6,m*15.8],[-4.4,m*15.4]],0.8); }); g.globalAlpha=A0;
     if(!u) ssArrow(g,(p.fin?19:15)-draw*10,0,0,p.fin);
   });
   if(!u) return;
