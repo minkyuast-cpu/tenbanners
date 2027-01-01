@@ -63,7 +63,7 @@ K.hero('peterpan', { solo: MUTE, arch: 'hymn', c: ['#ffe27a', '#2a5a2a', '#fffbe
 
 // ───────── 링크 · 맞은 적이 시간째 멈춘다 ─────────
 K.hero('link', { solo: MUTE, arch: 'time', c: ['#ffd23a', '#2a4a10', '#fff8c8'],
-  base: { name: '시간 멈춤 화살', tg: 'enemy', rng: [2, 7], fx: 'mark', ic: 'mark', beats: [0.12],
+  base: { name: '시간 멈춤 화살', tg: 'enemy', rng: [2, 7], fx: 'mark', ic: 'mark', beats: [0.3],
     eff: [{ t: 'dmg', m: 1.6 }, { t: 'wStasis', dur: 2.5, k: 0.3 }],
     desc: '화살촉이 노랗게 빛난다. 맞은 적이 회색으로 2.5초 동안 멈춘다 (160%). 멈춘 동안 받은 피해가 노란 화살표로 쌓였다가 풀릴 때 30% 더해 한꺼번에 터진다.' },
   aw: { name: '시간의 화살', tg: 'enemy', rng: [2, 7], fx: 'mark', ic: 'mark', beats: [0.42],
@@ -619,21 +619,49 @@ function star(g, x, y, r, c) { var P = []; for (var i = 0; i < 8; i++) { var an 
     beat: function (c) { c.sfx('buff'); c.who(true, function (x, y) { c.burst(x, y - 0.8, ['#ffe27a', '#fffbe0'], c.lite ? 3 : 8, { spd: 14, up: 36, life: 0.9 }); }, 8); } });
 });
 // ───────── 링크 · 회색으로 멈춘 적과 커지는 노란 화살표 ─────────
-kind('lk_lock', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var o = at(V, p), a = env(f, 0.05, 0.1), grow = out(u01(f / 0.9)), bx = o[0], by = o[1] - 10, s = 9, i;
-  g.save(); g.globalAlpha = a * 0.25; g.fillStyle = '#9a9aa0'; g.fillRect(bx - 10, by - 12, 20, 22);
-  g.globalAlpha = a; g.strokeStyle = '#ffd23a'; g.lineWidth = 1.6; [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(function (k) { g.beginPath(); g.moveTo(bx + k[0] * 12, by + k[1] * 6); g.lineTo(bx + k[0] * 12, by + k[1] * 13); g.lineTo(bx + k[0] * 5, by + k[1] * 13); g.stroke(); });      // 네 모서리의 노란 테
-  fr(g, bx, by - 20, p.a, function () { var L = 8 + 22 * grow; g.globalAlpha = a; g.fillStyle = '#5a4a08'; g.fillRect(-2.4, -3, L, 6); poly(g, [[L, -8], [L + 10, 0], [L, 8]], '#5a4a08'); g.fillStyle = '#ffd23a'; g.fillRect(-1.4, -1.8, L, 3.6); poly(g, [[L, -6], [L + 7.6, 0], [L, 6]], '#ffd23a'); });      // 쌓일수록 커지는 화살표
-  for (i = 0; i < 3; i++) { var q = (f * 2 + i / 3) % 1; g.globalAlpha = a * (1 - q); g.strokeStyle = '#fff8c8'; g.lineWidth = 1; g.beginPath(); g.arc(bx, by, 6 + q * 14, 0, PI2); g.stroke(); }
-  g.restore();
+//   둘째 마당 다듬기: 활을 당기면 화살촉에 금빛이 모이고 (lk_bow), 금빛 화살이 꼬리를 끌며 날아가 꽂힌다 (lk_shot).
+//   멈춘 적 둘레에 눈금 고리가 서고 쌓이는 화살표가 자란다. 풀리는 순간 멈췄던 시간이 유리처럼 깨지며 금빛으로 터진다 (lk_lock). 붓은 K.G
+kind('lk_bow', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G, el = f * p.dur, pull = u01(el / p.hit), rel = el >= p.hit, a = Math.min(1, el / 0.06, (p.dur - el) / 0.18), d = rel ? 0 : 5 * out(pull), i;
+  fr(g, x, y - 10, p.a, function () { g.globalAlpha = a; g.lineCap = 'round';
+    [['#1c1408', 3.6], ['#6a4a1c', 2.2], ['#c89a4a', 0.8]].forEach(function (C, k) { g.strokeStyle = C[0]; g.lineWidth = C[1]; g.beginPath(); g.moveTo(5 - d * 0.3, -13); g.quadraticCurveTo(13 + (k === 2 ? -0.8 : 0), 0, 5 - d * 0.3, 13); g.stroke(); });      // 활대
+    g.strokeStyle = '#e8e0c8'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(5 - d * 0.3, -13); g.lineTo(4 - d, 0); g.lineTo(5 - d * 0.3, 13); g.stroke();                                                              // 시위
+    if (!rel) { g.fillStyle = '#1c1408'; g.fillRect(3 - d, -1.3, 17, 2.6); g.fillStyle = '#d8c8a0'; g.fillRect(4 - d, -0.7, 15, 1.4); poly(g, [[19 - d, -3], [25 - d, 0], [19 - d, 3]], '#ffd23a'); } });
+  if (!rel && !V.calmN) { var tx = x + cos(p.a) * (22 - d), ty = y - 10 + sin(p.a) * (22 - d); G.orb(g, tx, ty, 1.5 + 3.5 * pull, '#ffd23a', a * (0.4 + 0.6 * pull)); G.lines(g, tx, ty, 6 + 14 * (1 - pull), 12 + 24 * (1 - pull), 7, 3, '#fff8c8', a * pull * 0.7); }
 } });
-kind('lk_shot', { L: 1, draw: function (g, p, f, time, V, x, y) { var o = at(V, p), q = out(u01(f / 0.3)), a = 1 - u01((f - 0.4) / 0.6); g.save(); g.globalAlpha = a; g.strokeStyle = '#ffd23a'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y - 10); g.lineTo(x + (o[0] - x) * q, y - 10 + (o[1] - 10 - y + 10) * q); g.stroke(); g.globalAlpha = a * 0.4; g.lineWidth = 5; g.stroke(); g.restore(); } });
+kind('lk_lock', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G, el = f * p.dur, o = at(V, p), hold = p.hold, brk = el - hold, a = Math.min(1, el / 0.1), grow = out(u01(el / hold)), bx = o[0], by = o[1] - 8, low = V.calmN || V.lite || V.fxK < 1, i, q, an;
+  if (brk < 0) {
+    G.soft(g, bx, by + 12, 17, '#20222c', a * 0.5, 0.5); G.glow(g, bx, by, 16, '#9aa0b0', a * 0.25);      // 색이 빠진 자리
+    G.ring(g, bx, by + 10, 15, '#ffd23a', a * 0.8, { w: 1.6, sq: 0.5 });
+    g.save(); g.globalAlpha = a; g.translate(bx, by + 10); g.scale(1, 0.5); g.strokeStyle = '#fff8c8'; g.lineWidth = 1.2;       // 멈춘 시계의 눈금과 바늘
+    for (i = 0; i < 12; i++) { an = i / 12 * PI2; g.beginPath(); g.moveTo(cos(an) * 12.5, sin(an) * 12.5); g.lineTo(cos(an) * (i % 3 ? 14.5 : 17), sin(an) * (i % 3 ? 14.5 : 17)); g.stroke(); }
+    an = -PI / 2 + Math.min(1, el / 0.25) * 1.1; g.strokeStyle = '#ffd23a'; g.lineWidth = 1.8; g.beginPath(); g.moveTo(0, 0); g.lineTo(cos(an) * 11, sin(an) * 11); g.stroke(); g.restore();
+    g.save(); g.globalAlpha = a; g.strokeStyle = '#ffd23a'; g.lineWidth = 1.6; [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(function (k) { g.beginPath(); g.moveTo(bx + k[0] * 12, by - 2 + k[1] * 6); g.lineTo(bx + k[0] * 12, by - 2 + k[1] * 13); g.lineTo(bx + k[0] * 5, by - 2 + k[1] * 13); g.stroke(); }); g.restore();
+    fr(g, bx, by - 22, p.a, function () { var L = 8 + 22 * grow; g.globalAlpha = a; g.fillStyle = '#3a2a04'; g.fillRect(-2.6, -3.2, L, 6.4); poly(g, [[L - 1, -8.6], [L + 10.6, 0], [L - 1, 8.6]], '#3a2a04'); g.fillStyle = '#ffd23a'; g.fillRect(-1.4, -1.8, L, 3.6); poly(g, [[L, -6], [L + 7.6, 0], [L, 6]], '#ffd23a'); g.fillStyle = '#fff8c8'; g.fillRect(-1.4, -1.8, L, 1.1); });      // 쌓일수록 커지는 화살표
+    if (!V.calmN) G.glow(g, bx + cos(p.a) * (8 + 22 * grow), by - 22 + sin(p.a) * (8 + 22 * grow), 9, '#ffd23a', a * (0.4 + 0.4 * grow));
+    if (!low) G.embers(g, bx, by + 10, 26, 24, time * 0.4, 3, '#ffd23a', 5, a * 0.8);
+    return;
+  }
+  // 풀리는 순간: 멈췄던 시간이 깨지고 쌓인 힘이 터진다
+  q = u01(brk / 0.5); G.ring(g, bx, by + 8, 8 + (p.big ? 50 : 38) * out(q), '#ffd23a', (1 - q) * 0.95, { w: 3.6 * (1 - q) + 0.8, sq: 0.55 });
+  if (brk < 0.45) { q = brk / 0.45; G.hit(g, bx, by, p.big ? 26 : 21, q, '#ffd23a', 7); if (!V.calmN) G.lines(g, bx, by, 12 + 24 * out(q), 26 + 40 * out(q), low ? 7 : 12, 5, '#fff8c8', (1 - q) * 0.8, 0.8); }
+  if (brk < 0.7 && !low) G.debris(g, bx, by + 6, brk / 0.7, 4, '#c8ccd8', { n: 8, r: 30, h: 22, s: 2.8, dark: '#5a5e6c' });      // 깨진 회색 조각
+  q = u01((brk - 0.1) / (p.dur - hold - 0.1)); if (q > 0 && !V.calmN) G.drift(g, bx, by + 14, 60, 50, time * 0.8, 4, ['#ffd23a', '#fff8c8'], low ? 6 : 12, Math.min(1, (1 - q) * 1.8), { s: 1.8, fall: 0.4, sway: 4, round: 1 });
+} });
+kind('lk_shot', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 금빛 화살: 꼬리를 끌며 날아가 꽂힌다
+  var G = K.G, o = at(V, p), q = out(u01(f / 0.28)), q0 = Math.max(0, q - 0.45), a = 1 - u01((f - 0.45) / 0.55), x0 = x, y0 = y - 10, x1 = o[0], y1 = o[1] - 8;
+  G.streak(g, x0 + (x1 - x0) * q0, y0 + (y1 - y0) * q0, x0 + (x1 - x0) * q, y0 + (y1 - y0) * q, 2.4, '#ffd23a', a);
+  if (q >= 1 && f < 0.6 && !V.calmN) { G.flare(g, x1, y1, 16 * (1 + f), '#fff8c8', 1 - f / 0.6, 0.4); G.sparks(g, x1, y1, f / 0.6, 3, '#ffd23a', { n: 8, r: 24, up: 0.4 }); }
+} });
 [false, true].forEach(function (big) {
   K.reg('link', big, { motion: big ? '모아 쏜 화살로 적을 멈추고 날리기' : '노란 화살로 적의 시간을 멈추기',
-    cast: function (c) { start(c, '#ffd23a', 'back'); c.sfx('charge'); },
-    beat: function (c) { var id = c.ids && c.ids[0], q = id != null ? c.pos(id) : [c.cx, c.cy]; if (!q) return; c.fx('lk_shot', { x: c.ux, y: c.uy, tid: id, lx: q[0], ly: q[1], dur: 0.5 }); c.fx('lk_lock', { x: q[0], y: q[1], tid: id, lx: q[0], ly: q[1], a: c.ang, dur: 2.5 }); c.sfx('arrow').shake(0.15); c.light(q[0], q[1], 30, '#ffd23a', 0.6, 0.4); } });
+    cast: function (c) { var B = start(c, '#ffd23a', 'back'); c.sfx('charge'); c.lkB = c.fx('lk_bow', { x: c.ux, y: c.uy, a: c.ang, hit: B[0], dur: B[0] + 0.35 }); K.G.buzz(c, 12); },
+    beat: function (c) { var id = c.ids && c.ids[0], q = id != null ? c.pos(id) : [c.cx, c.cy]; if (!q) return; c.fx('lk_shot', { x: c.ux, y: c.uy, tid: id, lx: q[0], ly: q[1], dur: 0.5 });
+      c.fx('lk_lock', { x: q[0], y: q[1], tid: id, lx: q[0], ly: q[1], a: c.ang, hold: 2.5, big: big, dur: 4 }); c.sfx('arrow').shake(0.2).stop(0.04); c.light(q[0], q[1], 30, '#ffd23a', 0.6, 0.4); K.G.buzz(c, 30);
+      c.at(2.5, function (c2) { c2.boom('quakeHit').sfx('thunder').shake(big ? 0.4 : 0.3).flash('#fff8c8', big ? 0.09 : 0.06); K.G.buzz(c, [80, 40, 150]); }); },
+    cancel: function (c) { if (c.lkB) c.lkB.dur = 0; } });
 });
-
 // ───────── 루피 · 번갈아 튀어나오는 주먹, 마지막엔 손바닥을 편다 ─────────
 (function () {
 var honey = ['#220f26','#6a2037','#b8473e','#f77a45','#ffb861','#ffe8a2','#fffef5'],
