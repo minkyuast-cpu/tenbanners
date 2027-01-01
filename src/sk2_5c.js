@@ -890,7 +890,7 @@ kind('zy_lane', { L:0, ink:true, draw:function(g,p,f,time,V) {
     for (i=0;i<n;i++) { d=u01((age-(q%2 ? n-1-i : i)*0.02)/1.2); if (d>0 && d<1 && (i+q)%2===0) G.puff(g,P[i][0],P[i][1]+5,d,i+q*5,'#d8dce8',0.5,{ n:2,r:8,s:6,rise:8,flat:1 }); }
   }
   if (fin>=0) {      // 끝내기: 길 전체가 한 줄기 창빛으로
-    if (fin<0.5) { k=fin<0.1 ? fin/0.1 : 1-G.io((fin-0.1)/0.4); G.beam(g,x0,y0-9,x1,y1-9,(p.big ? 6.5 : 5)*k,'#bfe0ff',Math.min(1,k*1.6),time); G.ring(g,x0,y0+3,6+30*out(fin/0.5),'#ffffff',Math.pow(1-fin/0.5,2),{ w:2.4 }); G.ring(g,x1,y1+3,6+(p.big ? 46 : 34)*out(fin/0.5),'#ffe9a8',Math.pow(1-fin/0.5,2),{ w:3.4 }); }
+    if (fin<0.5) { k=fin<0.1 ? fin/0.1 : 1-G.io((fin-0.1)/0.4); G.beam(g,x0,y0-9,x1,y1-9,(p.big ? 8.5 : 6.5)*k,'#bfe0ff',Math.min(1,k*1.6),time); G.pillar(g,x1,y1+4,(p.big ? 14 : 10)*k,p.big ? 150 : 110,'#cfe6ff',0.85*k); for (i=0;i<n;i++) G.glow(g,P[i][0],P[i][1]-9,15,'#ffffff',0.5*k); G.ring(g,x0,y0+3,6+30*out(fin/0.5),'#ffffff',Math.pow(1-fin/0.5,2),{ w:2.4 }); G.ring(g,x1,y1+3,6+(p.big ? 46 : 34)*out(fin/0.5),'#ffe9a8',Math.pow(1-fin/0.5,2),{ w:3.4 }); }
     if (!V.lite) { for (i=0;i<n;i+=2) G.sparks(g,P[i][0],P[i][1]-8,u01(fin/0.7),i+3,'#eaf4ff',{ n:5,r:18,up:1.1,grav:-6,len:5 }); G.embers(g,(x0+x1)/2,(y0+y1)/2+6,Math.abs(x1-x0)+24,Math.abs(y1-y0)+50,time*1.3,5,'#eaf4ff',p.big ? 16 : 11,cool); }
   }
 } });
@@ -1013,7 +1013,7 @@ kind('zg_blaze', { L: 0, ink: true, draw: function (g,p,f,time,V) {
   }
   if (fin>=0) {      // 마지막 바람: 길 전체가 불길로 선다
     k=fin<0.18 ? G.back(fin/0.18) : 1-0.85*G.io(u01((fin-0.9)/0.9));
-    for (i=0;i<n;i++) { d=u01((fin-i*0.03)/0.12); if (d>0) G.fire(g,P[i][0],P[i][1]+5,17,H*k*d*(0.8+0.3*hs(i,3)),tm,i+3,Math.min(1,k*1.5)); }
+    for (i=0;i<n;i++) { d=u01((fin-i*0.03)/0.12); if (d>0) { G.glow(g,P[i][0],P[i][1]-H*0.25*k,H*0.5*k,'#ff5a1c',0.5*d*Math.min(1,k*1.5)); G.fire(g,P[i][0],P[i][1]+5,26,H*0.55*k*d,tm*0.8,i+13,0.8*Math.min(1,k*1.5),['#a81410','#e8361c','#ff8a2a']); G.fire(g,P[i][0],P[i][1]+5,17,H*k*d*(0.8+0.3*hs(i,3)),tm,i+3,Math.min(1,k*1.5)); } }
     if (fin<0.2) for (i=0;i<n;i+=2) G.glow(g,P[i][0],P[i][1]-8,26,'#ffe6a0',(1-fin/0.2)*0.55);
     if (fin<0.5) G.ring(g,(x0+x1)/2,(y0+y1)/2,10+(p.len*0.7)*out(fin/0.5),'#ffb050',Math.pow(1-fin/0.5,2),{ w:3 });
     if (p.big && fin<1.1) for (i=1;i<n;i+=3) { d=u01((fin-0.08*i)/0.2)*(1-u01((fin-0.6)/0.5)); G.pillar(g,P[i][0],P[i][1]+4,17,130,'#ff6a20',0.9*d); }      // 적벽: 불기둥이 줄지어 솟는다
