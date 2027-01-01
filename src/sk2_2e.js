@@ -266,9 +266,20 @@ kind('bz_wall', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 기지
 } });
 kind('bz_star', { L: 1, draw: function (g, p, f, time, V, x, y) { var q = U.follow(V, p), i; g.globalAlpha = 1 - sg(f, 0.5, 1); for (i = 0; i < 4; i++) star4(g, BZ.g, q[0] + cos(i * 1.57 + f * 2) * 13, q[1] - 6 + sin(i * 1.57 + f * 2) * 13, 4.4 * sin(PI * min(1, f + 0.2))); g.globalAlpha = 1; } });
 kind('bz_stars', { L: 1, draw: function (g, p, f, time, V, x, y) { var i; for (i = 0; i < 22; i++) { var u = sg(f, hs(i, 3) * 0.3, hs(i, 3) * 0.3 + 0.5), b = i * 2.4, r = Math.sqrt((i + 0.5) / 22) * 60; if (!u) continue; g.globalAlpha = 1 - sg(f, 0.75, 1); star4(g, i % 3 ? BZ.g : BZ.y, x + cos(b) * r, y + sin(b) * r * 0.62 - (1 - u * u) * 90, 5); } g.globalAlpha = 1; } });
+// 8.9.32 잔손질: 내려앉을 자리에 풀빛 고리가 먼저 켜지고, 내려앉는 순간 풀빛 고리와 상자 조각이 퍼진다. 먼지가 천천히 걷히는 동안 바닥에 풀빛이 남는다
 two('buzz', function (id, big, B) { reg(id, big, { motion: big ? '상자를 접어 날아올라 다시 내려앉기' : '종이 상자 우주선 내려앉히기',
-  cast: function (c) { con(c); c.dim(B[B.length - 1] + 0.7).castPose(BZ.g).sfx('fallWhistle').fx('bz_ship', { x: c.cx, y: c.cy, s: c.s0, go: B[0], dur: B[0] + (big ? 0.3 : 0.12) }); if (big) c.at(B[0] + 0.25, function () { c.sfx('fireRoar').fx('bz_ship', { x: c.cx, y: c.cy, s: c.s0, up: 1, go: B[1] - B[0] - 0.25, dur: B[1] - B[0] - 0.13 }); }); },
-  beat: function (c, i, L) { c.boom('slam').shake(L ? (big ? 0.42 : 0.32) : 0.26).stop(L ? 0.06 : 0.04).light(c.cx, c.cy, 40, BZ.g, 0.5, 0.4).fx('shock', { x: c.cx, y: c.cy, r0: 8, r: 48, w: 4, c: BZ.l, dust: '#e0d0a8', dur: 0.42 }); c.hits(function (x, y) { bits(c, x, y, [BZ.c, BZ.l, BZ.tape], 4); }, 6); if (big && L) { c.flash(BZ.y, 0.07).fx('bz_stars', { x: c.cx, y: c.cy, dur: 1.5 }); } if (L) c.at(0.15, function () { c.sfx('shieldUp'); c.fx('bz_wall', { x: c.cx, y: c.cy, r: 2, dur: 1.8 }); pals(c, 7).forEach(function (q) { c.fx('bz_star', { x: q[0], y: q[1], tid: q[2], lx: q[0], ly: q[1], dur: 0.8 }); }); }); } }); });
+  cast: function (c) { con(c); c.dim(B[B.length - 1] + 0.7).castPose(BZ.g).sfx('fallWhistle').fx('bz_ship', { x: c.cx, y: c.cy, s: c.s0, go: B[0], dur: B[0] + (big ? 0.3 : 0.12) }); K.G.buzz(c, 16);
+    e5fx(c, 'e5_zone', { x: c.cx, y: c.cy, R: 42, c1: BZ.g, c2: BZ.y, dk: '#142410', dur: B[B.length - 1] + 0.2 });
+    c.fx('sk2_say', { x: c.ux, y: c.uy, tid: c.u.id, lx: c.ux, ly: c.uy, T: big ? '한 번 더!' : '내려간다!', s: c.s0, dur: 0.9 });
+    if (big) c.at(B[0] + 0.25, function () { if (c.e5Cut) return; c.sfx('fireRoar').fx('bz_ship', { x: c.cx, y: c.cy, s: c.s0, up: 1, go: B[1] - B[0] - 0.25, dur: B[1] - B[0] - 0.13 }); }); },
+  cancel: e5cut,
+  beat: function (c, i, L) {
+    e5fx(c, 'e5_burst', { x: c.cx, y: c.cy, R: L ? (big ? 44 : 38) : 28, c1: BZ.g, c2: BZ.y, deb: BZ.c, sd: 3 + i, pil: big && L ? 13 : 0, dur: L ? (big ? 0.9 : 0.7) : 0.45 });
+    e5fx(c, 'e5_scar', { x: c.cx, y: c.cy, R: L ? 44 : 30, c1: BZ.g, dk: '#142410', nocrack: !L, dust: 1, big: L, dcol: ['#a89070', '#d8c4a0', '#f4ead0'], hot: L ? 1.8 : 0.8, dur: L ? 2.5 : 1.3 });
+    c.boom('slam').shake(L ? (big ? 0.42 : 0.34) : 0.26).stop(L ? 0.07 : 0.04).light(c.cx, c.cy, 40, BZ.g, 0.5, 0.4);
+    c.hits(function (x, y) { bits(c, x, y, [BZ.c, BZ.l, BZ.tape], 4); }, 6); e5hit(c, i, L, { c1: BZ.g, c2: BZ.y, R: 11 });
+    if (big && L) c.fx('bz_stars', { x: c.cx, y: c.cy, dur: 1.5 });
+    if (L) { e5end(c, BZ.g, big ? 0.26 : 0.2); c.at(0.15, function () { if (c.e5Cut) return; c.sfx('shieldUp'); c.fx('bz_wall', { x: c.cx, y: c.cy, r: 2, dur: 1.8 }); pals(c, 6).forEach(function (q) { c.fx('bz_star', { x: q[0], y: q[1], tid: q[2], lx: q[0], ly: q[1], dur: 0.8 }); }); }); } } }); });
 
 // ───────── 제시 ─────────
 var JS = { ink: '#40181c', r: '#e84850', y: '#ffe078', p: '#ffb0c0', b: '#78c8e8', pap: '#f8f0d8', papD: '#c8b890', g: '#90d868', hat: '#d83c44' };
