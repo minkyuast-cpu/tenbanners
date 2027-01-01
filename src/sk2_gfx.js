@@ -240,6 +240,16 @@ G.splash = function (g, x, y, r, f, seed, col, a) {
 
 // ── 물체를 그릴 때 ─────────────────────────────────────────────────────
 // 빛깔을 밝히거나 어둡게 (k 는 -1~1). 물체는 어두운 면 · 제 빛깔 · 밝은 면 셋으로 칠한다
+// 먼지 덩이 한 무더기: 뭉게뭉게 부풀어 오르며 천천히 떠올랐다가 옅어진다. 뿌연 번짐이 아니라 또렷한 세 겹 덩이다 (진심 펀치의 흙먼지).
+//   q 0~1 = 나이, a = 진하기 (부르는 쪽에서 1 - q^2 쯤으로 줄인다), big = 큰 무더기, cols = [그늘, 몸, 밝은 곳] (없으면 흙빛)
+G.dust = function (g, x, y, q, seed, a, big, cols) {
+  if (!(a > 0.01)) return; var n = big ? 8 : 5, k = 1 - Math.pow(1 - u01(q), 3), C = cols || ['#a8946e', '#d2c09a', '#efe4c6'], i;
+  function ball(col, cx, cy, rx, ry) { g.fillStyle = col; g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, TAU); g.fill(); }
+  g.save(); g.globalAlpha *= a;
+  for (i = 0; i < n; i++) { var an = hs(i, seed) * TAU, d = (big ? 30 : 15) * k * (0.45 + 0.55 * hs(i, seed + 1)), r = (big ? 11 : 7) * (0.55 + 0.75 * k) * (0.7 + 0.6 * hs(i, seed + 2)), cx = x + cos(an) * d, cy = y + sin(an) * d * 0.42 - (6 + 14 * hs(i, seed + 3)) * q - r * 0.3;
+    ball(C[0], cx, cy + r * 0.22, r * 1.06, r * 0.9); ball(C[1], cx, cy, r, r * 0.84); ball(C[2], cx - r * 0.22, cy - r * 0.26, r * 0.62, r * 0.48); }
+  g.restore();
+};
 // 말풍선 한마디 (kind 'sk2_say'). 쓰는 이의 등 쪽 옆, 머리 높이에 뜬다 (머리 위는 기술 이름표와 한 줄 대사의 자리라 가린다).
 //   등 쪽에 화면이 모자라면 발밑으로 내려간다. 화면 밖으로 나가지 않는다.
 //   c.fx('sk2_say', { x: c.ux, y: c.uy, tid: c.u.id, lx: c.ux, ly: c.uy, T: '간다!', dur: 0.9, s: 1 | -1 (쓰는 이가 보는 쪽. 풍선은 그 반대쪽에 뜬다), c: [테, 종이, 글자] (없으면 검정 · 흰 · 검정), big: 1 (큰 글씨) })
