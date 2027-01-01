@@ -1284,6 +1284,11 @@ function order(u, o) {
   // 손으로 적을 짚은 첫 평타만. 자동, 기술, 갱도, 결투에는 명령을 보태지 않는다.
   if (o && o.t === 'attack' && G.scn && !G.scn.pit && !G.stand && G.sim.mode === 'scn') o.footing = true;
   softResume(); G.itemsOpen = null; G.sim.setOrder(u.id, o); DS.duetCall(G.sim, u, o); G.view.pan = { x: 0, y: 0 }; G.view.tgt = o && o.tid && G.sim.byId[o.tid] && G.sim.byId[o.tid].side === 'enemy' ? o.tid : null; }
+DS.skyMarch = function (u, target) {
+  G.goal = G.guideExit = G.pendPoi = null;
+  G.sim.hunt = false; G.pause = false;
+  order(u, { t: 'attack', tid: target.id }); renderSys();
+};
 function poiAt(t) {
   var ps = G.zone && !G.scn ? G.zone.pois : [];
   for (var i = 0; i < ps.length; i++) {
@@ -1550,6 +1555,7 @@ function onTap(t) {
   if (!me || me.dead || G.ending) return;
   if (DS.trioUI && DS.trioUI.tap(t)) return;      // 삼합기를 겨누는 중 (trio.js)
   if (G.aim) return aimTap(t, u);
+  if (u && u.sky && sim.sky && !sim.sky.engaged) return DS.skyField.open(sim);
   if (u && u.id === me.id && !G.scn) { var ps = poiAt(t); if (ps && ps.t !== 'npc' && Math.abs(me.x - ps.x) + Math.abs(me.y - ps.y) <= 0) { A('tap'); openPoi(ps); return; } }      // 가게 문 칸에 선 채 자기 칸을 눌렀다: 선택이 아니라 문을 연다 (QA)
   if (u && u.side === 'ally') { A('tap'); select(u.role === 'cmd' ? u.id : u.owner); if (u.role !== 'cmd') setInfo(unitLine(u), 2600); return; }
   var g0 = G.goal, ge0 = G.guideExit; G.goal = null; G.guideExit = null;      // 직접 찍은 명령이 길 안내보다 먼저다
@@ -3361,7 +3367,7 @@ function ultFx(u, sk) {
 function bigCine(u, sim, sub) {
   if (!u || !(u.fw > 1 || u.fh > 1) || (G.quiet && !DS.bigCineForce) || (DS.cineMode && DS.cineMode() === 'off')) return false;
   var seen = sim.bigSeen || (sim.bigSeen = {}); if (seen[u.type]) return false; seen[u.type] = 1;
-  var pic = DS.bigPortrait ? DS.bigPortrait(u.type, u.fw, u.fh, 3) : null, por = [];
+  var pic = u.sky && DS.skyArt ? DS.skyArt.portrait(u) : DS.bigPortrait ? DS.bigPortrait(u.type, u.fw, u.fh, 3) : null, por = [];
   if (pic) { try { por.push('<img class="cbimg" alt="" src="' + pic.toDataURL() + '" style="--bw:' + u.fw + ';--bh:' + u.fh + '">'); } catch (x) {} }
   var sz = u.fw + '×' + u.fh + ' 칸';
   DS.cine({ k: 'boss', title: u.name, sub: sub || bossLore(u, 'title') || u.title || '', say: bossQuote(u, 'say'), note: '큰 몸 · ' + sz + (u.enr ? ' · 체력이 ' + Math.round(u.enr.th * 100) + '% 아래면 격노' : ''), por: por, fc: '#ff4d6d' }, function () {});
@@ -3377,7 +3383,7 @@ function bossCut(u, S) {
   var sv = G.save, spd = DS.spdOf ? DS.spdOf(sv.opt && sv.opt.speed) : 1, lite = DS.fxLite && DS.fxLite(), ud = Math.round((spd >= 2 ? 700 : spd >= 1.5 ? 820 : 980) * (lite ? 0.75 : 1));
   el.style.setProperty('--fc', '#ff4d6d'); el.style.setProperty('--ud', ud + 'ms'); el.dataset.k = 'boss';
   el.innerHTML = '<div class="ucb"><i class="ucl"></i><span class="ucp"></span><span class="uct"><small>' + esc(u.name || '') + '</small><span class="ucn"><i>비기</i><b>' + esc(S.name) + '</b></span></span></div>';
-  try { var pic = DS.bigPortrait ? DS.bigPortrait(u.type, u.fw || 1, u.fh || 1, 1) : null; if (pic) { var c2 = document.createElement('canvas'), Wc = 96; c2.width = Wc; c2.height = Wc; var g = c2.getContext('2d'), k = Math.min(Wc / pic.width, Wc / pic.height) * 1.25; g.imageSmoothingEnabled = true; g.drawImage(pic, (Wc - pic.width * k) / 2, Wc - pic.height * k * 0.92, pic.width * k, pic.height * k); $('.ucp', el).appendChild(c2); } } catch (x) {}
+  try { var pic = u.sky && DS.skyArt ? DS.skyArt.portrait(u) : DS.bigPortrait ? DS.bigPortrait(u.type, u.fw || 1, u.fh || 1, 1) : null; if (pic) { var c2 = document.createElement('canvas'), Wc = 96; c2.width = Wc; c2.height = Wc; var g = c2.getContext('2d'), k = Math.min(Wc / pic.width, Wc / pic.height) * 1.25; g.imageSmoothingEnabled = true; g.drawImage(pic, (Wc - pic.width * k) / 2, Wc - pic.height * k * 0.92, pic.width * k, pic.height * k); $('.ucp', el).appendChild(c2); } } catch (x) {}
   var tp = $('#top'), sgr = sg.getBoundingClientRect(); if (tp) { var tr = tp.getBoundingClientRect(); el.style.top = Math.max(4, Math.round(tr.bottom - sgr.top + 4)) + 'px'; }
   el.classList.remove('on', 'calm', 'grand', 'boss', 'lite', 'asc'); void el.offsetWidth; if (calm()) el.classList.add('calm'); if (lite) el.classList.add('lite'); el.classList.add('boss', 'on');
   clearTimeout(G.ultCutTm); G.ultCutTm = setTimeout(function () { el.classList.remove('on'); }, ud + 30); G.ultCutT = performance.now();
@@ -3575,6 +3581,7 @@ function loopErr(x, where) {
 }
 DS.loopErr = loopErr;
 function loop(now) {
+  if ((!G.running || !G.save) && DS.skyField && DS.skyField.active) DS.skyField.frame(null);
   if (!G.running) return;
   if (!G.save) { G.running = false; return; }      // 저장을 지운 뒤에는 멈춘다
   if (G.saveStale || G.peek) { G.last = now; requestAnimationFrame(loop); return; }      // G.peek: 남을 구경하는 동안(watch.js) 내 세상은 통째로 멈춘다 (시간 · 싸움 · 나이 · 그리기)      // 4.3.0: 다른 창이 이 게임을 잡았다. 알림 뒤에서 싸움이 흐르지 않게 통째로 멈춘다 (guard.js)
@@ -3584,6 +3591,7 @@ function loop(now) {
 function loop1(now) {
   var raw = Math.max(0, (now - G.last) / 1000 || 0), dt = Math.min(0.1, raw); G.last = now;      // r38: 0.05 → 0.1 — 프레임이 20 아래로 떨어지면(중저가 폰의 시나리오·갱도 난전) 게임 시간이 실제보다 느리게 흘러 배속이 덜 먹었다. 0.1 을 넘는 끊김(창 전환 등)만 버린다
   var sim = G.sim, evs = [];
+  if (DS.skyField && (sim && sim.sky || DS.skyField.active)) DS.skyField.frame(sim, now);
   if (!G.pause && !document.hidden) G.save.time = (G.save.time || 0) + Math.min(1, raw);      // 플레이 시간(초): 멈춤과 가려진 화면은 세지 않는다 (가게·부대 창을 보는 시간은 센다)
   if (G.softUntil && (now >= G.softUntil || !G.pause)) softResume();      // r8 hud: 첫 회 안내의 잠깐 멈춤은 저절로 풀린다
   if (G.hold > 0) {

@@ -79,6 +79,11 @@ function paint(c, z, S, big) {
     else if (big && c._places && c._places[p.t] && c._places[p.t].poi === p) DS.wayIcon(g,p.t,x,y,28);
     else { if (p.done || p.used) g.globalAlpha = 0.45; dot(g, x, y, r - 1, typeof p.mini === 'string' ? p.mini : COL.etc); g.globalAlpha = 1; }
   }
+  if (sim && sim.sky && sim.sky.u && !sim.sky.u.dead) {
+    var sky = sim.sky.u;
+    x = Math.round((sky.x + 1) * S); y = Math.round((sky.y + 1) * S);
+    diamond(g, x, y, r + 4, '#cb80ff'); diamond(g, x, y, r + 1, '#541c50'); dot(g, x, y, 1, '#fff1bc');
+  }
   if (DS.nemMini) DS.nemMini(g, sim, S, r, big, c);      // 2.16.0: 숙적 (붉은 마름모, nemesis.js)
   // 길 안내의 목적지: 금빛 테
   if (view && view.guide && !G.scn) {
