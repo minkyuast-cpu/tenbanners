@@ -1167,23 +1167,36 @@ X.kind('rk_aim', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
 X.kind('rk_mark', { L: 0, ink: true, draw: function (g, p, f, time, V) {
   var a = p.track, G = K.G; if (!G || a.cancel) return;
   var w = p.tid != null && V.vu ? V.vu[p.tid] : null; if (w) { p.lx = w.x; p.ly = w.y; }
-  var x = tx(p.lx), y = tx(p.ly) + 2, t = f * p.dur, fo = u01((p.dur - t) / 0.8), ue = a.end != null ? V.gclk - a.end : -1, k = 1 - G.io(u01(t / p.z)), hot = ue >= 0 ? 1 - u01(ue / 1.5) : 0, i, an, tm = V.calmN ? 0 : time;
+  var x = tx(p.lx), y = tx(p.ly) + 2, t = f * p.dur, fo = u01((p.dur - t) / 0.8), ue = a.end != null ? V.gclk - a.end : -1, k = 1 - G.io(u01(t / p.z)), hot = ue >= 0 ? 1 - u01(ue / 2.2) : 0, i, an, tm = V.calmN ? 0 : time;
   g.save(); g.globalAlpha *= u01(t * 8) * fo;
   G.soft(g, x, y, 26, '#040a04', ue >= 0 ? 0.75 : 0.5, 0.7);
   if (ue < 0.3) { G.ring(g, x, y, 11 + 22 * k, RK.g, 0.75, { w: 1.3, sq: 0.7 }); for (i = 0; i < 4; i++) { an = tm * 1.2 + i * PI / 2; G.streak(g, x + cos(an) * (18 + 24 * k), y + sin(an) * (18 + 24 * k) * 0.7, x + cos(an) * (10 + 22 * k), y + sin(an) * (10 + 22 * k) * 0.7, 1.4, RK.l, 0.85); } }
-  if (ue >= 0) { G.crack(g, x, y - 4, p.big ? 34 : 26, 5, 0.85); if (hot > 0) { g.save(); g.globalAlpha *= hot; G.crack(g, x, y - 4, p.big ? 34 : 26, 5, 0.9, RK.g); g.restore(); if (!V.lite) G.embers(g, x, y + 8, 40, 36, tm * 1.1, 5, RK.l, 6, hot); } }
+  if (ue >= 0) { G.soft(g, x, y, 40, '#040a04', 0.6, 0.7); G.crack(g, x, y - 4, p.big ? 46 : 40, 5, 0.9); if (hot > 0) { g.save(); g.globalAlpha *= hot; G.crack(g, x, y - 4, p.big ? 46 : 40, 5, 0.95, RK.g); g.restore(); if (!V.lite) G.embers(g, x, y + 8, 40, 36, tm * 1.1, 5, RK.l, 6, hot); } }
+  g.restore();
+} });
+// 창이 지나간 골 (바닥): 던진 자리에서 박힌 자리까지 땅이 길게 패이고, 양옆으로 흙이 밀려 오른다. 풀빛이 식은 뒤에도 골은 남는다
+X.kind('d3rk_furrow', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var a = p.track, G = K.G; if (!G || a.cancel) return;
+  var t = f * p.dur, fo = u01((p.dur - t) / 0.8), q = G.out(t / 0.12), x0 = x, y0 = y + 6, x1 = tx(p.x1), y1 = tx(p.y1) + 6, ex = x0 + (x1 - x0) * q, ey = y0 + (y1 - y0) * q, hot = 1 - u01((t - 0.3) / 2.0), D = sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0)) || 1, nx = -(y1 - y0) / D, ny = (x1 - x0) / D, i, k, px, py, n = Math.max(3, Math.round(D / 14)), s;
+  g.save(); g.globalAlpha *= fo; g.lineCap = 'round';
+  g.strokeStyle = '#04080a'; g.globalAlpha *= 0.4; g.lineWidth = p.big ? 17 : 14; g.beginPath(); g.moveTo(x0, y0); g.lineTo(ex, ey); g.stroke(); g.globalAlpha /= 0.4;
+  g.globalAlpha *= 0.85; g.lineWidth = p.big ? 8 : 6.5; g.beginPath(); g.moveTo(x0, y0); g.lineTo(ex, ey); g.stroke(); g.globalAlpha /= 0.85;
+  for (i = 0; i < n; i++) { k = (i + 0.5) / n; if (k > q) break; for (s = -1; s <= 1; s += 2) { px = x0 + (x1 - x0) * (k + (hs(i, 9 + s) - 0.5) * 0.08) + nx * s * (5.5 + 3 * hs(i, 3 + s)); py = y0 + (y1 - y0) * (k + (hs(i, 9 + s) - 0.5) * 0.08) + ny * s * (5.5 + 3 * hs(i, 3 + s));
+      g.fillStyle = '#1c1408'; g.beginPath(); ell(g, px, py, 2.6 + 1.4 * hs(i, 5 + s), 1.5 + 0.8 * hs(i, 7 + s), 0, 0, PI * 2); g.fill(); g.fillStyle = '#4a4028'; g.beginPath(); ell(g, px - 0.3, py - 0.5, 1.7 + hs(i, 5 + s), 0.8 + 0.5 * hs(i, 7 + s), 0, 0, PI * 2); g.fill(); } }      // 밀려 오른 흙
+  if (hot > 0) { G.streak(g, x0, y0, ex, ey, p.big ? 3 : 2.4, RK.g, hot * 0.9); G.streak(g, x0, y0, ex, ey, 0.9, RK.l, hot); }
+  if (t < 1.8 && !V.lite) for (i = 0; i < 3; i++) G.dust(g, x0 + (x1 - x0) * (0.2 + 0.3 * i), y0 + (y1 - y0) * (0.2 + 0.3 * i) + 4, u01((t - 0.04 * i) / 1.7), i + 3, 0.34 * (1 - u01(t / 1.8)));
   g.restore();
 } });
 // 날아가 박히는 창: 길게 남는 풀빛 줄, 꿰뚫린 자리마다 불티, 박힌 창은 부르르 떤다. 각성은 뒤따라 뽑으며 긋는 초승달
 X.kind('rk_spear', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   var a = p.track, G = K.G; if (!G || a.cancel) return;
   var t = f * p.dur, x1 = tx(p.x1), y1 = tx(p.y1) - 8, q = Math.pow(u01(t / 0.1), 1.4), y0 = y - 12, cx = x + (x1 - x) * q, cy = y0 + (y1 - y0) * q, an = atan2(y1 - y0, x1 - x), hit = t >= 0.1, h = hit ? t - 0.1 : 0, al = 1 - u01((t - (p.dur - 0.4)) / 0.4), sh = hit && !V.calmN ? sin(h * 70) * 0.09 * Math.max(0, 1 - h / 0.5) : 0, E = p.E || [], i, e, pull = p.pull != null && t >= p.pull ? u01((t - p.pull) / 0.12) : 0;
-  G.streak(g, x, y0, cx, cy, (p.big ? 4 : 3) * (hit ? Math.max(0.2, 1 - h / 0.35) : 1), RK.g, hit ? Math.max(0, 1 - h / 0.45) : 1);
-  if (!V.lite && !hit) for (i = -1; i <= 1; i += 2) G.streak(g, x - sin(an) * i * 6, y0 + cos(an) * i * 6, cx - sin(an) * i * 6 - cos(an) * 12, cy + cos(an) * i * 6 - sin(an) * 12, 0.8, RK.l, 0.6);
-  if (pull < 1) { g.save(); g.globalAlpha *= al * (1 - pull); g.translate(cx - cos(an) * (p.big ? 6 : 4) - cos(an) * 14 * pull, cy - sin(an) * 4 - sin(an) * 14 * pull); g.rotate(an + sh + (hit ? 0.12 : 0)); rkSpear(g, p.big ? 34 : 30, p.big); g.restore(); }
+  G.streak(g, x, y0, cx, cy, (p.big ? 9 : 7) * (hit ? Math.max(0.2, 1 - h / 0.35) : 1), RK.g, hit ? Math.max(0, 1 - h / 0.45) : 1); G.streak(g, x, y0, cx, cy, 2.4 * (hit ? Math.max(0.2, 1 - h / 0.35) : 1), '#ffffff', hit ? Math.max(0, 1 - h / 0.3) : 1);
+  if (!V.lite && !hit) for (i = -2; i <= 2; i++) if (i) G.streak(g, x - sin(an) * i * 7, y0 + cos(an) * i * 7, cx - sin(an) * i * 7 - cos(an) * 12 * Math.abs(i), cy + cos(an) * i * 7 - sin(an) * 12 * Math.abs(i), 1.1, RK.l, 0.6);
+  if (pull < 1) { g.save(); g.globalAlpha *= al * (1 - pull); g.translate(cx - cos(an) * (p.big ? 6 : 4) - cos(an) * 14 * pull, cy - sin(an) * 4 - sin(an) * 14 * pull); g.rotate(an + sh + (hit ? 0.12 : 0)); g.scale(p.big ? 2 : 1.7, p.big ? 2 : 1.7); rkSpear(g, p.big ? 34 : 30, p.big); g.restore(); }
   for (i = 0; i < E.length; i++) { e = u01((t - 0.02 - 0.015 * i) / 0.3); if (e > 0 && e < 1) { G.hit(g, E[i][0], E[i][1], 10, e, RK.l, i + 1); if (!V.lite) G.sparks(g, E[i][0], E[i][1], e, i * 3 + 2, RK.l, { n: 5, r: 18, up: 0.3, len: 5, w: 1 }); } }
-  if (hit && h < 0.55) { e = h / 0.55; G.hit(g, x1, y1, p.big ? 22 : 18, e, RK.g, 7); G.ring(g, x1, y1 + 10, 8 + (p.big ? 60 : 44) * G.out(e), RK.g, (1 - e) * (1 - e), { w: 4 * (1 - e) + 0.8 }); if (!V.lite) { G.sparks(g, x1, y1, e, 11, RK.l, { n: 12, r: 44, up: 0.5, len: 7 }); G.debris(g, x1, y1 + 8, u01(h / 0.8), 13, '#4a5a3a', { n: 6, r: 34, h: 18, s: 2.4 }); } }
-  if (hit && h < 1.3) G.dust(g, x1, y1 + 14, h / 1.3, 6, 0.4 * (1 - h / 1.3));
+  if (hit && h < 0.55) { e = h / 0.55; G.hit(g, x1, y1, p.big ? 30 : 26, e, RK.g, 7); G.ring(g, x1, y1 + 10, 8 + (p.big ? 84 : 70) * G.out(e), RK.g, (1 - e) * (1 - e), { w: 5 * (1 - e) + 0.8 }); if (h < 0.1) G.glow(g, x1, y1, 50, '#ffffff', (1 - h / 0.1) * 0.7); if (!V.lite) { G.lines(g, x1, y1, 16 + 30 * e, 46 + 56 * e, 14, 5, RK.l, (1 - e) * 0.85); G.sparks(g, x1, y1, e, 11, RK.l, { n: 14, r: 60, up: 0.5, len: 8 }); G.debris(g, x1, y1 + 8, u01(h / 0.8), 13, '#4a5a3a', { n: 10, r: 50, h: 26, s: 3 }); } }
+  if (hit && h < 1.8) G.dust(g, x1, y1 + 14, h / 1.8, 6, 0.55 * (1 - h / 1.8), 1);
   if (p.pull != null && t >= p.pull && t < p.pull + 0.5) { e = (t - p.pull) / 0.5; G.slash(g, x1, y1, an + PI, 24, e, RK.l, { arc: 2.6, w: 0.34, dir: 1, stay: 0.5 }); G.ring(g, x1, y1 + 10, 8 + 40 * G.out(e), RK.l, (1 - e) * (1 - e), { w: 3 * (1 - e) + 0.6 }); if (e < 0.2) G.glow(g, x1, y1, 30, '#ffffff', (1 - e / 0.2) * 0.6); }
 } });
 [false, true].forEach(function (big) {
@@ -1193,14 +1206,14 @@ X.kind('rk_spear', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
       con(c); var a = c.rk = {}, top = null, hp = -1;
       c.who(false, function (x, y, k, u) { if (u && u.hp > hp) { hp = u.hp; top = [x, y, u.id]; } }, 8);
       c.dim(Z + 0.7).sfx('charge'); K.G.buzz(c, [10, 50, 10, 50, 10, 50, 10]);
-      if (top) c.fx('rk_mark', { x: top[0], y: top[1], tid: top[2], lx: top[0], ly: top[1], z: B[0], big: big, track: a, dur: Z + 2.0 });
+      if (top) c.fx('rk_mark', { x: top[0], y: top[1], tid: top[2], lx: top[0], ly: top[1], z: B[0], big: big, track: a, dur: Z + 2.9 });
       c.fx('rk_aim', { x: c.ux, y: c.uy, dir: c.dx >= 0 ? 1 : -1, big: big, track: a, dur: B[0] }); if (!c.calm) c.pose('back', B[0] - 0.05, 2);
     },
     cancel: function (c) { if (c.rk) c.rk.cancel = true; },
     beat: function (c, i, L) {
       var a = c.rk || (c.rk = {}), E = [], far, top = null, hp = -1;
       if (!i) { far = [c.ux + c.dx * 6, c.uy + c.dy * 6]; c.hits(function (x, y, k, u) { E.push([tx(x), tx(y) - 8]); if (u && u.hp > hp) { hp = u.hp; top = [x, y]; } }, 8);
-        a.top = top || far; c.fx('rk_spear', { x: c.ux, y: c.uy, x1: a.top[0], y1: a.top[1], big: big, E: E, pull: big ? B[1] - B[0] + 0.1 : null, track: a, d: -0.1, dur: big ? B[1] - B[0] + 0.8 : 1.5 }); if (!big) a.end = c.V.gclk; }
+        a.top = top || far; c.fx('rk_spear', { x: c.ux, y: c.uy, x1: a.top[0], y1: a.top[1], big: big, E: E, pull: big ? B[1] - B[0] + 0.1 : null, track: a, d: -0.1, dur: big ? B[1] - B[0] + 0.8 : 2.8 }); c.fx('d3rk_furrow', { x: c.ux, y: c.uy, x1: a.top[0], y1: a.top[1], big: big, track: a, d: -0.1, dur: Z - B[0] + 3.0 }); if (!big) a.end = c.V.gclk; }
       else a.end = c.V.gclk;
       c.hits(function (x, y) { c.burst(x, y, [RK.g, RK.l, RK.wd], c.lite ? 2 : 5, { spd: 60, up: 30, life: 0.4 }); }, 6);
       c.boom(i ? 'slash' : 'slam').shake(L ? 0.36 : 0.26).stop(L ? 0.08 : 0.05).light(a.top ? a.top[0] : c.cx, a.top ? a.top[1] : c.cy, 40, RK.g, 0.7, 0.4); K.G.buzz(c, L ? [80, 40, 150] : [50, 20, 80]); if (L) c.flash(RK.l, 0.06);
