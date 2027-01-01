@@ -12778,6 +12778,8 @@ html body #app#app .ov:is(.fv-home,.fv-fight,.fv-ask)>.sheet::after{inset:0}
 .sky-arts b{color:#efc2ff}
 .sky-keys{display:flex;flex:none;gap:8px;margin-top:9px}
 .sky-keys button{flex:1;min-height:46px}
+#app .sky-low .sky-keys button{font-size:15px;white-space:nowrap;padding-inline:4px}
+#app .sky-low [data-sky-beg]{flex:1.35}
 #app .ov.sky-rite,#app .ov.sky-rite .sheet{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0!important;border:0!important;border-radius:0;animation:none!important;overflow:hidden;background:#0d0612!important;box-shadow:none;z-index:1100}
 #app .ov.sky-rite .sheet::before,#app .ov.sky-rite .sheet::after{display:none}
 .sky-rite canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
