@@ -1836,8 +1836,32 @@ dvFX('walk', function (g,p,f,V,q) {
     }
   }
 });
+// 8.9.34 이 영웅의 바닥과 불씨 꽃: 겨눈 자리에 양피지 한 장이 펼쳐지고 먹선의 원과 눈금이 그려진다. 끝난 뒤에는 가장자리가 타들어 가며 재가 떠오른다. 불씨는 여섯 잎 꽃으로 핀다
+kind('dv_sheet', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G, tr = p.track; if (!G || tr.cut) return; var el = f * p.dur, fo = G.u01((p.dur - el) / 1.2), o = G.back(G.u01(el / 0.35)), ue = tr.end != null ? V.gclk - tr.end : -1, w = 46 * o, h = 30, gr, i, b, dr = G.u01((el - 0.25) / 0.5), burn = ue < 0 ? 0 : G.u01(ue / 2.2), t = G.t(V, time);
+  g.save(); g.globalAlpha = fo; G.soft(g, x, y + 8, 80, '#000000', 0.35, 0.5); g.translate(x, y + 6); g.scale(1, 0.62);
+  gr = g.createLinearGradient(-w, -h, w, h); gr.addColorStop(0, '#fff6d8'); gr.addColorStop(0.5, DV.pap); gr.addColorStop(1, '#c89858');
+  g.lineJoin = 'round'; pts(g, [[-w, -h + 3], [-w + 4, -h], [w - 2, -h + 1], [w, h - 4], [w - 5, h], [-w + 1, h - 1]]); g.lineWidth = 2.4; g.strokeStyle = DV.ink; g.stroke(); g.fillStyle = gr; g.fill();
+  g.fillStyle = 'rgba(120,70,20,0.28)'; pts(g, [[w - 12, h], [w, h - 10], [w, h - 4], [w - 5, h]]); g.fill();      // 접힌 귀
+  g.strokeStyle = 'rgba(90,50,24,0.75)'; g.lineWidth = 1; g.beginPath(); g.arc(0, 0, h * 0.8, 0, PI * 2 * dr); g.stroke(); g.beginPath(); g.moveTo(-w * 0.9 * dr, 0); g.lineTo(w * 0.9 * dr, 0); g.moveTo(0, -h * 0.9 * dr); g.lineTo(0, h * 0.9 * dr); g.stroke();
+  g.lineWidth = 0.7; for (i = 0; i < 12; i++) { if (i / 12 > dr) break; b = i / 12 * PI * 2; g.beginPath(); g.moveTo(cos(b) * h * 0.8, sin(b) * h * 0.8); g.lineTo(cos(b) * h * 0.92, sin(b) * h * 0.92); g.stroke(); }
+  for (i = 0; i < 4; i++) { g.beginPath(); g.moveTo(-w + 6, -h + 7 + i * 3.4); g.lineTo(-w + 6 + 16 * dr, -h + 7 + i * 3.4); g.stroke(); }
+  if (burn > 0) { g.globalCompositeOperation = 'source-over'; for (i = 0; i < 12; i++) { b = i / 12 * PI * 2; var bx = cos(b) * w * 0.95, by = sin(b) * h * 0.95, r = (3 + 6 * hs(i, 3)) * burn; disc(g, '#6c4420', bx, by, r * 1.3, r * 1.3); disc(g, '#2c180c', bx, by, r, r); } }
+  g.restore(); g.globalAlpha = 1;
+  if (burn > 0) { g.globalAlpha = fo; for (i = 0; i < 12; i++) { b = i / 12 * PI * 2; G.glow(g, x + cos(b) * 44, y + 6 + sin(b) * 19, (4 + 5 * hs(i, 3)) * burn + 2, DV.o, 0.7 * (1 - burn)); } G.embers(g, x, y + 8, 100, 36, t, 5, DV.o, G.n(V, 10), 0.9 * (1 - burn * 0.6)); }
+  g.globalAlpha = 1;
+} });
+kind('dv_bloom', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 맞은 자리들 (한 조각): 불씨가 여섯 잎 꽃으로 피었다 진다
+  var G = K.G, Q = p.Q, j, i, L, px, py, b, o = G ? G.back(G.u01(f / 0.3)) : 0, a = 1 - sg(f, 0.5, 1), z = p.big ? 1.35 : 1; if (!G) return;
+  for (j = 0; j < Q.length; j++) { px = Q[j][0] * 16 + 8; py = Q[j][1] * 16 + 2; g.save(); g.globalAlpha = 1; G.glow(g, px, py, 10 * z, DV.o, a * 0.4);
+    g.translate(px, py); g.rotate(f * 1.2 + j); g.globalCompositeOperation = 'lighter';
+    for (L = 0; L < 3; L++) { g.fillStyle = ['#c83010', DV.o, DV.y][L]; g.globalAlpha = a * [0.45, 0.6, 0.7][L]; var len = [11, 9, 5][L] * o * z, w = [4.2, 3, 1.5][L] * o * z;
+      for (i = 0; i < 6; i++) { b = i * PI / 3; var cx = cos(b), cy = sin(b); g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(cx * len * 0.5 - cy * w, cy * len * 0.5 + cx * w, cx * len, cy * len); g.quadraticCurveTo(cx * len * 0.5 + cy * w, cy * len * 0.5 - cx * w, 0, 0); g.fill(); } }
+    g.restore(); g.globalAlpha = 1; G.glow(g, px, py, 2.6 * z, '#fffbe0', a * 0.7); if (!V.lite) G.sparks(g, px, py, f, p.i * 7 + j, DV.y, { n: 4, r: 18, up: 0.7, len: 5, w: 1.1 }); }
+  g.globalAlpha = 1;
+} });
 two('davinci', function (id, big, B) { reg(id, big, { motion: big ? '공책의 그림들을 차례로 일으키기' : '허공에 사자를 그려 걸어 나오게 하기',
-  cancel: function (c) { if (c.dv) c.dv.cancel=true; e5cut(c); },
+  cancel: function (c) { if (c.dv) c.dv.cancel=true; if (c.dvT) c.dvT.cut = true; e5cut(c); },
   cast: function (c) {
     con(c);
     var e=B[B.length-1], q=c.dv={ s:c.s0, gold:big, ox:(c.ux-c.cx)*16*c.s0, oy:(c.uy-c.cy)*16 };
@@ -1846,7 +1870,7 @@ two('davinci', function (id, big, B) { reg(id, big, { motion: big ? '공책의 �
     q.prev=Object.keys(c.V.vu);
     c.dim(e+0.8,0.8).castPose(DV.y).sfx('open');
     // 8.9.32 잔손질: 불씨가 떨어질 자리에 금빛 고리가 먼저 켜지고, 불씨마다 작은 불꽃이 핀다. 사자가 걸어 나오면 금빛 고리가 퍼지고 그을린 바닥이 천천히 식는다
-    K.G.buzz(c, 16); e5fx(c, 'e5_zone', { x: c.cx, y: c.cy, R: 42, c1: DV.g, c2: DV.y, dk: '#2a160c', dur: e + 0.2 });
+    K.G.buzz(c, 16); c.dvT = { }; e5fx(c, 'dv_sheet', { x: c.cx, y: c.cy, track: c.dvT, dur: e + 2.6 });
     if (big) c.fx('dv_book',{ x:c.ux,y:c.uy,seq:q,dur:B[2]+0.22 });
     q.px=big ? c.cx : c.ux+c.s0*1.6; q.py=big ? c.cy : c.uy;
     var delay=big ? B[2]+0.06 : 0;
@@ -1872,8 +1896,8 @@ two('davinci', function (id, big, B) { reg(id, big, { motion: big ? '공책의 �
       var x=P.x, y=P.y;
       c.fx('dv_walk',{ L:0,x:x,y:y,seq:q,tid:P.id,sx:(q.px-x)*16*q.s,sy:(q.py-y)*16,dur:1.3 });
     });
-    c.boom(L ? 'open' : 'emberPop').shake(L ? 0.24 : 0.18).stop(L ? 0.05 : 0.02).light(c.cx, c.cy, 40, DV.o, 0.6, 0.3); c.hits(function (x, y) { bits(c, x, y, [DV.y, DV.o, DV.pap], 3); }, 6); e5hit(c, i, L, { m: 'fire', c1: DV.o, c2: DV.y, R: 10 });
-    if (L) { e5fx(c, 'dv_gear', { x: c.cx, y: c.cy, big: big, dur: big ? 1.6 : 1.4 }); e5fx(c, 'e5_scar', { x: c.cx, y: c.cy, R: 40, c1: DV.o, dk: '#1c100a', hot: 1.8, dur: 2.4 }); e5end(c, DV.g, 0.2); }
+    c.boom(L ? 'open' : 'emberPop').shake(L ? 0.24 : 0.18).stop(L ? 0.05 : 0.02).light(c.cx, c.cy, 40, DV.o, 0.6, 0.3); c.hits(function (x, y) { bits(c, x, y, [DV.y, DV.o, DV.pap], 3); }, 6); var Q = e5Q(c); if (Q.length) e5fx(c, 'dv_bloom', { x: Q[0][0], y: Q[0][1], Q: Q, i: i, big: L, dur: L ? 0.7 : 0.5 }); K.G.buzz(c, L ? [80, 40, 150] : 24);
+    if (L) { e5fx(c, 'dv_gear', { x: c.cx, y: c.cy, big: big, dur: big ? 1.6 : 1.4 }); if (c.dvT) c.dvT.end = c.V.gclk; e5end(c, DV.g, 0.2); }
     if (L && big) { c.flash(DV.y, 0.07).sfx('shieldUp'); pals(c, 6).forEach(function (q) { c.burst(q[0], q[1], [DV.y, DV.g], 5, { spd: 30, up: 60, grav: -12, life: 0.8, size: 2.2 }); }); } } }); });
 
 // ───────── 영우 ─────────
