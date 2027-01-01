@@ -2849,8 +2849,11 @@ function drawFloatNum(v, g, i, p, x, y, sc, col) {
   var top = v.cam.y + v.inset.top / v.k + p.numH / 2 + (preview ? 2 : 0), limit = Math.max(top, mid - 36);
   var left = v.cam.x + p.numW / 2, right = v.cam.x + v.W / v.k - p.numW / 2;
   var cx = x + (p.numSlide || 0), cy = mid - (p.numLift || 0);
+  if (v.placeNumber) {
+    v.placeNumber(i, p, x, mid, left, right, limit);
+    cx = p.numX; cy = p.numY;
+  } else if ((preview || mid >= top - 16) && x >= v.cam.x && x <= v.cam.x + v.W / v.k) {
 
-  if ((preview || mid >= top - 16) && x >= v.cam.x && x <= v.cam.x + v.W / v.k) {
     cy = Math.max(limit, cy); cx = Math.max(left, Math.min(right, cx));
     for (var j = v.floats.length - 1; j > i; j--) {
       var q = v.floats[j]; if (!q.numW || q.t >= q.life * .7) continue;

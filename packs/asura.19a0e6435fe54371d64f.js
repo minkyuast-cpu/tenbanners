@@ -5343,6 +5343,39 @@ function mirror(sim) {
   update();
   return {scene:m,events:function(es){update();return es.map(flip);}};
 }
+
+
+function placeNumber(i,p,x,mid,left,right,limit){
+  var list=this.floats, base=Math.max(left,Math.min(right,x));
+  left=Math.max(left,base-32);right=Math.min(right,base+32);
+  var cx=Math.max(left,Math.min(right,x+(p.numSlide||0))), cy=Math.max(limit,mid-(p.numLift||0));
+  if(left>right){p.numX=(left+right)/2;p.numY=cy;return;}
+  var best=Infinity;
+
+  for(var row=0;row<=6;row++){
+    var y=Math.max(limit,cy-row*6);
+    for(var k=0;k<=20;k++){
+      var dx=(k%2?1:-1)*Math.ceil(k/2)*6, xx=cx+dx;
+      if(xx<left || xx>right)continue;
+      var cost=Math.abs(dx)+cy-y;
+      if(cost>=best)break;
+      for(var j=list.length-1;j>i;j--){
+        var q=list[j];
+        if(!q.numW || q.t>=q.life*.7)continue;
+        var h=(p.numH+q.numH)/2-Math.abs(y-q.numY);
+        if(h<=0)continue;
+        var w=(p.numW+q.numW)/2-Math.abs(xx-q.numX);
+        if(w>0)cost+=w*h;
+        if(cost>=best)break;
+      }
+      if(cost<best){
+        best=cost;p.numX=xx;p.numY=y;
+        if(!cost)return;
+      }
+    }
+    if(y===limit || cy-y>=best)break;
+  }
+}
 function squad(a,team,foe) {
   return '<div class="fv-strip'+(foe?' foe':'')+'">'+a.map(function(u){
     var m=team.find(function(x){return x.g===u.generation;});
@@ -5557,7 +5590,7 @@ function changes(now,last,from) {
   if(!n)return title('')+'<br>';
   return title(last.turns.length===now.turns.length?' · 같은 지휘':'<br>'+now.turns[n-1].sec+'초 지휘까지 같음')+(opening||'<br>');
 }
-function peakNote(hit) {
+function peakNote(hit,direct) {
   var by=hit.by, ids=Object.keys(by), high=0, top, rest=hit.damage;
   ids.forEach(function(g){
     rest-=by[g];
@@ -5565,7 +5598,8 @@ function peakNote(hit) {
     else if(by[g]===high)top=null;
   });
   var note=ids.length?'상대 맹주 '+ids.length+'명':'';
-  if(top)note+=' · 최다 피해 '+top+'대 '+amount(high);
+  if(direct)note+='에게 직접 받은 피해 '+amount(hit.damage);
+  if(top && (!direct || ids.length>1))note+=(direct?'<br>':' · ')+'최다 피해 '+top+'대 '+amount(high);
   if(Math.round(rest)>0)note+=(note?'<br>':'')+'맹주 외 피해 '+amount(rest);
   return note;
 }
@@ -5631,7 +5665,7 @@ function reportDiff(b,mine,foe,now,last,from,branch) {
     if(now.peak)text+='<div class="fv-turn"><b>'+now.peak.sec+'초 지휘 뒤 '+D.FIVE_BATTLE.rally/20+'초간</b><br>'+
       now.focus+'대 '+now.peak.count+'회 피격 · 받은 피해 '+amount(now.peak.damage)+'<br>'+peakNote(now.peak)+'</div>';
     if(now.loss)text+='<div class="fv-turn"><b>'+now.loss.site+' · 탈락 전 '+D.FIVE_BATTLE.rally/20+'초간</b><br>'+
-      '상대 맹주 '+now.loss.count+'명에게 직접 받은 피해 '+amount(now.loss.damage)+'</div>';
+      peakNote(now.loss,true)+'</div>';
   }
   if(now.lost)text+=counterNote(now);
   return text?'<div class="fv-review">'+text+'</div>':'';
@@ -5756,6 +5790,7 @@ D.fiveField=function(a,b,opt,resume) {
   V.liveDuel=!!link; V.mtag='none'; V.pace=1;
 
   V.spotZ=function(){return 1;};
+  V.placeNumber=placeNumber;
 
   var label=V.float;
   V.float=function(x,y,text,color,op){
@@ -5831,6 +5866,8 @@ D.fiveField=function(a,b,opt,resume) {
       stage=lastLoss ? (tick>=0 && tick<60 ? 4 : 0) :
         tick<-(WINDOW+PREVIEW) || tick>=rule.rally+60 ? 0 :
         tick<=0 ? 1 : tick<rule.rally ? 2 : 3;
+
+      if(lastLoss && sameLayout && lastLoss.count>1 && !wait && p<-PREVIEW && tick>-rule.rally && tick<0)stage=8;
     }
 
     var preview=!stage && !wait && !battle.done && p>=-PREVIEW && p<WINDOW;
@@ -5844,7 +5881,7 @@ D.fiveField=function(a,b,opt,resume) {
     }
     if(stage===phase && (stage!==7 || survivor.shown===survivor.hit.damage))return;
     phase=stage;
-    var next=stage===7?survivor.cell:stage===6?risk:stage>0 && stage<5?marked:null;
+    var next=stage===7?survivor.cell:stage===6?risk:(stage===8 || stage>0 && stage<5)?marked:null;
     if(outline!==next){
       if(outline)outline.el.classList.remove('fv-mark','fv-safe');
       outline=next;
@@ -5861,6 +5898,7 @@ D.fiveField=function(a,b,opt,resume) {
     if(stage===6)return put(cue,from+' 지휘 '+(past.fall.tick-gate)/20+'초 뒤 · 우리 '+past.fall.g+'대 탈락');
     if(stage===5)return put(cue,from+' '+duel.sec+'초 '+orders[duel.grade]+' · 상대 '+duel.g+'대 '+duel.hp+'% 생존');
     var gen=marked.u.generation;
+    if(stage===8)return put(cue,from+' '+gen+'대 · '+lastLoss.count+'명에게 '+amount(lastLoss.damage)+' 받음');
     if(stage===4)put(cue,gen+'대 생존 · 공격한 맹주 '+lastLoss.count+'명 → '+trace.compare(battle.tick,marked.u).count+'명');
     else if(stage===1)put(cue,from+' '+peak.sec+'초 지휘 뒤 · '+gen+'대 '+peak.count+'회 피격');
     else if(stage===2)put(cue,gen+'대가 '+from+'에 받은 피해 '+amount(peak.damage));
