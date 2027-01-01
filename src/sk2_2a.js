@@ -650,9 +650,27 @@ kind('gr_big', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 크게 
 kind('gr_seed', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 연두 씨앗이 빙 돌며 퍼져 나간다
   var i, r = (p.r + 0.4) * 16 * out(f * 1.4), a = min(1, (1 - f) * 2.4); for (i = 0; i < 9; i++) { var b = i * 0.7 + f * 1.6, X1 = x + cos(b) * r, Y1 = y - 8 + sin(b) * r * 0.6 - sin(PI * f) * 14; put(g, X1, Y1, 1, 1, b + f * 4, function () { g.globalAlpha = a; poly(g, GR.pale, [[-5, 0], [0, -2.4], [6, 0], [0, 2.4]]); disc(g, GR.leaf, -4, 0, 2.2, 1.6); }); } g.globalAlpha = 1;
 } });
+// 8.9.32 숲의 빛: 발밑에서 연둣빛이 번지고 둘레에 작은 꽃이 차례로 핀다. 박자에 고리가 퍼지고, 반딧불과 잎이 오래 남는다
+kind('gr_glade', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G) return; var el = f * p.dur, a = min(1, el / 0.2) * (1 - u01((el - p.dur + 1.3) / 1.3)), R = p.R, k = G.out(el / 0.7), t = G.t(V, time), i, an, b, px, py, age;
+  y += 5; g.save(); g.globalAlpha *= a;
+  G.glow(g, x, y, R * 1.9 * k, GR.leaf, 0.42, 0.6); G.glow(g, x, y, R * 1.1 * k, GR.pale, 0.3, 0.6); G.ring(g, x, y, R * k, GR.pale, 0.45, { w: 1.3, sq: 0.6 });
+  for (i = 0; i < (V.lite ? 7 : 14); i++) { an = i / 14 * PI * 2 + 0.2; b = G.back((el - 0.25 - i * 0.04) / 0.3); if (!(b > 0)) continue; px = x + cos(an) * R * (0.86 + 0.18 * hs(i, 3)); py = y + sin(an) * R * 0.6 * (0.86 + 0.18 * hs(i, 3));
+    g.fillStyle = '#2c6c24'; g.fillRect(px - 0.6, py - 5 * b, 1.2, 5 * b); [0, 1, 2, 3, 4].forEach(function (j) { disc(g, i % 3 ? '#ffd8ec' : '#fff6b0', px + cos(j * 1.257) * 2.2 * b, py - 5 * b + sin(j * 1.257) * 2.2 * b, 1.5 * b); }); disc(g, '#ffb030', px, py - 5 * b, 1.1 * b); }
+  p.at.forEach(function (T, j) { age = el - T; if (age > 0 && age < 0.7) G.ring(g, x, y, R * (0.15 + 1.1 * G.out(age / 0.7)), j ? GR.pale : GR.leaf, (1 - age / 0.7) * 0.9, { w: 2.2, sq: 0.6 }); });
+  G.embers(g, x, y, R * 1.8, 52, t * 0.7, 5, GR.pale, V.lite ? 6 : 14, 0.9);
+  if (el > p.at[0]) G.drift(g, x, y + 6, R * 2, 70, t, 9, [GR.leaf, '#4c9c38', GR.pale], V.lite ? 5 : 10, 0.9, { s: 2.6, fall: 0.2, sway: 8 });
+  g.restore();
+} });
+// 나은 아군마다 발밑에서 오르는 연둣빛 (한 조각이 모두 그린다)
+kind('gr_bless', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G) return; var a = min(1, f * 6) * (1 - f);
+  p.pts.forEach(function (q, j) { var px = x + q[0] * 16, py = y + q[1] * 16 + 8; G.pillar(g, px, py, 7, 30 + 14 * f, GR.leaf, a * 0.9); G.flare(g, px, py - 24 - 12 * f, 6, GR.pale, a, j); if (!V.lite) G.sparks(g, px, py - 8, f, j + 3, GR.pale, { n: 4, r: 12, up: 1.4, grav: -8, len: 4 }); });
+} });
 two('grut', function (id, big, B) { reg(id, big, { motion: big ? '가지로 지붕을 엮고 묘목 셋 심기' : '손가락으로 땅을 짚어 묘목 심기',
-  cast: function (c) { con(c); var o = c.o; c.dim(big ? 2 : 1.4, 0.7).castPose(GR.leaf).sfx('wallUp'); if (big) c.fx('gr_roof', { x: o[0], y: o[1], r: 62, dur: 2.2 }); else c.fx('gr_hand', { x: o[0] + c.s0 * 1.1, y: o[1], s: c.s0, go: B[0], dur: B[0] + 0.5 }); },
-  beat: function (c, i, L) { if (L) c.at(0.06, function () { Object.keys(c.V.vu).forEach(function (k) { var u = c.V.vu[k].u; if (u && !u.dead && u.pet === 'gr_sprout' && String(u.owner) === String(c.u.id)) c.fx('gr_big', { x: u.x, y: u.y, sz: big ? 0.62 : 0.9, dur: 1.5 }); }); }); c.sfx(i ? 'spawn' : 'heal').light(c.ux, c.uy, 40, GR.leaf, 0.5, 0.5); if (!i) { c.shake(0.1); c.hits(function (x, y) { c.burst(x, y, [GR.leaf, GR.pale], 6, { spd: 40, up: 70, grav: -20, life: 0.8, size: 2.2 }); }, 8); } } }); });
+  cast: function (c) { con(c); var o = c.o; c.dim(big ? 2 : 1.4, 0.7).castPose(GR.leaf).sfx('wallUp'); c.grG = c.fx('gr_glade', { x: o[0], y: o[1], R: big ? 62 : 48, at: B, dur: B[B.length - 1] + 2.6 }); K.G.buzz(c, 20); if (big) c.fx('gr_roof', { x: o[0], y: o[1], r: 62, dur: 2.2 }); else c.fx('gr_hand', { x: o[0] + c.s0 * 1.1, y: o[1], s: c.s0, go: B[0], dur: B[0] + 0.5 }); },
+  cancel: function (c) { if (c.grG) c.grG.t = c.grG.dur; },
+  beat: function (c, i, L) { var Q = []; c.hits(function (x, y) { Q.push([x - c.o[0], y - c.o[1]]); }, 10); if (Q.length) c.fx('gr_bless', { x: c.o[0], y: c.o[1], pts: Q, dur: 0.9 }); K.G.buzz(c, L ? [40, 40, 80] : 24); if (L) c.flash(GR.pale, 0.06).wash(GR.leaf, 0.06, 0.7); if (L) c.at(0.06, function () { Object.keys(c.V.vu).forEach(function (k) { var u = c.V.vu[k].u; if (u && !u.dead && u.pet === 'gr_sprout' && String(u.owner) === String(c.u.id)) c.fx('gr_big', { x: u.x, y: u.y, sz: big ? 0.62 : 0.9, dur: 1.5 }); }); }); c.sfx(i ? 'spawn' : 'heal').light(c.ux, c.uy, 40, GR.leaf, 0.5, 0.5); if (!i) { c.shake(0.1); c.hits(function (x, y) { c.burst(x, y, [GR.leaf, GR.pale], 6, { spd: 40, up: 70, grav: -20, life: 0.8, size: 2.2 }); }, 8); } } }); });
 
 // ───────── 스트레인지 ─────────
 var TR = { ink: '#32132f', o: '#ff792a', lit: '#ffd361', hot: '#fff9cf', jade: '#2ef0b1', ice: '#d5ffed' };
