@@ -852,7 +852,7 @@ both('anya', function (big) { var Z = last('anya', big);
     beat: function (c, i, L) { var I = (c.ids || []).slice(0, c.lite ? 4 : 8), q; if (c.anB) c.anB.at.push(c.anB.t);
       if (I.length && (q = c.pos(I[0]))) c.fx('an_nut', { x: q[0], y: q[1], ids: I, sx: c.ux * 16 + 8, sy: c.uy * 16 - 14, dur: 1.1 });
       c.sfx(i ? 'tap' : 'heal').light(c.ux, c.uy, 40, AY.pl, 0.5, 0.4); K.G.buzz(c, L ? [40, 30, 80] : 20);
-      if (L) { c.fx('an_love', { x: c.ux, y: c.uy, dur: 1.8 }); c.sfx('chime').flash(AY.pl, 0.06).wash(AY.p, 0.06, 0.8).shake(0.14); } } };
+      if (L) { c.fx('an_love', { x: c.ux, y: c.uy, dur: 1.8 }); c.sfx('cle_bell').flash(AY.pl, 0.06).wash(AY.p, 0.06, 0.8).shake(0.14); } } };
 });
 
 // ── 차현수 (8.9.32 다듬기, 붓은 K.G): 팔에서 돋은 큰 검은 날개 (어두운 몸 · 보랏빛 깃 테 · 밝은 깃 끝), 휩쓸 때마다 남는 굵은 보랏빛 호, 발밑에 흩어지는 검은 깃, 끝에는 보랏빛 기둥과 남는 금 ──

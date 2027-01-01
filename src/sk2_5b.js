@@ -890,7 +890,7 @@ both('shoko', function (big) { var L = last('shoko', big);
       L2.forEach(function (v, j) { c.fx('sk_stitch', { x: v.x, y: v.y, tid: v.id, lx: v.x, ly: v.y, sd: j + 1, wait: j * 0.28, dur: j * 0.28 + 1.1 }); }); K.G.buzz(c, 12); },
     cancel: function (c) { if (c.skW) c.skW.t = c.skW.dur; },
     beat: function (c, i, Lb) { c.sfx('heal'); if (c.skW) { c.skW.at.push(c.skW.t); if (Lb) c.skW.fat = c.skW.t; } K.G.buzz(c, Lb ? [40, 30, 90] : 20);
-      if (Lb) { var M = c.skM || []; if (M.length) c.fx('sk_mend', { x: M[0].lx, y: M[0].ly, m: M, dur: 0.9 }); c.sfx('chime').flash(SK5.w, 0.06).wash(SK5.g, 0.05, 0.7).shake(0.12).light(c.ux, c.uy, 60, SK5.g, 0.7, 0.6); } } };
+      if (Lb) { var M = c.skM || []; if (M.length) c.fx('sk_mend', { x: M[0].lx, y: M[0].ly, m: M, dur: 0.9 }); c.sfx('cle_bell').flash(SK5.w, 0.06).wash(SK5.g, 0.05, 0.7).shake(0.12).light(c.ux, c.uy, 60, SK5.g, 0.7, 0.6); } } };
 });
 
 // ── 간달 (8.9.32 다듬기, 붓은 K.G): 땅에 꽂힌 흰 깃발, 둘레를 도는 굵은 칼빛, 마지막에 꽂히는 큰 칼. 각성은 푸른 망령 병사들이 둘러서서 함께 휘두르고 빛가루로 흩어진다 ──
