@@ -1,0 +1,156 @@
+// 격리한 저장. 천마의 온라인 계승은 두 번째 구역부터 모의 구독으로만 확인한다.
+'use strict';
+module.exports = async function (p,shot,L) {
+  const wait = f => p.waitForFunction(f,null,{timeout:14000});
+  const settled = () => p.evaluate(async()=>{
+    const sheet=document.querySelector('.sky-card .sheet');
+    if (!sheet) throw Error('천마 창 없음');
+    await Promise.all(sheet.getAnimations().map(a=>a.finished));
+  });
+  const press = sel => p.locator(sel).first().click({timeout:5500});
+  const audible=await p.evaluate(async()=>{
+    const b=await DS.Audio.probe([['skyHail',0],['skyBow',1.4]],{secs:3.2,sr:16000});
+    const d=b.getChannelData(0);
+    return [[.18,.3],[.63,.77],[1.58,1.7],[1.9,2.1],[2.42,2.53]].every(([lo,hi])=>{
+      const q=d.slice(lo*b.sampleRate,hi*b.sampleRate);
+      return q.every(v=>Number.isFinite(v)&&Math.abs(v)<1) && q.some(v=>Math.abs(v)>.01);
+    });
+  });
+  L.assert(audible,'첫 함성과 마지막 함성의 두 음절과 세 음절');
+  await L.newGame(p,{name:'솔바람',cls:'inf',plain:true}); await L.closeAll(p);
+  await p.evaluate(()=>{
+    const D=DS,G=D.G,s=G.save,h=s.chars[s.hero];
+    h.L=h.ps.L=110; h.ps.tz=h.ps.fz=1; h.ps.tk=D.ascKey(['inf','cav','mag']);
+    D.stdGear(h,11); D.pSync(s); s.ally='바람숲';
+    D.enterZone('starfall','beyond'); G.pause=false;
+  });
+  await L.sleep(3100); await L.closeAll(p);
+  await wait(()=>DS.G.sim.sky.u.y<28);
+  await shot('walk');
+  await press('#skyTrail'); await settled();
+  L.assert(await p.isVisible('[data-sky-start]'),'천마 맞서기');
+  await shot('face');
+  await press('[data-sky-start]');
+  await wait(()=>DS.G.sim.sky.engaged && DS.G.sim.tele.some(t=>t.u.sky));
+  await shot('warning');
+  await wait(()=>DS.G.sim.sky.u.hp<DS.G.sim.sky.u.mhp);
+  await shot('battle');
+  const low=()=>p.evaluate(()=>{
+    const m=DS.G.sim,u=m.byId[m.leader]; u.hp=Math.floor(.3*u.mhp);
+    DS.skyField.tick(m);
+  });
+  await low(); await wait(()=>document.querySelector('[data-sky-stay]')); await settled();
+  await shot('low');
+  const t = await p.evaluate(()=>DS.G.sim.t);
+  await L.sleep(300); L.assert(t===await p.evaluate(()=>DS.G.sim.t),'질문 중 전투 정지');
+  await p.evaluate(()=>{ DS.G.pause=true; });
+  await press('[data-sky-stay]');
+  await p.evaluate(()=>{
+    const m=DS.G.sim, u=m.byId[m.leader]; u.hp=u.mhp*.75; DS.skyField.tick(m);
+  });
+  await low(); await wait(()=>document.querySelector('[data-sky-flee]')); await press('[data-sky-flee]');
+  L.assert(await p.evaluate(()=>{
+    const m=DS.G.sim, u=m.byId[m.leader], r=DS.fieldSafeSpot(m);
+    return !m.sky.engaged && !m.sky.u && !m.sky.ask && u.hp>0 && u.hp<u.mhp*.4 && DS.fpTile(r.x,r.y,u)===0;
+  }),'1분 안 재질문과 안전한 퇴각');
+  await p.evaluate(()=>{
+    const m=DS.G.sim,a=m.sky, u=m.byId[m.leader];
+    DS.G.pause=false; u.hp=u.mhp; a.due=m.t; DS.skyField.tick(m);
+    DS.skyField.start(m); m.hurt(a.u,a.u.mhp*3,u,{});
+  });
+  const ritual = k=>p.waitForFunction(k=>document.querySelector('.sky-rite[data-rite="'+k+'"]'),k,{timeout:10000});
+  const started = await p.evaluate(()=>DS.G.sim.t);
+  for (const [k,scene] of [[1,'left'],[2,'right'],[3,'bow'],[4,'throne']]) {
+    await ritual(k);
+    await L.sleep(k===3 ? 680 : 200);
+    await shot(scene);
+  }
+  L.assert(await p.evaluate(t=>DS.G.sim.t===t && DS.G.hold>0 && DS.G.save.skyLocal.gen===2,started),'천세 세 번 · 계승부터 저장하고 들판은 멈춘다');
+  await wait(()=>DS.G.sim.sky.u && DS.G.sim.sky.u.skyHero && !document.querySelector('.sky-rite'));
+  L.assert(await p.evaluate(()=>{
+    const m=DS.G.sim,a=m.sky, u=m.byId[m.leader], b=a.u;
+    return b.mhp===20*u.mhp && b.atk===Math.round(1.5*u.atk) && b.ult===u.ult && a.state.gen===2 && b.skyHero.own==='바람숲';
+  }),'2대 천마 · 분신과 출신');
+  await L.sleep(380); await shot('heir');
+  await p.setViewportSize({width:320,height:630});
+  await p.emulateMedia({reducedMotion:'reduce'}); await L.sleep(340);
+  await press('#skyTrail'); await L.sleep(500);
+  await shot('narrow');
+  await p.setViewportSize({width:844,height:390}); await L.sleep(350); await shot('wide');
+  L.assert(await p.evaluate(()=>{
+    const r=document.querySelector('#app').getBoundingClientRect();
+    const b=document.querySelector('[data-sky-start]').getBoundingClientRect();
+    return r.height>r.width && b.left>=r.left-1 && b.right<=r.right+1 && b.bottom<=innerHeight+1;
+  }),'회전해도 세로 구도 안에 도전 버튼');
+  await L.closeAll(p);
+  await p.setViewportSize({width:390,height:844});
+  await p.evaluate(()=>{
+    const D=DS,h=D.G.save.skyLocal.hero;
+    window.skyMock={unsub:0, current:{gen:2,key:'a',hero:h,kills:7}};
+    const k=window.skyMock;
+    Object.assign(D.skyWorld,{
+      ready:()=>true,watch(f){k.sync=f;f(k.current);return ()=>{k.unsub++;};},
+      begin:()=>Promise.resolve(k.current),
+      finish:(ticket,n,hero)=>{
+        if(ticket!==k.current || n!==0 || !hero) throw new Error('정산');
+        k.sync({gen:4,key:'c',hero:h,kills:1});
+        return Promise.resolve({status:'won',state:{gen:3,key:'b',hero,kills:0}});
+      }
+    });
+    D.enterZone('starfall','beyond'); D.G.pause=false;
+  });
+  await wait(()=>DS.G.sim.sky.u && DS.G.sim.sky.remote);
+  await press('#skyTrail'); await L.sleep(400); await press('[data-sky-start]');
+  await wait(()=>DS.G.sim.sky.engaged);
+  await wait(()=>DS.G.sim.sky.u.casting && DS.G.sim.sky.u.casting.sk==='sky_grip');
+  await p.evaluate(()=>{
+    const m=DS.G.sim,u=m.byId[m.leader];
+    // 세로로 먼 칸이 아닌 옆의 예고 밖으로 간다. 시전이 끝나도 호신강기가 그대로 남는 퇴보를 잡는다.
+    const plan=DS.sidePlan(m,u);
+    if (plan) m.setOrder(u.id,{t:'move',path:plan.path.slice(),evade:true,x:plan.x,y:plan.y});
+  });
+  await wait(()=>DS.G.sim.sky.u.skyOpen>DS.G.sim.t);
+  await shot('gap');
+  await p.evaluate(()=>{
+    const m=DS.G.sim;
+    m.kill(m.sky.u,m.byId[m.leader]);
+  });
+  await wait(()=>DS.G.sim.sky.u && DS.G.sim.sky.state.gen===4);
+  L.assert(!await p.isVisible('.sky-rite'),'이미 주인이 바뀌면 내 즉위식을 열지 않는다');
+  // 비키기 후에는 새 천마가 일곱 칸 밖에 있을 수 있다. 추적만 시작한 채 처치를 흉내 내지 않는다.
+  const reengage=async()=>{
+    L.assert(await p.evaluate(()=>{
+      const m=DS.G.sim;
+      return DS.skyField.start(m,m.sky.state);
+    }),'다음 천마 추적');
+    await wait(()=>DS.G.sim.sky.engaged);
+  };
+  await reengage();
+  await p.evaluate(()=>{
+    const a=DS.G.sim.sky;
+    window.skyMock.sync({gen:5,key:'d',hero:a.state.hero,kills:0});
+  });
+  L.assert(await p.evaluate(()=>{
+    const m=DS.G.sim,a=m.sky;
+    return a.state.gen===5 && !a.engaged && m.units.filter(u=>u.sky&&!u.dead).length===1 && DS.G.save.skyLocal.gen===2;
+  }),'전투 도중과 정산 도중 다른 접속자의 승계');
+  await reengage();
+  await p.evaluate(()=>{
+    const D=DS, m=D.G.sim;
+    D.skyWorld.finish=(ticket,n,h)=>Promise.resolve({status:'won',state:{gen:6,key:'e',hero:h,kills:0}});
+    D.gfxOpt.calm=true;
+    m.kill(m.sky.u,m.byId[m.leader]);
+  });
+  await ritual(0); await L.sleep(360);
+  L.assert(await p.evaluate(()=>DS.G.sim.sky.state.gen===6 && DS.cineBusy() && DS.ui.calm()),'공유 승계 확정 뒤에만 즉위식, 움직임 줄이기');
+  await press('.sky-rite [data-close]');
+  await wait(()=>!DS.cineBusy() && !DS.G.hold && DS.G.sim.sky.u);
+  L.assert(await p.evaluate(()=>{
+    const D=DS,a=D.G.sim.sky,k=window.skyMock;
+    D.skyWorld.watch=()=>{k.watches=(k.watches||0)+1;return ()=>{k.unsub++;};};
+    a.error=true; a.check=0;
+    for (let i=0;i<20;i++) D.skyField.frame(D.G.sim,performance.now());
+    return k.watches===1 && k.unsub===1 && D.G.save.skyLocal.gen===2;
+  }),'승계 건너뛰기, 로컬 기록 분리, 재연결 도중 구독 한 번');
+  await p.evaluate(()=>DS.enterZone('dawn')); await wait(()=>window.skyMock.unsub===2 && !document.querySelector('#skyTrail'));
+};
