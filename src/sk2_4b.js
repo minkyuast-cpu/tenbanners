@@ -199,27 +199,58 @@ kind('ch_hand', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 가장
     beat: function (c) { c.sfx('heal'); var best = null, low = 2; c.who(true, function (x, y, n, v) { c.burst(x, y - 0.5, ['#7aff9a', '#e8fff0'], c.lite ? 2 : 5, { spd: 12, up: 26, life: 0.7 }); if (v && v.mhp && v.hp / v.mhp < low) { low = v.hp / v.mhp; best = [x, y, v.id]; } }, 8); if (best) c.fx('ch_hand', { x: best[0], y: best[1], tid: best[2], lx: best[0], ly: best[1], dur: 1.0 }); c.shake(big ? 0.26 : 0.12); } });
 });
 // ───────── 간달프 · 땅에 꽂힌 지팡이에서 가로로 뻗는 하얀 빛의 선 ─────────
-kind('gd_line', { L: 0, draw: function (g, p, f, time, V, x, y) {
-  var a = env(f, 0.04, 0.1), L = 42 * out(u01(f / 0.08)), t = V.calmN ? 0 : time, i, j;
-  g.save(); for (j = 0; j < (p.big ? 2 : 1); j++) { var yy = y + 6 - j * 7, w = 1 + j * 0.2;
-    g.globalAlpha = a * 0.35; ob(g, x, yy, L + 6, 5, '#ffffff'); g.globalAlpha = a * 0.9; g.fillStyle = '#ffffff'; g.fillRect(x - L, yy - 1.2 * w, L * 2, 2.4 * w);
-    for (i = 0; i < 5; i++) { var q = (t * 0.7 + i / 5) % 1; g.globalAlpha = a * (1 - q) * 0.8; ob(g, x - L + (i / 5) * L * 2 + 6, yy - q * 12, 1.2, 2, '#e8f0ff'); } }
-  g.restore();
+//   둘째 마당 다듬기: 지팡이를 천천히 들어 빛을 모으고 (gd_staff), 내리꽂으면 땅이 갈라지며 빛의 고리가 퍼지고 (gd_slam),
+//   빛의 선은 일렁이는 빛의 장막으로 서서 (gd_line) 끝날 때 빛가루로 흩어진다. 붓은 sk2_gfx.js 의 K.G
+kind('gd_line', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G, el = f * p.dur, a = Math.min(1, el / 0.15, (p.dur - el) / 0.45), L = 44 * out(u01(el / 0.25)), t = V.calmN ? 0 : time, low = V.calmN || V.lite || V.fxK < 1, i, j, q, n = low ? 6 : 11, end = u01((el - p.dur + 0.45) / 0.45);
+  if (!(a > 0)) return;
+  for (j = 0; j < (p.big ? 2 : 1); j++) { var yy = y + 6 - j * 9;
+    G.soft(g, x, yy + 1, L + 16, '#10182a', a * 0.5, 0.2);                                            // 어두운 바닥을 먼저
+    G.glow(g, x, yy, L + 14, '#7fb8ff', a * 0.55, 0.2);
+    G.beam(g, x - L, yy, x + L, yy, 1.5, '#bfe0ff', a, t);
+    for (i = 0; i <= n; i++) { q = i / n * 2 - 1; G.glow(g, x + q * L, yy - 9, 5.5, i % 2 ? '#dff0ff' : '#9fd0ff', a * (0.22 + 0.16 * sin(t * 3.1 + i * 1.7 + j)) * (1 - 0.5 * q * q), 2.7); }      // 일렁이는 빛의 장막
+    q = (el % 1); if (!V.calmN) for (i = -1; i <= 1; i += 2) G.glow(g, x + i * L * out(q), yy, 9, '#ffffff', a * (1 - q) * 0.9);                         // 되미는 박자의 물결
+    if (!low) G.embers(g, x, yy, L * 1.9, 26, t, 7 + j, '#e8f4ff', 8, a * 0.9);
+    if (end > 0 && !V.calmN) for (i = -2; i <= 2; i++) G.sparks(g, x + i / 2 * L, yy - 4, end, 3 + i + j * 7, '#dff0ff', { n: low ? 3 : 6, r: 16, up: 1.1, grav: -6 });      // 빛가루로 흩어진다
+  }
 } });
-kind('gd_staff', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 높이 들었다 꽂히는 지팡이와 그 끝의 빛
-  var dn = u01(f / 0.3), hy = y - 6 - (1 - out(dn)) * 18, a = 1 - u01((f - 0.75) / 0.25);
-  g.save(); g.globalAlpha = a; stroke(g, '#5a4028', 2.2, [[x, hy - 26], [x, hy + 4]]); g.globalAlpha = a * 0.5; ob(g, x, hy - 28, 8 + dn * 6, 8 + dn * 6, '#ffffff'); g.globalAlpha = a; ob(g, x, hy - 28, 3, 3, '#ffffff');
-  if (dn >= 1) { g.globalAlpha = a * (1 - u01((f - 0.3) / 0.3)); g.strokeStyle = '#ffffff'; g.lineWidth = 2; g.beginPath(); g.ellipse(x, y + 6, 10 + (f - 0.3) * 60, (10 + (f - 0.3) * 60) * 0.4, 0, 0, PI2); g.stroke(); }
+kind('gd_staff', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 천천히 들었다가 내리꽂는 지팡이와 그 끝의 수정
+  var G = K.G, el = f * p.dur, dn = u01(el / p.hit), slam = el >= p.hit, lift = slam ? 0 : dn < 0.78 ? 19 * out(dn / 0.78) : 19 * (1 - Math.pow((dn - 0.78) / 0.22, 2)), a = Math.min(1, el / 0.1, (p.dur - el) / 0.4), hy = y + 5 - lift, top = hy - 33, chg = slam ? 0.6 + 0.2 * sin(time * 6) : dn;
+  if (!(a > 0)) return;
+  G.shadow(g, x, y + 3, 6, 0.3 * a);
+  if (p.big) G.glow(g, x - p.s * 8, y - 8, 18, '#ffffff', a * 0.3 * (slam ? 1 : dn));      // 하얗게 바뀌는 옷자락의 빛
+  g.save(); g.globalAlpha = a; g.lineCap = 'round';
+  stroke(g, '#1c1410', 4, [[x, hy], [x + 0.6, top + 6]]); stroke(g, '#6a4a2c', 2.6, [[x, hy], [x + 0.6, top + 6]]); stroke(g, '#b08a5e', 0.9, [[x - 0.7, hy - 2], [x - 0.1, top + 8]]);
+  g.strokeStyle = '#1c1410'; g.lineWidth = 3.4; g.beginPath(); g.arc(x + 0.6, top + 2, 4.4, 0.5 * PI, 2.1 * PI); g.stroke(); g.strokeStyle = '#8a6840'; g.lineWidth = 1.8; g.beginPath(); g.arc(x + 0.6, top + 2, 4.4, 0.5 * PI, 2.1 * PI); g.stroke();      // 굽은 머리
   g.restore();
+  G.orb(g, x + 0.6, top + 2, 2 + 3.2 * chg, '#cfe4ff', a * (0.5 + 0.5 * chg));
+  if (!slam && !V.calmN) { G.lines(g, x + 0.6, top + 2, 7 + 16 * (1 - dn), 13 + 26 * (1 - dn), 8, 4, '#dff0ff', a * dn * 0.7); G.flare(g, x + 0.6, top + 2, 6 + 9 * dn, '#ffffff', a * dn * 0.8, time * 2); }
+} });
+kind('gd_slam', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {      // 꽂는 순간: 갈라지는 땅, 퍼지는 두 고리, 솟는 빛, 튀는 돌
+  var G = K.G, el = f * p.dur, calm = V.calmN, low = calm || V.lite || V.fxK < 1, cool = u01((el - 0.5) / (p.dur - 0.5)), a = 1 - cool * cool, q, R = (p.big ? 50 : 44);
+  y += 6;
+  G.soft(g, x, y, R * 1.3, '#141824', a * 0.55, 0.5);
+  G.crack(g, x, y - 4, R * (calm ? 1 : out(el / 0.16)), 5, a * 0.95, cool < 0.8 ? '#bfe0ff' : null);
+  if (p.big) G.crack(g, x, y - 4, R * 0.62 * (calm ? 1 : out(el / 0.16)), 17, a * 0.8, cool < 0.8 ? '#ffffff' : null);
+  q = u01(el / 0.55); G.ring(g, x, y, 8 + R * 1.15 * out(q), '#bfe0ff', (1 - q) * 0.95, { w: 3.4 * (1 - q) + 0.8, sq: 0.5 });
+  q = u01((el - 0.1) / 0.6); if (q > 0) G.ring(g, x, y, 6 + R * 0.8 * out(q), '#ffffff', (1 - q) * 0.8, { w: 2.2, sq: 0.5 });
+  if (el < 0.45 && !calm) { q = el / 0.45; G.pillar(g, x, y, 9 + 4 * q, (p.big ? 96 : 74) * out(q * 2), '#cfe4ff', (1 - q) * 0.9); G.flare(g, x, y - 2, 26 * (0.6 + q), '#ffffff', 1 - q, 0.3); G.lines(g, x, y, 12 + 26 * out(q), 26 + 44 * out(q), low ? 7 : 13, 6, '#ffffff', (1 - q) * 0.8, 0.6); }
+  if (!low && el < 0.7) G.debris(g, x, y, el / 0.7, 9, '#8a8e9c', { n: 8, r: 34, h: 24, s: 2.6, dark: '#2a2c36' });
+  (p.pts || []).forEach(function (b, k) { var d = u01(el / 0.42); if (d < 1) G.hit(g, b[0], b[1] - 4, 17, d, '#bfe0ff', k + 3); });
+  if (!low) G.embers(g, x, y, R * 1.6, 30, time, 5, '#dff0ff', 9, a * 0.8);
 } });
 [false, true].forEach(function (big) {
   var Z = DS.SKILLS[DS.wiUlt('gandalf', big)].zone;
   K.reg('gandalf', big, { motion: big ? '하얀 옷으로 두 줄의 선 긋기' : '지팡이를 꽂아 빛의 선 긋기',
-    cast: function (c) { var B = start(c, '#ffffff', 'rise'); c.sfx('charge'); c.fx('gd_staff', { x: c.ux + c.dx * 0.5, y: c.uy, dur: B[0] + 0.8 }); if (big) c.wash('#ffffff', 0.08, 0.6); },
-    beat: function (c) { c.boom('shieldSlam').shake(0.22).stop(0.05); c.hits(function (tx, ty) { c.burst(tx, ty - 0.4, ['#ffffff', '#e8f0ff'], c.lite ? 2 : 4, { spd: 60, up: 20, life: 0.4 }); }, 8); c.who(true, function (x, y) { c.burst(x, y - 0.6, ['#ffffff'], c.lite ? 1 : 2, { spd: 10, up: 20, life: 0.6 }); }, 6); },
-    zone: function (c) { c.fx('gd_line', { x: c.ux + c.dx * 1.4, y: c.uy + c.dy * 1.4, big: big, dur: Z.dur + 0.2 }); } });
+    cast: function (c) { var B = start(c, '#ffffff', 'rise'), s = c.dx < -0.01 ? -1 : 1; c.sfx('charge'); c.gdS = c.fx('gd_staff', { x: c.ux + c.dx * 0.5, y: c.uy, hit: B[0], s: s, big: big, dur: B[0] + 1.3 });
+      c.gdSay = c.fx('sk2_say', { x: c.ux, y: c.uy, tid: c.u.id, lx: c.ux, ly: c.uy, T: '물러가라!', s: s, dur: 0.85 }); if (big) c.wash('#ffffff', 0.08, 0.6); K.G.buzz(c, 14); },
+    beat: function (c) { var pts = []; c.hits(function (tx, ty) { pts.push([tx * 16 + 8, ty * 16 + 8]); c.burst(tx, ty - 0.4, ['#ffffff', '#e8f0ff'], c.lite ? 2 : 4, { spd: 60, up: 20, life: 0.4 }); }, 8);
+      c.fx('gd_slam', { x: c.ux + c.dx * 0.5, y: c.uy, pts: pts, big: big, dur: 2.6 });
+      c.boom('shieldSlam').boom('quakeHit').sfx('thunder').shake(big ? 0.42 : 0.32).stop(0.07).flash('#eaf4ff', big ? 0.1 : 0.07); K.G.buzz(c, [80, 40, 150]);
+      c.who(true, function (x, y) { c.burst(x, y - 0.6, ['#ffffff'], c.lite ? 1 : 2, { spd: 10, up: 20, life: 0.6 }); c.ring(x, y + 0.2, 12, '#bfe0ff', { dur: 0.5, w: 1.5 }); }, 6); },
+    zone: function (c) { c.fx('gd_line', { x: c.ux + c.dx * 1.4, y: c.uy + c.dy * 1.4, big: big, dur: Z.dur + 0.2 }); },
+    cancel: function (c) { [c.gdS, c.gdSay].forEach(function (o) { if (o) o.dur = 0; }); } });
 });
-
 // ───────── 배트맨 · 연막, 깜빡이는 박쥐 표창, 펼쳐지는 망토 ─────────
 // 8.9.30 다시 그림 (붓은 K.G). 차례: 발밑에서 터져 번지는 검은 연막 (범위), 연기 속의 두 눈 → 표창이 적마다 꽂힌다 → 깜빡임이 빨라진다 → 망토를 펴는 순간 차례로 터진다 → 연기가 천천히 걷힌다.
 //   각성은 밤이 내리고 (화면 위의 달과 어둠), 박쥐 떼가 휩쓸고, 하늘을 덮은 망토의 그림자가 땅에 번졌다가 접히며 한꺼번에 터진다. 숫자와 박자는 그대로다
