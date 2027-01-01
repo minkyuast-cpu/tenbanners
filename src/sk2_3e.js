@@ -699,6 +699,53 @@ X.kind('pr_guard', { L: 1, ink: true, draw: function (g, p, f, time, V) {
   for (j = 0; j < Q.length; j++) { px = Q[j][0] * 16 + 8; py = Q[j][1] * 16 + 8; k = u01(f * 1.4 - j * 0.05);
     G.ring(g, px, py - 14 * out(k), 11, PR.bl, (1 - k) * 0.9, { w: 1.6, sq: 0.5 }); G.glow(g, px, py - 8, 13, PR.bl, 0.5 * sin(PI * k)); if (k > 0.3) G.flare(g, px + 6, py - 18, 6 * sin(PI * u01((k - 0.3) / 0.7)), PR.w, 1, 0.3); }
 } });
+// 빈 썰매 (탄 이 없이): 내리꽂힌 뒤 혼자 미끄러져 가는 썰매
+function prBare(g) {
+  g.fillStyle = PR.bd; g.fillRect(-13, 1, 27, 5.4); g.fillRect(-14, 5.6, 30, 2.8); g.fillRect(13, 0, 3.4, 8);
+  g.fillStyle = PR.r; g.fillRect(-12, 2, 25, 3.4); g.fillStyle = PR.rl; g.fillRect(-12, 2, 25, 1.1); g.fillStyle = PR.rd; g.fillRect(-13, 6.4, 28, 1.2); g.fillRect(13.8, 1, 1.6, 6);
+  g.strokeStyle = PR.bd; g.lineWidth = 2.6; g.lineCap = 'round'; g.beginPath(); g.moveTo(13, 7); g.quadraticCurveTo(20, 6, 18, -3); g.stroke(); g.strokeStyle = PR.rl; g.lineWidth = 1.1; g.beginPath(); g.moveTo(13, 7); g.quadraticCurveTo(20, 6, 18, -3); g.stroke();      // 말린 앞코
+  g.fillStyle = PR.bd; g.fillRect(-9, -3, 2.4, 5); g.fillRect(4, -3, 2.4, 5); g.fillRect(-10, -4.4, 18, 2.2); g.fillStyle = PR.y; g.fillRect(-9, -4, 16, 1);      // 손잡이 가로대
+}
+// 눈 왕관: 내리꽂힌 자리에서 눈 기둥이 둥글게 높이 솟았다 주저앉는다 (본보기만큼 화면을 채우는 한 덩이)
+X.kind('e3pr_crown', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G, n = V.lite ? 8 : 12, i, j, an, bx, by, h, w, k, e = f, up = e < 0.25 ? out(e / 0.25) : 1 - G.io(u01((e - 0.25) / 0.75)) * 0.92, R = p.r * (0.6 + 0.4 * out(e)), al = e < 0.7 ? 1 : (1 - e) / 0.3, m; if (!G) return;
+  g.save(); g.globalAlpha *= al;
+  for (j = 0; j < n; j++) {      // 뒤쪽 눈 기둥부터 그려 앞이 덮는다. 가운데는 비워 적이 보인다
+    i = j < n / 2 ? j : n - 1 - (j - (n >> 1)); an = PI + PI * (j < n / 2 ? (j + 0.5) / (n / 2) : 0) ; an = j < n / 2 ? PI + PI * (j + 0.5) / (n / 2) : PI * (j - n / 2 + 0.5) / (n / 2);
+    bx = x + cos(an) * R; by = y + 5 + sin(an) * R * 0.55; h = (p.h || 58) * up * (0.65 + 0.5 * hs(j, 3)); w = 8 + 4 * hs(j, 5); k = cos(an) * 14 * e;
+    for (m = 0; m < 4; m++) { G.soft(g, bx + k * m / 3 + 1.5, by - h * m / 3 + 1.5, w * (1.15 - 0.2 * m), PR.sn[0], 0.85, 1); G.soft(g, bx + k * m / 3, by - h * m / 3 - 1, w * (1.05 - 0.2 * m), PR.w, 0.98, 1); }
+    if (!V.lite && e < 0.6) G.glow(g, bx + k, by - h - 5, 3, PR.w, 0.9 * (1 - e / 0.6));
+  }
+  g.restore();
+} });
+// 미끄러진 자국 (바닥): 패인 눈 구덩이와 두 줄 썰매 골이 눈밭 위에 끝까지 남는다
+X.kind('e3pr_track', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G, t = f * p.dur, a = u01(t / 0.12) * u01((p.dur - t) / 0.9), d = p.dir, q = out(u01((t - 0.1) / 0.7)), L = p.len * q, i, an, r0, r1; if (!G) return;
+  g.save(); g.globalAlpha *= a;
+  G.soft(g, x, y + 5, 22, '#5a84b4', 0.55, 0.6); G.soft(g, x, y + 4, 13, '#34588a', 0.5, 0.6);      // 패인 자리의 그늘
+  g.lineCap = 'round';
+  for (i = 0; i < 9; i++) { an = i / 9 * PI * 2 + 0.2; r0 = 12 + 3 * hs(i, 2); r1 = 24 + 14 * hs(i, 4); g.strokeStyle = '#6a94c4'; g.globalAlpha = a * 0.75; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x + cos(an) * r0, y + 5 + sin(an) * r0 * 0.6); g.lineTo(x + cos(an + 0.16) * r1, y + 5 + sin(an + 0.16) * r1 * 0.6); g.stroke(); }      // 눈에 간 금
+  g.globalAlpha = a;
+  for (i = -1; i <= 1; i += 2) {      // 썰매 날이 판 두 줄 골과 밝은 눈 둑
+    g.strokeStyle = '#4a74a8'; g.lineWidth = 2.6; g.beginPath(); g.moveTo(x + d * 8, y + 5 + i * 3.4); g.lineTo(x + d * (8 + L), y + 5 + i * 3.4); g.stroke();
+    g.strokeStyle = '#ffffff'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x + d * 8, y + 5 + i * 5.6); g.lineTo(x + d * (8 + L), y + 5 + i * 5.6); g.stroke();
+  }
+  g.restore();
+} });
+// 혼자 가는 썰매: 눈을 양옆으로 높이 가르며 미끄러지다 눈 둔덕에 콕 박혀 기울어 선다
+X.kind('e3pr_skid', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G, t = f * p.dur, d = p.dir, q = out(u01(t / 0.7)), sx = x + d * (8 + p.len * q), sy = y + 2, v = 1 - u01(t / 0.7), a = u01((p.dur - t) / 0.5), i, k, m; if (!G) return;
+  g.save(); g.globalAlpha *= a;
+  if (v > 0.02) for (i = 0; i < (V.lite ? 5 : 10); i++) {      // 뒤로 높이 솟는 눈 날개
+    k = (i + 0.5) / 10; m = sin(PI * k);
+    G.soft(g, sx - d * (6 + 44 * k), sy + 2 - 46 * m * v - 4, (5 + 9 * m) * (0.6 + 0.4 * v), PR.sn[0], 0.5 * v, 0.9); G.soft(g, sx - d * (4 + 42 * k), sy - 46 * m * v - 6, (4 + 8 * m) * (0.6 + 0.4 * v), PR.w, 0.85 * v, 0.9);
+  }
+  if (v > 0.02 && !V.lite) G.sparks(g, sx - d * 6, sy + 2, (t * 2.2) % 1, 7, PR.w, { n: 7, r: 26, up: 1.1, len: 5 });
+  if (t > 0.6) { k = out(u01((t - 0.6) / 0.25)); G.soft(g, sx + d * 12, sy + 5, 13 * k, PR.sn[0], 0.9, 0.62); G.soft(g, sx + d * 11, sy + 3, 11 * k, PR.w, 1, 0.6); G.soft(g, sx + d * 17, sy + 5, 7 * k, PR.w, 1, 0.6); }      // 박힌 눈 둔덕
+  g.save(); g.translate(sx, sy - 2); g.rotate(d * (t > 0.6 ? -0.42 * G.back(u01((t - 0.6) / 0.3)) : 0.06 * sin(t * 40) * v)); g.scale(d * 1.05, 1.05); prBare(g); g.restore();
+  if (t > 0.7 && t < 1.3) G.flare(g, sx + d * 4, sy - 16, 8 * sin(PI * (t - 0.7) / 0.6), PR.w, 1, 0.4);
+  g.restore();
+} });
 [false, true].forEach(function (big) {
   var S = DS.SKILLS[DS.wiUlt('pororo', big)], B = S.beats, D0 = S.fall.delay;
   K.reg('pororo', big, { motion: big ? '썰매가 튕기며 두 번 내리꽂기' : '썰매를 타고 하늘에서 미끄러져 내리꽂기',
@@ -709,7 +756,9 @@ X.kind('pr_guard', { L: 1, ink: true, draw: function (g, p, f, time, V) {
     },
     beat: function (c, i, L) {
       var d = c.dx >= 0 ? 1 : -1, Q = [];
-      if (!i) c.fx('pr_patch', { x: c.cx, y: c.cy, r: big ? 52 : 46, dur: 3.0 });
+      if (!i) c.fx('pr_patch', { x: c.cx, y: c.cy, r: big ? 56 : 52, dur: 3.6 });
+      c.fx('e3pr_crown', { x: c.cx, y: c.cy, r: L ? 40 : 30, h: L ? 66 : 44, dur: L ? 0.95 : 0.6 });
+      if (L) { c.fx('e3pr_track', { x: c.cx, y: c.cy, dir: d, len: 30, dur: 3.3 }); c.fx('e3pr_skid', { x: c.cx, y: c.cy, dir: d, len: 30, dur: 2.9 }); }
       c.fx('pr_boom', { x: c.cx, y: c.cy, big: i ? 1 : 0, pile: big && L ? 1 : 0, dur: big && L ? 2.2 : 1.8 });
       if (big && !i) c.fx('pr_sled', { x: c.cx, y: c.cy, dir: d, hop: 1, dur: B[1] - B[0] });
       c.hits(function (x, y) { c.burst(x, y, [PR.w, PR.bl, PR.b], c.lite ? 2 : 5, { spd: 60, up: 40, life: 0.5 }); }, 8);
