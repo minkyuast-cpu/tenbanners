@@ -700,7 +700,7 @@ X.kind('bl_curse', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   if (n < 2) return;
   for (i = 0; i < n - 1 && i <= j; i++) { A = pts[i]; B2 = pts[i + 1]; k = i < j ? 1 : h - j; if (k <= 0) continue; B2 = [A[0] + (B2[0] - A[0]) * k, A[1] + (B2[1] - A[1]) * k];
     g.save(); g.globalAlpha *= a * 0.6; g.strokeStyle = BL.d; g.lineWidth = 4; g.lineCap = 'round'; g.beginPath(); g.moveTo(A[0], A[1]); g.lineTo(B2[0], B2[1]); g.stroke(); g.restore();
-    G.bolt(g, A[0], A[1], B2[0], B2[1], BL.r, a, sd + i * 7, { jit: 6, segs: 7, w: 1.7, fork: V.lite ? 0 : 2 }); }
+    G.bolt(g, A[0], A[1], B2[0], B2[1], BL.r, a, sd + i * 7, { jit: 6, segs: 7, w: 2.4, fork: V.lite ? 0 : 2 }); if (!V.lite) G.bolt(g, A[0], A[1], B2[0], B2[1], BL.p, a * 0.8, sd + i * 7 + 3, { jit: 10, segs: 8, w: 0.9, fork: 0 }); }
   for (i = 1; i < n && i <= j; i++) { e = u01((h - i) / 1.2 + (f - 0.35) * 2); if (e < 1) { G.hit(g, pts[i][0], pts[i][1], 14, e, BL.r, i + p.seed); if (!V.lite) G.sparks(g, pts[i][0], pts[i][1], e, i + 3, BL.p, { n: 5, r: 18, up: 0.4, len: 4 }); } }
   G.flare(g, pts[0][0], pts[0][1], 7, BL.p, a, time * 3);
 } });
@@ -710,6 +710,32 @@ X.kind('bl_hold', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {  
     if (!open) { G.glow(g, q[0], q[1], 12, BL.r, 0.35 + 0.15 * sin(time * 20 + j)); for (i = 0; i < (V.lite ? 1 : 3); i++) { an = hs(i + j * 3, sd) * PI * 2; G.bolt(g, q[0] + cos(an) * 9, q[1] + sin(an) * 9, q[0] + cos(an + 2.2) * 9, q[1] + sin(an + 2.2) * 9, i % 2 ? BL.p : BL.r, 0.8, sd * 5 + i + j, { jit: 3, segs: 4, w: 0.8, fork: 0 }); } continue; }
     if (e < 1) { c3Dome(g, q[0], q[1], 18 * G.back(e / 0.4), (1 - e) * 0.9, [BL.p, BL.r, '#6a0414']); G.ring(g, q[0], q[1] + 8, 6 + 26 * G.out(e), BL.r, (1 - e) * (1 - e), { w: 3 * (1 - e) + 0.8 }); if (!V.lite) G.sparks(g, q[0], q[1], e, j + 11, BL.p, { n: 8, r: 28, up: 0.5, len: 5 }); }
     k = u01((t - p.go) / (p.dur - p.go)); for (i = 0; i < 2; i++) G.soft(g, q[0] + (i ? 5 : -4), q[1] - 6 - 20 * k - i * 5, 6 + 6 * k, i ? '#3a0a14' : (p.big ? '#2a3a14' : BL.d), 0.5 * (1 - k));
+  }
+} });
+// 8.9.43 본보기와 나란히 놓고 다시: 저주가 첫 적의 발밑에서 붉은 금으로 땅을 기어 퍼지고, 굳은 적들을 붉은 번개 줄이 서로 묶는다.
+//   둘째 줄기에 금마다 붉은 번개가 솟구치고, 그을린 땅에 달아오른 금과 낮게 깔리는 독 안개가 남는다
+X.kind('c3bl_creep', { L: 0, ink: true, draw: function (g, p, f, time, V) {
+  var G = K.G; if (!G || p.track.cancel) return; var x = tx(p.lx), y = tx(p.ly) + 5, t = f * p.dur, tm = V.calmN ? 0 : time, R = p.R, k = G.out(u01(t / p.go)), open = t >= p.go, e = u01((t - p.go) / 0.45), fo = u01((p.dur - t) / 0.8), hot = open ? Math.max(0.12, 1 - (t - p.go) / 2.0) : 0.55 + 0.3 * sin(tm * 14), sd = V.calmN ? 3 : Math.floor(time * 14), i, an, r, q;
+  if (!p.bk) p.bk = c3Crater(R, ['#6a0414', BL.r, BL.p], 13);
+  g.save(); g.globalAlpha *= fo; c3Scorch(g, x, y, (R + 10) * (open ? 1 : k), open ? 0.95 : 0.6);
+  g.save(); g.beginPath(); g.ellipse(x, y, (R + 8) * (open ? 1 : k) + 0.5, (R + 8) * 0.86 * (open ? 1 : k) + 0.5, 0, 0, PI * 2); g.clip(); c3Cracks(g, p.bk, x, y, hot, tm); g.restore();      // 기어 퍼지는 금: 둥근 가장자리까지만 드러난다
+  if (!open) G.ring(g, x, y, (R + 8) * k, BL.r, 0.7 * (1 - k * 0.5), { w: 1.6, sq: 0.86 });      // 퍼져 나가는 앞 가장자리
+  G.glow(g, x, y, R * 0.7, BL.r, 0.3 * hot, 0.7);
+  g.restore();
+  if (open && e < 1) {      // 금마다 솟구치는 붉은 번개
+    for (i = 0; i < (V.lite ? 4 : 9); i++) { an = hs(i, 11) * PI * 2; r = R * (0.25 + 0.7 * hs(i, 12)); q = [x + cos(an) * r, y + sin(an) * r * 0.86]; G.bolt(g, q[0], q[1], q[0] + (hs(i, 13) - 0.5) * 14, q[1] - (30 + 40 * hs(i, 14)) * G.out(e * 1.6), BL.r, 1 - e * e, sd + i * 5, { jit: 5, segs: 6, w: 2.2, fork: V.lite ? 0 : 1 }); G.glow(g, q[0], q[1], 8 * (1 - e), BL.p, 1 - e, 0.6); }
+    G.ring(g, x, y, 10 + (R + 24) * G.out(e), BL.r, (1 - e) * (1 - e), { w: 5 * (1 - e) + 1, sq: 0.86 });
+  }
+  if (open && !V.lite) { G.embers(g, x, y + 6, R * 2, 40, tm, 9, BL.r, 9, hot * fo);      // 남는 것: 불티와, 낮게 깔려 흐르는 독 안개
+    for (i = 0; i < 6; i++) { q = (tm * 0.22 + i / 6) % 1; an = i * 1.05 + 0.4; G.soft(g, x + cos(an) * R * (0.3 + 0.55 * q), y + sin(an) * R * 0.7 * (0.3 + 0.55 * q) - 3, 9 + 7 * q, i % 2 ? '#2a4a14' : '#3a0a14', 0.4 * sin(PI * q) * fo * u01((t - p.go) * 2), 0.55); } }
+} });
+X.kind('c3bl_web', { L: 1, ink: true, draw: function (g, p, f, time, V) {      // 굳은 적들을 서로 묶고 땅의 금에서 몸으로 기어오르는 붉은 번개 줄 (한 조각이 모두 그린다)
+  var G = K.G, Q = p.Q, n = Q.length; if (!G || p.track.cancel || !n) return; var a = G.env(f, 0.15, 0.12), sd = V.calmN ? 5 : Math.floor(time * 15), P = [], j, q, A, B2;
+  for (j = 0; j < n; j++) { q = c3At(V, Q[j][2], Q[j][0], Q[j][1]); P.push([q[0], q[1] - 8]); }
+  for (j = 0; j < n; j++) { A = P[j]; B2 = P[(j + 1) % n];
+    if (n > 1 && (n > 2 || j === 0)) { g.save(); g.globalAlpha *= a * 0.5; g.strokeStyle = BL.d; g.lineWidth = 3; g.lineCap = 'round'; g.beginPath(); g.moveTo(A[0], A[1]); g.lineTo(B2[0], B2[1]); g.stroke(); g.restore(); G.bolt(g, A[0], A[1], B2[0], B2[1], j % 2 ? BL.p : BL.r, a * (0.6 + 0.4 * hs(j, sd)), sd * 3 + j, { jit: 5, segs: 6, w: 1.1, fork: 0 }); }
+    G.bolt(g, A[0] + (hs(j, 2) - 0.5) * 16, A[1] + 20, A[0], A[1] + 2, BL.r, a * 0.9, sd * 7 + j, { jit: 3, segs: 4, w: 1, fork: 0 });      // 발밑의 금에서 몸으로
+    G.ring(g, A[0], A[1] + 12, 9 + 2 * sin(time * 18 + j), BL.r, 0.55 * a, { w: 1.2, sq: 0.5, core: false });
   }
 } });
 [false, true].forEach(function (big) {
@@ -723,6 +749,7 @@ X.kind('bl_hold', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {  
       var a = c.bl || (c.bl = { cancel: true }), pts = [[c.ux, c.uy]], Q = []; (c.ids || []).forEach(function (id) { var q = c.pos(id); if (q) { pts.push(q); Q.push([q[0], q[1], id]); } });
       c.blp = c.fx('bl_curse', { x: c.ux, y: c.uy, track: a, pts: pts, seed: 3 + i * 5, dur: 0.6 });
       if (!i) c.blh = Q.length ? c.fx('bl_hold', { x: Q[0][0], y: Q[0][1], track: a, Q: Q, go: B[1] - B[0], big: big, dur: B[1] - B[0] + 1.3, d: 0.1 }) : null;
+      if (!i && Q.length) { c.fx('c3bl_creep', { x: Q[0][0], y: Q[0][1], track: a, lx: Q[0][0], ly: Q[0][1], R: big ? 52 : 44, go: B[1] - B[0], dur: B[1] - B[0] + 3.0, d: 0.06 }); c.fx('c3bl_web', { x: Q[0][0], y: Q[0][1], track: a, Q: Q, dur: B[1] - B[0] + 0.1, d: 0.12 }); }
       c.hits(function (x, y) { c.burst(x, y - 0.3, [BL.r, BL.p, BL.d], c.lite ? 2 : 4, { spd: 40, up: 30, life: 0.4 }); }, 6);
       c.sfx(i ? 'poison' : 'curse').boom(i ? 'dark' : 'zap').shake(i ? 0.3 : 0.16).stop(i ? 0.06 : 0.02).lunge(); K.G.buzz(c, i ? [80, 40, 150] : [40, 20, 40]); if (i) c.flash(BL.p, 0.06).light(c.cx, c.cy, 40, BL.r, 0.7, 0.4);
     } });
