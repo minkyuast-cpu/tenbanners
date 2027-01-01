@@ -768,7 +768,7 @@ function startScenario(s) {
   var wt1 = document.getElementById('wedtip'); if (wt1) wt1.remove();
   syncVitals();
   if (DS.stageClear) DS.stageClear(true);
-  var run = s.pit ? pitRunFor(s, me) : null;      // 2.18.1: 갱도는 1층부터 이어서 내려가는 한 판 (G.pitRun). 돌아갈 자리는 처음 들어온 자리
+  var run = s.pit ? pitRunFor(s, me) : null;      // 2.18.1: 갱도는 고른 층부터 이어서 내려가는 한 판 (G.pitRun). 돌아갈 자리는 처음 들어온 자리
   G.ret = run ? run.ret : G.keepRet || { zone: G.zone.id, pos: me ? { x: me.x, y: me.y } : null }; G.keepRet = null;
   sortieFree(function () { if (DS.mercTidy) DS.mercTidy(sv); });      // 2.2.8: 출전 목록 = 맹주 + 출전한 가주 둘 (+ 가문원) — 들판 싸움이 막 끝나지 않았어도 들어가기 전에 자리를 채운다
   sortieNote();
@@ -977,7 +977,7 @@ function pitRunFor(s, me) {      // startScenario 가 갱도 층에 들 때: 판
   sv.pitCur = s.pit;
   return run;
 }
-DS.pitRunStart = function (f) {      // 입구 창의 「입장」 (ui.js DS.pitGo): 늘 1층부터
+DS.pitRunStart = function (f) {      // 입구 창에서 확인한 시작 층 (ui.js DS.pitGo)
   var me = G.sim && G.sim.byId[G.sel], sv = G.save;
   if (G.scn || !sv) return false;
   G.pitRun = pitRunNew(f || 1, { zone: G.zone ? G.zone.id : sv.town, pos: me ? { x: me.x, y: me.y } : null });
