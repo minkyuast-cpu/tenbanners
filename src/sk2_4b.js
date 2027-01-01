@@ -680,28 +680,56 @@ kind('rb_pole', { L: 1, draw: function (g, p, f, time, V, x, y) {
   else { var t = u01((f - p.kk) / (1 - p.kk)), L = p.len * 16 * out(u01(t / 0.3)); fr(g, x, y - 10, p.a, function () { g.globalAlpha = a; g.strokeStyle = '#6a4a22'; g.lineWidth = 3.4; g.beginPath(); g.moveTo(0, 0); g.lineTo(L, 0); g.stroke(); g.globalAlpha = a * (1 - t); ob(g, L, 0, 9, 6, '#ffe03a'); for (i = 1; i < 4; i++) { g.globalAlpha = a * (1 - t) * 0.5; ob(g, L - i * 10, 0, 6 - i, 3, '#ffe03a'); } }); }
   g.restore();
 } });
+// 둘째 마당 다듬기: 도는 박자마다 발길이 그리는 굵은 노란 호와 맞은 자리의 번쩍임, 끝 박자에는 봉이 번개를 두르고 줄을 꿰뚫어
+//   (각성은 내려찍어 땅이 갈라지고) 줄을 따라 흙먼지가 천천히 걷힌다 (rb_hit). 붓은 K.G
+kind('rb_hit', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G, el = f * p.dur, low = V.calmN || V.lite || V.fxK < 1, ca = cos(p.a), sa = sin(p.a), L = p.len * 16, i, q, a;
+  if (!p.fin) { G.slash(g, x, y - 8, p.n * 2.2 + 0.6, p.r * 16 + 8, f, '#ffe03a', { arc: 2.8, w: 0.3, sq: 0.55, dir: 1 });
+    (p.pts || []).forEach(function (b, k) { var h = u01(f * 1.2); if (h < 1 && !V.calmN) { G.flare(g, b[0], b[1] - 5, 9 * (1 + h), '#fff8c8', 1 - h, 0.4 + k); G.ring(g, b[0], b[1] + 4, 4 + 10 * out(h), '#ffe03a', (1 - h) * 0.8, { w: 1.5 }); } }); return; }
+  if (el < 0.45 && !V.calmN) { q = out(el / 0.16); a = 1 - u01((el - 0.2) / 0.25); G.beam(g, x + ca * 8, y - 10 + sa * 8, x + ca * (8 + L * q), y - 10 + sa * (8 + L * q), 1.8, '#ffe03a', a, time);
+    G.bolt(g, x + ca * 8, y - 12 + sa * 8, x + ca * (8 + L * q), y - 12 + sa * (8 + L * q), '#fff8c8', a * 0.9, Math.floor(el * 30), { jit: 5, w: 1.2, fork: low ? 0 : 2 }); }
+  if (p.big) { q = u01((el - 0.5) / (p.dur - 0.5)); G.soft(g, x + ca * L * 0.55, y + 5 + sa * L * 0.55, L * 0.55, '#1c1a0a', (1 - q) * 0.45, 0.35); G.crack(g, x + ca * L * 0.55, y + sa * L * 0.55, 30 * (V.calmN ? 1 : out(el / 0.14)), 9, (1 - q) * 0.9, q < 0.7 ? '#ffe03a' : null); }
+  (p.pts || []).forEach(function (b, k) { var h = u01(el / 0.45); if (h < 1) { G.hit(g, b[0], b[1] - 5, p.big ? 18 : 15, h, '#ffe03a', k + 3); if (!low) G.sparks(g, b[0], b[1] - 5, h, k + 7, '#fff8c8', { n: 5, r: 22, up: 0.5 }); } });
+  q = u01((el - 0.1) / (p.dur - 0.1)); if (q > 0 && !V.calmN) for (i = 0; i < (low ? 2 : 4); i++) G.dust(g, x + ca * (14 + (i + 0.5) / 4 * L), y + 8 + sa * (14 + (i + 0.5) / 4 * L), q, i * 5 + 2, 0.75 * (1 - q * q), false);
+} });
 [false, true].forEach(function (big) {
   var S = DS.SKILLS[DS.wiUlt('robin', big)], B = S.beats, d = B[B.length - 1] + 0.5;
   K.reg('robin', big, { motion: big ? '긴 봉으로 세 바퀴 돌고 내려찍기' : '봉을 짚고 두 바퀴 돌고 찌르기',
     cast: function (c) { start(c, '#ffe03a', 'back'); c.sfx('whip'); c.fx('rb_pole', { x: c.ux, y: c.uy, spins: big ? 3 : 2, r: big ? 2 : 1, kk: (B[B.length - 2] + 0.08) / d, a: c.ang, len: S.len, dur: d }); },
-    beat: function (c, i, L) { c.sfx(L ? 'slam' : 'punch').shake(L ? 0.24 : 0.08); c.hits(function (tx, ty) { c.burst(tx, ty - 0.4, ['#ffe03a', '#3aa84a'], c.lite ? 2 : 4, { spd: 50, up: 20, life: 0.35 }); }, 6); if (L) c.who(true, function (x, y) { c.burst(x, y - 0.8, ['#ffe03a'], 1, { spd: 5, up: 20, life: 0.5 }); }, 4); } });
+    beat: function (c, i, L) { var pts = []; c.hits(function (tx, ty) { pts.push([tx * 16 + 8, ty * 16 + 8]); }, 8);
+      c.fx('rb_hit', { x: c.ux, y: c.uy, a: c.ang, len: S.len, r: big ? 2 : 1, n: i, pts: pts, fin: L, big: big, dur: L ? 2 : 0.32 });
+      c.sfx(L ? 'slam' : 'punch').shake(L ? (big ? 0.42 : 0.32) : 0.12).stop(L ? 0.07 : 0.025); K.G.buzz(c, L ? [80, 40, 150] : 24); if (L) c.boom('quakeHit').sfx('thunder').flash('#fff8c8', big ? 0.09 : 0.06);
+      c.hits(function (tx, ty) { c.burst(tx, ty - 0.4, ['#ffe03a', '#3aa84a'], c.lite ? 2 : 4, { spd: 50, up: 20, life: 0.35 }); }, 6); if (L) c.who(true, function (x, y) { c.burst(x, y - 0.8, ['#ffe03a'], 1, { spd: 5, up: 20, life: 0.5 }); }, 4); } });
 });
 // ───────── 캣우먼 · 굵은 보랏빛 채찍이 휘어 적마다 걸고, 반짝이는 보석이 끌려와 손에 모인다 (금빛 올가미와 갈리게 검보라)
 kind('cw_whip', { L: 1, draw: function (g, p, f, time, V, x, y) {
   var a = f < 0.8 ? 1 : (1 - f) / 0.2, i;
   g.save(); g.lineCap = 'round'; p.pts.forEach(function (q, j) { var tx = q[0] * 16 + 8, ty = q[1] * 16 - 8, s = out(u01((f - j * 0.07) / 0.25)), back = u01((f - 0.32 - j * 0.05) / 0.35); if (s <= 0) return;
     var reach = s - back * 0.95, ex = x + (tx - x) * reach, ey = y - 14 + (ty - y + 14) * reach, mx = (x + ex) / 2 + (j % 2 ? 18 : -18) * (1 - back), my = Math.min(y, ey) - 26 * (1 - back);
-    g.globalAlpha = a; g.strokeStyle = '#14101e'; g.lineWidth = 3.6; g.beginPath(); g.moveTo(x, y - 14); g.quadraticCurveTo(mx, my, ex, ey); g.stroke(); g.strokeStyle = '#b06aff'; g.lineWidth = 1.4; g.stroke();
+    g.globalAlpha = a; g.strokeStyle = '#14101e'; g.lineWidth = 4; g.beginPath(); g.moveTo(x, y - 14); g.quadraticCurveTo(mx, my, ex, ey); g.stroke(); g.strokeStyle = '#7a3ac8'; g.lineWidth = 2.2; g.stroke(); g.strokeStyle = '#e0c0ff'; g.lineWidth = 0.8; g.stroke(); if (K.G && back > 0) K.G.glow(g, ex, ey, 8, j % 2 ? '#ffe8a0' : '#e080ff', a * 0.8);
     if (s >= 1 && back < 0.1) { g.globalAlpha = a * (1 - back * 10); ob(g, tx, ty, 9, 5, '#b06aff'); }      // 채찍이 감긴 자리
     if (back > 0) { var gs = 4.6, gl = (time * 8 + j) % PI2; g.globalAlpha = a; poly(g, [[ex, ey - gs * 1.3], [ex + gs, ey], [ex, ey + gs * 1.3], [ex - gs, ey]], j % 2 ? '#ffe8a0' : '#e080ff'); g.globalAlpha = a * (0.5 + 0.5 * sin(gl)); star4(g, ex + 3, ey - 4, 3.6, '#ffffff'); } });      // 걷어 오는 보석
   if (f > 0.55) for (i = 0; i < p.pts.length; i++) { var an = time * (p.orbit ? 4 : 2) + i * PI2 / p.pts.length, r = p.orbit ? 16 : 7, gx = x + cos(an) * r, gy = y - 16 + sin(an) * r * 0.5; g.globalAlpha = a; poly(g, [[gx, gy - 5], [gx + 3.4, gy], [gx, gy + 5], [gx - 3.4, gy]], i % 2 ? '#ffe8a0' : '#e080ff'); }      // 손에 모인 (각성은 둘레를 맴도는) 보석
   g.restore();
 } });
 function star4(g, x, y, r, c) { poly(g, [[x, y - r], [x + r * 0.3, y - r * 0.3], [x + r, y], [x + r * 0.3, y + r * 0.3], [x, y + r], [x - r * 0.3, y + r * 0.3], [x - r, y], [x - r * 0.3, y - r * 0.3]], c); }
+// 둘째 마당 다듬기: 채찍이 닿은 자리마다 세 줄의 발톱 자국과 번쩍임, 걷어 오는 보석의 반짝임. 각성의 끝 박자는 채찍이 크게 한 바퀴 돌고
+//   보랏빛 반짝이가 천천히 내려앉는다 (cw_claw). 붓은 K.G
+kind('cw_claw', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G, el = f * p.dur, low = V.calmN || V.lite || V.fxK < 1, q, i;
+  (p.pts || []).forEach(function (b, k) { var d = el - k * 0.07 - 0.16, h = u01(d / 0.4), bx = b[0], by = b[1] - 6, s = k % 2 ? 1 : -1; if (d < 0 || h >= 1) return;
+    for (i = -1; i <= 1; i++) { var g0 = Math.min(1, h * 3); G.streak(g, bx + s * (9 - i * 4) , by - 9 + i * 1.5, bx + s * (9 - i * 4) - s * 16 * g0, by - 9 + i * 1.5 + 17 * g0, 1.5, i ? '#b06aff' : '#ffe8a0', (1 - h) * 0.95); }      // 발톱 자국 셋
+    if (!V.calmN) G.flare(g, bx, by, (p.fin ? 10 : 7) * (1 + h), '#efe0ff', (1 - h) * 0.8, 0.3 + k);
+    if (!low) G.sparks(g, bx, by, h, k + 5, '#ffe8a0', { n: 4, r: 18, up: 0.5 }); });
+  if (p.fin) { if (!V.calmN) G.slash(g, x, y - 10, 0.4, 36, u01(el / 0.5), '#b06aff', { arc: 6, w: 0.24, sq: 0.55, stay: 0.4, tail: 0.75 });      // 크게 한 바퀴 도는 채찍
+    q = u01((el - 0.25) / (p.dur - 0.25)); if (q > 0 && !V.calmN) G.drift(g, x, y + 12, 110, 70, time * 0.8, 6, ['#b06aff', '#ffe8a0', '#efe0ff'], low ? 8 : 18, Math.min(1, (1 - q) * 1.8), { s: 2.2, fall: 0.45, sway: 5, round: 1 }); }
+} });
 [false, true].forEach(function (big) {
   K.reg('catwoman', big, { motion: big ? '꼬리 채찍으로 보석을 걷어 돌리기' : '채찍 네 번으로 보석 걷어 오기',
     cast: function (c) { start(c, '#b06aff', 'back'); c.sfx('whip'); },
-    beat: function (c, i, L) { var pts = []; c.hits(function (tx, ty) { pts.push([tx, ty]); }, 6); if (!i && pts.length) c.fx('cw_whip', { x: c.ux, y: c.uy, pts: pts, orbit: big, dur: big ? 1.6 : 1.2 }); c.sfx('whip').shake(L ? 0.16 : 0.08); c.hits(function (tx, ty) { c.burst(tx, ty - 0.4, ['#ffe8a0', '#b06aff'], c.lite ? 1 : 3, { spd: 40, up: 20, life: 0.35 }); }, 6); } });
+    beat: function (c, i, L) { var pts = []; c.hits(function (tx, ty) { pts.push([tx, ty]); }, 6); if (!i && pts.length) c.fx('cw_whip', { x: c.ux, y: c.uy, pts: pts, orbit: big, dur: big ? 1.6 : 1.2 });
+      c.fx('cw_claw', { x: c.ux, y: c.uy, pts: pts.map(function (q) { return [q[0] * 16 + 8, q[1] * 16 + 8]; }), fin: big && L, dur: big && L ? 2 : 0.9 });
+      c.sfx('whip').sfx('slash').shake(L ? (big ? 0.34 : 0.24) : 0.12).stop(L ? 0.05 : 0.025); K.G.buzz(c, L ? [60, 30, 110] : 24); if (L) c.flash('#efe0ff', 0.05); c.hits(function (tx, ty) { c.burst(tx, ty - 0.4, ['#ffe8a0', '#b06aff'], c.lite ? 1 : 3, { spd: 40, up: 20, life: 0.35 }); }, 6); } });
 });
 // ───────── 조커 · 꽃에서 터져 둥글게 번지는 웃음 연기 (장난스럽게) ─────────
 //   둘째 마당 다듬기: 보랏빛 꽃이 포물선으로 날아가 부풀고 (jk_flower), 펑 터지며 꽃잎과 색종이가 튄다 (jk_pop).
