@@ -824,12 +824,17 @@ X.kind('dk_field', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
     if (span > 5) dkDot(g, drift, i, (span - 4) * 2, 1, sin(i * 0.61) > 0.6 ? '#d2edff' : '#effaff');
   }
   if (light) {
-    for (i = 0; i < 8; i++) {
-      var sx = i * 21 - 87, width = i % 2 ? 3 : 14;
-      g.globalAlpha = alpha * light * 0.39; g.fillStyle = '#fff5b0';
-      g.beginPath(); g.moveTo(sx + 47, -90); g.lineTo(sx + width + 47, -90);
-      g.lineTo(sx + width, 40); g.lineTo(sx - width * 0.4, 40); g.fill();
+    // 8.9.31 다듬기: 햇살은 각진 띠 대신 가장자리가 풀린 빛줄기 세 겹으로 (더하는 겹), 발밑에 따뜻한 빛이 고인다
+    g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = '#fff2a8';
+    for (i = 0; i < 6; i++) {
+      var sx = i * 27 - 80, width = i % 2 ? 5 : 13, sway = calm ? 0 : sin(t * 1.3 + i) * 3;
+      for (var ply = 0; ply < 3; ply++) {
+        var ww = width * (1.7 - ply * 0.55); g.globalAlpha = alpha * light * (0.1 + ply * 0.07);
+        g.beginPath(); g.moveTo(sx + 52 + sway - ww * 0.4, -118); g.lineTo(sx + 52 + sway + ww * 0.4, -118); g.lineTo(sx + ww, 34); g.lineTo(sx - ww, 34); g.fill();
+      }
     }
+    g.restore();
+    if (K.G) K.G.glow(g, 0, 4, r * 0.95, '#ffe9a0', alpha * light * 0.18, 0.55);
   }
   for (i = 0; i < (lite ? 9 : 24); i++) {
     var theta = i * 2.4, d = r * (0.54 + hs(i, 3) * 0.43), px = cos(theta) * d, py = sin(theta) * d * 0.53;
@@ -844,6 +849,17 @@ X.kind('dk_field', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
     if (grow > 0.45) dkFlower(g, px + lean, py - height, i % 3 ? 1 : 2);
     if (light && i % 3 === 0) dkStar(g, px + 5, py - height - 4, 5, true);
   }
+  g.restore();
+} });
+// 8.9.31 다듬기: 눈밭 위의 공기. 둥근 눈송이가 천천히 내리고 (각성은 꽃잎도 함께), 박자마다 부드러운 빛의 고리가 번진다. 눈이 그친 뒤에는 작은 빛이 반짝이다 옅어진다
+X.kind('dk_air', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var a = p.a, G = K.G; if (!G || a.cut) return;
+  var t = p.t, tm = V.calmN ? 0 : time, al = fade(f, 0.12, 0.3), done = a.done ? u01((t - a.last) * 2) : 0, R = a.big ? 69 : 56, i, k, tw;
+  g.save(); g.globalAlpha *= al;
+  if (!V.lite) { G.drift(g, x, y + 24, R * 2.3, 120, tm, 5, ['#ffffff', '#e4f2ff'], a.big ? 22 : 14, 0.95 * (1 - done * 0.7), { round: 1, s: a.big ? 2.3 : 1.8, fall: 0.24, sway: 6 });
+    if (a.big) G.drift(g, x, y + 24, R * 2.1, 110, tm * 0.8, 9, ['#ffd6e0', '#ffffff', '#fff0c8'], 9, 0.9, { s: 2.6, fall: 0.2, sway: 9 }); }
+  for (i = 0; i < p.B.length; i++) { k = (t - p.B[i]) / 0.7; if (k > 0 && k < 1) { G.ring(g, x, y + 6, 10 + R * 1.1 * out(k), a.big && i === p.B.length - 1 ? '#ffe9a0' : '#cfe8ff', (1 - k) * (1 - k) * 0.9, { w: 2.6 * (1 - k) + 0.8, sq: 0.54 }); if (k < 0.3) G.glow(g, x, y - 6, 26, '#ffffff', (1 - k / 0.3) * 0.5); } }
+  if (done && !V.lite) for (i = 0; i < 9; i++) { tw = sin(PI * ((t * 0.8 + hs(i, 7)) % 1)); G.flare(g, x + (hs(i, 9) - 0.5) * R * 1.8, y + 6 + (hs(i, 11) - 0.5) * R * 0.9, 4.4 * tw, a.big ? '#fff2a8' : '#ffffff', tw, 0); }
   g.restore();
 } });
 // 여섯 가지를 먼저 키운 다음, 첫 회복에서 끝이 떨어져 나와 각자 다른 속도로 흩어진다.
@@ -941,8 +957,9 @@ function dkRead(c, events, i) {
       var a = DS.ultMotion.bindCast(c, 'dk', dkRead, { big: big, first: B[0], last: B[B.length - 1], dir: c.u.face < 0 ? -1 : 1 });
       c.fx('dk_field', { x: c.ux, y: c.uy, a: a, dur: a.last + 1.5 });
       c.fx('dk_snow', { x: c.ux, y: c.uy, a: a, dur: a.last + 0.47 });
+      c.fx('dk_air', { x: c.ux, y: c.uy, a: a, B: B, dur: a.last + 1.8 }); K.G.buzz(c, 14);
     },
-    beat: function (c, i, L) { c.sfx(L ? 'heal' : 'buff'); },
+    beat: function (c, i, L) { c.sfx(L ? 'heal' : 'buff').light(c.ux, c.uy, 40, big && L ? '#ffe9a0' : '#cfe8ff', 0.5, 0.5); K.G.buzz(c, L ? [30, 40, 60] : 20); },
     cancel: function (c) { DS.ultMotion.cancelCast(c); }
   });
 });
