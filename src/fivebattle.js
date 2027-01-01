@@ -295,6 +295,7 @@ DS.fiveBattle = function (a, b, opt) {
       var score = l.n - r.n || l.hp - r.hp;
       D.done = true; D.win = score > 0 ? 'ally' : score < 0 ? 'enemy' : 'draw';
       D.how = !l.n || !r.n ? 'ko' : 'time'; sim.result = D.how;
+      if (D.how === 'time') D.decision = { ally: l, enemy: r };
       sim.tele.forEach(function (T) { sim.emit({ t: 'castEnd', tid: T.id, cancel: true }); });
       sim.tele = []; sim.seqClear();
     }
