@@ -479,10 +479,15 @@ X.kind('he_back', { L: 0, ink: true, draw: function (g,p,f,time,V,x,y) {
   g.restore();
 } });
 X.kind('he_son', { L: 0, draw: function (g, p, f, time, V) { var q = F(V, p), a = env(f * p.dur, p.dur, 0.3, 0.3) * 0.6; g.globalAlpha = a; g.fillStyle = HE.y; ring(g, q[0], q[1] + 5, 11, 5, 1.2); g.globalAlpha = 1; } });
+// 8.9.32 잔손질: 금이 간 뒤의 여운. 퍼지는 고리, 허공에서 떨어지는 빛 조각, 천천히 걷히는 먼지 (그림은 그대로 두고 끝만 더했다)
+X.kind('he_after', { L: 1, ink: true, battleOnly: true, draw: function (g, p, f, time, V, x, y) { var B = K.G, el = f * p.dur, S2 = p.big ? 1.35 : 1, q, i; if (!B) return;
+  q = u01(el / (p.dur - 0.1)); B.dust(g, x, y + 4, q, 53, 0.5 * (1 - Math.pow(q, 2.2)), p.big, ['#6a7a94', '#b4c4dc', '#f0f6ff']);
+  if (el < 0.8) { q = el / 0.8; B.ring(g, x, y + 4, (12 + 80 * B.out(q)) * S2, HE.w, (1 - q) * (1 - q), { w: 3.6 * (1 - q) + 0.6 }); if (el > 0.1) B.ring(g, x, y + 4, (8 + 56 * B.out((el - 0.1) / 0.7)) * S2, HE.b, (1 - q) * 0.75, { w: 2.2 }); }
+  if (!V.lite) for (i = 0; i < 12; i++) { q = u01((el - 0.1 - 0.5 * hs(i, 2)) / 1.1); if (q <= 0 || q >= 1) continue; var sx = x + (hs(i, 3) - 0.5) * 130 * S2, sy = y - 90 * S2 * (1 - q * q) + 4; B.flare(g, sx, sy, 3 + 4 * hs(i, 4), i % 2 ? HE.w : HE.b, 1 - q, q * 6 + i); } } });
 both(function (big) { K.reg('hector', big, { motion: big ? '허공을 움켜쥐어 싸움터 기울이기' : '허공에 금을 내고 앞을 막기',
-  cast: function (c) { open(c).dim(1.2).castPose(HE.w).pose('back', c.Z, 5).sfx('charge'); c.sea = c.fx('he_back', { x: c.ux, y: c.uy, s: c.u.face < 0 ? -1 : 1, big: big, wait: c.Z, dur: big ? 2.9 : 2.4, battleOnly: true }); },
+  cast: function (c) { open(c).dim(c.Z + 1.6).castPose(HE.w).pose('back', c.Z, 5).sfx('charge'); if (K.G) K.G.buzz(c, [10, 50, 10, 50, 10]); c.sea = c.fx('he_back', { x: c.ux, y: c.uy, s: c.u.face < 0 ? -1 : 1, big: big, wait: c.Z, dur: big ? 2.9 : 2.4, battleOnly: true }); },
   cancel: function (c) { if (c.sea) c.sea.t = c.sea.dur; },
-  beat: function (c) { var s = c.u.face < 0 ? -1 : 1; if (c.sea) { c.sea.hit = c.sea.t; c.sea.s = s; } bang(c, big, 'quakeHit', c.ux, c.uy - 1, HE.w, [HE.w, HE.b, HE.y], -PI / 2, 3); c.sfx('iceBreak'); c.fx('he_quake', { x: c.ux, y: c.uy, s: s, big: big, dur: big ? 1.46 : 1.15, battleOnly: true }); c.fx('crack', { x: c.ux, y: c.uy + 0.3, r: 44, n: 10, c: HE.w, dur: 1.6 }); if (big) { c.shake(0.45); c.streak(9, s > 0 ? 0.25 : PI - 0.25, HE.w, 0.5, 0.4); } } }); });
+  beat: function (c) { var s = c.u.face < 0 ? -1 : 1; if (c.sea) { c.sea.hit = c.sea.t; c.sea.s = s; } bang(c, big, 'quakeHit', c.ux, c.uy - 1, HE.w, [HE.w, HE.b, HE.y], -PI / 2, 3); c.sfx('iceBreak'); c.fx('he_after', { x: c.ux, y: c.uy, big: big, dur: 2.2, battleOnly: true }); c.flash(HE.w, 0.08); if (K.G) K.G.buzz(c, [90, 40, 160, 40, 100]); if (!c.calm) [0.3, 0.6].forEach(function (t, j) { c.at(t, function (c2) { c2.shake(0.18 - 0.06 * j); }); }); c.fx('he_quake', { x: c.ux, y: c.uy, s: s, big: big, dur: big ? 1.46 : 1.15, battleOnly: true }); c.fx('crack', { x: c.ux, y: c.uy + 0.3, r: 44, n: 10, c: HE.w, dur: 1.6 }); if (big) { c.shake(0.45); c.streak(9, s > 0 ? 0.25 : PI - 0.25, HE.w, 0.5, 0.4); } } }); });
 
 // ───────── 마키 ─────────
 var LA = { g: '#7fe0b8', d: '#1c4a3a', w: '#f6fff9', s: '#dfe8ee', k: '#1a2024', wood: '#8a4a34', r: '#c23a4a' };
