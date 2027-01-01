@@ -60,12 +60,12 @@ module.exports=async function(p,shot,L){
   phases.forEach((s,i)=>{
     if(!s)return;
     const gold=i>=22 && i<30, miss=i<13 || i>=35;
-    const expected=gold?'지금 지휘!':!miss?'지금은 한 번 방어':i<13?'금빛까지 기다려요':'늦었어요';
+    const expected=gold?'지금 지휘!':!miss?(i<22?'지금은 한 번 방어':'금빛 지남 · 한 번 방어'):i<13?'금빛까지 기다려요':'늦었어요';
     check(!s[5] && (!gold || s[4]==='2,3,-,-,-'),'피격 표시 '+i+'칸 '+s);
     found.add(expected);
     check(s[0]===expected+' · 상대 돌파 예정' && s[1]===(gold?3:0) && s[2]===miss && s[3],i+'칸 '+s);
   });
-  for(const action of ['금빛까지 기다려요','지금은 한 번 방어','지금 지휘!'])check(found.has(action),action);
+  for(const action of ['금빛까지 기다려요','지금은 한 번 방어','지금 지휘!','금빛 지남 · 한 번 방어'])check(found.has(action),action);
   await p.waitForFunction(()=>b.tick>=103);
   check(!await p.locator('.fv-strip [data-crowd]').count(),'지휘 뒤 집중 표시 해제');
   check((await cue())[3].includes('상대 돌파 · 우리 926 막음'),'자동 방어 실적의 주체');

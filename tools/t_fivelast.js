@@ -47,6 +47,17 @@ module.exports=async function(p,shot,L){
   const [[g,hp]]=left;
   check(loss.includes('상대 '+g+'대 남은 체력 '+hp+'% · 44초 한 번 방어') && loss.includes('먼저 쓰러졌어요'),'마지막 지휘와 첫 탈락을 함께 복기');
   await shot('loss');
+  const previous=await ev(()=>[b.hash(),b.stats.ally.extra,b.tick,b.win,...b.B.map(u=>u.hp)].join());
+  check(await ev(()=>document.querySelector('[data-rewind]')?.textContent==='44초 다시 지휘마지막 맞대결'),'첫 탈락보다 마지막 맞대결 우선');
+  await start('[data-rewind]');
+  await p.waitForFunction(()=>document.querySelector('.fv-fight:not(.ghost)')?.five?.view.map);
+  check(!await p.locator('.fv-fight:not(.ghost) .fv-exchange').count(),'44초부터 45.2초까지는 두 구간을 못 봤으므로 교전 합계 없음');
+  check(await ev(()=>b.tick===800 && b.stats.ally.perfect===1),'4초 엇박 돌파를 재현하고 40초부터 재개');
+  await until(826);
+  check(await readable() && (await cue())[0].includes('지난 판 44초'),'되돌린 전장에서 맞대결 복기');
+  const again=await end();
+  check(previous===await ev(()=>[b.hash(),b.stats.ally.extra,b.tick,b.win,...b.B.map(u=>u.hp)].join()) &&
+    again.includes('상대 '+g+'대 체력 '+hp+'% → '+hp+'%') && again.includes('패배 → 패배'),'지휘를 바꾸지 않으면 승패와 남은 체력까지 같음');
   await begin('[data-retry]');
   const [note,mark,inside]=await cue();
   check(note==='지난 판 44초 한 번 방어 · 상대 '+g+'대 '+hp+'% 생존' && !mark && inside,'지난 맞대결을 지휘 전에 표시');

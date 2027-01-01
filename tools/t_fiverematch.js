@@ -63,6 +63,11 @@ module.exports=async function(p,shot,L){
   const miss=await first(0);
   check(!miss.blocked&&!miss.perfect,'너무 일찍 누른 지휘는 방어 효과 없음');
   await end();
+  check(await ev(()=>{
+    const field=document.querySelector('.fv-fight:not(.ghost)');
+    return /^4초 지휘 · 패링 [0-9.]+초 빠름$/.test(field.querySelector('.fv-slip')?.textContent) &&
+      !field.querySelector('[data-rewind]') && field.querySelector('[data-retry]').textContent==='다시 도전';
+  }),'4초 실수는 간격만 알리고 처음부터 다시 싸우는 단추를 중복하지 않음');
   await tap('[data-edit]');await start();
   check((await note()).includes('지난 판 지휘 실패'),'실패를 방어로 바꾸지 않음');
   await first(1);text=await end();

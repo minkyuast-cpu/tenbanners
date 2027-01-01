@@ -138,6 +138,7 @@ module.exports=async function(page,shot,L,{OUT,W,H,errs}){
       (res[0][1]==='draw'?res[0][7]===res[1][7]:res[0][7]!==res[1][7]),'결과와 진영별 승패 일치');
     check(!res[0][5]&&!res[1][5]&&res[0][6]===1000&&res[1][6]===1000,'통신 종료, 개인전 점수 유지');
     check(Object.values(res[0][3]).some(x=>x>0)&&Object.values(res[0][4]).some(x=>x>0),'자동 필살기와 실제 방어 발동');
+    check((await both(p=>p.evaluate(()=>!document.querySelector('.fv-fight [data-rewind],.fv-fight .fv-slip')))).every(Boolean),'실시간 양쪽에 되돌리기 없음');
     await shot('result');
     await both(p=>p.evaluate(()=>document.querySelector('.fv-fight:not(.ghost)').close()));
     await L.sleep(550);
