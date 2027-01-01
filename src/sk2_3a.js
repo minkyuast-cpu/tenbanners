@@ -1048,13 +1048,39 @@ X.kind('us_bloom', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) { 
   if (!V.lite) { G.embers(g, mx, my + 8, 64, 44, tm * 0.9, 9, C[2], 9, u01(t * 3)); G.drift(g, mx, my + 4, 70, 50, tm, 5, [C[1], C[2], C[0]], 7, u01(t * 4), { s: 3, fall: 0.32, sway: 7 }); }
   g.restore();
 } });
+// 다음 바퀴에서 더함: 떨어진 자리에서 굵은 덩굴이 사방으로 땅을 기어 덮고 (잎과 작은 꽃), 한가운데에 큰 꽃 한 송이가 솟아 벌어져 끝까지 남는다. 각성은 붉은 덩굴과 덩굴 끝의 불
+X.kind('a3us_garden', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G) return; var t = f * p.dur, a = u01(t / 0.1) * u01((p.dur - t) / 0.8), tm = V.calmN ? 0 : time, big = p.big, i, q, u, an, r, gw, Ln, P, k, n = V.lite ? 6 : 9,
+    ST = big ? ['#4a160a', '#c8502a'] : ['#123612', '#3f9a3a'], LF = big ? ['#5a1c0c', '#e8642a', '#ffd27a'] : ['#143a14', '#58c04a', '#c8f0a0'], PT = big ? '#ffb03a' : '#ffb0c8', CT = big ? '#fff2a8' : '#ffe36a';
+  g.save(); g.translate(x, y + 5); var A = g.globalAlpha; g.globalAlpha = A * a;
+  G.soft(g, 0, 0, 84 * out(u01(t / 0.5)), '#0e1a08', 0.66, 0.55);
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  for (i = 0; i < n; i++) { gw = out(u01((t - 0.12 - i * 0.03) / 0.7)); if (gw <= 0) continue; Ln = 54 + 34 * hs(i, 21 + p.sd); an = i / n * PI * 2 + hs(i, 22 + p.sd) * 0.5; P = [];
+    for (q = 0; q <= 10; q++) { u = q / 10 * gw; r = u * Ln; k = an + sin(u * 5 + i * 1.3) * 0.32 + sin(tm * 1.5 + i) * 0.04 * u; P.push([cos(k) * r, sin(k) * r * 0.5 - sin(u * PI) * 3]); }
+    for (k = 0; k < 2; k++) { g.strokeStyle = ST[k]; g.lineWidth = k ? 2.2 : 4; g.beginPath(); for (q = 0; q < P.length; q++) g[q ? 'lineTo' : 'moveTo'](P[q][0], P[q][1] - k * 0.5); g.stroke(); }
+    if (gw > 0.45) usLeaf(g, P[4][0], P[4][1], an + (i % 2 ? 1.2 : -1.2), 0.95 * u01((gw - 0.45) / 0.3), LF);
+    if (gw > 0.75) usLeaf(g, P[8][0], P[8][1], an + (i % 2 ? -1.1 : 1.1), 0.8 * u01((gw - 0.75) / 0.25), LF);
+    if (gw > 0.9) { k = u01((gw - 0.9) / 0.1) * (0.85 + 0.15 * sin(tm * 3 + i)); u = P[10];      // 덩굴 끝의 작은 꽃
+      for (q = 0; q < 5; q++) { r = q / 5 * PI * 2 + i; g.fillStyle = PT; g.beginPath(); g.ellipse(u[0] + cos(r) * 3 * k, u[1] - 2 + sin(r) * 2.2 * k, 2.8 * k, 1.8 * k, r, 0, PI * 2); g.fill(); } g.fillStyle = CT; g.beginPath(); g.arc(u[0], u[1] - 2, 1.6 * k, 0, PI * 2); g.fill();
+      if (big) G.fire(g, u[0], u[1] - 1, 7, 9 * (0.7 + 0.3 * sin(tm * 6 + i)), tm * 2, i + 4, a * 0.8); } }
+  // 한가운데의 큰 꽃: 굵은 줄기가 솟고 꽃잎 여섯이 벌어진다
+  gw = G.back(u01((t - 0.18) / 0.45)); if (gw > 0) { var hh = 42 * gw, sw = sin(tm * 2) * 2.5, op = out(u01((t - 0.5) / 0.4)), hx = sw, hy = -hh;
+    for (k = 0; k < 2; k++) { g.strokeStyle = ST[k]; g.lineWidth = k ? 3.4 : 6; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(-5, -hh * 0.5, hx, hy); g.stroke(); }
+    usLeaf(g, -2, -hh * 0.35, PI + 0.5, 1.5 * u01(gw), LF); usLeaf(g, -1, -hh * 0.6, -0.5, 1.3 * u01(gw), LF);
+    if (op > 0) { G.glow(g, hx, hy, 22 * op, PT, 0.35 * a); for (q = 0; q < 6; q++) { r = q / 6 * PI * 2 + 0.3 + sin(tm * 1.2) * 0.08; g.fillStyle = big ? '#c8361c' : '#e86a9a'; g.beginPath(); g.ellipse(hx + cos(r) * 12 * op, hy + sin(r) * 9.5 * op, 10 * op, 5.6 * op, r, 0, PI * 2); g.fill();
+        g.fillStyle = PT; g.beginPath(); g.ellipse(hx + cos(r) * 11 * op, hy + sin(r) * 8.8 * op - 0.6, 7.8 * op, 4 * op, r, 0, PI * 2); g.fill(); }
+      g.fillStyle = big ? '#7a2a0e' : '#8a5a1a'; g.beginPath(); g.arc(hx, hy, 6.4 * op, 0, PI * 2); g.fill(); g.fillStyle = CT; g.beginPath(); g.arc(hx - 0.8, hy - 0.8, 4.4 * op, 0, PI * 2); g.fill();
+      if (t > 0.5 && t < 0.95) G.ring(g, hx, hy, 6 + 30 * (t - 0.5) / 0.45, CT, 1 - (t - 0.5) / 0.45, { w: 1.6 }); }
+    else { g.fillStyle = ST[0]; g.beginPath(); g.ellipse(hx, hy, 4.4, 6, 0, 0, PI * 2); g.fill(); g.fillStyle = PT; g.beginPath(); g.ellipse(hx, hy - 1, 2.6, 4.2, 0, 0, PI * 2); g.fill(); } }
+  g.restore();
+} });
 [false, true].forEach(function (big) {
   var S = DS.SKILLS[DS.wiUlt('usopp', big)], B = S.beats, col = big ? '#ff6a2a' : '#7ae06a';
   K.reg('usopp', big, { motion: big ? '불씨 씨앗을 쏘아 불꽃 꽃 포탑 키우기' : '새총으로 씨앗을 쏘아 덩굴 포탑 키우기',
     cast: function (c) { con(c); c.dim(B[0] + 0.9).sfx('swoosh'); c.fx('us_sling', { x: c.ux, y: c.uy, qx: c.cx, qy: c.cy, dir: c.dx >= 0 ? 1 : -1, c: col, go: B[0] - 0.3, dur: B[0] + 0.1 }); c.pose('back', B[0] - 0.25, 3); K.G.buzz(c, [8, 60, 8, 60, 8]);
       c.fx('sk2_say', { x: c.ux, y: c.uy, tid: c.u.id, lx: c.ux, ly: c.uy, T: big ? '필살, 불새 별!' : '필살, 초록별!', s: c.dx < -0.05 ? -1 : 1, dur: B[0] + 0.3 });
       c.at(B[0] - 0.3, function (c2) { c2.fx('us_seed', { x: c.ux, y: c.uy, qx: c.cx, qy: c.cy, c: col, big: big, fly: 0.28, dur: 0.38 }); c2.sfx('arrow').shake(0.08); K.G.buzz(c2, 30); }); },
-    beat: function (c) { c.fx('us_bloom', { x: c.cx, y: c.cy, qx: c.cx, qy: c.cy, big: big, dur: 2.4 });
+    beat: function (c) { c.fx('a3us_garden', { x: c.cx, y: c.cy, big: big, sd: big ? 5 : 0, dur: 3.4 }); c.fx('us_bloom', { x: c.cx, y: c.cy, qx: c.cx, qy: c.cy, big: big, dur: 2.4 });
       c.hits(function (x, y) { c.burst(x, y, [col, '#3b2a18', '#ffe36a'], c.lite ? 2 : 5, { spd: 50, up: 50, life: 0.5, grav: 120 }); }, 6);
       c.boom('slam').sfx(big ? 'fire' : 'holy').shake(0.28).stop(0.05).flash(big ? '#ffe36a' : '#d8ffc8', 0.06).light(c.cx, c.cy, 38, col, 0.7, 0.45); K.G.buzz(c, [60, 30, 110]); c.at(0.3, function (c2) { c2.shake(0.1); K.G.buzz(c2, 20); }); } });
 });
