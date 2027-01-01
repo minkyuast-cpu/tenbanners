@@ -265,7 +265,7 @@ both('himmel', function (big, S, B) {
       if (L) { c.flash(HM.st, 0.07); c.hits(function (x, y) { c.burst(x, y - 0.4, [HM.b, HM.st, HM.pk], 6, { spd: 80, up: 30, life: 0.45, size: 2 }); }, 8); } } });
 });
 
-// ── 슈타르크: 도끼날이 찍힌 틈을 따라 불이 달린다. 각성 셋째에만 큰 도끼 그림자가 겹친다 ──
+// ── 슈타르크 (틈과 불은 둘째 마당에서 붓의 결로 다시 그림): 도끼날이 찍힌 틈을 따라 불이 달린다. 각성 셋째에만 큰 도끼 그림자가 겹친다 ──
 var SK = { d: '#201628', rock: '#75403d', red: '#f2401a', hot: '#ff9a24', lit: '#fffaad' };
 function skFace(g, c, a) { g.fillStyle = c; poly(g, a); }
 function skAxe(g, echo) {
@@ -301,53 +301,28 @@ X.kind('stark_axe',{L:1, ink:true, draw:function(g,p,f,time,V,x,y){
   }
   g.rotate(a); skAxe(g,false); g.restore();
 }});
+// 갈라진 틈 (둘째 마당에서 붓의 결로 다시 그림 · 이름과 칸은 그대로): 그을린 땅 위로 들쭉날쭉한 골이 달리고, 속에서 쇳물빛이 달아올랐다가 식는다. 골을 따라 불이 핥는다
 X.kind('stark_rift',{L:0, ink:true, draw:function(g,p,f,time,V,x,y){
-  var i, n=p.len, w=fade(f,.58), q=out(p.t/.14), h=(p.fin ? (p.big ? 1.4 : 1.15) : .86)*(.67+w*.33),
-    colors=[SK.d,'#7f2524',SK.red,SK.hot,SK.lit];
-  frame(g,x,y+6,p.a,function(){
-    g.globalAlpha=w;
-    // 각 칸 가장자리가 서로 어긋나게 쪼개진다. 타격이 겹쳐도 바닥은 한 벌만 남긴다
-    for (i=0;i<5;i++) {
-      g.fillStyle=colors[i];
-      g.save(); g.scale(1,h*(1-i*.22)*(1+q*.4)); g.beginPath(); g.moveTo(4,0);
-      for(var j=1;j<=n;j++) { var d=j*16; g.lineTo(d-8,-3); g.lineTo(d-4,-4-hs(j,2)*4); g.lineTo(d,-2-hs(j,3)*4); g.lineTo(d+4,-3); }
-      for(;j>1;j--) { d=(j-1)*16; g.lineTo(d+5,2+hs(j,3)*3); g.lineTo(d,3+hs(j,12)*5); g.lineTo(d-6,3+hs(j,14)*4); g.lineTo(d-8,3); }
-      g.fill(); g.restore();
-    }
-    if(!p.lite)for(i=0;i<2;i++) {
-      g.fillStyle=i ? SK.hot : SK.d; g.beginPath();
-      for(j=1;j<=n;j++) {
-        d=j*16-5; var k=(j%2 ? 1 : -1)*h*(.75+hs(j,10)*.4), v=hs(j,11)*9;
-        g.moveTo(d-9,4*k); g.lineTo(d-3,4*k); g.lineTo(d,8*k);
-        if(!i){g.lineTo(d+v,14*k); g.lineTo(d-3,10*k); g.lineTo(d-6,11*k);}
-        g.lineTo(d-4,(i ? 6 : 8)*k);
-      }
-      g.fill();
-    }
-  });
+  var G = K.G; if (!G) return; var i, n = p.len, w = fade(f, .58), q = out(p.t / .14), h = (p.fin ? (p.big ? 1.4 : 1.15) : .86), L = n * 16, ca = cos(p.a), sa = sin(p.a), tm = G.t(V, time), hot = 1 - u01((p.t - .2) / (p.dur - .2)), run = L * q, pts = [], d;
+  y += 6;
+  for (i = 0; i <= n * 2; i++) { d = Math.min(run, i * 8); var o = i && i < n * 2 ? (hs(i, 3) - .5) * 7 * h : 0; pts.push([x + ca * d - sa * o, y + sa * d + ca * o]); if (i * 8 >= run) break; }
+  for (i = 0; i < pts.length; i += 2) G.soft(g, pts[i][0], pts[i][1], 11 * h, '#120806', .6 * w, .7);
+  g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
+  [[SK.d, 7 * h, 1, 0], ['#7f2524', 5 * h, 1, 0], [SK.red, 3.4 * h, hot, 1], [SK.hot, 2 * h, hot, 1], [SK.lit, .8 * h, hot * hot, 1]].forEach(function (C) { if (C[2] <= 0) return; g.globalCompositeOperation = C[3] ? 'lighter' : 'source-over'; g.globalAlpha = w * C[2]; g.strokeStyle = C[0]; g.lineWidth = C[1]; g.beginPath(); pts.forEach(function (P, k) { g[k ? 'lineTo' : 'moveTo'](P[0], P[1]); }); g.stroke(); });
+  g.globalCompositeOperation = 'source-over'; g.globalAlpha = w; g.strokeStyle = SK.d; g.lineWidth = 1.6; g.beginPath(); for (i = 1; i < pts.length - 1; i += 2) { var k2 = (i % 4 === 1 ? 1 : -1) * h, bl = 7 + hs(i, 11) * 8; g.moveTo(pts[i][0], pts[i][1]); g.lineTo(pts[i][0] - sa * bl * k2 + ca * 4, pts[i][1] + ca * bl * k2 + sa * 4); } g.stroke(); g.restore();      // 곁가지 금
+  if (!p.lite && hot > .2) for (i = 1; i < pts.length; i += 3) G.fire(g, pts[i][0], pts[i][1], 5 * h, (10 + 8 * hs(i, 5)) * h * hot, tm, i, .8 * w * hot, [SK.red, SK.hot, SK.lit]);
 }});
+// 맨 끝에서 터지는 불: 세 겹 불길과 튀는 바윗덩이
 X.kind('stark_vent',{L:1, ink:true, draw:function(g,p,f,time,V,x,y){
-  var q=out(f*2.4), s=(p.big ? 1.17 : .8)*(V.calmN ? .7 : 1), a=fade(f,.36);
-  g.save(); g.translate(x,y+6); g.scale(s,s);
-  // 맨 끝에서 터진 바윗덩이가 불기둥 양옆으로 떨어진다
-  if(f<.66) {
-    g.save(); g.globalAlpha=fade(f,.27)*.92; g.scale(.44+.56*q,(.3+.7*q)*fade(f,.42));
-    var flame=[-13,2,-32,-25,-17,-18,-21,-39,-6,-22,-1,-52,5,-27,13,-34,10,-18,30,-34,17,-11,32,-14,11,3,0,6];
-    skFace(g,SK.red,flame); g.strokeStyle=SK.rock; g.lineWidth=1; g.stroke(); g.scale(.78,.85); skFace(g,SK.hot,flame);
-    skFace(g,SK.lit,[-14,2,-27,-20,-10,-13,-15,-31,-5,-17,0,-47,6,-14,22,-24,12,-5,27,-8,8,3]);
-    skFace(g,W,[-10,1,-19,-10,-6,-7,0,-31,3,-8,17,-15,9,0]); g.restore();
-  }
-  g.globalAlpha=a;
-  for(var i=0;i<(p.lite ? 3 : 5);i++){
-    var z=hs(i,8), k=(i%2 ? -1 : 1), b=2*f-1;
-    g.save(); g.translate(k*(7+(10+z*29)*out(f)),3-(15+hs(i,6)*30)*(1-b*b));
-    g.rotate(k*(V.calmN ? .25 : f*4)); g.scale(1-z*.65,1-z*.5);
-    skFace(g,SK.d,[-5,2,-4,-5,1,-7,6,-2,3,5,-3,4]); skFace(g,SK.rock,[-4,-4,1,-6,5,-2,0,0,-4,-1]);
-    skFace(g,SK.hot,[-4,0,0,2,5,-1,3,3,0,4]); g.restore();
-  }
+  var G = K.G; if (!G) return; var q = out(f * 2.4), s = (p.big ? 1.17 : .8) * (V.calmN ? .7 : 1), a = fade(f, .36), tm = G.t(V, time), i; y += 6;
+  if (f < .7) { var fa = fade(f, .3); G.fire(g, x, y, 22 * s * (.5 + .5 * q), 56 * s * q * fade(f, .42), tm * 1.4, 3, fa, [SK.red, SK.hot, SK.lit]); G.fire(g, x - 12 * s, y + 2, 10 * s, 30 * s * q * fa, tm * 1.7, 5, fa * .9, [SK.red, SK.hot, SK.lit]); G.fire(g, x + 13 * s, y + 2, 10 * s, 34 * s * q * fa, tm * 1.6, 7, fa * .9, [SK.red, SK.hot, SK.lit]); G.glow(g, x, y - 10, 30 * s, SK.hot, .5 * fa); }
+  g.save(); g.translate(x, y); g.scale(s, s); g.globalAlpha = a;
+  for (i = 0; i < (p.lite ? 3 : 5); i++) { var z = hs(i, 8), k = (i % 2 ? -1 : 1), b = 2 * f - 1;
+    g.save(); g.translate(k * (7 + (10 + z * 29) * out(f)), 3 - (15 + hs(i, 6) * 30) * (1 - b * b)); g.rotate(k * (V.calmN ? .25 : f * 4)); g.scale(1 - z * .65, 1 - z * .5);
+    g.fillStyle = SK.d; g.beginPath(); el(g, 0, 0, 5.6, 5); g.fill(); g.fillStyle = SK.rock; g.beginPath(); el(g, -0.6, -1, 4.2, 3.4); g.fill(); g.fillStyle = SK.hot; g.beginPath(); el(g, 1, 1.6, 3, 1.4); g.fill(); g.restore(); }
   g.restore();
 }});
-// 둘째 마당에서 덧댄 것 (붓은 K.G · 위의 도끼와 틈은 그대로 둔다): 틈을 따라 달리는 불빛, 끝에서 솟는 불기둥과 고리, 그을음
+// 틈을 따라 달리는 불빛, 끝에서 솟는 불기둥과 고리, 그을음
 X.kind('stark_glow', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   var G = K.G; if (!G) return; var t = f * p.dur, ca = cos(p.a), sa = sin(p.a), L = p.len * 16, run = G.out(t / 0.16), ex = x + ca * L, ey = y + sa * L, a = 1 - u01((t - 0.2) / 0.4), k = u01((t - 0.12) / 0.6), tm = G.t(V, time);
   if (a > 0) { G.streak(g, x, y + 2, x + ca * L * run, y + 2 + sa * L * run, 5, SK.red, a * 0.7); G.streak(g, x + ca * L * run * 0.4, y + 2 + sa * L * run * 0.4, x + ca * L * run, y + 2 + sa * L * run, 1.8, SK.lit, a * 0.9); }
