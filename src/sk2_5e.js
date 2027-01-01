@@ -443,42 +443,34 @@ function gmSpark(g, x, y, r, c) {
   x = Math.round(x); y = Math.round(y); g.fillStyle = c;
   g.fillRect(x - r, y, r * 2 + 1, 1); g.fillRect(x, y - r - 1, 1, r * 2 + 3);
 }
-function gmFlames(g, p, f, time, V) {
-  var o = follow(V, p), still = V && V.calmN, small = p.k === 'gm9_form', low = small || still || V && V.lite;
+function gmTail(g, P, W, k, off) {      // 등뼈 점 P 와 너비 W 로 꼬리 하나의 꼴을 만든다 (k 는 너비 곱, off 는 한쪽으로 미는 만큼)
+  var n = P.length, i, nx, ny, d; g.beginPath();
+  for (i = 0; i < n; i++) { nx = -(P[Math.min(n - 1, i + 1)][1] - P[Math.max(0, i - 1)][1]); ny = P[Math.min(n - 1, i + 1)][0] - P[Math.max(0, i - 1)][0]; d = Math.sqrt(nx * nx + ny * ny) || 1; P[i][2] = nx / d; P[i][3] = ny / d; g.lineTo(P[i][0] + P[i][2] * (W[i] * k + off), P[i][1] + P[i][3] * (W[i] * k + off)); }
+  for (i = n - 1; i >= 0; i--) g.lineTo(P[i][0] - P[i][2] * (W[i] * k - off), P[i][1] - P[i][3] * (W[i] * k - off));
+  g.closePath(); }
+function gmFlames(g, p, f, time, V) {      // 8.9.33 다시 그림 (붓의 결): 아홉 꼬리를 점이 아닌 부드러운 꼴로. 어두운 남빛 테 · 흰 푸른 털 · 한쪽 그늘, 끝은 푸른 여우불. 박자와 칸(at · n · fin · pts)은 그대로
+  var o = follow(V, p), still = V && V.calmN, small = p.k === 'gm9_form', low = small || still || V && V.lite, G = K.G;
   var t = still ? 0 : p.t, big = small ? p.dur > 9 : p.big, age = p.at == null ? 1 : p.t - p.at;
   var glow = still ? 0 : u01(1 - age / 0.2), pull = p.fin ? u01((age - 0.09) / 0.41) : 0;
-  var a = small ? Math.min(1, p.t / 0.42, (p.dur - p.t) / 0.4) * 0.65 : fade(f, 0.08, 0.21);
-  var n = small ? 10 : low ? 15 : 24;
-  g.translate(Math.round(o[0]), Math.round(o[1]) + 4);
-  for (var i = -4; i <= 4; i++) {
-    var d = Math.abs(i), side = i < 0 ? -1 : 1;
-    var rise = small || still ? 1 : out(u01((t - 0.025 * d) / 0.24));
-    if (!rise) continue;
+  var a = small ? Math.min(1, p.t / 0.42, (p.dur - p.t) / 0.4) * 0.6 : fade(f, 0.08, 0.21);
+  var n = low ? 7 : 11, i, j;
+  g.translate(o[0], o[1] + 4); g.lineJoin = 'round';
+  for (var pass = 0; pass < 2; pass++) for (i = -4; i <= 4; i++) {      // 바깥 꼬리부터, 가운데 꼬리가 맨 위
+    var d = Math.abs(i), side = i < 0 ? -1 : 1; if ((pass === 0) !== (d % 2 === 1)) continue;
+    var rise = small || still ? 1 : out(u01((t - 0.025 * d) / 0.24)); if (!rise) continue;
     var theta = i * (0.17 + 0.32 * rise) + sin(t * 4 + i) * 0.04 + (big && !small && !still ? 0.1 * sin(7 * t) : 0);
     var len = (small ? big ? 24 : 20 : (big ? 51 : 45) + glow * (p.fin ? 6 : 2)) * rise * (1 - pull * 0.55);
     len *= 1 - (d % 2) * 0.13 + 0.04 * sin(t * 6 + i);
-    var dx = sin(theta), dy = -cos(theta), w = len * (small ? 0.08 : 0.065);
-    g.globalAlpha = a * rise;
-    // 외곽을 먼저 다 채워야 불꽃 안쪽에 검은 줄이 남지 않는다.
-    for (var layer = 0; layer < (low ? 2 : 3); layer++) {
-      for (var j = 1; j <= n; j++) {
-        var q = j / n, bend = side * len * 0.1 * (sin(q * 8 - 1) + q * sin(q * 9 - t * 5 + i) * 0.53);
-        var x = Math.round(dx * q * len - dy * bend), y = Math.round(dy * q * len + dx * bend);
-        var r = Math.round(w * (0.23 + 0.73 * sin(PI * q * q)) * Math.min(1, (1 - q) * 3.5));
-        if (!layer) {
-          g.fillStyle = q > 0.78 ? '#5cfcff' : q > 0.5 ? '#45318f' : '#251746';
-          r++;
-        } else if (layer === 1) {
-          g.fillStyle = q > 0.82 ? '#ffffff' : q > 0.66 ? '#72feff' : q > 0.43 ? big ? '#bf7aff' : '#659cff' : '#7645cc';
-        } else {
-          if (q <= 0.36 || q >= 0.88) continue;
-          g.fillStyle = q > 0.59 ? '#edffff' : '#aeaeff';
-          x -= Math.round(dy * r * 0.5); y += Math.round(dx * r * 0.5); r = q < 0.45 ? 0 : 1;
-        }
-        g.fillRect(x - r, y - r, 2 * r + 1, 2 * r + 1);
-      }
-    }
-    if (!low) gmSpark(g, x + dx * 4, y + dy * 4, big ? 2 : 1, big ? '#ffe7ab' : '#abffff');
+    var dx = sin(theta), dy = -cos(theta), w = len * (small ? 0.13 : 0.12), P = [], W = [];
+    for (j = 0; j <= n; j++) { var q = j / n, bend = side * len * 0.12 * (sin(q * 3.4 - 0.4) + q * sin(q * 5 - t * 4 + i) * 0.4);
+      P.push([dx * q * len - dy * bend, dy * q * len + dx * bend]); W.push(w * (0.3 + 0.9 * sin(PI * Math.pow(q, 0.8))) * Math.min(1, (1 - q) * 4) + 0.4); }
+    var tip = P[n], m = P[Math.round(n * 0.72)];
+    g.globalAlpha *= a * rise;
+    gmTail(g, P, W, 1, 0); g.strokeStyle = '#251746'; g.lineWidth = small ? 2 : 3; g.stroke(); g.fillStyle = '#e8f2ff'; g.fill();      // 테와 흰 털
+    gmTail(g, P, W, 0.5, -side * w * 0.42); g.fillStyle = big ? '#b8a0f0' : '#9ab8ec'; g.fill();      // 한쪽 그늘
+    g.save(); g.beginPath(); g.rect(-200, -200, 400, 400); g.clip(); gmTail(g, P.slice(Math.round(n * 0.62)), W.slice(Math.round(n * 0.62)), 1, 0); g.fillStyle = '#6ac8ff'; g.fill(); gmTail(g, P.slice(Math.round(n * 0.8)), W.slice(Math.round(n * 0.8)), 0.8, 0); g.fillStyle = '#ffffff'; g.fill(); g.restore();      // 끝의 푸른 불과 흰 심
+    g.globalAlpha /= a * rise || 1;
+    if (G && !small) { g.save(); g.globalAlpha *= a * rise; G.glow(g, tip[0], tip[1], 9 + glow * 6, '#6ac8ff', 0.6 + 0.3 * glow); if (!low && d % 2 === 0) gmSpark(g, tip[0] + dx * 5, tip[1] + dy * 5, big ? 2 : 1, big ? '#ffe7ab' : '#abffff'); g.restore(); }
   }
 }
 kind('gm9_fan', { L: 0, ink: true, draw: gmFlames });
@@ -542,9 +534,10 @@ both('gumiho', function (big) {
     cast: function (c) {
       var dur = last('gumiho', big);
       open(c, '#6ac8ff', dur + 0.6, 'dark');
+      c.gmM = c.fx('gm9_moon', { x: c.ux, y: c.uy, big: big, at: [], dur: dur + 2.6 });      // 달빛 자리를 먼저 깔아야 꼬리가 그 위에 선다
       c.gm = c.fx('gm9_fan', { x: c.ux, y: c.uy, tid: uid(c), lx: c.ux, ly: c.uy, big: big, dur: dur + 0.5 });
       if (c.gm) c.gem = c.fx('gm9_pearl', { x: c.ux, y: c.uy, fan: c.gm, dur: dur + 0.5 });
-      c.gmM = c.fx('gm9_moon', { x: c.ux, y: c.uy, big: big, at: [], dur: dur + 2.6 }); K.G.buzz(c, 12);
+      K.G.buzz(c, 12);
     },
     beat: function (c, i, L) {
       c.sfx(L ? 'boom' : 'dark').shake(L ? (big ? 0.42 : 0.32) : 0.1);
