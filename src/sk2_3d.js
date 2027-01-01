@@ -767,16 +767,16 @@ X.kind('jt_rush', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   var a = p.track, G = K.G; if (!G || a.cancel) return;
   var now = V.gclk, H = a.hit, i, h, age, an, k, sz, ue = a.end != null ? now - a.end : -1, e;
   for (i = 0; i < H.length; i++) {
-    h = H[i]; age = now - h.t; an = h.a; sz = h.big ? 40 : 19;
+    h = H[i]; age = now - h.t; an = h.a; sz = h.big ? 40 : a.stop ? 25 : 19;
     if (age < (h.big ? 0.5 : 0.2)) {
       k = Math.pow(u01(age / (h.big ? 0.07 : 0.045)), 2); e = 1 - u01((age - (h.big ? 0.22 : 0.09)) / (h.big ? 0.28 : 0.11));
       if (k < 1 && !V.lite) G.streak(g, h.x - cos(an) * 30, h.y - sin(an) * 30, h.x - cos(an) * 12 * (1 - k), h.y - sin(an) * 12 * (1 - k), sz * 0.16, p.c[1], 0.7);
       d3Punch(g, G, p.c[1], h.x - cos(an) * (16 * (1 - k) + 3), h.y - sin(an) * (16 * (1 - k) + 3), an, sz, e, p.c[1]);
-      if (k >= 1) { e = u01((age - (h.big ? 0.07 : 0.045)) / (h.big ? 0.42 : 0.16)); G.hit(g, h.x + cos(an) * 3, h.y + sin(an) * 3, h.big ? 30 : 9, e, p.c[2], i + 1); if (h.big && !V.lite) { G.sparks(g, h.x, h.y, e, 9, p.c[2], { n: 14, r: 50, up: 0.5, len: 8 }); G.ring(g, h.x, h.y + 8, 10 + 60 * G.out(e), p.c[1], (1 - e) * (1 - e), { w: 4 * (1 - e) + 0.8 }); } }
-    } else if (a.stop && ue < 0) { G.flare(g, h.x, h.y, 6.5, p.c[2], 0.9, 0.4 + i); G.glow(g, h.x, h.y, 7, p.c[1], 0.5); }      // 얼어 있는 자국
-    if (a.stop && ue >= 0 && ue < 0.5 && !h.big) { e = ue / 0.5; G.hit(g, h.x, h.y, 20, e, p.c[2], i + 3); if (!V.lite) G.sparks(g, h.x, h.y, e, i * 3 + 1, p.c[2], { n: 6, r: 30, up: 0.5, len: 6 }); }
+      if (k >= 1) { e = u01((age - (h.big ? 0.07 : 0.045)) / (h.big ? 0.42 : 0.16)); G.hit(g, h.x + cos(an) * 3, h.y + sin(an) * 3, h.big ? 24 : 9, e, p.c[2], i + 1); if (h.big && !V.lite) { G.sparks(g, h.x, h.y, e, 9, p.c[2], { n: 14, r: 50, up: 0.5, len: 8 }); G.ring(g, h.x, h.y + 8, 10 + 60 * G.out(e), p.c[1], (1 - e) * (1 - e), { w: 4 * (1 - e) + 0.8 }); } }
+    } else if (a.stop && ue < 0) { G.flare(g, h.x, h.y, 8, p.c[2], 0.95, 0.4 + i); G.glow(g, h.x, h.y, 9, p.c[1], 0.6); G.ring(g, h.x, h.y, 5.5, p.c[2], 0.6, { w: 0.8, sq: 1, core: false }); }      // 얼어 있는 자국
+    if (a.stop && ue >= 0 && ue < 0.5 && !h.big) { e = ue / 0.5; G.hit(g, h.x, h.y, 12, e, p.c[1], i + 3); if (!V.lite) G.sparks(g, h.x, h.y, e, i * 3 + 1, p.c[2], { n: 6, r: 30, up: 0.5, len: 6 }); }
   }
-  if (ue >= 0 && ue < 1.5) G.dust(g, a.fx, a.fy + 9, ue / 1.5, 4, 0.5 * (1 - ue / 1.5));
+  if (ue >= 0 && ue < 1.2) G.dust(g, a.fx, a.fy + 9, ue / 1.2, 4, 0.36 * (1 - ue / 1.2));
 } });
 // 땅: 맞는 자리가 먼저 그늘지고, 마지막 주먹에 금이 가 푸르게 빛나다 식는다
 X.kind('jt_ground', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
@@ -903,13 +903,13 @@ X.kind('pn_thrust', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   var now = V.gclk, H = a.hit, ue = a.end != null ? now - a.end : -1, i, h, age, k, ca, sa, L0, L1, al, w, e;
   for (i = 0; i < H.length; i++) {
     h = H[i]; age = now - h.t; if (age < 0) continue; ca = cos(h.a); sa = sin(h.a); L0 = h.big ? 44 : 30; L1 = h.big ? 70 : 24; k = G.out(age / 0.06);
-    al = ue >= 0 ? (ue < 0.12 ? 1 : 1 - u01((ue - 0.12) / 0.4)) : age < 0.1 ? 1 : 0.5; w = (h.big ? 2.6 : 1.5) * (ue >= 0 && ue < 0.12 ? 1.5 : age < 0.1 ? 1 : 0.6);
+    al = ue >= 0 ? (ue < 0.12 ? 1 : 1 - u01((ue - 0.12) / 0.8)) : age < 0.1 ? 1 : 0.5; w = (h.big ? 2.6 : 1.5) * (ue >= 0 && ue < 0.12 ? 1.5 : age < 0.1 ? 1 : 0.6);
     if (!(al > 0)) continue;
     G.streak(g, h.x - ca * L0, h.y - sa * L0, h.x - ca * L0 + ca * (L0 + L1) * k, h.y - sa * L0 + sa * (L0 + L1) * k, w, PN.s, al);
     if (age < 0.16) { e = age / 0.16; G.flare(g, h.x + ca * L1 * k, h.y + sa * L1 * k, (h.big ? 14 : 8) * (1 - e) + 1, PN.w, 1 - e, h.a); G.hit(g, h.x, h.y, h.big ? 18 : 9, e, PN.s, i + 1); if (!V.lite) G.sparks(g, h.x, h.y, e, i * 3 + 2, PN.w, { n: h.big ? 9 : 4, r: h.big ? 34 : 16, up: 0.3, len: 6, w: 1 }); }
   }
   if (ue >= 0 && ue < 0.5) { e = ue / 0.5; G.ring(g, a.fx, a.fy + 8, 8 + 50 * G.out(e), PN.s, (1 - e) * (1 - e), { w: 3.4 * (1 - e) + 0.8 }); if (ue < 0.1) G.glow(g, a.fx, a.fy, 34, PN.w, (1 - ue / 0.1) * 0.7); }
-  if (ue >= 0.1 && !V.lite) G.embers(g, a.fx, a.fy + 12, 40, 40, (V.calmN ? 0 : time) * 1.2, 9, PN.s, 8, u01((ue - 0.1) * 5) * (1 - u01((ue - 0.6) / 0.9)));
+  if (ue >= 0.1 && !V.lite) G.embers(g, a.fx, a.fy + 12, 40, 40, (V.calmN ? 0 : time) * 1.2, 9, PN.s, 8, u01((ue - 0.1) * 5) * (1 - u01((ue - 0.9) / 0.9)));
 } });
 // 벗어 던진 갑옷 조각: 은빛 판이 포물선으로 날아 돌며 떨어지고, 닿은 자리에 먼지가 인다
 X.kind('pn_plates', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
