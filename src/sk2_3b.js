@@ -655,36 +655,46 @@ X.kind('rg_pyre', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
     } });
 });
 
-// 불 호랑이 한 마리 (오른쪽을 본다. 몸 가운데가 0,0, 발밑이 y 13): 불꽃 혀 셋 겹의 갈기와 꼬리, 위가 밝고 아래가 짙은 몸, 불꽃 꼴 줄무늬, 밝은 배, 빛나는 눈.
+// 불 호랑이 한 마리 (오른쪽을 본다. 몸 가운데가 0,0, 발밑이 y 13). 8.9.39 다시 그림: 윤곽선과 납작한 면을 거두고 불꽃의 결로만 짐승의 꼴이 읽히게 했다.
+//   붉은 번짐 · 주황 몸 · 노란 흰 심의 세 겹, 등과 목덜미의 불갈기, 길게 끌리는 불 꼬리, 불이 가늘어지는 다리와 밝은 발끝, 흰 눈빛 둘.
 //   소환수 그림과 달려드는 조각이 함께 쓴다 (소환수 그림은 파일이 다 읽히기 전에 그려질 수 있어 빛깔과 셈을 여기 안에 둔다)
 function rgTongue(g, x, y, w, h, lean) {
   var C = ['#ff4a1c', '#ff8a2a', '#ffe07a'], L, k;
   for (L = 0; L < 3; L++) { k = 1 - L * 0.28; g.fillStyle = C[L]; g.beginPath(); g.moveTo(x - w * k, y); g.quadraticCurveTo(x - w * k * 0.9 + lean * 0.3, y - h * k * 0.55, x + lean * k, y - h * k); g.quadraticCurveTo(x + w * k * 0.9 + lean * 0.5, y - h * k * 0.5, x + w * k, y); g.fill(); }
 }
 function rgBeast(g, t, run, bite) {
-  var S = Math.sin, TAU = Math.PI * 2, i, fl, sx, gr, hx = 17, hy = -7, dk = '#5a1404';
-  function tri(c, a) { g.fillStyle = c; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(a[2], a[3]); g.lineTo(a[4], a[5]); g.fill(); }
-  g.lineCap = 'round'; g.lineJoin = 'round';
-  for (i = 0; i < 3; i++) { g.strokeStyle = [dk, '#ff8a2a', '#ffe07a'][i]; g.lineWidth = [5.4, 3.6, 1.5][i]; g.beginPath(); g.moveTo(-15, -2); g.quadraticCurveTo(-25, -5, -23 + S(t * 8) * 2, -16); g.stroke(); }      // 꼬리
-  rgTongue(g, -23 + S(t * 8) * 2, -14, 3.6, 10, -2);
-  [[-11, run], [-6, -run], [8, -run], [13, run]].forEach(function (q, j) {      // 다리: 어두운 테 · 제 빛깔 · 불붙은 발끝
-    g.fillStyle = dk; g.beginPath(); g.moveTo(q[0] - 2.8, 3); g.lineTo(q[0] + 2.8, 3); g.lineTo(q[0] + q[1] + 2.6, 13.8); g.lineTo(q[0] + q[1] - 2.6, 13.8); g.fill();
-    g.fillStyle = j % 2 ? '#d8481a' : '#ff7a24'; g.beginPath(); g.moveTo(q[0] - 1.8, 3); g.lineTo(q[0] + 1.8, 3); g.lineTo(q[0] + q[1] + 1.7, 12.8); g.lineTo(q[0] + q[1] - 1.7, 12.8); g.fill();
-    g.fillStyle = '#ffe07a'; g.fillRect(q[0] + q[1] - 1.7, 11.2, 3.4, 1.6); });
-  for (i = 0; i < 7; i++) { fl = 0.7 + 0.3 * S(t * 9 + i * 1.7); rgTongue(g, -14 + i * 4.6, -4, 3.6, (13 + 5 * (i % 2)) * fl, -7 - 3 * S(t * 6 + i)); }      // 등의 불갈기
-  gr = g.createLinearGradient(0, -9, 0, 9); gr.addColorStop(0, '#ffc658'); gr.addColorStop(0.5, '#ff8a2a'); gr.addColorStop(1, '#d8481a');
-  g.beginPath(); g.moveTo(-18, -1); g.bezierCurveTo(-18, -7.4, -7, -7, 2, -6.6); g.bezierCurveTo(10, -8.6, 17, -6.4, 17, 0); g.bezierCurveTo(17, 6.4, 10, 7.4, 3, 5.4); g.bezierCurveTo(-5, 4.4, -18, 6.4, -18, -1); g.closePath();      // 가슴이 깊고 허리가 잘록하다
-  g.lineWidth = 2.4; g.strokeStyle = dk; g.stroke(); g.fillStyle = gr; g.fill();      // 몸
-  g.fillStyle = '#9a2408'; for (i = 0; i < 4; i++) { sx = -12 + i * 5.6; g.beginPath(); g.moveTo(sx - 1.3, -6.4); g.lineTo(sx + 1.5, -6.6); g.quadraticCurveTo(sx + 1.2, -2, sx - 0.6, 1.6); g.quadraticCurveTo(sx - 0.4, -3, sx - 1.3, -6.4); g.fill(); }      // 불꽃 꼴 줄무늬
-  g.fillStyle = '#ffe07a'; g.beginPath(); g.ellipse(-3, -5.2, 9, 1.1, 0, 0, TAU); g.fill();      // 등줄기의 밝은 빛
-  tri('#ff8a2a', [hx - 6, hy + 1, hx - 13, hy + 6, hx - 5, hy + 6]); tri('#ffb04a', [hx - 6, hy - 3, hx - 13, hy - 2, hx - 6, hy + 2]); tri('#ffe07a', [hx - 6, hy - 1, hx - 10, hy + 2.6, hx - 5.4, hy + 3]);      // 뺨의 불털
-  tri(dk, [hx - 6.6, hy - 5, hx - 4.6, hy - 13.4, hx - 0.6, hy - 6.4]); tri(dk, [hx + 0.4, hy - 6.6, hx + 4.4, hy - 13.4, hx + 6.6, hy - 5]); tri('#ff8a2a', [hx - 5.6, hy - 5.6, hx - 4.4, hy - 11.4, hx - 1.6, hy - 6.6]); tri('#ff8a2a', [hx + 1.4, hy - 6.8, hx + 4.2, hy - 11.4, hx + 5.6, hy - 5.6]); tri('#ffe07a', [hx - 4.6, hy - 6.4, hx - 4.2, hy - 9.4, hx - 2.6, hy - 6.8]);      // 귀
-  g.beginPath(); g.arc(hx, hy, 8, 0, TAU); g.lineWidth = 2.2; g.strokeStyle = dk; g.stroke(); gr = g.createRadialGradient(hx + 1.5, hy - 2.5, 1, hx, hy, 8.4); gr.addColorStop(0, '#ffd070'); gr.addColorStop(0.6, '#ff8a2a'); gr.addColorStop(1, '#e05a1a'); g.fillStyle = gr; g.fill();      // 머리
-  tri('#9a2408', [hx - 1.6, hy - 7.6, hx + 0.2, hy - 7.8, hx - 0.4, hy - 3.6]); tri('#9a2408', [hx + 2.2, hy - 7.6, hx + 3.8, hy - 7, hx + 2.6, hy - 4]);      // 이마의 줄
-  g.fillStyle = '#ffe9a8'; g.beginPath(); g.ellipse(hx + 5.4, hy + 2.8, 4.4, 3.1, 0, 0, TAU); g.fill(); g.fillStyle = dk; g.beginPath(); g.ellipse(hx + 8.8, hy + 1.2, 1.3, 1, 0, 0, TAU); g.fill();      // 주둥이와 코
-  if (bite) { tri(dk, [hx + 2.4, hy + 3.6, hx + 9.6, hy + 3.4, hx + 6, hy + 9]); tri('#ff5a2a', [hx + 3.8, hy + 4.4, hx + 8.4, hy + 4.2, hx + 6, hy + 7.6]); tri('#ffffff', [hx + 3.4, hy + 3.8, hx + 4.8, hy + 3.8, hx + 4.2, hy + 6.2]); tri('#ffffff', [hx + 7.4, hy + 3.6, hx + 8.8, hy + 3.6, hx + 8, hy + 6]); }
-  else { g.strokeStyle = dk; g.lineWidth = 0.9; g.beginPath(); g.moveTo(hx + 3, hy + 4.4); g.quadraticCurveTo(hx + 6, hy + 5.6, hx + 9, hy + 4); g.stroke(); }
-  tri('#fffbe8', [hx + 0.2, hy - 2.6, hx + 4.6, hy - 1.2, hx + 1, hy - 0.2]); tri(dk, [hx + 2, hy - 2, hx + 3.4, hy - 1.6, hx + 2.2, hy - 0.8]);      // 치켜뜬 밝은 눈
+  var S = Math.sin, TAU = Math.PI * 2, i, q, fl, gr, hx = 18, hy = -4.6, A0 = g.globalAlpha;
+  function lick(x, y, ang, w, h) { g.save(); g.translate(x, y); g.rotate(ang); rgTongue(g, 0, 0, w, h, 0); g.restore(); }      // 아무 쪽으로나 눕는 불혀
+  function body(k) { g.beginPath(); g.moveTo(-18 - k, 0); g.bezierCurveTo(-18 - k, -7 - k, -9, -7.6 - k, 0, -6.6 - k); g.bezierCurveTo(7, -11.4 - k, 17 + k, -9.4 - k, 18.4 + k, -2); g.bezierCurveTo(19 + k, 5.4 + k, 11, 8.6 + k, 4, 5.8 + k); g.bezierCurveTo(-4, 3.6 + k, -18 - k, 6.4 + k, -18 - k, 0); g.closePath(); }      // 어깨가 솟고 허리가 잘록한 몸
+  function head(k) { g.beginPath(); g.moveTo(hx - 7 - k, hy - 1); g.quadraticCurveTo(hx - 5, hy - 7.4 - k, hx + 2, hy - 6.6 - k); g.quadraticCurveTo(hx + 8, hy - 5 - k, hx + 12.6 + k, hy + 0.4); g.quadraticCurveTo(hx + 12.4 + k, hy + 3.4 + k, hx + 8, hy + 4.4 + k); g.quadraticCurveTo(hx + 1, hy + 6.6 + k, hx - 4, hy + 5.4 + k); g.quadraticCurveTo(hx - 7.6 - k, hy + 3.4, hx - 7 - k, hy - 1); g.closePath(); }      // 이마가 낮고 주둥이가 앞으로 뻗은 쐐기 머리
+  g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
+  for (i = 0; i < 8; i++) { q = i / 7; rgTongue(g, -17 - q * 17, 1 - S(q * 2.6) * 11 + S(t * 8 + i) * 1.6 * q, 4 * (1 - q * 0.66), 10 - 4 * q, -5 - 3 * q); }      // 길게 끌리는 불 꼬리: 불혀가 이어져 가늘어진다
+  [[-12, run, 0], [-7, -run, 0], [9, -run, 1], [14, run, 1]].forEach(function (L) {      // 다리: 위는 붉고 아래로 갈수록 밝아지는 불의 쐐기, 발끝은 흰 발톱빛
+    var fx = L[0] + L[1] + (L[2] && bite ? 6 : 0), fy = L[2] && bite ? 10 : 13.2;
+    gr = g.createLinearGradient(0, 1, 0, 13.4); gr.addColorStop(0, '#ff4a1c'); gr.addColorStop(0.55, '#ff8a2a'); gr.addColorStop(1, '#ffe07a'); g.fillStyle = gr;
+    g.beginPath(); g.moveTo(L[0] - 3.4, 1); g.quadraticCurveTo(L[0] + L[1] * 0.5 - 2.6, 8, fx - 1.2, fy); g.lineTo(fx + 2.6, fy); g.quadraticCurveTo(L[0] + L[1] * 0.5 + 2.4, 7, L[0] + 3.4, 1); g.closePath(); g.fill();
+    lick(L[0] - 2.6, 5, -2.2, 1.5, 5);
+    g.fillStyle = '#fffbe0'; g.beginPath(); g.moveTo(fx - 1.2, fy - 1.4); g.lineTo(fx + 4.2, fy + 0.2); g.lineTo(fx - 1.2, fy + 0.2); g.fill(); });
+  for (i = 0; i < 3; i++) lick(-16, -3 + i * 3.2, -1.75 - i * 0.22 + S(t * 7 + i) * 0.1, 3.2, 9 - i);      // 엉덩이에서 뒤로 날리는 불
+  for (i = 0; i < 3; i++) lick(-8 + i * 6, 4.4 + (i === 2 ? 1.4 : 0), -2.5 + S(t * 6 + i * 2) * 0.1, 2, 5.4);      // 배 밑으로 흘러내리는 불
+  for (i = 0; i < 8; i++) { fl = 0.7 + 0.3 * S(t * 9 + i * 1.7); rgTongue(g, -15 + i * 4.3, -4.4 - (i > 4 ? 2 : 0), 3.8, (11 + 6 * (i % 2) + (i > 4 ? 3 : 0)) * fl, -8 - 3 * S(t * 6 + i)); }      // 등의 불갈기: 어깨 쪽이 높고 뒤로 눕는다
+  g.globalAlpha = A0 * 0.45; g.fillStyle = '#ff3a14'; body(2.4); g.fill(); g.globalAlpha = A0;      // 붉은 번짐
+  gr = g.createLinearGradient(-19, 0, 19, 0); gr.addColorStop(0, '#ff5a1c'); gr.addColorStop(0.45, '#ff8a2a'); gr.addColorStop(1, '#ffb040'); g.fillStyle = gr; body(0); g.fill();      // 주황 몸: 뒤는 붉고 앞은 밝다
+  gr = g.createLinearGradient(0, -10, 0, 8); gr.addColorStop(0, '#ffe07ab0'); gr.addColorStop(0.5, '#ff8a2a00'); gr.addColorStop(1, '#c02a0c90'); g.fillStyle = gr; body(0); g.fill();      // 위는 노랗게 빛나고 배는 짙다
+  g.globalAlpha = A0 * 0.55; g.fillStyle = '#c02a0c'; for (i = 0; i < 4; i++) { q = -12 + i * 6; g.beginPath(); g.moveTo(q - 1.5, -6.6 - (i > 1 ? 2 : 0)); g.lineTo(q + 1.7, -6.8 - (i > 1 ? 2 : 0)); g.quadraticCurveTo(q + 0.4, -2, q - 2.4, 2.6); g.quadraticCurveTo(q - 1, -3, q - 1.5, -6.6 - (i > 1 ? 2 : 0)); g.fill(); } g.globalAlpha = A0;      // 뒤로 쓸린 불꽃 꼴 줄무늬 (옅게)
+  gr = g.createRadialGradient(6, -3, 0.5, 4, -2.6, 13); gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.3, '#fff2b0d0'); gr.addColorStop(1, '#ffe89000'); g.fillStyle = gr; g.beginPath(); g.ellipse(3, -2.6, 13, 3.6, -0.1, 0, TAU); g.fill();      // 노란 흰 심: 등줄기에서 가슴으로
+  for (i = 0; i < 4; i++) lick(hx - 5.4, hy - 4 + i * 2.8, -1.1 - i * 0.42 + S(t * 8 + i) * 0.08, 2.6, 9.4 - i * 0.8);      // 목둘레의 불갈기: 부채처럼 뒤로
+  lick(hx - 3, hy - 5.4, -0.34, 2, 7 + S(t * 11)); lick(hx + 1.6, hy - 6, -0.12, 1.9, 6.4 + S(t * 11 + 2));      // 귀: 뒤로 젖힌 불혀 둘
+  gr = g.createLinearGradient(hx - 7, 0, hx + 12, 0); gr.addColorStop(0, '#ff7a24'); gr.addColorStop(0.6, '#ffb040'); gr.addColorStop(1, '#fff2b0'); g.fillStyle = gr; head(0); g.fill();      // 머리: 주둥이로 갈수록 희다
+  lick(hx - 1, hy - 3.6, -1.2, 1.5, 6.4); lick(hx + 3.4, hy - 3.8, -1.3, 1.3, 5.4); lick(hx - 2, hy + 4.4, -1.9, 1.6, 6);      // 이마와 뺨에서 뒤로 쓸리는 불털 (둥근 알처럼 보이지 않게)
+  if (bite) {      // 벌린 입: 아래턱이 떨어지고 안은 흰 불빛, 송곳니 둘
+    g.fillStyle = '#ff5a1c'; g.beginPath(); g.moveTo(hx + 0.4, hy + 4.6); g.lineTo(hx + 11.6, hy + 3); g.quadraticCurveTo(hx + 10.4, hy + 9.4, hx + 6.4, hy + 10.6); g.quadraticCurveTo(hx + 1.6, hy + 9.4, hx + 0.4, hy + 4.6); g.fill();
+    g.fillStyle = '#fffbe0'; g.beginPath(); g.moveTo(hx + 2.4, hy + 4.8); g.lineTo(hx + 10.4, hy + 3.8); g.lineTo(hx + 7, hy + 8.4); g.fill();
+    g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(hx + 4, hy + 3.8); g.lineTo(hx + 5.6, hy + 3.7); g.lineTo(hx + 4.9, hy + 7.2); g.fill(); g.beginPath(); g.moveTo(hx + 8.6, hy + 3.2); g.lineTo(hx + 10.2, hy + 3.1); g.lineTo(hx + 9.5, hy + 6.4); g.fill(); }
+  [[hx + 2.4, hy - 1.6, 1.25], [hx + 7.6, hy - 0.6, 0.8]].forEach(function (e) {      // 눈: 치켜뜬 흰 빛 둘 (둘레의 노란 번짐)
+    gr = g.createRadialGradient(e[0], e[1], 0.2, e[0], e[1], 3.8 * e[2]); gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.45, '#fffbe0c0'); gr.addColorStop(1, '#fff6c000'); g.fillStyle = gr; g.beginPath(); g.arc(e[0], e[1], 3.8 * e[2], 0, TAU); g.fill();
+    g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(e[0] - 2.4 * e[2], e[1] - 1.3 * e[2]); g.lineTo(e[0] + 2.6 * e[2], e[1] + 0.3); g.lineTo(e[0] - 1.4 * e[2], e[1] + 1.1 * e[2]); g.fill(); });
+  g.restore();
 }
 // 불 호랑이가 뛰쳐나간다: 불길을 끌며 포물선으로 뛰어 적에게 내리 덮치고, 닿는 자리에 발톱 자국 셋과 불꽃이 터진다 (그림은 rgBeast)
 X.kind('rg_tiger', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
