@@ -446,16 +446,7 @@ function saFist(g, ink, paper) {
   g.lineWidth = 1; g.beginPath(); g.moveTo(5, 9.5); g.lineTo(9.5, 10.5); g.stroke();
   g.strokeStyle = paper; g.lineWidth = 1.8; g.beginPath(); g.arc(14.5, -15, 5.4, -2.5, -1.25); g.stroke(); g.beginPath(); g.arc(19, -5, 4.6, -1.3, -0.5); g.stroke(); g.beginPath(); g.moveTo(-14, -16.5); g.lineTo(3, -18.5); g.stroke();      // 빛
 }
-// 머리 위의 말 한마디: 「진심 펀치.」 (말풍선)
-X.kind('sa_say', { L: 1, ink: true, draw: function (g, p, f, time, V) {      // ink: 글자를 쓰려면 붓 덧칠(sk2paint)을 거치지 않은 본래 화면이어야 한다
-  var q = F(V, p), el = f * p.dur, a = env(el, p.dur, 0.06, 0.25), k = V.calmN ? 1 : GX.back(u01(el / 0.18)), T = '진심 펀치.', w;
-  g.save(); g.globalAlpha *= a; g.translate(q[0] + p.s * 3, q[1] - 31); g.scale(k, k);
-  g.font = '700 8.5px "TB Body B", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; w = g.measureText(T).width + 11;
-  g.fillStyle = SA.k; g.beginPath(); g.moveTo(-w / 2 - 1.2, -9.2); g.lineTo(w / 2 + 1.2, -9.2); g.lineTo(w / 2 + 1.2, 7.2); g.lineTo(3.4 * p.s + 3, 7.2); g.lineTo(-1 * p.s, 13.4); g.lineTo(3.4 * p.s - 4.6, 7.2); g.lineTo(-w / 2 - 1.2, 7.2); g.closePath(); g.fill();
-  g.fillStyle = SA.w; g.beginPath(); g.moveTo(-w / 2, -8); g.lineTo(w / 2, -8); g.lineTo(w / 2, 6); g.lineTo(3.4 * p.s + 1.8, 6); g.lineTo(-0.6 * p.s, 11); g.lineTo(3.4 * p.s - 3.4, 6); g.lineTo(-w / 2, 6); g.closePath(); g.fill();
-  g.fillStyle = SA.k; g.fillText(T, 0, -0.6);
-  g.restore();
-} });
+// 머리 위의 말 한마디 「진심 펀치.」 는 붓의 말풍선(sk2_say)으로 띄운다
 // 뒤에서 날아오는 주먹: 구워 둔 붉은 장갑 그림(fx-palmwind 의 붉은 주먹)에 노란 소매를 달아, 쓰는 이의 등 뒤 멀리서 대상 앞까지 한 번에 온다.
 //   그림이 아직 안 읽혔으면 손으로 그린 주먹(saFist)으로 대신한다. 닿은 뒤에는 잠깐 머물다 흩어진다
 var SA_BOX = [1, 182, 157, 117];
@@ -550,7 +541,7 @@ X.kind('sa_sky', { L: 1, draw: function (g, p, f, time, V, x, y) {
   g.restore();
 } });
 both(function (big) { K.reg('saita', big, { motion: big ? '장바구니를 내려놓고 진심으로 한 방' : '하품하며 툭, 뒤늦게 갈라지기',
-  cast: function (c) { open(c).sfx('step'); var q = tgt(c), s = q.x < c.ux - 0.05 ? -1 : 1; c.fs = s; c.fx('sa_bag', on({ id: c.u.id, x: c.ux, y: c.uy }, { s: s, drop: big, dur: c.Z + (big ? 1.1 : 0.5) })); if (!big) c.fx('sa_back', on({ id: c.u.id, x: c.ux, y: c.uy }, { s: s, dur: c.Z + 0.3 })); if (!big) c.at(0.55, function () { c.sfx('tap').lunge(); c.fx('sa_tap', { x: q.x, y: q.y, s: s, dur: 0.4 }); }); else { c.dim(c.Z + 0.5); c.at(0.12, function (c2) { c2.fx('sa_say', on({ id: c.u.id, x: c.ux, y: c.uy }, { s: s, dur: Math.max(0.5, c.Z - 0.3) })); }); c.at(c.Z - 0.4, function (c2) { c2.fx('sa_fist', { x: q.x, y: q.y, a: c.a0, big: 1, hit: 0.4, dur: 0.82 }); c2.sfx('swoosh'); }); } },
+  cast: function (c) { open(c).sfx('step'); var q = tgt(c), s = q.x < c.ux - 0.05 ? -1 : 1; c.fs = s; c.fx('sa_bag', on({ id: c.u.id, x: c.ux, y: c.uy }, { s: s, drop: big, dur: c.Z + (big ? 1.1 : 0.5) })); if (!big) c.fx('sa_back', on({ id: c.u.id, x: c.ux, y: c.uy }, { s: s, dur: c.Z + 0.3 })); if (!big) c.at(0.55, function () { c.sfx('tap').lunge(); c.fx('sa_tap', { x: q.x, y: q.y, s: s, dur: 0.4 }); }); else { c.dim(c.Z + 0.5); c.at(0.12, function (c2) { c2.fx('sk2_say', { x: c.ux, y: c.uy, tid: c.u.id, lx: c.ux, ly: c.uy, T: '진심 펀치.', s: s, dur: Math.max(0.5, c.Z - 0.3) }); }); c.at(c.Z - 0.4, function (c2) { c2.fx('sa_fist', { x: q.x, y: q.y, a: c.a0, big: 1, hit: 0.4, dur: 0.82 }); c2.sfx('swoosh'); }); } },
   beat: function (c, i, L) { if (!L) { c.sfx('land').shake(0.1); c.ring(c.ux, c.uy + 0.3, 40, SA.y, { dur: 0.5 }); if (big) { c.fx('sa_focus', on({ id: c.u.id, x: c.ux, y: c.uy }, { s: c.fs || 1, dur: Math.max(0.2, c.Z - 0.34 - c.S.beats[0]) })); c.sfx('wind'); } return; } var q = tgt(c); c.fx('sa_wake', { x: q.x, y: q.y, a: c.a0, big: big, lean: c.lite, dur: big ? 4.2 : 2.6 }); if (big) c.fx('sa_boom', { x: q.x, y: q.y, dur: 0.7 }); c.boom('quakeHit').shake(big ? 0.6 : 0.42).stop(big ? 0.12 : 0.05).flash(SA.w, 0.1); c.sfx('thunder'); if (big) c.at(0.16, function (c2) { c2.fx('sa_sky', { x: q.x, y: q.y, a: c.a0, dur: 3.6 }); }); chips(c, [SA.w, SA.g, SA.y], 7); } }); });
 
 // ───────── 킹 ─────────
