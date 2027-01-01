@@ -289,7 +289,7 @@ both('blackmanta', function (big, S, B) {
   var last = B[B.length - 1], dur = last + 0.7;
   K.reg('blackmanta', big, { motion: big ? '작살로 모으고 굵은 눈빛으로 지지기' : '작살로 끌어오고 붉은 눈빛 쏘기',
     cast: function (c) { open(c).dim(dur).castPose(BM.r).sfx('swoosh').sfx('arrow'); var t = tgt(c); c.fx('bm_harpoon', { x: c.ux, y: c.uy, tid: t.id, lx: t.x, ly: t.y, go: B[0], eye: last, hold: big ? 0.5 : 0.32, w: big ? 4.4 : 3, big: big, dur: dur }); if (K.G) K.G.buzz(c, 16); c.at(last - 0.4, function (c2) { c2.sfx('charge'); }); },
-    beat: function (c, i, L) { var t = tgt(c), G = K.G; c.sfx(L ? 'fire' : i ? 'whip' : 'stab').shake(L ? (big ? 0.4 : 0.32) : 0.18).stop(L ? 0.06 : 0.03); if (G) G.buzz(c, L ? (big ? [60, 30, 60, 30, 100] : [60, 30, 100]) : 28);
+    beat: function (c, i, L) { var t = tgt(c), G = K.G; c.sfx(L ? 'fire' : i ? 'hf_whip' : 'pike_thrust').shake(L ? (big ? 0.4 : 0.32) : 0.18).stop(L ? 0.06 : 0.03); if (G) G.buzz(c, L ? (big ? [60, 30, 60, 30, 100] : [60, 30, 100]) : 28);
       if (L) { c.boom('thunderBig').flash(BM.r2, 0.07).wash(BM.r, 0.06, 0.5).light(t.x, t.y, 34, BM.r, 0.8, 0.4); c.fx('bm_scar', { x: t.x, y: t.y, dur: 2.6 }); c.at(big ? 0.5 : 0.32, function (c2) { c2.fx('bm_pop', { x: t.x, y: t.y, big: big, dur: 1.4 }); c2.boom('boom').shake(big ? 0.4 : 0.3).flash('#ffd0a0', 0.06); if (G) G.buzz(c2, [60, 30, 100]); }); c.burst(t.x, t.y - 0.4, [BM.r, BM.r2], 8, { spd: 70, up: 30, life: 0.4, size: 2 }); } } });
 });
 

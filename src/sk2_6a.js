@@ -843,7 +843,7 @@ both('tenten', function (big, S, B) {
       c.fx('tt_rain', { x: c.ux, y: c.uy, to: to, tag: big, at: (big ? B.slice(0, 3) : B).slice(), dur: last + 1.2 }); if (K.G) K.G.buzz(c, 16); },
     beat: function (c, i, L) { var G = K.G, P = [];
       if (L && big) { c.hits(function (x, y) { P.push([x - c.ux, y - c.uy]); }, 6); if (P.length) c.fx('tt_boom', { x: c.ux, y: c.uy, pts: P, dur: 0.7 }); c.boom('boom').boom('fireRoar').shake(0.42).stop(0.08).flash('#fff2c0', 0.09).wash(TT.fire, 0.07, 0.5); if (G) G.buzz(c, [80, 40, 130]); }
-      else { c.sfx('arc_volley').sfx(i % 2 ? 'slash' : 'stab').shake(L ? 0.34 : 0.14).stop(L ? 0.06 : 0.02); if (G) G.buzz(c, L ? [50, 30, 80] : 20); if (L) c.flash(TT.sl, 0.05); }
+      else { c.sfx('arc_volley').sfx(i % 2 ? 'slash' : 'pike_thrust').shake(L ? 0.34 : 0.14).stop(L ? 0.06 : 0.02); if (G) G.buzz(c, L ? [50, 30, 80] : 20); if (L) c.flash(TT.sl, 0.05); }
       c.hits(function (x, y) { c.light(x, y, 24, L && big ? TT.fire : TT.sl, 0.5, 0.2); c.burst(x, y - 0.4, L && big ? [TT.fire, TT.tag, TT.dk] : [TT.st, TT.dk], L && big ? 8 : 3, { spd: 60, up: 30, life: 0.4, size: 2 }); }, 5); } });
 });
 
