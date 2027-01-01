@@ -703,23 +703,51 @@ function star4(g, x, y, r, c) { poly(g, [[x, y - r], [x + r * 0.3, y - r * 0.3],
     beat: function (c, i, L) { var pts = []; c.hits(function (tx, ty) { pts.push([tx, ty]); }, 6); if (!i && pts.length) c.fx('cw_whip', { x: c.ux, y: c.uy, pts: pts, orbit: big, dur: big ? 1.6 : 1.2 }); c.sfx('whip').shake(L ? 0.16 : 0.08); c.hits(function (tx, ty) { c.burst(tx, ty - 0.4, ['#ffe8a0', '#b06aff'], c.lite ? 1 : 3, { spd: 40, up: 20, life: 0.35 }); }, 6); } });
 });
 // ───────── 조커 · 꽃에서 터져 둥글게 번지는 웃음 연기 (장난스럽게) ─────────
-kind('jk_gas', { L: 0, draw: function (g, p, f, time, V, x, y) {
-  var a = env(f, 0.08, 0.15), t = V.calmN ? 0 : time, i, n = p.lean ? 8 : 16;
-  g.save(); g.globalAlpha = a * 0.3; ob(g, x, y + 2, 34, 17, '#7ad04a'); for (i = 0; i < n; i++) { var an = i * PI2 / n + t * 0.4, r = 10 + hs(i, 3) * 18; g.globalAlpha = a * 0.7; ob(g, x + cos(an) * r, y + 2 + sin(an) * r * 0.5 - 4, 13, 9, i % 2 ? '#7ad04a' : '#a87ad8'); }
-  for (i = 0; i < 6; i++) { var q = (t * 0.5 + i / 6) % 1, bx = x + (hs(i, 7) - 0.5) * 44, by = y - 8 - q * 30; g.globalAlpha = a * sin(PI * q); ob(g, bx, by, 6, 6, '#f4e8ff'); g.strokeStyle = '#5a2a8a'; g.lineWidth = 1.4; g.beginPath(); g.arc(bx, by + 0.6, 3.4, 0.2, PI - 0.2); g.stroke(); }      // 웃는 입 모양 거품
-  if (p.box) { var up = f > 0.85 ? 1 - u01((f - 0.85) / 0.15) : 1; g.globalAlpha = a; g.fillStyle = '#5a2a8a'; g.fillRect(x - 5, y - 10, 10, 10); g.fillStyle = '#7ad04a'; g.fillRect(x - 5, y - 10, 10, 2); g.globalAlpha = a * up; stroke(g, '#b0b0b8', 1, [[x, y - 10], [x - 2, y - 14], [x + 2, y - 17], [x, y - 20]]); ob(g, x, y - 23, 3.4, 3.4, '#f4e8ff'); }      // 깜짝 상자
-  g.restore();
+//   둘째 마당 다듬기: 보랏빛 꽃이 포물선으로 날아가 부풀고 (jk_flower), 펑 터지며 꽃잎과 색종이가 튄다 (jk_pop).
+//   연기는 세 겹의 뭉게구름으로 일렁이고 웃는 거품이 떠오른다 (jk_gas). 각성의 깜짝 상자는 용수철 위에서 까딱이다가 끝에 크게 터진다. 붓은 K.G
+var JKG = ['#3f7a2a', '#7ad04a', '#c8f0a0'], JKP = ['#4a2a78', '#a87ad8', '#e0c8ff'];
+function jkPetal(g, x, y, an, s, k) { fr(g, x, y, an, function () { ob(g, s * 0.9, 0, s * 1.05, s * 0.58, '#2a1448'); ob(g, s * 0.9, 0, s * 0.9, s * 0.45, k ? '#ff8ac8' : '#a87ad8'); ob(g, s * 0.7, -s * 0.12, s * 0.5, s * 0.16, '#f4e8ff'); }); }
+function jkFlower(g, x, y, s, rot) { var i; for (i = 0; i < 6; i++) jkPetal(g, x, y, rot + i * PI2 / 6, s, i % 2); ob(g, x, y, s * 0.62, s * 0.62, '#2a1448'); ob(g, x, y, s * 0.48, s * 0.48, '#ffe03a'); ob(g, x - s * 0.12, y - s * 0.14, s * 0.2, s * 0.16, '#fff8c0'); }
+kind('jk_flower', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 손에서 떠나 겨눈 적 위로 날아가며 부푸는 꽃
+  var G = K.G, q = V.calmN ? 1 : f, sx = p.sx * 16 + 8, sy = p.sy * 16 - 4, px = sx + (x - sx) * q, py = sy + (y - 12 - sy) * q - 22 * sin(PI * q), s = 3 + 5.5 * q * q;
+  G.shadow(g, sx + (x - sx) * q, sy + 12 + (y - sy) * q, 5, 0.3); G.glow(g, px, py, s * 2.6, '#a87ad8', 0.5 + 0.4 * q);
+  jkFlower(g, px, py, s * (1 + 0.12 * sin(f * 40) * q), f * 7);
 } });
-kind('jk_pop', { L: 1, draw: function (g, p, f, time, V, x, y) { var e = out(f), a = 1 - f, i; g.save(); for (i = 0; i < 8; i++) { var an = i * PI / 4; g.globalAlpha = a; fr(g, x + cos(an) * e * 18, y - 10 + sin(an) * e * 12, an, function () { ob(g, 0, 0, 4 * (1 - f) + 1, 2.4, i % 2 ? '#a87ad8' : '#ff8ac8'); }); } g.globalAlpha = a; ob(g, x, y - 10, 4 * (1 - e), 4 * (1 - e), '#ffe03a'); g.restore(); } });
+kind('jk_gas', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G, el = f * p.dur, a = Math.min(1, el / 0.25, (p.dur - el) / 0.8), t = V.calmN ? 0 : time, low = V.calmN || p.lean || V.fxK < 1, i, n = low ? 5 : 9, an, r, q, grow = out(u01(el / 0.4));
+  if (!(a > 0)) return;
+  G.soft(g, x, y + 4, 44 * grow, '#1c2a10', a * 0.45, 0.55); G.glow(g, x, y + 2, 34 * grow, '#7ad04a', a * 0.25, 0.55);
+  for (i = 0; i < n; i++) { an = i * PI2 / n + t * 0.25 + (i % 2) * 0.3; r = (12 + hs(i, 3) * 15) * grow; q = 0.35 + 0.3 * (0.5 + 0.5 * sin(t * 1.3 + i * 2.1));      // 일렁이는 뭉게구름 (적이 보이도록 옅게)
+    G.dust(g, x + cos(an) * r, y + 5 + sin(an) * r * 0.5, q, i * 7 + 1, a * 0.5, false, i % 2 ? JKG : JKP); }
+  if (!V.calmN) for (i = 0; i < (low ? 3 : 5); i++) { q = (t * 0.4 + i / 5) % 1; var bx = x + (hs(i, 7) - 0.5) * 44, by = y - 6 - q * 30, k = sin(PI * q);      // 웃는 거품
+    g.save(); g.globalAlpha = a * k; ob(g, bx, by, 6.6, 6.6, '#2a1448'); ob(g, bx, by, 5.6, 5.6, '#f4e8ff'); ob(g, bx - 1.6, by - 2, 2, 1.4, '#ffffff'); g.strokeStyle = '#5a2a8a'; g.lineWidth = 1.3; g.lineCap = 'round'; g.beginPath(); g.arc(bx, by + 0.4, 3.2, 0.25, PI - 0.25); g.stroke(); g.fillStyle = '#5a2a8a'; g.fillRect(bx - 2.2, by - 2, 1.2, 1.6); g.fillRect(bx + 1, by - 2, 1.2, 1.6); g.restore(); }
+  if (p.box) { var left = p.dur - el, sh = left < 1 && !V.calmN ? sin(el * 50) * 1.5 * (1 - left) : 0, bob = V.calmN ? 0 : sin(t * 5) * 2, up = Math.min(1, G.back(u01((el - 0.2) / 0.3)));      // 깜짝 상자: 끝이 다가오면 떤다
+    g.save(); g.translate(x + sh, y + 2); g.globalAlpha = a;
+    G.shadow(g, 0, 0, 9, 0.35 * a);
+    g.fillStyle = '#1a0c30'; g.fillRect(-8, -13, 16, 14); g.fillStyle = '#5a2a8a'; g.fillRect(-7, -12, 14, 12); g.fillStyle = '#8a4ac8'; g.fillRect(-7, -12, 5, 12); g.fillStyle = '#7ad04a'; g.fillRect(-7, -12, 14, 2.4); g.fillStyle = '#ffe03a'; g.fillRect(-1.2, -9, 2.4, 9);
+    g.strokeStyle = '#1a1a22'; g.lineWidth = 2.6; g.lineJoin = 'round'; g.beginPath(); g.moveTo(0, -12); for (i = 1; i <= 5; i++) g.lineTo((i % 2 ? 3 : -3), -12 - i * 2.6 * up); g.stroke(); g.strokeStyle = '#c8c8d4'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(0, -12); for (i = 1; i <= 5; i++) g.lineTo((i % 2 ? 3 : -3), -12 - i * 2.6 * up); g.stroke();
+    var hy = -12 - 14 * up - 3 + bob; ob(g, 0, hy, 5.4, 5.4, '#1a0c30'); ob(g, 0, hy, 4.4, 4.4, '#f4e8ff'); ob(g, 0, hy + 0.8, 1.6, 1.4, '#ff3a4a'); poly(g, [[-4.6, hy - 2.6], [0, hy - 10], [4.6, hy - 2.6]], '#1a0c30'); poly(g, [[-3.4, hy - 3], [0, hy - 8.6], [3.4, hy - 3]], '#7ad04a'); ob(g, 0, hy - 9.4, 1.5, 1.5, '#ffe03a');
+    g.restore(); if (left < 1 && !V.calmN) G.glow(g, x, y - 10, 16 + 10 * (1 - left), '#ffe03a', (1 - left) * 0.6); }
+} });
+kind('jk_pop', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 펑: 꽃잎과 색종이, 두 빛깔 연기 고리. 큰 것은 깜짝 상자가 터질 때
+  var G = K.G, el = f * p.dur, e = out(u01(el / 0.45)), a = 1 - u01((el - 0.3) / 0.4), low = V.calmN || V.lite || V.fxK < 1, i, an, R = p.big ? 46 : 30, q;
+  q = u01(el / 0.5); G.ring(g, x, y, 6 + R * out(q), '#7ad04a', (1 - q) * 0.9, { w: 3.4 * (1 - q) + 0.8, sq: 0.55 });
+  q = u01((el - 0.07) / 0.5); if (q > 0) G.ring(g, x, y, 4 + R * 0.7 * out(q), '#a87ad8', (1 - q) * 0.8, { w: 2.2, sq: 0.55 });
+  if (el < 0.3 && !V.calmN) { q = el / 0.3; G.glow(g, x, y - 10, (p.big ? 30 : 20) * (0.5 + q), '#ffe03a', (1 - q) * 0.8); G.flare(g, x, y - 10, (p.big ? 22 : 15) * (0.6 + q), '#fff8c0', 1 - q, 0.3); }
+  if (a > 0) { g.save(); g.globalAlpha = a; for (i = 0; i < (low ? 5 : p.big ? 10 : 7); i++) { an = i * PI2 / (p.big ? 10 : 7) + 0.3; jkPetal(g, x + cos(an) * e * R * 0.8, y - 10 + sin(an) * e * R * 0.5 - 10 * sin(PI * e) + 14 * el * el, an + el * 6, 3.4 * (1 - 0.4 * e) + 1, i % 2); } g.restore(); }
+  (p.pts || []).forEach(function (b, k) { var h = u01(el / 0.42); if (h < 1) G.hit(g, b[0], b[1] - 5, p.big ? 18 : 15, h, k % 2 ? '#a87ad8' : '#7ad04a', k + 3); });
+  q = u01((el - 0.1) / (p.dur - 0.1)); if (q > 0 && !V.calmN) G.drift(g, x, y + 10, R * 2.2, 60, time * 0.9, 9, ['#7ad04a', '#a87ad8', '#ffe03a', '#ff8ac8'], low ? 8 : p.big ? 22 : 14, Math.min(1, (1 - q) * 1.8), { s: 2.4, fall: 0.5, sway: 6 });      // 색종이
+} });
 [false, true].forEach(function (big) {
   var Z = DS.SKILLS[DS.wiUlt('joker', big)].zone;
   K.reg('joker', big, { motion: big ? '연기 속 깜짝 상자 터뜨리기' : '꽃을 터뜨려 웃음 연기 퍼뜨리기',
-    cast: function (c) { start(c, '#7ad04a', 'back'); c.sfx('magic'); },
-    beat: function (c) { var t = tgt(c).q; c.fx('jk_pop', { x: t[0], y: t[1], dur: 0.6 }); c.sfx('poison').shake(0.14); },
+    cast: function (c) { var B = start(c, '#7ad04a', 'back'), t = tgt(c).q, s = c.dx < -0.01 ? -1 : 1; c.sfx('magic');
+      c.jkAll = [c.fx('jk_flower', { x: t[0], y: t[1], sx: c.ux, sy: c.uy, dur: B[0] }), c.fx('sk2_say', { x: c.ux, y: c.uy, tid: c.u.id, lx: c.ux, ly: c.uy, T: '하하하!', s: s, c: ['#2a1448', '#f4e8ff', '#5a2a8a'], dur: 0.8 })]; K.G.buzz(c, 12); },
+    beat: function (c) { var t = tgt(c).q, pts = []; c.hits(function (tx, ty) { pts.push([tx * 16 + 8, ty * 16 + 8]); }, 6); c.fx('jk_pop', { x: t[0], y: t[1], pts: pts, dur: 1.8 }); c.sfx('poison').boom('boom').shake(0.24).stop(0.05).flash('#f4e8ff', 0.06); K.G.buzz(c, [60, 30, 90]); },
     zone: function (c, e) { var t = [c.cx, c.cy]; c.fx('jk_gas', { x: t[0], y: t[1], box: big, lean: c.lite, dur: Z.dur + 0.3 }); },
-    zoneEnd: function (c) { if (big) { c.fx('jk_pop', { x: c.cx, y: c.cy, dur: 0.7 }); c.sfx('slam').shake(0.2); } } });
+    zoneEnd: function (c) { if (big) { c.fx('jk_pop', { x: c.cx, y: c.cy, big: 1, dur: 2.2 }); c.sfx('slam').boom('quakeHit').shake(0.4).stop(0.07).flash('#fff8c0', 0.09); K.G.buzz(c, [80, 40, 150]); } },
+    cancel: function (c) { (c.jkAll || []).forEach(function (o) { if (o) o.dur = 0; }); } });
 });
-
 // ───────── 카라 · 예고하는 동안 하늘에서 붉은 꼬리를 끌며 곧장 내리꽂히는 망토의 사람 (예고 시간 내내 보인다)
 kind('ka_ring', { L: 0, draw: function (g, p, f, time, V, x, y) { var a = env(f, 0.1, 0.05); g.save(); g.globalAlpha = a * 0.85; g.strokeStyle = '#ff3a3a'; g.lineWidth = 2; g.beginPath(); g.ellipse(x, y + 4, 34, 16, 0, 0, PI2); g.stroke(); g.globalAlpha = a * 0.22; ob(g, x, y + 4, 34 * f, 16 * f, '#ff3a3a'); g.restore(); } });
 kind('ka_dive', { L: 1, draw: function (g, p, f, time, V, x, y) {
