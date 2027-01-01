@@ -412,32 +412,43 @@ kind('hg_break', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
 // ───────── 뱌쿠야 · 칼날이 흩어진 분홍 꽃잎 ─────────
 //   둘째 마당 다듬기: 거꾸로 든 칼이 땅으로 스미며 물결이 번지고 (bk_blade), 크고 또렷한 꽃잎이 빛을 머금고 휘돈다 (bk_petals).
 //   박자마다 꽃잎의 고리가 밖으로 밀려 나가며 맞은 자리가 번쩍이고 (bk_cut), 끝 박자 뒤에는 꽃잎이 천천히 내려앉는다. 붓은 K.G
+//   둘째 마당 다시 그리기: 칼날이 끝에서부터 꽃잎으로 풀려 나오고, 성긴 큰 꽃잎 대신 잔 꽃잎이 빛나는 띠 위를 강처럼 흐른다. 맞은 적에게는 함께 쓰던 타격 조각 대신
+//   여러 갈래의 가는 칼자국이 남고, 끝난 뒤에는 꽃잎이 땅에 내려앉아 남았다 사라진다 (이 영웅만의 여운)
 function bkPetal(g, x, y, rot, s, k) { fr(g, x, y, rot, function () { g.fillStyle = '#7a2a4a'; g.beginPath(); g.ellipse(0, 0, s * 1.15, s * 0.62, 0, 0, PI2); g.fill(); g.fillStyle = k ? '#ffb0c8' : '#ff8ab0'; g.beginPath(); g.ellipse(0, 0, s, s * 0.48, 0, 0, PI2); g.fill(); g.fillStyle = '#fff0f4'; g.beginPath(); g.ellipse(-s * 0.25, -s * 0.1, s * 0.5, s * 0.16, 0, 0, PI2); g.fill(); }); }
-kind('bk_blade', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
-  var G = K.G, sink = u01(f / 0.75), a = 1 - u01((f - 0.7) / 0.3), L = 26 * (1 - sink), q;
-  q = u01(f * 1.4); G.ring(g, x + p.s * 8, y + 6, 4 + 22 * out(q), '#ffb0c8', (1 - q) * 0.8, { w: 1.6, sq: 0.45 }); q = u01(f * 1.4 - 0.35); if (q > 0) G.ring(g, x + p.s * 8, y + 6, 4 + 16 * out(q), '#fff0f4', (1 - q) * 0.7, { w: 1.2, sq: 0.45 });      // 칼이 스미는 자리의 물결
-  if (L > 1) { g.save(); g.globalAlpha = a; g.fillStyle = '#14101a'; g.fillRect(x + p.s * 8 - 1.8, y + 6 - L - 9, 3.6, L + 9); g.fillStyle = '#c8d0e0'; g.fillRect(x + p.s * 8 - 1, y + 6 - L, 2, L); g.fillStyle = '#ffffff'; g.fillRect(x + p.s * 8 - 1, y + 6 - L, 0.7, L); g.fillStyle = '#3a2a3a'; g.fillRect(x + p.s * 8 - 1.2, y + 6 - L - 8, 2.4, 7); g.fillStyle = '#e8c84a'; g.fillRect(x + p.s * 8 - 3, y + 6 - L - 1.6, 6, 1.6); g.restore(); G.glow(g, x + p.s * 8, y + 4, 8, '#ffb0c8', a * 0.8); }
+function bkPet(g, x, y, rot, s, k, a) { if (!(a > 0)) return; g.save(); g.translate(x, y); g.rotate(rot); g.globalAlpha = a; g.fillStyle = '#7a2a4a'; g.beginPath(); g.ellipse(0, 0, s * 1.2, s * 0.66, 0, 0, PI2); g.fill(); g.fillStyle = k === 0 ? '#fff0f4' : k === 1 ? '#ffb0c8' : '#ff8ab0'; g.beginPath(); g.ellipse(0, -s * 0.06, s, s * 0.46, 0, 0, PI2); g.fill(); g.restore(); }      // 작은 꽃잎 하나
+kind('bk_blade', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 거꾸로 든 칼: 끝에서부터 꽃잎으로 흩어진다
+  var G = K.G, go = u01(f / 0.8), a = 1 - u01((f - 0.85) / 0.15), L = 28 * (1 - go), bx = x + p.s * 8, by = y + 7, i, q;
+  q = u01(f * 1.4); G.ring(g, bx, by, 4 + 22 * out(q), '#ffb0c8', (1 - q) * 0.8, { w: 1.6, sq: 0.45 });
+  g.save(); g.globalAlpha = a; g.fillStyle = '#14101a'; g.fillRect(bx - 1.6, by - 39, 3.2, 9); g.fillStyle = '#3a2a3a'; g.fillRect(bx - 1, by - 38.4, 2, 8); g.fillStyle = '#e8c84a'; g.fillRect(bx - 3.4, by - 30.4, 6.8, 1.8);      // 자루와 코등이
+  if (L > 1) { g.fillStyle = '#14101a'; g.fillRect(bx - 1.8, by - 29, 3.6, L + 1); g.fillStyle = '#c8d0e0'; g.fillRect(bx - 1, by - 28.6, 2, L); g.fillStyle = '#ffffff'; g.fillRect(bx - 1, by - 28.6, 0.7, L); } g.restore();
+  if (!V.calmN) for (i = 0; i < 9; i++) { var t0 = i / 9 * 0.75, d = f - t0; if (d <= 0) continue; var u = u01(d / 0.45), sy = by - 28.6 + 28 * (1 - t0 / 0.75), an = hs(i, 3) * PI2 + u * 3; bkPet(g, bx + cos(an) * 12 * out(u) * p.s, sy - 14 * u + sin(an) * 4, an + u * 5, 2.4, i % 3, (1 - u * u) * a + (1 - a) * (1 - u)); }      // 칼날이 풀려 나온 꽃잎
+  if (L > 1) G.glow(g, bx, by - 28 + L, 6, '#ffb0c8', a * 0.8);
 } });
-kind('bk_petals', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
-  var G = K.G, el = f * p.dur, a = Math.min(1, el / 0.2, (p.dur - el) / 0.8), n = p.lean ? 9 : 18, i, laps = p.laps, ff = u01(el / p.spin), settle = u01((el - p.spin) / (p.dur - p.spin));
+kind('bk_petals', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 둘레를 휘도는 꽃잎의 강: 빛나는 띠 위에 잔 꽃잎이 촘촘히 흐르고, 끝난 뒤에는 땅에 내려앉아 남는다
+  var G = K.G, el = f * p.dur, a = Math.min(1, el / 0.2, (p.dur - el) / 0.7), n = p.lean ? 16 : 40, i, laps = p.laps, ff = u01(el / p.spin), settle = u01((el - p.spin) / 0.7), t = V.calmN ? 0 : time, head = ff * laps * PI2;
   if (!(a > 0)) return;
-  G.soft(g, x, y + 5, 46, '#2a1420', a * 0.4 * (1 - settle), 0.5); G.glow(g, x, y + 2, 36, '#ffb0c8', a * 0.18 * (1 - settle), 0.55);
-  for (i = 0; i < n; i++) { var q = ff * laps + i / n, an = q * PI2, r = (20 + hs(i, 3) * 18 + sin(q * 7) * 4) * (1 + settle * 0.4), px = x + cos(an) * r, py = y - 8 + sin(an) * r * 0.5 - hs(i, 5) * 12 * (1 - settle) + settle * 14;
-    if (!V.calmN && i % 3 === 0) G.glow(g, px, py, 7, '#ffb0c8', a * 0.5);
-    g.save(); g.globalAlpha = a; bkPetal(g, px, py, an + i + (V.calmN ? 0 : time * 2), 3.6 + 1.6 * hs(i, 7), i % 3); g.restore(); }
+  G.soft(g, x, y + 5, 46, '#2a1420', a * 0.4 * (1 - settle), 0.5); G.glow(g, x, y + 2, 36, '#ffb0c8', a * 0.16 * (1 - settle), 0.55);
+  if (settle < 1 && !V.calmN) { g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; [[9, '#ff5a90', 0.14], [4, '#ffb0c8', 0.3]].forEach(function (C) { g.strokeStyle = C[1]; g.lineWidth = C[0]; g.globalAlpha = a * C[2] * (1 - settle); g.beginPath(); g.ellipse(x, y - 6, 31, 15.5, 0, head - 4.2, head); g.stroke(); }); g.restore(); }      // 꽃잎의 강이 남기는 빛나는 띠
+  for (i = 0; i < n; i++) { var lag = hs(i, 2) * 4.2, an = head - lag, band = (hs(i, 3) - 0.5), r = 31 + band * 16 + sin(an * 3 + i) * 2, lift = (hs(i, 5) - 0.3) * 10, gx = x + cos(an) * r * (1 + settle * 0.25), gy = y + 6 + sin(an) * r * 0.5 * (1 + settle * 0.25), px = gx, py = gy - 12 * (1 - settle) - lift * (1 - settle);
+    if (ff * laps * PI2 < lag) continue;      // 아직 풀려 나오지 않은 꽃잎
+    bkPet(g, px, py, settle < 1 ? an + i + t * 3 : hs(i, 7) * PI, 1.9 + 1.5 * hs(i, 6), i % 3, a * (settle < 1 ? 1 : 0.8) * (1 - lag / 6)); }
 } });
-kind('bk_cut', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
-  var G = K.G, el = f * p.dur, q = u01(el / 0.5), i, an, n = w4low(V) ? 5 : 10;
+kind('bk_cut', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 박자: 밖으로 밀려 나가는 꽃잎의 고리, 맞은 적마다 여러 갈래의 가는 칼자국 (천 개의 칼날)
+  var G = K.G, el = f * p.dur, q = u01(el / 0.5), i, an, n = w4low(V) ? 6 : 14;
   G.ring(g, x, y + 2, 12 + 40 * out(q), '#ffb0c8', (1 - q) * 0.9, { w: 3 * (1 - q) + 0.8, sq: 0.5 });
-  if (q < 1) { g.save(); g.globalAlpha = 1 - q * q; for (i = 0; i < n; i++) { an = i / n * PI2 + p.n; bkPetal(g, x + cos(an) * (14 + 40 * out(q)), y - 4 + sin(an) * (14 + 40 * out(q)) * 0.5, an + q * 4, 3.4, i % 2); } g.restore(); }      // 밖으로 밀려 나가는 꽃잎의 고리
-  (p.pts || []).forEach(function (b, k) { w4pop(g, V, b, u01(el / 0.42), '#ffb0c8', p.fin, k); });
+  if (q < 1) for (i = 0; i < n; i++) { an = i / n * PI2 + p.n; bkPet(g, x + cos(an) * (14 + 40 * out(q)), y - 4 + sin(an) * (14 + 40 * out(q)) * 0.5, an + q * 4, 2.6, i % 3, 1 - q * q); }
+  (p.pts || []).forEach(function (b, k) { var h = u01(el / 0.42), m = p.fin ? 4 : 2; if (h >= 1) return; g.save(); g.lineCap = 'round';
+    for (i = 0; i < m; i++) { var d = u01(h * 2.2 - i * 0.22); if (d <= 0) continue; var sa = hs(i, k + p.n * 3 + 2) * PI, len = 5.5 + 3 * hs(i, 4), cx2 = b[0] + (hs(i, 5) - 0.5) * 8, cy2 = b[1] - 6 + (hs(i, 6) - 0.5) * 8, g0 = out(d);
+      [['#7a2a4a', 2.6, 0.6], ['#ffb0c8', 1.5, 1], ['#fff0f4', 0.6, 1]].forEach(function (C) { g.strokeStyle = C[0]; g.lineWidth = C[1]; g.globalAlpha = (1 - h * h) * C[2]; g.beginPath(); g.moveTo(cx2 - cos(sa) * len, cy2 - sin(sa) * len); g.lineTo(cx2 - cos(sa) * len + cos(sa) * 2 * len * g0, cy2 - sin(sa) * len + sin(sa) * 2 * len * g0); g.stroke(); }); }
+    g.restore(); if (!V.calmN) for (i = 0; i < 2; i++) { var fa = hs(i, k + 7) * PI2; bkPet(g, b[0] + cos(fa) * 12 * out(h), b[1] - 8 + sin(fa) * 8 * out(h) - 6 * sin(PI * h), fa + h * 6, 2.2, i, 1 - h * h); } });
+  if (p.fin && !V.calmN) { q = u01(el / 0.6); for (i = 0; i < (w4low(V) ? 6 : 14); i++) { var up = u01(q * 1.3 - hs(i, 3) * 0.3); if (up <= 0 || up >= 1) continue; an = hs(i, 4) * PI2 + up * 5; bkPet(g, x + cos(an) * (16 - 10 * up), y - 6 - 70 * up * up + sin(an) * 4, an, 2.4, i % 3, 1 - up * up); } }      // 끝 박자: 쓰는 이가 꽃잎에 섞여 떠오른다
 } });
 [false, true].forEach(function (big) {
   K.reg('byakuya', big, { motion: big ? '꽃잎 두 바퀴와 칼 기둥 셋' : '칼날을 꽃잎으로 흩어 기둥 세우기',
-    cast: function (c) { var B = start(c, '#ffb0c8', 'sink'), Z = B[B.length - 1]; c.sfx('wind'); c.bkAll = [c.fx('bk_blade', { x: c.ux, y: c.uy, s: c.dx < -0.01 ? -1 : 1, dur: Math.min(0.5, B[0]) }), c.fx('bk_petals', { x: c.ux, y: c.uy, laps: big ? 2 : 1.2, lean: c.lite, spin: Z + 0.3, dur: Z + 1.9, d: Math.min(0.3, B[0] * 0.6) })]; K.G.buzz(c, 12); },
+    cast: function (c) { var B = start(c, '#ffb0c8', 'sink'), Z = B[B.length - 1]; c.sfx('wind'); c.bkAll = [c.fx('bk_blade', { x: c.ux, y: c.uy, s: c.dx < -0.01 ? -1 : 1, dur: Math.min(0.6, B[0] + 0.1) }), c.fx('bk_petals', { x: c.ux, y: c.uy, laps: big ? 2.4 : 1.6, lean: c.lite, spin: Z + 0.25, dur: Z + 2.4, d: Math.min(0.25, B[0] * 0.5) })]; K.G.buzz(c, 12); },
     cancel: function (c) { (c.bkAll || []).forEach(function (o) { if (o) o.dur = 0; }); },
-    beat: function (c, i, L) { c.fx('bk_cut', { x: c.ux, y: c.uy, pts: w4pts(c, 8), n: i, fin: L, dur: L ? 0.7 : 0.55 });
-      c.sfx(L ? 'blink' : 'slash').shake(L ? 0.26 : 0.12).stop(L ? 0.05 : 0.025); K.G.buzz(c, L ? [60, 30, 110] : 24); if (L) c.flash('#fff0f4', 0.05); burstAll(c, ['#ffb0c8', '#fff0f4'], 3); } });
+    beat: function (c, i, L) { (c.bkAll = c.bkAll || []).push(c.fx('bk_cut', { x: c.ux, y: c.uy, pts: w4pts(c, 8), n: i, fin: L, dur: L ? 0.8 : 0.55 }));
+      c.sfx(L ? 'blink' : 'slash').shake(L ? 0.26 : 0.12).stop(L ? 0.05 : 0.025); K.G.buzz(c, L ? [60, 30, 110] : 24); if (L) c.flash('#ffb0c8', 0.04); burstAll(c, ['#ffb0c8', '#fff0f4'], 3); } });
 });
 
 // ───────── 우노하나 · 아군 위를 낮게 나는 초록빛 큰 가오리 ─────────
