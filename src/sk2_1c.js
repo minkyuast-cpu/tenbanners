@@ -399,9 +399,14 @@ function shBurst(g, p, f, time, V, x, y) {
 }
 X.kind('sh_steam_go', { L: 1, ink: true, draw: shBurst });
 X.kind('sh_burst', { L: 1, ink: true, draw: shBurst });
+// 8.9.32 잔손질: 얼음과 불이 만난 자리에서 피어오르는 김과 퍼지는 고리 (여운). 그림은 그대로 두고 끝만 더했다
+X.kind('sh_steam', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) { var B = K.G, el = f * p.dur, S2 = p.big ? 1.3 : 1, i, q; if (!B) return;
+  if (el < 0.7) { q = el / 0.7; B.ring(g, x, y + 4, (10 + 64 * B.out(q)) * S2, SH.iw, (1 - q) * (1 - q), { w: 3.4 * (1 - q) + 0.6 }); if (el > 0.08) B.ring(g, x, y + 4, (8 + 46 * B.out((el - 0.08) / 0.62)) * S2, SH.fy, (1 - q) * 0.7, { w: 2 }); }
+  for (i = 0; i < (V.lite ? 2 : 5); i++) { q = u01((el - i * 0.09) / (p.dur - 0.5)); if (q <= 0) continue; B.dust(g, x + (i - 2) * 13 * S2, y - 4 - 26 * q, q, 31 + i, 0.5 * (1 - q * q), false, ['#9ab0c4', '#dfeaf4', '#ffffff']); }
+  if (!V.lite && el < 0.8) B.sparks(g, x, y - 8, el / 0.8, 7, SH.fy, { n: 12, r: 46 * S2, up: 0.9, len: 8 }); } });
 both(function (big) { K.reg('shoto', big, { motion: big ? '얼음 산에 불씨를 대어 터뜨리기' : '땅을 반으로 갈라 얼리고 태우기',
   cast: function (c) {
-    open(c).dim(c.Z + 0.3).castPose(SH.i).pose('sink', 0.4, 3).sfx('iceShot');
+    open(c).dim(c.Z + 1).castPose(SH.i).pose('sink', 0.4, 3).sfx('iceShot'); if (K.G) K.G.buzz(c, 16);
     c.shDir = c.cx < c.u.x ? -1 : 1;
     c.sh = c.fx(big ? 'sh_berg' : 'sh_run', { x: big ? c.cx : c.ux, y: big ? c.cy : c.uy, tx: big ? c.ux : c.cx, ty: big ? c.uy : c.cy, owner: c.u, dir: c.shDir, go: c.T[0], hit: c.Z, dur: c.Z + 0.25 });
   },
@@ -409,10 +414,10 @@ both(function (big) { K.reg('shoto', big, { motion: big ? '얼음 산에 불씨�
   beat: function (c, i, L) {
     if (L) {
       if (c.sh) c.sh.dur = 0;
-      c.fx('sh_burst', { x: c.cx, y: c.cy, big: big, dir: c.shDir, dur: big ? 0.96 : 0.64 });
+      c.fx('sh_burst', { x: c.cx, y: c.cy, big: big, dir: c.shDir, dur: big ? 0.96 : 0.64 }); c.fx('sh_steam', { x: c.cx, y: c.cy, big: big, dur: 2 }); c.flash(SH.iw, 0.08); if (K.G) K.G.buzz(c, [80, 40, 150]); if (!c.calm) c.at(0.3, function (c2) { c2.shake(0.14); });
       if (big) { bang(c, true, 'boom', c.cx, c.cy, SH.iw, [SH.f, SH.i, SH.fy], -PI / 2, 3); c.sfx('iceBreak'); return; }
     }
-    c.boom(i ? 'fire' : 'freeze').shake(0.2).stop(0.04); chips(c, i ? [SH.f, SH.fy] : [SH.i, SH.iw], 5); c.light(c.cx + (i ? 1.4 : -1.4) * c.shDir, c.cy, 32, i ? SH.f : SH.i, 0.6, 0.4);
+    c.boom(i ? 'fire' : 'freeze').shake(L ? 0.32 : 0.2).stop(L ? 0.07 : 0.04); if (!L && K.G) K.G.buzz(c, 26); chips(c, i ? [SH.f, SH.fy] : [SH.i, SH.iw], 5); c.light(c.cx + (i ? 1.4 : -1.4) * c.shDir, c.cy, 32, i ? SH.f : SH.i, 0.6, 0.4);
   }
 }); });
 
