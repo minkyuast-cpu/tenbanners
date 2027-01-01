@@ -394,7 +394,7 @@ both('sauron', function (big) {
 // ── 보로미르 (8.9.32 다듬기, 붓은 K.G): 상아빛 큰 뿔나팔, 앞으로 굵게 퍼지는 세 겹 소리 물결, 싸움터를 넘어가는 금빛 고리. 각성은 뒤에 하얀 성벽이 선다 ──
 var BO = { i: '#efe2c0', id: '#a88c5a', il: '#fffaf0', y: '#e8c86a', yl: '#fff4d0', k: '#1c140a' };
 kind('br_horn', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
-  var G = K.G; if (!G) return; var o = follow(V, p), a = fade(f, 0.05, 0.2), t = p.t, i, n = p.big ? 5 : 3, blow = p.bat != null ? t - p.bat : -1, hx = o[0] + 3 * p.s, hy = o[1] - 12, q, R, mx = hx + p.s * 27, my = hy - 5, an = p.s > 0 ? -0.18 : PI + 0.18;
+  var G = K.G; if (!G) return; var o = follow(V, p), a = fade(f, 0.05, 0.2), t = p.t, i, n = p.big ? 5 : 3, blow = p.bat != null ? t - p.bat : -1, hx = o[0] + 3 * p.s, hy = o[1] - 12, q, R, mx = hx + p.s * 22, my = hy - 9, an = p.s > 0 ? -0.18 : PI + 0.18;
   g.globalAlpha *= a;
   G.soft(g, o[0], o[1] + 6, 28, '#14100a', 0.5, 0.5); G.glow(g, o[0], o[1] + 6, 30, BO.y, 0.3, 0.5);
   if (blow >= 0) {
@@ -403,7 +403,7 @@ kind('br_horn', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
     for (i = 0; i < 3; i++) { q = u01((blow - i * 0.12) / 0.9); if (q > 0 && q < 1) G.ring(g, o[0], o[1] + 6, 10 + 150 * out(q), i % 2 ? BO.yl : BO.y, (1 - q) * (1 - q), { w: (5 - i) * (1 - q) + 1 }); }
     if (blow < 0.2) G.glow(g, mx, my, 34, BO.yl, (1 - blow / 0.2) * 0.8);
   }
-  g.save(); g.translate(hx, hy); g.scale(p.s * 1.35, 1.35); g.rotate(-0.12 - (blow >= 0 && blow < 0.3 ? 0.1 * sin(blow / 0.3 * PI) : 0));      // 뿔나팔: 어두운 테 · 상아빛 · 밝은 면, 금테 둘
+  g.save(); g.translate(hx, hy); g.scale(p.s * 1.05, 1.05); g.rotate(-0.3 - (blow >= 0 && blow < 0.3 ? 0.12 * sin(blow / 0.3 * PI) : 0)); g.transform(1, 0, -0.18, 1, 0, 0);      // 뿔나팔: 어두운 테 · 상아빛 · 밝은 면, 금테 둘
   g.fillStyle = BO.k; g.beginPath(); g.moveTo(-1, -2.2); g.quadraticCurveTo(10, -7.4, 19, -11); g.lineTo(21.4, 4.4); g.quadraticCurveTo(10, 3.4, -1, 3.2); g.closePath(); g.fill();
   g.fillStyle = BO.id; g.beginPath(); g.moveTo(0, -1); g.quadraticCurveTo(10, -6, 18, -9); g.lineTo(20, 3); g.quadraticCurveTo(10, 2, 0, 2); g.closePath(); g.fill();
   g.fillStyle = BO.i; g.beginPath(); g.moveTo(0, -1); g.quadraticCurveTo(10, -6, 18, -9); g.lineTo(19, -2); g.quadraticCurveTo(10, -1, 0, 0.6); g.closePath(); g.fill();

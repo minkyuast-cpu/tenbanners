@@ -386,10 +386,10 @@ kind('al_circle', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
   if (p.at.length) G.crack(g, x, y - 4, R * 0.6, 7, 0.85, col);
 } });
 kind('al_armor', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 등 뒤의 커다란 갑옷 그림자 (얼굴 없이 투구의 두 눈빛만): 둥근 어깨와 몸통, 테의 빛
-  var G = K.G, o = follow(V, p), a = fade(f, 0.12, 0.3) * 0.5, up = V.calmN ? 1 : out(u01(p.t / 0.4)), i;
+  var G = K.G, o = follow(V, p), a = fade(f, 0.12, 0.3) * 0.4, up = V.calmN ? 1 : out(u01(p.t / 0.4)), i;
   g.translate(o[0], o[1] + 4 + 10 * (1 - up)); if (G) G.glow(g, 0, -30, 40, p.big ? AL.r : AL.b, 0.35 * a * 2);
   g.globalAlpha *= a; g.scale(1.1, 1.1);
-  for (i = 0; i < 2; i++) { g.fillStyle = i ? '#7a7a8a' : AL.k; var m = i ? 0 : 1.6;
+  for (i = 0; i < 2; i++) { g.fillStyle = i ? '#5a6078' : (p.big ? '#b83a3a' : '#7ac0f0'); var m = i ? 0 : 1.6;      // 바깥 테는 연성진의 빛깔로 (잿빛 덩어리로 보이지 않게)
     g.beginPath(); g.moveTo(-15 - m, 0); g.quadraticCurveTo(-21 - m, -18, -18 - m, -30); g.quadraticCurveTo(-24 - m, -38 - m, -12, -42 - m); g.lineTo(12, -42 - m); g.quadraticCurveTo(24 + m, -38 - m, 18 + m, -30); g.quadraticCurveTo(21 + m, -18, 15 + m, 0); g.closePath(); g.fill();
     g.beginPath(); g.moveTo(-7.5 - m, -40); g.quadraticCurveTo(-8 - m, -54 - m, 0, -56 - m); g.quadraticCurveTo(8 + m, -54 - m, 7.5 + m, -40); g.closePath(); g.fill(); }
   g.fillStyle = '#b4b4c4'; g.beginPath(); g.moveTo(-13, -4); g.quadraticCurveTo(-18, -18, -15, -30); g.quadraticCurveTo(-18, -37, -10, -40); g.lineTo(-2, -40); g.quadraticCurveTo(-6, -22, -4, -4); g.fill(); g.beginPath(); g.moveTo(-6, -41); g.quadraticCurveTo(-6.4, -52, -1, -54); g.lineTo(-1, -41); g.fill();
