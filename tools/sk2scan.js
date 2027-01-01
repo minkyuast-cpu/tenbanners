@@ -11,10 +11,11 @@ module.exports = async (page, shot, L, env) => {
   for (let i = 0; i < list.length; i += 20) {
     const part = list.slice(i, i + 20);
     const r = await page.evaluate(([part, secs]) => {
-      const out = [], mute = {}; DS.G.quiet = true;
+      const out = [], mute = {}; DS.G.quiet = true; let cur = '';
+      if (DS.Audio && DS.Audio.sk && !DS.Audio.sk._scan) { const sk0 = DS.Audio.sk; DS.Audio.sk = function (n) { if (typeof n === 'string' && !DS.Audio.has(n)) (window._scanMute || (window._scanMute = {}))[window._scanCur + ' ' + n] = 1; }; DS.Audio.sk._scan = 1; }      // c.boom( ) 은 이 길로 소리를 낸다
       for (const id of part) for (const aw of [0, 1]) {
         const sid = 'w_' + id + (aw ? '_x' : ''), w = DS.WI[id]; if (!w || !DS.SKILLS[sid]) continue;
-        let cv = null;
+        let cv = null; window._scanCur = sid;
         try {
           const r = DS.skillSample(w.cls, w, sid, !!aw); cv = document.createElement('canvas'); cv.className = 'px'; cv.style.cssText = 'position:fixed;left:0;top:0;width:390px;height:300px'; document.body.appendChild(cv);
           const v = new DS.View(cv); v.setScene(r.sim, { rows: r.rows, theme: 'grass', seed: 61, pois: [], decor: [] }); v.trans = null; v.focus = null; v.sfx = n => { if (typeof n === 'string' && DS.Audio && DS.Audio.has && !DS.Audio.has(n)) mute[sid + ' ' + n] = 1; }; v.W = 390; v.H = 300;
@@ -24,7 +25,8 @@ module.exports = async (page, shot, L, env) => {
         } catch (x) { out.push(sid + ' ' + String(x && x.stack || x).split('\n').slice(0, 2).join(' @ ').slice(0, 220)); }
         if (cv) cv.remove();
       }
-      return { out, mute: Object.keys(mute) };
+      const m2 = Object.keys(window._scanMute || {}); window._scanMute = {};
+      return { out, mute: Object.keys(mute).concat(m2) };
     }, [part, secs]);
     bad.push(...r.out); mute.push(...r.mute);
   }
