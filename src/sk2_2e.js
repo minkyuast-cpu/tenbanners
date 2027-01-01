@@ -1341,39 +1341,36 @@ two('goni',function(id,big,B) { reg(id,big,{
 // ───────── 아귀 ─────────
 var AG = { ink:'#170f24', red:'#ed2940', dark:'#83142e', y:'#ffca51', w:'#fff4ce', cold:'#86eeff', ice:'#13789d' }, agFaces = [];
 // 해와 소나무, 달과 물결, 매화. 작은 옻칠 패의 금박과 그림은 처음 한 번만 찍어 둔다.
-function agCard(g,k,x,y,rot,z,turn) {
-  var a=AG, d=a.ink, r=a.red, j=a.y, w=a.w, b=agFaces[k], h, i, v;
-  function box(c,x,y,u,v) { h.fillStyle=c; h.fillRect(x,y,u,v); }
+function agCard(g,k,x,y,rot,z,turn) {      // 8.9.43 붓으로 다시 그렸다 (도트 패를 걷었다): 네 배 크기로 한 번 구워 두고 줄여 찍는다. 옻칠 테와 금박 띠, 둥근 그림 (0 뒷면 · 1 해와 소나무 · 2 달과 물결 · 3 매화 · 4 붉은 뒷면)
+  var a=AG, b=agFaces[k], h, i, q;
   if (!b) {
-    b=agFaces[k]=document.createElement('canvas'); b.width=18; b.height=26; h=b.getContext('2d');
-    box(d,1,0,16,26); box(d,0,1,18,24); box(a.dark,1,1,16,24); box(j,1,1,16,23);
-    box(w,2,1,12,1); box(w,1,2,1,17); box(a.dark,2,2,14,21);
-    box([r,w,'#252557',w,d][k],3,3,12,19);
-    if (k===1) {
-      box(r,6,5,7,5); box(r,7,4,5,7); box('#ff7146',7,5,3,1); box(w,3,9,5,1);
-      for(i=0;i<6;i++) { box(d,10-i,10+i*2,2,3); box('#095954',4+i%2*4,11+i*2,6,2); }
-      box('#2b9171',4,11,4,1); box('#2b9171',10,15,3,1); box(d,3,20,12,2);
-    } else if (k===2) {
-      box(j,5,6,8,5); box(j,6,5,6,7); box(w,6,6,5,4); box('#252557',8,4,6,5);
-      box(w,13,11,1,1); box(w,4,4,1,1);
-      for(i=0;i<4;i++) { box(a.ice,3+3*i,14-i%2,3,8); box(a.cold,3+3*i,15+i%2,3,1); box(d,3+3*i,18-i%2,3,2); }
-      box(w,6,20,4,1);
-    } else if (k===3) {
-      for(i=0;i<6;i++) box(d,3+2*i,19-i*2,2,3);
-      box(d,7,9,1,9); box(r,5,5,4,8); box(r,3,7,8,4); box(a.dark,5,8,5,3); box(j,6,8,2,2);
-      box('#ffabb3',5,6,2,1); box(r,10,13,4,6); box(r,9,14,6,3); box(j,11,15,2,2); box(r,4,15,1,2);
-    } else {
-      for(i=0;i<10;i++) {
-        v=Math.abs(i-4.5)|0;
-        box(k?a.dark:d,4+i,5+v,1,15-v*2); box(j,4+i,5+v,1,1); box(j,4+i,19-v,1,1);
-      }
-      if (k) { box(r,8,8,2,9); box(j,6,10,6,5); box(w,4,11,10,3); box(r,7,10,4,5); box(d,8,10,2,5); box(w,9,11,2,1); }
-      else { box(j,8,9,2,7); box(j,6,11,6,3); box(r,8,12,2,1); }
-      box(j,4,4,2,1); box(j,12,20,2,1);
+    b=agFaces[k]=document.createElement('canvas'); b.width=72; b.height=104; h=b.getContext('2d');
+    function rr(c,x0,y0,w,v,r) { h.beginPath(); h.moveTo(x0+r,y0); h.arcTo(x0+w,y0,x0+w,y0+v,r); h.arcTo(x0+w,y0+v,x0,y0+v,r); h.arcTo(x0,y0+v,x0,y0,r); h.arcTo(x0,y0,x0+w,y0,r); h.closePath(); h.fillStyle=c; h.fill(); }
+    function el(c,cx,cy,rx,ry,ro) { h.beginPath(); h.ellipse(cx,cy,rx,ry,ro||0,0,PI*2); h.fillStyle=c; h.fill(); }
+    rr(a.ink,0,0,72,104,9); q=h.createLinearGradient(0,0,72,104); q.addColorStop(0,a.w); q.addColorStop(0.35,a.y); q.addColorStop(1,'#b8782a'); rr(q,4,4,64,96,7); rr(a.dark,9,9,54,86,5);
+    q=h.createLinearGradient(0,12,0,92); 
+    if (k===1) { q.addColorStop(0,'#fff8e4'); q.addColorStop(1,'#f0d8a8'); rr(q,12,12,48,80,4);
+      q=h.createRadialGradient(40,30,2,42,34,16); q.addColorStop(0,'#ff8a5c'); q.addColorStop(1,a.red); el(q,42,34,14,14); el('#ffd0b0',37,28,4,2.4,-0.5);
+      h.strokeStyle=a.ink; h.lineWidth=5; h.lineCap='round'; h.beginPath(); h.moveTo(40,90); h.quadraticCurveTo(30,66,22,46); h.stroke();
+      for(i=0;i<5;i++) { el('#095954',18+i%2*16,50+i*8,13,5,i%2?0.3:-0.3); el('#2b9171',16+i%2*16,48+i*8,8,2.4,i%2?0.3:-0.3); }
+      rr(a.ink,12,84,48,8,3);
+    } else if (k===2) { q.addColorStop(0,'#1a1a44'); q.addColorStop(1,'#33337a'); rr(q,12,12,48,80,4);
+      q=h.createRadialGradient(32,28,2,36,32,17); q.addColorStop(0,'#fffbe0'); q.addColorStop(1,a.y); el(q,36,32,15,15); el('#1f1f50',46,26,11,12); el('#ffffff',18,18,1.6,1.6); el('#ffffff',52,46,1.4,1.4);
+      for(i=0;i<3;i++) { h.strokeStyle=i%2?a.cold:a.ice; h.lineWidth=5; h.lineCap='round'; h.beginPath(); h.moveTo(14,62+i*10); h.bezierCurveTo(24,54+i*10,30,70+i*10,38,62+i*10); h.bezierCurveTo(46,54+i*10,52,70+i*10,58,62+i*10); h.stroke(); }
+      h.strokeStyle='#ffffff'; h.lineWidth=1.6; h.beginPath(); h.moveTo(18,60); h.quadraticCurveTo(24,55,30,60); h.stroke();
+    } else if (k===3) { q.addColorStop(0,'#fff8e4'); q.addColorStop(1,'#f4dcc0'); rr(q,12,12,48,80,4);
+      h.strokeStyle=a.ink; h.lineWidth=5; h.lineCap='round'; h.beginPath(); h.moveTo(14,88); h.quadraticCurveTo(30,70,34,44); h.moveTo(30,64); h.quadraticCurveTo(44,58,52,66); h.stroke();
+      [[30,32,11],[50,66,8],[18,64,5]].forEach(function(f0){ for(i=0;i<5;i++) el(i%2?a.red:'#ff5c70',f0[0]+cos(i*PI*0.4-PI/2)*f0[2]*0.62,f0[1]+sin(i*PI*0.4-PI/2)*f0[2]*0.62,f0[2]*0.56,f0[2]*0.56); el(a.y,f0[0],f0[1],f0[2]*0.34,f0[2]*0.34); el('#ffabb3',f0[0]-f0[2]*0.4,f0[1]-f0[2]*0.7,f0[2]*0.22,f0[2]*0.14); });
+    } else { q.addColorStop(0,k?'#a81c36':'#2a1c3c'); q.addColorStop(1,k?a.dark:a.ink); rr(q,12,12,48,80,4);
+      h.beginPath(); h.moveTo(36,18); h.lineTo(56,52); h.lineTo(36,86); h.lineTo(16,52); h.closePath(); h.fillStyle=k?a.ink:a.dark; h.fill(); h.strokeStyle=a.y; h.lineWidth=3; h.lineJoin='round'; h.stroke();
+      h.beginPath(); h.moveTo(36,32); h.lineTo(47,52); h.lineTo(36,72); h.lineTo(25,52); h.closePath(); h.fillStyle=k?a.red:a.y; h.fill();
+      if (k) { el(a.w,36,52,11,6); el(a.ink,36,52,4,6); el('#ffffff',39,50,1.6,1.4); } else el(a.red,36,52,4,4);
+      el(a.y,18,18,2.4,2.4); el(a.y,54,86,2.4,2.4);
     }
+    q=h.createLinearGradient(0,0,40,60); q.addColorStop(0,'rgba(255,255,255,0.5)'); q.addColorStop(1,'rgba(255,255,255,0)'); h.fillStyle=q; h.beginPath(); h.moveTo(12,12); h.lineTo(40,12); h.lineTo(12,56); h.closePath(); h.fill();
   }
-  g.save(); g.translate(x,y); g.rotate(rot); g.scale(z*max(.09,Math.abs(turn)),z); g.imageSmoothingEnabled=false;
-  g.drawImage(b,-9,-13); g.restore();
+  g.save(); g.translate(x,y); g.rotate(rot); g.scale(z*max(.09,Math.abs(turn)),z); g.imageSmoothingEnabled=true;
+  g.drawImage(b,-9,-13,18,26); g.restore();
 }
 function agFX(key,draw) {
   kind('ag_'+key,{ L:1, ink:true, draw:function(g,p,f,time,V) {
