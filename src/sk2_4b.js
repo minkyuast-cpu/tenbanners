@@ -215,6 +215,7 @@ kind('ch_mend', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) { var
 // ───────── 간달프 · 땅에 꽂힌 지팡이에서 가로로 뻗는 하얀 빛의 선 ─────────
 //   둘째 마당 다듬기: 지팡이를 천천히 들어 빛을 모으고 (gd_staff), 내리꽂으면 땅이 갈라지며 빛의 고리가 퍼지고 (gd_slam),
 //   빛의 선은 일렁이는 빛의 장막으로 서서 (gd_line) 끝날 때 빛가루로 흩어진다. 붓은 sk2_gfx.js 의 K.G
+//   둘째 마당 다시 그리기 (검수: 내리꽂는 끝동작이 작았다): 땅이 양옆으로 찢어지며 틈에서 빛이 새고, 빛기둥이 화면 위까지 솟고, 반구 두 겹이 밖으로 부풀며 바람 줄이 적을 되민다 (gd_burst). 타격의 흰 덩어리는 작은 고리와 불티로 줄였다
 kind('gd_line', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
   var G = K.G, el = f * p.dur, a = Math.min(1, el / 0.15, (p.dur - el) / 0.45), L = 44 * out(u01(el / 0.25)), t = V.calmN ? 0 : time, low = V.calmN || V.lite || V.fxK < 1, i, j, q, n = low ? 6 : 11, end = u01((el - p.dur + 0.45) / 0.45);
   if (!(a > 0)) return;
@@ -240,27 +241,47 @@ kind('gd_staff', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {   
   G.orb(g, x + 0.6, top + 2, 2 + 3.2 * chg, '#cfe4ff', a * (0.5 + 0.5 * chg));
   if (!slam && !V.calmN) { G.lines(g, x + 0.6, top + 2, 7 + 16 * (1 - dn), 13 + 26 * (1 - dn), 8, 4, '#dff0ff', a * dn * 0.7); G.flare(g, x + 0.6, top + 2, 6 + 9 * dn, '#ffffff', a * dn * 0.8, time * 2); }
 } });
-kind('gd_slam', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {      // 꽂는 순간: 갈라지는 땅, 퍼지는 두 고리, 솟는 빛, 튀는 돌
-  var G = K.G, el = f * p.dur, calm = V.calmN, low = calm || V.lite || V.fxK < 1, cool = u01((el - 0.5) / (p.dur - 0.5)), a = 1 - cool * cool, q, R = (p.big ? 50 : 44);
+function gdFis(g, x, y, L, seed, a, glow) {      // 지팡이 자리에서 양옆으로 찢어지는 땅: 어두운 틈, 그 속에서 새는 빛
+  var s, i, n = 7, P; if (!(a > 0)) return;
+  for (s = -1; s <= 1; s += 2) { P = [[x, y]]; for (i = 1; i <= n; i++) P.push([x + s * L * i / n, y + (hs(i, seed + s) - 0.5) * 7 * (1 - i / n * 0.5)]);
+    g.save(); g.lineCap = 'round'; g.lineJoin = 'round'; g.globalAlpha = a;
+    g.strokeStyle = '#0a0c14'; g.lineWidth = 5; g.beginPath(); P.forEach(function (q, k) { g[k ? 'lineTo' : 'moveTo'](q[0], q[1]); }); g.stroke();
+    if (glow > 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = a * glow; g.strokeStyle = '#7fb8ff'; g.lineWidth = 3; g.beginPath(); P.forEach(function (q, k) { g[k ? 'lineTo' : 'moveTo'](q[0], q[1]); }); g.stroke(); g.strokeStyle = '#ffffff'; g.lineWidth = 1.1; g.stroke(); }
+    g.restore();
+    for (i = 2; i < n; i += 2) { g.save(); g.globalAlpha = a * 0.9; g.strokeStyle = '#0a0c14'; g.lineWidth = 2.2; g.lineCap = 'round'; g.beginPath(); g.moveTo(P[i][0], P[i][1]); g.lineTo(P[i][0] + s * 5, P[i][1] + (i % 4 ? -7 : 8)); g.stroke(); g.restore(); } }
+}
+kind('gd_slam', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {      // 꽂는 순간의 땅: 양옆으로 찢어지는 틈, 퍼지는 두 고리, 튀는 돌
+  var G = K.G, el = f * p.dur, calm = V.calmN, low = calm || V.lite || V.fxK < 1, cool = u01((el - 0.5) / (p.dur - 0.5)), a = 1 - cool * cool, q, R = (p.big ? 54 : 46);
   y += 6;
-  G.soft(g, x, y, R * 1.3, '#141824', a * 0.55, 0.5);
-  G.crack(g, x, y - 4, R * (calm ? 1 : out(el / 0.16)), 5, a * 0.95, cool < 0.8 ? '#bfe0ff' : null);
-  if (p.big) G.crack(g, x, y - 4, R * 0.62 * (calm ? 1 : out(el / 0.16)), 17, a * 0.8, cool < 0.8 ? '#ffffff' : null);
-  q = u01(el / 0.55); G.ring(g, x, y, 8 + R * 1.15 * out(q), '#bfe0ff', (1 - q) * 0.95, { w: 3.4 * (1 - q) + 0.8, sq: 0.5 });
-  q = u01((el - 0.1) / 0.6); if (q > 0) G.ring(g, x, y, 6 + R * 0.8 * out(q), '#ffffff', (1 - q) * 0.8, { w: 2.2, sq: 0.5 });
-  if (el < 0.45 && !calm) { q = el / 0.45; G.pillar(g, x, y, 9 + 4 * q, (p.big ? 96 : 74) * out(q * 2), '#cfe4ff', (1 - q) * 0.9); G.flare(g, x, y - 2, 26 * (0.6 + q), '#ffffff', 1 - q, 0.3); G.lines(g, x, y, 12 + 26 * out(q), 26 + 44 * out(q), low ? 7 : 13, 6, '#ffffff', (1 - q) * 0.8, 0.6); }
-  if (!low && el < 0.7) G.debris(g, x, y, el / 0.7, 9, '#8a8e9c', { n: 8, r: 34, h: 24, s: 2.6, dark: '#2a2c36' });
-  (p.pts || []).forEach(function (b, k) { var d = u01(el / 0.42); if (d < 1) G.hit(g, b[0], b[1] - 4, 17, d, '#bfe0ff', k + 3); });
+  G.soft(g, x, y, R * 1.5, '#0c101c', a * 0.62, 0.5);
+  gdFis(g, x, y - 1, R * (calm ? 1 : out(el / 0.14)), p.big ? 9 : 4, a, 1 - u01((el - 0.3) / 1.3));
+  if (p.big) G.crack(g, x, y - 4, R * 0.7 * (calm ? 1 : out(el / 0.16)), 17, a * 0.8, cool < 0.6 ? '#bfe0ff' : null);
+  q = u01(el / 0.6); G.ring(g, x, y, 10 + R * 1.5 * out(q), '#9fd0ff', (1 - q) * 0.9, { w: 4.5 * (1 - q) + 0.8, sq: 0.5 });
+  q = u01((el - 0.12) / 0.6); if (q > 0 && q < 1) G.ring(g, x, y, 6 + R * 1.05 * out(q), '#dff0ff', (1 - q) * 0.7, { w: 2.2, sq: 0.5 });
+  if (!low && el < 0.8) G.debris(g, x, y, el / 0.8, 9, '#8a8e9c', { n: 11, r: 44, h: 34, s: 3, dark: '#2a2c36' });
+  (p.pts || []).forEach(function (b, k) { var d = u01(el / 0.4); if (d < 1 && !calm) { G.ring(g, b[0], b[1] + 4, 4 + 10 * out(d), '#9fd0ff', (1 - d) * 0.8, { w: 1.6 }); if (!low) G.sparks(g, b[0], b[1] - 5, d, k + 3, '#dff0ff', { n: 5, r: 18, up: 0.5 }); } });
   if (!low) G.embers(g, x, y, R * 1.6, 30, time, 5, '#dff0ff', 9, a * 0.8);
+} });
+kind('gd_burst', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 꽂는 순간의 하늘: 화면 위까지 솟는 빛기둥, 밖으로 부푸는 반구, 적을 되미는 바람 줄
+  var G = K.G, el = f * p.dur, calm = V.calmN, low = calm || V.lite || V.fxK < 1, R = (p.big ? 54 : 46), q, i, k;
+  y += 6;
+  q = u01(el / 0.75); if (q < 1) { var w = (p.big ? 15 : 12) * (calm ? 1 : 0.5 + 0.5 * out(q * 3)) * (1 - q * q * 0.7), h = (p.big ? 210 : 170) * (calm ? 1 : out(q * 4));
+    G.pillar(g, x, y, w, h, '#9fd0ff', (1 - q * q) * 0.85); if (p.big) G.pillar(g, x, y, w * 0.45, h, '#ffffff', (1 - q) * 0.7); }
+  if (!calm) { g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
+    for (k = 0; k < 2; k++) { q = u01((el - k * 0.1) / 0.5); if (q <= 0 || q >= 1) continue; var rr = 10 + R * (1.5 - k * 0.45) * out(q);      // 밖으로 부푸는 반구 두 겹
+      [['#5a9aff', 6 * (1 - q) + 1, 0.25], ['#bfe0ff', 3 * (1 - q) + 0.8, 0.8], ['#ffffff', 1, 0.7]].forEach(function (C) { g.strokeStyle = C[0]; g.lineWidth = C[1]; g.globalAlpha = (1 - q) * C[2]; g.beginPath(); g.ellipse(x, y, rr, rr * 0.9, 0, PI, PI2); g.stroke(); }); }
+    q = u01(el / 0.4); if (q < 1) for (i = 0; i < (low ? 4 : 8); i++) { var sd = i % 2 ? 1 : -1, yy = y - 4 - (i >> 1) * 7, x0 = x + sd * (10 + R * 1.3 * out(q)), ln = 18 * (1 - q) + 4; g.strokeStyle = i % 4 < 2 ? '#dff0ff' : '#9fd0ff'; g.lineWidth = 1.6; g.globalAlpha = (1 - q) * 0.85; g.beginPath(); g.moveTo(x0, yy); g.lineTo(x0 - sd * ln, yy); g.stroke(); }      // 양옆으로 쓸려 나가는 바람 줄
+    g.restore(); }
+  q = u01((el - 0.15) / 1.5); if (q > 0 && q < 1 && !low) for (i = 0; i < 7; i++) { var px = x + (hs(i, 3) - 0.5) * R * 2, up = 30 + 50 * hs(i, 5), t2 = u01(q * 1.3 - hs(i, 9) * 0.3); if (t2 > 0 && t2 < 1) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = (1 - t2) * 0.8; g.fillStyle = i % 2 ? '#ffffff' : '#bfe0ff'; g.fillRect(px, y - up * t2 - 8, 1.4, 8 * (1 - t2) + 2); g.restore(); } }      // 틈에서 천천히 오르는 빛 조각
 } });
 [false, true].forEach(function (big) {
   var Z = DS.SKILLS[DS.wiUlt('gandalf', big)].zone;
   K.reg('gandalf', big, { motion: big ? '하얀 옷으로 두 줄의 선 긋기' : '지팡이를 꽂아 빛의 선 긋기',
     cast: function (c) { var B = start(c, '#ffffff', 'rise'), s = c.dx < -0.01 ? -1 : 1; c.sfx('charge'); c.gdS = c.fx('gd_staff', { x: c.ux + c.dx * 0.5, y: c.uy, hit: B[0], s: s, big: big, dur: B[0] + 1.3 });
       c.gdSay = c.fx('sk2_say', { x: c.ux, y: c.uy, tid: c.u.id, lx: c.ux, ly: c.uy, T: '물러가라!', s: s, dur: 0.85 }); if (big) c.wash('#ffffff', 0.08, 0.6); K.G.buzz(c, 14); },
-    beat: function (c) { var pts = []; c.hits(function (tx, ty) { pts.push([tx * 16 + 8, ty * 16 + 8]); c.burst(tx, ty - 0.4, ['#ffffff', '#e8f0ff'], c.lite ? 2 : 4, { spd: 60, up: 20, life: 0.4 }); }, 8);
-      c.fx('gd_slam', { x: c.ux + c.dx * 0.5, y: c.uy, pts: pts, big: big, dur: 2.6 });
-      c.boom('shieldSlam').boom('quakeHit').sfx('thunder').shake(big ? 0.42 : 0.32).stop(0.07).flash('#eaf4ff', big ? 0.1 : 0.07); K.G.buzz(c, [80, 40, 150]);
+    beat: function (c) { var pts = []; c.hits(function (tx, ty) { pts.push([tx * 16 + 8, ty * 16 + 8]); c.burst(tx, ty - 0.4, ['#9fd0ff', '#e8f0ff'], c.lite ? 2 : 3, { spd: 60, up: 20, life: 0.4 }); }, 8);
+      c.fx('gd_slam', { x: c.ux + c.dx * 0.5, y: c.uy, pts: pts, big: big, dur: 2.6 }); c.fx('gd_burst', { x: c.ux + c.dx * 0.5, y: c.uy, big: big, dur: 1.8 });
+      c.boom('shieldSlam').boom('quakeHit').sfx('thunder').shake(big ? 0.42 : 0.32).stop(0.07).flash('#eaf4ff', big ? 0.06 : 0.04); K.G.buzz(c, [80, 40, 150]);
       c.who(true, function (x, y) { c.burst(x, y - 0.6, ['#ffffff'], c.lite ? 1 : 2, { spd: 10, up: 20, life: 0.6 }); c.ring(x, y + 0.2, 12, '#bfe0ff', { dur: 0.5, w: 1.5 }); }, 6); },
     zone: function (c) { c.fx('gd_line', { x: c.ux + c.dx * 1.4, y: c.uy + c.dy * 1.4, big: big, dur: Z.dur + 0.2 }); },
     cancel: function (c) { [c.gdS, c.gdSay].forEach(function (o) { if (o) o.dur = 0; }); } });
