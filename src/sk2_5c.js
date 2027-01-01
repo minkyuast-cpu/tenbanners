@@ -561,6 +561,7 @@ kind('gwu_dragon', { L: 1, ink:true, draw: function (g, p, f, time, V, x, y) {
     top.push(d,h-w); low.push([d,h+w]); fin.push(d,h-w*0.45);
     if (i%2 && !lite) scale.push([d,h,w]);
   }
+  if (!lite && !V.calmN) { for (i = 0; i < low.length; i += 4) GYB.glow(g, low[i][0], low[i][1] - 3, 11, gyJade, a * 0.22); GYB.glow(g, head, 1, 24, gyJade, a * 0.4); GYB.glow(g, head + 8, 2, 9, gyFoam, a * 0.5 * (p.fin ? 1 : Math.abs(sin(k * PI)))); }
   g.globalAlpha = a*0.91;
   if (low.length > 1) {
     for (i = low.length-1; i >= 0; i--) { top.push(low[i][0], low[i][1]); fin.push(low[i][0],low[i][1]-1); }
@@ -617,6 +618,101 @@ kind('gy_blade', { L:1, ink:true, draw:function (g,p,f,time,V,x,y) {
   gyPoly(g,gyJade,[17,0,26,0,32,-3,28,1,24,2]);
   gyPoly(g,gyGold,[11,0,14,-4,19,0,14,4]);
   g.fillStyle=gyInk; g.fillRect(13,-1,2,2);
+  if (!V.calmN) {
+    if (end && p.hit == null) { GYB.orb(g,33,-3,1.5+4.5*wind,gyGold,alpha*wind); GYB.lines(g,33,-3,8+16*(1-wind),16+26*(1-wind),7,3,gyGold,alpha*wind*0.7); }      // 내리치기 앞의 숨 고르기
+    else if (p.hit != null && t < 0.2) GYB.flare(g,34,-4,16,gyFoam,alpha*(1-t/0.2),0.6);
+    else if (p.hit == null && wind > 0.45 && wind < 0.8) GYB.flare(g,34,-4,10,gyFoam,alpha*(1-Math.abs(wind-0.62)/0.18),0.4);
+  }
+} });
+// ── 8.9.29 뒤 다듬기: 바람길이 먼저 열리고 (gy_wind), 각성은 줄 위에 다섯 관문이 서서 (gy_gates) 용이 꺾일 때마다 하나씩 부서진다.
+//   박자마다 맞은 자리에 칼바람 (gy_hit), 끝 박자에는 줄을 따라 달리는 큰 칼빛과 땅의 칼자국, 오래 남는 흙먼지와 잎 (gy_chop). 붓은 sk2_gfx.js 의 K.G
+var GYB = K.G;
+// 숫자 한 자 (一 二 三 四 五): 굵은 획으로 직접 긋는다 (글꼴에 기대지 않는다)
+function gyNum(g, n, col) {
+  g.fillStyle = col; function R(x, y, w, h) { g.fillRect(x, y, w, h); }
+  if (n === 0) R(-4, -0.8, 8, 1.8);
+  else if (n === 1) { R(-3, -2.6, 6, 1.5); R(-4.2, 1.2, 8.4, 1.7); }
+  else if (n === 2) { R(-3.4, -3.4, 6.8, 1.4); R(-2.6, -0.6, 5.2, 1.3); R(-4.4, 2.2, 8.8, 1.6); }
+  else if (n === 3) { R(-4.2, -3.4, 8.4, 1.3); R(-4.2, 2.4, 8.4, 1.3); R(-4.2, -3.4, 1.3, 7); R(2.9, -3.4, 1.3, 7); R(-1.6, -2.2, 1.1, 3); R(0.6, -2.2, 1.1, 2.4); R(0.6, 0, 2.4, 1); }
+  else { R(-3.6, -3.6, 7.2, 1.3); R(-0.9, -3.6, 1.3, 7); R(-3, -0.8, 5.6, 1.2); R(1.6, -0.8, 1.2, 3.4); R(-4.4, 2.5, 8.8, 1.5); }
+}
+// 바람길: 줄을 따라 어두운 옥빛 그늘이 깔리고 바람 줄기가 앞으로 흐른다. 끝 박자 뒤에는 칼자국이 남아 천천히 식는다
+kind('gy_wind', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var t = p.t, calm = V.calmN, low = calm || V.lite || V.fxK < 1, grow = calm ? 1 : out(t / 0.3), a = Math.min(1, t / 0.12) * u01((p.dur - t) / 0.8), n = Math.ceil(p.len / 11), i, q, d, lat, w, st = p.scar == null ? -1 : t - p.scar;
+  if (!(a > 0)) return;
+  g.save(); gyAim(g, x, y + 3, p.a);
+  for (i = 0; i <= n; i++) { q = i / n; if (q > grow) break; GYB.soft(g, 8 + q * p.len, 0, 22, '#04261f', a * (st < 0 ? 0.6 : 0.6 * (1 - u01(st / 1.6))), 0.62); }
+  g.lineCap = 'round';
+  if (st < 0.5) for (i = 0; i < (low ? 7 : 15); i++) {      // 흐르는 바람 줄기
+    q = (hs(i, 3) + (calm ? 0 : t * (0.9 + 0.7 * hs(i, 4)))) % 1; if (q > grow) continue; d = 4 + q * (p.len + 6); lat = (hs(i, 5) - 0.5) * 24; w = 7 + 9 * hs(i, 6);
+    g.globalAlpha = a * Math.sin(PI * q) * (0.45 + 0.4 * hs(i, 7)) * (st < 0 ? 1 : 1 - st / 0.5);
+    g.strokeStyle = i % 3 ? '#4fffc8' : '#eaffef'; g.lineWidth = i % 3 ? 1.5 : 0.9; g.beginPath(); g.moveTo(d - w, lat); g.quadraticCurveTo(d - w * 0.4, lat - 2.2, d, lat + 0.6); g.stroke();
+  }
+  if (st >= 0) {      // 땅에 남은 칼자국: 검게 패이고 틈에서 빛이 샌다
+    q = calm ? 1 : out(st / 0.14); w = 1 - u01((st - 0.5) / 1.7);
+    g.globalAlpha = a * 0.9; g.strokeStyle = '#03161c'; g.lineWidth = 3.4; g.lineJoin = 'round'; g.beginPath(); g.moveTo(6, 0);
+    for (i = 1; i <= 12; i++) { if (i / 12 > q) break; g.lineTo(6 + i / 12 * (p.len + 6), (hs(i, 9) - 0.5) * (i % 2 ? 5 : 2.4)); } g.stroke();
+    g.globalCompositeOperation = 'lighter'; g.globalAlpha = a * w * 0.9; g.strokeStyle = p.gold ? '#ffcf63' : '#4fffc8'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(6, 0);
+    for (i = 1; i <= 12; i++) { if (i / 12 > q) break; g.lineTo(6 + i / 12 * (p.len + 6), (hs(i, 9) - 0.5) * (i % 2 ? 5 : 2.4)); } g.stroke();
+    g.globalCompositeOperation = 'source-over';
+    for (i = 0; i <= 4; i++) GYB.glow(g, 10 + i / 4 * p.len, 0, 13, p.gold ? '#ffcf63' : '#4fffc8', a * w * 0.38, 0.5);
+  }
+  g.restore();
+} });
+// 다섯 관문: 줄을 가로지른 두 기둥과 들보, 숫자 현판. 용이 꺾일 때마다 하나씩 부서져 양쪽으로 날아간다
+kind('gy_gates', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var t = p.t, calm = V.calmN, low = calm || V.lite || V.fxK < 1, ca = cos(p.a), sa = sin(p.a), nx = -sa, ny = ca * 0.8, j, s, q, cx, cy, bx, by, up, bt, a, off, tilt;
+  for (j = 0; j < 5; j++) {
+    up = calm ? 1 : GYB.back(u01((t - 0.05 - j * 0.045) / 0.2)); if (up <= 0) continue;
+    bt = p.brk[j] == null ? -1 : t - p.brk[j]; if (bt > 0.7) continue; q = bt < 0 ? 0 : out(bt / 0.7); a = bt < 0 ? Math.min(1, (p.dur - t) / 0.3) : 1 - q * q;
+    cx = x + ca * (j + 0.5) * p.step; cy = y + 4 + sa * (j + 0.5) * p.step;
+    if (bt >= 0 && bt < 0.5 && !calm) { GYB.hit(g, cx, cy - 8, j === 4 ? 24 : 17, bt / 0.5, j === 4 ? '#ffcf63' : '#4fffc8', j + 3); if (!low) GYB.debris(g, cx, cy, bt / 0.5, j * 7 + 2, '#8a5a34', { n: 6, r: 24, h: 20, s: 2.6, dark: '#2a1810' }); }
+    for (s = -1; s <= 1; s += 2) {
+      off = 15 + q * 20; tilt = s * q * 1.1; bx = cx + nx * s * off + ca * q * 12; by = cy + ny * s * off + sa * q * 12 - 14 * Math.sin(PI * q);
+      GYB.shadow(g, bx, cy + ny * s * off, 5, 0.3 * a);
+      g.save(); g.translate(Math.round(bx), Math.round(by)); g.rotate(tilt); g.scale(1, up * 0.8); g.globalAlpha = a;
+      g.fillStyle = '#1c0f0c'; g.fillRect(-3, -19, 6, 20); g.fillStyle = '#7a2a1e'; g.fillRect(-2, -18, 4, 18); g.fillStyle = '#c04a2c'; g.fillRect(-2, -18, 1.4, 18);      // 붉은 기둥
+      g.fillStyle = '#1c0f0c'; g.fillRect(-5, -22, 10, 4); g.fillStyle = '#2f6f62'; g.fillRect(-4, -21, 8, 2); g.fillStyle = '#ffcf63'; g.fillRect(-4, -21, 8, 0.8);            // 기와 머리
+      g.restore();
+    }
+    if (bt < 0) {      // 들보와 현판 (부서지기 전)
+      g.globalAlpha = a * up; g.lineCap = 'butt';
+      g.strokeStyle = '#1c0f0c'; g.lineWidth = 5; g.beginPath(); g.moveTo(cx - nx * 16, cy - ny * 16 - 13 * up); g.lineTo(cx + nx * 16, cy + ny * 16 - 13 * up); g.stroke();
+      g.strokeStyle = '#2f6f62'; g.lineWidth = 3; g.beginPath(); g.moveTo(cx - nx * 15, cy - ny * 15 - 13 * up); g.lineTo(cx + nx * 15, cy + ny * 15 - 13 * up); g.stroke();
+      g.strokeStyle = '#6fd8b4'; g.lineWidth = 0.9; g.beginPath(); g.moveTo(cx - nx * 15, cy - ny * 15 - 14.2 * up); g.lineTo(cx + nx * 15, cy + ny * 15 - 14.2 * up); g.stroke();
+      g.save(); g.translate(Math.round(cx), Math.round(cy - 13 * up)); g.fillStyle = '#1c0f0c'; g.fillRect(-7, -6, 14, 12); g.fillStyle = '#0b3a34'; g.fillRect(-6, -5, 12, 10); gyNum(g, j, '#ffcf63'); g.restore();
+    } else if (!calm) {   // 부서진 현판: 숫자가 금빛으로 커지며 떠오른다
+      g.save(); g.translate(cx, cy - 13 - 16 * q); g.scale(1 + 1.4 * q, 1 + 1.4 * q); g.globalAlpha = a; GYB.glow(g, 0, 0, 9, '#ffcf63', 0.6); gyNum(g, j, '#fff3c0'); g.restore();
+    }
+  }
+  g.globalAlpha = 1;
+} });
+// 박자의 칼바람: 맞은 적마다 엇갈리는 초승달 바람과 불티
+kind('gy_hit', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var low = V.calmN || V.lite || V.fxK < 1, col = p.fin && p.gold ? '#ffcf63' : '#4fffc8';
+  (p.pts || []).forEach(function (b, k) {
+    var d = u01(f * 1.1 - k * 0.04); if (d <= 0 || d >= 1) return;
+    GYB.slash(g, b[0], b[1] - 5, p.a + ((k + p.n) % 2 ? 1.2 : -1.2), p.fin ? 19 : 13, d, col, { arc: 2.5, w: 0.34, dir: (k + p.n) % 2 ? 1 : -1, sq: 0.8 });
+    if (!low) GYB.sparks(g, b[0], b[1] - 5, d, k * 3 + p.n, '#eaffef', { n: p.fin ? 7 : 4, r: p.fin ? 26 : 17, up: 0.5 });
+    if (p.fin && !V.calmN) GYB.hit(g, b[0], b[1] - 4, 18, d, col, k + 5);
+  });
+} });
+// 끝 박자: 줄을 따라 달려 나가는 큰 칼빛, 양쪽으로 이는 흙먼지, 흩날리는 잎. 흙먼지와 잎은 천천히 사라진다
+kind('gy_chop', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var t = p.t, calm = V.calmN, low = calm || V.lite || V.fxK < 1, ca = cos(p.a), sa = sin(p.a), col = p.gold ? '#ffcf63' : '#4fffc8', i, s, q, d, a;
+  if (t < 0.42 && !calm) {
+    q = out(t / 0.3); a = 1 - u01((t - 0.18) / 0.24); d = 10 + q * p.len;
+    GYB.slash(g, x + ca * (d - 26), y + 2 + sa * (d - 26), p.a, 30 + 8 * q, Math.min(0.5, t / 0.42), col, { arc: p.gold ? 2.3 : 1.9, w: p.gold ? 0.5 : 0.4, stay: 0.5, sq: 0.9 });
+    for (i = 0; i <= 5; i++) GYB.glow(g, x + ca * d * i / 5, y + 2 + sa * d * i / 5, p.gold ? 24 : 18, i % 2 ? '#ffffff' : col, a * 0.5, 0.7);
+    if (p.gold) GYB.lines(g, x + ca * d, y + sa * d, 10, 44 * q, 12, 4, '#fff3c0', a * 0.9, 0.8);
+  }
+  if (t < 0.7 && !calm) { a = 1 - u01((t - 0.2) / 0.5); q = out(t / 0.2); for (i = 0; i <= (low ? 5 : 10); i++) { d = i / (low ? 5 : 10) * (p.len + 8); GYB.glow(g, x + ca * d, y - 4 + sa * d - (p.gold ? 16 : 10) * q, 7, col, a * 0.55, (p.gold ? 3.4 : 2.4) * q + 0.3); GYB.glow(g, x + ca * d, y - 2 + sa * d - 8 * q, 3, '#ffffff', a * 0.7, 2.6 * q + 0.3); } }      // 줄을 따라 솟는 칼빛
+  d = u01((t - 0.06) / (p.dur - 0.06));
+  if (d > 0 && !calm) for (i = 0; i < (low ? 3 : 5); i++) for (s = -1; s <= 1; s += 2) {
+    q = (i + 0.5) / (low ? 3 : 5);
+    GYB.puff(g, x + ca * q * p.len - sa * s * 11, y + 6 + sa * q * p.len + ca * s * 9, d, i * 5 + s + 3, p.gold ? '#cdb893' : '#bfe6d4', 0.85, { n: 3, r: 15, s: p.gold ? 10 : 8, rise: 14 });
+  }
+  if (!low && d > 0 && d < 0.85) GYB.drift(g, x + ca * p.len * 0.5, y + 10 + sa * p.len * 0.5, p.len + 50, 64, t * 0.9 + 2, 7, ['#3ab878', '#8fe8b8', '#eaffef', '#ffcf63'], 24, Math.min(1, (1 - d / 0.85) * 1.6), { s: 3, fall: 0.5, sway: 7 });
 } });
 both('guanyu', function (big) { var Bt = S('guanyu', big).beats;
   function blade(c,end) {
@@ -624,16 +720,26 @@ both('guanyu', function (big) { var Bt = S('guanyu', big).beats;
     c.gyB = c.fx('gy_blade',{x:c.ux,y:c.uy,a:c.ang,len:c.tiles.length*16,chop:end,raise:r,dur:r+0.36});
   }
   return { motion: big ? '바람 용이 네 번 꺾이고 큰 칼로' : '칼끝에서 바람 용을 풀어 보내기',
-    cast: function (c) { open(c, '#3ab878', Bt[Bt.length - 1] + 0.6, 'wind'); blade(c,false); },
+    cast: function (c) { open(c, '#3ab878', Bt[Bt.length - 1] + 0.6, 'wind'); blade(c,false);
+      var len = c.tiles.length * 16;
+      c.gyW = c.fx('gy_wind',{x:c.ux,y:c.uy,a:c.ang,len:len,gold:big,dur:Bt[Bt.length-1]+2.5});
+      c.gyAll = [c.gyW, c.fx('sk2_say',{x:c.ux,y:c.uy,tid:c.u.id,lx:c.ux,ly:c.uy,T:big?'지나가겠다.':'물러서라!',s:c.dx<-0.01?-1:1,c:[gyInk,gyFoam,'#0b535e'],dur:0.8})];
+      if (big) { c.gyG = c.fx('gy_gates',{x:c.ux,y:c.uy,a:c.ang,step:16,brk:[],dur:Bt[Bt.length-1]+0.75}); c.gyAll.push(c.gyG); }
+      GYB.buzz(c,14); },
     beat: function (c, i, L) {
       if (!i) c.gyD = c.fx('gwu_dragon',{x:c.ux,y:c.uy,a:c.ang,len:c.tiles.length*16,big:big,dur:Bt[Bt.length-1]-Bt[0]+0.52});
       var p = c.gyD;
       if (p) { p.tick=p.t; p.i=i; p.fin=L; p.span=L ? 0.4 : Bt[i+1]-Bt[i]; }
       if (big && i===3) blade(c,true);
       if (c.gyB && (!i || big && L)) c.gyB.hit=c.gyB.t;
-      c.sfx(L ? 'slam' : 'wind').shake(L ? 0.28 : 0.1);
-      c.hits(function (tx, ty) { c.burst(tx, ty - 0.3, ['#3ab878', '#d8ffe8'], 4, { spd: 60, up: 20, life: 0.4 }); }, 8); },
-    cancel:function(c) { if(c.gyD)c.gyD.t=c.gyD.dur; if(c.gyB)c.gyB.t=c.gyB.dur; } };
+      var pts = [], len = c.tiles.length * 16;
+      if (L) { (c.gyAll = c.gyAll || []).push(c.fx('gy_chop',{x:c.ux,y:c.uy,a:c.ang,len:len,gold:big,dur:2.3})); if (c.gyW) c.gyW.scar = c.gyW.t; }      // 끝내기의 큰 조각을 먼저
+      if (c.gyG) { c.gyG.brk[i] = c.gyG.t; if (L) for (var j = 0; j < 5; j++) if (c.gyG.brk[j] == null) c.gyG.brk[j] = c.gyG.t; }
+      c.hits(function (tx, ty) { pts.push([tx * 16 + 8, ty * 16 + 8]); c.burst(tx, ty - 0.3, ['#3ab878', '#d8ffe8'], 4, { spd: 60, up: 20, life: 0.4 }); }, 8);
+      (c.gyAll = c.gyAll || []).push(c.fx('gy_hit',{x:c.ux,y:c.uy,a:c.ang,pts:pts,n:i,fin:L,gold:big,dur:L?0.55:0.4}));
+      c.sfx(L ? 'slam' : 'wind').sfx('slash').shake(L ? (big ? 0.45 : 0.34) : 0.13).stop(L ? 0.08 : 0.02); GYB.buzz(c, L ? [80,40,150] : 22);
+      if (L) c.boom('quakeHit').flash(big ? '#fff3c0' : gyFoam, big ? 0.1 : 0.07); },
+    cancel:function(c) { if(c.gyD)c.gyD.t=c.gyD.dur; if(c.gyB)c.gyB.t=c.gyB.dur; (c.gyAll||[]).forEach(function(o){ if(o)o.t=o.dur; }); } };
 });
 
 // ── 조운: 흰 말 무늬가 창술에서 풀려나고 되짚는 길마다 창끝에 다시 모인다 ──
