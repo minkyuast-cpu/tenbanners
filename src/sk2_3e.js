@@ -234,31 +234,95 @@ X.kind('dk_rain', { L: 1, draw: function (g, p, f, time, V, x, y) {
     beat: function (c, i, L) { c.who(true, function (x, y) { c.burst(x, y - 0.5, ['#ffe08a', '#f4f0e0'], c.lite ? 1 : 3, { spd: 14, up: 30, life: 0.5 }); }, 10); c.sfx(i ? 'heal' : 'ward'); } });
 });
 
-// ── 강림: 날아가는 붉은 밧줄, 묶인 적의 밧줄 (상태 조각), 세 번째 부름 ──
-X.kind('gr_throw', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var x1 = tx(p.x1), y1 = tx(p.y1), q = out(u01(f / 0.5)), a = f < 0.7 ? 1 : (1 - f) / 0.3;
-  g.save(); g.globalAlpha = a; g.strokeStyle = '#e8243a'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x + 6, y - 12);
-  for (var i = 1; i <= 12; i++) { var k = q * i / 12; g.lineTo(x + 6 + (x1 - x - 6) * k + sin(k * 18) * 3, y - 12 + (y1 - y + 6) * k - sin(k * PI) * 18); } g.stroke();
-  if (f > 0.45) { g.globalAlpha = a * 0.7; g.beginPath(); g.ellipse(x1, y1 + 2, 2.4 * 16 * out(u01((f - 0.45) / 0.3)), 2.4 * 16 * 0.45 * out(u01((f - 0.45) / 0.3)), 0, 0, PI * 2); g.stroke(); }
+// ── 강림 (8.9.31 다듬기 · 붓은 K.G): 붉은 밧줄이 포물선으로 날아가 올가미가 조여 들고, 명부를 펴 「하나. 둘. 셋.」 부를 때마다 붉은 울림이 번진다.
+//   셋째에 밧줄이 팽팽해지며 끌려온다 (각성은 저승 문이 잠깐 열렸다 쾅 닫힌다). 박자와 숫자는 그대로, 그림만 바꿨다 ──
+var GR = { r: '#e8243a', d: '#7a0c1a', h: '#ff8a96', k: '#140a0a', p: '#f4e8d8', pd: '#c8b89c' };
+function grRope(g, pts, w, a) {      // 밧줄 한 가닥: 먹선 · 붉은 몸 · 밝은 결
+  var i, A = g.globalAlpha; g.lineCap = 'round'; g.lineJoin = 'round';
+  [[GR.k, w + 1.6, 1], [GR.r, w, 1], [GR.h, w * 0.35, 0.8]].forEach(function (L, j) { g.strokeStyle = L[0]; g.lineWidth = L[1]; g.globalAlpha = A * a * L[2]; if (j === 2) g.setLineDash([1.6, 2.4]); g.beginPath(); for (i = 0; i < pts.length; i++) g[i ? 'lineTo' : 'moveTo'](pts[i][0], pts[i][1]); g.stroke(); if (j === 2) g.setLineDash([]); });
+  g.globalAlpha = A;
+}
+function grTag(g, x, y, r, a, s) {      // 글자 없는 부적: 종이 · 그늘 · 붉은 테와 두 줄
+  g.save(); g.translate(x, y); g.rotate(r); g.scale(s || 1, s || 1); g.globalAlpha *= a; g.fillStyle = GR.k; g.fillRect(-3.8, -6.4, 7.6, 12.8); g.fillStyle = GR.p; g.fillRect(-3, -5.6, 6, 11.2); g.fillStyle = GR.pd; g.fillRect(1.2, -5.6, 1.8, 11.2);
+  g.fillStyle = GR.r; g.fillRect(-3, -5.6, 6, 1.1); g.fillRect(-1.8, -2.6, 3.6, 0.9); g.fillRect(-1.8, 0.2, 3.6, 0.9); g.restore();
+}
+X.kind('gr_throw', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G, x1 = tx(p.x1), y1 = tx(p.y1), q = out(u01(f / 0.45)), a = f < 0.75 ? 1 : (1 - f) / 0.25, P = [], i, k, hx, hy; if (!G) return;
+  for (i = 0; i <= 14; i++) { k = q * i / 14; P.push([x + 6 + (x1 - x - 6) * k + sin(k * 16 + f * 20) * 2.4 * (1 - q * 0.6), y - 12 + (y1 - y + 6) * k - sin(k * PI) * 22]); }
+  g.save(); g.globalAlpha *= a; grRope(g, P, 1.8, 1); hx = P[14][0]; hy = P[14][1];
+  G.glow(g, hx, hy, 7, GR.r, 0.8); if (f < 0.45) G.flare(g, hx, hy, 7, GR.p, 1, f * 9);
+  if (f >= 0.45 && f < 0.75) { k = (f - 0.45) / 0.3; G.hit(g, x1, y1, 18, k, GR.r, 3); }
   g.restore();
 } });
-X.kind('gr_rope', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a = f < 0.9 ? 1 : (1 - f) / 0.1, tight = 1 - f * 0.4;
-  g.save(); g.globalAlpha = a; g.strokeStyle = '#e8243a'; g.lineWidth = 1.4;
-  for (var i = 0; i < 3; i++) { g.beginPath(); g.ellipse(x, y - 4 - i * 5, 8 * tight, 2.6 * tight, 0, 0, PI * 2); g.stroke(); }
-  var calls = Math.min(2, Math.floor(f * 2.6)); for (var k = 0; k < calls; k++) tag(g, x - 6 + k * 12, y - 22, (k - 0.5) * 0.3, '#f4e8d8', a);
+// 묶인 자리 (바닥): 검붉게 가라앉은 땅 위로 밧줄 올가미가 부를 때마다 한 단씩 조여 든다. 셋째 부름 뒤에 풀려 사라진다
+X.kind('gr_zone', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G, a = p.track; if (!G || a.cancel || typeof document === 'undefined') return;
+  var t = f * p.dur, now = V.gclk, al = u01(t * 8) * u01((p.dur - t) / 0.5), R0 = 2.5 * 16, n = a.n, age = n ? now - a.at[n - 1] : 0, R = R0 * (1 - 0.16 * Math.max(0, n - 1) - 0.16 * (n ? K.G.out(age / 0.2) : 0)) * out(u01(t / 0.2)), P = [], i, an, gr;
+  g.save(); g.globalAlpha *= al; gr = g.createRadialGradient(x, y + 4, 0, x, y + 4, R0 * 1.15); gr.addColorStop(0, '#140a0ab4'); gr.addColorStop(0.6, '#2a0810a0'); gr.addColorStop(1, '#2a081000');
+  g.fillStyle = gr; g.fillRect(x - R0 * 1.15, y + 4 - R0 * 1.15, R0 * 2.3, R0 * 2.3);
+  G.glow(g, x, y + 4, R * 0.9, GR.r, 0.18 + 0.3 * (n ? 1 - u01(age / 0.4) : 0), 0.8);
+  for (i = 0; i <= 28; i++) { an = i / 28 * PI * 2; P.push([x + cos(an) * R, y + 4 + sin(an) * R * 0.8 + sin(an * 7 + t * 3) * 0.8]); }
+  grRope(g, P, 1.7, 1);
+  if (n && age < 0.35) G.ring(g, x, y + 4, R * (1.25 - 0.25 * age / 0.35), GR.h, 1 - age / 0.35, { w: 1.4, sq: 0.8 });
   g.restore();
 } });
-X.kind('gr_call', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a = f < 0.3 ? 1 : (1 - f) / 0.7, h = 26 * (f < 0.4 ? out(f / 0.4) : 1 - (f - 0.4) / 0.6);
-  g.save(); g.globalAlpha = a * 0.8; g.fillStyle = '#140a0a'; g.fillRect(x - 8, y - 10 - h, 16, h); g.globalAlpha = a; g.strokeStyle = '#e8243a'; g.lineWidth = 1.4; g.strokeRect(x - 8, y - 10 - h, 16, h);
+// 몸을 감은 밧줄 (상태 조각): 세 겹으로 감겨 점점 조여 들고, 부를 때마다 부적이 한 장씩 붙는다
+X.kind('gr_rope', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G, a = f < 0.9 ? 1 : (1 - f) / 0.1, tight = 1 - f * 0.45, t = f * p.dur, jolt = Math.max(0, 1 - Math.abs(t - 0.6) * 6), i, j, P, an, calls; if (!G) return;
+  g.save(); g.globalAlpha *= a; G.glow(g, x, y - 8, 12, GR.r, 0.3 + 0.4 * jolt);
+  for (i = 0; i < 3; i++) { P = []; for (j = 0; j <= 12; j++) { an = j / 12 * PI * 2; P.push([x + cos(an) * (8.4 * tight + jolt), y - 3 - i * 5 + sin(an) * 2.8 * tight + cos(an) * 0.8]); } grRope(g, P, 1.3, 1); }
+  calls = Math.min(2, (t > 0.05 ? 1 : 0) + (t > 0.62 ? 1 : 0));
+  for (i = 0; i < calls; i++) grTag(g, x - 6 + i * 12, y - 22 + sin(t * 6 + i) * 0.8, (i - 0.5) * 0.3 + sin(t * 5 + i * 2) * 0.08, G.back(u01((t - (i ? 0.62 : 0.05)) / 0.16)), 0.8);
+  g.restore();
+} });
+// 셋째 부름에 터지는 자리 (상태 조각): 붉은 섬광과 끊어진 밧줄 토막, 흩어지는 부적
+X.kind('gr_call', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G, e = u01(f / 0.7), i, an; if (!G) return;
+  G.hit(g, x, y - 6, 20, e, GR.r, 5); G.ring(g, x, y + 5, 6 + 22 * out(e), GR.h, (1 - e) * (1 - e), { w: 2.2 });
+  if (!V.lite) { G.debris(g, x, y - 2, e, 7, GR.r, { n: 6, r: 24, h: 16, s: 2.2, dark: GR.k }); G.sparks(g, x, y - 6, e, 9, GR.p, { n: 8, r: 26, up: 0.5, len: 5 }); }
+  for (i = 0; i < 2; i++) { an = -PI / 2 + (i ? 0.9 : -0.9); grTag(g, x + cos(an) * 22 * out(e), y - 16 + sin(an) * 16 * out(e) + 14 * e * e, e * 5 * (i ? 1 : -1), 1 - e, 1); }
+} });
+// 이름을 부르는 울림: 쓰는 이에게서 겨눈 쪽으로 퍼지는 붉은 호 셋
+X.kind('gr_wave', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G, i, k, A; if (!G) return;
+  g.save(); g.globalCompositeOperation = 'lighter'; A = g.globalAlpha; g.lineCap = 'round';
+  for (i = 0; i < 3; i++) { k = u01(f * 1.5 - i * 0.16); if (k <= 0 || k >= 1) continue; [[GR.r, 3.4, 0.3], [GR.h, 1.4, 0.9], ['#ffffff', 0.5, 0.9]].forEach(function (L) { g.strokeStyle = L[0]; g.lineWidth = L[1]; g.globalAlpha = A * L[2] * (1 - k); g.beginPath(); g.arc(x, y - 10, 10 + p.len * k, p.a - 0.5, p.a + 0.5); g.stroke(); }); }
+  g.restore();
+} });
+// 셋째 부름의 끌어당김: 묶인 적마다 밧줄이 팽팽하게 당겨진다. 각성은 가운데에 저승 문이 서서 열렸다가 쾅 닫힌다
+X.kind('gr_pull', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G, Q = p.Q, t = f * p.dur, a = u01(t * 10) * u01((p.dur - t) / 0.25), op = p.big ? (t < 0.4 ? out(t / 0.18) : 1 - u01((t - 0.4) / 0.08)) : 0, shut = p.big ? u01((t - 0.48) / 0.5) : 0, j, px, py, w = 15, h = 44, gx = x, gy = y + 6, gr; if (!G) return;
+  g.save(); g.globalAlpha *= a;
+  if (p.big) {
+    G.shadow(g, gx, gy, 18, 0.4); G.glow(g, gx, gy - h / 2, 40, GR.r, 0.4 * op);
+    g.fillStyle = GR.k; g.fillRect(gx - w - 3, gy - h - 3, w * 2 + 6, h + 3); g.fillStyle = GR.d; g.fillRect(gx - w - 1.6, gy - h - 1.6, w * 2 + 3.2, h + 1.6); g.fillStyle = GR.r; g.fillRect(gx - w - 1.6, gy - h - 1.6, w * 2 + 3.2, 1.4);      // 문틀
+    if (typeof document !== 'undefined') { gr = g.createLinearGradient(0, gy - h, 0, gy); gr.addColorStop(0, '#050204'); gr.addColorStop(1, '#5a0c18'); g.fillStyle = gr; g.fillRect(gx - w, gy - h, w * 2, h); }
+    G.glow(g, gx, gy - 6, 16, GR.r, 0.7 * op, 0.6);
+    [-1, 1].forEach(function (s) { var dw = w * (1 - op * 0.8); g.fillStyle = GR.k; g.fillRect(s < 0 ? gx - w : gx + w - dw, gy - h, dw, h); g.fillStyle = '#3a1418'; g.fillRect((s < 0 ? gx - w : gx + w - dw) + 0.8, gy - h + 0.8, Math.max(0, dw - 1.6), h - 1.6); g.fillStyle = GR.d; if (dw > 5) { g.fillRect((s < 0 ? gx - w : gx + w - dw) + 2, gy - h + 5, dw - 4, 14); g.fillRect((s < 0 ? gx - w : gx + w - dw) + 2, gy - h + 24, dw - 4, 14); } });      // 두 문짝
+    if (shut > 0 && shut < 1) { G.ring(g, gx, gy, 10 + 50 * out(shut), GR.h, (1 - shut) * (1 - shut), { w: 4 * (1 - shut) + 1, sq: 0.7 }); if (!V.lite) { G.dust(g, gx - 14, gy + 4, shut, 3, 0.4); G.dust(g, gx + 14, gy + 4, shut, 5, 0.4); G.sparks(g, gx, gy - h / 2, shut, 3, GR.h, { n: 10, r: 34, up: 0.5, len: 6 }); } }
+  }
+  for (j = 0; j < Q.length; j++) { px = Q[j][0] * 16 + 8; py = Q[j][1] * 16 + 2; if (p.big) { if (op > 0.05) grRope(g, [[gx, gy - 14], [(gx + px) / 2, (gy - 14 + py) / 2 + 3 * (1 - op)], [px, py]], 1.2, op); } else grRope(g, [[tx(p.ux), tx(p.uy) - 10], [(tx(p.ux) + px) / 2, (tx(p.uy) - 10 + py) / 2 + 6 * (1 - out(t / 0.12))], [px, py]], 1.3, 1 - u01((t - 0.25) / 0.2)); }
   g.restore();
 } });
 [false, true].forEach(function (big) {
-  var S = DS.SKILLS[DS.wiUlt('gangrim', big)], B = S.beats;
+  var S = DS.SKILLS[DS.wiUlt('gangrim', big)], B = S.beats, POP = B[0] + 1.2;
   K.reg('gangrim', big, { motion: big ? '이름을 세 번 불러 저승 문으로 끌어오기' : '붉은 밧줄로 묶고 이름을 세 번 부르기',
-    cast: function (c) { con(c); c.dim(B[1] + 1.2).sfx('chant'); c.fx('gr_throw', { x: c.ux, y: c.uy, x1: c.cx, y1: c.cy, dur: B[0] + 0.4 }); c.fx('book', { x: c.ux, y: c.uy, hgt: 14, c: '#140a0a', dur: B[1] + 1.1 }); },
-    beat: function (c, i) { c.hits(function (x, y) { c.burst(x, y, ['#e8243a', '#f4e8d8'], c.lite ? 1 : 3, { spd: 30, up: 20, life: 0.4 }); }, 8); c.sfx(i ? 'curse' : 'hook').shake(0.08); } });
+    cast: function (c) {
+      con(c); var a = c.gr = { n: 0, at: [] }; c.dim(POP + 0.9).sfx('chant'); K.G.buzz(c, 16);
+      c.fx('gr_throw', { x: c.ux, y: c.uy, x1: c.cx, y1: c.cy, dur: B[0] + 0.3 }); c.fx('book', { x: c.ux, y: c.uy, hgt: 14, c: GR.k, dur: POP + 0.7 });
+      c.fx('gr_zone', { x: c.cx, y: c.cy, track: a, d: B[0] - 0.12, dur: POP - B[0] + 0.55 });
+    },
+    cancel: function (c) { if (c.gr) c.gr.cancel = true; },
+    beat: function (c, i) {
+      var a = c.gr || (c.gr = { n: 0, at: [] }), Q = [], s = c.dx < 0 ? -1 : 1, ux = c.ux, uy = c.uy, cx = c.cx, cy = c.cy, id = c.u.id, len = c.dist * 16;
+      function call(c2, k) { a.n = k + 1; a.at[k] = c2.V.gclk; c2.fx('gr_wave', { x: ux, y: uy, a: Math.atan2(cy - uy, cx - ux), len: Math.max(30, len), dur: 0.55 }); c2.fx('sk2_say', { x: ux, y: uy, tid: id, lx: ux, ly: uy, T: ['하나.', '둘.', '셋.'][k], s: s, c: [GR.k, '#ffffff', k === 2 ? GR.r : GR.k], big: k === 2, dur: 0.5 }); K.G.buzz(c2, k === 2 ? [70, 40, 120] : 26); }
+      c.hits(function (x, y) { Q.push([x, y]); c.burst(x, y, [GR.r, GR.p], c.lite ? 1 : 3, { spd: 30, up: 20, life: 0.4 }); }, 8);
+      c.sfx(i ? 'curse' : 'hook').shake(i ? 0.12 : 0.1).light(cx, cy, 36, GR.r, 0.5, 0.3); call(c, i);
+      if (!i) c.at(1.2, function (c2) {      // 셋째 부름: 묶인 적이 끌려온다
+        if (a.cancel) return; call(c2, 2); c2.fx('gr_pull', { x: cx, y: cy, ux: ux, uy: uy, Q: Q, big: big, dur: big ? 1.0 : 0.5 });
+        c2.boom('quakeHit').shake(big ? 0.34 : 0.26).stop(0.05).flash(GR.h, 0.06); if (big) c2.at(0.46, function (c3) { c3.boom('slam').shake(0.3); K.G.buzz(c3, 60); });
+      });
+    } });
 });
 
 // ── 해원맥: 먹빛 칼바람의 날, 붉은 패, 가운데 떨어져 박히는 큰 칼 ──
