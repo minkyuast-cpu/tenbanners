@@ -55,7 +55,7 @@ if (K.art) (function () {
 if (!X || !U) return;
 var sin = Math.sin, cos = Math.cos, PI = Math.PI, hs = X.hs, out = U.out, u01 = U.u01;
 var JW = { k: '#07061a', d: '#2a2070', v: '#8f7dff', e: '#dfe6ff', m: '#15103c' };
-// 8.9.30 다시 그렸다 (붓은 sk2_gfx.js 의 K.G): 가장자리가 풀린 그림자의 땅과 푸른 불꽃, 박자마다 퍼지는 물결, 세 겹 가시, 끝내기에 땅에서 일어서는 그림자들과 빛기둥, 한마디
+// 8.9.30 다시 그렸다 (붓은 sk2_gfx.js 의 K.G): 가장자리가 풀린 그림자의 땅과 푸른 불꽃, 박자마다 퍼지는 물결, 세 겹 가시, 끝내기에 땅에서 일어서는 그림자들과 빛기둥, 한마디 (말풍선은 붓의 sk2_say)
 function jwPool(g, x, y, R, k, t, ph) { var i, n = 30, an, rr; g.beginPath(); for (i = 0; i <= n; i++) { an = i / n * PI * 2; rr = R * k * (1 + 0.07 * sin(an * 5 + t * 2.2 + ph)); g[i ? 'lineTo' : 'moveTo'](x + cos(an) * rr, y + sin(an) * rr * 0.46); } }
 // 번지는 그림자의 땅: 발밑에서 번져 나와 일렁이고, 가장자리에 푸른 불꽃이 인다. 치는 박자(p.at)마다 물결이 퍼진다. 끝난 뒤에도 남아 천천히 잦아든다
 X.kind('jw_land', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
@@ -110,18 +110,6 @@ X.kind('jw_rise', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
     if (go > 0) G.puff(g, px, py - 12, go, i + 3, '#2c2668', 0.7, { n: 4, r: 9, s: 6, rise: 14 });
   }
 } });
-// 머리 위의 한마디
-X.kind('jw_say', { L: 1, ink: true, draw: function (g, p, f, time, V) {
-  var G = K.G, w0 = V.vu && V.vu[p.tid], T = '일어나라.', w; if (!G) return; if (w0) { p.lx = w0.x; p.ly = w0.y; }
-  var el = f * p.dur, a = u01(el / 0.06) * u01((p.dur - el) / 0.25), k = V.calmN ? 1 : G.back(el / 0.18);
-  g.save(); g.globalAlpha *= a; g.translate(p.lx * 16 + 8, p.ly * 16 - 28); g.scale(k, k);
-  G.glow(g, 0, 0, 30, JW.v, 0.5, 0.5);
-  g.font = '700 9px "TB Body B", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; w = g.measureText(T).width + 12;
-  g.fillStyle = JW.v; g.beginPath(); g.moveTo(-w / 2 - 1.2, -9.2); g.lineTo(w / 2 + 1.2, -9.2); g.lineTo(w / 2 + 1.2, 7.2); g.lineTo(4, 7.2); g.lineTo(0, 13.4); g.lineTo(-4, 7.2); g.lineTo(-w / 2 - 1.2, 7.2); g.closePath(); g.fill();
-  g.fillStyle = JW.k; g.beginPath(); g.moveTo(-w / 2, -8); g.lineTo(w / 2, -8); g.lineTo(w / 2, 6); g.lineTo(2.8, 6); g.lineTo(0, 11); g.lineTo(-2.8, 6); g.lineTo(-w / 2, 6); g.closePath(); g.fill();
-  g.fillStyle = JW.e; g.fillText(T, 0, -0.6);
-  g.restore();
-} });
 [false, true].forEach(function (big) {
   var S = DS.SKILLS[DS.wiUlt('jinwoo', big)], B = S.beats, Z = B[B.length - 1], R = big ? 62 : 46;
   K.reg('jinwoo', big, { motion: big ? '그림자의 땅을 넓히고 군대를 일으키기' : '그림자를 번지게 하고 병사를 일으키기',
@@ -138,7 +126,7 @@ X.kind('jw_say', { L: 1, ink: true, draw: function (g, p, f, time, V) {
       if (L) { c.fx('jw_rise', { x: c.ux, y: c.uy, r: R, big: big, dur: 1.5 }); }
       c.hits(function (tx, ty) { pts.push([tx - c.ux, ty - c.uy]); c.burst(tx, ty - 0.3, [JW.v, JW.d, JW.e], c.lite ? 3 : 6, { spd: 60, up: 40, life: 0.4 }); }, 10);
       if (pts.length) c.fx('jw_spike', { x: c.ux, y: c.uy, pts: pts, i: i, fin: L, h: L ? (big ? 56 : 46) : 30 + 4 * i, dur: L ? 0.8 : 0.55 });
-      if (L) c.fx('jw_say', { x: c.ux, y: c.uy, tid: c.u.id, lx: c.ux, ly: c.uy, dur: 1.4 });      // 가시 위에 보이게 뒤에 만든다
+      if (L) c.fx('sk2_say', { x: c.ux, y: c.uy, tid: c.u.id, lx: c.ux, ly: c.uy, T: '일어나라.', s: c.u.face < 0 ? -1 : 1, c: [JW.v, JW.k, JW.e], dur: 1.4 });      // 붓의 공용 말풍선. 가시 위에 보이게 뒤에 만든다
       c.sfx(L ? 'slam' : 'slash').shake(L ? (big ? 0.38 : 0.28) : 0.15).stop(L ? 0.07 : 0.03).light(c.ux, c.uy, R, JW.v, L ? 0.7 : 0.45, L ? 0.5 : 0.25);
       if (!L) { G.buzz(c, 24); if (i === B.length - 2) c.at(0.1, function (c2) { if (!c.jwCut) { c2.sfx('charge'); G.buzz(c2, [12, 70, 12, 70, 12]); } }); return; }
       c.boom('quakeHit').flash(JW.e, 0.08).wash(JW.d, 0.1, 0.9); G.buzz(c, [80, 40, 150]);
