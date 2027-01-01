@@ -488,8 +488,9 @@ X.kind('rg_kiss_go', { L: 1, draw: function (g, p, f, time, V, x, y) { var u = o
 X.kind('rg_bed', { L: 0, draw: function (g, p, f, time, V) { var q = F(V, p), el = f * p.dur, a = env(el, p.dur, 0.1, 0.15), s = (1 - out(el * 5)) * 60; at(g, q[0] - s, q[1] + 6, 0, 1, function () { g.globalAlpha = a; box(g, '#5a6478', -17, -9, 34, 13); box(g, RG.w, -16, -8, 32, 8); box(g, RG.s, -16, -2, 32, 4); box(g, RG.g, -4, -8, 20, 8); box(g, '#5a6478', -19, -20, 3, 25); ball(g, '#5a6478', -13, 6, 2.6); ball(g, '#5a6478', 13, 6, 2.6); }); g.globalAlpha = 1; } });
 X.kind('rg_tent', { L: 0, draw: function (g, p, f, time, V, x, y) { var el = f * p.dur, a = env(el, p.dur, 0.2, 0.5) * 0.85, up = out(el * 4), o = X.ease(u01((el - 0.2) * 3)); at(g, x, y - 12, 0, [1, up], function () { g.globalAlpha = a; col(g, '#5a6478', [-46, 4, -46, -44, 0, -66, 46, -44, 46, 4]); col(g, RG.w, [-43.6, 3, -43.6, -42, 0, -62.6, 43.6, -42, 43.6, 3]); col(g, RG.g, [-43.6, -42, 0, -62.6, 43.6, -42, 43.6, -36, 0, -56, -43.6, -36]); col(g, '#3a4458', [-20 * o, 3, -20 * o, -32, 20 * o, -32, 20 * o, 3]); g.fillStyle = RG.p; g.fillRect(-7, -50, 14, 4); g.fillRect(-2, -55, 4, 14); }); g.globalAlpha = 1; } });
 both(function (big) { K.reg('recoverygirl', big, { motion: big ? '보건실을 열고 침대에 눕히기' : '다친 차례로 찾아가 볼에 쪽',
-  cast: function (c) { open(c).dim(1).castPose(RG.p).sfx('step').light(c.ux, c.uy, 34, RG.y, 0.5, 0.5); if (big) c.fx('rg_tent', { x: c.ux, y: c.uy, dur: 2.2 }); },
-  beat: function (c, i, L) { if (!i) { c.boom('heal').shake(0.08); var n = big ? 5 : 3; for (var k = 1; k <= n; k++) c.at(k * 0.4, function () { c.sfx('tap'); }); var best = null, lo = 2; for (var id in c.V.vu) { var w = c.V.vu[id]; if (w && w.u && !w.u.dead && w.u.side === c.u.side && w.u !== c.u && w.u.role !== 'summon') { var r = w.u.hp / w.u.mhp; if (r < lo) { lo = r; best = w; } } } if (best) c.fx('rg_kiss_go', { x: best.x, y: best.y, dur: 0.7 }); return; } c.sfx('buff'); c.who(true, function (x, y, j) { c.at(j * 0.06, function () { c.fx('orb', { x: c.ux, y: c.uy - 0.6, x1: x, y1: y - 0.4, h: 20, head: 'ember', s: 2, dur: 0.35 }); c.burst(x, y - 0.4, [RG.p, RG.y, RG.w], 5, { spd: 26, up: 36, life: 0.7, grav: -4 }); }); }, 6); } }); });
+  cast: function (c) { open(c).dim(1.6).castPose(RG.p).sfx('step').light(c.ux, c.uy, 34, RG.y, 0.5, 0.5); c.fx('f1c_field', { x: c.ux, y: c.uy, r: big ? 52 : 36, c: RG.p, dur: 3 }); if (K.G) K.G.buzz(c, 14); if (big) c.fx('rg_tent', { x: c.ux, y: c.uy, dur: 2.2 }); },
+  beat: function (c, i, L) { if (K.G) K.G.buzz(c, i === c.S.beats.length - 1 ? [70, 40, 130] : 24);      // 8.9.32: 박자마다 진동
+ if (!i) { c.boom('heal').shake(0.08); var n = big ? 5 : 3; for (var k = 1; k <= n; k++) c.at(k * 0.4, function () { c.sfx('tap'); }); var best = null, lo = 2; for (var id in c.V.vu) { var w = c.V.vu[id]; if (w && w.u && !w.u.dead && w.u.side === c.u.side && w.u !== c.u && w.u.role !== 'summon') { var r = w.u.hp / w.u.mhp; if (r < lo) { lo = r; best = w; } } } if (best) c.fx('rg_kiss_go', { x: best.x, y: best.y, dur: 0.7 }); return; } c.sfx('buff'); c.who(true, function (x, y, j) { c.at(j * 0.06, function () { c.fx('orb', { x: c.ux, y: c.uy - 0.6, x1: x, y1: y - 0.4, h: 20, head: 'ember', s: 2, dur: 0.35 }); c.burst(x, y - 0.4, [RG.p, RG.y, RG.w], 5, { spd: 26, up: 36, life: 0.7, grav: -4 }); }); }, 6); } }); });
 
 // ───────── 엔데버 ─────────
 var EN = { o: '#ff7a2a', d: '#a82a0c', y: '#ffd24a', w: '#fffbe2', k: '#3a120a' }, HEAT = [['#a82a0c', '#ff6a1c', '#ffb03a'], ['#c84a10', '#ffa02c', '#ffe06a'], ['#ff9a2a', '#ffe27a', '#ffffff']];
@@ -875,7 +876,8 @@ both(function (big) { K.reg('jumong', big, { motion: big ? '자라 다리 위에
     c.fx('ju_aim',{ x:c.ux,y:c.uy,a:c.a0,big:big,dur:c.T[0]+.1 });
     c.bow=c.fx('ju_bow',{ x:c.ux,y:c.uy,a:c.a0,s:c.s,big:big,hit:c.T[0],dur:c.T[0]+.35 });
   },
-  beat: function (c,i) {
+  beat: function (c,i) { if (K.G) K.G.buzz(c, i === c.S.beats.length - 1 ? [70, 40, 130] : 24);      // 8.9.32: 박자마다 진동
+
     if (i) {
       c.fx('ju_leap',{ x:c.ux,y:c.uy,a:c.a0,s:c.s,lite:c.lite,dur:.64 });
       c.boom('water').shake(.2); return;
@@ -1040,7 +1042,8 @@ both(function(big){ K.reg('euljimundeok',big,{ motion: big ? '깃발 셋으로 �
     });
     c.bed=c.fx('eu_bed',{x:c.cx,y:c.cy,s:c.s,lite:c.lite,gates:c.gates,dur:c.Z+.61,battleOnly:true});
   },
-  beat:function(c,i,L){
+  beat:function(c,i,L){ if (K.G) K.G.buzz(c, i === c.S.beats.length - 1 ? [70, 40, 130] : 24);      // 8.9.32: 박자마다 진동
+
     if(!i){c.boom('shout').shake(.12);return;}
     var h=c.gates[i-1],pts=[];
     if(h.wave)h.wave.go=h.wave.t;
@@ -1229,7 +1232,8 @@ both(function(big){K.reg('ondal',big,{motion:big?'산비탈을 타고 산사태 
     c.onPiece('on_tracks',go,big?c.Z+.3:go+.86);
     c.onPiece('on_ride',go,go+.22);
   },
-  beat:function(c,i,L){
+  beat:function(c,i,L){ if (K.G) K.G.buzz(c, i === c.S.beats.length - 1 ? [70, 40, 130] : 24);      // 8.9.32: 박자마다 진동
+
     var pts=[],rock=big&&L;
     c.boom(rock?'quakeHit':'slash').shake(L ? .34 : .26).stop(.05);
     if(big&&!L){c.sfx('boom');c.onRocks=c.onPiece('on_rocks',c.Z-c.T[0],c.Z-c.T[0]+.25);}
