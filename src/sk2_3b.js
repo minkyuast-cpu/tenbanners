@@ -252,32 +252,66 @@ X.kind('sg_palm', { L: 1, draw: function (g, p, f, time, V, x, y) {
     } });
 });
 
-// ── 카타쿠리: 바닥을 덮는 하얀 떡이 줄어들며 끌어 붙이고, 떡 주먹이 내리꽂힌다 ──
-X.kind('kt_mochi', { L: 0, draw: function (g, p, f, time, V, x, y) {
-  var R = p.r, k = f < 0.25 ? out(f / 0.25) : f < 0.45 ? 1 - 0.55 * out((f - 0.25) / 0.2) : 0.45, a = f < 0.85 ? 1 : (1 - f) / 0.15;
-  g.save(); g.translate(x, y + 4);
-  blob(g, 0, 0, R * k * 1.06, R * k * 0.52, '#6a3a7a', a * 0.3, 0.08, time * 0.6);
-  blob(g, 0, 0, R * k, R * k * 0.48, '#f4efe6', a * 0.8, 0.1, time * 0.6);
-  blob(g, -R * k * 0.2, -R * k * 0.08, R * k * 0.5, R * k * 0.16, '#ffffff', a * 0.7, 0.05, 0);
+// ── 카타쿠리 (8.9.32 다시 그림 · 붓은 K.G): 팔을 꽂은 자리에서 하얀 떡 줄기가 땅을 타고 가 넓게 퍼지고, 쫀득하게 줄어들며 적을 끌어 붙인다. 그 위로 떡 주먹 셋 (각성은 떡 창 셋)이 내리꽂힌다.
+//   주먹은 그림판 fx-palmwind 의 주먹을 흰 떡빛으로 구워 쓴다. 박자와 숫자는 그대로 ──
+var KT = { w: '#ffffff', c: '#f4efe6', s: '#d8cfc4', v: '#6a3a7a', dk: '#180c1c', du: ['#b8a8b4', '#e8e0d8', '#ffffff'] }, ktSpr = null;
+function ktFist() {      // 금빛 주먹 그림을 떡빛으로 한 번 구워 둔다 (그림이 아직 안 읽혔으면 null)
+  if (ktSpr) return ktSpr; var im = DS.blImg ? DS.blImg('fx-palmwind') : null; if (!im || typeof document === 'undefined') return null;
+  var cv = document.createElement('canvas'), q; cv.width = 157; cv.height = 117; q = cv.getContext('2d');
+  try { q.drawImage(im, 161, 182, 157, 117, 0, 0, 157, 117); q.globalCompositeOperation = 'source-atop'; q.fillStyle = 'rgba(248,242,234,0.78)'; q.fillRect(0, 0, 157, 117); } catch (x) { return null; }
+  return (ktSpr = cv);
+}
+X.kind('kt_mochi', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G, a = p.track; if (!G || a.cancel) return;
+  var t = f * p.dur, R = p.r, k = t < 0.3 ? G.back(t / 0.3) : t < 0.55 ? 1 - 0.5 * G.out((t - 0.3) / 0.25) : 0.5, al = Math.min(1, (p.dur - t) / 0.7), hard = p.big && a.end != null ? u01((V.gclk - a.end) / 0.6) : 0, tm = V.calmN ? 0 : time * (1 - hard), i, an, e, now = V.gclk;
+  if (p.big) k = 0.5 + (k - 0.5) * 0.5 + 0.25;      // 각성: 땅까지 떡이라 덜 줄어든다
+  g.save(); g.translate(x, y + 4); g.globalAlpha *= al;
+  G.soft(g, 0, 2, R * k * 1.3, KT.dk, 0.55, 0.55);
+  blob(g, 0, 2, R * k * 1.07, R * k * 0.54, KT.v, al * 0.55, 0.05, tm * 0.6, 44);
+  blob(g, 0, 0, R * k, R * k * 0.49, hard > 0.5 ? KT.s : KT.c, al * 0.95, 0.06, tm * 0.6, 44);
+  blob(g, -R * k * 0.1, -R * k * 0.05, R * k * 0.8, R * k * 0.36, KT.w, al * 0.6 * (1 - hard * 0.6), 0.05, tm * 0.6, 44);
+  g.globalAlpha = al; G.glow(g, 0, 0, R * k * 0.95, KT.w, 0.4 * (1 - hard * 0.7), 0.49);      // 어두워진 화면에서도 떡은 희게
+  for (i = 0; i < 5; i++) { an = i * 1.9 + 0.4; blob(g, cos(an) * R * k * 0.5, sin(an) * R * k * 0.22, R * k * 0.16, R * k * 0.06, KT.w, al * 0.8 * (1 - hard), 0.05, tm, 10); }      // 윤기
+  if (t > 0.25 && t < 0.7) for (i = 0; i < 8; i++) { an = i / 8 * PI * 2; e = (t - 0.25) / 0.45; g.globalAlpha = al * (1 - e) * 0.8; g.strokeStyle = KT.w; g.lineWidth = 1.4; g.lineCap = 'round'; g.beginPath(); g.moveTo(cos(an) * R * k * 0.98, sin(an) * R * k * 0.48); g.lineTo(cos(an) * R * (k + 0.25 * (1 - e)), sin(an) * R * (k + 0.25 * (1 - e)) * 0.49); g.stroke(); }      // 늘어나다 끊기는 떡 가닥
+  g.globalAlpha = al;
+  for (i = 0; i < a.n; i++) { e = u01((now - a.at[i]) / 0.5); if (e < 1) G.ring(g, a.px[i], a.py[i], 6 + R * k * 0.7 * G.out(e), KT.w, (1 - e) * 0.8, { w: 2.2 * (1 - e) + 0.6, sq: 0.49 }); }      // 꽂힐 때의 출렁임
   g.restore();
 } });
-X.kind('kt_fist', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var q = u01(f / 0.6), h = 100 * (1 - q * q), a = f < 0.6 ? 1 : (1 - f) / 0.4, sq = f > 0.6 ? 1 + 0.3 * (1 - (f - 0.6) / 0.4) : 1;
-  g.save(); g.translate(x, y - 6 - h); g.scale(sq, 1 / sq);
-  g.globalAlpha = a; g.fillStyle = '#6a3a7a'; g.beginPath(); ell(g, 0, 0, 11, 9, 0, 0, PI * 2); g.fill();
-  g.fillStyle = '#f4efe6'; g.beginPath(); ell(g, 0, -1, 10, 8, 0, 0, PI * 2); g.fill();
-  g.fillStyle = '#d8cfc4'; for (var i = 0; i < 3; i++) g.fillRect(-6 + i * 4, 2, 1.2, 4);
-  if (p.spear) { g.fillStyle = '#f4efe6'; g.beginPath(); g.moveTo(-3, 6); g.lineTo(0, 22); g.lineTo(3, 6); g.fill(); }
-  g.restore();
+// 땅을 타고 가는 떡 줄기 (쓰는 이 → 겨눈 자리)
+X.kind('kt_flow', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G) return; var x1 = tx(p.x1), y1 = tx(p.y1) + 4, q = G.out(u01(f / 0.55)), a = f < 0.7 ? 1 : (1 - f) / 0.3, hx = x + (x1 - x) * q, hy = y + 6 + (y1 - y - 6) * q;
+  G.streak(g, x, y + 7, hx, hy + 1, 3.6, KT.v, 0.5 * a); g.save(); g.lineCap = 'round'; g.globalAlpha *= a; g.strokeStyle = KT.c; g.lineWidth = 4.4; g.beginPath(); g.moveTo(x, y + 6); g.lineTo(hx, hy); g.stroke(); g.strokeStyle = KT.w; g.lineWidth = 1.4; g.beginPath(); g.moveTo(x, y + 5); g.lineTo(hx, hy - 1); g.stroke(); g.restore();
+  blob(g, hx, hy, 6, 3.4, KT.c, a, 0.1, time, 10); g.globalAlpha = 1; G.dust(g, x, y + 8, u01(f * 1.6), 2, 0.5 * a, 0, KT.du);
+} });
+// 내리꽂히는 떡 주먹 (각성은 떡 창): 위에서 빠르게 떨어져 찌그러지며 박히고, 떡가루와 떡 조각이 튄다
+X.kind('kt_fist', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G || p.track.cancel) return;
+  var t = f * p.dur, q = Math.pow(u01(t / p.hit), 2), h = 120 * (1 - q), hitT = t - p.hit, a = hitT < 0.25 ? 1 : 1 - u01((hitT - 0.25) / (p.dur - p.hit - 0.25)), sq = hitT > 0 && hitT < 0.2 ? 1 + 0.35 * sin(PI * hitT / 0.2) : 1, im = ktFist(), e;
+  g.save(); g.globalAlpha *= a;
+  if (hitT < 0) { G.shadow(g, x, y + 2, 12 * (0.4 + 0.6 * q), 0.35); G.glow(g, x, y - 26 - h, 12, KT.w, 0.35, 2.2); }
+  g.save(); g.translate(x, y - 8 - h); g.scale(sq, 1 / sq);
+  if (p.spear) { var gr = g.createLinearGradient(-5, 0, 5, 0); gr.addColorStop(0, KT.s); gr.addColorStop(0.45, KT.w); gr.addColorStop(1, '#b8a8b4'); g.fillStyle = KT.v; g.beginPath(); g.moveTo(-4.4, -44); g.quadraticCurveTo(0, -50, 4.4, -44); g.lineTo(6.4, -10); g.lineTo(0, 15); g.lineTo(-6.4, -10); g.fill(); g.fillStyle = gr; g.beginPath(); g.moveTo(-3.2, -43); g.quadraticCurveTo(0, -48, 3.2, -43); g.lineTo(5, -10); g.lineTo(0, 12); g.lineTo(-5, -10); g.fill(); g.fillStyle = KT.w; g.fillRect(-1.6, -40, 1.2, 34); }
+  else if (im) { g.rotate(PI / 2); g.imageSmoothingEnabled = true; g.drawImage(im, -30, -16, 44, 33); }
+  else { g.fillStyle = KT.v; g.beginPath(); ell(g, 0, 0, 12, 10, 0, 0, PI * 2); g.fill(); g.fillStyle = KT.c; g.beginPath(); ell(g, 0, -1, 10.6, 8.6, 0, 0, PI * 2); g.fill(); g.fillStyle = KT.w; g.beginPath(); ell(g, -3, -4, 5, 3, 0, 0, PI * 2); g.fill(); }
+  g.restore(); g.restore();
+  if (hitT >= 0) { e = u01(hitT / 0.5); if (hitT < 0.3) G.hit(g, x, y - 2, 10, hitT / 0.3, KT.w, p.sd2 || 2); G.dust(g, x, y + 8, u01(hitT / 0.9), p.sd2 || 2, 0.38 * (1 - u01(hitT / 0.9)), 0, KT.du);
+    if (!V.lite && e < 1) G.debris(g, x, y + 2, e, (p.sd2 || 2) + 4, KT.c, { n: 6, r: 26, h: 18, s: 2.6, dark: '#6a3a7a88' }); }
 } });
 [false, true].forEach(function (big) {
-  var S = DS.SKILLS[DS.wiUlt('katakuri', big)], B = S.beats, R = (big ? 3.4 : 2.5) * 16;
+  var S = DS.SKILLS[DS.wiUlt('katakuri', big)], B = S.beats, R = (big ? 3.4 : 2.5) * 16, HIT = 0.18;
   K.reg('katakuri', big, { motion: big ? '땅을 떡으로 바꿔 끌어 붙이고 떡 창 셋' : '떡으로 끌어 붙이고 떡 주먹 셋',
-    cast: function (c) { con(c); c.dim(B[2] + 0.7).castPose('#f4efe6').sfx('slam'); c.fx('kt_mochi', { x: c.cx, y: c.cy, r: R, dur: B[2] + (big ? 3.4 : 0.9) });
-      if (!c.calm) c.pose('sink', 0.3, 2); },
+    cast: function (c) {
+      var a = c.kt = { n: 0, at: [], px: [], py: [] }, cx = c.cx, cy = c.cy; con(c); c.dim(B[2] + 0.9).castPose(KT.c).sfx('slam').shake(0.12); K.G.buzz(c, [30, 40, 20]);
+      c.fx('kt_flow', { x: c.ux, y: c.uy, x1: cx, y1: cy, dur: 0.55 });
+      c.fx('kt_mochi', { x: cx, y: cy, track: a, r: R, big: big, d: 0.1, dur: B[2] + (big ? 3.4 : 1.6) });
+      if (!c.calm) c.pose('sink', 0.3, 2);
+      B.forEach(function (T, i) { c.at(T - HIT, function (c2) { if (a.cancel) return; c2.fx('kt_fist', { x: cx + (i - 1) * 0.6, y: cy + (i === 1 ? -0.5 : 0.3), track: a, spear: big, hit: HIT, sd2: i + 2, dur: HIT + 0.55 }); c2.sfx('swoosh'); }); });
+    },
+    cancel: function (c) { if (c.kt) c.kt.cancel = true; },
     beat: function (c, i, L) {
-      c.fx('kt_fist', { x: c.cx + (i - 1) * 0.6, y: c.cy + (i === 1 ? -0.5 : 0.3), spear: big, dur: 0.34 });
-      c.at(0.2, function (c2) { c2.hits(function (x, y) { c2.burst(x, y, ['#f4efe6', '#ffffff', '#6a3a7a'], c2.lite ? 2 : 5, { spd: 50, up: 40, life: 0.45, grav: 100 }); }, 8); c2.sfx(L ? 'quakeHit' : 'slam').shake(L ? 0.24 : 0.12); });
+      var a = c.kt || (c.kt = { n: 0, at: [], px: [], py: [] }); a.at[i] = c.V.gclk; a.px[i] = (i - 1) * 0.6 * 16; a.py[i] = (i === 1 ? -0.5 : 0.3) * 16 * 0.49; a.n = i + 1; if (L) a.end = c.V.gclk;
+      c.hits(function (x, y) { c.burst(x, y - 0.3, [KT.c, KT.w, KT.v], c.lite ? 2 : 5, { spd: 50, up: 40, life: 0.45, grav: 100 }); }, 8);
+      c.sfx(L ? 'quakeHit' : 'slam').boom(L ? 'quakeHit' : 'slam').shake(L ? 0.34 : 0.18).stop(L ? 0.07 : 0.03).light(c.cx, c.cy, 40, KT.w, 0.5, 0.35); if (L) c.flash(KT.w, 0.06); K.G.buzz(c, L ? [80, 40, 150] : 40);
     } });
 });
 
