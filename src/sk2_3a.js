@@ -1097,10 +1097,37 @@ X.kind('br_chill', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) { 
   for (i = 0; i < (V.lite ? 6 : 12); i++) { an = p.a + (hs(i, 3) - 0.5) * 1.5; d = 14 + 54 * k * (0.6 + 0.4 * hs(i, 5)); G.streak(g, x + cos(an) * (d - 20), y - 8 + sin(an) * (d - 20) * 0.8, x + cos(an) * d, y - 8 + sin(an) * d * 0.8, 1.2, i % 2 ? BK.c : '#ffffff', a * 0.8); }
   G.ring(g, x, y + 2, 10 + 60 * k, BK.c, a * 0.7, { w: 2 }); if (!V.lite) G.drift(g, x + cos(p.a) * 30, y, 90, 50, (V.calmN ? 0 : time), 9, ['#ffffff', BK.c], 10, a, { s: 1.6, fall: 0.5, round: 1 });
 } });
+// 다음 바퀴에서 더함: 발밑에 둥글게 깔리는 큰 악보 (오선 다섯 줄과 그 위의 음표), 둘레에 선 혼의 불. 곡의 박자마다 불이 솟고, 끝 음에 크게 타올랐다가 악보만 남아 식는다
+X.kind('a3bk_stage', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G) return; var t = f * p.dur, a = u01(t / 0.3) * u01((p.dur - t) / 0.9), tm = V.calmN ? 0 : time, R = p.r * out(u01(t / 0.6)), i, j, an, rr, k, gr, pu = 0, fin = u01((t - p.Z) / 0.15) * u01((p.Z + 1.1 - t) / 0.8), cold = p.big ? u01((t - p.Z) / 0.5) : 0, B = p.B;
+  for (i = 0; i < B.length; i++) { k = t - B[i]; if (k >= 0 && k < 0.45) pu = Math.max(pu, 1 - k / 0.45); }
+  g.save(); g.translate(x, y + 4); var A = g.globalAlpha;
+  gr = g.createRadialGradient(0, 0, R * 0.2, 0, 0, R * 1.12); gr.addColorStop(0, 'rgba(20,10,44,0.66)'); gr.addColorStop(0.8, 'rgba(26,16,48,0.5)'); gr.addColorStop(1, 'rgba(26,16,48,0)');
+  g.globalAlpha = A * a; g.fillStyle = gr; g.beginPath(); ell(g, 0, 0, R * 1.12, R * 0.56, 0, 0, PI * 2); g.fill();
+  // 오선: 둥글게 감긴 다섯 줄. 박자마다 밝아진다
+  g.save(); g.globalCompositeOperation = 'lighter';
+  for (i = 0; i < 5; i++) { rr = R * (0.6 + i * 0.095); g.globalAlpha = A * a * (0.42 + 0.4 * pu + 0.3 * fin); g.strokeStyle = cold > 0.5 ? (i % 2 ? '#ffffff' : BK.c) : (i % 2 ? BK.w : BK.v); g.lineWidth = 1.1 + 0.8 * pu;
+    g.beginPath(); ell(g, 0, 0, rr, rr * 0.5, 0, 0, PI * 2); g.stroke(); }
+  g.restore();
+  // 줄 위의 음표: 천천히 돌고 박자에 튄다
+  for (i = 0; i < (V.lite ? 7 : 12); i++) { an = i / 12 * PI * 2 + tm * 0.5 * (i % 2 ? 1 : -0.7); rr = R * (0.6 + (i % 5) * 0.095); k = u01((t - 0.2 - i * 0.04) / 0.25); if (k <= 0) continue;
+    g.globalAlpha = A * a * k; bkNote(g, cos(an) * rr, sin(an) * rr * 0.5 - 1 - 5 * pu * (i % 2 ? 1 : 0.5) - 10 * fin * hs(i, 3), 1.15, cold > 0.5 ? (i % 2 ? BK.c : '#ffffff') : (i % 3 ? BK.y : BK.w), i % 2); }
+  // 혼의 불: 둘레의 옅은 풀빛 불꽃
+  g.save(); g.globalCompositeOperation = 'lighter';
+  for (i = 0; i < (V.lite ? 5 : 9); i++) { an = i / 9 * PI * 2 + 0.3; rr = R * 1.06; var fx0 = cos(an) * rr, fy0 = sin(an) * rr * 0.5, h = (9 + 4 * sin(tm * 6 + i * 1.7)) * (1 + 0.7 * pu + 1.0 * fin) * u01((t - 0.3 - i * 0.05) / 0.3), w = 4.2 * (1 + 0.4 * fin);
+    if (h <= 0) continue;
+    g.globalAlpha = A; G.fire(g, fx0, fy0, w * 2.6, h * 1.7, tm, i + 3, a * 0.95, cold > 0.5 ? ['#2a7ac8', '#6fc0ff', '#c8ecff'] : ['#148a66', '#3fd8a0', '#a8f4d8']);
+    g.globalAlpha = A * a * 0.35; g.fillStyle = cold > 0.5 ? BK.c : '#7fe8c0'; g.beginPath(); ell(g, fx0, fy0 + 1, w * 2.2, w * 0.9, 0, 0, PI * 2); g.fill(); }
+  g.restore();
+  // 끝 음: 악보 전체가 한 번 크게 울린다
+  if (fin > 0) { k = u01((t - p.Z) / 0.7); G.ring(g, 0, 0, R * (0.5 + 0.9 * out(k)), cold ? BK.c : BK.y, (1 - k) * 0.9, { w: 3, sq: 0.5 }); G.ring(g, 0, 0, R * (0.3 + 0.8 * out(k)), '#ffffff', (1 - k) * 0.7, { w: 1.6, sq: 0.5 }); }
+  g.restore();
+} });
 [false, true].forEach(function (big) {
   var S = DS.SKILLS[DS.wiUlt('brook', big)], B = S.beats, Z = B[B.length - 1];
   K.reg('brook', big, { motion: big ? '둘째 곡으로 상처를 메우는 뱃노래' : '바이올린으로 옛 뱃노래 켜기',
-    cast: function (c) { con(c); c.castPose(BK.v).sfx('hf_note'); c.fx('br_bow', { x: c.ux, y: c.uy, dur: Z + 0.6 }); K.G.buzz(c, [10, 50, 10]); },
+    cast: function (c) { con(c); c.castPose(BK.v).sfx('hf_note'); c.fx('br_bow', { x: c.ux, y: c.uy, dur: Z + 0.6 }); K.G.buzz(c, [10, 50, 10]); c.dim(Z + 0.9);
+      c.fx('a3bk_stage', { x: c.ux, y: c.uy, r: big ? 76 : 66, B: B, Z: Z, big: big, dur: Z + 1.9 }); },
     beat: function (c, i, L) {
       var P = [], col = i && big ? '#7ad0ff' : BK.y;
       c.who(true, function (x, y) { P.push([x, y]); }, 10);
