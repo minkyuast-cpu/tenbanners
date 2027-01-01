@@ -1539,7 +1539,7 @@ function volley(c, dur, big) {
         c.hits(function (x, y) { c.burst(x, y, ['#1a1a20', '#c8a060'], c.lite ? 1 : 3, { spd: 50, up: 30, life: 0.4 }); }, 6);
         c.sfx('boom').shake(0.14); K.G.buzz(c, 30);
         var Qb = []; c.hits(function (x, y) { Qb.push([x, y]); }, 6);      // 8.9.31: 떨어진 자리의 터짐 · 연기 · 그을음
-        if (Qb.length) { var hit = c.fx('np_hit', { x: Qb[0][0], y: Qb[0][1], Q: Qb, big: big, dur: Math.min(1.3, 2.36 - B[i]) }); if (hit) c.wind.push(hit); c.fx('np_burn', { x: Qb[0][0], y: Qb[0][1], Q: Qb, dur: 2.36 - B[i] });      // 여운은 시전 뒤 2.4초 안에 걷힌다 (t_sk2prism 의 회수 검사) }
+        if (Qb.length) { var hit = c.fx('np_hit', { x: Qb[0][0], y: Qb[0][1], Q: Qb, big: big, dur: Math.min(1.3, 2.36 - B[i]) }); if (hit) c.wind.push(hit); c.fx('np_burn', { x: Qb[0][0], y: Qb[0][1], Q: Qb, dur: 2.36 - B[i] }); }      // 여운은 시전 뒤 2.4초 안에 걷힌다 (t_sk2prism 의 회수 검사)
         if (big && !i) { volley(c, B[1] - B[0], big); return; }
       }
       if (!L) {
