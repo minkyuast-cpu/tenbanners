@@ -93,13 +93,18 @@ function glare(g, h, side) {
   G.flare(g,side*4.6,-h*.59,3.8,rose,.92,.04);
 }
 A.effigy = function (u) { return mantle(sprite(u,{},'',0,true),!u.skyHero); };
+A.regalia = function (u) {
+  var b = A.effigy(u);
+  if (u.skyHero) return b;
+  var c = cv(b.width,b.height), g = c.getContext('2d');
+  g.drawImage(b,0,0);
+  g.translate(c.width/2,c.height); g.scale(c.width/38,c.height/38); glare(g,38,-1);
+  return c;
+};
 A.portrait = function (u) {
   var c = cv(200,200), g = c.getContext('2d');
   g.drawImage(corona(6),-28,0,256,213);
-  g.drawImage(A.effigy(u),18,21,164,164);
-  if (!u.skyHero) {
-    g.translate(100,185); g.scale(164/38,164/38); glare(g,38,-1);
-  }
+  g.drawImage(A.regalia(u),18,21,164,164);
   return c;
 };
 function footSeal() {
@@ -211,11 +216,11 @@ A.body = function (V, g, v, x, foot, dx, dy, death) {
 };
 
 // 화면 배율과 관계없이 읽을 수 있는 이름판. 지도 표지, 작은 지도, 다른 가주의 말과 자리를 나눈다.
-function plate(V,v,gen,kills) {
+function plate(V,v,gen,wins) {
   var h = v.u.skyHero, p = v.skyPlate, dp = V.dpr || 1;
-  if (p && p.who === h && p.gen === gen && p.kills === kills && p.dp === dp && p.lux === DS.LUX) return p;
+  if (p && p.who === h && p.gen === gen && p.wins === wins && p.dp === dp && p.lux === DS.LUX) return p;
   var name = h ? h.name + (h.own ? ' ('+h.own+')' : '') : '이천상';
-  var title = gen+'대 천마', count = kills+'명 처치', font = DS.cvFont(12), small = DS.cvFont(10);
+  var title = gen+'대 천마', count = wins+'승', font = DS.cvFont(12), small = DS.cvFont(10);
   var b = cv(1,1), g = b.getContext('2d');
   g.font = font;
   var titleW = g.measureText(title).width, nameW = g.measureText(name).width;
@@ -243,14 +248,14 @@ function plate(V,v,gen,kills) {
   g.font = small; g.fillStyle = '#ffb68f'; g.fillText(count,(row-countW)/2,11);
   g.restore();
   g.font = font; g.fillStyle = '#fff6ef'; g.fillText(name,0,25,w-18);
-  return (v.skyPlate={ who:h, gen:gen, kills:kills, dp:dp, lux:DS.LUX, img:b, w:w, h:H, name:name });
+  return (v.skyPlate={ who:h, gen:gen, wins:wins, dp:dp, lux:DS.LUX, img:b, w:w, h:H, name:name });
 }
 A.tag = function (V,g,boxes,R) {
   var v = boss(V); if (!v || v.dying >= 0 || v.u.dead) return;
   var pos = V.screenOf(v.x,v.y), k = V.k, u = v.u, S = V.sim.sky, state = S.state;
   var top = V.inset.top+2, bot = V.H-V.inset.bottom-2;
   if (pos.x < -10*k || pos.x > V.W+10*k || pos.y < top-11*k || pos.y > bot+19*k) return;
-  var p = plate(V,v,state.gen,(state.kills || 0)+(S.slain || 0));
+  var p = plate(V,v,state.gen,state.wins || 0);
   var ward = u.aggro, left = u.skyOpen - V.sim.t;
   var secs = max(0,Math.ceil(S.until - V.sim.t)), locked = u.hp <= DS.skyField.floor(u);
   var cast = u.casting, danger = cast && A.move(cast.sk), w = p.w, r = w/2, h = p.h + (danger || ward ? 15 : 0);

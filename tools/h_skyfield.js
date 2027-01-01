@@ -35,17 +35,18 @@ function start(m,a) {
   A.ok(a.engaged && a.u.aggro,'추적 후 전투 '+JSON.stringify([a.u.x,a.u.y,m.cmds().map(u=>[u.x,u.y])]));
 }
 start(sim,a);
-me.hp=me.mhp*.301; F.tick(sim); A.ok(!a.ask);
+me.hp=me.mhp*.301; F.tick(sim); A.ok(!a.ask); A.ok(!F.beg(sim));
 me.hp=me.mhp*.3; F.tick(sim); A.ok(a.ask); a.ask=false;
 sim.t+=20; F.tick(sim); A.ok(!a.ask);
 me.hp=me.mhp*.4; F.tick(sim); me.hp=me.mhp*.28; F.tick(sim); A.ok(a.ask);
 A.ok(sim.t<a.until);
 const hp=me.hp, spot=D.fieldSafeSpot(sim);
-A.ok(F.retreat(sim)); A.equal(me.hp,hp); A.ok(!a.ask && !a.engaged && !a.u);
+A.ok(F.beg(sim)); A.equal(me.hp,hp); A.ok(!a.ask && !a.engaged && !a.u);
+A.equal(s.skyLocal.wins,1); A.ok(!F.beg(sim)); A.equal(s.skyLocal.wins,1);
 A.equal(D.fpTile(spot.x,spot.y,me),0); A.ok(!sim.occ.includes(b));
 run(sim,170); start(sim,a);
 sim.kill(a.u,me);
-A.equal(s.skyLocal.gen,2); A.equal(s.skyLocal.kills,0);
+A.equal(s.skyLocal.gen,2); A.equal(s.skyLocal.wins,0);
 A.equal(s.skyLocal.hero.own,s.ally);
 const next=JSON.parse(JSON.stringify(s)), t=field(next);
 A.equal(t.a.u.mhp,me.mhp*100); A.equal(t.a.u.atk,Math.round(me.atk*1.5));
@@ -53,22 +54,26 @@ A.equal(t.a.u.ult,me.ult); start(t.sim,t.a);
 t.me.hp=t.me.mhp*.3; F.tick(t.sim); A.ok(t.a.ask); t.a.ask=false;
 t.sim.t=t.a.next-.1; F.tick(t.sim); A.ok(!t.a.ask);
 t.sim.t=t.a.next; F.tick(t.sim); A.ok(t.a.ask); t.a.ask=false;
+F.down(t.sim,{role:'merc',side:'ally'},t.a.u);
+A.equal(next.skyLocal.wins,0); A.ok(t.a.engaged);
 t.sim.kill(t.me,t.a.u);
-A.equal(next.skyLocal.kills,1);
-const r=field(next); A.equal(r.a.state.kills,1); start(r.sim,r.a);
+A.equal(next.skyLocal.wins,1);
+const r=field(next); A.equal(r.a.state.wins,1); start(r.sim,r.a);
 r.sim.kill(r.a.u,r.me);
-A.equal(next.skyLocal.gen,3); A.equal(next.skyLocal.kills,0); run(r.sim,70);
+A.equal(next.skyLocal.gen,3); A.equal(next.skyLocal.wins,0); run(r.sim,70);
 A.equal(r.a.u.mhp,me.mhp*100);
-console.log('PASS 천마 · 2×2 순찰, 추적, 30%, 퇴각, 계승, 사망과 다음 대');
+console.log('PASS 천마 · 2×2 순찰, 추적, 30%, 항복, 계승, 사망과 다음 대');
 
 // 이전 저장에 값이 없어도 그대로 둔다. 이상한 값은 첫 주인으로 돌아간다.
 const clean = s => D.fixSave(JSON.parse(JSON.stringify(s)));
 A.equal(clean(save()).skyLocal,undefined);
 A.deepEqual(clean(s).skyLocal,s.skyLocal);
-const broken = Object.assign({},s,{skyLocal:{hero:{name:'x'},gen:55,kills:-1}});
-const reset={era:2,gen:1,kills:0,hero:null};
+const broken = Object.assign({},s,{skyLocal:{hero:{name:'x'},gen:55,wins:-1}});
+const reset={era:2,gen:1,wins:0,hero:null};
 A.deepEqual(clean(broken).skyLocal,reset);
 const legacy=JSON.parse(JSON.stringify(s));
+legacy.skyLocal.kills=7; delete legacy.skyLocal.wins;
+A.deepEqual(clean(legacy).skyLocal,{...s.skyLocal,wins:7});
 delete legacy.skyLocal.era;
 const again=clean(legacy);
 A.deepEqual(again.skyLocal,reset);
@@ -95,13 +100,14 @@ c.a.ask=false;
 u.hp=Math.ceil(u.mhp*.31); F.tick(m); m.t+=4; hit(boss);
 A.ok(c.a.ask && u.hp===1 && !u.dead,'다시 30%를 넘었다가 강타를 맞아도 먼저 경고한다');
 c.a.ask=false;
-u.hp=u.mhp;
+u.hp=u.mhp; F.tick(m);
 m.t+=3;
 hit(boss); A.ok(u.hp>=.65*u.mhp);
 hit(boss); A.ok(u.hp>=.52*u.mhp);
 m.addStatus(u,'burn',12,3,boss.id);
 m.addStatus(u,'slow',6,1,'another');
-A.ok(F.retreat(m)); A.ok(!u.st.burn && u.st.slow);
+u.hp=Math.floor(u.mhp*.25); F.tick(m);
+A.ok(F.beg(m)); A.ok(!u.st.burn && u.st.slow);
 
 // 천마에게 실제로 들어가는 피해와 붉은 칸을 벗어난 뒤 열린 빈틈의 시작, 만료.
 const d=field(clean(s)), q=d.sim, heir=d.a.u, player=d.me;
@@ -134,7 +140,7 @@ q.moveTo(player,70,27); A.equal(damage(),600);
 q.t+=F.GAP; A.equal(damage(),0,'강기 회복 때 잃은 체력을 도로 채우지 않는다');
 q._at=escape('sky_grip',true); q.moveTo(player,70,21);
 q.resolve(heir,'sky_grip',[[70,21]],null); A.equal(damage(),0,'다시 들어와서 맞음');
-console.log('PASS 저장 호환, 한방과 연속타, 같은 틱 퇴각 보호, 호신강기의 빈틈');
+console.log('PASS 저장 호환, 한방과 연속타, 같은 틱 항복 보호, 호신강기의 빈틈');
 
 // 같은 틱에 양쪽의 지연 타격이 터질 때 옛 천마의 폭발을 무주공산 피해로 돌리지 않는다.
 const e=field(clean(s)), king=e.a.u;
