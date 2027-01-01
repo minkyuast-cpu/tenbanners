@@ -592,7 +592,7 @@ two('grievous', function (id, big, B) { var e = B[B.length - 1]; reg(id, big, { 
     c.hits(function (x, y) { P.push([(x - c.ux) * 16, (y - c.uy) * 16]); bits(c, x, y, [GV.b, GV.g], 2); }, 6);
     if (P.length && !L) c3keep(c, 'gv', c.fx('c3_nick', { x: c.ux, y: c.uy, pts: P, cc: c2gvC[i % 2 ? 1 : 0], c2: c2gvC[i % 2 ? 2 : 3], an: i * 1.2, R: 11, dur: 0.28 }));
     c.sfx('slash').shake(L ? 0.3 : 0.14).stop(L ? 0.06 : 0.02); G.buzz(c, 24);
-    if (!L) return; c.boom('gandalHorn').light(c.ux, c.uy, 38, GV.g, 0.5, 0.4); c3fin(c, 'gv', GV.b); } }); });
+    if (!L) return; c.boom('shout').light(c.ux, c.uy, 38, GV.g, 0.5, 0.4); c3fin(c, 'gv', GV.b); } }); });
 
 // ───────── 보바 펫 ─────────
 var BF = { ink: '#18241c', g: '#58785c', gl: '#90b088', r: '#b84838', y: '#ffd060', o: '#ff8830', hot: '#fff4c8', st: '#a0a8a8', smoke: '#786c64' };

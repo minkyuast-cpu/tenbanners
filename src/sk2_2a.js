@@ -662,13 +662,13 @@ two('pito', function (id, big, B) { reg(id, big, { motion: big ? '그물로 들�
     if (big) { c.fx('pt_sense', { tid: c.u.id, lx: c.ux, ly: c.uy, x: c.ux, y: c.uy, dur: 0.5 }); c.sfx('tap'); }
     c.light(c.ux, c.uy, 30, PT.gl, 0.4, 0.5); if (G) G.buzz(c, 16); },
   beat: function (c, i, L) { var o = c.o, H = marks(c), G = ptG(), P = ptPts(c, o[0], o[1]);
-    if (!i) { c.sfx('arrow').fx('pt_web', { x: o[0], y: o[1], s: c.s0, Q: H.slice(0, 9), go: B[1] - B[0], dur: B[1] - B[0] + 0.32 }); if (P.length) c.fx('pt_hits', { x: o[0], y: o[1], pts: P, d: 0.14, dur: 0.34 }); c.shake(0.12).stop(0.02).pose('back', B[1] - B[0], 3); if (G) G.buzz(c, 22); c.at(B[1] - B[0] - 0.16, function (c2) { c2.sfx('whip'); }); return; }
+    if (!i) { c.sfx('arrow').fx('pt_web', { x: o[0], y: o[1], s: c.s0, Q: H.slice(0, 9), go: B[1] - B[0], dur: B[1] - B[0] + 0.32 }); if (P.length) c.fx('pt_hits', { x: o[0], y: o[1], pts: P, d: 0.14, dur: 0.34 }); c.shake(0.12).stop(0.02).pose('back', B[1] - B[0], 3); if (G) G.buzz(c, 22); c.at(B[1] - B[0] - 0.16, function (c2) { c2.sfx('hf_whip'); }); return; }
     if (big && !L) { c.sfx('whirl').sfx('swoosh').shake(0.2).stop(0.03).fx('pt_net', { x: o[0], y: o[1], r: 58, go: B[2] - B[1], dur: B[2] - B[1] + 0.3 }); if (P.length) c.fx('pt_hits', { x: o[0], y: o[1], pts: P, sd: 4, dur: 0.34 }); c.light(o[0], o[1], 40, PT.gl, 0.5, 0.3).pose('rise', B[2] - B[1] - 0.1, 5); if (G) G.buzz(c, [24, 60, 12, 90, 12, 90, 12, 90, 16]); c.at(0.32, function (c2) { c2.sfx('charge'); }); return; }
     c.fx('pt_slam', { x: o[0], y: o[1], r: big ? 52 : 38, big: big, dur: big ? 0.75 : 0.6 });      // 끝내기: 큰 조각부터
     if (big) c.fx('pt_floor', { x: o[0], y: o[1], r: 62, pop: 1, sd: 7, dur: 3.4 });
     c.fx('pt_ball', { x: o[0], y: o[1], r: big ? 26 : 21, dur: big ? 2.2 : 1.8 }); if (P.length) c.fx('pt_hits', { x: o[0], y: o[1], pts: P, big: 1, sd: 8, dur: 0.45 });
     c.fx('crack', { x: o[0], y: o[1] + 0.4, r: big ? 44 : 30, n: 9, c: PT.sh, dur: 2.4 });
-    c.boom('slam').sfx('land').shake(big ? 0.45 : 0.3).stop(big ? 0.09 : 0.06).flash(PT.web, big ? 0.1 : 0.06).light(o[0], o[1], 44, PT.web, 0.7, 0.4); if (big) { c.wash(PT.gl, 0.08, 0.7).boom('quakeHit'); c.at(0.2, function (c2) { c2.shake(0.22); }); c.at(0.4, function (c2) { c2.shake(0.12); }); }
+    c.boom('slam').sfx('quakeHit').shake(big ? 0.45 : 0.3).stop(big ? 0.09 : 0.06).flash(PT.web, big ? 0.1 : 0.06).light(o[0], o[1], 44, PT.web, 0.7, 0.4); if (big) { c.wash(PT.gl, 0.08, 0.7).boom('quakeHit'); c.at(0.2, function (c2) { c2.shake(0.22); }); c.at(0.4, function (c2) { c2.shake(0.12); }); }
     if (G) G.buzz(c, big ? [80, 40, 150, 40, 80] : [50, 30, 80]); bits(c, o[0], o[1], [PT.web, PT.sh, PT.red], big ? 10 : 6); } }); });
 
 // ───────── 그루트 ─────────

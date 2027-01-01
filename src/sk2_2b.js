@@ -391,7 +391,7 @@ two('peggy', function (id, big, B) { reg(id, big, { motion: big ? '명령을 마
     if (big) c.at(T[2] + 0.4, function () { if (c.pgCut) return; c.sfx('coinLand'); c.pg.push(c.fx('pg_disc', { x: c.o[0] - c.s0 * 1.4, y: c.o[1] - 0.2, dur: e - T[2] + 0.5 })); }); },
   beat: function (c, i, L) { var P = pals(c, 8);
     if (i < 3) { c.pg.push(c.fx('pg_buff', { x: c.ux, y: c.uy, pts: P, col: [PG.lit, PG.gold, PG.red][i], dur: 0.8 })); if (i === 2) c.pg.push(bbSay(c, '셋째!', [PG.ink, W, PG.redD], 0.6));
-      c.sfx('tellTick').sfx(i === 2 ? 'gandalHorn' : 'guard').shake(0.1 + i * 0.05).stop(i === 2 ? 0.05 : 0.01); bbTap(c, c.ux, c.uy, 40, i === 2 ? PG.red : PG.gold);
+      c.sfx('tellTick').sfx(i === 2 ? 'shout' : 'guard').shake(0.1 + i * 0.05).stop(i === 2 ? 0.05 : 0.01); bbTap(c, c.ux, c.uy, 40, i === 2 ? PG.red : PG.gold);
       if (i === 2) { c.pg.push(c.fx('pg_seal', { x: c.o[0] + c.s0 * 2.6, y: c.o[1] + 0.6, dur: 1.5 })); c.at(0.14, function () { if (c.pgCut) return; c.boom('slam').shake(0.3).stop(0.06).light(c.ux, c.uy, 56, PG.gold, 0.8, 0.5); bbEnd(c, PG.gold, big, 'pgCut'); }); }
       c.hits(function (x, y) { c.burst(x, y, [PG.red, PG.gold], 4, { spd: 40, up: 60, life: 0.5, size: 2 }); }, 8); }
     else { c.pg.push(c.fx('pg_buff', { x: c.ux, y: c.uy, pts: P, col: PG.gold, dur: 0.9 })); c.sfx('heal').shake(L ? 0.16 : 0.08).light(c.ux, c.uy, 50, PG.gold, 0.6, 0.5).wash(PG.gold, L ? 0.1 : 0.06, 0.8); if (K.G) K.G.buzz(c, L ? [40, 40, 80] : 24); c.hits(function (x, y) { c.burst(x, y, [PG.lit, PG.gold], 6, { spd: 40, up: 70, grav: -20, life: 0.8, size: 2.2 }); }, 8); } },

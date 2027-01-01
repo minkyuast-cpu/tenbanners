@@ -569,12 +569,12 @@ kind('js_fest', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {    
   g.restore(); g.globalAlpha = 1;
 } });
 two('jessie', function (id, big, B) { reg(id, big, { motion: big ? '산을 셋 세우고 화음 부르기' : '말 등에 서서 요들 메아리 부르기',
-  cast: function (c) { con(c); var e = B[B.length - 1], C = cos(c.a0), S = sin(c.a0), D = 100, H = big ? [[6.6, -1.9, 0.8], [7, 1.7, 0.9], [6.9, 0, 1.1]] : [[6.8, 0, 1.15]]; c.dim(e + 0.7).castPose(JS.y).sfx('spellHoly').fx('js_sing', { x: c.o[0], y: c.o[1], s: c.s0, hat: big ? e - 0.1 : 0, dur: e + 0.6 }); K.G.buzz(c, 16);
+  cast: function (c) { con(c); var e = B[B.length - 1], C = cos(c.a0), S = sin(c.a0), D = 100, H = big ? [[6.6, -1.9, 0.8], [7, 1.7, 0.9], [6.9, 0, 1.1]] : [[6.8, 0, 1.15]]; c.dim(e + 0.7).castPose(JS.y).sfx('holy').fx('js_sing', { x: c.o[0], y: c.o[1], s: c.s0, hat: big ? e - 0.1 : 0, dur: e + 0.6 }); K.G.buzz(c, 16);
     c.jsT = { }; e5fx(c, 'js_stage', { x: c.o[0], y: c.o[1], a: c.a0, ts: B, track: c.jsT, dur: e + 2.5 });
     c.fx('sk2_say', { x: c.ux, y: c.uy, tid: c.u.id, lx: c.ux, ly: c.uy, T: big ? '다 같이!' : '요로레이!', s: c.s0, dur: 0.9 });
     H.forEach(function (h, k) { var t0 = big ? 0.15 + k * 0.4 : 0.15; c.at(t0, function () { if (c.e5Cut) return; c.sfx('open').fx('js_hill', { x: c.o[0] + C * h[0] - S * h[1], y: c.o[1] + S * h[0] + C * h[1], sz: h[2], ts: B.map(function (t) { return t - 0.36 - t0; }), dur: e + 0.4 - t0 }); }); });
     c.at(B[0] - 0.4, function () { if (c.e5Cut) return; c.fx('js_echo', { x: c.o[0], y: c.o[1], a: c.a0, D: D, im: 0, dur: 0.62 }); e5fx(c, 'js_wave', { x: c.o[0], y: c.o[1], a: c.a0, D: D, im: 0, dur: 0.6 }); });
-    B.slice(1).forEach(function (t, k) { c.at(t - 0.42, function () { if (c.e5Cut) return; c.sfx('spellHoly'); for (var m = 0; m <= (big ? k : 0); m++) c.fx('js_echo', { x: c.o[0] - S * (big ? (m - k / 2) * 1.1 : 0), y: c.o[1] + C * (big ? (m - k / 2) * 1.1 : 0), a: c.a0, D: D, back: 1, im: m + 1, dur: 0.66 }); e5fx(c, 'js_wave', { x: c.o[0], y: c.o[1], a: c.a0, D: D, back: 1, im: k + 1, big: big && k === B.length - 2, dur: 0.62 }); }); }); },
+    B.slice(1).forEach(function (t, k) { c.at(t - 0.42, function () { if (c.e5Cut) return; c.sfx('holy'); for (var m = 0; m <= (big ? k : 0); m++) c.fx('js_echo', { x: c.o[0] - S * (big ? (m - k / 2) * 1.1 : 0), y: c.o[1] + C * (big ? (m - k / 2) * 1.1 : 0), a: c.a0, D: D, back: 1, im: m + 1, dur: 0.66 }); e5fx(c, 'js_wave', { x: c.o[0], y: c.o[1], a: c.a0, D: D, back: 1, im: k + 1, big: big && k === B.length - 2, dur: 0.62 }); }); }); },
   cancel: function (c) { if (c.jsT) c.jsT.cut = true; e5cut(c); },
   beat: function (c, i, L) {
     var mx = c.o[0] + cos(c.a0) * 3.4, my = c.o[1] + sin(c.a0) * 3.4;
@@ -833,7 +833,7 @@ two('daewi', function (id, big, B) { reg(id, big, { motion: big ? '집채만 한
   beat: function (c, i, L) {
     e5fx(c, 'dw_spray', { x: c.ux + c.s0 * 1.2, y: c.uy, i: i, big: L, dur: L ? 0.9 : 0.6 });
     if (L && c.dw) c.dw.end = c.V.gclk;
-    c.boom(L ? 'water' : 'splash').shake(L ? (big ? 0.38 : 0.28) : 0.16).stop(L ? 0.07 : 0.02).light(c.ux, c.uy, 40, DW.b, 0.5, 0.4);
+    c.boom(L ? 'water' : 'mar_splash').shake(L ? (big ? 0.38 : 0.28) : 0.16).stop(L ? 0.07 : 0.02).light(c.ux, c.uy, 40, DW.b, 0.5, 0.4);
     if (L) { pals(c, 6).forEach(function (q) { c.burst(q[0], q[1], [DW.lit, DW.b], 5, { spd: 34, up: 60, grav: 30, life: 0.7, size: 2.2 }); c.fx('star', { x: q[0], y: q[1] - 0.4, s: 5, c: DW.lit, dur: 0.4 }); }); e5end(c, DW.b, big ? 0.24 : 0.2); }
     var Q = e5Q(c); if (Q.length) e5fx(c, 'dw_crown', { x: Q[0][0], y: Q[0][1], Q: Q, i: i, big: L, dur: L ? 0.6 : 0.45 }); K.G.buzz(c, L ? [80, 40, 150] : 24); Q.forEach(function (q) { bits(c, q[0], q[1], [DW.b, DW.lit], 3); }); } }); });
 
@@ -1695,7 +1695,7 @@ two('caesar',function(id,big,B) { reg(id,big,{
     con(c);
     var q=c.cs={a:c.a0,D:(big?6:5)*16,hit:B[0],go:big ? B[1]-B[0] : 0};
     function show(name,dur) { return c.fx('cs_'+name,{x:c.o[0],y:c.o[1],seq:q,dur:dur}); }
-    c.dim(B[B.length-1]+.62).castPose(CS.y).sfx('splash');
+    c.dim(B[B.length-1]+.62).castPose(CS.y).sfx('mar_splash');
     show('river',1.34); show('cape',q.hit+.27);
     if(big) { c.sfx('coinLand'); show('dice',q.hit+.3); }
     // 8.9.32 잔손질: 달릴 길이 붉은 금빛으로 먼저 깔린다. 찌른 자리마다 붉은 호, 끝에는 금빛 고리와 흙먼지가 남는다
@@ -1707,7 +1707,7 @@ two('caesar',function(id,big,B) { reg(id,big,{
     var q=c.cs;
     if(!q || q.cancel) return;
     if(!i) {
-      if(big) c.sfx('gandalHorn');
+      if(big) c.sfx('shout');
       c.csWall=c.fx(big?'cs_shell':'cs_march',{x:c.o[0],y:c.o[1],seq:q,dur:big?q.go+.53:1.04});
       [.14,.4,.66].forEach(function(t) { c.at(t,function() { if(!q.cancel && !c.V.skOver) c.sfx('quakeHit'); }); });
     } else if(c.csWall) q.open=c.csWall.t;
@@ -1784,7 +1784,7 @@ two('ppopa', function (id, big, B) { reg(id, big, { motion: big ? '여섯 켜를
   cancel: function (c) { if (c.pb) c.pb.cut = true; e5cut(c); },
   beat: function (c, i, L) {
     if (L) { e5fx(c, 'pb_pop', { x: c.o[0], y: c.o[1], big: big, dur: big ? 1.9 : 1.6 }); if (c.pb) c.pb.end = c.V.gclk; }
-    c.sfx(i % 2 ? 'splash' : 'step').shake(L ? (big ? 0.46 : 0.32) : 0.12).stop(L ? 0.07 : 0.02);
+    c.sfx(i % 2 ? 'mar_splash' : 'step').shake(L ? (big ? 0.46 : 0.32) : 0.12).stop(L ? 0.07 : 0.02);
     c.fx('shock', { x: c.o[0], y: c.o[1], r0: 10, r: L ? (big ? 64 : 50) : 40, w: L ? 5 : 2.6, c: PB.bunL, dust: '#f0dcb0', dur: L ? 0.42 : 0.3 });
     if (L) { c.boom('slam').light(c.ux, c.uy, 40, PB.ch, 0.4, 0.3); e5end(c, PB.ch, big ? 0.26 : 0.2); }
     c.hits(function (x, y) { bits(c, x, y, L ? [PB.to, PB.le, PB.ch, PB.bun] : [PB.bun, PB.ch], L ? 5 : 2, { spd: 80, up: 80, grav: 190, life: 0.6, size: 2.8 }); }, 6);
