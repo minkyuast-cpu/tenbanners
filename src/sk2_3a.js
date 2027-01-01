@@ -1377,7 +1377,7 @@ X.kind('kz_burst', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
         c.hits(function (x, y) {
           if (c.heel) { c.heel.x = x; c.heel.y = y; }
           c.burst(x, y, ['#ffe14a', '#fffbe0'], c.lite ? 4 : 10, { spd: 90, up: 40, life: 0.5 });
-          c.light(x, y, 34, '#ffe14a', 0.7, 0.3); c.fx('kz_burst', { x: x, y: y, big: 1, dur: 1.5 });
+          c.light(x, y, 34, '#ffe14a', 0.7, 0.3); c.fx('kz_burst', { x: x, y: y, big: 1, dur: 1.15 });
         }, 1); c.boom('boom').shake(0.36).stop(0.07).flash('#fffbe0', 0.08); K.G.buzz(c, [80, 40, 150]); return;
       }
       var q = c.ids && c.ids.length && c.pos(c.ids[0]);
