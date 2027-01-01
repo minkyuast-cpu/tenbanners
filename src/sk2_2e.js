@@ -969,12 +969,18 @@ two('agwi',function(id,big,B) { reg(id,big,{
     var s=c.ag={big:big,B:B,s:c.s0,beat:-1}, x=c.ux+c.s0;
     c.castPose(AG.y).fx('ag_table',{seq:s,x:x,y:c.uy,lx:x,ly:c.uy,dur:B[1]+.2});
     c.at(B[0]-.14,function() { if(!s.cancel && !c.V.skOver) c.sfx('guard'); });
+    // 8.9.32 잔손질: 겨눈 적의 발밑에 찬 고리가 먼저 켜진다. 마지막 찬 바람에 얼음빛 고리가 터지고 (각성은 금빛 기둥) 언 바닥의 금이 천천히 식는다
+    var q0 = marks(c)[0] || [c.cx, c.cy]; K.G.buzz(c, 16); e5fx(c, 'e5_zone', { x: q0[0], y: q0[1], R: 24, c1: big ? AG.y : AG.cold, c2: AG.w, dk: '#100c1c', dur: B[1] + 0.1 });
   },
-  cancel:function(c) { if(c.ag) c.ag.cancel=true; },
+  cancel:function(c) { if(c.ag) c.ag.cancel=true; e5cut(c); },
   beat:function(c,i,L) {
     var s=c.ag,q=marks(c)[0] || [c.cx,c.cy,null],go=B[1]-B[0];
     if(!s || s.cancel) return;
     s.beat=i;
+    K.G.buzz(c, L ? [80, 40, 150] : 24);
+    if (L) { e5fx(c, 'e5_burst', { x: q[0], y: q[1], R: big ? 42 : 36, c1: big ? AG.y : AG.cold, c2: big ? AG.w : W, sd: 3, pil: big ? 13 : 0, deb: big ? '#40304c' : '#a8e8f8', dur: big ? 0.9 : 0.65 });
+      e5fx(c, 'e5_scar', { x: q[0], y: q[1], R: big ? 44 : 38, c1: big ? AG.y : AG.cold, dk: big ? '#140c1c' : '#0c1c28', nocrack: big, dust: big, big: big, dcol: ['#4c405c', '#8878a0', '#c8bcd8'], hot: 1.8, dur: 2.5 });
+      e5end(c, big ? AG.y : AG.cold, big ? 0.26 : 0.2); }
     function fx(k,dur) { c.fx('ag_'+k,{seq:s,x:q[0],y:q[1],lx:q[0],ly:q[1],tid:q[2],idx:i,go:big?B[4]-B[1]+.42:0,dur:dur}); }
     if(!i) {
       c.sfx('slam').shake(.18).stop(.07);
