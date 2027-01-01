@@ -201,8 +201,8 @@ kind('e5_burst', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {   
   var G = K.G, R = p.R, j, k, a = 1 - G.u01(f); if (!G) return;
   g.save(); g.globalAlpha = 1;
   if (p.pil) { var h = max(90, y - V.cam.y + 40), e = G.u01((f - 0.5) / 0.5), up = G.out(f * 5); G.pillar(g, x, y + 8, p.pil * (0.5 + 0.5 * up) * (1 + e * 0.6), h * up, p.c1, (1 - e) * 0.85); if (!V.lite) G.embers(g, x, y, p.pil * 2.2, h * 0.9, G.t(V, time) * 2, 9, p.c2, 12, (1 - e)); }
-  if (f < 0.22) G.glow(g, x, y, R * (0.8 + f * 3), W, (1 - f / 0.22) * 0.6);
-  G.glow(g, x, y, R * (0.8 + G.out(f) * 0.9), p.c1, a * 0.7);
+  if (f < 0.2) G.glow(g, x, y, R * (0.5 + f * 2), W, (1 - f / 0.2) * 0.4);
+  G.glow(g, x, y, R * (0.8 + G.out(f) * 0.9), p.c1, a * 0.5);
   for (j = 0; j < 3; j++) { k = G.u01((f - j * 0.11) / (1 - j * 0.11)); if (k > 0) G.ring(g, x, y + 5, R * (0.25 + G.out(k) * (1.5 + j * 0.3)), j === 1 ? p.c2 : p.c1, (1 - k) * (1 - k), { w: 3.4 - j, sq: 0.55 }); }
   G.lines(g, x, y, R * (0.4 + G.out(f) * 0.8), R * (1 + G.out(f) * 1.5), 14, p.sd || 2, p.c2, a * (f < 0.5 ? 1 : 2 - f * 2) * 0.8, 0.7);
   if (f < 0.4) G.flare(g, x, y - 2, R * (0.9 + f), p.c2, 1 - f / 0.4, 0.5);
@@ -1419,6 +1419,11 @@ kind('yw_think', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 관�
 kind('yw_ring', { L: 0, draw: function (g, p, f, time, V, x, y) { var i; for (i = 0; i < 3; i++) { var u = sg(f, i * 0.16, i * 0.16 + 0.6); g.globalAlpha = 1 - u; g.strokeStyle = YW.w; g.lineWidth = 2.4 * (1 - u) + 0.3; ell(g, x, y + 7, 6 + u * 24, (6 + u * 24) * 0.55); if (u) g.stroke(); } g.globalAlpha = 1; } });
 kind('yw_leap', { L: 1, draw: function (g, p, f, time, V, x, y) { p.s = 1; p.w = 24; p.h = 42; p.z = 0.62; if (!p.K) p.K = X.KINDS.yw_jump; p.K.draw(g, p, f, time, V, x, y); var w = V.vu[p.uid]; if (w) w.alpha = f > 0.05 && f < 0.9 ? 0.05 : 1; } });
 two('youngu', function (id, big, B) { reg(id, big, { motion: big ? '꼬리부터 솟는 큰 고래 부르기' : '생각에 잠겨 땅속 고래 부르기',
-  cast: function (c) { con(c); var s = c.s0, e = B[B.length - 1]; c.dim(e + 1, 0.8).castPose(YW.l).sfx('wind').fx('yw_think', { x: c.o[0], y: c.o[1], s: s, dur: B[0] + 0.2 }); c.fx('yw_sea', { x: c.cx, y: c.cy, r: big ? 78 : 54, s: s, z: big ? 1.5 : 0.9, go: B[0], dur: e + 1.3 }); c.at(B[0] - 0.1, function () { c.sfx('fallWhistle'); if (big) c.fx('yw_tail', { x: c.cx, y: c.cy, dur: 1 }); else c.fx('yw_jump', { x: c.cx, y: c.cy, s: s, w: 40, h: 66, z: 0.95, dur: 1.1 }); }); if (big) { c.at(e - 0.62, function () { c.sfx('charge').fx('yw_jump', { x: c.cx, y: c.cy, s: s, w: 58, h: 88, z: 1.7, dur: 1.3 }); }); [0.1, 0.34].forEach(function (t, k) { c.at(e + t, function () { c.fx('yw_jump', { x: c.cx - s * (2 + k), y: c.cy + 1.4 - k * 2.6, s: s, w: 20, h: 32, z: 0.42, dur: 0.8 }); }); }); } },
-  beat: function (c, i, L) { c.boom('water').shake(L ? (big ? 0.48 : 0.32) : 0.28).stop(L ? 0.07 : 0.04).light(c.cx, c.cy, 42, YW.l, 0.5, 0.4); if (big && L) c.flash(YW.w, 0.09).wash(YW.b, 0.08, 0.8); c.hits(function (x, y) { bits(c, x, y, [YW.sea, YW.w, YW.star], 4, { spd: 70, up: 110, grav: 200, life: 0.7, size: 2.6 }); }, 7); } }); });
+  cast: function (c) { con(c); var s = c.s0, e = B[B.length - 1]; c.dim(e + 1, 0.8).castPose(YW.l).sfx('wind').fx('yw_think', { x: c.o[0], y: c.o[1], s: s, dur: B[0] + 0.2 }); K.G.buzz(c, 16); c.fx('yw_sea', { x: c.cx, y: c.cy, r: big ? 78 : 54, s: s, z: big ? 1.5 : 0.9, go: B[0], dur: e + 1.3 }); c.at(B[0] - 0.1, function () { if (c.e5Cut) return; c.sfx('fallWhistle'); if (big) c.fx('yw_tail', { x: c.cx, y: c.cy, dur: 1 }); else c.fx('yw_jump', { x: c.cx, y: c.cy, s: s, w: 40, h: 66, z: 0.95, dur: 1.1 }); }); if (big) { c.at(e - 0.62, function () { if (c.e5Cut) return; c.sfx('charge').fx('yw_jump', { x: c.cx, y: c.cy, s: s, w: 58, h: 88, z: 1.7, dur: 1.3 }); }); [0.1, 0.34].forEach(function (t, k) { c.at(e + t, function () { if (c.e5Cut) return; c.fx('yw_jump', { x: c.cx - s * (2 + k), y: c.cy + 1.4 - k * 2.6, s: s, w: 20, h: 32, z: 0.42, dur: 0.8 }); }); }); } },
+  cancel: e5cut,
+  beat: function (c, i, L) {      // 8.9.32 잔손질: 솟는 순간 물 고리가 겹쳐 퍼지고 맞은 자리마다 물보라가 선다. 각성의 끝에는 물기둥이 화면 위까지 솟고, 젖은 바닥에 물빛이 남는다
+    e5fx(c, 'e5_burst', { x: c.cx, y: c.cy, R: L ? (big ? 48 : 40) : 32, c1: YW.l, c2: YW.w, sd: 4 + i, pil: big && L ? 16 : 0, dur: L ? (big ? 1 : 0.7) : 0.5 });
+    if (L) { e5fx(c, 'e5_scar', { x: c.cx, y: c.cy, R: 46, c1: YW.l, dk: '#0c2038', dka: 0.55, nocrack: 1, hot: 2.2, dur: 2.6 }); e5end(c, YW.b, big ? 0.28 : 0.22); }
+    e5hit(c, i, L, { m: 'wet', c1: YW.l, c2: YW.star, R: 13 });
+    c.boom('water').shake(L ? (big ? 0.48 : 0.34) : 0.28).stop(L ? 0.07 : 0.04).light(c.cx, c.cy, 42, YW.l, 0.5, 0.4); c.hits(function (x, y) { bits(c, x, y, [YW.sea, YW.w, YW.star], 4, { spd: 70, up: 110, grav: 200, life: 0.7, size: 2.6 }); }, 7); } }); });
 })();
