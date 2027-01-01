@@ -253,20 +253,42 @@ kind('gm_crack',{L:0,ink:true,draw:function(g,p,f,time,V,x,y){
     gyPoly(g,big ? '#ffbf3c' : '#d68b4e',[-4,1,0,1,5,-1,3,3]);g.restore();
   }
 }});
+// 8.9.32 다듬기 (붓은 K.G): 달릴 길이 먼저 그을리고, 찍을 때마다 쇳불이 튄다. 마지막 내리찍기에 갈라진 틈이 달아올라 고리와 돌이 튀고, 틈의 불빛이 천천히 식는다
+kind('gm_trail',{L:0,ink:true,draw:function(g,p,f,time,V){
+  var G=K.G,P=p.pts,n=P&&P.length;if(!G||!n||V.calmN)return;
+  var t=p.t,i,q,age,k,fin=p.fat!=null?t-p.fat:-1,cool=fin>0.4?1-u01((fin-0.4)/1.6)*0.85:1,x0=P[0][0],y0=P[0][1],x1=P[n-1][0],y1=P[n-1][1];
+  g.globalAlpha*=Math.min(1,t*9)*u01((p.dur-t)/0.6);
+  for(i=0;i<n;i++){k=out(u01((t-i*0.03)/0.2));G.soft(g,P[i][0],P[i][1],14*k,'#140a06',0.6,0.55);}
+  G.glow(g,p.sx,p.sy,18,'#ff8a3a',0.3*(fin<0?1:cool),0.5);
+  for(q=0;q<p.at.length;q++){age=t-p.at[q];if(age<0||age>0.5)continue;k=age/0.5;i=Math.min(n-1,q);
+    G.ring(g,P[i][0],P[i][1],4+18*out(k),'#ffb048',(1-k)*(1-k),{w:2});if(!V.lite){G.sparks(g,P[i][0],P[i][1]-8,k,q+3,'#fff692',{n:7,r:20,up:0.8,len:6});G.puff(g,P[i][0],P[i][1]+4,k,q+7,'#c9b79a',0.5,{n:3,r:10,s:6,rise:6,flat:1});}}
+  if(fin>=0){
+    G.streak(g,x0,y0+1,x1,y1+1,2+2.4*cool,p.big?'#ff5a1c':'#ff8a3a',0.25+0.7*cool);G.streak(g,x1,y1+1,x0,y0+1,2+2*cool,'#ffb048',0.5*cool);
+    for(i=0;i<n;i++)G.glow(g,P[i][0],P[i][1],15,'#ff6a20',0.45*cool,0.5);
+    for(i=0;i<3;i++){q=u01((fin-i*0.09)/0.6);if(q>0&&q<1)G.ring(g,x1,y1,8+(p.big?70:52)*out(q),i?'#ffb048':'#fff692',(1-q)*(1-q),{w:(5-i)*(1-q)+1});}
+    if(fin<0.16)G.glow(g,x1,y1-6,40,'#fff692',(1-fin/0.16)*0.7);
+    if(!V.lite){if(fin<0.6)G.debris(g,x1,y1,fin/0.6,5,'#8a5a3a',{n:p.big?14:9,r:44,h:26,s:3,dark:'#2d1726'});G.embers(g,(x0+x1)/2,(y0+y1)/2+8,Math.abs(x1-x0)+30,Math.abs(y1-y0)+50,time*1.5,9,'#ffb048',p.big?14:9,cool);
+      for(i=0;i<n;i+=2)G.puff(g,P[i][0],P[i][1]+3,u01((fin-0.05*i)/1.8),i+9,'#c9b79a',0.6,{n:2,r:10,s:8,rise:10,flat:1});}
+  }
+}});
 both('gimli',function(big){var B=S('gimli',big).beats;
   return { motion: big ? '던져져서 도끼를 일곱 번 휘두르기' : '도끼를 치켜들고 달려가 내리찍기',
     cast:function(c){
-      open(c,'#c87a3a',B[B.length-1]+0.6,'swoosh');if(big)c.pose('back',B[0]-0.1,2);
+      open(c,'#c87a3a',B[B.length-1]+1.6,'swoosh');if(big)c.pose('back',B[0]-0.1,2);
+      var T=c.tiles||[];if(T.length)c.gmT=c.fx('gm_trail',{x:T[0][0],y:T[0][1],x1:T[T.length-1][0],y1:T[T.length-1][1],sx:c.ux*16+8,sy:c.uy*16+8,pts:T.map(function(q){return[q[0]*16+8,q[1]*16+8];}),big:big,at:[],dur:B[B.length-1]+2.6});
+      K.G.buzz(c,14);
       c.gm=c.fx('gm_axe',{x:c.ux,y:c.uy,a:c.ang,len:c.tiles.length*16,big:big,i:-1,tick:0,span:B[0],dur:B[B.length-1]+0.55});
     },
     beat:function(c,i,L){
       var p=c.gm,pts=[];
       if(p){p.tick=p.t;p.i=i;p.span=L ? 0.38 : B[i+1]-B[i];p.wind=i===B.length-2;p.fin=L;p.pts=pts;}
-      c.sfx(L ? 'slam' : 'slash').shake(L ? 0.32 : 0.1);
-      if(L){c.fx('gm_crack',{x:c.ux,y:c.uy,a:c.ang,len:c.tiles.length*16+8,big:big,dur:1});c.stop(0.05);}
+      var tr=c.gmT;if(tr){tr.at.push(tr.t);if(L)tr.fat=tr.t;}
+      c.sfx(L ? 'slam' : 'slash').shake(L ? (big?0.45:0.34) : 0.16);K.G.buzz(c,L?[80,40,150]:22);
+      if(L){c.fx('gm_crack',{x:c.ux,y:c.uy,a:c.ang,len:c.tiles.length*16+8,big:big,dur:1});c.stop(0.07).boom('quakeHit').flash('#fff692',0.07).wash('#ff6a20',0.06,0.7).light(c.cx,c.cy,44,'#ffb048',0.8,0.5);[0.22,0.44].forEach(function(d,j){c.at(d,function(c2){c2.shake(0.2-0.07*j);});});}
+      else c.stop(0.02);
       c.hits(function(tx,ty){pts.push([tx*16+8,ty*16+6]);c.burst(tx,ty-0.3,['#c8ccd4','#c87a3a','#1a1008'],L ? 6 : 3,{spd:60,up:30,life:0.4});},6);
     },
-    cancel:function(c){if(c.gm)c.gm.t=c.gm.dur;}
+    cancel:function(c){if(c.gm)c.gm.t=c.gm.dur;if(c.gmT)c.gmT.t=c.gmT.dur;}
   };
 });
 
@@ -551,6 +573,21 @@ function smBlast(g,p,f,time,V,x,y){
 }
 kind('sm_quake',{L:1,ink:true,draw:smBlast});
 kind('sm_fire',{L:1,ink:true,draw:smBlast});
+// 8.9.32 다듬기 (붓은 K.G): 겨눈 자리에 보랏빛 웅덩이가 번지고, 목소리가 감기는 동안 빛가루가 한 점으로 빨려 든다. 터질 때마다 고리와 빛기둥, 달아오른 금이 천천히 식는다
+kind('sm_aura',{L:0,ink:true,draw:function(g,p,f,time,V,x,y){
+  var G=K.G;if(!G||V.calmN)return;
+  var t=p.t,R=42,k=out(u01(t/0.3)),i,q,age,an,last=p.at.length?t-p.at[p.at.length-1]:-1,hot=last<0?1:1-u01((last-0.4)/1.6)*0.85,col=p.big&&p.at.length?'#ff6a20':'#a87ad8',col2=p.big&&p.at.length?'#ffd080':'#f0e8ff',pull=p.pat!=null&&!p.at.length?u01((t-p.pat)/p.pd):0,top=V.cam.y-14;
+  g.globalAlpha*=Math.min(1,t*9)*u01((p.dur-t)/0.7);y+=4;
+  G.soft(g,x,y,R*1.45*k,'#0e0818',0.8,0.55);G.soft(g,x,y,R*0.95*k,'#0e0818',0.55,0.55);
+  G.glow(g,x,y,R*1.15*k,col,0.3*hot,0.5);G.ring(g,x,y,R*k*(1-0.35*pull),col,0.6*hot,{w:1.6});
+  if(pull>0&&pull<1){for(i=0;i<(V.lite?6:12);i++){an=hs(i,3)*TAU+pull*2.4;q=R*1.3*(1-((pull*1.4+hs(i,5))%1));G.glow(g,x+cos(an)*q,y-6+sin(an)*q*0.5,2.6,i%2?'#f0e8ff':'#a87ad8',0.9);}
+    G.lines(g,x,y-6,8+30*(1-pull),20+52*(1-pull),14,4,'#f0e8ff',0.25+0.5*pull,0.5);G.orb(g,x,y-8,2+5*pull,'#a87ad8',0.5+0.5*pull);}
+  for(q=0;q<p.at.length;q++){age=t-p.at[q];if(age<0||age>1)continue;
+    for(i=0;i<3;i++){an=u01((age-i*0.08)/0.6);if(an>0&&an<1)G.ring(g,x,y,8+R*1.6*out(an),i===1?col2:col,(1-an)*(1-an),{w:(5-i)*(1-an)+1});}
+    if(age<0.5){G.pillar(g,x,y,(p.big?18:13)*(1-age/0.5),y-top,col,0.8*(1-age/0.5));G.pillar(g,x,y,5*(1-age/0.5),y-top,'#ffffff',0.8*(1-age/0.5));}
+    if(age<0.16)G.glow(g,x,y-8,46,col2,(1-age/0.16)*0.7);}
+  if(p.at.length){G.crack(g,x,y-4,R*(0.5+0.45*out(u01(last/0.2))),6,0.9,col);if(!V.lite){G.embers(g,x,y+R*0.4,R*2,R*1.6,time*1.4,9,col2,p.big?16:10,hot);if(last>0.3)G.puff(g,x,y-6,u01((last-0.3)/1.6),7,p.big?'#3a3038':'#4a3a68',0.5,{n:6,r:26,s:10,rise:20});}}
+}});
 both('saruman',function(big){
   return { motion: big ? '목소리로 모은 자리에 불길 터뜨리기' : '보랏빛 목소리로 적을 끌어모으기',
     cast:function(c){
@@ -564,18 +601,22 @@ both('saruman',function(big){
       }
       c.smx=aim(0,c.cx);c.smy=aim(1,c.cy);
       c.sm=c.fx('sm_voice',{x:c.smx,y:c.smy,sx:c.ux*16+8,sy:c.uy*16-5,big:big,span:c.S.beats[0],dur:c.S.beats[0]+0.21});
+      c.smA=c.fx('sm_aura',{x:c.smx,y:c.smy,big:big,at:[],dur:last('saruman',big)+2.6});c.dim(last('saruman',big)+1.6);K.G.buzz(c,14);
     },
     beat:function(c,i,L){
       if(!i){
         c.smp=c.fx('sm_pull',{x:c.smx,y:c.smy,big:big,dur:c.S.beats[1]-c.S.beats[0]+0.05});
-        c.sfx('wind');return;
+        if(c.smA){c.smA.pat=c.smA.t;c.smA.pd=c.S.beats[1]-c.S.beats[0];}
+        c.sfx('wind').shake(0.1);K.G.buzz(c,[10,60,10,60,10]);return;
       }
       var pts=[];
       c.hits(function(tx,ty){pts.push([tx,ty]);},13);
       c.sm=c.fx(big?'sm_fire':'sm_quake',{x:c.smx,y:c.smy,big:big,fin:L,pts:pts,dur:L?0.66:c.S.beats[i+1]-c.S.beats[i]});
-      c.sfx(big?'fire':'magic').shake(L?0.24:0.12);
+      if(c.smA)c.smA.at.push(c.smA.t);
+      c.sfx(big?'fire':'magic').boom(big?'fireRoar':'quakeHit').shake(L?(big?0.45:0.34):0.22).stop(L?0.07:0.04).light(c.smx,c.smy,44,big?'#ffd080':'#f0e8ff',0.8,0.5);K.G.buzz(c,L?[80,40,150]:40);
+      if(L){c.flash(big?'#ffd080':'#f0e8ff',0.08).wash(big?'#ff6a20':'#a87ad8',0.07,0.7);[0.22,0.44].forEach(function(d,j){c.at(d,function(c2){c2.shake(0.2-0.07*j);});});}
     },
-    cancel:function(c){if(c.sm)c.sm.t=c.sm.dur;if(c.smp)c.smp.t=c.smp.dur;}
+    cancel:function(c){if(c.sm)c.sm.t=c.sm.dur;if(c.smp)c.smp.t=c.smp.dur;if(c.smA)c.smA.t=c.smA.dur;}
   };
 });
 
