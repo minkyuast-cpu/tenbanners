@@ -226,30 +226,57 @@ function palm(g, s, col, al) {      // 펼친 손바닥 (손가락 넷 + 엄지)
   g.beginPath(); ell(g, -12 * s, 6 * s, 2.4 * s, 6 * s, -0.7, 0, PI * 2); g.fill();
 }
 
-// ── 센고쿠: 금빛으로 부푸는 몸, 하늘에서 내려오는 큰 손바닥 ──
-X.kind('sg_body', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a = fade(f, 0.15, 0.3), s = 0.7 + 0.5 * out(u01(f / 0.3));
-  g.save(); blob(g, x, y - 10, 16 * s, 20 * s, '#ffcf4a', a * 0.28, 0.05, time); blob(g, x, y - 26 * s, 7 * s, 7 * s, '#fff6cf', a * 0.4, 0, 0);
+// ── 센고쿠 (8.9.32 다시 그림 · 붓은 K.G): 발밑에 금빛 연꽃이 피고 등 뒤에 빛의 고리가 선다. 겨눈 땅에 손바닥 그림자가 드리우고 고리가 조여 오다, 하늘의 금빛 손바닥이 쿵 짓누른다.
+//   손바닥과 연꽃은 그림판 fx-palmwind 의 것. 짓눌린 자리에는 금빛으로 빛나는 금과 흙먼지가 남는다. 박자와 숫자는 그대로 ──
+var SG = { g: '#ffcf4a', o: '#ff9a1c', w: '#fff6cf', dk: '#140c02', du: ['#8a6a30', '#c8a860', '#f4e0a8'] };
+function sgImg(g, box, x, y, w, h, a) { var im = DS.blImg ? DS.blImg('fx-palmwind') : null; if (!im || !(a > 0)) return false; g.save(); g.globalAlpha *= a; g.imageSmoothingEnabled = true; try { g.drawImage(im, box[0], box[1], box[2], box[3], x - w / 2, y - h / 2, w, h); } catch (e) {} g.restore(); return true; }
+// 쓰는 이: 발밑의 연꽃(back)과 금빛으로 부푸는 몸, 등 뒤의 빛 고리와 햇살
+X.kind('sg_body', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G || p.track.cancel) return; var a = fade(f, 0.1, 0.25), k = G.back(u01(f * p.dur / 0.35)), t = V.calmN ? 0 : time, i, an;
+  g.save(); g.globalAlpha *= a;
+  if (p.back) { G.pool(g, x, y + 4, 26, SG.g, 0.6); if (!sgImg(g, [0, 0, 160, 158], x, y + 6, 44 * k, 22 * k, 0.9)) G.ring(g, x, y + 6, 18 * k, SG.g, 0.8, { w: 2 });
+    G.ring(g, x, y - 20, 15 * k, SG.g, 0.8, { w: 1.6, sq: 1 }); for (i = 0; i < 12; i++) { an = i / 12 * PI * 2 + t * 0.5; G.streak(g, x + cos(an) * 16 * k, y - 20 + sin(an) * 16 * k, x + cos(an) * (22 + 5 * (i % 2)) * k, y - 20 + sin(an) * (22 + 5 * (i % 2)) * k, 1.3, i % 2 ? SG.w : SG.g, 0.8); } }
+  else { G.glow(g, x, y - 8, 22 * k, SG.g, 0.4); G.glow(g, x, y - 10, 10 * k, SG.w, 0.35); if (!V.lite) G.embers(g, x, y + 6, 30, 50, t * 1.3, 4, SG.g, 9, 0.9); if (f * p.dur < 0.4) G.ring(g, x, y + 6, 8 + 40 * G.out(f * p.dur / 0.4), SG.w, 1 - f * p.dur / 0.4, { w: 2 }); }
   g.restore();
 } });
-X.kind('sg_palm', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var q = u01(f / 0.75), h = 120 * (1 - q * q), a = f < 0.75 ? 0.4 + 0.6 * q : (1 - f) / 0.25, s = p.s;
-  g.save();
-  g.globalAlpha = a * 0.3; g.fillStyle = '#5a3a08'; g.beginPath(); ell(g, x, y + 4, 24 * s * (0.5 + q * 0.5), 10 * s * (0.5 + q * 0.5), 0, 0, PI * 2); g.fill();
-  g.translate(x, y - 6 - h); palm(g, s * 1.15, '#fff6cf', a * 0.35); palm(g, s, '#ffcf4a', a); palm(g, s * 0.6, '#fff6cf', a * 0.5);
+// 겨눈 땅: 손바닥 그림자와 조여 오는 금빛 고리. 짓눌린 뒤에는 빛나는 금과 눌린 자국이 남아 식는다
+X.kind('sg_mark', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G, a = p.track; if (!G || a.cancel) return;
+  var t = f * p.dur, fo = u01((p.dur - t) / 1.0), q = G.io(u01(t / p.z)), n = a.n || 0, hot = n ? 1 - u01((V.gclk - a.at[n - 1]) / 2.0) : 0, R = p.r;
+  g.save(); g.globalAlpha *= u01(t * 6) * fo;
+  G.soft(g, x, y + 4, R * (0.7 + 0.6 * q), SG.dk, n ? 0.8 : 0.35 + 0.4 * q, 0.62);
+  if (!n) { G.ring(g, x, y + 4, R * (1.7 - 0.7 * q), SG.g, 0.3 + 0.5 * q, { w: 1.2 + q, sq: 0.6 }); G.ring(g, x, y + 4, R * 0.5 * ((t * 2.2) % 1 + 0.2), SG.w, 0.4 * (1 - (t * 2.2) % 1), { w: 0.9, sq: 0.6, core: false }); }
+  else { G.crack(g, x, y, R * 1.1, 7, 0.85); if (hot > 0) { g.save(); g.globalAlpha *= hot; G.crack(g, x, y, R * 1.1, 7, 0.9, SG.g); g.restore(); if (!V.lite) G.embers(g, x, y + 12, R * 2.2, 50, V.calmN ? 0 : time * 1.2, 8, SG.g, 12, hot); } }
   g.restore();
+} });
+// 하늘의 손바닥: 빛을 두르고 내려와 짓누른다. 닿는 순간 빛기둥 · 고리 · 흙먼지 · 튀는 돌
+X.kind('sg_palm', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G || p.track.cancel) return;
+  var t = f * p.dur, q = u01(t / p.hit), h = 130 * (1 - Math.pow(q, 3)), ht = t - p.hit, s = p.s, a = ht < 0.3 ? 0.35 + 0.65 * q : 1 - u01((ht - 0.3) / (p.dur - p.hit - 0.3)), sq = ht > 0 && ht < 0.18 ? 1 + 0.2 * sin(PI * ht / 0.18) : 1, W = 30 * s, H = 51 * s, e;
+  g.save(); g.globalAlpha *= a;
+  G.shadow(g, x, y + 2, 20 * s * (0.5 + 0.5 * q), 0.4); G.glow(g, x, y - 6 - h - H * 0.3, W * 1.1, SG.g, 0.5);
+  g.save(); g.translate(x, y - 2 - h); g.scale(sq, 1 / sq); if (!sgImg(g, [186, 0, 93, 159], 0, -H / 2, W, H, 1)) { g.translate(0, -H / 2); palm(g, s * 1.15, SG.w, 0.35); palm(g, s, SG.g, 1); palm(g, s * 0.6, SG.w, 0.5); } g.restore();
+  g.restore();
+  if (ht < 0) return; e = u01(ht / 0.55);
+  if (ht < 0.12) G.glow(g, x, y - 6, 50 * s, SG.w, (1 - ht / 0.12) * 0.55);
+  if (ht < 0.5) G.pillar(g, x, y + 6, 16 * s * (1 - e * 0.6), Math.max(100, y - V.cam.y + 20) * G.back(ht / 0.1), SG.g, (1 - e) * 0.6);
+  G.ring(g, x, y + 5, 12 + 50 * s * G.out(e), SG.g, (1 - e) * (1 - e), { w: 6 * (1 - e) + 1, sq: 0.6 }); if (ht > 0.07) G.ring(g, x, y + 5, 8 + 34 * s * G.out(u01((ht - 0.07) / 0.5)), SG.w, (1 - u01((ht - 0.07) / 0.5)) * 0.7, { w: 2, sq: 0.6 });
+  G.dust(g, x, y + 8, u01(ht / 1.3), 5, 0.5 * (1 - u01(ht / 1.3)), 1, SG.du);
+  if (!V.lite && e < 1) { G.sparks(g, x, y - 2, e, 7, SG.w, { n: 14, r: 50 * s, up: 0.7, len: 7 }); G.debris(g, x, y + 4, u01(ht / 0.8), 9, '#6a5a38', { n: 9, r: 44 * s, h: 26, s: 2.8 }); }
 } });
 [false, true].forEach(function (big) {
-  var S = DS.SKILLS[DS.wiUlt('sengoku', big)], B = S.beats, D = S.fall.delay;
+  var S = DS.SKILLS[DS.wiUlt('sengoku', big)], B = S.beats, D = S.fall.delay, Z = D + B[B.length - 1];
   K.reg('sengoku', big, { motion: big ? '금빛 부처의 손바닥으로 두 번 짓누르기' : '금빛 부처가 되어 큰 손바닥으로 짓누르기',
-    cast: function (c) { con(c); c.dim(D + B[B.length - 1] + 0.6).castPose('#ffcf4a').sfx('holy');
-      c.fx('sg_body', { x: c.ux, y: c.uy, dur: D + 0.8 }); c.fx('sg_palm', { x: c.cx, y: c.cy, s: big ? 1.6 : 1.3, dur: D + 0.25 }); c.light(c.ux, c.uy, 30, '#ffcf4a', 0.6, 0.5); },
-    beat: function (c, i, L) {
-      if (i && big) c.fx('sg_palm', { x: c.cx, y: c.cy, s: 1.8, dur: 0.35 });
-      c.fx('shock', { x: c.cx, y: c.cy, r0: 8, r: big ? 48 : 34, w: 4, c: '#ffcf4a', dust: '#fff6cf', dur: 0.6 }); c.fx('crack', { x: c.cx, y: c.cy, r: big ? 34 : 26, n: 6, c: '#ffcf4a', dur: 0.8 });
-      c.hits(function (x, y) { c.burst(x, y, ['#ffcf4a', '#fff6cf', '#5a3a08'], c.lite ? 3 : 6, { spd: 70, up: 40, life: 0.5 }); }, 8);
-      c.boom(L ? 'quakeHit' : 'slam').shake(L ? 0.34 : 0.2).stop(L ? 0.06 : 0);
-    } });
+    cast: function (c) { var a = c.sg = { n: 0, at: [] }, cx = c.cx, cy = c.cy, s = big ? 1.6 : 1.3; con(c); c.dim(Z + 0.9).castPose(SG.g).sfx('holy'); K.G.buzz(c, [14, 60, 14, 60, 14]);
+      c.fx('sg_body', { x: c.ux, y: c.uy, track: a, back: 1, L: 0, dur: D + 1.2 }); c.fx('sg_body', { x: c.ux, y: c.uy, track: a, dur: D + 1.2 });
+      c.fx('sg_mark', { x: cx, y: cy, track: a, r: big ? 40 : 26, z: D, dur: Z + 2.4 });
+      c.fx('sg_palm', { x: cx, y: cy, track: a, s: s, hit: D + B[0], dur: D + B[0] + (big ? 0.3 : 0.8) }); c.light(c.ux, c.uy, 30, SG.g, 0.6, 0.5);
+      if (big) c.at(D + B[0] + 0.12, function (c2) { if (a.cancel) return; c2.fx('sg_palm', { x: cx, y: cy, track: a, s: 1.8, hit: B[1] - B[0] - 0.12, dur: B[1] - B[0] - 0.12 + 0.8 }); c2.sfx('swoosh'); }); },
+    cancel: function (c) { if (c.sg) c.sg.cancel = true; },
+    beat: function (c, i, L) { var a = c.sg || (c.sg = { n: 0, at: [] }); a.at[i] = c.V.gclk; a.n = i + 1;
+      c.hits(function (x, y) { c.burst(x, y - 0.3, [SG.g, SG.w, '#5a3a08'], c.lite ? 3 : 6, { spd: 70, up: 40, life: 0.5 }); }, 8);
+      c.boom('quakeHit').sfx(L ? 'slam' : 'quakeHit').shake(L ? 0.42 : 0.26).stop(L ? 0.08 : 0.04).light(c.cx, c.cy, 44, SG.g, 0.7, 0.45); if (L) c.flash(SG.w, 0.08).wash(SG.g, 0.06, 0.5); K.G.buzz(c, L ? [80, 40, 150] : [50, 30, 70]);
+      if (L) c.at(0.18, function (c2) { c2.shake(0.2); }); } });
 });
 
 // ── 카타쿠리 (8.9.32 다시 그림 · 붓은 K.G): 팔을 꽂은 자리에서 하얀 떡 줄기가 땅을 타고 가 넓게 퍼지고, 쫀득하게 줄어들며 적을 끌어 붙인다. 그 위로 떡 주먹 셋 (각성은 떡 창 셋)이 내리꽂힌다.
