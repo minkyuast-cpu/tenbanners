@@ -1386,7 +1386,8 @@ agFX('hand',function(g,p,f,V,s,t) {
 });
 // 8.9.34 이 영웅의 바닥: 겨눈 적의 발밑에서 서리가 가지를 치며 번진다. 끝난 뒤에는 언 자리와 서리꽃이 남고 엎어진 패 몇 장이 흩어져 있다
 kind('ag_chill', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
-  var G = K.G, tr = p.track; if (!G || tr.cut) return; var el = f * p.dur, fo = G.u01((p.dur - el) / 1.2), ue = tr.end != null ? V.gclk - tr.end : -1, gw = G.u01(el / 1.1), R = (p.big ? 40 : 34) * (0.35 + 0.65 * gw) * (ue >= 0 ? 1.25 : 1), i, j, b, d, t = G.t(V, time), col = p.big ? AG.y : AG.cold;
+  var G = K.G, tr = p.track, fw = p.tid != null ? V.vu[p.tid] : null; if (!G || tr.cut) return; if (fw && tr.end == null) { p.hx = fw.x * 16 + 8; p.hy = fw.y * 16 + 8; } if (p.hx != null) { x = p.hx; y = p.hy; }
+  var el = f * p.dur, fo = G.u01((p.dur - el) / 1.2), ue = tr.end != null ? V.gclk - tr.end : -1, gw = G.u01(el / 1.1), R = (p.big ? 40 : 34) * (0.35 + 0.65 * gw) * (ue >= 0 ? 1.25 : 1), i, j, b, d, t = G.t(V, time), col = p.big ? AG.y : AG.cold;
   g.save(); g.globalAlpha = fo; G.soft(g, x, y + 5, R * 2.4, p.big ? '#140c1c' : '#0c1c28', 0.8, 0.6); G.pool(g, x, y, R * 1.2, col, 0.3 + 0.2 * sin(t * 3));
   g.save(); g.translate(x, y + 5); g.scale(1, 0.6); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
   for (i = 0; i < 6; i++) { b = i * PI / 3 + 0.2; [[col, 3.4, 0.25], ['#ffffff', 1, 0.85]].forEach(function (m) { g.strokeStyle = m[0]; g.lineWidth = m[1]; g.globalAlpha = fo * m[2]; g.beginPath(); g.moveTo(0, 0); g.lineTo(cos(b) * R, sin(b) * R);
@@ -1403,14 +1404,14 @@ two('agwi',function(id,big,B) { reg(id,big,{
     c.castPose(AG.y).fx('ag_table',{seq:s,x:x,y:c.uy,lx:x,ly:c.uy,dur:B[1]+.2});
     c.at(B[0]-.14,function() { if(!s.cancel && !c.V.skOver) c.sfx('guard'); });
     // 8.9.32 잔손질: 겨눈 적의 발밑에 찬 고리가 먼저 켜진다. 마지막 찬 바람에 얼음빛 고리가 터지고 (각성은 금빛 기둥) 언 바닥의 금이 천천히 식는다
-    var q0 = marks(c)[0] || [c.cx, c.cy]; K.G.buzz(c, 16); c.agT = { }; e5fx(c, 'ag_chill', { x: q0[0], y: q0[1], big: big, track: c.agT, dur: B[B.length - 1] + 2.6 });
+    var q0 = marks(c)[0] || [c.cx, c.cy]; K.G.buzz(c, 16); c.agT = { }; c.agP = e5fx(c, 'ag_chill', { x: q0[0], y: q0[1], big: big, track: c.agT, dur: B[B.length - 1] + 2.6 });
   },
   cancel:function(c) { if(c.ag) c.ag.cancel=true; if (c.agT) c.agT.cut = true; e5cut(c); },
   beat:function(c,i,L) {
     var s=c.ag,q=marks(c)[0] || [c.cx,c.cy,null],go=B[1]-B[0];
     if(!s || s.cancel) return;
     s.beat=i;
-    K.G.buzz(c, L ? [80, 40, 150] : 24);
+    K.G.buzz(c, L ? [80, 40, 150] : 24); if (c.agP && q[2] != null) c.agP.tid = q[2];      // 서리는 실제로 멈춘 적의 발밑을 따라간다
     if (L) { e5fx(c, 'ag_shard', { x: q[0], y: q[1], big: big, dur: 1.1 });
       if (c.agT) c.agT.end = c.V.gclk;
       e5end(c, big ? AG.y : AG.cold, big ? 0.26 : 0.2); }
