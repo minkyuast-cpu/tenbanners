@@ -35679,7 +35679,7 @@ function card(sim, danger) {
     (skill ? '<br><b>이어받은 필살기</b> ' + U.esc(skill.name) : '') + '</div>' +
     '<p><b>결투 '+F.limit(u)+'초</b> · 호신강기가 피해를 80% 줄이고 마지막 체력 20%를 지킵니다. 마지막 타격 전에 <b>비키기</b>나 직접 이동으로 붉은 칸을 벗어나세요.</p>' +
     '<p><b>빈틈 '+F.GAP+'초</b> · '+(next ? '피해 3배, 두 칸 안에서 6배' : '호신강기 해제, 두 칸 안에서 피해 2배')+'</p>';
-  var tip = danger ? '' : '<p class="sky-tip">체력 30% 이하에서 목숨을 빌 수 있습니다.<br>' +
+  var tip = danger ? '' : '<p class="sky-tip">결투 중 이탈 불가 · 체력 30% 이하에서 빌기<br>' +
     (a.readOnly ? '연습 결투 · 로그인하면 결과를 함께 기록합니다.' : a.remote ? '승계 시 캐릭터와 지휘관 이름이 공개됩니다.' : '다른 접속자에게는 기록이 보이지 않습니다.') + '</p>';
   var buttons = danger ? '<button class="btn" data-sky-stay>계속 싸운다</button><button class="btn gold" data-sky-beg>살려달라고 빌기</button>' :
     '<button class="btn" data-close>돌아가기</button><button class="btn gold" data-sky-start>맞선다</button>';

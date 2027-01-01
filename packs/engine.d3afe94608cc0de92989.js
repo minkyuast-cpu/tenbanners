@@ -2581,9 +2581,9 @@ P.aiEnemy = function (u) {
     this.wait(u, 0.4); return;
   }
   if (!allies.length) { this.wait(u, 0.5); return; }
-  if (this.mode === 'zone') {
+  if (this.mode === 'zone' && !u.sky) {      // 천마는 거리 대신 결투 시간으로 추적을 끝낸다.
     var md = 99; allies.forEach(function (a) { md = Math.min(md, dist(u, a)); });
-    if ((!u.sky && dist(u, u.home) > 11) || md > 12 || u.stuck >= 14) { u.aggro = false; u.calmT = this.t + (u.stuck >= 14 ? 10 : 7); u.stuck = 0; this.emit({ t: 'calm', id: u.id }); this.wait(u, 0.3); return; }   // 멀어졌거나, 아무리 해도 닿지 못하면 접는다
+    if (dist(u, u.home) > 11 || md > 12 || u.stuck >= 14) { u.aggro = false; u.calmT = this.t + (u.stuck >= 14 ? 10 : 7); u.stuck = 0; this.emit({ t: 'calm', id: u.id }); this.wait(u, 0.3); return; }   // 멀어졌거나, 아무리 해도 닿지 못하면 접는다
   }
   if (this.dodge(u)) return;
   if (u.skills.length && u.gcd <= 0 && this.enemySkill(u, allies)) {
@@ -2705,8 +2705,8 @@ P.tick = function (dt) {
     this._wasC = this.combat;
     if (!this.combat) this.lastHit = this.t;
     else if (this.mode === 'zone' && this.t - (this.lastHit || 0) > 25) {      // 서로 닿지 못한 채 오래 끌면 적이 물러난다
-      us.forEach(function (e) { if (!e.dead && e.side === 'enemy' && e.aggro) { e.aggro = false; e.calmT = self.t + 12; e.stuck = 0; self.emit({ t: 'calm', id: e.id }); } });
-      this.combat = false; this.lastHit = this.t;
+      us.forEach(function (e) { if (!e.dead && e.side === 'enemy' && e.aggro && !e.sky) { e.aggro = false; e.calmT = self.t + 12; e.stuck = 0; self.emit({ t: 'calm', id: e.id }); } });
+      this.combat = !!(this.sky && this.sky.engaged); this.lastHit = this.t;
     }
     if (this.mode === 'zone') this.groups.forEach(function (g) {
       if (g.alive || g.deadAt == null || self.t - g.deadAt < (g.respawn || DS.RESPAWN.t)) return;
