@@ -304,7 +304,6 @@ kind('ag_shard', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {   
   var G = K.G; if (!G) return; var i, b, d, px, py, sz, a = 1 - sg(f, 0.7, 1), n = G.n(V, 14), e = sg(f, 0.5, 1), C = p.big ? ['#3c0c1c', AG.red, AG.y] : [AG.ice, AG.cold, W];
   g.save(); g.globalAlpha = 1;
   if (p.big) { var hk = G.back(G.u01(f / 0.25)), ha = G.env(f, 0.08, 0.5), fi;      // 8.9.36 그림자 손이 위에서 덮어 누른다: 손바닥과 다섯 손가락의 그림자, 금빛 테가 한 번 죈다
-    G.soft(g, x, y + 4, 86 * hk, '#0c0614', 0.85 * ha, 0.6); for (fi = 0; fi < 5; fi++) { var fb = -PI / 2 + (fi - 2) * 0.42, fl = (fi === 0 || fi === 4 ? 40 : 56) * hk; G.soft(g, x + cos(fb) * fl, y + 2 + sin(fb) * fl * 0.62, 26 * hk, '#0c0614', 0.8 * ha, 0.8); }
     G.ring(g, x, y + 6, 70 - 40 * G.out(f * 2), AG.y, ha * 0.9, { w: 2.6, sq: 0.6 }); G.ring(g, x, y + 6, 78 - 40 * G.out(f * 2), AG.red, ha * 0.5, { w: 4, sq: 0.6, core: false }); }
   for (i = 0; i < 6; i++) { b = i / 6 * PI * 2 + 0.3; G.bolt(g, x, y, x + cos(b) * 70 * out(f * 5), y + sin(b) * 70 * out(f * 5) * 0.6, p.big ? AG.y : W, 1 - sg(f, 0.1, 0.4), i + 5, { jit: 4, segs: 5, w: 1.2, fork: 0 }); }
   for (i = 0; i < n; i++) {
@@ -1455,31 +1454,32 @@ agFX('eyes',function(g,p,f,V,s,t) {
   agCard(g,z<0?0:4,17*(1-h),-6-26*h,.4*(1-h),1.18,z);
   if(z>.9&&!V.lite&&!V.calmN) star4(g,W,-9,-45,4*sin(PI*sg(t,.39,.93)));
 });
+// 8.9.37 다시 그림: 손가락 다섯이 읽히는 큰 그림자 손이 위에서 내려와 판을 덮어 누른다. 세 겹 (짙은 속, 보랏빛 테, 손가락 마디와 손톱), 닿으면 손가락이 오므라들며 죈다
 agFX('hand',function(g,p,f,V,s,t) {
-  var a=AG,i,u=out(t/.2),v=1-sg(f,.54,1),d=V.calmN?0:1-u;
-  g.globalAlpha=.7*v; disc(g,a.ink,0,8,31,11);
-  g.globalAlpha=v;
-  for(i=-2;i<=2;i++) {
-    var x=i*9,j=12-i*i;
-    bf(g,a.y,[[i*6,-26],[x*1.25,-6],[x,j-8*d]],5.4);
-    bf(g,a.ink,[[i*6,-27],[x*1.25,-6],[x,j-8*d]],4.3);
-    poly(g,'#5e2345',[[x*1.25-2,-6],[x*1.25+3,-7],[x+3,j-3],[x-1,j-3]]);
-    poly(g,a.red,[[x-2,j-6],[x+2,j-7],[x,j+1]]);
-  }
-  pk(g,a.y,a.ink,[[-13,-50],[13,-50],[20,-19],[14,-9],[-14,-9],[-20,-19]],2.5);
-  for(i=-1;i<=1;i+=2) {
-    g.save(); g.scale(i,1);
-    poly(g,'#472237',[[12,-47],[18,-20],[12,-13],[9,-19]]);
-    poly(g,a.red,[[12,-44],[16,-21],[13,-18]]);
-    g.fillStyle=a.y; g.fillRect(2,-46,8,2); g.fillRect(3,-43,5,1);
-    g.restore();
-  }
-  agCard(g,4,0,-24,0,1.22,1);
-  if(!V.lite && !V.calmN) for(i=-1;i<=1;i+=2) {
-    g.save(); g.scale(i,1); g.globalAlpha*=1-sg(f,.22,.7);
-    poly(g,a.y,[[15,8],[24+27*u,-10],[33,5],[30+24*u,3],[16,11]]);
-    poly(g,W,[[20,8],[23+14*u,-2],[29,8]]); g.restore();
-  }
+  var G=K.G; if(!G) return;
+  var u=V.calmN?1:G.u01(t/.2),k=u*u*u,v=1-sg(f,.5,1),pr=V.calmN?1:G.u01((t-.2)/.28),Z=1.32*(1+.55*(1-k)),al=v*min(1,t*12),i,q,gr,
+    F=[[-21,-15,-1.12,26,12.4],[-16,3,-.36,37,11],[-5.5,6,-.11,44,11.4],[5.5,6,.12,40,11],[15.5,3,.38,31,10]],SH=[];
+  function fin(m) { var ln=m[3]*(1-.16*pr),dx=sin(m[2]+(m[2]<-1?.3:-m[2]*.5)*pr),dy=cos(m[2]+(m[2]<-1?.3:-m[2]*.5)*pr),px=dy,py=-dx,w=m[4]/2,w1=w*.56,tx=m[0]+dx*ln,ty=m[1]+dy*ln;
+    return { tx:tx,ty:ty,dx:dx,dy:dy,px:px,py:py,ln:ln,w:w,path:function() { g.beginPath(); g.moveTo(m[0]+px*w-dx*6,m[1]+py*w-dy*6); g.lineTo(tx+px*w1-dx*5,ty+py*w1-dy*5); g.quadraticCurveTo(tx+dx*4,ty+dy*4,tx-px*w1-dx*5,ty-py*w1-dy*5); g.lineTo(m[0]-px*w-dx*6,m[1]-py*w-dy*6); g.closePath(); } }; }
+  for(i=0;i<5;i++) SH.push(fin(F[i]));
+  function palm() { g.beginPath(); g.moveTo(-20,-31); g.bezierCurveTo(-27,-12,-25,5,-17,9); g.lineTo(18,9); g.bezierCurveTo(26,4,25,-14,19,-31); g.closePath(); }
+  function arm() { g.beginPath(); g.moveTo(-17,-26); g.lineTo(-21,-104); g.lineTo(21,-104); g.lineTo(16,-26); g.closePath(); }
+  g.globalAlpha=1; G.soft(g,0,9,78*(.45+.55*k),'#07030c',.8*al*k,.55);      // 바닥에 먼저 드리우는 그늘
+  if(t>.2&&pr<1) { G.ring(g,0,9,22+G.out(pr)*74,'#b478ff',(1-pr)*.9*v,{w:3.4,sq:.55}); G.ring(g,0,9,14+G.out(pr)*44,'#f0d8ff',(1-pr)*.7*v,{w:1.6,sq:.55}); }
+  g.save(); g.translate(0,-54*(1-k)-9+2.5*sin(PI*pr)); g.scale(Z,Z*.88); g.lineJoin='round'; g.lineCap='round';
+  gr=g.createLinearGradient(0,-104,0,-30); gr.addColorStop(0,'rgba(124,60,224,0)'); gr.addColorStop(1,'rgba(124,60,224,0.75)');
+  g.globalAlpha=al; arm(); g.strokeStyle=gr; g.lineWidth=4.6; g.stroke();      // 보랏빛 테 (두 겹): 먼저 굵게 두르고, 속을 위에 덮는다
+  g.strokeStyle='#7c3ce0'; g.lineWidth=5.4; g.globalAlpha=al*.8; palm(); g.stroke(); for(i=0;i<5;i++) { SH[i].path(); g.stroke(); }
+  g.strokeStyle='#d4b0ff'; g.lineWidth=2.2; g.globalAlpha=al; palm(); g.stroke(); for(i=0;i<5;i++) { SH[i].path(); g.stroke(); }
+  gr=g.createLinearGradient(0,-104,0,-30); gr.addColorStop(0,'rgba(12,6,22,0)'); gr.addColorStop(1,'rgba(12,6,22,0.94)'); g.globalAlpha=al; arm(); g.fillStyle=gr; g.fill();
+  gr=g.createRadialGradient(-3,-14,3,0,-8,58); gr.addColorStop(0,'#3a1c60'); gr.addColorStop(.45,'#1c0c32'); gr.addColorStop(1,'#090412'); g.fillStyle=gr; g.globalAlpha=al*.95;
+  palm(); g.fill(); for(i=0;i<5;i++) { SH[i].path(); g.fill(); }
+  g.globalAlpha=al*.85; g.strokeStyle='#8c5cd8'; g.lineWidth=1.1;      // 손가락 마디, 손등의 힘줄, 손톱
+  for(i=0;i<5;i++) { q=SH[i]; [.4,.7].forEach(function(r) { if(i===0&&r>.5) return; var cx=F[i][0]+q.dx*q.ln*r,cy=F[i][1]+q.dy*q.ln*r,w=q.w*(1-r*.5); g.beginPath(); g.moveTo(cx+q.px*w*.8,cy+q.py*w*.8); g.quadraticCurveTo(cx+q.dx*2.4,cy+q.dy*2.4,cx-q.px*w*.8,cy-q.py*w*.8); g.stroke(); });
+    if(i) { g.beginPath(); g.moveTo(F[i][0]*.5,-24); g.lineTo(F[i][0],F[i][1]-5); g.stroke(); g.beginPath(); g.arc(F[i][0],F[i][1]-3,3.2,PI*1.1,PI*1.9); g.stroke(); }
+    g.fillStyle='#e4ccff'; g.beginPath(); g.moveTo(q.tx+q.px*q.w*.34-q.dx*4,q.ty+q.py*q.w*.34-q.dy*4); g.quadraticCurveTo(q.tx+q.dx*3.4,q.ty+q.dy*3.4,q.tx-q.px*q.w*.34-q.dx*4,q.ty-q.py*q.w*.34-q.dy*4); g.closePath(); g.fill(); }
+  g.restore(); g.globalAlpha=1;
+  if(t>.2) G.embers(g,0,8,110,54,V.calmN?0:t,7,'#c08cff',G.n(V,12),v*.9);
 });
 // 8.9.34 이 영웅의 바닥: 겨눈 적의 발밑에서 서리가 가지를 치며 번진다. 끝난 뒤에는 언 자리와 서리꽃이 남고 엎어진 패 몇 장이 흩어져 있다
 kind('ag_chill', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
@@ -1520,7 +1520,7 @@ two('agwi',function(id,big,B) { reg(id,big,{
       if(big) c.at(go-.42,function() { if(!s.cancel && !c.V.skOver) { c.sfx('open'); fx('eyes',B[4]-B[1]+.56); } });
     } else if(big && L) {
       c.boom('dark').shake(.44).stop(.09).light(q[0],q[1],40,AG.y,.5,.4).fx('crack',{x:q[0],y:q[1]+.4,r:34,n:9,c:AG.y,dur:2.2});
-      fx('hand',.6); bits(c,q[0],q[1],[AG.y,AG.red,AG.cold],10);
+      fx('hand',.95); bits(c,q[0],q[1],[AG.y,AG.red,AG.cold],10);
     } else {
       c.sfx('swoosh').shake(L ? .28:.14).stop(L ? .06:.02);
       fx('cold',.4);
