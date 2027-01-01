@@ -2022,12 +2022,17 @@ DS.kinInfo = function (g,L) {
   return info;
 };
 function field(s) { return (s.mode === 'scn' || s.mode === 'zone') && s.expRound == null && !s.result; }
-var ME = 'ally', VS = false;      // 7.2.0 도전 결투(sim.vs): 고유기를 쓰는 사람의 편에서 본다. 다른 싸움은 언제나 ally
-function see(s, side, f) { ME = s.vs ? side : 'ally'; VS = !!s.vs; try { return f(); } finally { ME = 'ally'; VS = false; } }
-function friend(a) { return a.side === ME && !a.dead && !a.veil && !a.gone && (VS || !a.arena) && (a.role === 'cmd' || a.role === 'merc'); }
+var ME = 'ally', VS = false;
+
+function see(s, u, f) {
+  var side = ME, vs = VS;
+  VS = !!(s.vs || u.sky); ME = VS ? u.side : 'ally';
+  try { return f(); } finally { ME = side; VS = vs; }
+}
+function friend(a) { return a.side === ME && !a.dead && !a.veil && !a.gone && (VS || !a.arena) && (a.role === 'cmd' || a.role === 'merc' || a.sky); }
 function foe(s, a) { return a && (VS ? a.side !== ME && a.side !== 'neutral' : a.side === 'enemy') && a.hp > 0 && !a.dead && !a.veil && !a.gone && (VS || !a.arena && a.aggro) && !(a.calmT > s.t || a._invT > s.t); }
 function talent(u) {
-  if (u.kinArt && !VS && friend(u)) return u.kinArt;
+  if (u.kinArt && (!VS || u.sky) && friend(u)) return u.kinArt;
   return u.wiSt && friend(u) && DS.tierOfL(u.L) >= 2 && book[u.wiSt];
 }
 function memo(u) {
@@ -2252,7 +2257,7 @@ function follow(s,u,v) {
     if (key==='firehand') s.addStatus(v,'burn',5,1.5,owner.id);
   });
 }
-DS.secondHit = function (s,u,v,before) { return see(s,u.side,function () { return hit2(s,u,v,before); }); };
+DS.secondHit = function (s,u,v,before) { return see(s,u,function () { return hit2(s,u,v,before); }); };
 function hit2(s,u,v,before) {
   if (!field(s) || !friend(u) || (v.arena && !VS)) return;
   var g=talent(u), t=g && g.when, m=g && memo(u), last=m && m.last, team=v._secondBy && v._secondBy!==u.id && s.t-v._secondAt<=4;
@@ -2288,7 +2293,7 @@ function hit2(s,u,v,before) {
   }
   if (ok) fire(s,u,g,v);
 };
-DS.secondHurt = function (s,v,src) { return see(s,v.side,function () { return hurt2(s,v,src); }); };
+DS.secondHurt = function (s,v,src) { return see(s,v,function () { return hurt2(s,v,src); }); };
 function hurt2(s,v,src) {
   if (!field(s) || !friend(v) || !foe(s,src)) return;
   var close=dist(v,src)<=1, low=hp(v)<=0.5;
@@ -2304,7 +2309,7 @@ function hurt2(s,v,src) {
     if (ok) fire(s,u,g,src,v);
   });
 };
-DS.secondCast = function (s,u) { return see(s,u.side,function () { return cast2(s,u); }); };
+DS.secondCast = function (s,u) { return see(s,u,function () { return cast2(s,u); }); };
 function cast2(s,u) {
   var g=talent(u);
   if (g && g.when==='cast' && field(s)) fire(s,u,g,null);
