@@ -13,6 +13,13 @@ G.hs = hs; G.u01 = u01; G.out = out;
 G.io = function (f) { f = u01(f); return f * f * (3 - 2 * f); };
 G.back = function (f) { f = u01(f) - 1; return 1 + 2.4 * f * f * f + 1.4 * f * f; };      // 살짝 넘쳤다 돌아온다 (튀어나오는 것)
 G.env = function (f, i, o) { return f < i ? f / i : f > 1 - o ? max(0, (1 - f) / o) : 1; };      // 들어오고 머물고 나간다
+// 폰의 진동 (c = 안무의 Ctx, ms = 밀리초나 [울림, 쉼, 울림 …]). 내 맹주가 쓸 때만, 화면 안일 때만, 설정에서 끄지 않았을 때만.
+//   아이폰의 브라우저는 진동을 주지 않는다. 베는 박자마다 20~30, 큰 한 방에 [80,40,150] 쯤
+G.buzz = function (c, ms) {
+  if (!c || !c.mine || !c.on || c.calm) return;
+  var s = DS.G && DS.G.save; if (s && s.opt && s.opt.hap === false) return;
+  try { if (typeof navigator !== 'undefined' && navigator.vibrate) navigator.vibrate(ms); } catch (x) {}
+};
 G.n = function (V, n) { return V && V.lite ? Math.ceil(n / 2) : n; };
 G.t = function (V, time) { return V && V.calmN ? 0 : time; };      // 조용한 화면은 흔들리지 않는다
 
