@@ -12610,6 +12610,9 @@ html body #app#app .ov:is(.fv-home,.fv-fight,.fv-ask)>.sheet::after{inset:0}
 #app .fv-home .fv-pick{min-height:47px;color:#b5d4e0;font-size:12px;word-break:keep-all}
 #app .fv-home .fv-pick.fv-tip{min-height:24px}
 #app .fv-pick b{color:#ffe3a9;font-size:14px}
+#app .fv-pick [data-fv=period]{flex:1;min-width:0;height:44px;padding:1px 6px;border:1px solid #598c8f;background:#10313b;color:#a7f4ea;border-radius:6px;text-align:left;line-height:18px;font-size:12px}
+#app .fv-pick [data-fv=period] b{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#app .fv-pick [data-fv=period] span::after{content:'  〉'}
 #app .fv-rule,#app .fv-blank{line-height:1.55;color:#c7d5e2;font-size:13px;margin:0 0 8px;word-break:keep-all}
 #app .fv-blank{padding:24px 0;text-align:center}
 #app .fv-rule summary{padding:9px 0;color:#ffdb8a;cursor:pointer}
