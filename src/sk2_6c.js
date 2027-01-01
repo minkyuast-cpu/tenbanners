@@ -380,7 +380,7 @@ both('fern', function (big, S, B) {
     cast: function (c) { open(c).dim(last + 0.5).castPose(FN.v).sfx('magic'); c.o = [c.ux * 16 + 8 + c.dx * 9, c.uy * 16 - 6 + c.dy * 4]; c.fx('fn_tip', { x: c.ux + c.dx * 0.56, y: c.uy - 0.86 + c.dy * 0.25, at: B.slice(), dur: last + 0.5 }); if (K.G) K.G.buzz(c, 14); },
     beat: function (c, i, L) { var thick = L, to = [], G = K.G; c.hits(function (x, y, k, u) { if (u && (L && big ? k === 0 : (k + i) % 2 === 0 || L)) to.push(u.id); }, 4);
       var oa = i * 2.4 + 0.5, ox = thick ? 0 : cos(oa) * 13, oy = thick ? 0 : sin(oa) * 9 - 4; if (to.length) c.fx('fn_ray', { sx: c.o[0] + ox, sy: c.o[1] + oy, x: c.ux, y: c.uy, to: to, thick: thick, w: big ? 3.4 : 2.6, sd: i + 1, dur: thick ? (big ? 0.9 : 0.75) : 0.4 });
-      c.sfx(L ? 'zap' : 'arrow').shake(thick ? (big ? 0.4 : 0.28) : 0.08).stop(thick ? (big ? 0.07 : 0.04) : 0); if (G) G.buzz(c, thick ? [70, 30, 120] : 12); if (thick) { c.boom('laser').flash(FN.w, big ? 0.08 : 0.06).light(c.ux + c.dx * 2, c.uy + c.dy * 2, 50, FN.v, 0.7, 0.4); if (big) c.wash(FN.v, 0.06, 0.4); c.hits(function (x, y) { c.burst(x, y - 0.4, [FN.v, FN.w], 6, { spd: 80, up: 30, life: 0.4, size: 2 }); }, 4); } } });
+      c.sfx(L ? 'zap' : 'arrow').shake(thick ? (big ? 0.4 : 0.28) : 0.08).stop(thick ? (big ? 0.07 : 0.04) : 0); if (G) G.buzz(c, thick ? [70, 30, 120] : 12); if (thick) { c.boom('thunderBig').flash(FN.w, big ? 0.08 : 0.06).light(c.ux + c.dx * 2, c.uy + c.dy * 2, 50, FN.v, 0.7, 0.4); if (big) c.wash(FN.v, 0.06, 0.4); c.hits(function (x, y) { c.burst(x, y - 0.4, [FN.v, FN.w], 6, { spd: 80, up: 30, life: 0.4, size: 2 }); }, 4); } } });
 });
 
 // ── 프리렌 (8.9.30 다듬기): 말없이 든 손, 발밑과 눈앞의 마법진, 굵은 하얀 빛줄기, 지나간 자리에 피는 푸른 꽃. 붓은 sk2_gfx.js 의 K.G ──
@@ -755,7 +755,7 @@ both('jongin', function (big, S, B) {
     beat: function (c, i, L) { var t = tgt(c), big2 = L && big, n = B.length, G = K.G, ox = (i - (n - 1) / 2) * (n > 5 ? 8 : 10);
       c.fx('jn_spear', { lx: t.x, ly: t.y, x: t.x, y: t.y, qx: L ? 0 : (hs(i, 3) - 0.5) * 16, qy: L ? 0 : (hs(i, 5) - 0.5) * 8, hx: t.x * 16 + 8 + ox, hy: t.y * 16 + 4 - 56 - Math.abs(i - (n - 1) / 2) * 3 - (big2 ? 12 : 0), sz: big2 ? 2 : L ? 1.5 : 1.2, fin: big2, sd: i + 3, dur: big2 ? 1.6 : 0.9 });
       if (L) c.fx('jn_scar', { x: t.x, y: t.y, r: big ? 30 : 22, dur: 2.8 });
-      c.boom(L ? 'fireRoar' : 'fire').sfx('stab').shake(L ? (big ? 0.48 : 0.36) : 0.14).stop(L ? 0.07 : 0.01).light(t.x, t.y, 36, JN.o, L ? 0.8 : 0.5, 0.25); if (G) G.buzz(c, L ? [80, 40, 130] : 18);
+      c.boom(L ? 'fireRoar' : 'fire').sfx('pike_thrust').shake(L ? (big ? 0.48 : 0.36) : 0.14).stop(L ? 0.07 : 0.01).light(t.x, t.y, 36, JN.o, L ? 0.8 : 0.5, 0.25); if (G) G.buzz(c, L ? [80, 40, 130] : 18);
       if (L) { c.flash('#fff2c0', big ? 0.09 : 0.06); if (big) { c.boom('quakeHit').wash(JN.r, 0.08, 0.6); c.at(0.2, function (c2) { c2.shake(0.24); }); } c.burst(t.x, t.y, [JN.r, JN.y, JN.d], 12, { spd: 90, up: 60, life: 0.5, size: 3 }); } } });
 });
 
