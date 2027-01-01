@@ -73,6 +73,11 @@ module.exports=async function(p,shot,L){
   const win=await end();
   check(win.includes('패배 → 승리 · 2대 이동') && win.includes('36,649 → 4,282') &&
     win.includes('이번엔 우리 4대가 상대 3대에 결정타') && await ev(()=>b.defeatedBy[b.B[2].id]===b.A[3].id),win);
+  check(await ev(()=>{
+    const f=document.querySelector('.fv-fight:not(.ghost) .fv-opening');
+    return b.hash()===2706139389 && f?.innerText==='첫 4초 · 공격한 맹주 수와 받은 피해\n우리 1대　2명 · 10,294 → 3명 · 20,090\n상대 4대　2명 · 16,495 → 3명 · 25,180' &&
+      f.scrollWidth<=f.clientWidth;
+  }),'2대 이동 뒤 양쪽에서 받은 피해가 가장 크게 달라진 1대와 4대');
   await shot('turn');
   check(await ev(()=>!DS.G.save.five && !Object.keys(db.docs).length),'체험 배치와 결과를 저장하거나 공개하지 않음');
   await cd.detach();
