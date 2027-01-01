@@ -1368,10 +1368,51 @@ two('caesar',function(id,big,B) { reg(id,big,{
 
 // ───────── 뽀빠 ─────────
 var PB = { ink: '#40200c', bun: '#e8a048', bunL: '#ffd090', meat: '#7c4024', meatL: '#a86038', ch: '#ffc828', to: '#e84838', le: '#78c040', so: '#fff0c0', bell: '#f0c850', st: '#b8c4d0' };
-function lay(g, k, w) {      // 한 켜 (가운데가 원점): 0 아래 빵 · 1 고기 · 2 치즈 · 3 위 빵 · 4 토마토 · 5 소스
-  if (k === 0) { g.beginPath(); g.moveTo(-w, -5); g.lineTo(w, -5); g.bezierCurveTo(w + 2, 9, w * 0.6, 11, 0, 11); g.bezierCurveTo(-w * 0.6, 11, -w - 2, 9, -w, -5); g.closePath(); g.lineWidth = 3; g.strokeStyle = PB.ink; g.stroke(); g.fillStyle = PB.bun; g.fill(); bf(g, PB.bunL, [[-w + 5, -2], [w - 5, -2]], 1.6); } else if (k === 1) { pk(g, PB.ink, PB.meat, [[-w - 2, -5], [w + 2, -5], [w + 4, 1], [w, 6], [-w, 6], [-w - 4, 1]], 3); for (var i = 0; i < 5; i++) disc(g, PB.meatL, -w + 8 + i * (w * 2 - 16) / 4, i % 2 ? 2 : -1, 3, 1.6); } else if (k === 2) { pk(g, PB.ink, PB.ch, [[-w - 3, -3], [w + 3, -3], [w + 1, 2], [w * 0.62, 3], [w * 0.4, 11], [w * 0.16, 3], [-w * 0.3, 3], [-w * 0.54, 9], [-w * 0.74, 3], [-w - 1, 2]], 2.6); } else if (k === 4) { [-0.55, 0.05, 0.6].forEach(function (q) { pk(g, PB.ink, PB.to, [[q * w - w * 0.33, -3], [q * w + w * 0.33, -3], [q * w + w * 0.3, 3], [q * w - w * 0.3, 3]], 2.2); }); pk(g, PB.ink, PB.le, [[-w - 5, 3], [-w * 0.6, 7], [-w * 0.3, 3], [0, 8], [w * 0.3, 3], [w * 0.6, 7], [w + 5, 3], [w * 0.8, 1], [-w * 0.8, 1]], 2); } else if (k === 5) { g.fillStyle = PB.ink; puffs(g, [-0.8, -0.4, 0, 0.4, 0.8].map(function (q) { return [q * w, 0, 8.4]; })); g.fillStyle = PB.so; puffs(g, [-0.8, -0.4, 0, 0.4, 0.8].map(function (q) { return [q * w, 0, 6.8]; })); disc(g, W, -w * 0.4, -3, 2); } else { g.beginPath(); g.moveTo(-w - 1, 6); g.bezierCurveTo(-w - 2, -20, -w * 0.5, -23, 0, -23); g.bezierCurveTo(w * 0.5, -23, w + 2, -20, w + 1, 6); g.closePath(); g.lineWidth = 3; g.strokeStyle = PB.ink; g.stroke(); g.fillStyle = PB.bun; g.fill(); disc(g, PB.bunL, -w * 0.3, -14, w * 0.4, 4); [[-0.5, -9], [-0.1, -16], [0.3, -13], [0.6, -6], [0.1, -7]].forEach(function (q) { disc(g, '#fff4d0', q[0] * w, q[1], 2, 1.3); }); }
+// 8.9.34 다시 그림: 주인공은 햄버거의 켜다. 빵은 둥근 명암과 윤, 깨알마다 그늘. 고기는 구운 줄과 기름 윤, 치즈는 녹아 흐르는 노란 명암, 채소는 물기 어린 밝은 테
+function lay(g, k, w) {      // 한 켜 (가운데가 원점): 0 아래 빵 · 1 고기 · 2 치즈 · 3 위 빵 · 4 토마토와 상추 · 5 소스
+  var gr, i; g.lineJoin = 'round';
+  function fin(C, lw) { g.lineWidth = lw || 2.6; g.strokeStyle = PB.ink; g.stroke(); g.fillStyle = C; g.fill(); }
+  function lin(y0, y1, A) { var q = g.createLinearGradient(0, y0, 0, y1); A.forEach(function (c, n) { q.addColorStop(n / (A.length - 1), c); }); return q; }
+  if (k === 0) { g.beginPath(); g.moveTo(-w, -5); g.lineTo(w, -5); g.bezierCurveTo(w + 2, 9, w * 0.6, 11, 0, 11); g.bezierCurveTo(-w * 0.6, 11, -w - 2, 9, -w, -5); g.closePath(); fin(lin(-5, 11, ['#f6c470', '#dc9440', '#a05c1c']));
+    g.fillStyle = '#ffe6b4'; g.beginPath(); g.ellipse(0, -4, w - 2, 2.2, 0, 0, PI * 2); g.fill(); g.fillStyle = 'rgba(255,255,255,0.45)'; g.beginPath(); g.ellipse(-w * 0.45, 1, w * 0.3, 1.6, 0, 0, PI * 2); g.fill(); }
+  else if (k === 1) { pts(g, [[-w - 2, -5], [w + 2, -5], [w + 4, 1], [w, 6], [-w, 6], [-w - 4, 1]]); fin(lin(-5, 6, ['#9c5a30', '#6c3418', '#3c1808']));
+    g.strokeStyle = '#2c1006'; g.lineWidth = 1.4; for (i = 0; i < 5; i++) { g.beginPath(); g.moveTo(-w + 6 + i * (w * 2 - 14) / 4, -3.6); g.lineTo(-w + 2 + i * (w * 2 - 14) / 4, 4.4); g.stroke(); }
+    for (i = 0; i < 6; i++) disc(g, PB.meatL, -w + 7 + i * (w * 2 - 14) / 5, i % 2 ? -2.6 : -1.4, 2.6, 1.1); g.fillStyle = 'rgba(255,240,210,0.7)'; for (i = 0; i < 3; i++) { g.beginPath(); g.ellipse(-w * 0.6 + i * w * 0.6, -3.4, 2.4, 0.7, 0, 0, PI * 2); g.fill(); } }
+  else if (k === 2) { pts(g, [[-w - 3, -3], [w + 3, -3], [w + 1, 2], [w * 0.62, 3], [w * 0.4, 11], [w * 0.16, 3], [-w * 0.3, 3], [-w * 0.54, 9], [-w * 0.74, 3], [-w - 1, 2]]); fin(lin(-3, 11, ['#fff08c', '#ffc828', '#e89410']), 2.4);
+    g.fillStyle = 'rgba(255,255,255,0.75)'; g.fillRect(-w + 2, -2.2, w * 1.5, 1); [[w * 0.4, 8], [-w * 0.54, 6.4]].forEach(function (q) { disc(g, '#fff8c0', q[0] - 1, q[1], 1.2, 1.8); }); }
+  else if (k === 4) { [-0.55, 0.05, 0.6].forEach(function (q) { pts(g, [[q * w - w * 0.33, -3], [q * w + w * 0.33, -3], [q * w + w * 0.3, 3], [q * w - w * 0.3, 3]]); fin(lin(-3, 3, ['#ff7860', '#e03828', '#a01c14']), 2); g.fillStyle = 'rgba(255,255,255,0.6)'; g.fillRect(q * w - w * 0.26, -2.2, w * 0.4, 0.9); });
+    pts(g, [[-w - 5, 3], [-w * 0.6, 7], [-w * 0.3, 3], [0, 8], [w * 0.3, 3], [w * 0.6, 7], [w + 5, 3], [w * 0.8, 1], [-w * 0.8, 1]]); fin(lin(1, 8, ['#b4ec70', '#68b838', '#2c7818']), 2); bf(g, '#e4ffb0', [[-w * 0.8, 2], [0, 2.6], [w * 0.8, 2]], 0.5); }
+  else if (k === 5) { g.fillStyle = PB.ink; puffs(g, [-0.8, -0.4, 0, 0.4, 0.8].map(function (q) { return [q * w, 0, 8.4]; })); g.fillStyle = lin(-7, 7, ['#ffffff', '#fff0c0', '#e8c078']); puffs(g, [-0.8, -0.4, 0, 0.4, 0.8].map(function (q) { return [q * w, 0, 6.8]; })); [-0.8, -0.4, 0, 0.4, 0.8].forEach(function (q) { disc(g, '#ffffff', q * w - 2, -3, 2, 1.3); }); }
+  else { g.beginPath(); g.moveTo(-w - 1, 6); g.bezierCurveTo(-w - 2, -20, -w * 0.5, -23, 0, -23); g.bezierCurveTo(w * 0.5, -23, w + 2, -20, w + 1, 6); g.closePath(); gr = g.createRadialGradient(-w * 0.35, -15, 2, 0, -4, w * 1.15); gr.addColorStop(0, '#ffe8b8'); gr.addColorStop(0.35, '#f0ac50'); gr.addColorStop(0.8, '#c87828'); gr.addColorStop(1, '#8c4c14'); fin(gr, 3);
+    g.fillStyle = 'rgba(255,255,255,0.55)'; g.beginPath(); g.ellipse(-w * 0.36, -15, w * 0.3, 3, -0.2, 0, PI * 2); g.fill();
+    [[-0.55, -8], [-0.12, -17], [0.3, -14], [0.62, -6], [0.1, -7], [-0.3, -3], [0.42, -1]].forEach(function (q) { disc(g, '#9c5c1c', q[0] * w + 0.5, q[1] + 0.7, 2.2, 1.4); disc(g, '#fff6d8', q[0] * w, q[1], 2, 1.2); });
+    g.fillStyle = '#ffe6b4'; g.fillRect(-w + 1, 4, w * 2 - 2, 1.6); }
 }
-kind('pb_tower', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 켜켜이 떨어져 쌓이는 버거. 각성은 기우뚱하다 거품 하나가 터지면 와르르
+// 쟁반: 주문 자리에 윤나는 쇠 쟁반이 먼저 놓인다. 무너진 뒤에는 깨와 부스러기, 소스 자국이 남아 천천히 옅어진다
+kind('pb_tray', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G, tr = p.track; if (!G || tr.cut) return; var el = f * p.dur, fo = G.u01((p.dur - el) / 1.1), o = G.back(G.u01(el / 0.3)), R = 44 * o, ue = tr.end != null ? V.gclk - tr.end : -1, gr, i, b, d, k, t = G.t(V, time);
+  g.save(); g.globalAlpha = fo; G.soft(g, x, y + 9, R * 1.8, '#000000', 0.45, 0.5);
+  g.translate(x, y + 7); g.scale(1, 0.5);
+  gr = g.createRadialGradient(-R * 0.3, -R * 0.45, R * 0.05, 0, 0, R); gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.4, '#d4dce8'); gr.addColorStop(0.8, '#8894a8'); gr.addColorStop(1, '#4c5668');
+  g.beginPath(); g.arc(0, 0, R, 0, PI * 2); g.lineWidth = 2.4; g.strokeStyle = '#20242c'; g.stroke(); g.fillStyle = gr; g.fill();
+  gr = g.createLinearGradient(0, -R, 0, R); gr.addColorStop(0, '#98a4b8'); gr.addColorStop(1, '#eef2f8'); g.beginPath(); g.arc(0, 0, R * 0.86, 0, PI * 2); g.fillStyle = gr; g.fill(); g.lineWidth = 1; g.strokeStyle = '#5c667a'; g.stroke();
+  g.save(); g.globalCompositeOperation = 'lighter'; g.rotate(t * 0.8); g.globalAlpha = fo * 0.3; poly(g, W, [[0, 0], [R * 0.84, -R * 0.2], [R * 0.84, R * 0.06]]); poly(g, W, [[0, 0], [-R * 0.84, R * 0.2], [-R * 0.84, -R * 0.06]]); g.restore();
+  if (ue >= 0) { k = G.u01(ue * 4); g.globalAlpha = fo * k;
+    for (i = 0; i < 7; i++) { b = hs(i, 3) * PI * 2; d = R * (0.2 + 1.2 * hs(i, 5)) * (0.5 + 0.5 * k); var C = i % 2 ? ['#8c1c14', '#e03828', '#ffa090'] : ['#a87808', '#ffc828', '#fff4b0'], z = 2 + 2.6 * hs(i, 7); disc(g, C[0], cos(b) * d, sin(b) * d, z + 0.8, z + 0.8); disc(g, C[1], cos(b) * d, sin(b) * d, z, z); disc(g, C[2], cos(b) * d - z * 0.3, sin(b) * d - z * 0.4, z * 0.35, z * 0.35); }
+    for (i = 0; i < 16; i++) { b = hs(i, 9) * PI * 2; d = R * (0.15 + 1.4 * hs(i, 11)) * (0.5 + 0.5 * k); disc(g, i % 3 ? '#e8a850' : '#fff4d0', cos(b) * d, sin(b) * d, 1.8, 1.8); } }
+  g.restore(); g.globalAlpha = 1;
+} });
+// 맞은 자리들 (한 조각이 모두 그린다): 소스가 철퍽 튄다. 켜마다 케첩과 겨자가 번갈아
+kind('pb_splat', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G, Q = p.Q, j, i, px, py, b, d, k = G ? G.back(G.u01(f / 0.3)) : 0, a = 1 - sg(f, 0.6, 1), C = p.i % 2 ? ['#a87808', '#ffc828', '#fff4b0'] : ['#8c1c14', '#e03828', '#ffa090'], z = p.big ? 5.5 : 3.8; if (!G) return;
+  g.save(); g.globalAlpha = a;
+  for (j = 0; j < Q.length; j++) { px = Q[j][0] * 16 + 8; py = Q[j][1] * 16 + 3;
+    for (i = 0; i < 5; i++) { b = hs(i, j + p.i) * PI * 2; d = (6 + 9 * hs(i, j + 3)) * out(f) * (p.big ? 1.4 : 1); var qx = px + cos(b) * d, qy = py + sin(b) * d * 0.7 - 10 * 4 * f * (1 - f) * hs(i, 5); disc(g, C[0], qx, qy, 1.8, 1.8); disc(g, C[1], qx, qy, 1.2, 1.2); disc(g, C[2], qx - 0.4, qy - 0.4, 0.5, 0.5); }
+    disc(g, C[0], px, py, z * k + 1, (z * k + 1) * 0.8); disc(g, C[1], px, py, z * k, z * k * 0.8); disc(g, C[2], px - z * 0.3 * k, py - z * 0.3 * k, z * 0.32 * k, z * 0.22 * k);
+    if (!V.lite) G.debris(g, px, py + 6, f, p.i * 3 + j, '#e8a850', { n: 3, r: 16, h: 12, s: 1.8, dark: '#8c5018' }); }
+  g.restore(); g.globalAlpha = 1;
+} });
+kind('pb_tower', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 켜켜이 떨어져 쌓이는 버거. 각성은 기우뚱하다 거품 하나가 터지면 와르르
   var el = f * p.dur, i, H = 10, a = min(1, f * 12) * (1 - sg(el, p.fin, p.dur)), n = p.K.length, fall = p.big ? sg(el, p.fin - 0.12, p.dur) : 0, sq = 0, lean = p.big && !V.calmN ? sin(el * 5) * 0.09 * sg(el, p.ts[2], p.ts[5]) : 0; g.save(); g.translate(x, y + 9); for (i = 0; i < n; i++) { var T = p.ts[i], u = sg(el, T - 0.3, T), h = [9, 8, 5, 12, 8, 10][p.K[i]], Y1 = -H, ld = el >= T ? 1 - sg(el, T, T + 0.16) : 0; if (u > 0) { var dx = 0, dy = -(1 - u * u) * 150, r = 0; if (fall) { var b = -0.4 + hs(i, 3) * 0.8 + (i % 2 ? 0 : PI); dx = cos(b) * out(fall * 1.6) * (30 + hs(i, 5) * 40); dy = H * sg(fall, 0, 0.35) * 0.9 - sin(PI * min(1, fall * 1.6)) * 14; r = (hs(i, 7) - 0.5) * 3 * fall; } g.save(); g.translate(dx + lean * H * 1.2, Y1 + dy); g.rotate(lean + r); g.scale(1 + ld * 0.12, 1 - ld * 0.2); g.globalAlpha = a; lay(g, p.K[i], p.w); g.restore(); } if (u >= 1) H += h; } if (!p.big && el >= p.ts[n - 1]) { var k = X.ease(sg(el, p.ts[n - 1] + 0.05, p.ts[n - 1] + 0.18)); g.globalAlpha = a * k; g.translate(0, -H - 8 - (1 - k) * 26); bf(g, PB.ink, [[0, 0], [0, -24]], 1.4); pk(g, PB.ink, '#50a0e0', [[0, -24], [16, -20 + sin(el * 12) * 2], [0, -13]], 1.8); } if (p.big && el > p.fin - 0.4 && el < p.fin - 0.1) { g.globalAlpha = 1; g.strokeStyle = W; g.lineWidth = 2; var z = sg(el, p.fin - 0.4, p.fin - 0.14); ell(g, 22, -H * 0.6, 4 + z * 6, 4 + z * 6); g.stroke(); if (z > 0.8) star4(g, W, 22, -H * 0.6, 15); } g.restore(); g.globalAlpha = 1;
 } });
 kind('pb_bell', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 땡 울리는 주문 종과 척 치켜든 뒤집개
@@ -1380,17 +1421,17 @@ kind('pb_bell', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 땡 �
 // 8.9.32 잔손질: 주문 자리에 금빛 고리가 먼저 깔리고, 켜가 떨어질 때마다 먼지 고리와 부스러기가 튄다. 끝에는 빵가루 먼지가 크게 일어 천천히 걷힌다
 two('ppopa', function (id, big, B) { reg(id, big, { motion: big ? '여섯 켜를 쌓아 받치다 무너뜨리기' : '종을 치고 햄버거 쌓기',
   cast: function (c) { con(c); var e = B[B.length - 1]; c.dim(e + 0.8, 0.8).castPose(PB.bell).fx('pb_bell', { x: c.o[0], y: c.o[1], s: c.s0, ts: big ? [0.02, 0.1, 0.18, 0.26, 0.34] : [0.04], dur: 0.8 }); K.G.buzz(c, 16);
-    e5fx(c, 'e5_zone', { x: c.o[0], y: c.o[1], R: 42, c1: PB.ch, c2: PB.so, dk: '#2c1c0c', dur: e + 0.2 });
+    c.pb = { }; e5fx(c, 'pb_tray', { x: c.o[0], y: c.o[1], track: c.pb, dur: e + 2.6 });
     (big ? [0, 0.08, 0.16, 0.24, 0.32] : [0.03]).forEach(function (t) { c.at(t, function () { c.sfx('coinLand'); }); }); c.fx('pb_tower', { x: c.o[0], y: c.o[1], big: big, w: big ? 38 : 42, K: big ? [0, 1, 4, 1, 5, 3] : [0, 1, 2, 3], ts: big ? B.slice(0, 6) : B, fin: big ? e : e + 0.4, dur: big ? e + 0.6 : e + 0.65 }); if (big) c.at(e - 0.2, function () { c.sfx('emberPop'); });
     c.fx('sk2_say', { x: c.ux, y: c.uy, tid: c.u.id, lx: c.ux, ly: c.uy, T: big ? '곱빼기다!' : '주문이다!', s: c.s0, dur: 0.9 }); },
-  cancel: e5cut,
+  cancel: function (c) { if (c.pb) c.pb.cut = true; e5cut(c); },
   beat: function (c, i, L) {
-    if (L) { e5fx(c, 'pb_pop', { x: c.o[0], y: c.o[1], big: big, dur: big ? 1.9 : 1.6 }); e5fx(c, 'e5_scar', { x: c.o[0], y: c.o[1], R: big ? 46 : 38, c1: PB.ch, dk: '#2c1c0c', nocrack: 1, dust: 1, big: big, dcol: ['#c8a478', '#ecd4a8', PB.so], hot: 1.2, dur: big ? 2.6 : 2.2 }); }
+    if (L) { e5fx(c, 'pb_pop', { x: c.o[0], y: c.o[1], big: big, dur: big ? 1.9 : 1.6 }); if (c.pb) c.pb.end = c.V.gclk; }
     c.sfx(i % 2 ? 'splash' : 'step').shake(L ? (big ? 0.46 : 0.32) : 0.12).stop(L ? 0.07 : 0.02);
     c.fx('shock', { x: c.o[0], y: c.o[1], r0: 10, r: L ? (big ? 64 : 50) : 40, w: L ? 5 : 2.6, c: PB.bunL, dust: '#f0dcb0', dur: L ? 0.42 : 0.3 });
     if (L) { c.boom('slam').light(c.ux, c.uy, 40, PB.ch, 0.4, 0.3); e5end(c, PB.ch, big ? 0.26 : 0.2); }
     c.hits(function (x, y) { bits(c, x, y, L ? [PB.to, PB.le, PB.ch, PB.bun] : [PB.bun, PB.ch], L ? 5 : 2, { spd: 80, up: 80, grav: 190, life: 0.6, size: 2.8 }); }, 6);
-    e5hit(c, i, L, { c1: [PB.bunL, PB.meatL, PB.ch, PB.to, PB.so, PB.le][i % 6], c2: PB.so, R: 11 }); } }); });
+    var Q = e5Q(c); if (Q.length) e5fx(c, 'pb_splat', { x: Q[0][0], y: Q[0][1], Q: Q, i: i, big: L, dur: L ? 0.7 : 0.45 }); K.G.buzz(c, L ? [80, 40, 150] : 24); } }); });
 
 // ───────── 다 빈치 ─────────
 var DV = { ink: '#321d29', pap: '#ffebbc', papD: '#d99d5c', w: '#ab5126', l: '#f3a64d', g: '#ffc742', o: '#ff6129', y: '#fff191', cl: '#fff8df', brass: '#ac5b19', jade: '#19706e', shine: '#87ffe4' };
