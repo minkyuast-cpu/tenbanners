@@ -325,6 +325,12 @@ kind('fr_veil', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {    
   if (!V.calmN) for (i = 0; i < (V.lite ? 5 : 10); i++) { an = i / 10 * TAU + time * 0.4; q = R * (0.5 + 0.5 * hs(i, 3)) * k; G.soft(g, x + cos(an) * q, y + sin(an) * q * 0.5 - 3, 10 + 5 * hs(i, 5), i % 2 ? FO.g : '#5a6068', 0.32, 0.6); }
   if (fin >= 0 && fin < 0.8 && !V.calmN) { q = fin / 0.8; G.puff(g, x, y - 8, q, 5, '#c4c8d0', 0.8, { n: 9, r: 26, s: 10, rise: 16 }); G.ring(g, x, y, 6 + 50 * out(q), FO.bl, (1 - q) * (1 - q), { w: 3 * (1 - q) + 1 }); if (q < 0.3) G.flare(g, x, y - 10, 16, FO.bl, 1 - q / 0.3, 0.4); }
 } });
+kind('fr_gone', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 끝내기: 마지막 칼빛이 푸른 십자로 번쩍이고, 몸이 있던 자리에 잿빛 안개 기둥이 섰다가 흩어진다. 옮겨 간 자리에는 안개가 모여든다
+  var G = K.G; if (!G || V.calmN) return; var t = f * p.dur, o = follow(V, p), i, q, top = V.cam.y - 14, k;
+  if (t < 0.4) { k = 1 - t / 0.4; G.streak(g, x - 44, y - 8, x + 44 * out(t / 0.12), y - 8, 3, FO.b, k); G.streak(g, x, y - 46, x, y - 8 + 38 * out(t / 0.12), 3, FO.bl, k); G.flare(g, x, y - 8, 20, FO.bl, k, 0.2); }
+  if (t < 0.9) { q = t / 0.9; G.pillar(g, x, y + 4, 12 * (1 - q), (y - top) * 0.7, '#c4c8d0', 0.5 * (1 - q)); G.puff(g, x, y - 10, q, 3, '#c4c8d0', 0.85, { n: V.lite ? 6 : 11, r: 30, s: 11, rise: 24 }); G.ring(g, x, y + 4, 8 + (p.big ? 70 : 52) * out(q), FO.bl, (1 - q) * (1 - q), { w: 4 * (1 - q) + 1 }); }
+  if (t > 0.15 && (Math.abs(o[0] - x) > 6 || Math.abs(o[1] - y) > 6)) { q = u01((t - 0.15) / 0.6); for (i = 0; i < (V.lite ? 4 : 8); i++) { var an = i / 8 * TAU + q * 2; G.soft(g, o[0] + cos(an) * 26 * (1 - q), o[1] - 8 + sin(an) * 14 * (1 - q), 8, i % 2 ? FO.g : '#c4c8d0', 0.6 * (1 - q * 0.5), 1); } G.ring(g, o[0], o[1] + 4, 30 * (1 - out(q)) + 4, FO.b, 0.8 * (1 - q), { w: 1.6 }); if (q > 0.7) G.flare(g, o[0], o[1] - 10, 12, FO.bl, (1 - q) / 0.3, 0.4); }
+} });
 both('frodo', function (big) { var Z = last('frodo', big);
   return { motion: big ? '반지의 무게로 세상이 잿빛에' : '흐린 몸이 되어 자리를 옮기기',
     cast: function (c) { var s = c.u && c.u.face < 0 ? -1 : 1; open(c, '#7ab8e8', Z + 1.2, 'dark'); c.wash('#6a7078', 0.3, Z + 0.8); c.frV = c.fx('fr_veil', { x: c.ux, y: c.uy, big: big, dur: Z + 2 }); if (big) c.fx('fr_ring', { x: c.ux, y: c.uy, tid: uid(c), lx: c.ux, ly: c.uy, s: s, dur: Z + 0.6 }); K.G.buzz(c, big ? [14, 70, 14] : 14); },
@@ -332,7 +338,7 @@ both('frodo', function (big) { var Z = last('frodo', big);
     beat: function (c, i, L) { var pts = []; c.hits(function (tx, ty) { pts.push([tx * 16 + 8, ty * 16 + 8]); c.burst(tx, ty - 0.3, ['#7ab8e8', '#e8f4ff'], 4, { spd: 60, up: 20, life: 0.4 }); }, 6);
       c.fx('fr_blade', { x: c.ux, y: c.uy, an: i * 1.7 + (c.dx < -0.01 ? PI : 0), s: i % 2 ? -1 : 1, pts: pts, dur: 0.45 });
       c.sfx('slash').light(c.ux, c.uy, 34, FO.b, 0.6, 0.25).shake(L ? 0.3 : 0.18).stop(L ? 0.05 : 0.03); K.G.buzz(c, L ? [60, 30, 100] : 24);
-      if (L) { if (c.frV) c.frV.fat = c.frV.t; c.flash(FO.bl, 0.06); } } };
+      if (L) { if (c.frV) c.frV.fat = c.frV.t; c.fx('fr_gone', { x: c.ux, y: c.uy, tid: uid(c), lx: c.ux, ly: c.uy, big: big, dur: 1.1 }); c.flash(FO.bl, 0.07).wash(FO.b, 0.05, 0.6).shake(big ? 0.4 : 0.32).stop(0.06); K.G.buzz(c, [80, 40, 150]); } } };
 });
 
 // ── 사우론 (8.9.32 다듬기, 붓은 K.G): 하늘에 뜬 불타는 눈 (얼굴 없이 눈 하나), 땅을 훑는 붉은 빛, 탑이 솟는 순간 내리꽂히는 눈빛과 불의 고리 ──

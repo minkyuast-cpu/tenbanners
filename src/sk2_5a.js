@@ -271,7 +271,8 @@ kind('hg_land', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {    
   g.globalAlpha *= a;
   for (i = 0; i < (V.lite ? 5 : 9); i++) { an = hs(i, 3) * TAU + time * 0.2; G.soft(g, cx + cos(an) * (30 + 26 * hs(i, 5)), cy + 6 + sin(an) * 16, 15 + 8 * hs(i, 7), '#e8e4d8', 0.26 * (fin < 0 ? 1 : 1 - u01(fin / 0.8)), 0.5); }
   if (fin >= 0) { G.soft(g, p.fx, p.fy + 4, 26, '#14100a', 0.7 * (1 - u01((fin - 0.8) / 1)), 0.5); G.crack(g, p.fx, p.fy, 16, 5, 0.8 * (1 - u01((fin - 0.8) / 1)));
-    if (fin < 0.5) { G.ring(g, p.fx, p.fy + 4, 6 + 46 * out(fin / 0.5), HG.yl, Math.pow(1 - fin / 0.5, 2), { w: 4 * (1 - fin / 0.5) + 1 }); G.puff(g, p.fx, p.fy + 4, fin / 0.5, 7, '#d8ccb0', 0.6, { n: 7, r: 24, s: 8, rise: 6, flat: 1 }); }
+    if (fin < 0.4) { G.pillar(g, p.fx, p.fy + 4, 9 * (1 - fin / 0.4), p.fy - V.cam.y + 20, HG.y, 0.8 * (1 - fin / 0.4)); G.glow(g, p.fx, p.fy - 6, 30, HG.yl, (1 - fin / 0.4) * 0.6); }      // 진짜가 하늘에서 떨어진 자리
+    if (fin < 0.5) { G.ring(g, p.fx, p.fy + 4, 6 + 46 * out(fin / 0.5), HG.yl, Math.pow(1 - fin / 0.5, 2), { w: 4 * (1 - fin / 0.5) + 1 }); G.ring(g, p.fx, p.fy + 4, 4 + 70 * out(fin / 0.5), HG.y, (1 - fin / 0.5) * 0.6, { w: 2 }); G.puff(g, p.fx, p.fy + 4, fin / 0.5, 7, '#d8ccb0', 0.6, { n: 7, r: 24, s: 8, rise: 6, flat: 1 }); }
     if (!V.lite) G.drift(g, p.fx, p.fy + 14, 110, 80, time, 11, [HG.y, HG.yl, HG.yd], 12, 1 - u01((fin - 1) / 0.8), { s: 2.6, fall: 0.35, sway: 7 }); }
 } });
 both('honggildong', function (big) { var B = S('honggildong', big).beats, L = B[B.length - 1];
