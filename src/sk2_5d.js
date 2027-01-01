@@ -536,22 +536,48 @@ kind('po_snap', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   }
 } });
 function poClose(c) { if (c.po) c.po.t = c.po.dur; }
+// 8.9.32 다듬기 (붓은 K.G): 모으는 동안 발밑에 잔물결과 꽃잎이 돌고, 손가락을 접는 순간 금빛 물결이 화면 가득 퍼지며 빛기둥이 선다. 금빛 금이 천천히 식는다
+kind('po_calm', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G || V.calmN) return; var t = p.t, i, q, fin = p.fat != null ? t - p.fat : -1, a = Math.min(1, t * 8) * u01((p.dur - t) / 0.6), hx = x, hy = y + 4, cool, tx, ty;
+  g.globalAlpha *= a;
+  if (fin < 0) {
+    G.soft(g, hx, hy, 26, '#14100a', 0.55, 0.5); G.glow(g, hx, hy, 24, '#ffd84a', 0.3, 0.5);
+    for (i = 0; i < 3; i++) { q = 1 - ((t * (p.big ? 0.9 : 1.6) + i / 3) % 1); G.ring(g, hx, hy, 5 + 30 * q, '#ffe9a0', (1 - q) * 0.7, { w: 1.3 }); }      // 조여 드는 잔물결
+    if (!V.lite) G.drift(g, hx, hy + 8, 60, 44, time * 1.4, 7, ['#ffc0d0', '#fff0f4', '#ffe9a0'], p.big ? 10 : 6, 0.9, { s: 2.2, fall: 0.5, sway: 8 });
+    return;
+  }
+  tx = p.tx; ty = p.ty + 4; cool = 1 - u01((fin - 0.4) / 1.6) * 0.85;
+  G.soft(g, tx, ty, 38, '#14100a', 0.8, 0.55); G.soft(g, tx, ty, 24, '#14100a', 0.55, 0.55);
+  G.glow(g, tx, ty, 34, '#ffb020', 0.5 * cool, 0.5); G.crack(g, tx, ty - 4, 18 + 14 * out(u01(fin / 0.2)), 5, 0.9, '#ffd84a');
+  if (!V.lite) { G.embers(g, tx, ty + 8, 70, 60, time * 1.2, 3, '#ffe9a0', 12, cool); G.drift(g, tx, ty + 10, 100, 70, time, 9, ['#ffc0d0', '#fff0f4'], 9, cool, { s: 2.2, fall: 0.3, sway: 8 }); }
+} });
+kind('po_wave', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G || V.calmN) return; var t = f * p.dur, top = V.cam.y - 14, R = p.big ? 150 : 110, i, q; y += 4;
+  if (t < 0.5) { G.pillar(g, x, y, (p.big ? 20 : 14) * (1 - t / 0.5), y - top, '#ffd84a', 0.85 * (1 - t / 0.5)); G.pillar(g, x, y, 6 * (1 - t / 0.5), y - top, '#ffffff', 0.9 * (1 - t / 0.5)); }
+  if (t < 0.16) G.glow(g, x, y - 8, 48, '#ffffff', (1 - t / 0.16) * 0.8);
+  for (i = 0; i < (p.big ? 4 : 3); i++) { q = u01((t - i * 0.1) / 0.8); if (q > 0 && q < 1) G.ring(g, x, y, 10 + R * out(q), i % 2 ? '#fff4c0' : '#ffd84a', (1 - q) * (1 - q), { w: (7 - i) * (1 - q) + 1 }); }
+  if (!V.lite) { G.sparks(g, x, y - 8, u01(t / 0.7), 5, '#fff4c0', { n: 14, r: 50, up: 0.8, len: 7 }); if (t < 0.6) G.debris(g, x, y, t / 0.6, 7, '#7a6a4a', { n: 9, r: 40, h: 22, s: 2.6 }); G.puff(g, x, y + 2, u01(t / p.dur), 9, '#d8c8a0', 0.6, { n: 7, r: 30, s: 9, rise: 8, flat: 1 }); }
+} });
 both('po', function (big) { var Bt = S('po', big).beats;
   return { motion: big ? '마음을 모아 금빛 고리 크게' : '새끼손가락을 접어 금빛 고리',
     cast: function (c) {
-      open(c, '#ffd84a', Bt[0] + 0.6, 'qi');
+      open(c, '#ffd84a', Bt[0] + 1.6, 'qi');
+      c.poCalm = c.fx('po_calm', { x: c.ux, y: c.uy, big: big, dur: Bt[0] + 2.4 }); K.G.buzz(c, big ? [12, 80, 12, 80, 12] : 14);
       var aim = { lx: c.cx, ly: c.cy };
       c.who(false, function (x, y, i, u) { aim.tid = u.id; }, 1);
       c.po = c.fx('po_hands', { x: c.ux, y: c.uy, tid: uid(c), lx: c.ux, ly: c.uy, aim: aim, big: big, wait: Bt[0], dur: Bt[0] + 0.3 });
     },
-    cancel: poClose,
+    cancel: function (c) { poClose(c); if (c.poCalm) c.poCalm.t = c.poCalm.dur; },
     beat: function (c) {
       poClose(c);
       onIds(c, 1, function (id, q) {
+        if (c.poCalm) { c.poCalm.fat = c.poCalm.t; c.poCalm.tx = q[0] * 16 + 8; c.poCalm.ty = q[1] * 16 + 4; }
+        c.fx('po_wave', { x: q[0], y: q[1], big: big, dur: 1.2 }); c.light(q[0], q[1], 44, '#fff4c0', 0.8, 0.5);
         c.fx('po_ring', { x: q[0], y: q[1], big: big, dur: big ? 1.12 : 0.8 });
         c.fx('po_snap', { x: q[0], y: q[1], big: big, dur: 0.28 });
       });
-      c.sfx('boom').shake(0.3).stop(0.06).flash('#ffd84a', 0.06);
+      c.sfx('boom').boom('slam').shake(big ? 0.45 : 0.34).stop(big ? 0.09 : 0.07).flash('#fff4c0', big ? 0.1 : 0.08).wash('#ffd84a', 0.07, 0.7); K.G.buzz(c, [80, 40, 150]);
+      [0.22, 0.44].forEach(function (d, j) { c.at(d, function (c2) { c2.shake(0.2 - 0.07 * j); }); });
     } };
 });
 
