@@ -531,24 +531,90 @@ X.kind('rg_tiger', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   g.restore();
 } });
 
-// ── 젠이츠: 화면을 가르는 노란 번개 한 줄, 한 박자 늦은 천둥 ──
-X.kind('zn_bolt', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var x1 = tx(p.x1), y1 = tx(p.y1), a = f < 0.2 ? 1 : (1 - f) / 0.8, n = 9, i;
-  g.save();
-  [[6, '#ffd23a', 0.35], [2.4, '#fffbe0', 1]].forEach(function (q) { g.globalAlpha = a * q[2]; g.strokeStyle = q[1]; g.lineWidth = q[0]; g.beginPath();
-    for (i = 0; i <= n; i++) { var k = i / n, o = (i % 2 ? 1 : -1) * (i && i < n ? 5 : 0); g[i ? 'lineTo' : 'moveTo'](x + (x1 - x) * k - (y1 - y) / (sqrt((x1 - x) * (x1 - x) + (y1 - y) * (y1 - y)) || 1) * o, y - 8 + (y1 - y) * k + (x1 - x) / (sqrt((x1 - x) * (x1 - x) + (y1 - y) * (y1 - y)) || 1) * o); }
-    g.stroke(); });
+// ── 젠이츠 (8.9.32 다시 그림 · 붓은 K.G): 꾸벅 졸다 발밑에 정전기가 튀고, 곧은 빛 한 줄이 길을 가른다. 한 박자 늦게 벼락이 적마다 내리꽂힌다.
+//   각성은 여섯 줄이 엇갈려 쌓이고 하늘에서 큰 벼락이 떨어진다. 박자와 숫자는 그대로 ──
+var ZN = { y: '#ffd23a', o: '#ff9a1c', w: '#fffbe0', dk: '#0a0804' };
+// 바닥: 갈 길이 먼저 그을리고 가는 금빛 줄이 떤다. 지나간 줄마다 달아오른 자국이 엇갈려 쌓여 식고, 잔번개가 그 위를 긴다
+X.kind('zn_ground', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G, a = p.track; if (!G || a.cancel) return;
+  var t = f * p.dur, now = V.gclk, fo = u01((p.dur - t) / 0.9), grow = G.out(t / 0.25), L = p.len * grow, ca = p.ca, sa = p.sa, nx = -sa, ny = ca, sd = V.calmN ? 1 : Math.floor(time * 14), i, k, o, hot, q, mx = x + ca * p.len / 2, my = y + sa * p.len / 2;
+  g.save(); g.globalAlpha *= u01(t * 10) * fo;
+  for (k = 0; k <= L; k += 13) G.soft(g, x + ca * k, y + sa * k + 5, 11, ZN.dk, 0.6, 0.6);
+  if (!a.n) G.streak(g, x, y + 5, x + ca * L, y + sa * L + 5, 0.9, ZN.y, 0.45 + 0.3 * sin(time * 40));
+  for (i = 0; i < a.n; i++) { hot = 1 - u01((now - a.at[i]) / 1.5); o = a.n > 1 ? (i - 2.5) * 3.2 : 0; q = i % 2 ? -1 : 1;
+    G.streak(g, mx + nx * o - ca * q * p.len / 2, my + ny * o - sa * q * p.len / 2 + 5, mx + nx * o + ca * q * p.len / 2 + nx * o * 0.6, my + ny * o + sa * q * p.len / 2 + 5 + ny * o * 0.6, 1.2 + 1.8 * hot, hot > 0.4 ? ZN.y : ZN.o, 0.25 + 0.75 * hot); }
+  if (a.n && !V.lite) { hot = 1 - u01((now - a.at[a.n - 1]) / 1.6); for (i = 0; i < 3; i++) { k = hs(i, sd) * p.len * 0.8; G.bolt(g, x + ca * k, y + sa * k + 5, x + ca * (k + 18) + nx * (hs(i, sd + 2) - 0.5) * 16, y + sa * (k + 18) + 5 + ny * (hs(i, sd + 2) - 0.5) * 12, ZN.w, hot * 0.8, sd * 5 + i, { jit: 3, segs: 4, w: 0.7, fork: 0 }); } }
+  if (a.end != null) { hot = 1 - u01((now - a.end) / 1.6); G.soft(g, mx, my + 4, 26, ZN.dk, 0.7, 0.7); G.crack(g, mx, my, 30, 6, 0.8); if (hot > 0) { g.save(); g.globalAlpha *= hot; G.crack(g, mx, my, 30, 6, 0.9, ZN.y); g.restore(); if (!V.lite) G.embers(g, mx, my + 10, p.len, 40, V.calmN ? 0 : time * 1.3, 5, ZN.y, 10, hot); } }
   g.restore();
 } });
+// 자세: 발밑에 정전기가 튀고 허리의 칼자루에 빛이 모인다
+X.kind('zn_charge', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G || p.track.cancel) return;
+  var sd = V.calmN ? 2 : Math.floor(time * 20), q = G.io(f), a = fade(f, 0.1, 0.12), i, an, r;
+  g.save(); g.globalAlpha *= a; G.pool(g, x, y + 4, 18 + 8 * q, ZN.y, 0.5 + 0.3 * q);
+  for (i = 0; i < (V.lite ? 3 : 6); i++) { an = hs(i, sd) * PI * 2; r = 8 + 12 * hs(i, sd + 1); G.bolt(g, x + cos(an) * 3, y + 6 + sin(an) * 2, x + cos(an) * r, y + 6 + sin(an) * r * 0.5 - 6 * hs(i, sd + 2), i % 2 ? ZN.y : ZN.w, 0.85, sd * 7 + i, { jit: 2.5, segs: 4, w: 0.8, fork: 1 }); }
+  G.ring(g, x, y + 6, 30 * (1 - q) + 5, ZN.y, 0.3 + 0.5 * q, { w: 1.2 }); G.orb(g, x - p.s * 4, y - 4, 1.5 + 3.5 * q, ZN.y, 0.9);
+  if (f > 0.7) G.flare(g, x - p.s * 4, y - 4, 6 + 30 * (f - 0.7), ZN.w, (f - 0.7) / 0.3, 0.3);
+  g.restore();
+} });
+// 한 줄: 곧은 빛이 길 끝까지 한 번에. 곁줄 둘과 줄을 감는 번개, 뒤에 남는 잔상. 가늘어지며 사라진다
+X.kind('zn_flash', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G || p.track.cancel) return;
+  var t = f * p.dur, x0 = x, y0 = y - 7, x1 = tx(p.x1), y1 = tx(p.y1) - 7, q = G.out(t / 0.06), al = t < 0.1 ? 1 : 1 - u01((t - 0.1) / (p.dur - 0.1)), hx = x0 + (x1 - x0) * q, hy = y0 + (y1 - y0) * q, L = sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0)) || 1, nx = -(y1 - y0) / L, ny = (x1 - x0) / L, sd = V.calmN ? 3 : Math.floor(time * 24), i;
+  g.save(); g.globalAlpha *= al;
+  G.streak(g, x0, y0, hx, hy, 5 * (0.4 + 0.6 * al), ZN.y, 1); G.streak(g, hx, hy, x0, y0, 1.8 * al, ZN.w, 0.8);
+  for (i = -1; i <= 1; i += 2) G.streak(g, x0 + nx * i * 6, y0 + ny * i * 6, hx + nx * i * 6 - (x1 - x0) / L * 12, hy + ny * i * 6 - (y1 - y0) / L * 12, 0.8, ZN.w, 0.6);
+  if (!V.lite) for (i = 0; i < 2; i++) G.bolt(g, x0, y0, hx, hy, ZN.w, 0.75, sd * 3 + i + p.sd, { jit: 6, segs: 8, w: 0.9, fork: 2 });
+  g.restore();
+  if (t < 0.14) { G.flare(g, hx, hy, 16 * (1 - t / 0.14) + 3, ZN.w, 1 - t / 0.14, p.sd); G.glow(g, x0, y0, 16, ZN.y, (1 - t / 0.14) * 0.7); }
+} });
+// 벼락: 맞은 자리마다 하늘에서 번개가 내리꽂히고 벤 자국이 난다 (한 조각이 모두). 각성의 마지막은 가운데에 굵은 벼락과 빛기둥. lead 초 동안은 가는 번개가 자리를 잡는다
+X.kind('zn_thunder', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G || p.track.cancel) return;
+  var t = f * p.dur - (p.lead || 0), tm = V.calmN ? 0 : time, sd = V.calmN ? 5 : Math.floor(time * 22), top = V.cam.y + 58 / (V.k || 2), Q = p.Q, j, px, py, e, i, an, r;
+  if (t < 0) { e = 1 + t / p.lead; G.ring(g, x, y + 4, 12 + 40 * (1 - G.io(e)), ZN.y, 0.3 + 0.5 * e, { w: 1.4 }); if (hs(sd, 3) < 0.6) G.bolt(g, x + (hs(sd, 4) - 0.5) * 30, top, x, y, ZN.w, 0.35 + 0.3 * e, sd, { jit: 8, segs: 9, w: 0.8, fork: 1 }); G.glow(g, x, top + 10, 40, ZN.y, 0.3 * e); return; }
+  e = u01(t / 0.5);
+  for (j = 0; j < Q.length; j++) { px = tx(Q[j][0]); py = tx(Q[j][1]) - 4;
+    if (t < 0.3) G.bolt(g, px + (hs(j, 7) - 0.5) * 36, top, px, py, j % 2 ? ZN.y : ZN.w, 1 - t / 0.3, sd * 3 + j, { jit: 9, segs: 9, w: 1.4, fork: 2 });
+    G.hit(g, px, py, 11, e, ZN.y, j + 3); if (t < 0.45) G.slash(g, px, py, p.a + (j % 2 ? 0.5 : -0.4), 15, t / 0.45, ZN.w, { arc: 2.4, w: 0.28, dir: j % 2 ? 1 : -1, stay: 0.5 });
+    if (!V.lite && e < 1) G.sparks(g, px, py, e, j * 3 + 2, ZN.w, { n: 7, r: 28, up: 0.6, len: 6 });
+  }
+  if (p.big) {
+    if (t < 0.14) G.glow(g, x, y - 8, 66, '#ffffff', (1 - t / 0.14) * 0.8);
+    if (t < 0.6) { G.pillar(g, x, y + 6, 22 * (1 - e * 0.7), Math.max(110, y - V.cam.y + 20) * G.back(t / 0.08), ZN.y, (1 - e) * 0.95); for (i = 0; i < 2; i++) G.bolt(g, x + (hs(i, sd) - 0.5) * 50, top, x, y, ZN.w, 1 - t / 0.6, sd * 3 + i + 40, { jit: 12, segs: 10, w: 2.6, fork: 3 }); }
+    G.ring(g, x, y + 4, 12 + 84 * G.out(e), ZN.y, (1 - e) * (1 - e), { w: 5 * (1 - e) + 1 });
+    if (t < 0.45) for (i = 0; i < (V.lite ? 4 : 9); i++) { an = i / 9 * PI * 2 + hs(i, 4) * 0.5; r = (30 + 40 * hs(i, 6)) * G.out(t / 0.16); G.bolt(g, x, y + 4, x + cos(an) * r, y + 4 + sin(an) * r * 0.6, i % 2 ? ZN.y : ZN.w, 1 - t / 0.45, sd * 5 + i, { jit: 5, segs: 6, w: 1.1, fork: 2 }); }
+    if (!V.lite && e < 1) G.debris(g, x, y + 4, u01(t / 0.8), 9, '#4a4030', { n: 8, r: 50, h: 26, s: 2.6 });
+  }
+} });
 [false, true].forEach(function (big) {
-  var S = DS.SKILLS[DS.wiUlt('zenitsu', big)], B = S.beats, n = B.length;
+  var S = DS.SKILLS[DS.wiUlt('zenitsu', big)], B = S.beats, n = B.length, Z = B[n - 1];
   K.reg('zenitsu', big, { motion: big ? '번개가 여섯 번 오가고 하늘에서 내리꽂기' : '졸다가 번개 한 줄, 늦게 오는 천둥',
-    cast: function (c) { con(c); c.dim(B[n - 1] + 0.6); c.fx('zn_bolt', { x: c.ux, y: c.uy, x1: c.ux + c.dx * 5, y1: c.uy + c.dy * 5, dur: 0.5 }); c.sfx('zap'); if (!c.calm) c.streak(8, atan2(c.dy, c.dx), '#ffd23a', 0.2, 0.6); },
+    cast: function (c) {
+      var a = c.zn = { n: 0, at: [], o: [c.ux, c.uy], e: [c.ux + c.dx * 5, c.uy + c.dy * 5], ang: atan2(c.dy, c.dx) }, s = c.dx < -0.05 ? -1 : 1, lead = big ? B[0] - 0.02 : 0.28;
+      con(c); c.dim(Z + 0.9).pose('sink', lead, 3); K.G.buzz(c, [8, 30, 8, 30, 8]);
+      c.fx('zn_ground', { x: c.ux, y: c.uy, track: a, ca: c.dx, sa: c.dy, len: 80, dur: Z + 2.3 });
+      c.fx('zn_charge', { x: c.ux, y: c.uy, track: a, s: s, dur: lead });
+      if (!big) { c.fx('sk2_say', { x: c.ux, y: c.uy, tid: c.u.id, lx: c.ux, ly: c.uy, T: '쿨…', s: s, dur: 0.3 });
+        c.at(lead, function (c2) { if (a.cancel) return; a.n = 1; a.at[0] = c2.V.gclk; c2.fx('zn_flash', { x: a.o[0], y: a.o[1], x1: a.e[0], y1: a.e[1], track: a, sd: 1, dur: 0.4 }); c2.sfx('zap').shake(0.12); if (!c2.calm) c2.streak(8, a.ang, ZN.y, 0.2, 0.6); K.G.buzz(c2, 30); }); }
+      else c.sfx('zap');
+    },
+    cancel: function (c) { if (c.zn) c.zn.cancel = true; },
     beat: function (c, i, L) {
-      if (big && !L) { var r = i % 2; c.fx('zn_bolt', { x: r ? c.ux + c.dx * 5 : c.ux, y: r ? c.uy + c.dy * 5 : c.uy, x1: r ? c.ux : c.ux + c.dx * 5, y1: r ? c.uy : c.uy + c.dy * 5, dur: 0.3 }); c.sfx('zap'); return; }
-      if (big) c.hits(function (x, y) { c.fx('zap', { x0: x, y0: y, x1: x, y1: y, h0: 80, h1: 0, w: 3, c: '#ffd23a', dur: 0.3 }); }, 3);
-      c.hits(function (x, y) { c.burst(x, y, ['#ffd23a', '#fffbe0'], c.lite ? 3 : 7, { spd: 80, up: 30, life: 0.4 }); c.light(x, y, 18, '#ffd23a', 0.6, 0.2); }, 6);
-      c.boom('thunderBig').shake(0.3).flash('#fffbe0', 0.15);
+      var a = c.zn || (c.zn = { n: 0, at: [], o: [c.ux, c.uy], e: [c.cx, c.cy], ang: 0, cancel: true }), Q = [], r = i % 2, mx = (a.o[0] + a.e[0]) / 2, my = (a.o[1] + a.e[1]) / 2;
+      c.hits(function (x, y) { Q.push([x, y]); }, 6);
+      if (big && !L) {
+        a.n = i + 1; a.at[i] = c.V.gclk;
+        c.fx('zn_flash', { x: r ? a.e[0] : a.o[0], y: r ? a.e[1] : a.o[1], x1: r ? a.o[0] : a.e[0], y1: r ? a.o[1] : a.e[1], track: a, sd: i + 1, dur: 0.32 }); c.sfx('zap').shake(0.1 + 0.02 * i); K.G.buzz(c, 18);
+        Q.forEach(function (q) { c.burst(q[0], q[1] - 0.3, [ZN.y, ZN.w], c.lite ? 1 : 3, { spd: 60, up: 26, life: 0.3 }); });
+        if (i === n - 2) c.at(0.03, function (c2) { if (a.cancel) return; c2.fx('zn_thunder', { x: mx, y: my, track: a, Q: Q, a: a.ang, big: 1, lead: Z - B[n - 2] - 0.03, dur: Z - B[n - 2] - 0.03 + 0.9 }); c2.wash('#141020', 0.1, Z - B[n - 2]).sfx('charge'); K.G.buzz(c2, [10, 60, 10, 60, 10, 60, 10]); });
+        return;
+      }
+      a.end = c.V.gclk;
+      if (!big) c.fx('zn_thunder', { x: mx, y: my, track: a, Q: Q, a: a.ang, dur: 0.8 });
+      Q.forEach(function (q) { c.burst(q[0], q[1] - 0.3, [ZN.y, ZN.w], c.lite ? 3 : 7, { spd: 80, up: 30, life: 0.4 }); });
+      c.boom('thunderBig').shake(big ? 0.45 : 0.34).stop(big ? 0.09 : 0.07).flash(ZN.w, 0.1).light(mx, my, 44, ZN.y, 0.8, 0.45); K.G.buzz(c, [80, 40, 150]);
+      if (big) [0.15, 0.3].forEach(function (d, j) { c.at(d, function (c2) { c2.shake(0.22 - 0.08 * j); }); });
     } });
 });
 
