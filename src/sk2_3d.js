@@ -1013,27 +1013,57 @@ X.kind('rk_spear', { L: 1, draw: function (g, p, f, time, V, x, y) {
     } });
 });
 
-// ── 밤: 검은 신수 소용돌이와 그 한가운데를 꿰뚫는 가늘고 빛나는 바늘 ──
-X.kind('bm_vortex', { L: 0, draw: function (g, p, f, time, V, x, y) {
-  var a = fade(f, 0.12, 0.25), R = p.r * out(u01(f / 0.2)) * (1 - 0.4 * u01((f - 0.3) / 0.4)), t = V && !V.calmN ? time : 0, i;
-  g.save(); g.translate(x, y + 4); g.globalAlpha = a * 0.6; g.fillStyle = '#06061a'; ell(g, 0, 0, R, R * 0.45, 0, 0, PI * 2); g.fill();
-  for (i = 0; i < 5; i++) { var an = -t * 3 + i / 5 * PI * 2; g.globalAlpha = a * 0.8; g.strokeStyle = p.big ? '#6aa0ff' : '#3a3aa8'; g.lineWidth = 1.6; g.beginPath(); for (var k = 0; k <= 10; k++) { var q = k / 10, rr = R * (1 - q), b = an + q * 3; g[k ? 'lineTo' : 'moveTo'](cos(b) * rr, sin(b) * rr * 0.45); } g.stroke(); }
-  if (p.big) for (i = 0; i < 8; i++) { var c2 = i / 8 * PI * 2 + t; g.globalAlpha = a * 0.6; g.fillStyle = '#6aa0ff'; ell(g, cos(c2) * R * 0.7, sin(c2) * R * 0.3, R * 0.22, R * 0.08, c2, 0, PI * 2); g.fill(); }
+// ── 밤 (다시 그림 · 붓은 K.G): 땅에 검푸른 소용돌이가 열려 별가루와 함께 적을 빨아들이고, 하늘에서 가늘고 눈부신 바늘이 한가운데를 꿰뚫는다.
+//   각성은 소용돌이 둘레에 푸른 꽃잎이 피고 바늘 다섯이 비스듬히 잇달아 꽂힌 뒤 꽃잎이 흩날린다. 박자와 숫자는 그대로, 그림만 바꿨다 ──
+var BM = { k: '#04041a', d: '#1c1c70', b: '#3a3aa8', l: '#6aa0ff', p: '#cfe0ff', w: '#ffffff' };
+X.kind('bm_vortex', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var a = p.track, G = K.G; if (!G || a.cancel) return;
+  var t = f * p.dur, tm = V.calmN ? 0 : time, ue = a.end != null ? V.gclk - a.end : -1, grow = G.out(t / 0.3), shut = ue >= 0 ? G.out(ue / 0.25) : 0, R = p.r * grow * (1 - 0.75 * shut), fo = u01((p.dur - t) / 0.8), hot = ue >= 0 ? 1 - u01(ue / 1.6) : 0, cy = y + 4, i, k, q, rr, b, gr, A, pass, n = V.lite ? 3 : 5;
+  g.save(); g.globalAlpha *= fo;
+  G.soft(g, x, cy, p.r * 1.25, BM.k, ue >= 0 ? 0.7 : 0.55 * grow, 0.62);
+  if (R > 3) {
+    g.save(); g.translate(x, cy); g.scale(1, 0.55); gr = g.createRadialGradient(0, 0, 0, 0, 0, R); gr.addColorStop(0, '#000008'); gr.addColorStop(0.5, '#04041af0'); gr.addColorStop(0.82, '#1c1c70b0'); gr.addColorStop(1, '#1c1c7000'); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, R, 0, PI * 2); g.fill();
+    g.globalCompositeOperation = 'lighter'; A = g.globalAlpha; g.lineCap = 'round';
+    for (pass = 0; pass < 3; pass++) { g.strokeStyle = pass === 2 ? BM.p : pass ? BM.l : BM.b; g.lineWidth = pass === 0 ? 5 : pass === 1 ? 2 : 0.7; g.globalAlpha = A * (pass === 0 ? 0.35 : 0.85); g.beginPath();
+      for (i = 0; i < n; i++) { b = -tm * 3.4 + i / n * PI * 2; for (k = 0; k <= 12; k++) { q = k / 12; rr = R * (1 - q * 0.94); g[k ? 'lineTo' : 'moveTo'](cos(b + q * 3.4) * rr, sin(b + q * 3.4) * rr); } } g.stroke(); }
+    g.restore();
+    G.ring(g, x, cy, R, p.big ? BM.l : BM.b, 0.7, { w: 1.4, sq: 0.55 });
+    if (!V.lite) for (i = 0; i < 12; i++) { q = (tm * 0.9 + hs(i, 3)) % 1; b = hs(i, 5) * PI * 2 - q * 3; rr = R * 1.15 * (1 - q); G.glow(g, x + cos(b) * rr, cy + sin(b) * rr * 0.55, 1.6 + 1.4 * hs(i, 7), i % 3 ? BM.p : BM.w, sin(PI * q)); }      // 빨려 드는 별가루
+    if (p.big && ue < 0) for (i = 0; i < 8; i++) {      // 푸른 꽃잎: 둘레에서 바깥으로 피어난다
+      b = i / 8 * PI * 2 + tm * 0.5; k = G.back(u01(t / 0.45 - i * 0.04)); g.save(); g.translate(x + cos(b) * R * 0.92, cy + sin(b) * R * 0.92 * 0.55); g.rotate(Math.atan2(sin(b) * 0.55, cos(b))); g.scale(k, k);
+      g.fillStyle = BM.d; g.beginPath(); g.ellipse(7, 0, 9.4, 4.4, 0, 0, PI * 2); g.fill(); g.fillStyle = BM.l; g.beginPath(); g.ellipse(7, 0, 8, 3.2, 0, 0, PI * 2); g.fill(); g.fillStyle = BM.p; g.beginPath(); g.ellipse(8, -0.8, 5, 1.3, 0, 0, PI * 2); g.fill(); g.restore(); }
+  }
+  if (ue >= 0) { G.crack(g, x, cy - 4, p.r * 0.8, 5, 0.8); if (hot > 0) { g.save(); g.globalAlpha *= hot; G.crack(g, x, cy - 4, p.r * 0.8, 5, 0.9, BM.l); g.restore(); if (!V.lite) G.embers(g, x, cy + 6, p.r * 1.6, 40, tm * 1.1, 9, BM.p, 9, hot); } }
   g.restore();
 } });
-X.kind('bm_needle', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a = f < 0.3 ? 1 : (1 - f) / 0.7, h = 70 * (1 - out(u01(f / 0.25)));
-  g.save(); g.translate(x + (p.o || 0), y - 6); g.rotate(p.r || 0); g.globalAlpha = a * 0.4; g.fillStyle = '#cfe0ff'; g.fillRect(-2.4, -60 - h, 4.8, 64); g.globalAlpha = a; g.fillStyle = '#ffffff'; g.fillRect(-0.7, -60 - h, 1.4, 64);
-  g.restore();
+// 바늘들 (한 조각이 모두 그린다): 하늘에서 내려꽂히는 가늘고 눈부신 빛. 꽂히면 납작한 고리와 불티. 각성은 끝에 꽃잎이 흩날린다
+X.kind('bm_needle', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var a = p.track, G = K.G; if (!G || a.cancel) return;
+  var now = V.gclk, N = a.nd, i, q, age, k, top, tx0, ty0, e, al, ue = a.end != null ? now - a.end : -1, cy = y - 2;
+  for (i = 0; i < N.length; i++) {
+    q = N[i]; age = now - q.t; if (age < 0 || age > 0.8) continue; top = Math.max(110, cy - V.cam.y + 30); tx0 = x + q.o - sin(q.r) * top; ty0 = cy - cos(q.r) * top; k = Math.pow(u01(age / 0.07), 2); al = age < 0.3 ? 1 : 1 - u01((age - 0.3) / 0.5);
+    G.beam(g, tx0, ty0, tx0 + (x + q.o * 0.2 - tx0) * k, ty0 + (cy - ty0) * k, (q.big ? 1.5 : 1) * (0.5 + 0.5 * al), BM.p, al, V.calmN ? 0 : time);
+    if (k >= 1) { e = u01((age - 0.07) / 0.5); G.hit(g, x + q.o * 0.2, cy, q.big ? 30 : 16, e, BM.l, i + 2); G.ring(g, x + q.o * 0.2, cy + 6, 8 + (q.big ? 64 : 34) * G.out(e), BM.p, (1 - e) * (1 - e), { w: (q.big ? 5 : 3) * (1 - e) + 0.8 }); if (!V.lite) G.sparks(g, x + q.o * 0.2, cy, e, i * 3 + 1, BM.w, { n: q.big ? 14 : 7, r: q.big ? 56 : 30, up: 0.7, len: 7 }); if (q.big && age < 0.2) G.glow(g, x, cy, 50, BM.w, (1 - age / 0.2) * 0.7); }
+  }
+  if (p.big && ue >= 0 && ue < 2 && !V.lite) G.drift(g, x, y + 10, p.r * 2.4, 70, V.calmN ? 0 : time, 5, [BM.l, BM.p, BM.b], 12, u01(ue * 4) * (1 - u01((ue - 1) / 1)), { s: 3, fall: 0.3, sway: 8 });
 } });
 [false, true].forEach(function (big) {
-  var S = DS.SKILLS[DS.wiUlt('bam', big)], B = S.beats, n = B.length;
+  var S = DS.SKILLS[DS.wiUlt('bam', big)], B = S.beats, n = B.length, Z = B[n - 1], R0 = (big ? 3.2 : 2.4) * 16;
   K.reg('bam', big, { motion: big ? '푸른 꽃잎 소용돌이와 바늘 다섯' : '검은 신수 소용돌이와 빛나는 바늘',
-    cast: function (c) { con(c); c.dim(B[n - 1] + 0.6).castPose('#3a3aa8').sfx('dark'); c.fx('bm_vortex', { x: c.cx, y: c.cy, r: (big ? 3.2 : 2.4) * 16, big: big, dur: B[n - 1] + 0.5 }); },
+    cast: function (c) {
+      con(c); var a = c.bm = { nd: [] };
+      c.dim(Z + 0.7).castPose(BM.b).sfx('dark').shake(0.06); K.G.buzz(c, [14, 40, 14]);
+      c.fx('bm_vortex', { x: c.cx, y: c.cy, r: R0, big: big, track: a, dur: Z + 2.0 });
+      c.fx('bm_needle', { x: c.cx, y: c.cy, r: R0, big: big, track: a, dur: Z + 2.2 });
+    },
+    cancel: function (c) { if (c.bm) c.bm.cancel = true; },
     beat: function (c, i, L) {
-      if (!i) { c.hits(function (x, y) { c.burst(x, y, ['#3a3aa8', '#cfe0ff'], c.lite ? 1 : 3, { spd: 20, up: 10, life: 0.4 }); }, 8); c.sfx('whirl'); return; }
-      c.fx('bm_needle', { x: c.cx, y: c.cy, o: big ? (hs(i, 3) - 0.5) * 16 : 0, r: big ? (hs(i, 5) - 0.5) * 0.5 : 0, dur: 0.5 });
-      c.hits(function (x, y) { c.burst(x, y, ['#cfe0ff', '#ffffff'], c.lite ? 1 : 3, { spd: 50, up: 20, life: 0.35 }); }, 6); c.sfx(L ? 'thunder' : 'zap').shake(L ? 0.22 : 0.1);
+      var a = c.bm || (c.bm = { nd: [], cancel: true }), now = c.V.gclk;
+      if (!i) { c.hits(function (x, y) { c.burst(x, y, [BM.b, BM.p], c.lite ? 1 : 3, { spd: 20, up: 10, life: 0.4 }); }, 8); c.sfx('whirl').shake(0.14); K.G.buzz(c, [10, 30, 10, 30, 10, 30, 10]); return; }
+      a.nd.push({ t: now - 0.07, o: big ? (hs(i, 3) - 0.5) * 50 : 0, r: big ? (i % 2 ? 1 : -1) * (0.12 + 0.1 * (i % 3)) : 0, big: L });
+      c.hits(function (x, y) { c.burst(x, y, [BM.p, BM.w], c.lite ? 1 : 3, { spd: 50, up: 20, life: 0.35 }); }, 6);
+      c.sfx(L ? 'thunder' : 'zap').shake(L ? 0.34 : 0.14).stop(L ? 0.07 : 0.02); K.G.buzz(c, L ? [70, 30, 130] : 22);
+      if (L) { a.end = now; c.flash(BM.p, 0.07).light(c.cx, c.cy, 44, BM.l, 0.7, 0.4).boom('quakeHit'); }
     } });
 });
 
