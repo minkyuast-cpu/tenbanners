@@ -2967,7 +2967,8 @@ function tabMap() {
   var s = G.save, id, next = DS.nextScn(s), here = G.zone && !G.scn ? G.zone.id : null, tier = DS.partyTier(s), bty = {}, cells = '', minR = 99, used = {};
   var egZ = !!(DS.egActive && DS.egActive(s)), pin = DS.pinScn ? DS.pinScn(s) : null;      // 2.14.0: 고른 목표
   var ask = !!(DS.bossAsk && DS.bossAsk()), held = ask || !!(DS.travelHeld && DS.travelHeld());      // 방금 맞음(3초) · 필드 보스가 맞설지 묻는 중: 지도로 옮기지 못한다
-  var hw0 = !ask && DS.hitWait ? DS.hitWait() : 0;
+  var duel = DS.skyDuelWhy && DS.skyDuelWhy();
+  var hw0 = !duel && !ask && DS.hitWait ? DS.hitWait() : 0;
   if (hw0 > 0) setTimeout(function () { var j = document.querySelector('.ov .mapj'), ov = j && j.closest('.ov'); if (ov && ov.isConnected && ov.draw) ov.draw(); }, Math.ceil(hw0 * 1000) + 60);      // 2.18.0: 3초가 지나면 흐린 지도를 다시 밝힌다
   bounties().forEach(function (b) { if (!b.done && b.zone) bty[b.zone] = (bty[b.zone] || 0) + 1; });
   try { mtNeed(here); mtHere(); } catch (mx) { if (DS.DEBUG) throw mx; }      // 2.15.0: 지역 칸의 풍경 그림 (지금 지역만 바로, 나머지는 쉬는 틈에)
@@ -2996,7 +2997,7 @@ function tabMap() {
     nb = Object.keys(bty).reduce(function (n, k) { return n + bty[k]; }, 0);
   var card = '<div class="mapnow' + (fit ? ' infit' : '') + '"><small class="mnowk">금 간 하늘 아래 대전 · 지금 있는 곳</small><b>' + nowT + '</b><small>' + nowS + '</small>' +
     (pin ? '<small class="mnext">목표 <b>' + pin.id + '. ' + esc(pin.name) + '</b>, ' + esc(DS.ZONES[pin.zone].name) + '</small>' : next ? '<small class="mnext">다음 <b>' + next.id + '. ' + esc(next.name) + '</b>, ' + esc(DS.ZONES[next.zone].name) + '</small>' : '') +
-    (nb ? '<small class="mbty">현상 수배 ' + nb + '건. 「수배」 칸</small>' : '') + (G.scn || G.ending ? '' : '<small class="mtip' + (ask ? ' warn">필드 보스 앞. 맞설지 먼저 고른다' : held ? ' warn">방금 맞았다. 3초 동안 안 맞으면 간다' : '">어느 곳이든 누르면 바로 간다') + '</small>') + '</div>';
+    (nb ? '<small class="mbty">현상 수배 ' + nb + '건. 「수배」 칸</small>' : '') + (G.scn || G.ending ? '' : '<small class="mtip' + (duel ? ' warn">' + duel : ask ? ' warn">필드 보스 앞. 맞설지 먼저 고른다' : held ? ' warn">방금 맞았다. 3초 동안 안 맞으면 간다' : '">어느 곳이든 누르면 바로 간다') + '</small>') + '</div>';
   var html = (fit ? '' : card) + '<div class="mapgrid' + (G.scn || G.ending || held ? ' off' : '') + '">' + (fit ? card.replace('class="mapnow infit"', 'class="mapnow infit" style="grid-column:1/5;grid-row:' + fitR + '"') : '') + cells + '</div>' +
     '<p class="maplg"><span><i class="k here"></i>여기</span><span><i class="k goal"></i>' + (pin ? '목표' : '다음 시나리오') + '</span><span><i class="k hard"></i>권장보다 낮음</span><span><i class="k town"></i>마을</span><button class="mgq sm' + (FOLD.maphelp ? ' on' : '') + '" data-pfold="maphelp" aria-expanded="' + !!FOLD.maphelp + '" aria-label="지도 읽는 법">?</button></p>' +
     (FOLD.maphelp ? '<p class="hint maphelp">맞고 3초 동안은 갈 수 없다. 칸 아래 숫자는 권장 단. ⚠ 표시는 지금 부대에 위험한 곳이다. 칸 구석의 금빛 숫자는 그 지역에 남은 시나리오 수다.</p>' : '') +      // 3.0.0: 읽는 법은 「?」 뒤로
