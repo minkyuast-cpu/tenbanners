@@ -1295,16 +1295,55 @@ X.kind('tm_glow', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
     else if (!V.lite) G.embers(g, px, py + 6, 18, 28, tm * 1.2, i + 5, Q[i][3], 3, 0.8); }
   g.restore();
 } });
+// 꽃밭 (땅의 겹 · 8.9.43): 향이 닿은 땅에 큰 꽃 한 송이가 겹겹이 피어 천천히 돌고, 그 위로 작은 꽃이 하나씩 돋아 끝까지 남는다. 회복 박자마다 꽃잎이 숨쉬듯 벌어진다. 가운데는 옅어 사람이 보인다
+X.kind('b3tm_field', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G) return; var el = f * p.dur, a = Math.min(1, el / 0.35, (p.dur - el) / 1.0), t = V.calmN ? 0 : el, R = p.R, i, n, bt = 0, op, k, an, r, fx2, fy2, c, j, e, COL = [TC.atk, TC.def, TC.spd, TC.heal, TMC.l, TMC.w];
+  p.at.forEach(function (T) { var d = el - T; if (d > 0) bt = Math.max(bt, 1 - u01(d / 0.5)); });
+  op = out(u01(el / 0.9));
+  g.save(); g.globalAlpha *= a;
+  G.soft(g, x, y + 5, R * 1.3, '#1a0624', 0.6, 0.62);
+  k = g.createRadialGradient(0, 0, R * 0.15, 0, 0, R * 1.08); k.addColorStop(0, 'rgba(38,10,52,0.5)'); k.addColorStop(0.75, 'rgba(30,8,44,0.72)'); k.addColorStop(1, 'rgba(26,6,36,0)'); g.save(); g.translate(x, y + 5); g.scale(1, 0.62); g.fillStyle = k; g.beginPath(); g.arc(0, 0, R * 1.08, 0, PI * 2); g.fill(); g.restore();      // 해 질 녘 빛의 바닥: 이 위에서 꽃이 또렷하다
+  G.pool(g, x, y + 5, R * (0.9 + 0.08 * bt), TMC.v, 0.2 + 0.14 * bt);
+  g.save(); g.translate(x, y + 5); g.scale(1, 0.62);
+  n = 12; for (i = 0; i < n; i++) { g.save(); g.rotate(i / n * PI * 2 + t * 0.12); g.translate(R * 0.46 * op, 0); tmPetal(g, R * 0.56 * op * (1 + 0.06 * bt), R * 0.14, i % 2 ? TMC.v : '#e05ac0', 0.95 * out(u01(el * 2.2 - i * 0.07))); g.restore(); }
+  n = 8; for (i = 0; i < n; i++) { g.save(); g.rotate(i / n * PI * 2 - t * 0.2 + 0.3); g.translate(R * 0.16 * op, 0); tmPetal(g, R * 0.34 * op, R * 0.11, TMC.l, 0.9 * out(u01(el * 2.2 - 0.3 - i * 0.07))); g.restore(); }
+  g.restore();
+  G.ring(g, x, y + 5, R * 1.02 * op, TMC.l, 0.5, { w: 1.2, sq: 0.62, core: false });
+  n = V.lite ? 12 : 26;
+  for (i = 0; i < n; i++) { an = i / n * PI * 2 * 3 + hs(i, 3) * 0.9; r = R * (0.24 + 0.8 * sqrt((i + 0.5) / n)); fx2 = x + cos(an) * r; fy2 = y + 5 + sin(an) * r * 0.62; e = out(u01((el - 0.3 - hs(i, 11) * 1.5) / 0.4)); if (e <= 0) continue; c = COL[i % COL.length]; k = (5 + 3 * hs(i, 5)) * e * (1 + 0.15 * bt);
+    G.glow(g, fx2, fy2, k * 1.7, c, 0.5);
+    g.save(); g.translate(fx2, fy2); g.scale(1, 0.7); for (j = 0; j < 5; j++) { g.save(); g.rotate(j / 5 * PI * 2 + hs(i, 2) * 3); tmPetal(g, k, k * 0.42, c, 0.95); g.restore(); } g.restore();
+    G.orb(g, fx2, fy2, 1.5, '#fff6c0', 0.95); }
+  g.restore();
+} });
+// 꽃의 연기 (8.9.43): 향로에서 피어난 넓은 띠가 아군 둘레를 크게 감아 돌며 퍼진다. 꼬인 자리는 가늘고 풀린 자리는 넓다. 띠를 타고 꽃잎이 흐른다. 옅게 그려 사람을 가리지 않는다
+X.kind('b3tm_veil', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G) return; var el = f * p.dur, a = Math.min(1, el / 0.3, (p.dur - el) / 0.9), t = V.calmN ? 0 : el, R = p.R, m, i, n = 26, k, u, an, r, cx, cy, w, L, Rr, gr, A = g.globalAlpha, P, px, py, a0, dir, j, q, M = p.pots.length > 1 ? p.pots.length : (V.lite ? 2 : 3), COL = [TC.atk, TC.def, TC.spd, TC.heal];
+  for (m = 0; m < M; m++) { P = p.pots[m % p.pots.length]; px = x + P[0]; py = y + P[1] - 16 * p.s; u = out(u01((el - 0.15 - m * 0.12) / 1.3)); if (u <= 0) continue;
+    L = []; Rr = []; a0 = atan2(P[1], P[0]) + m * 2.1; dir = m % 2 ? -1 : 1;
+    for (i = 0; i <= n; i++) { k = i / n * u; an = a0 + dir * k * 4.4 + sin(t * 0.5 + m) * 0.2; r = R * (0.1 + 0.9 * k);
+      cx = px * (1 - k) + x * k + cos(an) * r * k; cy = py * (1 - k) + (y - 6) * k + sin(an) * r * 0.55 * k - 24 * sin(PI * k);
+      w = (1.2 + 6.5 * k) * (0.3 + 0.7 * Math.abs(sin(k * 7 - t * 1.3 + m))); L.push([cx, cy - w]); Rr.push([cx, cy + w]); }
+    g.save(); g.beginPath(); g.moveTo(L[0][0], L[0][1]); for (i = 1; i <= n; i++) g.lineTo(L[i][0], L[i][1]); for (i = n; i >= 0; i--) g.lineTo(Rr[i][0], Rr[i][1]); g.closePath();
+    gr = g.createRadialGradient(x, y - 6, R * 0.1, x, y - 6, R * 1.15); gr.addColorStop(0, (m % 2 ? TMC.l : TMC.v) + 'b0'); gr.addColorStop(0.7, (m % 2 ? TMC.v : TMC.l) + '80'); gr.addColorStop(1, TMC.v + '00'); g.globalAlpha = A * a * 0.52; g.fillStyle = gr; g.fill();
+    g.beginPath(); g.moveTo(L[0][0], L[0][1]); for (i = 1; i <= n; i++) g.lineTo(L[i][0], L[i][1]); g.globalAlpha = A * a * 0.45; g.strokeStyle = TMC.w; g.lineWidth = 0.8; g.lineJoin = 'round'; g.stroke();
+    g.restore();
+    for (j = 0; j < (V.lite ? 2 : 4); j++) { q = ((t * 0.22 + j / 4 + m * 0.13) % 1) * u; i = Math.min(n - 1, Math.floor(q / Math.max(u, 0.01) * n)); cx = (L[i][0] + Rr[i][0]) / 2; cy = (L[i][1] + Rr[i][1]) / 2;
+      g.save(); g.globalAlpha = A * a; g.translate(cx, cy); g.rotate(atan2(L[i + 1][1] - L[i][1], L[i + 1][0] - L[i][0]) + sin(t * 3 + j) * 0.5); tmPetal(g, 7, 2.6, COL[(j + m) % 4], 0.95); g.restore(); }
+  }
+  g.globalAlpha = A;
+} });
 [false, true].forEach(function (big) {
   var S = DS.SKILLS[DS.wiUlt('tamayo', big)], B = S.beats, n = B.length, POT = big ? [[-46, -34, 0], [46, -34, 0.08], [-46, 34, 0.16], [46, 34, 0.24]] : [[8, 26, 0]];      // 기본의 향로는 머리 위가 아니라 발 앞에 놓는다 (머리 위는 기술 이름표의 자리)
   K.reg('tamayo', big, { motion: big ? '네 귀퉁이의 향로에서 약향 피우기' : '큰 향로를 피워 아군마다 다른 꽃 피우기',
-    cast: function (c) { con(c); c.castPose('#c86ad8').sfx('chant'); K.G.buzz(c, 12); POT.forEach(function (P) { c.fx('tm_burner', { x: c.ux, y: c.uy, qx: P[0], qy: P[1], w: P[2], s: big ? 0.72 : 0.9, dur: B[n - 1] + 1.6 }); }); },
+    cast: function (c) { con(c); c.dim(B[n - 1] + 1.6).castPose('#c86ad8').sfx('chant'); K.G.buzz(c, 12); POT.forEach(function (P) { c.fx('tm_burner', { x: c.ux, y: c.uy, qx: P[0], qy: P[1], w: P[2], s: big ? 0.72 : 0.9, dur: B[n - 1] + 3.0 }); }); },
     beat: function (c, i, L) {
       if (!i) { var Q = [], at = B.map(function (b) { return b - B[0]; });
         c.who(true, function (x, y, k, v) { var cls = v && v.cls, kind = cls === 'inf' || cls === 'pike' || cls === 'mar' ? 'def' : cls === 'cav' || cls === 'fly' ? 'spd' : cls === 'mon' || cls === 'cle' ? 'heal' : 'atk', P = POT[k % POT.length], o = { tid: v.id, lx: x, ly: y };
           Q.push([x, y, v.id, TC[kind]]);
-          c.fx('tm_flow', { x: x, y: y, tid: o.tid, lx: x, ly: y, x0p: tx(c.ux) + P[0], y0p: tx(c.uy) + P[1] - 14, w: (k % 4) * 0.07, c: TC[kind], dur: 1.3 }); c.fx('tm_smoke', { x: x, y: y, tid: o.tid, lx: x, ly: y, c: TC[kind], big: big, at: at, ph: (k % 4) * 0.07, dur: B[n - 1] - B[0] + 1.8 }); if (big) c.fx('tm_out', { x: x, y: y, dur: 0.9 }); }, 10);
-        c.fx('tm_glow', { x: c.ux, y: c.uy, Q: Q, at: at, pots: POT, s: big ? 0.72 : 0.9, dur: B[n - 1] - B[0] + 2.4 }); }
+          c.fx('tm_flow', { x: x, y: y, tid: o.tid, lx: x, ly: y, x0p: tx(c.ux) + P[0], y0p: tx(c.uy) + P[1] - 14, w: (k % 4) * 0.07, c: TC[kind], dur: 1.3 }); c.fx('tm_smoke', { x: x, y: y, tid: o.tid, lx: x, ly: y, c: TC[kind], big: big, at: at, ph: (k % 4) * 0.07, dur: B[n - 1] - B[0] + 3.2 }); if (big) c.fx('tm_out', { x: x, y: y, dur: 0.9 }); }, 10);
+        c.fx('tm_glow', { x: c.ux, y: c.uy, Q: Q, at: at, pots: POT, s: big ? 0.72 : 0.9, dur: B[n - 1] - B[0] + 2.4 });
+        c.fx('b3tm_field', { x: c.ux, y: c.uy, R: big ? 84 : 74, at: at, dur: B[n - 1] - B[0] + 3.6 }); c.fx('b3tm_veil', { x: c.ux, y: c.uy, R: big ? 84 : 74, pots: POT, s: big ? 0.72 : 0.9, dur: B[n - 1] - B[0] + 2.8 }); }
       c.who(true, function (x, y) { c.burst(x, y - 0.6, ['#c86ad8', '#ffe6fa'], c.lite ? 1 : 2, { spd: 14, up: 30 + i * 8, life: 0.6 }); }, 10);
       c.sfx(L ? 'heal' : 'buff').light(c.ux, c.uy, 36, '#ffd0ec', 0.35 + 0.1 * i, 0.4); K.G.buzz(c, L ? [30, 40, 60] : 14);
     } });
