@@ -791,6 +791,10 @@ V.handle1 = function (e, sim, volley) {
   var self = this;
   (function () {
     var v = e.id ? self.vu[e.id] : null, u = v && v.u, on = u && self.onScreen(u.x, u.y), ux = u ? u.x + fox(u) : 0, uy = u ? u.y + foy(u) : 0;
+    if (u && u.sky && DS.skyArt) {
+      if (e.t === 'move' || e.t === 'leap') DS.skyArt.walk(self, v, e);
+      if (e.t === 'say' && DS.skyArt.move(e.sk)) return;      // 예고가 끝날 때까지 천마의 이름판에 기술을 띄운다
+    }
     switch (e.t) {
       case 'spawn': u = sim.byId[e.id]; if (u) { ux = u.x + fox(u); uy = u.y + foy(u); self.vu[u.id] = self.mkVu(u, false); if (self.onScreen(u.x, u.y) && u.side === 'enemy' && sim.t > 1) { self.burst(ux, uy, FXC.dark, 8, { spd: 14 }); self.rings.push({ x: ux, y: uy, t: 0, dur: 0.35, c: '#b181e6', r: 9, inv: true }); self.sfx('spawn'); } } break;
       case 'move': if (v) { v.skid = null; v.fx = v.x; v.fy = v.y; v.tx = e.x + fox(u); v.ty = e.y + foy(u); v.t = 0; v.dur = e.dur; if (on && u.side === 'ally' && u.role === 'cmd' && Math.random() < 0.3) self.sfx('step'); } break;
@@ -1483,8 +1487,10 @@ V.drawGround = function (g) {
     g.globalAlpha = 1;
   }
   // 예고 기술
+  if (this.sim && this.sim.sky && DS.skyArt) DS.skyArt.ground(this, g);
   for (id in this.tele) {
     var T = this.tele[id]; T.t = Math.min(T.dur, T.t + (this.spdV || 1) / 60);
+    if (this.sim && this.sim.sky && DS.skyArt && DS.skyArt.warn(this, g, T)) continue;
     var pr = T.t / T.dur, hostile = T.side === 'enemy', hotW = hostile && this.hot, tk, tq, tx0, ty0, te, tm;
     // r8 gfx: 범위 바깥 변에 밝은 윤곽선, 안에는 흐르는 빗금 — 채움 색이 바닥과 섞여도(붉은 땅·풀밭·물) 모양이 남는다. 붉은·보랏빛 땅은 호박빛
     if (!T.edge) {      // 칸마다 「이웃이 범위 밖인 변」을 한 번만 셈한다 (1 위 · 2 아래 · 4 왼 · 8 오른)
@@ -2410,6 +2416,13 @@ V.drawBig = function (g, v) {
   // 발밑: 몸이 덮는 칸 전체에 부드러운 그림자
   var shT = softShadow(); g.globalAlpha = v.alpha * (fly ? 0.5 : 0.85);
   var shH = Math.max(9, fhP * 0.72); g.drawImage(shT, ax - 4, ay + fhP - shH + 1, fwP + 8, shH);
+  if (u.sky && DS.skyArt) {
+    DS.skyArt.body(this, g, v, cx, ay + fhP, lx, ly, dq);
+    g.globalAlpha = 1;
+    if (dq < 0 && (u.id === this.tgt || u.st && u.st.mark)) bracket(g, ax - 1, ay - 1, fwP + 2, fhP + 2, '#ff6a5a', 6);
+    if (dq < 0 && u.aggro && this.fbTell) this.fbTell(g, u, v, ax, ay, fwP, fhP, t);
+    return;
+  }
   if (boss && dq < 0 && u.pro !== 'king') {      // 보스 테: 몸 둘레를 도는 점선 (붉은 땅에서는 금빛) · 격노하면 붉은 바닥이 숨 쉰다
     var bc = this.hot ? '#ffd75e' : '#ff4d6d', per = 2 * (fwP + fhP) + 8, N = Math.round(per / 3), off = (t * 9) % 3;
     if (u.enraged || u.stdE) { g.globalAlpha = v.alpha * (0.14 + 0.1 * Math.sin(t * 7)); g.fillStyle = '#ff2a3a'; g.fillRect(ax + 1, ay + 1, fwP - 2, fhP - 2); }
@@ -3256,6 +3269,7 @@ V.drawText = function (g, dt) {
     }
   }
   // 피해 숫자는 먼저 그려진다. 기술과 이름표도 같은 픽셀 자리를 피한다.
+  if (this.sim && this.sim.sky && DS.skyArt) DS.skyArt.tag(this, g, boxes, hudRects(this));
   for (i = 0; i < this.floats.length; i++) {
     p = this.floats[i];
     if (p.num && p.t > 0 && p.t < p.life * .7 && p.numW) boxes.push((p.numX - this.cam.x) * k, (p.numY - this.cam.y) * k, p.numW * k);

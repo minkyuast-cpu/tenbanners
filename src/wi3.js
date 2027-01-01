@@ -99,7 +99,7 @@ P.tick = function (dt) {
     var t = this.t, self = this;
     if (this.result) { this._wDmL = []; return r; }
     this._wDmL = L.filter(function (D) {
-      if (D.v.dead) return false;
+      if (D.v.dead || D.by.sky && D.by.dead) return false;      // 같은 틱의 앞선 폭발로 천마가 바뀐 경우
       if (D.t > t) return true;
       if (!self.result) { self.emit({ t: 'wiDoomEnd', id: D.v.id, by: D.by.id, v: Math.round(D.d) }); self.hurt(D.v, Math.max(1, Math.round(D.d)), D.by.dead ? null : D.by, { type: D.type, refl: true }); }
       return false;
