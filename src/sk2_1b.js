@@ -807,13 +807,18 @@ X.kind('md_break_go', { L: 1, ink: true, draw: function (g,p,f,time,V,x,y) {
     }
   });
 } });
+// 8.9.32 잔손질: 눈길이 지나는 길에 깔리는 분홍 빛과 떠오르는 가루 (그림은 그대로, 바닥과 여운만 더했다)
+X.kind('md_lane', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) { var B = K.G, el = f * p.dur, a = env(el, p.dur, 0.25, 0.9), L = p.len * 16, t = V.calmN ? 0 : time, k, i; if (!B) return; k = B.out(el / 0.35);
+  g.save(); g.globalAlpha *= a; frame(g, x, y + 3, p.a, function () { for (i = 0; i < 5; i++) { B.soft(g, 8 + L * k * (i + 0.5) / 5, 0, 20, '#1a0614', 0.4, 0.55); B.glow(g, 8 + L * k * (i + 0.5) / 5, 0, 18, MD.p, 0.22 + 0.06 * sin(t * 4 + i), 0.55); } B.streak(g, 8 + L * k, -10, 8, -10, 0.8, MD.p, 0.5); B.streak(g, 8 + L * k, 10, 8, 10, 0.8, MD.p, 0.5); });
+  if (!V.lite) B.embers(g, x + cos(p.a) * L * 0.5, y + 8 + sin(p.a) * L * 0.5, Math.abs(cos(p.a)) * L + 24, 40, t * 0.8, 9, MD.p, 10, 0.9);
+  g.restore(); } });
 both(function (big) { K.reg('medusa', big, { motion: big ? '하트를 활처럼 당겨 화살비 쏘기' : '손 창틀로 내다보아 돌 만들기',
   cast: function (c) {
-    open(c).dim(c.Z + 0.5).castPose(MD.p).sfx(big ? 'charge' : 'blink');
+    open(c).dim(c.Z + 1.1).castPose(MD.p).sfx(big ? 'charge' : 'blink'); c.fx('md_lane', { x: c.ux, y: c.uy, a: c.a0, len: c.S.len, dur: c.Z + 2.2 }); if (K.G) K.G.buzz(c, 16);
     var o = { x:c.ux,y:c.uy,a:c.a0,len:c.S.len,at:c.T,dur:c.Z + .34 };
     if (big) c.bow = c.fx('md_bow',{ x:c.ux,y:c.uy,a:c.a0,dur:o.dur,at:c.T });
     c.shot = c.fx(big ? 'md_volley' : 'md_gaze',o);
   },
   cancel: function (c) { if (c.shot) c.shot.dur = c.shot.t; if (c.bow) c.bow.dur = c.bow.t; },
-  beat: function (c, i, L) { c.boom(big ? 'arrow' : 'holy').shake(0.16); chips(c, [MD.p, MD.w], 4); if (L) c.sfx('press').light(c.cx, c.cy, 36, MD.p, 0.5, 0.4); } }); });
+  beat: function (c, i, L) { c.boom(big ? 'arrow' : 'holy').shake(L ? 0.26 : 0.16).stop(L ? 0.05 : 0.02); if (K.G) K.G.buzz(c, L ? [60, 40, 110] : 22); chips(c, [MD.p, MD.w], 4); if (L) { c.sfx('press').light(c.cx, c.cy, 36, MD.p, 0.5, 0.4).flash(MD.w, 0.06); c.ring(c.cx, c.cy + 0.3, 40, MD.p, { dur: 0.5, w: 2 }); } } }); });
 })();
