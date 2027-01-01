@@ -34,6 +34,10 @@ module.exports = async function (p,shot,L) {
   await shot('face');
   await press('[data-sky-start]');
   await wait(()=>DS.G.sim.sky.engaged && DS.G.sim.tele.some(t=>t.u.sky));
+  L.assert(await p.evaluate(()=>{
+    const m=DS.G.sim, town=DS.G.save.town, why=DS.warpWhy(town);
+    return why.includes('천마') && DS.travelHeld() && DS.warpTo(town)===why && DS.G.sim===m;
+  }),'천마와 결투 중에는 지도로 이탈 불가');
   await shot('warning');
   await wait(()=>DS.G.sim.sky.u.hp<DS.G.sim.sky.u.mhp);
   await shot('battle');
@@ -59,19 +63,28 @@ module.exports = async function (p,shot,L) {
   await shot('low320');
   const left=await p.evaluate(()=>DS.G.sim.byId[DS.G.sim.leader].hp);
   await press('[data-sky-beg]');
-  const mercy=k=>p.waitForFunction(k=>document.querySelector('.sky-rite[data-mercy="'+k+'"]'),k,{timeout:7000});
+  // 화면 저장이 끝날 때는 이미 들판일 수 있다. 각 장면이 실제로 열린 프레임에서 검사한다.
+  const stage=async (kind,k,timeout)=>{
+    const state=await p.waitForFunction(sel=>{
+      if (!document.querySelector(sel)) return;
+      const g=DS.G, m=g.sim, r=g.save.skyLocal||{};
+      return {time:m.t, hold:g.hold, busy:DS.cineBusy(), hp:m.byId[m.leader].hp, gen:r.gen, wins:r.wins};
+    },'.sky-rite[data-'+kind+'="'+k+'"]',{timeout});
+    try { return await state.jsonValue(); } finally { await state.dispose(); }
+  };
+  const mercy=k=>stage('mercy',k,7000), ritual=k=>stage('rite',k,10000);
   await mercy(0);
   L.assert(await p.isDisabled('.sky-rite [data-close]'),'연타로 자비 장면을 넘기지 않는다');
+  L.assert(await p.evaluate(()=>DS.cineBusy() && !DS.skyField.beg(DS.G.sim)),'연출 중 중복 항복 차단');
   await L.sleep(530); await shot('pardon320');
   await p.setViewportSize({width:390,height:844}); await L.sleep(320); await shot('pardon');
   for(const [k,name] of [[1,'hail'],[2,'taunt'],[3,'kneel'],[4,'release']]) {
-    await mercy(k); await L.sleep(k===3 ? 720 : k===4 ? 890 : 370); await shot(name);
+    const at=await mercy(k);
+    L.assert(at.hold && at.busy && at.hp===left && at.wins===1,name+' · 연출 중 남은 체력과 승수 유지');
+    await L.sleep(k===3 ? 720 : k===4 ? 890 : 370); await shot(name);
   }
-  L.assert(await p.evaluate(hp=>{
-    const m=DS.G.sim;
-    return DS.G.hold && DS.cineBusy() && m.byId[m.leader].hp===hp && !DS.skyField.beg(m) && DS.G.save.skyLocal.wins===1;
-  },left),'연출 중 안전하게 정산하고 중복 항복 차단');
   await wait(()=>!DS.cineBusy() && !DS.G.hold);
+  L.assert(await p.evaluate(()=>!DS.travelHeld() && !DS.warpWhy(DS.G.save.town)),'천마의 자비로 귀환한 뒤 지도 이동 가능');
   L.assert(await p.evaluate(()=>{
     const m=DS.G.sim, u=m.byId[m.leader], r=DS.fieldSafeSpot(m);
     return !m.sky.engaged && !m.sky.u && !m.sky.ask && u.hp>0 && u.hp<u.mhp*.4 && DS.fpTile(r.x,r.y,u)===0;
@@ -89,14 +102,13 @@ module.exports = async function (p,shot,L) {
     a.u.skyOpen=m.t+DS.skyField.GAP;
     m.hurt(a.u,a.u.mhp*3,u,{});
   });
-  const ritual = k=>p.waitForFunction(k=>document.querySelector('.sky-rite[data-rite="'+k+'"]'),k,{timeout:10000});
   const started = await p.evaluate(()=>DS.G.sim.t);
   for (const [k,scene] of [[1,'left'],[2,'right'],[3,'bow'],[4,'throne']]) {
-    await ritual(k);
+    const at=await ritual(k);
+    L.assert(at.time===started && at.hold>0 && at.gen===2,scene+' · 계승부터 저장하고 들판은 멈춘다');
     await L.sleep(k===3 ? 680 : 200);
     await shot(scene);
   }
-  L.assert(await p.evaluate(t=>DS.G.sim.t===t && DS.G.hold>0 && DS.G.save.skyLocal.gen===2,started),'천세 세 번 · 계승부터 저장하고 들판은 멈춘다');
   await wait(()=>DS.G.sim.sky.u && DS.G.sim.sky.u.skyHero && !document.querySelector('.sky-rite'));
   L.assert(await p.evaluate(()=>{
     const m=DS.G.sim,a=m.sky, u=m.byId[m.leader], b=a.u;
