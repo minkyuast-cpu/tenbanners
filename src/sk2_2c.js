@@ -971,6 +971,14 @@ kind('bk_arm', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {     
     if (hit && re < 0.4) G.flare(g, 40, 0, 24 * (1 - re), W, 1 - re / 0.4, 0.2); });
   g.restore();
 } });
+kind('c2bk_vent', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 여운: 내지른 쇠팔이 그대로 멈춰 있고, 어깨부터 손목까지 판이 하나씩 풀리며 붉은 불이 꺼진다. 풀리는 판마다 흰 김이 칙 하고 솟는다
+  var G = K.G; if (!G) return; var el = f * p.dur, a = min(1, el / 0.12) * min(1, (p.dur - el) / 0.35), pr = 1 - sg(el, 0.2, 0.95), n = 7, fl = cos(p.a) < 0 ? -1 : 1, D = 36 - 10 * X.ease(sg(el, 0.1, 1.2)), i;
+  g.save(); g.globalAlpha *= a;
+  U.frame(g, x, y - 12, p.a, function () { if (fl < 0) g.scale(1, -1); g.translate(D, 0); g.scale(p.sz, p.sz); bkArm(g, G, pr, 0); });
+  for (i = 0; i < n; i++) { var ti = 0.2 + (1 - (i / n + 0.1)) * 0.75, age = el - ti; if (age <= 0 || age >= 0.75) continue; var z = age / 0.75, lx = D + (-38 + (n - 1 - i) * 7.4 + 3.4) * p.sz, ly = -13 * p.sz * fl, wx = x + cos(p.a) * lx - sin(p.a) * ly, wy = y - 12 + sin(p.a) * lx + cos(p.a) * ly;
+    G.streak(g, wx, wy, wx + (i % 2 ? 2 : -2), wy - 24 * G.out(z * 3), 2.4 * (1 - z), BK.lit, 1 - z); G.soft(g, wx + sin(z * 6 + i) * 3, wy - 8 - z * 34, 6 + 11 * z, '#f4f8ff', min(1, 1.6 * (1 - z))); G.glow(g, wx + sin(z * 6 + i) * 3, wy - 8 - z * 34, 5 + 8 * z, '#dce8f8', 0.5 * (1 - z)); if (!V.lite) G.soft(g, wx - sin(z * 5 + i) * 4, wy - 4 - z * 22, 4 + 7 * z, '#c8d4e4', 0.6 * (1 - z)); if (z < 0.2) G.glow(g, wx, wy, 7, W, 1 - z * 5); }
+  g.restore();
+} });
 kind('bk_hit', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 짧은 주먹 하나: 충격의 고리가 겹겹이 화면 끝까지 밀려간다
   var G = K.G; if (!G) return; var o = G.out(f), i, R = p.r, far = V.W / (V.k || 2); y -= 6;
   U.frame(g, x, y, p.a, function () { for (i = 0; i < 5; i++) { var z = u01(f * 1.25 - i * 0.09); if (z <= 0 || z >= 1) continue; g.save(); g.translate(6 + G.out(z) * (30 + i * far * 0.22), 0); g.scale(0.36, 1); G.ring(g, 0, 0, 10 + G.out(z) * (26 + i * 20), i % 2 ? BK.st : W, (1 - z) * (1 - z), { w: (4.4 - i * 0.6) * (1 - z) + 0.6, sq: 1 }); g.restore(); }
@@ -988,7 +996,7 @@ kind('bk_rift', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {    
     for (i = 1; i < n; i += 2) { var s = i % 4 === 1 ? 1 : -1, bx = P[i][0], by = P[i][1] + s * (7 + hs(i, 5) * 4), z = 3 + hs(i, 7) * 3; pk(g, '#0c0f18', p.big ? '#c8d4e8' : '#6c6458', [[bx - z, by + z * 0.5], [bx - z * 0.2, by - z * 0.8], [bx + z, by + z * 0.4]], 1.2); poly(g, p.big ? W : '#a89c88', [[bx - z * 0.6, by], [bx - z * 0.2, by - z * 0.6], [bx + z * 0.3, by - z * 0.1]]); }      // 밀려 올라온 돌
   });
   G.crack(g, x, y, 26 * grow, p.sd, 0.95, hot > 0.05 ? C : null); if (hot > 0) { G.pool(g, x, y, 30, C, 0.6 * hot); for (i = 0; i < 3; i++) G.embers(g, x + cos(p.a) * D * (0.1 + i * 0.3), y + 4 + sin(p.a) * D * (0.1 + i * 0.3), 30, 34, G.t(V, time) * 1.3, 4 + i, C, V.lite ? 2 : 5, hot); }
-  for (i = 0; i < 3; i++) G.dust(g, x + cos(p.a) * D * (0.15 + i * 0.36), y + 2 + sin(p.a) * D * (0.15 + i * 0.36), q, 9 + i, 0.8 * (1 - q * q), i === 0, p.big ? ['#9cacc8', '#d8e4f4', '#ffffff'] : null);
+  for (i = 0; i < 3; i++) G.dust(g, x + cos(p.a) * D * (0.15 + i * 0.36), y + 2 + sin(p.a) * D * (0.15 + i * 0.36), q, 9 + i, (p.big ? 0.8 : 0.55) * (1 - q * q), p.big && i === 0, p.big ? ['#9cacc8', '#d8e4f4', '#ffffff'] : null);
   g.restore();
 } });
 kind('bk_snow', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 내리는 눈. 주먹이 나가면 그 바람에 쓸려 간다
@@ -1018,6 +1026,7 @@ two('bucky', function (id, big, B) { var e = B[B.length - 1]; reg(id, big, { mot
   beat: function (c, i, L) { var q = marks(c)[0] || [c.cx, c.cy, null]; if (!L) { c.sfx('arrow').shake(0.12); K.G.buzz(c, 20); return; }
     c3keep(c, 'bk', c.fx('bk_rift', { x: q[0], y: q[1], a: c.a0, D: big ? 150 : 120, big: big, sd: 8, dur: 2.7 }));
     c3keep(c, 'bk', c.fx('bk_hit', { x: q[0], y: q[1], a: c.a0, r: big ? 34 : 28, big: big, dur: 0.7 }));
+    if (!big) { c.at(0.32, function (c2) { if (c.bkCut) return; c3keep(c, 'bk', c2.fx('c2bk_vent', { x: c.o[0], y: c.o[1], a: c.a0, sz: 0.9, dur: 1.5 })); }); [0.55, 0.8, 1.05].forEach(function (t) { c.at(t, function (c2) { if (!c.bkCut) c2.sfx('tellTick'); }); }); }
     c.at(0.05, function (c2) { if (!c.bkCut) c2.boom('slam'); }); c.shake(big ? 0.45 : 0.36).stop(big ? 0.1 : 0.09).light(q[0], q[1], 42, BK.st, 0.7, 0.35); bits(c, q[0], q[1], [BK.lit, BK.st, W], 12); c3fin(c, 'bk', big ? BK.ice : BK.st); } }); });
 
 // ───────── 레드 가디언 ─────────
