@@ -585,20 +585,183 @@ both('puss', function (big, S, B) {
     beat: function (c) { c.fx('ps_thrust', { x: c.o[0], y: c.o[1], a: c.ang, len: big ? 6 : 5, dur: 0.6 }); c.boom('slash').shake(big ? 0.34 : 0.26).stop(0.06); c.hits(function (x, y) { c.burst(x, y - 0.4, [PS.o, PS.st], 5, { spd: 80, up: 30, life: 0.35, size: 2 }); }, 6); } });
 });
 
-// ── 김유신: 칼로 그은 땅에서 솟는 바위 봉우리들, 각성은 남는 갈라진 길 ──
-var KY = { rk: '#8a7a6a', rk2: '#b0a090', d: '#3a2a1a', st: '#e8f0ff', g: '#c8a46a' };
-X.kind('ky_peaks', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a = fade(f, 0.75), c0 = cos(p.a), s0 = sin(p.a), i, L = p.len * 16;
-  g.save();
-  g.globalAlpha = a; g.strokeStyle = KY.d; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x, y + 4); for (i = 1; i <= 10; i++) { var z = i / 10 * u01(f / 0.15), o = (hs(i, 4) - 0.5) * 4; g.lineTo(x + c0 * L * z - s0 * o, y + 4 + s0 * L * z + c0 * o); } g.stroke();      // 칼로 그은 금
-  for (i = 0; i < p.n; i++) { var t0 = p.at[i], q = u01((f - t0) / 0.15), zz = (i + 1) / (p.n + 1), bx = x + c0 * L * zz, by = y + 4 + s0 * L * zz, h = (16 + i * 4) * out(q) * (1 - u01((f - t0 - 0.35) / 0.3)); if (q <= 0 || h <= 0.5) continue; g.fillStyle = KY.rk; poly(g, [bx - 8, by, bx - 3, by - h, bx + 2, by - h * 0.7, bx + 8, by]); g.fillStyle = KY.rk2; poly(g, [bx - 3, by - h, bx + 2, by - h * 0.7, bx, by - h * 0.4]); }      // 솟는 바위 봉우리
+// ── 김유신: 고리자루칼로 봉우리를 가르면 금맥이 한 길로 이어진다 ──
+var kyStone = [
+  '.......00',
+  '......0750',
+  '......07410',
+  '.....065310',
+  '.....054320',
+  '....07553210',
+  '....06443210',
+  '...0654431200',
+  '...0543477210',
+  '...0447622110',
+  '..05465123110',
+  '..06543223110.0',
+  '.075443211210050',
+  '.054332211100640',
+  '.043132221105530',
+  '0042137660054310',
+  '0541072137543210',
+  '06430211354311000',
+  '05431012332110540',
+  '04321013211065430',
+  '03211012100543210',
+  '01100011043221100',
+  '.00121113210000',
+  '...00000000'
+];
+var kySword = [
+  '......0',
+  '.....070',
+  '.....070',
+  '....07530',
+  '....07530',
+  '....07530',
+  '....07530',
+  '....07530',
+  '....07530',
+  '....07530',
+  '....07530',
+  '....07530',
+  '....07530',
+  '....07530',
+  '....07630',
+  '....07630',
+  '....08680',
+  '.00.08880.00',
+  '0790076700970',
+  '0877786877780',
+  '.00898789800',
+  '...0098900',
+  '.....030',
+  '.....080',
+  '.....030',
+  '.....080',
+  '....09890',
+  '....80.08',
+  '....09890',
+  '.....000'
+];
+var kyColors = ['#21142e','#45223b','#773d41','#af5c3b','#dd8a49','#ffcc7a','#ff8118','#fff7cb','#ffcb38','#b74714'],
+    kyJade = ['#101132','#222249','#323972','#4363ac','#5197c9','#8ae5ed','#1effd5','#f6ffeb','#ffd844','#d5711a'];
+function kyPrint(rows, big) {
+  if (rows[big]) return rows[big];
+  var c=document.createElement('canvas'), g=c.getContext('2d'), C=big?kyJade:kyColors, i,j;
+  c.width=17; c.height=rows.length;
+  for (i=0;i<rows.length;i++) for (j=0;j<rows[i].length;j++) if (rows[i][j]!=='.') {
+    g.fillStyle=C[rows[i][j]]; g.fillRect(j,i,1,1);
+  }
+  return rows[big]=c;
+}
+function kyGleam(g, x, y, r, C) {
+  g.fillStyle=C[6]; g.fillRect(x-2,y-2,5,5);
+  g.fillStyle=C[7]; g.fillRect(x-r,y,2*r+1,1); g.fillRect(x,y-r-1,1,2*r+3); g.fillRect(x-1,y-1,3,3);
+}
+// 앞쪽 돌은 땅속에서 밀어 올리고, 칼이 닿으면 절단면을 기준으로 위아래를 벌린다.
+X.kind('ky_peaks', { L: 1, ink: true, draw: function (g,p,f,time,V,x,y) {
+  var big=p.big, C=big?kyJade:kyColors, calm=V.calmN, lite=V.lite, ln=p.ln,
+      cut=p.fin==null?-1:p.t-p.fin, run=calm?1:out(cut/.2), tail=fade(cut/.54,.35),
+      i,h,d,q,bx,by,stone=kyPrint(kyStone,big), a=p.a, dx=Math.round(cos(a)), dy=Math.round(sin(a));
+  g.save(); g.translate(Math.round(x),Math.round(y)); g.imageSmoothingEnabled=false;
+  g.globalAlpha=tail;
+  g.save(); g.translate(0,5); g.rotate(a);
+  // 칼끝에서 갈라져 나가는 금맥
+  var reach=ln*(calm?1:out(p.t/p.pre));
+  g.globalAlpha=fade(cut/.2,.25);
+  for (i=6;i<reach;i+=4) {
+    h=Math.round(hs(i,4)*3)-2; d=Math.min(5,Math.ceil(reach-i));
+    g.fillStyle=C[0]; g.fillRect(i,h-1,d,3);
+    g.fillStyle=C[6]; g.fillRect(i,h,d,1);
+    if (h===0) { g.fillStyle=C[7]; g.fillRect(i,h,d,1); }
+  }
+  g.restore();
+  for (i=0;i<p.n;i++) {
+    d=Math.round(ln*(i+1)/(p.n+1));
+    bx=dx*d; by=dy*d+6;
+    if (p.at[i]==null) {
+      if (big && !lite) kyGleam(g,bx,by-(calm?3:Math.round(8*(1-out(p.t/p.pre)))),3,C);
+      continue;
+    }
+    q=calm?1:out((p.t-p.at[i])/.14);
+    h=Math.round((16+i*4)*q); if (!h) continue;
+    var split=out((cut-.1*d/ln)/.35), top=Math.max(0,h-9), low=h-top, lift=calm?0:Math.round(split*8);
+    g.save(); g.translate(bx,by); g.scale(i%2?-1:1,1);
+    g.globalAlpha=fade(split,.63);
+    if (top) {
+      g.drawImage(stone,0,0,17,top,-8+Math.round(lift*.55),-h-lift,17,top);
+      if (lift) { g.fillStyle=C[7]; g.fillRect(-5+Math.round(lift*.55),-low-lift,9,1); }
+    }
+    g.drawImage(stone,0,top,17,low,-8,-low+Math.round(lift*.5),17,low);
+    if (!lite && !calm && q<1) kyGleam(g,0,-h,4,C);
+    g.restore();
+  }
+  var angle=dx<0?-1:1, tilt=calm?0:1-out(p.t/p.pre), edge=Math.round(ln*run);
+  if (cut>=0) {
+    g.save(); g.translate(0,-3); g.rotate(a);
+    g.globalAlpha=tail*(calm ? .5 : 1);
+    d=Math.round(edge*(calm?0:out((cut-.11)/.5)*.7));
+    g.fillStyle=C[6]; poly(g,[d,0,edge-18,-4,edge+3,0,edge-18,4]);
+    g.fillStyle=C[7]; poly(g,[d,0,edge-14,-2,edge,0,edge-14,2]);
+    if (!lite && !calm) {
+      for (i=0;i<(big?4:2);i++) {
+        d=Math.round((.15+hs(i,3)*.5)*edge); h=(i%2?-1:1)*(5+i);
+        g.fillStyle=i%2?C[8]:C[7]; poly(g,[d,h,d+edge*.35,h-1,d+edge*.52,h-2]);
+      }
+      g.fillStyle=C[8]; h=big?13:9;
+      poly(g,[edge-h,0,edge-2,-2,edge+3,-h,edge+2,-2,edge+8,0,edge+2,2,edge-3,h,edge-2,2]);
+      kyGleam(g,edge,0,big?8:5,C);
+    }
+    g.restore();
+  }
+  // 고리자루칼을 세운 뒤 길 끝까지 칼빛을 보낸다.
+  g.translate(cut<0?angle*8:dx*(edge-18),cut<0?-5+Math.round(tilt*6):dy*(edge-18)-3);
+  g.rotate(cut<0?angle*(.2+tilt*.65):a+PI/2);
+  g.drawImage(kyPrint(kySword,big),-6,-19);
+  if (big && !lite && !calm && cut<0) kyGleam(g,0,-19,3+Math.round(out(p.t/p.pre)*2),C);
+  g.restore();
+} });
+X.kind('ky_road', { L: 0, ink: true, draw: function (g,p,f,time,V) {
+  var z=V.skZone[p.zid]; if (!z) return;
+  g.save(); g.globalAlpha=fade(f,.93)*.8;
+  for (var i=0;i<p.tiles.length;i++) {
+    var t=p.tiles[i];
+    g.save(); g.translate(t[0]*16+8,t[1]*16+8); g.rotate(p.a);
+    g.fillStyle=kyJade[1]; g.fillRect(-8,-7,16,14);
+    g.fillStyle=kyJade[8]; g.fillRect(-8,-7,15,1); g.fillRect(-8,6,15,1);
+    g.fillStyle=V.calmN||z.pulse<.4?kyJade[6]:kyJade[7];
+    for (var j=-3;j<=3;j++) g.fillRect(6-Math.abs(j),j,3,1);
+    g.restore();
+  }
   g.restore();
 } });
 both('kimyusin', function (big, S, B) {
-  var last = B[B.length - 1], n = B.length - 1, dur = last + 0.6;
+  var n=B.length-1, dur=B[n]+.6;
   K.reg('kimyusin', big, { motion: big ? '봉우리 셋을 솟게 하고 길을 잇기' : '땅을 갈라 바위를 솟게 하고 돌파',
-    cast: function (c) { open(c).dim(dur).castPose(KY.g).sfx('slash'); c.fx('ky_peaks', { x: c.ux, y: c.uy, a: c.ang, len: big ? 5 : 4, n: n, at: B.slice(0, n).map(function (b) { return b / dur; }), dur: dur }); },
-    beat: function (c, i, L) { c.boom(L ? 'slam' : 'quakeHit').shake(L ? 0.38 : 0.16).stop(L ? 0.06 : 0.02); c.hits(function (x, y) { c.burst(x, y, [KY.rk, KY.rk2], L ? 6 : 3, { spd: 80, up: 60, grav: 160, life: 0.5, size: 2 }); }, 6); } });
+    cast: function (c) {
+      var from=c.e && c.e.from || [c.ux,c.uy], tip=c.tiles[c.tiles.length-1];
+      open(c).dim(dur).castPose('#c8a46a').sfx('slash');
+      if (!tip) return;
+      var dx=tip[0]-from[0], dy=tip[1]-from[1];
+      c.ky=c.fx('ky_peaks',{x:from[0],y:from[1],a:Math.atan2(dy,dx),ln:Math.hypot(dx,dy)*16,big:big,pre:B[0],n:n,at:[],dur:dur,battleOnly:true});
+    },
+    beat: function (c,i,L) {
+      if (c.ky) {
+        if (L) { c.ky.fin=c.ky.t; c.ky.dur=c.ky.t+.56; }
+        else c.ky.at[i]=c.ky.t;
+      }
+      c.boom(L?'slam':'quakeHit').shake(L ? .38 : .16).stop(L ? .06 : .02);
+      if (!c.calm) c.hits(function (x,y) {
+        var C=big?kyJade:kyColors;
+        c.burst(x,y,[C[4],C[8],C[7]],c.lite?1:L?5:2,{spd:55,up:52,grav:210,life:.42,size:2});
+      },6);
+    },
+    cancel: function (c) { if (c.ky) c.ky.dur=0; },
+    zone: function (c,e) {
+      var T=e.tiles, a=T[0], b=T[T.length-1];
+      if (a) c.fx('ky_road',{tiles:T,a:Math.atan2(b[1]-a[1],b[0]-a[0]),dur:e.dur,zid:e.zid,battleOnly:true});
+    } });
 });
 
 // ── 장보고: 출항기를 올리면 물마루가 부서져 뱃길이 열린다. 물길은 체력과 배 뒤에 깐다. ──

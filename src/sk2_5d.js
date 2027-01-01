@@ -472,13 +472,155 @@ both('tailung', function (big) {
     beat: function (c, i, L) { if (!L) zig(c, 'tl_dash', 0.05); c.sfx(L ? 'slam' : 'punch').shake(L ? 0.22 : 0.08); c.hits(function (tx, ty) { c.burst(tx, ty - 0.3, ['#f0f2f8', '#8a8e98'], 4, { spd: 60, up: 20, life: 0.4 }); }, 6); } };
 });
 
-// ── 타이그리스: 한 적 앞에서 교차하는 주황빛 주먹 자국 ──
-kind('tg_mark', { L: 1, draw: function (g, p, f, time, V, x, y) { var o = follow(V, p), a = 1 - u01((f - 0.3) / 0.7), q = out(u01(f / 0.15)); frame(g, o[0], o[1] - 10, p.an, function () { g.globalAlpha = a; g.fillStyle = '#ff8a2a';
-  g.beginPath(); g.ellipse(0, 0, 14 * q, 3.2, 0, 0, TAU); g.fill(); g.fillStyle = '#ffe8c8'; g.beginPath(); g.ellipse(0, 0, 10 * q, 1.2, 0, 0, TAU); g.fill(); for (var k = -1; k <= 1; k++) { g.fillStyle = '#ff8a2a'; g.beginPath(); g.ellipse(12 * q, k * 3.4, 2.6, 1.6, 0, 0, TAU); g.fill(); } }); } });
+// ── 타이그리스: 주먹 마디 넷에 남는 자국. 내리찍을 때는 땅으로, 비틀 때는 밀려간 길로 힘이 빠진다 ──
+var tgInk = '#371526', tgRed = '#d9341d', tgOrange = '#ff8423', tgGold = '#ffce42', tgWhite = '#fffbdc', tgPrint = [];
+function tgBox(g,c,x,y,w,h) { g.fillStyle=c; g.fillRect(Math.round(x),Math.round(y),w,h); }
+// 빠른 연타에도 마디 사이의 먹선이 뭉개지지 않게 한 번씩만 찍어 둔다.
+function tgSeal(big) {
+  var k=big?1:0;
+  if (tgPrint[k]) return tgPrint[k];
+  var cv=document.createElement('canvas'), g=cv.getContext('2d'), r=big?tgRed:tgOrange;
+  cv.width=15; cv.height=16;
+  tgBox(g,tgInk,3,2,8,12); tgBox(g,tgRed,2,3,8,10);
+  for (var i=0;i<4;i++) {
+    var x=i===0?7:i===1?9:i===2?8:6, y=i*4;
+    tgBox(g,tgInk,x-1,y,6,4); tgBox(g,r,x-3,y+1,7,3);
+    tgBox(g,tgGold,x,y+1,4,2); tgBox(g,tgWhite,x+1,y,3,2);
+    tgBox(g,tgInk,x-1,y+3,5,1);
+  }
+  tgBox(g,tgOrange,2,5,5,7); tgBox(g,tgInk,0,5,4,1);
+  tgBox(g,tgInk,2,8,4,1); tgBox(g,tgInk,1,11,3,1);
+  tgBox(g,big?tgWhite:tgGold,4,6,2,2); tgBox(g,tgWhite,6,4,2,2);
+  return tgPrint[k]=cv;
+}
+// 꼬리 두 줄을 반 바퀴 어긋나게 감는다. 뒤로 넘어간 줄은 가늘고 어둡게.
+function tgTwist(g,len,r,turn,low) {
+  var step=low?2:1;
+  for (var j=0;j<2;j++) for (var i=0;i<len;i+=step) {
+    var q=i/len, a=turn+j*PI+q*TAU, h=cos(a)>0, w=sin(q*PI), y=sin(a)*r*(0.65+0.35*w);
+    if (low && !h) continue;
+    tgBox(g,h?tgRed:tgInk,i-len,y-1,step+1,Math.ceil(w*4)+1);
+    tgBox(g,h?tgGold:tgOrange,i-len,y-1,step+1,h?3:1);
+    if (h&&!low) tgBox(g,tgWhite,i-len,y-1,2,1);
+  }
+}
+kind('tg_wind', { L:1, ink:true, draw:function (g,p,f,time,V) {
+  var o=follow(V,p), q=V.calmN?0.6:u01(p.t/p.span), low=DS.ultMotion.compact(V);
+  g.translate(Math.round(o[0]),Math.round(o[1])); g.rotate(p.an);
+  g.globalAlpha=V.calmN?0.55:0.4+0.6*out(q);
+  if (p.big) {
+    g.translate(p.coil?7:10,0); tgTwist(g,21,11-q*5,q*PI,low);
+  } else {
+    for (var i=-1;i<=1;i++) {
+      var x=-18+q*9-Math.abs(i)*3, y=i*(8-4*q);
+      tgBox(g,tgRed,x-3,y,9,2); tgBox(g,tgGold,x,y,6,1); tgBox(g,tgWhite,x+5,y-1,2,2);
+    }
+  }
+} });
+kind('tg_mark', { L:1, ink:true, draw:function (g,p,f,time,V) {
+  var o=follow(V,p), calm=V.calmN, low=DS.ultMotion.compact(V), q=calm?0.6:out(f*2);
+  var down=p.fin&&!p.big, twist=p.fin&&p.big, t=calm?0.45:f, an=p.an;
+  var len=down?22:18, dx=o[0]-p.x*16-8, dy=o[1]-p.y*16-4;
+  // 벽에 막히면 제자리에 감고, 밀릴 때는 이동한 만큼만 길게 푼다.
+  if (twist&&p.push) {
+    var d=Math.min(p.push,Math.hypot(dx,dy));
+    if (d>0.5) { len=9+d; an=Math.atan2(dy,dx); }
+  }
+  g.translate(Math.round(o[0]),Math.round(o[1]+(down?4:0)));
+  g.rotate(an); g.imageSmoothingEnabled=false;
+  var fade=u01(1.4-1.55*f), reach=calm?0:down?0:q*4-1;
+  g.globalAlpha=fade*(calm?0.66:0.96);
+  if (twist) tgTwist(g,len+2,11-t*5,-t*TAU,low);
+  g.translate(Math.round(reach),0);
+  var trail=Math.round((twist?len*0.65:len)*(1-0.72*t));
+  for (var j=-1;j<=1;j++) {
+    var w=trail-(j?5+j:0), y=j*3;
+    if (w<3) continue;
+    tgBox(g,tgRed,2-w,y-1,w-2,3);
+    tgBox(g,j?tgOrange:tgGold,-w,y-1,w,2);
+    if (!low) {
+      tgBox(g,j?tgGold:tgWhite,-w+2,y-1,w-2,1);
+      tgBox(g,tgOrange,-w-4,y,3,1);
+    }
+  }
+  var size=p.fin?16:13;
+  g.drawImage(tgSeal(p.big),-Math.round(size*0.62),-Math.round(size/2),size,size);
+  if (low||t>0.65||down) return;
+  g.globalAlpha=u01(1.4-t*2.3);
+  for (var i=-1;i<=1;i++) {
+    var a=i*0.83, r=7+q*(i?6:8);
+    g.save(); g.rotate(a);
+    tgBox(g,tgOrange,r-3,-1,5,2); tgBox(g,tgWhite,r-2,-1,3,1);
+    tgBox(g,tgGold,r+3,1,1,1); g.restore();
+  }
+} });
+kind('tg_ground', { L:0, ink:true, draw:function (g,p,f,time,V,x,y) {
+  var low=DS.ultMotion.compact(V), t=V.calmN?0.5:f, q=out(t*2), w=Math.round(q*18);
+  g.translate(Math.round(x),Math.round(y)+5);
+  g.globalAlpha=u01(1.5-1.6*f);
+  for (var s=-1;s<=1;s+=2) {
+    g.scale(-1,1);
+    for (var i=0;i<w;i+=2) {
+      var v=(i<6?i:i<10?i-5:17-i)*s*0.48;
+      tgBox(g,tgInk,i,v,3,3); tgBox(g,t<0.25?tgWhite:tgOrange,i,v,2,1);
+    }
+    if (low) continue;
+    if (t<0.45) {
+      tgBox(g,tgOrange,w-7,-1,10,2); tgBox(g,tgWhite,w-5,-1,9,1);
+      tgBox(g,tgGold,w+3,-4,3,1);
+    }
+    for (i=0;i<4;i++) {
+      var a=u01(t*(1.2+i*0.15)), bx=3+(8+i*3)*out(a), by=-4*a*(1-a)*(i%2?7:15)+i-2;
+      tgBox(g,tgInk,bx,by,3,3); tgBox(g,'#ab5634',bx,by,2,2); tgBox(g,tgGold,bx,by,2,1);
+    }
+  }
+} });
+function tgRead(c,ev,i) {
+  var p=c.tg.launch;
+  if (!p||!ev[i].last) return;
+  while (++i<ev.length) {
+    var e=ev[i]; if (DS.ultMotion.beatBoundary(e.t)) break;
+    if (e.t==='knock'&&e.id===p.tid&&!e.pull) {
+      var w=c.V.vu[p.tid];
+      if (w) p.push=Math.hypot(e.x-w.tx,e.y-w.ty)*16;
+      break;
+    }
+  }
+}
 both('tigress', function (big) {
+  var beats=S('tigress',big).beats;
   return { motion: big ? '다섯 번 몰아치고 비틀어 날리기' : '한 적 앞에서 주먹 세 번',
-    cast: function (c) { open(c, '#ff8a2a', last('tigress', big) + 0.5, 'qi'); },
-    beat: function (c, i, L) { onIds(c, 1, function (id, q) { c.fx('tg_mark', { x: q[0], y: q[1], tid: id, lx: q[0], ly: q[1], an: (i % 2 ? 0.6 : -0.6) + (L ? PI / 2 : 0), dur: L ? 1.2 : 0.9 }); }); c.sfx(L ? 'slam' : 'punch').shake(L ? 0.3 : 0.1); if (L) c.stop(0.06); } };
+    cast: function (c) {
+      open(c, '#ff8a2a', last('tigress', big) + 0.5, 'qi');
+      var a=c.tg={cast:c.v&&c.v.cast,pieces:[]};
+      if (big) c.readBeat=tgRead;
+      a.wind=c.fx('tg_wind',{x:c.ux,y:c.uy,lx:c.ux,ly:c.uy,tid:uid(c),big:big,an:c.ang,span:beats[0],dur:beats[0]+0.15});
+      a.pieces.push(a.wind);
+    },
+    cancel: function (c) {
+      if (!c.tg) return;
+      DS.ultMotion.cancelPose(c,c.tg);
+      c.tg.pieces.forEach(function (p) { if (p) p.t=p.dur; });
+    },
+    beat: function (c,i,fin) {
+      var a=c.tg;
+      if (a.wind) a.wind.t=a.wind.dur;
+      onIds(c,1,function (id,q) {
+        var x=q[0],y=q[1],an=Math.atan2(y-c.uy,x-c.ux);
+        if (fin&&!big) a.pieces.push(c.fx('tg_ground',{x:x,y:y,dur:0.58}));
+        var p=c.fx('tg_mark',{x:x,y:y,lx:x,ly:y,tid:id,big:big,fin:fin,
+          an:fin?(big?an:PI/2):an+[-0.58,0.58,-0.9,0.9,0][i],dur:fin?0.49:big?0.23:0.45});
+        a.pieces.push(p);
+        if (fin&&big) a.launch=p;
+        if (i===beats.length-2) {
+          var span=beats[i+1]-beats[i]-0.12;
+          a.wind=c.fx('tg_wind',{x:x,y:y,lx:x,ly:y,tid:id,big:big,coil:true,d:0.12,an:big?an:PI/2,span:span,dur:span+0.12});
+          a.pieces.push(a.wind);
+        }
+      });
+      c.sfx(fin?'slam':'punch').shake(fin?0.3:0.1);
+      if (fin) c.stop(0.06);
+    } };
 });
 
 // ── 시푸: 적 둘레에 둥글게 선 작은 잔상들과 가운데로 내리치는 지팡이 ──

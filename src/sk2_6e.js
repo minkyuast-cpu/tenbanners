@@ -163,14 +163,16 @@ if (K.art) (function () {
     if (pose !== 'die') { g.fillStyle = '#fff6ae'; g.fillRect(13, 1, 6, 1); g.fillRect(15, 0, 2, 4); }
     g.restore();
   } });
-  // 꽂은 깃발: 땅에 꽂힌 흰 깃발 (글자와 문양 없음, 금빛 술)
+  // 큰 깃발의 접힌 자락과 백합을 그대로 줄여, 꽂힌 뒤에도 한눈에 알아보게 한다.
   A.add('sk2_jn_flag', { g: 'pet', rim: '#fff8e0', glow: function (g) { A.halo(g, 32, 30, 24, '#ffe07a', 0.35); }, draw: function (g, pose, step) {
-    var w = step === 1 ? 2 : step === 2 ? -2 : 0;
-    line(g, [30, 62, 30, 4], '#6a4a2a', 2.4); dot(g, 30, 3, 2.2, '#ffe07a');
     if (pose === 'die') { P(g, B([30, 58, 44, 56, 56, 60, 40, 62]), '#e8e8f0', 1, 0.5); return; }
-    P(g, B([31, 8, 44, 6 + w, 58, 10, 56, 22 + w, 44, 24, 31, 26]), '#f4f4f8', 1.4, 0.9);      // 흰 깃발
-    line(g, [56, 10, 58, 22], '#ffe07a', 1.4);      // 금빛 술
-    P(g, B([22, 61, 30, 58, 38, 61, 30, 62.6]), '#5a4a3a', 0.6, 0.3);
+    g.save(); g.translate(29, 61);
+    g.fillStyle = '#222447'; g.fillRect(-9,-2,19,4); g.fillRect(-6,-5,13,3);
+    g.fillStyle = '#ffbf45'; g.fillRect(-5,-4,11,2);
+    jdStaff(g, 51);
+    g.translate(2,-51); g.scale(0.75,0.92);
+    jdSilk(g, true, step * 1.6, 42, -10, false);
+    g.restore();
   } });
   // 대포: 나무 바퀴 둘 위의 검은 쇠 대포, 포구에서 연기
   A.add('sk2_np_cannon', { g: 'pet', rim: '#e8e0d0', glow: function (g) { A.halo(g, 32, 48, 20, '#ff8a2a', 0.15); }, draw: function (g, pose, step) {
@@ -385,21 +387,161 @@ both('saturn', function (big, S, B) {
     beat: function (c, i, L) { c.boom(L ? 'slam' : 'quakeHit').shake(L ? 0.34 : 0.14).stop(L ? 0.06 : 0); c.hits(function (x, y) { c.burst(x, y - 0.4, [ST.v, ST.v2], 5, { spd: 70, up: 30, life: 0.4, size: 2 }); }, 8); } });
 });
 
-// ── 잔 다르크: 높이 든 흰 깃발과 아군 위로 펼쳐지는 빛의 천 ──
-var JD = { w: '#f4f4f8', y: '#ffe07a', b: '#3a5ab8', k: '#6a4a2a' };
-X.kind('jd_flag', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a = fade(f, 0.8), wave = V.calmN ? 0.5 : sin(f * PI * 6), i;
-  g.save(); g.globalAlpha = a;
-  g.strokeStyle = JD.k; g.lineWidth = 2; g.beginPath(); g.moveTo(x + 4, y + 2); g.lineTo(x + 4, y - 48); g.stroke(); g.fillStyle = JD.y; el(g, x + 4, y - 49, 2, 2); g.fill();
-  g.fillStyle = '#c8ccd8'; g.beginPath(); g.moveTo(x + 5, y - 46); for (i = 0; i <= 8; i++) { var z = i / 8; g.lineTo(x + 5 + z * 40, y - 47 + sin(z * 4 + wave * 2) * 4); } for (i = 8; i >= 0; i--) { var z2 = i / 8; g.lineTo(x + 5 + z2 * 40, y - 25 + sin(z2 * 4 + wave * 2) * 4); } g.closePath(); g.fill(); g.fillStyle = JD.w; g.beginPath(); g.moveTo(x + 5, y - 45); for (i = 0; i <= 8; i++) { var z3 = i / 8; g.lineTo(x + 5 + z3 * 38, y - 45 + sin(z3 * 4 + wave * 2) * 4); } for (i = 8; i >= 0; i--) { var z4 = i / 8; g.lineTo(x + 5 + z4 * 38, y - 27 + sin(z4 * 4 + wave * 2) * 4); } g.closePath(); g.fill();      // 높이 든 흰 깃발 (글자 없음)
-  var c0 = u01((f - 0.2) / 0.4); if (c0 > 0) { g.globalAlpha = a * 0.55 * (1 - u01((f - 0.7) / 0.3)); g.fillStyle = JD.y; p.to.forEach(function (id, k) { var q = px(V, id); if (!q) return; g.beginPath(); g.moveTo(x + 18, y - 40); g.quadraticCurveTo((x + q[0]) / 2, y - 60, q[0] - 8, q[1] - 14); g.lineTo(q[0] + 8, q[1] - 14); g.quadraticCurveTo((x + q[0]) / 2 + 8, y - 56, x + 22, y - 36); g.closePath(); g.fill(); }); }      // 아군 위로 펼쳐지는 빛의 천
+// ── 잔 다르크: 세 번 펄럭이는 백합 깃발과 그 자락에서 아군에게 내려오는 방패 ──
+var JD = { ink: '#20214b', blue: '#2352b1', gold: '#ffbb38', light: '#fff6a8' };
+function jdStaff(g, h) {
+  function r(x,y,w,b,c) { g.fillStyle = c; g.fillRect(x,y-h,w,b); }
+  r(-1,-3,3,h+4,JD.ink); r(0,-3,1,h+3,'#e79637');
+  r(-2,-5,5,4,JD.ink); r(-1,-7,3,6,JD.gold); r(0,-8,1,6,JD.light);
+  r(-2,-4,5,1,JD.light); r(-2,0,5,3,JD.gold); r(-1,0,3,1,W);
+  r(-1,5,1,15,JD.light); r(-2,20,5,2,JD.gold);
+}
+// 깃대에서 멀어질수록 크게 휜다. 끝의 두 갈래와 금실도 같은 주름을 탄다.
+function jdSilk(g, big, phase, width, shine, lean) {
+  var d = lean ? 2 : 1, rim = big ? JD.gold : JD.ink, i, y, a, fold, col, s, h;
+  // 같은 색과 높이의 천은 한 번에 칠해 확대해도 줄 사이가 비치지 않는다.
+  var start = 0, lastY, lastCol, lastH, lastTrim;
+  for (i = 0; i <= width; i += d) {
+    a = i * 0.16 - phase;
+    y = Math.round(sin(a) * Math.min(3.2, i * 0.31));
+    fold = cos(a) - (i < 4 ? 0.5 : 0);
+    col = fold < -0.78 ? '#98abe0' : fold < -0.18 ? '#c6d9fa' : fold < 0.48 ? '#e7f6ff' : W;
+    if (Math.abs(shine-i) < 3) col = JD.light;
+    if (i < 3 || i > 28) col = JD.blue;
+    h = Math.min(11,42-i);
+    var trim = fold < 0 ? JD.gold : JD.light;
+    if (i && i < width && h === lastH && col === lastCol && y === lastY && (!big || trim === lastTrim)) continue;
+    if (i) {
+      var len = i-start+0.4;
+      g.fillStyle = lastCol;
+      if (lastH === 11) g.fillRect(start,lastY+1,len,20);
+      else if (lastH > 1) {
+        g.fillRect(start,lastY+1,len,lastH-1);
+        g.fillRect(start,lastY+22-lastH,len,lastH-1);
+      }
+      for (s = 0; s < 2; s++) {
+        var edge = lastY + (s ? 21 : 0), inc = s ? -1 : 1;
+        g.fillStyle = rim; g.fillRect(start,edge,len,1);
+        if (lastH > 2) { g.fillStyle = big ? JD.blue : JD.gold; g.fillRect(start,edge+inc,len,1); }
+        if (big && lastH > 4) { g.fillStyle = lastTrim; g.fillRect(start,edge+2*inc,len,1); }
+      }
+    }
+    start = i; lastY = y; lastCol = col; lastH = h; lastTrim = trim;
+  }
+  if (width < 25) return;
+  g.save(); g.translate(17,11+Math.round(sin(2.72-phase)*2));
+  g.fillStyle = JD.ink; g.fillRect(-1,-6,3,12); g.fillRect(-2,-4,5,4); g.fillRect(0,-7,1,14);
+  for (i = -1; i <= 1; i += 2) {
+    g.save(); g.scale(i,1);
+    g.fillRect(2,-1,2,4); g.fillRect(3,-3,3,3); g.fillRect(5,-2,2,4); g.fillRect(2,3,3,2);
+    g.fillStyle = big ? JD.gold : JD.blue; g.fillRect(3,-1,3,1); g.fillRect(4,-2,2,1);
+    g.restore();
+  }
+  g.fillStyle = big ? JD.gold : JD.blue; g.fillRect(0,-5,1,10); g.fillRect(-1,-3,3,3);
+  g.fillStyle = JD.gold; g.fillRect(-4,1,9,2); g.fillStyle = W; g.fillRect(-1,1,3,1);
   g.restore();
+}
+X.kind('jd_flag', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var t = p.t, big = p.big, calm = V.calmN, lean = calm || V.lite || V.fxK < 1;
+  var age = p.fin == null ? -1 : t-p.fin, a = fade(f,0.75), phase = calm ? 0 : f*6*PI;
+  var lift = calm ? 1 : out(t/p.first), h = Math.round(36+lift*10+(big && age < 0 && !calm ? 3*t/p.last : 0));
+  var mx = Math.round(x+6*p.dir), my = Math.round(y+3), i, j, u, r, w, dx, dy;
+  var gold = JD.gold, light = JD.light, blue = JD.blue;
+  function bar(x,y,w,h,c) { g.fillStyle = c; g.fillRect(Math.round(x),Math.round(y),w,h); }
+  function star(x,y,s) {
+    bar(x-1,y-1,3,3,gold); bar(x-s,y,2*s+1,1,light); bar(x,y-s,1,2*s+1,W);
+  }
+  g.save();
+  // 실제 보호막을 받은 아군만 잇는다. 둘째 박자에 방패가 금빛으로 변하며 솟는다.
+  var up = calm ? 0 : out(age/0.42), pulse = age >= 0 ? age : t-p.ward;
+  for (i = 0; i < p.ids.length && i < 8 && !(big && age >= 0.24); i++) {
+    w = V.vu && V.vu[p.ids[i]]; if (!w || w.gone || w.dying >= 0) continue;
+    dx = Math.round(w.x*16+8)-7*p.dir; dy = Math.round(w.y*16+8-3*up);
+    if (age < 0.15 && !calm) {
+      g.globalAlpha = a * (1-u01(age/0.15)) * 0.67;
+      var m = lean ? 10 : 19;
+      for (j = 0; j < m; j++) {
+        u = j/m;
+        var ex = mx+(dx-mx)*u-7*p.dir*sin(u*PI), ey = my-h+6+(dy-my+h-6)*u*u;
+        bar(ex-1,ey,3,3,big ? gold : '#83cfff'); bar(ex,ey,1,3,W);
+      }
+    }
+    g.globalAlpha = a * (big ? 1-u01((age-0.04)/0.2) : 1);
+    bar(dx-4,dy-4,9,6,JD.ink); bar(dx-3,dy+2,7,2,JD.ink); bar(dx-1,dy+4,3,1,JD.ink);
+    bar(dx-3,dy-3,7,5,gold); bar(dx-2,dy+2,5,1,gold); bar(dx,dy+3,1,1,gold);
+    bar(dx-2,dy-2,5,3,age < 0 ? blue : '#cc621f'); bar(dx,dy+1,1,1,light);
+    bar(dx,dy-3,1,4,W); bar(dx-1,dy-2,3,1,W);
+    if (age >= 0) for (j = -1; j <= 1; j += 2) {
+      bar(dx+j*5-1,dy-3,3,2,light); bar(dx+j*7-1,dy-4,3,1,W);
+    }
+    if (!lean && pulse < 0.28) star(dx+3,dy-4,Math.round(4-10*pulse));
+  }
+  // 각성의 마지막 박자에는 실제로 생긴 깃대에 빛을 내려 보낸다.
+  if (p.land && age < 0.62) {
+    dx = p.land[0]; dy = p.land[1]; r = calm ? 8 : 3+out(age/0.36)*11;
+    g.globalAlpha = a*(calm ? 0.5 : 1-u01(age/0.62));
+    for (i = -1; i <= 1; i += 2) {
+      for (j = 0; j < (lean ? 6 : 12); j++) {
+        u = j/(lean ? 6 : 12);
+        var tx = dx+i*(2+u*r), ty = dy-2-u*u*r*0.7;
+        bar(tx,ty,2,3,gold); bar(tx,ty,2,1,W);
+        if (!lean && j%3 === 0) bar(tx,ty,1,-Math.round(4*(1-u)),light);
+      }
+      star(dx+i*r,dy-3-r*0.7,3);
+    }
+    star(dx,dy-15,5);
+  }
+  g.save(); g.translate(mx,my); g.scale(p.dir,1);
+  // 각성은 깃발 뒤에 해가 뜨고 땅에 꽂힐 때 후광이 한 번 넓게 퍼진다.
+  if (big) {
+    var glow = calm ? 0 : sin(PI*u01(age/0.64)), n = lean ? 16 : 32;
+    r = 19*lift+6*glow;
+    g.globalAlpha = a*(calm ? 0.5 : 0.85);
+    for (i = 0; i < n; i++) {
+      u = i*2*PI/n;
+      dx = cos(u); dy = sin(u)*0.82;
+      var ray = i%2 ? 3 : i%4 ? 6 : 10;
+      for (j = 0; j < (lean ? 3 : ray); j++) {
+        bar(19+dx*(r+j),11-h+dy*(r+j),j<3 ? 2 : 1,2,j ? gold : W);
+      }
+      if (!(i%4)) star(19+dx*(r+ray+1),11-h+dy*(r+ray+1),2);
+      if (!lean) bar(19+dx*(r-3),11-h+dy*(r-3),2,2,light);
+    }
+  }
+  g.globalAlpha = a;
+  jdStaff(g,h);
+  g.translate(2,-h);
+  jdSilk(g,big,phase,Math.ceil(21*lift)*2,calm || age < 0 ? -10 : age*90,lean);
+  if (!lean) for (i = 0; i < (big ? 11 : 4); i++) {
+    u = (i*0.38+t*1.4)%1;
+    dx = 4+i*19%43+u*4; dy = 26-u*30;
+    g.globalAlpha = a*sin(u*PI);
+    if (i%3 === 0) star(dx,dy,2); else bar(dx,dy,1,2,light);
+  }
+  g.restore(); g.restore();
 } });
 both('jeanne', function (big, S, B) {
   var last = B[B.length - 1], dur = last + 0.9;
   K.reg('jeanne', big, { motion: big ? '빛의 깃발을 꽂아 남기기' : '흰 깃발을 높이 흔들어 북돋우기',
-    cast: function (c) { open(c).dim(dur).castPose(JD.y).pose('rise', 0.3, 3).sfx('shout'); c.fx('jd_flag', { x: c.ux, y: c.uy, to: allies(c), dur: dur }); },
-    beat: function (c, i, L) { c.sfx(L ? 'shield' : 'holy'); } });
+    cast: function (c) {
+      open(c).dim(dur).castPose('#ffe07a').pose('rise', 0.3, 3).sfx('shout');
+      var V = c.V, dir = V.cam && (c.ux*16+8-V.cam.x)*V.k > V.W/2 ? -1 : 1;
+      c.banner = c.fx('jd_flag', { x: c.ux, y: c.uy, first: B[0], last: last, dir: dir, big: big, ids: [], dur: dur, start: V.sim && V.sim.units ? V.sim.units.length : 0 });
+    },
+    beat: function (c, i, L) {
+      c.sfx(L ? 'shield' : 'holy');
+      var p = c.banner; if (!p) return;
+      p.ids = c.ids || [];
+      if (!L) { p.ward = p.t; return; }
+      p.fin = p.t;
+      if (!big) return;
+      var units = c.V.sim && c.V.sim.units;
+      for (var j = units ? units.length-1 : -1; j >= p.start; j--) {
+        var u = units[j];
+        if (!u.dead && u.owner === c.u.id && u.pet === 'jn_flag') { p.land = [u.x*16+8,u.y*16+14]; break; }
+      }
+    },
+    cancel: function (c) { if (c.banner) c.banner.dur = c.banner.t; } });
 });
 
 // ── 나폴레옹: 해 뜰 때 안개를 가르고 한 줄로 굴러 나오는 포대 ──

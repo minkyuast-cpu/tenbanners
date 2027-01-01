@@ -136,6 +136,132 @@ module.exports = async function (page, shot, L) {
             blooms.some(p => p.L === 0 && p.ground) === flower, '불꽃과 바닥 꽃잎 ' + i);
         });
       },
+      huatuo({big, all, at, history, check, v}) {
+        const [bud] = all('hu_bud'), [moth] = all('hu_moth');
+        const phases = history.filter(e => e.t === 'sk2State' && e.s === 'hu_moth');
+        check(bud?.big === big && phases.length === 2 && phases[0].on && !phases[1].on &&
+          moth?.tid === phases[0].id && !v.skfx.includes(moth) && phases[0].dur === (big ? 2.1 : 2.3), '나비가 깨어나고 거두어지는 때');
+        check(at(1, 'hu_queen').length === +big && all('hu_queen').length === +big, '두 번째 회복에 큰 나비');
+      },
+      jeongyakyong({all, at, skill, beats, frames, big, check}) {
+        const [hook] = all('jk_hook'), cranes = all('jk_crane');
+        const pulled = frames[0].filter(e => e.t === 'knock' && e.pull).map(e => e.id);
+        check(pulled.length && hook?.rig.ids.join() === pulled.join(), '밧줄로 끌려온 적');
+        check(cranes.length === (big ? 4 : 2) && cranes.every(p =>
+          p.rig === hook.rig && p.drop === skill.beats[p.order]), '도르래가 풀리는 순서');
+        beats.slice(1).forEach((e, i) => {
+          const [stone] = at(i + 1, 'jk_land');
+          check(stone?.x === hook.x && stone.y === hook.y && !!stone.fin === !!e.last, '성돌 낙하 ' + i);
+        });
+      },
+      byeol({all, beats, big, skill, check}) {
+        const [sky] = all('by_star'), [land] = all('by_shadow');
+        check(sky && land && sky.x === land.x && sky.y === land.y && !sky.ox && !sky.oy &&
+          land.hit === sky.hit && sky.hit.length === beats.length, '별 그림자와 착탄');
+        check(sky?.delay === skill.fall.delay && sky.stars.map(q => q[4]).join() ===
+          (big ? '0,2,4,3,1' : '0,1'), '바깥에서 가운데로');
+        beats.forEach((e,i) => check(Math.abs(sky.hit[i] - sky.delay - skill.beats[i]) < .09, '별이 닿은 때 ' + i));
+      },
+      earhart({all, big, beats, skill, wearer, check, v}) {
+        const [flight] = all(big ? 'ea_cage' : 'ea_plumes'), guard = all('ea_guard');
+        check(flight && flight.at.join() === skill.beats.join() &&
+          flight.hit === beats.length - 1 && flight.to.map(q => q.tid).sort().join() === beats[0].ids.slice().sort().join(), '붉은 깃의 왕복 대상과 박자');
+        const allies = guard.map(p => v.sim.byId[p.tid]);
+        check(guard.length === (big ? 2 : 1) && allies.every(u => D.sk2.has(u, 'ea_guard')), '보호받는 아군');
+        const foe = v.sim.units.find(u => u.side !== wearer.u.side && !u.dead);
+        if (!foe) return check(false, '깃을 깨는 상대');
+        for (const u of allies) {
+          v.sim.hurt(u, 1, foe, {type:'phys'});
+          v.sim.update(.04);
+          v.frame(.04, v.sim.drain());
+          check(!D.sk2.has(u, 'ea_guard') && v.skfx.some(p => p.k === 'ea_block_go' &&
+            p.x === u.x && p.y === u.y), '아군이 맞은 자리에서 부서지는 깃');
+        }
+      },
+      kimyusin({all, big, beats, zone, check}) {
+        const [peaks] = all('ky_peaks'), roads = all('ky_road');
+        check(peaks?.big === big && peaks.n === beats.length - 1 &&
+          peaks.at.length === peaks.n && peaks.at.every((t,i) => t < (peaks.at[i+1] ?? peaks.fin)), '솟는 순서와 돌파');
+        check(roads.length === +big && roads.every(p => p.zid === zone?.zid &&
+          p.dur === zone.dur && JSON.stringify(p.tiles) === JSON.stringify(zone.tiles)), '돌파한 자리에만 남는 길');
+      },
+      zhangfei({big, all, at, beats, wearer, check}) {
+        const [spear] = all('zf_spear'), deck = all('zf_bridge'), guard = wearer.attire;
+        const buff = wearer.u.buffs.ctr;
+        check(buff?.p === (big ? 60 : 40) && guard?.buff === buff &&
+          guard.keep(guard.a, wearer) && !guard.keep(guard.a, {u:{buffs:{ctr:{...buff}}}}), '되치기를 바꾸면 거두는 창끝');
+        check(spear?.tid === wearer.u.id && spear.fin && deck.length === +big &&
+          deck.every(p => p.L === 0 && p.fin), '호령과 무너지는 다리');
+        beats.forEach((e,i) => {
+          const [echo] = at(i, 'zf_roar');
+          check(echo?.twice === (big && !!e.last) && echo.pts.length === e.ids.length, '호령의 파동 ' + i);
+        });
+      },
+      gwanggaeto({big, all, at, beats, frames, check}) {
+        const [land] = all('gw_land'), last = beats.length - 1;
+        check(land?.fin && land.big === big && land.to > land.from, '마지막 경계까지 확장');
+        check(at(last, 'gw_stele').length === +big &&
+          all('gw_stele').length === +big, '마지막에 세우는 비석');
+        beats.forEach((e,i) => {
+          const [rush] = at(i, 'gw_charge');
+          check(rush?.fin === e.last && rush.n === (big && e.last ? 8 : 4), '바깥을 향한 창 ' + i);
+          const riders = frames[i].filter(q => q.t === 'sk2Pet' && q.pet === 'gw_rider');
+          check(riders.length === (e.last ? 1 : 0) && riders.every(q => q.ids.length === (big ? 3 : 2)), '철갑 기병 등장 ' + i);
+        });
+      },
+      agwi({all, at, beats, big, check}) {
+        const [table] = all('ag_table'), [ice] = at(0, 'ag_freeze');
+        check(ice && table?.seq === ice.seq && ice.seq.beat === beats.length - 1, '멈춘 판의 마지막 박자');
+        check(all('ag_eyes').length === +big && all('ag_hand').length === +big, '숨긴 패와 그림자');
+        check(all('ag_cold').length === 3, '세 번 스치는 찬 바람');
+        beats.slice(1).forEach((e, n) => {
+          const [p] = at(n + 1, big && e.last ? 'ag_hand' : 'ag_cold');
+          check(p?.idx === n + 1 && e.ids.includes(p.tid), '패가 멈춘 대상 ' + n);
+        });
+      },
+      haewonmaek({all, at, beats, big, check}) {
+        const [wind] = all('hw_vortex'), n = beats.length;
+        check(wind?.a.big === big && wind.a.done && all('hw_sweep').length === n &&
+          all('hw_sweep')[0].pre, '칼바람이 일어난 뒤 마지막 일격');
+        beats.slice(0, -1).forEach((e,i) => {
+          const [cut] = at(i, 'hw_sweep');
+          check(cut?.i === i && cut.a === wind.a, '회오리가 쓸고 간 횟수 ' + i);
+        });
+        const [rise] = at(n-2, 'hw_blade'), [end] = at(n-1, 'hw_blade');
+        check(rise && !rise.fin && end?.fin && rise.a === end.a, '막타 직전 들어 올린 칼');
+      },
+      captainhook({all, at, big, beats, check, frames, pulses}) {
+        const [deck] = all('hk_deck'), [hook] = all('hk_hook');
+        const guns = frames[0].find(e => e.t === 'sk2Pet'), fuses = at(0, 'hk_fuse');
+        check(deck?.a.big === big && hook?.a === deck.a && deck.a.ready < deck.a.shot &&
+          all('hk_flag').length === +big, '갑판과 쇠갈고리, 각성의 깃발');
+        check(at(1, 'hk_salvo').length === beats[1].ids.length && !at(0, 'hk_salvo').length, '두 번째 박자에 피격');
+        check(fuses.length === (big ? 3 : 1) &&
+          fuses.map(p => p.uid).join() === guns?.ids.join(), '대포마다 붙는 심지');
+        const smoke = all('hk_smoke');
+        check(pulses.length >= fuses.length && smoke.length === pulses.length &&
+          smoke.every((p,i) => p.uid === pulses[i].id && p.x === pulses[i].x &&
+            p.y === pulses[i].y), '실제 발사한 포구에만 연기');
+      },
+      jeanne({all, beats, big, check, frames, v}) {
+        const [flag] = all('jd_flag');
+        check(flag?.big === big && flag.ward < flag.fin &&
+          flag.ids.join() === beats[1].ids.join(), '깃발을 따라 보호받은 아군');
+        const e = frames[1].find(q => q.t === 'sk2Pet' && q.pet === 'jn_flag');
+        const post = e && v.sim.byId[e.ids[0]];
+        check(big ? post && flag.land[0] === post.x * 16 + 8 &&
+          flag.land[1] === post.y * 16 + 14 : !e && !flag.land, '실제 세워진 깃대 위치');
+      },
+      tigress({big, all, at, frames, beats, check}) {
+        const last = beats.length - 1;
+        check(all('tg_wind').length === 2 && at(last - 1, 'tg_wind').length === 1, '두 번째 힘 모으기');
+        beats.forEach((e,i) => {
+          const [mark] = at(i, 'tg_mark');
+          check(mark?.tid === e.ids[0] && mark.fin === e.last &&
+            !!mark.push === frames[i].some(h => h.t === 'knock' && h.id === mark.tid), '주먹이 닿은 자리와 밀려난 거리 ' + i);
+        });
+        check(at(last, 'tg_ground').length === (big ? 0 : 1), '기본 막타에 땅을 쪼개기');
+      },
     };
 
     const cancelled = [
@@ -143,16 +269,25 @@ module.exports = async function (page, shot, L) {
       'jb_wake', 'gj_cut', 'gj_ghost', 'dk_land', 'dv_walk', 'dv_step',
       'wd_thread', 'wd_crows', 'fl_bolt', 'fl_return', 'po_snap', 'po_ring',
       'sd_stone', 'sd_chip', 'nl_ship', 'nl_line', 'nl_ball', 'nl_beacon',
-      'nl_bloom'
+      'nl_bloom', 'hu_moth', 'hu_queen', 'jk_land', 'ea_guard', 'ea_block_go',
+      'ky_road', 'zf_roar', 'gw_charge', 'gw_stele', 'ag_freeze', 'ag_eyes',
+      'ag_cold', 'ag_hand', 'hw_blade', 'hk_salvo', 'hk_fuse', 'hk_smoke',
+      'tg_ground', 'tg_mark'
     ];
-    function run(id, big, cancel) {
+    function run(id, big, cancel, openLane = false) {
       const w = D.WI[id], sid = D.wiUlt(id, big), skill = D.SKILLS[sid];
       const s = D.skillSample(w.cls, w, sid, true), m = s.sim;
+      const caster = m.byId[m.heroId], start = caster.x;
+      if (openLane) {
+        const tip = start + skill.len;
+        const last = m.units.find(u => u.x === tip && u.y === caster.y);
+        if (last) m.moveTo(last, tip, last.y + 2);
+      }
       const cv = document.createElement('canvas'), v = new D.View(cv);
       v.setScene(m, {rows:s.rows, theme:'grass', seed:61, season:1, pois:[], decor:[]});
       v.W = cv.width = 320; v.H = cv.height = 232;
       v.trans = v.focus = null; v.onScreen = () => true;
-      const seen = new Set(), beats = [], batch = [], frames = [], turns = [];
+      const seen = new Set(), history = [], pulses = [], beats = [], batch = [], frames = [], turns = [];
       const check = (ok, label) => { if (!ok) bad.add(sid + (cancel ? ' 중단 ' : ' ') + label); };
       v.sfx = name => check(D.Audio.has(name), '효과음 ' + name);
       const all = kind => [...seen].filter(p => p.k === kind);
@@ -168,7 +303,9 @@ module.exports = async function (page, shot, L) {
         const fresh = v.skfx.filter(p => !seen.has(p));
         fresh.forEach(p => seen.add(p));
         for (const e of events) {
+          if (e.t === 'sk2Pulse') pulses.push(e);
           if (e.id !== m.heroId) continue;
+          history.push(e);
           if (e.t === 'zone') zone = e;
           if (e.t === 'seqEnd' && e.cancel) stopped = true;
           if (e.t === 'beat') {
@@ -179,11 +316,16 @@ module.exports = async function (page, shot, L) {
       }
       for (const name of Object.keys(v.sfxT)) check(D.Audio.has(name), '강조음 ' + name);
       check(stopped === cancel && beats.length === (cancel ? 0 : skill.beats.length), '박자 수');
-      if (!cancel) tests[id]({big, all, at, skill, beats, check, zone, frames, turns, v, wearer:v.vu[m.heroId]});
+      if (id === 'kimyusin' && !cancel) {
+        check(caster.x === start + (openLane ? skill.len : 0) &&
+          history.filter(e => e.t === 'leap').length === +openLane, '막힌 끝칸과 열린 끝칸');
+      }
+      if (!cancel) tests[id]({big, all, at, skill, beats, history, pulses, check, zone, frames, turns, v, wearer:v.vu[m.heroId]});
       else check(cancelled.every(k => !all(k).length), '중단 뒤 남은 타격');
     }
     for (const id of Object.keys(tests)) for (const big of [false, true]) {
       run(id, big, false); run(id, big, true);
+      if (id === 'kimyusin') run(id, big, false, true);
     }
     if (stat.err !== err || stat.over !== over) bad.add('그림 오류 또는 한도 초과');
     if (JSON.stringify(D.G.save) !== save) bad.add('저장 변경');

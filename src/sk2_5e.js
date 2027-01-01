@@ -53,9 +53,9 @@ K.hero('tinker', { arch: 'field', c: ['#ffe86a', '#2a2410', '#fffbe0'],
     desc: '「믿으면 날 수 있어!」 빛이 네 번 날며 가루를 뿌리고 마지막에 가루가 터진다. 적 넷에게 모두 230%, 표식 (12초, 피해 +30%). 둘레 3칸 아군 게이지 +30. 나는 다른 자리로 옮긴다.' } });
 
 // ───────── 후크 선장: 바퀴 달린 갑판 대포와 쇠갈고리 ─────────
-K.pet('hk_cannon', { name: '갑판 대포', size: 1.2, base: 'm2_ballista', sprite: 'sk2_hk_cannon', still: 1, idle: 1, bare: 1, hp: 1.2, c: ['#3a3a40', '#140c06', '#ffb04a'],
+K.pet('hk_cannon', { name: '갑판 대포', size: 1.2, base: 'm2_ballista', sprite: 'sk2_hk_cannon', rise: 'hk_fuse', still: 1, idle: 1, bare: 1, hp: 1.2, c: ['#3a3a40', '#140c06', '#ffb04a'],
   pulse: { every: 2.5, first: 0.8, r: 3, eff: [D(0.33, 0, { stat: 'atk', vs: 'curse', vx: 1.5 })], k: 'hk_smoke' } });
-K.pet('hk_cannon2', { name: '갑판 대포', size: 1.35, base: 'm2_ballista', sprite: 'sk2_hk_cannon', still: 1, idle: 1, bare: 1, hp: 1.2, c: ['#3a3a40', '#140c06', '#ffb04a'],
+K.pet('hk_cannon2', { name: '갑판 대포', size: 1.35, base: 'm2_ballista', sprite: 'sk2_hk_cannon', rise: 'hk_fuse', still: 1, idle: 1, bare: 1, hp: 1.2, c: ['#3a3a40', '#140c06', '#ffb04a'],
   pulse: { every: 2.5, first: 0.8, r: 3, eff: [D(0.28, 0, { stat: 'atk', vs: 'curse', vx: 1.5 })], k: 'hk_smoke' } });
 K.hero('captainhook', { arch: 'turret', c: ['#c8282a', '#1a0a0a', '#ffd0a0'],
   base: { name: '갈고리의 위협', tg: 'self', area: 'r2', side: 'enemy', fx: 'dark', ic: 'volley', beats: [0.15, 1.0],
@@ -141,15 +141,24 @@ K.hero('chrollo', { arch: 'trick', c: ['#8a5ad8', '#0a0814', '#ece0ff'],
 // ═════════ 소환수 그림 ═════════
 if (K.art) (function () {
   var A = K.art, P = A.P, V = A.V, B = A.B, R = A.R, cap = A.cap, dot = A.dot, line = A.line;
-  // 갑판 대포: 나무 바퀴 위의 짧고 굵은 검은 대포. 심지에 불
-  A.add('sk2_hk_cannon', { g: 'pet', rim: '#c8282a', draw: function (g, pose, step) {
+  // 포신 위 쇠테와 포구의 놋쇠 고리, 바퀴살이 작은 크기에서도 따로 읽히게 한다.
+  A.add('sk2_hk_cannon', { g: 'pet', rim: '#ffad49', draw: function (g, pose, step) {
     if (pose === 'die') { P(g, B([12, 60, 24, 54, 44, 54, 52, 60]), '#3a2a1a', 1, 0.4); return; }
-    g.translate(32, 60); g.scale(1.3, 1.3); g.translate(-32, -60); var atk = pose === 'atk';
-    P(g, R(16, 46, 30, 6, 2), '#7a5030', 1, 0.5);
-    P(g, cap(18, 40, atk ? 50 : 48, atk ? 34 : 36, 7), '#2a2a30', 2, 0.9); dot(g, atk ? 52 : 50, atk ? 33 : 35, 3, '#0a0a0a');
-    for (var s = 0; s < 2; s++) { var cx = 22 + s * 18; dot(g, cx, 54, 6, '#5a3a20'); dot(g, cx, 54, 2, '#c8a070'); line(g, [cx - 5, 54, cx + 5, 54], '#3a2414', 1); line(g, [cx, 49, cx, 59], '#3a2414', 1); }
-    line(g, [18, 36, 14, 30], '#c8a070', 1); dot(g, 14, 29, 1.6, step === 1 ? '#ffd84a' : '#ff6a2a');
-    if (atk) { dot(g, 58, 32, 5, '#d8d8d8'); dot(g, 62, 28, 3.6, '#e8e8e8'); }
+    var ink='#161222', gold='#ffb337', hi='#fff2ac', iron='#4d5a74', oak='#a03120';
+    function r(x,y,w,h,c) { g.fillStyle=c; g.fillRect(x,y,w,h); }
+    g.translate(2,18); g.scale(3,3);
+    r(2,8,14,4,ink); r(2,8,14,2,oak); r(3,8,11,1,gold);
+    for(var i=5;i<15;i+=8) {
+      r(i-2,9,4,5,ink); r(i-3,10,6,3,ink); r(i-2,10,4,3,'#79301d');
+      r(i-2,10,4,1,'#ec853e'); r(i-1,9,2,5,'#cb6023'); r(i-1,11,2,1,hi);
+    }
+    g.translate(pose==='atk' ? -1 : 0,4); g.rotate(-0.18);
+    r(0,0,19,5,ink); r(2,-1,16,7,ink); r(1,1,17,3,'#28314a');
+    r(2,0,14,2,iron); r(3,0,12,1,'#a5d2df');
+    for(i=4;i<17;i+=6){
+      r(i,-1,3,7,ink); r(i,-1,2,6,'#b75d26'); r(i,0,2,3,gold); r(i,0,2,1,hi);
+    }
+    r(18,0,2,5,ink); r(18,1,1,3,'#080a17'); r(1,-1,2,1,gold); r(0,-2,2,1,step ? hi : '#f54b24');
   } });
   // 다른 몸: 키가 크고 어깨가 넓은 그림자 사람 (얼굴 없음)
   A.add('sk2_hy_body', { g: 'pet', rim: '#8a8aa0', draw: function (g, pose, step) {
@@ -548,17 +557,162 @@ both('tinker', function (big) { var L = last('tinker', big);
     beat: function (c, i, last2) { onIds(c, 4, function (id, q) { c.fx('tk_dust', { x: q[0], y: q[1], dur: 1.6 }); }); c.sfx(last2 ? 'holy' : 'runeTick'); if (last2 && big) c.hits(function (tx, ty) { c.burst(tx, ty - 0.3, ['#ffe86a', '#ffffff'], 8, { spd: 60, up: 40, life: 0.5 }); }, 6); } };
 });
 
-// ── 후크 선장: 바퀴 달린 대포가 뿜는 둥근 화약 연기와 번뜩이는 쇠갈고리 ──
-kind('hk_hook', { L: 1, draw: function (g, p, f, time, V, x, y) { var o = follow(V, p), a = fade(f, 0.08, 0.3), gl = u01(1 - Math.abs(f - 0.3) / 0.15); g.save(); g.translate(o[0] + 8 * p.s, o[1] - 14); g.scale(p.s, 1);
-  g.globalAlpha = a; g.strokeStyle = '#d8dce4'; g.lineWidth = 2.6; g.beginPath(); g.moveTo(0, 6); g.lineTo(0, -2); g.arc(5, -2, 5, PI, PI * 2.2); g.stroke(); dot(g, 9, -8, 6 * gl, '#ffffff', gl * 0.8); g.restore(); } });
-kind('hk_smoke', { L: 1, draw: function (g, p, f, time, V, x, y) { var a = 1 - f, i; g.save(); for (i = 0; i < 6; i++) { var t = i / 6 * TAU, R = 6 + out(f) * 16; dot(g, x + 10 + cos(t) * R * 0.6, y - 14 + sin(t) * R * 0.4 - f * 10, 4 + 5 * f, '#d8d8d8', a * 0.6); } dot(g, x + 14, y - 14, 5 * (1 - f), '#ffb04a', a); g.restore(); } });
-kind('hk_flag', { L: 1, draw: function (g, p, f, time, V, x, y) { var o = follow(V, p), up = out(u01(f / 0.3)), a = fade(f, 0.05, 0.2), w = V && V.calmN ? 0 : sin(time * 7) * 2; g.save(); g.translate(o[0] - 10, o[1] + 4); g.globalAlpha = a; g.strokeStyle = '#5a3a20'; g.lineWidth = 1.6;
-  g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -44 * up); g.stroke(); g.fillStyle = '#111111'; g.beginPath(); g.moveTo(0, -44 * up); g.quadraticCurveTo(-10, -46 * up + w, -22, -43 * up + w * 1.5); g.lineTo(-21, -30 * up + w * 1.5); g.quadraticCurveTo(-10, -33 * up + w, 0, -31 * up); g.fill(); g.restore(); } });      // 무늬 없는 검은 깃발
+// ── 후크 선장: 갑판 위의 갈고리와 심지, 포가 실제로 쏠 때 터지는 화약 ──
+(function () {
+var M=DS.ultMotion, stamp=M.pen.stamps(), rect=M.pen.rect, poly=M.pen.poly;
+var ink='#1b1326', oak='#833127', gold='#ffb739', sun='#fff2af', fire='#f64c24';
+// 갑판 널과 뱃전 포문은 크기가 두 가지뿐이라 한 번만 그린다.
+function hull(g,big) {
+  var r=big ? 33 : 26, top=big ? -17 : -7, y=big ? 22 : 11, i,j;
+  // 포와 체력 막대 아래에 깔리는 널은 어둡게, 물에 닿는 테만 밝게 칠한다.
+  g.globalAlpha=0.86;
+  poly(g,ink,[-r-4,top-4,r+4,top-4,r+1,y-4,r-5,y+9,0,y+12,6-r,y+10,-r,y+2]);
+  for(i=top;i<y;i+=4) {
+    rect(g,-r,i,r*2,4,'#362335'); rect(g,-r,i,r*2,3,(i-top)%8 ? '#593340' : '#684041');
+    for(j=5+(i-top)%12;j<r*2-6;j+=19) {
+      rect(g,j-r,i,1,3,'#422534'); rect(g,j-r+2,i,5,1,'#885043'); rect(g,j-r-2,i+1,1,1,'#352133');
+    }
+  }
+  g.globalAlpha=1;
+  rect(g,-r-3,top-3,r*2+6,1,'#cf8352');
+  // 배 옆면은 가운데가 움푹하고 양 끝은 물살을 가른다.
+  for(i=-r+3;i<r-4;i+=8) {
+    j=y-Math.round(5*i*i/(r*r));
+    rect(g,i,j,8,12,ink); rect(g,i,j+2,8,7,oak); rect(g,i,j+1,8,1,gold);
+    rect(g,i+1,j+3,6,5,'#a15b39'); rect(g,i+2,j+4,4,4,ink); rect(g,i+2,j+4,3,1,'#70414c');
+    rect(g,i,j+9,8,1,'#da752e');
+  }
+  for(i=-r;i<=r;i+=r*2) {
+    rect(g,i-2,top-5,4,8,ink); rect(g,i-1,top-4,2,5,'#c0592e'); rect(g,i-2,top-4,4,1,sun);
+  }
+}
+kind('hk_deck',{L:0,ink:true,draw:function(g,p,f,time,V,x,y){
+  var a=p.a; if(a.cut)return;
+  var t=V.gclk-a.at, calm=V.calmN, low=M.compact(V), lift=calm ? 1 : out(t/0.36);
+  var q=a.shot==null ? 0 : out((V.gclk-a.shot)/0.44), r=a.big ? 33 : 26, h=a.big ? 33 : 22;
+  g.translate(x,Math.round(y+(calm ? 0 : 9-9*lift+5*q))); g.scale(a.dir,1);
+  g.globalAlpha=fade(f,0.1,0.25)*0.78;
+  stamp(g,a.big ? 'ship' : 'boat',-40,-24,80,62,hull,a.big);
+  for(var i=-r;i<=r;i+=low ? 8 : 4) {
+    var j=calm ? i : i-Math.round(4*q), k=h-Math.round(4*i*i/(r*r)+1.5*sin(i+ (calm ? 0 : t*7)));
+    rect(g,j-3,k,9,3,'#15405b'); rect(g,j,k-1,7,2,'#2399ad'); rect(g,j+1,k-2,4,1,'#93ffef');
+    if(!low&&q>0)rect(g,j,k-Math.round(10*hs(i,2)*sin(q*PI)),2,1,sun);
+  }
+} });
+// 각성 때만 민무늬 깃발을 올린다. 붉은 띠와 검은 천의 끝이 한 박자 늦게 따라간다.
+kind('hk_flag',{L:0,ink:true,draw:function(g,p,f,time,V,x,y){
+  if(p.a.cut)return;
+  var t=V.gclk-p.a.at, up=V.calmN ? 1 : out(t/0.5), h=Math.round(-14-29*up);
+  g.translate(x,y);g.scale(p.a.dir,1);g.translate(-19,0);g.globalAlpha=fade(f,0.06,0.21);
+  path(g,[[-14,4],[1,h+4],[33,-16]],'#422238',1.6,g.globalAlpha);
+  rect(g,-1,h,4,-h,ink);rect(g,0,h,2,-h,'#cc7235');rect(g,0,h,1,-h,gold);
+  rect(g,-2,h-2,6,3,ink);rect(g,-1,h-3,4,3,gold);rect(g,0,h-3,2,1,sun);
+  for(var i=0;i<24;i+=2) {
+    var j=h+1+Math.round(sin(i*0.26-(V.calmN ? 0 : 8*t))*i*0.11);
+    rect(g,-i-2,j,2,i<20 ? 14 : 34-i,'#0f0f1d');
+    rect(g,-i-2,j+2,2,7,i<6||i>16 ? '#212139' : '#323250');
+    rect(g,-i-2,j+1,2,1,'#5c627d');
+    rect(g,-i-2,j+14,2,i>16 ? 1 : 2,'#d12b31');
+  }
+} });
+function steel(g) {
+  var rows=['    #######','   #hwwwwww#','  #hwwssbbww#',' #hws#####sww#',' #wwb#    #sw#','#hws#     #sw#','#hws#     #sw#','#hws#    #hw#','#hws#   #hw#','#hws#   ###','#hws#','#hws#','gggggg','ygggyy','orrrro','oggggo'];
+  var colors={'#':ink,h:'#9fdbff',w:'#faffff',s:'#6386a8',b:'#344363',g:gold,y:sun,o:oak,r:'#ed4033'};
+  rows.forEach(function(row,y){for(var i=0;i<row.length;i++)if(colors[row[i]])rect(g,i,y,1,1,colors[row[i]]);});
+}
+kind('hk_hook',{L:1,ink:true,draw:function(g,p,f,time,V){
+  var a=p.a,w=M.visibleCaster(V,a); if(!w)return;
+  var lift=V.calmN ? 1 : out((V.gclk-a.at)/0.21), glint=a.ready==null ? 0 : 1-u01((V.gclk-a.ready)/0.29);
+  g.translate(Math.round(w.x*16+8),Math.round(w.y*16-6));g.scale(a.dir,1);
+  if(a.big)g.translate(16,-4);
+  g.rotate(0.95*(1-lift));g.globalAlpha=fade(f,0.09,0.34);
+  stamp(g,'hook',5,-11,14,16,function(c){c.translate(5,-11);steel(c);});
+  if(glint&&!V.calmN) {
+    g.translate(12,-10);g.scale(glint,glint);
+    poly(g,'#fffde8',[-8,0,-1,-1,0,-8,1,-1,8,0,1,1,0,8,-1,1]);
+  }
+} });
+// 실제로 배치된 포마다 심지를 붙인다. 셋의 등장은 엇갈려도 첫 발은 같은 순간이다.
+kind('hk_fuse',{L:1,ink:true,draw:function(g,p,f,time,V){
+  var w=V.vu[p.uid];if(!w||w.gone||w.u.dead||w.u.veil)return;
+  var u=w.u, left=u._pt, len=V.calmN ? 3 : Math.ceil(left*7);
+  if(left>K.PET[u.pet].pulse.first)return;
+  g.translate(Math.round(w.x*16+8),Math.round(w.y*16+4));g.scale(u.face<0 ? -1 : 1,1);
+  for(var i=0;i<len;i++)rect(g,-9-i,-i,2,2,'#e68b42');
+  g.translate(-8-len,1-len);
+  if(!M.compact(V)) {
+    var d=3+Math.round(2*sin(p.t*24));rect(g,-d,0,d*2+1,1,gold);rect(g,0,-d,1,d*2+1,gold);
+  }
+  rect(g,-1,-1,3,3,fire);rect(g,0,-1,1,2,sun);
+} });
+function puff(g) {
+  rect(g,-3,-4,6,9,'#69516a');rect(g,-5,-2,10,5,'#69516a');
+  rect(g,-4,-3,8,5,'#b8a1a5');rect(g,-3,-4,5,3,'#ffdec0');rect(g,-2,-4,3,1,sun);
+}
+// 포구 불꽃은 sk2Pulse가 준 포에서만 나온다. 기술 자체의 피해와는 박자가 다르다.
+kind('hk_smoke',{L:0,ink:true,draw:function(g,p,f,time,V,x,y){
+  var w=V.vu[p.uid]; if(!w||w.gone||w.u.dead||w.u.veil)return;
+  var low=M.compact(V), q=V.calmN ? 0.4 : out(f), n=low ? 2 : 5, i, solo=w.u.pet==='hk_cannon';
+  g.translate(x,y-4);g.scale(w.u.face<0 ? -1 : 1,1);g.translate(9,0);
+  g.globalAlpha=(1-f)*0.88;
+  for(i=0;i<n;i++) {
+    var a=i*2.4;
+    g.save();g.translate(Math.round(3+q*((solo ? 17 : 9)+7*cos(a))),Math.round(q*(7*sin(a)-(solo ? 17 : 11))));
+    g.scale(0.5+q,0.5+q);
+    stamp(g,'puff',-5,-5,10,10,puff);g.restore();
+  }
+  if(f>0.46)return;
+  var z=V.calmN ? 0.5 : 1-f*1.5;
+  g.scale(z*(solo ? 1.36 : 1),z);g.globalAlpha=V.calmN ? 0.65 : 1;
+  poly(g,fire,[-1,0,5,-3,4,-10,11,-6,24,-10,16,-3,21,3,11,2,6,7,5,2]);
+  poly(g,gold,[-1,0,10,-5,19,-8,12,-2,16,1,7,0,6,4]);
+  poly(g,'#fffdf5',[-1,0,13,-4,9,-1,10,1]);
+} });
+// 포탄이 실제로 맞은 자리의 불꽃만 남긴다. 연기가 체력 막대를 가리지 않게 낮게 뻗는다.
+kind('hk_salvo',{L:1,ink:true,draw:function(g,p,f,time,V,x,y){
+  if(p.a.cut)return;
+  var q=V.calmN ? 0.54 : out(f), low=M.compact(V);
+  g.translate(x,y);g.globalAlpha=(1-f)*(V.calmN ? 0.6 : 1);
+  g.scale(p.a.big ? 1 : 0.78,p.a.big ? 1 : 0.78);
+  for(var i=-1;i<=1;i+=2){
+    g.save();g.scale(i,1);g.translate(4*q,-3*q);
+    if(!low) {
+      rect(g,Math.round(6*q),Math.round(8*q*q-20*q),2,2,gold);
+      rect(g,Math.round(9*q),Math.round(4*q*q-8*q),2,1,sun);
+    }
+    var size=V.calmN ? 0.65 : 1-f*f;
+    g.scale(size,size);
+    poly(g,fire,[-1,4,-1,-6,4,-2,10,-12,7,0,13,3]);
+    poly(g,gold,[-1,3,0,-3,3,0,8,-8,5,0,8,2]);
+    poly(g,sun,[-1,2,-1,0,2,0,5,-3,4,1]);
+    g.restore();
+  }
+} });
+function read(c,ev,i) {
+  var a=c.deck,b=ev[i]; if(!b.last)return;
+  while(++i<ev.length) {
+    var h=ev[i];if(M.beatBoundary(h.t)||h.t==='sk2Pulse')break;
+    if(h.t!=='hit'||h.by!==a.id||h.v<=0||b.ids.indexOf(h.id)<0)continue;
+    var w=c.V.vu[h.id];
+    if(w&&!w.gone&&!w.u.veil)c.fx('hk_salvo',{a:a,x:w.x,y:w.y,dur:0.46});
+  }
+}
 both('captainhook', function (big) {
   return { motion: big ? '해골 깃발 아래 대포 셋 굴리기' : '쇠갈고리를 번뜩이고 대포를 굴리기',
-    cast: function (c) { open(c, '#c8282a', last('captainhook', big) + 0.6, 'dark'); c.fx('hk_hook', { x: c.ux, y: c.uy, tid: uid(c), lx: c.ux, ly: c.uy, s: c.dx < -0.01 ? -1 : 1, dur: 0.9 }); if (big) c.fx('hk_flag', { x: c.ux, y: c.uy, tid: uid(c), lx: c.ux, ly: c.uy, dur: last('captainhook', big) + 1 }); },
-    beat: function (c, i, L) { if (!i) { c.sfx('shout'); return; } c.sfx('boom').shake(0.24); c.hits(function (tx, ty) { c.fx('hk_smoke', { x: tx, y: ty, dur: 0.6 }); }, 4); } };
+    cast:function(c){
+      open(c,'#c8282a',0.28,'dark');
+      var a=M.bindCast(c,'deck',read,{big:big,dir:c.u.face<0 ? -1 : 1}), L=c.S.beats[1];
+      c.fx('hk_deck',{a:a,x:c.ux,y:c.uy,dur:L+0.85});
+      if(big)c.fx('hk_flag',{a:a,x:c.ux,y:c.uy,dur:L+0.8});
+      c.fx('hk_hook',{a:a,x:c.ux,y:c.uy,dur:L-0.05});
+    },
+    beat:function(c,i){
+      if(!i){c.deck.ready=c.V.gclk;c.sfx('shout');return;}
+      c.deck.shot=c.V.gclk;c.sfx('boom');if(!c.calm)c.shake(0.24);
+    },
+    cancel:function(c){M.cancelCast(c);} };
 });
+})();
 
 // ── 요르: 적 사이를 꺾이며 지나가는 검은 치맛자락과 바늘의 빛 ──
 kind('yr_path', { L: 1, draw: function (g, p, f, time, V, x, y) { var P2 = p.pts, n = P2.length - 1, a = 1 - u01((f - 0.7) / 0.3); if (n < 1) return; var q = out(u01(f / 0.7)) * n, j = Math.min(n - 1, Math.floor(q)), r = q - j, A = P2.slice(0, j + 1);

@@ -261,31 +261,172 @@ X.kind('gr_call', { L: 1, draw: function (g, p, f, time, V, x, y) {
     beat: function (c, i) { c.hits(function (x, y) { c.burst(x, y, ['#e8243a', '#f4e8d8'], c.lite ? 1 : 3, { spd: 30, up: 20, life: 0.4 }); }, 8); c.sfx(i ? 'curse' : 'hook').shake(0.08); } });
 });
 
-// ── 해원맥: 적 하나를 가둔 키 큰 검은 회오리 기둥, 그 속으로 떨어지는 큰 칼 (각성은 더 넓고 붉은 패가 섞여 돈다) ──
-X.kind('hw_vortex', { L: 1, draw: function (g, p, f, time, V) {
-  var q = FD(V, p), el = f * p.dur, a = QD.env(el, p.dur, 0.12, 0.16), i, j, k = 0, T = p.at, t = V.calmN ? 0.3 : el, N = 8, W = [], H = p.big ? 74 : 62, sq = u01((el - p.dur + 0.2) / 0.2); for (i = 0; i < T.length; i++) k = Math.max(k, (i + out(u01((el - T[i] + 0.1) * 4))) / T.length); W = p.r * (0.55 + 0.45 * k) * (1 - 0.55 * sq);
-  g.globalAlpha = a * 0.4; QD.ball(g, '#0a0a10', q[0], q[1] + 8, W * 0.9, W * 0.4);
-  // 아래는 좁고 위로 갈수록 넓은 바람 층. 뒤쪽 반은 어둡게, 앞쪽 반은 흰 날이 선다
-  for (i = 0; i < N; i++) { var v = i / (N - 1), R = W * (0.42 + 0.58 * v), y0 = q[1] + 8 - H * v, x0 = q[0] + sin(t * 5 + v * 4) * 4 * v, sp = t * (11 - 4 * v) + i * 1.3; [[0, '#0a0a10', 5.4, 0.72], [2.2, '#3a3a52', 4, 0.8]].forEach(function (C) { var P = []; for (j = 0; j <= 12; j++) { var z = sp + C[0] + j / 12 * 3.4; P.push([x0 + cos(z) * R, y0 + sin(z) * R * 0.36]); } g.globalAlpha = a * C[3]; g.fillStyle = C[1]; QD.band(g, P, function (w) { return C[2] * sin(PI * w); }); });
-    if (i % 2) { var P2 = []; for (j = 0; j <= 8; j++) { var z2 = sp + 0.6 + j / 8 * 1.7; P2.push([x0 + cos(z2) * (R + 1), y0 + sin(z2) * (R + 1) * 0.36]); } g.globalAlpha = a * 0.95; g.fillStyle = '#eef0f8'; QD.band(g, P2, function (w) { return 1.5 * sin(PI * w); }); } }
-  for (i = 0; i < (p.big ? 7 : 0); i++) { var v3 = (i + 0.5) / 7, z3 = t * 7 + i * 2.4, R3 = W * (0.5 + 0.6 * v3); QD.at(g, q[0] + cos(z3) * R3, q[1] + 6 - H * v3 + sin(z3) * R3 * 0.36, z3 * 0.6, 1, function () { g.globalAlpha = a; QD.box(g, '#0a0a10', -4.8, -8, 9.6, 16); QD.box(g, '#e8243a', -3.6, -6.8, 7.2, 13.6); QD.box(g, '#ffd0c8', -1, -4.6, 2, 8.6); }); }
-  g.globalAlpha = 1;
+// ── 해원맥: 먹빛 칼바람의 날, 붉은 패, 가운데 떨어져 박히는 큰 칼 ──
+(function () {
+var ink = '#100e21', ice = '#bdeeff', white = '#fffde9', red = '#ff344a', gold = '#ffbd55', sheets = [];
+// 칼날, 패, 한 줄기 바람만 한 번 구워 둔다. 바람은 앞뒷면을 뒤집어 겹친다.
+function steel(big) {
+  var cv = document.createElement('canvas'), i;
+  cv.width = 64; cv.height = 64;
+  var g = cv.getContext('2d');
+  var C = { k: ink, n: '#252340', s: '#535e89', b: '#8eadce', w: white, c: ice,
+    r: '#ac122e', f: red, o: '#bb6025', y: gold, h: big ? gold : ice, e: big ? red : '#49749d' };
+  function rows(x, y, art) {
+    art.forEach(function (line, j) {
+      for (var k = 0; k < line.length; k++) if (C[line[k]]) {
+        g.fillStyle = C[line[k]]; g.fillRect(x + k, y + j, 1, 1);
+      }
+    });
+  }
+  rows(0, 0, [
+    '        kkk','       kywyk','       kofok','        kfk','        kyk','        krk','        kfk','        krk','        kyk',
+    'kk     kyyyk     kk','kykk  kkofokk  kkyk','koyykkkyfwfykkkyyok',' kkooyyofffoyyookk','   kkknyoyoynkkk',
+    '    wbskeheknkw','    wbsnkeeknkw','    wcsnkhknnkw','    wcsnkeknnkw','    wbsnkhknncw',
+    '    wbsnkeknscw','    wbsnkeknscw','    wbsnkeknscw','    wbsnkeknscw','    wbsnkeknscw',
+    '    wbsnkeknscw','    wbsnkeknscw','    wbsnkeknscw','    wbsnkkknscw','    wbsnknknscw',
+    '    wbsnknkbsww','    wbsnknbcww','    wbsnnbcww','    wbsnbcww','    wbsbcww','    wbbcww','    wbcww','    wcww','    www','    ww','    w'
+  ]);
+  rows(20, 0, ['   kk','  kyok',' kkkkkk','kyffffok','kyrffrok','kfrwyrfk','kfykwyfk','kfryorfk','kfrwyrfk','kfrfyrfk','krfrfrfk','kyyyyook',' kkkkkk','   yk','  ffrr']);
+  for (i = 0; i < 64; i++) {
+    var u = i / 63, m = sqrt(4 * u * (1 - u)), y = Math.round(8 * m + 6 * u), h = Math.round(m * (5 + 4 * u));
+    g.fillStyle = ink; g.fillRect(i, 44 + y - h, 1, h + 2);
+    g.fillStyle = '#373956'; g.fillRect(i, 44 + y - h, 1, Math.round(h * 0.45));
+    g.fillStyle = big ? '#991337' : '#597293'; g.fillRect(i, 44 + y - Math.round(h * 0.3), 1, Math.round(h * 0.3) + 1);
+    g.fillStyle = big ? red : ice; g.fillRect(i, 44 + y, 1, 1);
+    if (i > 29) { g.fillStyle = big ? gold : white; g.fillRect(i, 43 + y, 1, 1); }
+    if (i > 11 && i < 46) g.fillRect(i, 48 + y, 1, 1);
+  }
+  return cv;
+}
+function gust(g, cv, x, y, r, h, angle) {
+  g.save(); g.translate(x, y); g.rotate(angle); g.scale(r / 32, h);
+  g.drawImage(cv, 0, 42, 64, 20, -32, -10, 64, 20); g.restore();
+}
+function brush(g, p) {
+  var n = +p.a.big;
+  g.save(); g.imageSmoothingEnabled = false;
+  return sheets[n] || (sheets[n] = steel(n));
+}
+X.kind('hw_vortex', { L: 1, ink: true, draw: function (g, p, f, time, V) {
+  var a = p.a; if (a.cut || V.sim.result) return;
+  var q = FD(V, p), cv = brush(g, p), low = DS.ultMotion.compact(V), t = V.calmN ? 0.36 : p.t;
+  var open = V.calmN ? 1 : out(t / a.first), shut = V.calmN ? 0 : u01((p.t - a.last + 0.21) * 5);
+  var r = a.r * (0.57 + 0.43 * out(t / (a.last - 0.16))) * (1 - shut * 0.62);
+  var H = (a.big ? 65 : 54) * (0.55 + 0.45 * open) * (1 - 0.45 * shut);
+  var alpha = fade(f, 0.12, 0.18), i, y, x, z, v, w, m = low ? 3 : 5;
+  g.translate(q[0], q[1] + 7); g.globalAlpha = alpha * 0.4;
+  QD.ball(g, ink, 0, 0, r * 0.9, r * 0.31);
+  // 바람의 뒤쪽은 어둡게, 앞쪽은 한 겹씩 올라가며 밝은 칼날을 드러낸다.
+  for (i = 0; i < m; i++) {
+    v = (i + 0.5) / m; y = -H * v + 2 * sin(i * 2 - t * 9);
+    z = cos(t * 10 - i * 2); w = r * (0.44 + 0.56 * v) * (0.93 + z * 0.1);
+    x = 3 * sin(t * 6 + i * 1.9);
+    g.globalAlpha = alpha * 0.51;
+    gust(g, cv, x, y, w, -w / 34, -0.11);
+    g.globalAlpha = alpha * (0.65 + v * 0.18 + z * 0.16);
+    gust(g, cv, x, y, -w, 0.55 + v * 0.64, -0.13 + sin(t * 10 + i) * 0.16);
+    if (!low && z > -0.5) {
+      g.globalAlpha = alpha * (0.34 + 0.65 * z);
+      gust(g, cv, x - sin(t * 10 - i * 2) * w * 0.6, y - 3, w * 0.62, 0.29, -0.33);
+    }
+  }
+  for (i = 0; i < (low ? 4 : 16); i++) {
+    v = (t * 0.84 + i * 0.618) % 1; z = t * 11 + i * 2.4;
+    g.globalAlpha = alpha * sin(PI * v);
+    g.fillStyle = i % 3 ? ink : a.big ? gold : white;
+    g.fillRect(Math.round(cos(z) * r * (0.65 + v * 0.58)), Math.round(-H * v + sin(z) * 6), 2 + i % 4, 1 + i % 2);
+  }
+  if (a.big) for (i = 0; i < (low ? 3 : 6); i++) {
+    z = t * 7.5 + i * 2.4; w = sin(z); v = (i + 0.5) / (low ? 3 : 6);
+    g.save(); g.globalAlpha = alpha * (0.82 + w * 0.18);
+    g.translate(cos(z) * r * (0.58 + 0.57 * v), -H * v + w * 7);
+    g.rotate(cos(z) * 0.65 - 0.37); g.drawImage(cv, 20, 0, 8, 15, -4, -7, 8, 15); g.restore();
+  }
+  g.restore();
 } });
-// 회오리를 가르고 떨어지는 큰 칼
-X.kind('hw_blade', { L: 1, draw: function (g, p, f, time, V) {
-  var q = FD(V, p), el = f * p.dur, d = X.ease(u01(el / p.hit)), b = el - p.hit, a = 1 - u01((b - 0.3) * 4), s = p.big ? 1.25 : 1, i; if (b < 0) { g.globalAlpha = 0.35 * d; QD.col(g, '#eef0f8', [q[0] - 6, q[1] - 130, q[0] + 6, q[1] - 130, q[0] + 2, q[1] + 6, q[0] - 2, q[1] + 6]); }
-  QD.at(g, q[0], q[1] + 8 - 105 * (1 - d) * (1 - d * 0.2), 0.08, s, function () { g.globalAlpha = a * u01(el * 10); QD.col(g, '#eef0f8', [-7.6, -46, 8.6, -46, 9.6, -12, 0, 3]); QD.col(g, '#0a0a10', [-6, -45, 7, -45, 7.6, -12, 0, 0]); QD.col(g, '#4a4a66', [-6, -45, -1, -45, 0, -2, -5, -14]); QD.box(g, '#0a0a10', -13, -50, 26, 5.4); QD.box(g, '#e8243a', -11.4, -48.8, 22.8, 2.6); QD.box(g, '#0a0a10', -3, -66, 6, 17); QD.box(g, '#e8243a', -1.6, -64, 3.2, 3); QD.box(g, '#e8243a', -1.6, -57, 3.2, 3); });
-  if (b > 0) for (i = 0; i < 9; i++) QD.at(g, q[0], q[1] + 8, i / 9 * PI * 2, 1, function () { var r = (p.big ? 46 : 34) * out(b * 4); g.globalAlpha = a * 0.9; QD.col(g, i % 3 ? '#0a0a10' : '#e8243a', [r, 0, r * 0.3, -4 * (1 - u01(b * 2.4)), r * 0.3, 4 * (1 - u01(b * 2.4))]); }); g.globalAlpha = 1;
+// 첫 박자엔 머리 위에서 날아간 칼, 중간 박자엔 번갈아 올려 벤 궤적.
+X.kind('hw_sweep', { L: 1, ink: true, draw: function (g, p, f, time, V) {
+  var a = p.a; if (a.cut || V.sim.result) return;
+  var q = FD(V, p), cv = brush(g, p), calm = V.calmN, u = calm ? 0.56 : f, s = a.side;
+  if (p.pre) {
+    var k = calm ? 0 : u * u * (3 - u * 2), x = tx(p.ux), y = tx(p.uy) - 21;
+    g.translate(x + (q[0] - x) * k, y + (q[1] - 4 - y) * k - 8 * sin(PI * u));
+    g.globalAlpha = fade(f, 0.22, 0.2); g.scale(s, 1);
+    gust(g, cv, 0, 2, 23, 0.74, -0.32);
+    g.rotate(-1.65 + (calm ? 0 : (u - 1) * 4.3));
+    g.drawImage(cv, 0, 0, 19, 40, -6, -12, 14, 31);
+  } else {
+    g.translate(q[0], q[1] - 3); g.scale(s * (p.i % 2 ? -1 : 1), 1);
+    g.globalAlpha = 1 - f * f;
+    var r = a.r * (0.84 + 0.32 * out(u * 2));
+    gust(g, cv, 0, -7 * u, r, 1.1 - 0.79 * u, -0.48 + u * 0.24);
+    if (!DS.ultMotion.compact(V)) gust(g, cv, 0, 4, r * 0.9, 0.22, -0.36);
+  }
+  g.restore();
+} });
+// 내리치기 직전까지는 칼을 세운다. 땅이 갈라지는 때는 반드시 끝 박자에서 받는다.
+X.kind('hw_blade', { L: 1, ink: true, draw: function (g, p, f, time, V) {
+  var a = p.a; if (a.cut || V.sim.result || (!p.fin && a.done)) return;
+  var q = FD(V, p), cv = brush(g, p), calm = V.calmN, low = DS.ultMotion.compact(V), s = a.big ? 1.67 : 1.46;
+  var t = calm ? 0.35 : f, d = p.fin ? 1 : calm ? 0.66 : u01((t - 0.43) / 0.57);
+  var angle = (calm ? 0.43 : 0.71 - 0.28 * d) * -a.side;
+  s *= 0.61 + 0.39 * d;
+  g.translate(q[0], q[1] + 8); g.globalAlpha = p.fin ? u01((1 - f) * 2) : u01(f * 4);
+  g.save(); g.rotate(angle); g.scale(a.side * s, s);
+  g.translate(0, -17 * (1 - d * d));
+  g.drawImage(cv, 0, 0, 19, 40, -5, -40, 19, 40);
+  g.restore();
+  if (p.fin) {
+    var r = (a.r + 6) * out(t * 3.2);
+    for (var i = -1; i <= 1; i += 2) {
+      g.save(); g.scale(i, 1);
+      gust(g, cv, r * 0.54, -r * 0.28, r * 0.57, 1.16 * (1 - t), -0.58);
+      if (!low) gust(g, cv, r * 0.37, -r * 0.41, r * 0.42, 0.64 * (1 - t), -0.96);
+      if (a.big && !low) {
+        g.translate(r * 0.71, -r * sin(PI * t) * 0.76);
+        g.rotate(0.8 + 4 * t);
+        g.drawImage(cv, 20, 0, 8, 15, -4, -7, 8, 15);
+      }
+      g.restore();
+    }
+    if (!calm) for (var j = 0; j < (low ? 6 : 22); j++) {
+      var dx = hs(j, 7) * 2 - 1, dy = hs(j, 13), w = 2 + j % 4;
+      g.fillStyle = j % 2 ? ink : a.big ? red : ice;
+      g.fillRect(Math.round(r * dx), Math.round(-dy * r * (1 - t) + t * t * 23), w, w - 1);
+    }
+    var h = 1 - t;
+    g.fillStyle = a.big ? gold : ice; g.fillRect(-9 * h, -3, 18 * h, 6);
+    g.fillStyle = white; g.fillRect(-r * 0.9, -1, r * 1.8, 2 * h); g.fillRect(-1, -16 * h, 2, 23 * h);
+  }
+  g.restore();
 } });
 [false, true].forEach(function (big) {
-  var S = DS.SKILLS[DS.wiUlt('haewonmaek', big)], B = S.beats, n = B.length;
+  var B = DS.SKILLS[DS.wiUlt('haewonmaek', big)].beats, n = B.length;
   K.reg('haewonmaek', big, { motion: big ? '붉은 패가 섞인 칼바람으로 넓게 쓸기' : '칼바람 회오리로 가두고 내리베기',
-    cast: function (c) { QD.open(c); c.dim(B[n - 1] + 0.6).sfx('whirl'); c.q = QD.tgt(c); c.fx('hw_vortex', QD.on(c.q, { r: big ? 40 : 27, big: big, at: B.slice(0, n - 1), dur: B[n - 1] + 0.04 })); var self = c; c.at(B[n - 1] - 0.26, function () { self.fx('hw_blade', QD.on(self.q, { big: big, hit: 0.26, dur: 0.95 })); }); },
+    cast: function (c) {
+      QD.open(c); c.dim(B[n - 1] + 0.6).sfx('whirl');
+      var a = DS.ultMotion.bindCast(c, 'hw', null, { big: big, first: B[0], last: B[n - 1], r: big ? 40 : 27, side: c.s });
+      var q = QD.tgt(c), id = DS.ultMotion.castTarget(c);
+      if (id != null) q.id = id;
+      c.fx('hw_vortex', QD.on(q, { a: a, dur: a.last + 0.04 }));
+      c.fx('hw_sweep', QD.on(q, { a: a, pre: true, ux: c.ux, uy: c.uy, dur: a.first }));
+    },
     beat: function (c, i, L) {
-      if (!L) { c.hits(function (x, y) { c.burst(x, y, ['#2a2a3a', '#e8e8f0'], c.lite ? 1 : 2, { spd: 50, up: 20, life: 0.3 }); }, 8); c.sfx('slash'); return; }
+      if (!c.ids || !c.ids.length) return;
+      var q = QD.tgt(c), a = c.hw;
+      if (!L) {
+        c.fx('hw_sweep', QD.on(q, { a: a, i: i, dur: 0.23 }));
+        if (i === n - 2) c.fx('hw_blade', QD.on(q, { a: a, dur: a.last - B[i] }));
+        c.hits(function (x, y) { c.burst(x, y, ['#2a2a3a', '#e8e8f0'], c.lite ? 1 : 2, { spd: 50, up: 20, life: 0.3 }); }, 8); c.sfx('slash'); return;
+      }
+      a.done = true;
+      c.fx('hw_blade', QD.on(q, { a: a, fin: true, dur: 0.55 }));
       c.hits(function (x, y) { c.burst(x, y, ['#0a0a10', '#e8243a', '#e8e8f0'], c.lite ? 3 : 6, { spd: 70, up: 30, life: 0.45 }); }, 6); c.boom('slam').shake(0.26).stop(0.05);
-    } });
+    },
+    cancel: function (c) { DS.ultMotion.cancelCast(c); }
+  });
 });
+})();
 
 // ── 라이: 발밑에서 번지는 핏빛 진, 그 위에 무릎 꿇는 적의 그림자 ──
 X.kind('rai_field', { L: 0, draw: function (g, p, f, time, V, x, y) {

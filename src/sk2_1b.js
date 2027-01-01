@@ -174,23 +174,174 @@ if (!X || !U || !Q.b) return;
 var sin = Math.sin, cos = Math.cos, PI = Math.PI, max = Math.max, min = Math.min, hs = X.hs, u01 = U.u01, out = U.out, frame = U.frame, lens = U.lens, W = '#ffffff', F = U.follow, G = Q.b;
 var poly = G.poly, col = G.col, box = G.box, ball = G.ball, ring = G.ring, at = G.at, star = G.star, band = G.band, env = G.env, bolt = G.bolt, open = G.open, tgt = G.tgt, on = G.on, bang = G.bang, chips = G.chips, both = G.both, stOf = G.stOf;
 // ───────── 호크스 ─────────
-var EA = { r: '#ff4038', d: '#8a1420', l: '#ff9a80', w: '#fff0e6', y: '#ffd84a' };
-function plume(g, L, w) { g.fillStyle = EA.d; lens(g, -L * 0.56, L * 0.56, w * 1.5); g.fill(); g.fillStyle = EA.r; lens(g, -L / 2, L / 2, w * 1.15); g.fill(); g.fillStyle = EA.l; poly(g, [-L * 0.4, 0, L * 0.36, -w * 0.45, L * 0.45, 0]); g.fillStyle = EA.w; g.fillRect(-L * 0.62, -0.5, L * 1.05, 1); }
-// 등에서 떨어져 나온 깃이 저마다 다른 적에게 갔다가 되돌아와 날개가 된다
-X.kind('ea_plumes', { L: 1, draw: function (g, p, f, time, V) {
-  var el = f * p.dur, me = F(V, p), x0 = me[0], y0 = me[1] - 12, a = env(el, p.dur, 0.08, 0.2), i, n = p.to.length * (p.lean ? 1 : 2), T0 = p.at[0], T1 = p.at[1], t = V.calmN ? 0.2 : el;
-  for (i = 0; i < n; i++) { var T = p.to[i % p.to.length], w = V.vu[T[2]], tx = (w ? w.x : T[0]) * 16 + 8, ty = (w ? w.y : T[1]) * 16 - 3, s = i % 2 ? 1 : -1, hx = x0 + s * (12 + (i >> 1) * 5), hy = y0 - 16 - (i % 5) * 5 + 2 * sin(t * 7 + i), X0, Y0, r, q; if (el < T0) { q = X.ease(u01((el - T0 + 0.2 + (i % 3) * 0.02) / 0.18)); X0 = hx + (tx - hx) * q; Y0 = hy + (ty - hy) * q; r = q > 0.02 ? Math.atan2(ty - hy, tx - hx) : -PI / 2 + s * 0.6; if (q > 0.05) { g.globalAlpha = a * 0.45; g.fillStyle = EA.l; at(g, X0, Y0, r, 1, function () { lens(g, -38 * q, 0, 2); g.fill(); }); } }
-    else { q = X.ease(u01((el - T1 + 0.24) / 0.3)); var bx = tx + s * 26 * sin(PI * q), by = ty - 12 * sin(PI * q); X0 = bx + (x0 + s * 8 - bx) * q; Y0 = by + (y0 - by) * q; r = q < 0.03 ? Math.atan2(ty - y0, tx - x0) : Math.atan2(y0 - ty, x0 - tx) + s * 0.4; }
-    at(g, X0, Y0, r, 1, function () { g.globalAlpha = a; plume(g, 17, 2.8); }); }
-  var b = el - T1 - 0.02; if (b > 0) { g.globalAlpha = a; for (i = 0; i < 10; i++) { var k = i % 2 ? 1 : -1, j = i >> 1; at(g, x0 + k * 4, y0 + 2, (k > 0 ? 0 : PI) - k * (0.9 - j * 0.32) * out(b * 6), 1, function () { g.translate(14 + j * 1.5, 0); plume(g, 26 - j * 2, 3.4); }); } } g.globalAlpha = 1;
+var EA = { d: '#480e32', b: '#aa0a37', r: '#fa203f', l: '#ff7759', y: '#ffcb56', w: '#fff9da' };
+// 깃판의 갈라진 결, 휜 깃대와 칼끝을 한 번만 찍고, 날아갈 때는 같은 그림의 방향만 바꾼다.
+function eaInk() {
+  var rows = ['             ddd ddddddd', '         dd ddllldlllyyyydd', '      dddlldllrrllrrryywd', '     dllrrllrrrrrryyyydd', '    dlrrrrrrryywwwrrdd', '   ddrrryywwwlrrrbdd', 'dyyyywwwlrbrrdbbdd', ' ddddbbrddbbd dd', '      dbd dd', '      dd'];
+  var cv = document.createElement('canvas'), i, j, g;
+  cv.width = 27; cv.height = rows.length; g = cv.getContext('2d');
+  for (j = 0; j < rows.length; j++) for (i = 0; i < rows[j].length; i++) if (EA[rows[j][i]]) box(g, EA[rows[j][i]], i, j, 1, 1);
+  return EA.quill = cv;
+}
+function plume(g, x, y, a, len, h) {
+  g.save(); g.translate(Math.round(x), Math.round(y)); g.rotate(a); g.imageSmoothingEnabled = false;
+  g.drawImage(EA.quill || eaInk(), -len / 2, -h / 2, len, h); g.restore();
+}
+function eaStar(g, x, y, r) {
+  if (r < 1) return;
+  x = Math.round(x); y = Math.round(y); r = Math.round(r);
+  box(g, EA.y, x - 1, y - 1, 3, 3);
+  box(g, EA.w, x - r, y, 2 * r + 1, 1); box(g, EA.w, x, y - r, 1, 2 * r + 1);
+}
+// 같은 포물선에서 깃, 깃 끝의 각도, 남은 선을 뽑아 적이 옮겨도 서로 떨어지지 않는다.
+function eaFlight(g, x, y, X1, Y1, dx, dy, q, len, slim) {
+  var i, v, b, pts = [], n = slim ? 3 : 7, px, py;
+  for (i = 0; i <= n; i++) {
+    v = max(0, q - (1 - i / n) * 0.68); b = 4 * v * (1 - v);
+    px = x + (X1 - x) * v + dx * b; py = y + (Y1 - y) * v + dy * b;
+    pts.push([px, py]);
+  }
+  if (!slim) { g.fillStyle = EA.b; band(g, pts, function (t) { return t * 2; }); }
+  g.fillStyle = EA.y; band(g, pts, function (t) { return t * 0.94; });
+  b = 4 - 8 * q; plume(g, px, py, Math.atan2(Y1 - y + b * dy, X1 - x + b * dx), len, len * 0.4);
+}
+// 멈칫하는 동안에도 칼끝은 실제로 맞은 박자부터 다시 센다.
+function eaTime(p, V) {
+  var start = p.hit < 0 ? 0 : p.at[p.hit], limit = p.at[p.hit + 1];
+  return min(limit ? limit - 0.001 : p.dur, start + max(0, V.gclk - p.mark));
+}
+// 첫 박자에 적을 스쳐 양옆으로 갈라진 깃이 둘째 박자에 다시 적을 지나 날개로 접힌다.
+X.kind('ea_plumes', { L: 1, ink: true, draw: function (g, p, f, time, V) {
+  var el = eaTime(p, V), me = F(V, p), x = me[0], y = me[1] - 8, a = env(el, p.dur, 0.09, 0.24), calm = V.calmN, slim = calm || V.lite || V.lowFx, i, n = p.to.length,
+    b = el - p.at[0], end = el - p.at[1], wings = u01((end - 0.13) * 7);
+  g.globalAlpha = a;
+  if (wings < 1) for (i = 0; i < n * (slim ? 1 : 2); i++) {
+    var j = i % n, s = (j + (i >= n ? 1 : 0)) % 2 ? 1 : -1, T = F(V, p.to[j]), tx = T[0], ty = T[1] - 6,
+      hx = x + s * (12 + j * 5), hy = y - 23 + j * 4, q = u01((b + 0.3 - j * 0.018) / (0.3 - j * 0.018)),
+      fan = s * (9 + j), lift = s * 8, r = calm ? 0 : out(b * 7) * u01(-end * 5);
+    g.globalAlpha = a * (1 - wings);
+    if (b < 0) {
+      if (q && !calm) eaFlight(g, hx, hy, tx, ty, fan, -9, q * q, 20, slim);
+      else plume(g, hx, hy, -PI / 2 + s * 0.64, 20, 8);
+    } else if (end < 0) {
+      plume(g, tx + fan * r, ty + lift * r, (s > 0 ? PI : 0) + 0.57 + (calm ? 0 : 0.3 * sin(b * 7)), 16, 6);
+      if (i < n) eaStar(g, tx, ty, 8 - 48 * b);
+    } else if (!calm) {
+      eaFlight(g, tx, ty, x + s * 15, y - 11 + 4 * j, -fan, lift, u01(end * 4.6), 18, slim);
+      if (i < n) eaStar(g, tx, ty, 9 - 42 * end);
+    }
+  }
+  if (wings) for (i = 0; i < (slim ? 8 : 12); i++) {
+    var side = i % 2 ? 1 : -1, k = i >> 1, z = (-0.83 + k * (slim ? 0.47 : 0.32)) * (calm ? 1 : out(wings));
+    g.globalAlpha = a * wings;
+    plume(g, x + side * (5 + (19 - k) * cos(z)), y + (18 - k) * sin(z), side > 0 ? z : PI - z, 32 - k * 3, 9);
+    if (k === 0) eaStar(g, x + side * 27, y - 24, 6 * (1 - wings));
+  }
+  g.globalAlpha = 1;
 } });
-// 각성: 깃이 붉은 원을 그리며 가두고, 긴 깃 두 자루가 그 안을 엇갈려 가른다
-X.kind('ea_cage', { L: 1, draw: function (g, p, f, time, V, x, y) { var el = f * p.dur, a = env(el, p.dur, 0.12, 0.2), i, n = p.lean ? 12 : 22, t = V.calmN ? 0.3 : el, D = p.at, fall = X.ease(u01((el - D[3] + 0.2) / 0.2)); for (i = 0; i < n; i++) { var z = i / n * PI * 2 + t * 3.4, R = p.r * (1 - 0.75 * fall * (i % 2 ? 1 : 0.6)); at(g, x + cos(z) * R, y - 6 + sin(z) * R * 0.62 - 22 * sin(PI * fall), z + PI / 2 + fall * 1.2, 1, function () { g.globalAlpha = a; plume(g, 19, 3); }); } [1, 2].forEach(function (k) { var b = el - D[k]; if (b < -0.1 || b > 0.35) return; var q = u01((b + 0.1) / 0.12), s = k === 1 ? 1 : -1; at(g, x, y - 6, s * 0.5, [s, 1], function () { g.globalAlpha = a * (1 - u01((b - 0.05) * 3.4)); g.fillStyle = EA.d; lens(g, -p.r * 1.35, -p.r * 1.35 + p.r * 2.7 * q, 11); g.fill(); g.fillStyle = EA.r; lens(g, -p.r * 1.3, -p.r * 1.3 + p.r * 2.6 * q, 7); g.fill(); g.fillStyle = EA.w; lens(g, -p.r * 1.2, -p.r * 1.2 + p.r * 2.4 * q, 2.6); g.fill(); g.translate(-p.r * 1.3 + p.r * 2.6 * q, 0); plume(g, 46, 6); }); }); g.globalAlpha = 1; } });
-X.kind('ea_guard', { L: 1, draw: function (g, p, f, time, V) { var q = F(V, p), a = env(f * p.dur, p.dur, 0.2, 0.2), t = V.calmN ? 0 : time; at(g, q[0] + 9, q[1] - 7 + 1.5 * sin(t * 4), -PI / 2 + 0.12, 1, function () { g.globalAlpha = a; plume(g, 22, 4.2); }); g.globalAlpha = 1; } });
-X.kind('ea_block_go', { L: 1, draw: function (g, p, f, time, V, x, y) { var i; for (i = 0; i < 7; i++) at(g, x + 9 + cos(i) * 26 * out(f), y - 8 + sin(i * 1.3) * 20 * out(f) + 14 * f * f, i + f * 4, 1, function () { g.globalAlpha = 1 - f; plume(g, 9, 2); }); g.fillStyle = EA.w; g.globalAlpha = 1 - f; star(g, x + 9, y - 8, 18 * (1 - f)); g.globalAlpha = 1; } });
+// 깃칼 둘이 서로 마주 보고 뽑힌다. 베는 쪽에만 끊긴 빛의 자국을 남긴다.
+function eaCut(g, x, y, s, r, b, a, calm) {
+  if (b > 0.33 || b < -0.75) return;
+  var q = calm ? (b < 0 ? 0 : 1) : u01(0.5 + b * 3.6), len = 46 * out((b + 0.75) * 3.5), reach = r * 1.36;
+  g.save(); g.translate(x, y); g.rotate(s * 0.51); g.scale(s, 1);
+  g.globalAlpha = a * u01((0.33 - b) * 4);
+  if (q) {
+    var x0 = -reach, dx = 2 * reach * q, k = 1 - u01(b * 3);
+    g.fillStyle = EA.d; lens(g, x0, x0 + dx, 12 * k); g.fill();
+    g.fillStyle = EA.r; lens(g, x0, x0 + dx, 9 * k); g.fill();
+    g.fillStyle = EA.w; lens(g, x0, x0 + dx, 3 * k); g.fill();
+    for (var i = 3; i < dx - 4; i += 6) {
+      var h = Math.round(9 * sin(i * PI / dx) * k);
+      box(g, EA.y, x0 + i, -h, 4, 1); box(g, EA.l, x0 + i - 3, h, 3, 1);
+    }
+  }
+  var X1 = reach * (2 * q - 1) * 0.84;
+  plume(g, X1, 0, 0.15, len, 13); eaStar(g, X1 + len * 0.43, 0, 6);
+  g.restore();
+}
+X.kind('ea_cage', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var el = eaTime(p, V), D = p.at, calm = V.calmN, slim = calm || V.lite || V.lowFx, a = env(el, p.dur, 0.14, 0.22), i, n = slim ? 10 : 16,
+    b = el - D[3], grow = calm ? 1 : out(el / D[0]), R = p.r * grow, fall = u01((b + 0.29) / 0.29), phase = calm ? 0 : min(el, D[3] - 0.29) * 2.1;
+  y -= 7;
+  if (fall < 1) {
+    g.globalAlpha = a * (1 - fall);
+    g.fillStyle = EA.b; ring(g, x, y, R + 2, R * 0.62 + 2, 3);
+    g.fillStyle = EA.y; ring(g, x, y, R, R * 0.62, 1);
+    g.globalAlpha = a;
+    for (i = 0; i < n; i++) {
+      var z = i * PI * 2 / n + phase, X0 = x + cos(z) * R, Y0 = y + sin(z) * R * 0.62;
+      if (fall && !calm) {
+        var T = F(V, p.to[i % p.to.length]);
+        eaFlight(g, X0, Y0, T[0], T[1] - 5, cos(z) * 12, -17, fall * fall, 17, slim);
+      } else {
+        plume(g, X0, Y0, Math.atan2(cos(z) * 0.62, -sin(z)) + 0.64, 20, 8);
+        if (!(i % 4)) eaStar(g, X0, Y0, 4);
+      }
+    }
+  }
+  eaCut(g, x, y, 1, p.r, el - D[1], a, calm);
+  eaCut(g, x, y, -1, p.r, el - D[2], a, calm);
+  // 마지막에 고리를 이루던 긴 깃이 안쪽을 향해 한꺼번에 꽂힌다.
+  if (b >= 0) for (i = 0; i < (slim ? 6 : 12); i++) {
+    var ang = PI * 2 * i / (slim ? 6 : 12) + 0.15, k0 = calm ? 0.5 : out(b * 5),
+      d = min(p.r, 44) * (0.86 - k0 * 0.29) + (i % 2 ? 0 : 4),
+      dx = cos(ang), dy = sin(ang), px = x + d * dx, py = y + d * dy * 0.8;
+    g.globalAlpha = a;
+    plume(g, px, py, ang + PI + 0.34, i % 2 ? 22 : 29, 10);
+    if (!slim) {
+      g.save(); g.translate(px, py); g.rotate(ang);
+      box(g, EA.y, -13, -1, 21, 2); box(g, EA.w, -17, -1, 19, 1);
+      box(g, EA.w, 13 + Math.round(k0 * 7), 0, 4, 1);
+      g.restore();
+    }
+  }
+  if (b >= 0) for (i = 0; i < p.to.length; i++) {
+    var P = F(V, p.to[i]), k = calm ? 0.45 : out(b * 4);
+    g.globalAlpha = a;
+    eaStar(g, P[0], P[1] - 3, 11 * (1 - k));
+  }
+  g.globalAlpha = 1;
+} });
+X.kind('ea_guard', { L: 1, ink: true, draw: function (g, p, f, time, V) {
+  var q = F(V, p), s = V.vu[p.tid] && V.vu[p.tid].u && V.vu[p.tid].u.face < 0 ? -1 : 1, x = q[0] + s * 9, y = q[1] - 7 + (V.calmN ? 0 : 1.5 * sin(time * 4));
+  g.globalAlpha = env(f * p.dur, p.dur, 0.2, 0.2); plume(g, x, y, -PI / 2 + s * 0.28, 22, 8);
+  eaStar(g, x - s, y + 6, 4); g.globalAlpha = 1;
+} });
+X.kind('ea_block_go', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  g.globalAlpha = 1 - f;
+  if (!V.calmN) for (var i = 0; i < (V.lite || V.lowFx ? 3 : 7); i++) plume(g, x + cos(i) * 26 * out(f), y - 8 + sin(i * 1.3) * 20 * out(f) + 14 * f * f, i + f * 4, 9, 4);
+  eaStar(g, x, y - 8, 16 * (1 - f)); g.globalAlpha = 1;
+} });
 both(function (big) { K.reg('earhart', big, { motion: big ? '깃으로 가두고 두 깃칼로 가르기' : '깃을 흩어 보냈다가 날개로 거두기',
-  cast: function (c) { open(c).dim(c.Z + 0.3).castPose(EA.r).pose('rise', 0.5, 5).sfx('swoosh'); var T = []; (c.tiles || []).forEach(function (q) { var id = null; for (var k in c.V.vu) { var w = c.V.vu[k]; if (w && w.u && w.u.x === q[0] && w.u.y === q[1] && w.u.side !== c.u.side) id = w.u.id; } T.push([q[0], q[1], id]); }); if (!T.length) T.push([c.cx, c.cy, null]); if (big) { var mx = 0, my = 0, r = 30; T.forEach(function (q) { mx += q[0] / T.length; my += q[1] / T.length; }); T.forEach(function (q) { r = max(r, Math.sqrt((q[0] - mx) * (q[0] - mx) + (q[1] - my) * (q[1] - my)) * 16 + 18); }); c.m = [mx, my]; c.fx('ea_cage', { x: mx, y: my, r: min(74, r), at: c.T, lean: c.lite, dur: c.Z + 0.45 }); } else c.fx('ea_plumes', on({ id: c.u.id, x: c.ux, y: c.uy }, { to: T.slice(0, 6), at: c.T, lean: c.lite, dur: c.Z + 0.6 })); },
-  beat: function (c, i, L) { c.boom(big && (i === 1 || i === 2) ? 'slash' : 'arrow').shake(L ? 0.24 : 0.16).stop(0.03); chips(c, [EA.r, EA.w, EA.l], 4); if (big && L) bang(c, true, 'arrow', c.m[0], c.m[1], EA.w, [EA.r, EA.l, EA.w], -PI / 2, 3); } }); });
+  cast: function (c) {
+    open(c).dim(c.Z + 0.3).castPose(EA.r).pose('rise', 0.5, 5).sfx('swoosh');
+    if (c.v) { c.eaPose = c.v.skp; if (c.mine && c.on) c.eaDim = c.V.ultDim; }
+    var T = [], r = 30;
+    (c.tiles || []).forEach(function (q) {
+      var id = null;
+      for (var k in c.V.vu) {
+        var w = c.V.vu[k]; if (w && w.u && w.u.x === q[0] && w.u.y === q[1] && w.u.side !== c.u.side) id = w.u.id;
+      }
+      T.push(on({ id: id, x: q[0], y: q[1] }, {}));
+      r = max(r, Math.sqrt((q[0] - c.cx) * (q[0] - c.cx) + (q[1] - c.cy) * (q[1] - c.cy)) * 16 + 18);
+    });
+    if (!T.length) T.push(on(tgt(c), {}));
+    c.m = [c.cx, c.cy];
+    var o = { mark: c.V.gclk, hit: -1, to: T.slice(0, 6), at: c.T, dur: c.Z + (big ? 0.45 : 0.6), battleOnly: true };
+    if (big) { o.x = c.cx; o.y = c.cy; o.r = min(74, r); c.ea = c.fx('ea_cage', o); }
+    else c.ea = c.fx('ea_plumes', on({ id: c.u.id, x: c.ux, y: c.uy }, o));
+  },
+  cancel: function (c) {
+    if (c.ea) c.ea.t = c.ea.dur;
+    if (c.eaDim && c.V.ultDim === c.eaDim) c.V.ultDim = null;
+    if (c.eaPose && c.v.skp === c.eaPose) c.v.skp = null;
+  },
+  beat: function (c, i, L) {
+    if (c.ea) { c.ea.hit = i; c.ea.mark = c.V.gclk; }
+    c.boom(big && (i === 1 || i === 2) ? 'slash' : 'arrow').shake(L ? 0.24 : 0.16).stop(0.03);
+    chips(c, [EA.r, EA.w, EA.l], c.calm ? 1 : 4);
+    if (big && L) bang(c, true, 'arrow', c.m[0], c.m[1], EA.w, [EA.r, EA.l, EA.w], -PI / 2, 3);
+  } }); });
 
 // ───────── 스모커 ─────────
 var HO = { w: '#f4f7fb', m: '#c4ccd8', d: '#7a8494', r: '#ff4a2a', y: '#ffc46a', k: '#2a2e38' };

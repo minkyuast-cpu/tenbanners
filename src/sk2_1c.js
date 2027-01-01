@@ -289,15 +289,145 @@ both(function (big) { K.reg('endeavor', big, { motion: big ? '해처럼 타올�
   beat: function (c, i, L) { var n = big ? 3 : 3, end = i >= n, h = end ? 2 : i; c.fx('en_jet', { x: c.ux, y: c.uy, a: c.a0, len: end ? c.S.len : c.S.len * (0.72 + 0.1 * i), w: end ? 19 : 9 + i * 2.5, h: h, dur: end && !big ? 0.75 : 0.42 }); c.boom('fire').shake(end ? 0.3 : 0.16).stop(end ? 0.05 : 0.02); chips(c, HEAT[h], 4); if (L) { bang(c, big, 'boom', c.cx, c.cy, EN.w, [EN.o, EN.y, EN.w], c.a0, 1); c.fx('stain', { x: c.cx, y: c.cy + 0.3, r: 40, c: EN.k, c2: EN.o, dur: 1.8 }); } } }); });
 
 // ───────── 광개토대왕 ─────────
-var GW = { r: '#e0503a', d: '#5a1c14', k: '#1c2028', s: '#7a869c', l: '#c8d2e0', y: '#ffd98a' };
-function charger(g) { g.fillStyle = GW.k; g.beginPath(); g.moveTo(-19, 8); g.lineTo(-16, -4); g.quadraticCurveTo(-4, -10, 9, -6); g.lineTo(15, -17); g.lineTo(25, -12); g.lineTo(23, -7); g.lineTo(17, -5); g.lineTo(16, 3); g.lineTo(26, 9); g.lineTo(22, 11); g.lineTo(11, 5); g.lineTo(-7, 6); g.lineTo(-21, 14); g.lineTo(-24, 11); g.closePath(); g.fill(); g.fillStyle = GW.s; poly(g, [-15, 4, -13, -2, 8, -4, 15, -14, 22, -11, 15, -6, 13, 3]); g.fillStyle = GW.k; poly(g, [-8, -5, -7, -21, 5, -21, 6, -5]); g.fillStyle = '#5c667c'; poly(g, [-6, -7, -5, -19, 3.6, -19, 4.4, -7]); g.fillStyle = GW.r; g.fillRect(-5, -11, 9.4, 1.6); ball(g, GW.k, 0, -25, 5.4); ball(g, GW.s, 0, -25, 4.2); g.fillStyle = GW.r; poly(g, [-2, -29, -12, -33, -8, -26]); g.fillStyle = GW.k; g.fillRect(-9, -14, 50, 2.6); g.fillStyle = GW.y; poly(g, [40, -16, 49, -12.7, 40, -9.4]); }
-// 붉은 네모 금이 바깥으로 번진다. 네 모서리에 깃발이 선다
-X.kind('gw_land', { L: 0, draw: function (g, p, f, time, V, x, y) { var el = f * p.dur, a = env(el, p.dur, 0.2, 0.6), i, R = 0; p.at.forEach(function (T, k) { R += (p.rs[k] - (k ? p.rs[k - 1] : 0)) * X.ease(u01((el - T + 0.12) / 0.24)); }); if (R < 2) R = 5 * u01(el * 5); var Ry = R * 0.68; g.globalAlpha = a * 0.24; box(g, GW.r, x - R, y + 5 - Ry, R * 2, Ry * 2); g.globalAlpha = a; [[GW.d, 4.4], [GW.r, 2.6], [GW.y, 0.9]].forEach(function (C) { var w = C[1]; g.fillStyle = C[0]; g.fillRect(x - R - w / 2, y + 5 - Ry - w / 2, R * 2 + w, w); g.fillRect(x - R - w / 2, y + 5 + Ry - w / 2, R * 2 + w, w); g.fillRect(x - R - w / 2, y + 5 - Ry, w, Ry * 2); g.fillRect(x + R - w / 2, y + 5 - Ry, w, Ry * 2); }); for (i = 0; i < 4; i++) { var X0 = x + (i % 2 ? R : -R), Y0 = y + 5 + (i > 1 ? Ry : -Ry), wv = 2 * sin(el * 8 + i); box(g, GW.k, X0 - 1, Y0 - 25, 2, 26); col(g, GW.r, [X0 + 1, Y0 - 25, X0 + 15 + wv, Y0 - 21, X0 + 1, Y0 - 15]); } g.globalAlpha = 1; } });
-X.kind('gw_charge', { L: 1, draw: function (g, p, f, time, V, x, y) { var el = f * p.dur, i, n = p.n, q = X.ease(u01(el / (p.dur * 0.75))), a = 1 - u01((f - 0.7) * 3.4); for (i = 0; i < n; i++) { var z = i / n * PI * 2 + p.sd, r = 8 + p.r * q, X0 = x + cos(z) * r, Y0 = y + sin(z) * r * 0.68, s = cos(z) < -0.05 ? -1 : 1, k; for (k = 1; k < 4; k++) { g.globalAlpha = a * (0.5 - k * 0.12); ball(g, '#c9b48c', X0 - cos(z) * k * 12, Y0 + 9 - sin(z) * k * 8, 7 - k, 4.6 - k * 0.6); } at(g, X0, Y0 - 3 * Math.abs(sin(el * 18 + i)), s * sin(z) * 0.45, [s * p.sz, p.sz], function () { g.globalAlpha = a; charger(g); }); } g.globalAlpha = 1; } });
-X.kind('gw_stele', { L: 1, draw: function (g, p, f, time, V, x, y) { var el = f * p.dur, a = env(el, p.dur, 0.08, 0.6), up = u01(el * 4); up = up * up; at(g, x, y - 14 - 70 * (1 - up), 0, 1, function () { g.globalAlpha = a * 0.92; col(g, GW.k, [-13, 6, -15, -46, -8, -57, 9, -55, 15, -44, 13, 6]); col(g, '#6a6e78', [-11, 5, -12.6, -45, -6.6, -54, 7.6, -52, 12.4, -43, 11, 5]); col(g, '#9aa0ac', [-10, 3, -11.4, -44, -6, -51, -3, -50, -4, 3]); }); g.globalAlpha = 1; } });
+var GW = { r:'#e9342f', d:'#7b1427', k:'#25172b', s:'#596476', l:'#c0d9e4', y:'#ffbb41', w:'#fff5af' };
+// 제비꼬리 깃발의 해 무늬가 찌그러지지 않게 한다. 천이 다 펴진 뒤에도 끝자락 두 폭만 따로 물결친다.
+function gwBanner(g,x,y,s,h,t,big,lite) {
+  var w = Math.round(1.6*sin(t)), v = Math.round(2*sin(t-1)), c = big ? GW.y : GW.r;
+  g.save(); g.translate(x,y); g.scale(s,1);
+  box(g,GW.k,-4,-2,9,4); box(g,c,-3,-2,7,2);
+  box(g,GW.k,-1,-h,3,h); box(g,GW.y,0,-h,1,h-3);
+  g.translate(0,-h);
+  box(g,GW.k,-2,-3,5,6); box(g,GW.y,-1,-4,3,6); box(g,GW.w,0,-6,1,6);
+  box(g,GW.k,1,1,14,14); box(g,GW.d,2,2,12,12);
+  box(g,GW.r,3,2,9,10); box(g,c,2,2,12,1); box(g,c,2,13,12,1);
+  box(g,GW.k,13,w+1,6,14); box(g,GW.r,13,w+2,5,12);
+  box(g,c,17,v+1,5,4); box(g,c,17,v+10,5,4);
+  if (!lite) {
+    box(g,GW.r,19,v,6,2); box(g,GW.d,19,v+13,5,2);
+    box(g,'#ff7540',3,3,2,9); box(g,GW.d,11,3,2,10);
+    if (big) { box(g,GW.k,4,6,12,3); box(g,GW.y,5,5,9,1); }
+  }
+  box(g,GW.y,6,6,6,4); box(g,GW.y,7,5,4,6); box(g,GW.w,8,6,2,3);
+  g.restore();
+}
+// 각성 때 펼친 해의 날개가 마지막에 비석에 새겨진다.
+function gwSun(g,x,y,wing) {
+  var i,s;
+  for (s=-1;s<=1;s+=2) for (i=0;i<3;i++) {
+    var w = Math.round((17-4*i)*wing);
+    box(g,GW.k,x+s*4,y-6+4*i,s*(w+1),4);
+    box(g,GW.y,x+s*4,y-6+4*i,s*w,3);
+    box(g,GW.w,x+s*4,y-6+4*i,s*w,1);
+  }
+  box(g,GW.d,x-7,y-4,15,9); box(g,GW.d,x-4,y-7,9,15);
+  box(g,GW.y,x-6,y-3,13,7); box(g,GW.y,x-4,y-5,9,11);
+  box(g,GW.r,x-4,y-2,9,5); box(g,GW.r,x-2,y-4,5,9); box(g,GW.w,x-2,y-3,3,2);
+}
+// 성가퀴가 솟는 국경선. 다음 박자가 실제로 올 때까지 마지막 너비에 멈춘다.
+X.kind('gw_land',{L:0,ink:true,draw:function(g,p,f,time,V,x,y){
+  var t=p.t, a=env(t,p.dur,.16,.56), q=V.calmN?1:out((t-p.start)*5);
+  var r=Math.round(p.from+(p.to-p.from)*q), h=Math.round(r*.68), i,j,s;
+  x=Math.round(x); y=Math.round(y)+5;
+  g.globalAlpha=a*.2; box(g,GW.r,x-r,y-h,2*r,2*h);
+  g.globalAlpha=a;
+  for (i=-2;i<=0;i++) {
+    var w=1-2*i, c=i===-2?GW.k:i===-1?GW.r:p.big?GW.w:GW.y;
+    for (s=-1;s<=1;s+=2) {
+      box(g,c,x-r+i,y+s*h+i,2*r+w,w);
+      box(g,c,x+s*r+i,y-h+i,w,2*h+w);
+    }
+  }
+  if (!p.lite && p.start) for (s=-1;s<=1;s+=2) {
+    for (j=-r+6;j<r-5;j+=8) {
+      box(g,GW.d,x+j,y+s*h,5,s*5); box(g,GW.y,x+j+1,y+s*h,3,s*4);
+    }
+    for (j=-h+6;j<h-5;j+=8) {
+      box(g,GW.d,x+s*r,y+j,s*5,5); box(g,GW.y,x+s*r,y+j+1,s*4,3);
+    }
+  }
+  for (i=0;i<(p.start?4:p.big?0:2);i++) {
+    s=i%2?1:-1;
+    g.globalAlpha=a*(p.start && (p.big || i>=2)?u01((t-.55)*7):1);
+    gwBanner(g,x+s*r,y+(i<2?-h:h),s,Math.round((i<2?21:29)*(V.calmN?1:out(t*3))),V.calmN?0:t*9+i,p.big,p.lite);
+  }
+  if (p.big && !p.fin) {
+    var spread=V.calmN?1:out(t*2);
+    g.globalAlpha=a;
+    if (!p.start) {
+      for (s=-1;s<=1;s+=2) for (i=0;i<4;i++) {
+        var u=x+s*(14-i*2), v=y-31+i*5, len=Math.round((24-i*3)*spread);
+        box(g,GW.k,u,v,s*len,6); box(g,GW.r,u,v,s*(len-1),4); box(g,GW.y,u,v,s*len,2);
+        box(g,GW.y,u+s*len,v-2,-s*5,2);
+      }
+    }
+    gwSun(g,x,y-35,spread);
+  }
+}});
+// 사방으로 내닫는 창끝. 기병은 마지막에 실제로 불러낸 수만 남긴다.
+X.kind('gw_charge',{L:1,ink:true,draw:function(g,p,f,time,V,x,y){
+  var q=V.calmN?.66:out(f*1.3), r=21+(p.r-5)*q, a=u01((p.dur-p.t)/.2), i;
+  for(i=0;i<p.n;i++) {
+    var z=i*2*PI/p.n+p.rot, dx=cos(z), dy=sin(z)*.68;
+    g.save(); g.translate(x+r*dx,y+5+r*dy); g.rotate(Math.atan2(dy,dx));
+    g.scale(.8+.2*q,p.fin?1.1:1);
+    if (!p.lite && !V.calmN) {
+      g.globalAlpha=a*.46;
+      box(g,GW.k,-34,-5,23,12); box(g,GW.d,-40,-4,29,8);
+      g.globalAlpha=a*.86;
+      box(g,GW.r,-37,-2,26,4); box(g,GW.y,-32,-6,21,1); box(g,GW.w,-24,6,13,1);
+    }
+    g.globalAlpha=a;
+    box(g,GW.k,-27,-2,21,5); box(g,GW.y,-26,-1,22,2);
+    box(g,GW.d,-24,2,11,4); box(g,GW.r,-20,1,7,4); box(g,GW.r,-26,4,6,2);
+    // 창날을 둘러싼 검은 테와 빛을 받는 등, 그늘진 아랫면을 각각 한 번씩 잇는다.
+    for(var j=-1;j<6;j++) {
+      var w=j<0?5:7-j, u=3*j-9;
+      box(g,GW.k,u-1,-w-1,5,2*w+2);
+    }
+    for(j=-1;j<6;j++) {
+      w=j<0?5:7-j; u=3*j-9;
+      box(g,p.fin?'#be5024':'#47526e',u,-w,3,2*w);
+      box(g,p.fin?GW.y:GW.l,u,-w,3,w); box(g,GW.w,u,-w,3,1);
+    }
+    box(g,GW.w,-10,-1,21,2); box(g,GW.k,-16,-6,5,12);
+    box(g,GW.y,-15,-5,3,10); box(g,GW.w,-15,-5,1,6); g.restore();
+  }
+}});
+X.kind('gw_stele',{L:0,ink:true,draw:function(g,p,f,time,V,x,y){
+  var a=env(p.t,p.dur,.1,.6), q=V.calmN?1:out(p.t*3.6), i,j;
+  g.save(); g.translate(Math.round(x),Math.round(y)+5); g.globalAlpha=a;
+  g.beginPath(); g.rect(-23,-70,46,74); g.clip(); g.translate(0,Math.round(62*(1-q)));
+  box(g,GW.k,-14,-52,29,51); box(g,GW.k,-11,-56,22,4); box(g,GW.k,-7,-59,13,3);
+  box(g,GW.s,-12,-50,25,47); box(g,GW.s,-9,-54,18,5); box(g,GW.s,-6,-57,11,4);
+  box(g,GW.l,-11,-49,2,43); box(g,GW.l,-9,-53,4,5); box(g,GW.l,-6,-56,8,3);
+  box(g,'#303749',-7,-47,17,42); box(g,'#39455b',-6,-46,14,40);
+  gwSun(g,0,-39,q);
+  for (i=0;i<5;i++) for (j=0;j<3;j++) {
+    var d=4+(i*5+j)%3;
+    box(g,p.t>.25+.06*i?GW.y:GW.s,5-j*4,i*5-29,2,3);
+    box(g,GW.l,5-j*4,i*5-29,d-3,1);
+  }
+  box(g,GW.k,-17,-5,35,7); box(g,GW.s,-15,-4,31,4); box(g,GW.y,-14,-4,29,1);
+  g.restore();
+}});
 both(function (big) { K.reg('gwanggaeto', big, { motion: big ? '금을 세 번 넓히고 돌기둥 세우기' : '철갑 기병을 사방으로 내보내기',
-  cast: function (c) { open(c).dim(c.Z + 0.3).castPose(GW.r).pose('hop', c.T[0], 8).sfx('shout'); c.fx('gw_land', { x: c.ux, y: c.uy, at: c.T, rs: big ? [22, 40, 58] : [26, 42], dur: c.Z + 1.6 }); c.T.forEach(function (T, i) { c.at(T - 0.12, function () { c.sfx('charge'); c.fx('gw_charge', { x: c.ux, y: c.uy, n: big ? 4 + (i === 2 ? 4 : 0) : 4, r: big ? [30, 48, 74][i] : [38, 58][i], sd: big && i === 1 ? PI / 4 : 0, sz: i === c.T.length - 1 ? 1.05 : 0.86, dur: 0.6 }); }); }); },
-  beat: function (c, i, L) { c.boom('quakeHit').shake(L ? 0.36 : 0.22).stop(0.04); chips(c, [GW.r, GW.y, GW.l], 4); if (L) { c.sfx('guard'); c.ring(c.ux, c.uy + 0.2, 60, GW.y, { dur: 0.5, w: 3 }); if (big) { c.fx('gw_stele', { x: c.ux - 1.3, y: c.uy, dur: 2.2 }); c.flash(GW.y, 0.07); } } } }); });
+  cast:function(c){
+    open(c).dim(c.Z+.3).castPose(GW.r).pose('hop',c.T[0],8).sfx('shout');
+    c.gw=c.fx('gw_land',{x:c.ux,y:c.uy,big:big,lite:c.lite,start:0,from:7,to:15,dur:c.Z+1.6});
+  },
+  beat:function(c,i,L){
+    var p=c.gw;
+    if (p) { p.from=p.to; p.to=big?22+18*i:26+16*i; p.start=p.t; p.fin=L; }
+    c.sfx('charge').boom('quakeHit').shake(L?.36:.22).stop(.04);
+    c.gwRush=c.fx('gw_charge',{x:c.ux,y:c.uy,n:big&&L?8:4,r:big?[30,48,74][i]:[38,58][i],rot:big&&i===1?PI/4:0,fin:L,lite:c.lite,dur:.44});
+    chips(c,[GW.r,GW.y,GW.l],4);
+    if (L) {
+      c.sfx('guard'); c.ring(c.ux,c.uy+.2,60,GW.y,{dur:.5,w:3});
+      if (big) { c.fx('gw_stele',{x:c.ux-1.3,y:c.uy,dur:2.2}); c.flash(GW.y,.07); }
+    }
+  },
+  cancel:function(c){ if (c.gw) c.gw.dur=0; if (c.gwRush) c.gwRush.dur=0; }
+}); });
 
 // ───────── 주몽 · 시위에 건 화살을 그대로 날린다 ─────────
 var JU = { y: '#ffd36a', w: '#ffffec', d: '#22192b', r: '#bc3923', b: '#54e5ed', n: '#124361' };

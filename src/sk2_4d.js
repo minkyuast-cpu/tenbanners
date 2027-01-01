@@ -630,15 +630,145 @@ kind('bn_wave', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
     cancel: function (c) { if (c.bell) c.bell.t = c.bell.dur; } });
 });
 
-// ───────── 별하 · 꼬리를 끌며 나란히 떨어지는 별 ─────────
-kind('by_shadow', { L: 0, draw: function (g, p, f, time, V, x, y) { var a = env(f, 0.1, 0.05), i; g.save(); for (i = 0; i < p.n; i++) { g.globalAlpha = a * 0.5; star(g, x + (i - (p.n - 1) / 2) * 9, y + 4 + (i % 2) * 4, 5 + f * 3, '#1a1a4a'); } if (p.n > 2) { g.globalAlpha = a * 0.6; g.strokeStyle = '#a8c8ff'; g.lineWidth = 0.8; g.beginPath(); for (i = 0; i < p.n; i++) g[i ? 'lineTo' : 'moveTo'](x + (i - (p.n - 1) / 2) * 9, y + 4 + (i % 2) * 4); g.stroke(); } g.restore(); } });      // 별자리 선
-kind('by_star', { L: 1, draw: function (g, p, f, time, V, x, y) { var d = u01(f / 0.25), sx = x + p.ox - 40 * (1 - d), sy = y - 110 * (1 - d), a = 1 - u01((f - 0.4) / 0.6); g.save(); if (d < 1) { g.globalAlpha = 0.6; stroke(g, '#a8c8ff', 3, [[sx, sy], [sx - 24, sy - 60]]); g.globalAlpha = 1; star(g, sx, sy, p.big ? 7 : 5, '#fff0a0'); } else { var e = u01((f - 0.25) / 0.4); g.globalAlpha = a; ob(g, x + p.ox, y + 4, 8 + e * 26, (8 + e * 26) * 0.45, '#fff0a0'); g.globalAlpha = a * 0.7; star(g, x + p.ox, y - 4, 8 * (1 - e) + 2, '#ffffff'); } g.restore(); } });
+// ───────── 별하 · 쌍둥이 별과 새벽 별자리 ─────────
+(function () {
+var blue = ['#16154c','#5046bc','#4694ff','#83efff','#fffff3'],
+    gold = ['#431d52','#e25663','#ff9933','#ffe967','#ffffea'];
+// 위쪽은 희게, 아래 두 갈래는 그늘지게 깎은 별. 같은 빛깔은 한 줄로 묶어 둔다.
+var facets = [];
+['0','040','0430','04330','04430','000004443300000','044444443333220',
+ '0333444333210','03344433210','043332210','043322210','04332112210',
+ '03210001210','010     010','0         0'].forEach(function (s, j) {
+  for (var i = 0, k; i < s.length; i = k) {
+    for (k = i + 1; s[k] === s[i]; k++) {}
+    if (s[i] !== ' ') facets.push([i - (s.length >> 1), j - 7, k - i, +s[i]]);
+  }
+});
+function glint(g, x, y, r, c) {
+  g.fillStyle = c; g.fillRect(x - r, y, r * 2 + 1, 1); g.fillRect(x, y - r, 1, r * 2 + 1);
+}
+// 지면에 맺힌 두 그림자. 낙하 지점이 조금씩 달라도 물결은 겨눈 두 칸에 함께 번진다.
+kind('by_shadow', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var a = env(f, 0.06, 0.22), i, j, h = p.hit.length, s = p.stars;
+  var low = V.calmN || V.lite || V.fxK < 1, t = h ? p.t - p.hit[h - 1] : 0, last = h === s.length;
+  g.save(); g.translate(Math.round(x), Math.round(y + 4));
+  g.globalAlpha = a * 0.55;
+  for (j = -9; j <= 9; j++) {
+    var d = Math.round(34 * Math.sqrt(1 - j * j / 91));
+    g.fillStyle = j < -5 ? '#352b84' : j < 2 ? '#131348' : j < 7 ? '#252063' : '#6b378c';
+    g.fillRect(-d, 2 * j, 2 * d, 2);
+  }
+  if (!low) for (i = 0; i < 22; i++) {
+    var b = i * 2.4, r = 7 + 24 * hs(i, 3);
+    g.globalAlpha = a * (0.6 + 0.3 * sin(8 * p.t + i));
+    glint(g, Math.round(cos(b) * r), Math.round(sin(b) * r * 0.55), i % 5 ? 0 : 1, blue[3]);
+  }
+  for (i = 0; i < s.length; i++) {
+    var v = s[i];
+    if (h > v[4]) continue;
+    g.globalAlpha = a; star(g, v[0], v[1] - 4, p.big ? 5 : 8, v[4] === s.length - 1 ? gold[3] : blue[3]);
+    star(g, v[0], v[1] - 4, p.big ? 4 : 7, '#171133');
+  }
+  if (h && !V.calmN) {
+    var q = u01(t / (last ? 0.55 : 0.24)), col = last ? gold : blue;
+    r = 6 + 28 * out(q);
+    for (j = -Math.floor(r / 2); j <= r / 2; j++) {
+      d = Math.round(Math.sqrt(r * r - j * j * 4));
+      var w = Math.min(d, Math.round((last ? 5 : 3) * (1 - q) + 1 + 8 / (d + 1)));
+      g.globalAlpha = a * (1 - q * q); g.fillStyle = col[2];
+      g.fillRect(-d, j, w, 1); g.fillRect(d - w, j, w, 1);
+      if (!low) { g.fillStyle = col[4]; g.fillRect(-d, j, 1, 1); g.fillRect(d, j, 1, 1); }
+    }
+  }
+  g.restore();
+} });
+// 하늘에서 잇던 선을 끊지 않고 양끝부터 떨어뜨린다. 마지막 가운데 별이 닿을 때 다섯 개가 함께 켜진다.
+kind('by_star', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var calm = V.calmN, low = calm || V.lite || V.fxK < 1, a = env(f, 0.05, 0.19);
+  var s = p.stars, n = s.length, fin = p.hit[n - 1], done = fin != null, i, j, u, v, k, d, m, pts = [];
+  g.save(); g.translate(Math.round(x), Math.round(y));
+  for (i = 0; i < n; i++) {
+    v = s[i]; k = v[4];
+    d = p.hit[k] == null ? u01(1 - (p.delay + p.beats[k] - p.t) / 0.36) : 1;
+    var h = calm ? 0 : 1 - d * d;
+    pts.push([Math.round(v[0] + v[2] * h), Math.round(v[1] - v[3] * h), d]);
+  }
+  if (p.big) {
+    g.globalAlpha = a * (done ? 1 : 0.78);
+    g.lineJoin = 'round';
+    stroke(g, done ? gold[2] : blue[0], 2, pts);
+    stroke(g, done ? gold[4] : blue[3], done ? 1 : 0.8, pts);
+  }
+  for (i = 0; i < n; i++) {
+    v = s[i]; k = v[4]; d = pts[i][2];
+    var hot = k === n - 1, c = hot || (done && p.big) ? gold : blue;
+    var age = p.hit[k] == null ? -1 : p.t - p.hit[k], sx = pts[i][0], sy = pts[i][1];
+    if (!calm && d > 0 && age < 0.13) {
+      var len = Math.round((hot ? 45 : 34) * d), step = low ? 3 : 2;
+      for (j = 0; j < len; j += step) {
+        u = 1 - j / len;
+        var dx = sx + Math.round(j * v[2] / v[3]), dy = sy - j;
+        var w = 1 + Math.round((hot ? 5 : 3) * u);
+        g.globalAlpha = a * (1 - u01(age / 0.13)) * u;
+        g.fillStyle = c[1]; g.fillRect(dx - w, dy, 2 * w + 1, step);
+        g.fillStyle = c[u > 0.65 ? 4 : 3]; g.fillRect(dx - (w >> 1), dy, w, step);
+        if (!low && j % 6 === 2) glint(g, dx + (j % 4 ? -1 : 1) * (w + 2), dy, 1, c[3]);
+      }
+    }
+    if (!low && (age < 0.2 || done)) {
+      var flare = hot ? 11 : 8;
+      g.globalAlpha = a * 0.17; ob(g, sx, sy, flare, flare, c[2]);
+      g.globalAlpha = a * 0.5; glint(g, sx, sy, flare, c[3]);
+    }
+    if (!calm && age >= 0 && age < (hot ? 0.6 : 0.31)) {
+      var q = age / (hot ? 0.6 : 0.31), reach = out(q) * (hot ? 32 : 16);
+      g.globalAlpha = a * (1 - q);
+      glint(g, sx, sy, Math.round(reach), c[3]);
+      for (j = 0; j < (low ? 4 : hot ? 16 : 7); j++) {
+        var b = j * 2.4, r = reach * (0.5 + 0.55 * hs(j, k));
+        dx = sx + Math.round(cos(b) * r); dy = sy + Math.round(sin(b) * r * 0.62 - 42 * q * (1 - q));
+        glint(g, dx, dy, j % 3 ? 1 : 2, c[j % 2 ? 3 : 4]);
+      }
+    }
+    g.globalAlpha = a;
+    m = calm ? 0.65 : age < 0 ? (hot ? 1 : 0.68) + d * 0.28 :
+      (done && p.big ? 0.7 : hot ? 0.8 : 0.47) + (hot ? 1 : 0.55) * (1 - out(age / 0.5));
+    if (!calm && done && p.big && !hot) {
+      var pulse = u01((p.t - fin - Math.abs(i - 2) * 0.08) / 0.32);
+      m += 0.26 * sin(PI * pulse);
+    }
+    if (low && !hot) {
+      star(g, sx, sy, 5, c[0]); star(g, sx, sy, 4, c[3]); glint(g, sx, sy, 1, c[4]);
+    } else {
+      g.save(); g.translate(sx, sy); g.scale(m, m);
+      for (j = 0; j < facets.length; j++) {
+        u = facets[j]; g.fillStyle = c[u[3]]; g.fillRect(u[0], u[1], u[2], 1);
+      }
+      g.restore();
+    }
+  }
+  g.restore();
+} });
 [false, true].forEach(function (big) {
   var S = DS.SKILLS[DS.wiUlt('byeol', big)];
+  // 바닥 자리, 하늘까지의 거리, 떨어지는 차례. 칸 가운데를 기준으로 한 번만 더한다.
+  var stars = big ? [[-26,-4,-6,40,0],[-13,10,-3,40,2],[0,-5,0,44,4],[13,10,3,40,3],[26,-4,6,40,1]] : [[-6,3,-23,38,0],[6,6,-21,52,1]];
   K.reg('byeol', big, { motion: big ? '별 다섯이 별자리로 떨어지기' : '쌍둥이 별을 차례로 떨어뜨리기',
-    cast: function (c) { start(c, '#fff0a0', 'rise'); c.sfx('star'); c.fx('by_shadow', { x: c.cx, y: c.cy, n: S.beats.length, dur: S.fall.delay + S.beats[S.beats.length - 1] + 0.1 }); },
-    beat: function (c, i, L) { c.fx('by_star', { x: c.cx, y: c.cy, ox: (i - (S.beats.length - 1) / 2) * 9, big: L, dur: 0.8 }); c.boom(L ? 'slam' : 'star').shake(L ? 0.26 : 0.12); burstAll(c, ['#fff0a0', '#a8c8ff'], 3); } });
+    cast: function (c) {
+      start(c, '#fff0a0', 'rise'); c.sfx('star');
+      var hit = c.starHits = [], dur = S.fall.delay + S.beats[S.beats.length - 1] + 0.8;
+      c.night = c.fx('by_shadow', { x: c.cx, y: c.cy, hit: hit, stars: stars, big: big, dur: dur });
+      c.sky = c.fx('by_star', { x: c.cx, y: c.cy, hit: hit, stars: stars, big: big, dur: dur, beats: S.beats, delay: S.fall.delay });
+    },
+    beat: function (c, i, L) {
+      var p = c.sky || c.night;
+      if (p) c.starHits[i] = p.t;
+      c.boom(L ? 'slam' : 'star').shake(L ? 0.26 : 0.12);
+      if (!c.calm) burstAll(c, ['#fff0a0', '#a8c8ff'], 3);
+    },
+    cancel: function (c) { if (c.sky) c.sky.t = c.sky.dur; if (c.night) c.night.t = c.night.dur; } });
 });
+})();
 
 // ───────── 조니 · 하늘에 뜬 불붙은 사람과 사방으로 떨어지는 불덩이 ─────────
 kind('jo_fly', { L: 1, draw: function (g, p, f, time, V, x, y) { var a = env(f, 0.1, 0.15), hy = y - 30 - out(u01(f / 0.2)) * 16, t = V.calmN ? 0 : time * 12, i; g.save(); g.globalAlpha = a * 0.5; ob(g, x, hy, 14, 18, '#ff7a1a'); for (i = 0; i < 6; i++) { g.globalAlpha = a; poly(g, [[x - 6 + i * 2.4, hy + 8], [x - 5 + i * 2.4 + sin(t + i) * 2, hy - 12 - hs(i, 3) * 6], [x - 3 + i * 2.4, hy + 8]], i % 2 ? '#ffb03a' : '#ff5a1a'); } g.restore(); } });

@@ -401,19 +401,134 @@ both(function (big) { K.reg('wusong', big, { motion: big ? '줄에 감아 둘을
   beat: function (c, i, L) { var q = tgt(c), s = q.x < c.ux - 0.1 ? -1 : 1, cols = [WU.g, WU.w, WU.green]; if (!i) { c.boom('hook').shake(0.2).stop(0.04).burst(q.x, q.y - 0.4, [WU.w, '#9fd8ff'], 8, { spd: 60, up: 50, life: 0.5 }); return; } if (!L) { c.fx('wu_hand', on(q, { m: i - 1, s: s, dur: 0.4 })); c.boom(i === 1 ? 'slash' : 'punch').shake(0.16); if (!c.calm) c.lunge(s, 0); return; } if (!c.calm) c.lunge(s, 0); bang(c, big, 'punch', q.x, q.y, WU.w, cols, s > 0 ? 0 : PI, 1.6); c.fx('wu_hand', on(q, { m: 2, s: s, sz: big ? 48 : 34, dur: 0.6 })); c.fx('crack', { x: q.x, y: q.y + 0.3, r: big ? 34 : 24, n: 8, c: WU.g, dur: 1.5 }); } }); });
 
 // ───────── 시노부 ─────────
-var HU = { v: '#b48cff', d: '#4a2c86', p: '#ffd9f4', w: '#fff6ff', g: '#8fe0c0' };
-function moth(g, s, fl, c0, c1) { [-1, 1].forEach(function (d) { at(g, 0, 0, 0, [d * (0.35 + 0.65 * Math.abs(fl)), 1], function () { [[HU.d, 1.14], [c0, 1], [c1, 0.55]].forEach(function (C) { var k = s * C[1]; g.fillStyle = C[0]; g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(k * 0.3, -k * 1.1, k * 1.25, -k * 1.15, k * 1.12, -k * 0.3); g.quadraticCurveTo(k * 0.9, k * 0.08, 0, 0); g.bezierCurveTo(k * 0.9, k * 0.1, k * 0.9, k * 0.95, k * 0.42, k * 0.86); g.quadraticCurveTo(k * 0.1, k * 0.5, 0, 0); g.fill(); }); }); }); g.fillStyle = HU.d; g.beginPath(); g.ellipse(0, s * 0.08, s * 0.09, s * 0.42, 0, 0, 7); g.fill(); }
-function bloom(g, x, y, u, a) { for (var i = 0; i < 9; i++) { g.globalAlpha = a; ball(g, i % 3 ? HU.v : HU.p, x + (i % 3 - 1) * 4 * (1 - i / 14), y - 18 + i * 2.5 * u, 2.7 * u * (1 - i / 14)); } }
-X.kind('hu_moth', { L: 1, draw: function (g, p, f, time, V) {
-  var st = stOf(V, p, 'hu_moth'), el = f * p.dur, tm = V.calmN ? 0.3 : time; if (!st || !st.ms) return; var a0 = u01((p.dur - el) * 4);
-  st.ms.forEach(function (m, k) { var L = m.path, n = L.length, i, P = []; for (i = 0; i < n; i++) { if (i) { var A = L[i - 1], B = L[i], last = i === n - 1, q = last ? X.ease(u01((el - 0.3 * i) / 0.26)) : 1, j; for (j = P.length ? 1 : 0; j <= 7 * q; j++) { var t = j / 7; P.push([(A[0] + (B[0] - A[0]) * t) * 16 + 8, (A[1] + (B[1] - A[1]) * t) * 16 - 6 - 17 * sin(PI * t)]); } if (B[2] && (!last || q >= 1)) bloom(g, B[0] * 16 + 8, B[1] * 16 - 2, u01((el - 0.3 * i - 0.2) * 5), a0 * 0.9); else if (!B[2] && (!last || q >= 1)) { g.globalAlpha = a0 * 0.8; g.fillStyle = HU.v; ring(g, B[0] * 16 + 8, B[1] * 16 - 8, 9, 5, 1.2); } } }
-    if (P.length > 1) { g.fillStyle = HU.d; g.globalAlpha = a0 * 0.7; band(g, P, function (v) { return 2.6 + 2.4 * v; }); g.fillStyle = HU.v; g.globalAlpha = a0; band(g, P, function (v) { return 1.6 + 1.8 * v; }); g.fillStyle = HU.w; band(g, P, function (v) { return 0.5 + 0.7 * v; }); for (i = 0; i < P.length; i += 2) { g.globalAlpha = a0 * 0.8; ball(g, i % 4 ? HU.v : HU.w, P[i][0] + 3 * sin(i * 2 + tm * 3), P[i][1] + 5 * cos(i * 3 + tm * 2), 2); } }
-    var H = P.length ? P[P.length - 1] : [L[0][0] * 16 + 8, L[0][1] * 16 - 8]; g.globalAlpha = a0; at(g, H[0], H[1] - 5, 0.18 * sin(tm * 5 + k), 1, function () { moth(g, 21, sin(tm * 11 + k), k === 1 ? '#8fb8ff' : k === 2 ? '#ff9ad4' : HU.v, HU.p); }); }); g.globalAlpha = 1;
+var HU = { v: '#bc84ff', d: '#261644', w: '#fffadf', p: '#ffb8ed', g: '#7effdc', wing: [] };
+// 작은 색유리 조각과 금테를 한쪽 날개에만 찍어 둔다. 접을 때도 더듬이와 몸통은 그대로 남는다.
+function huWing(k) {
+  var a = ['             ddddd','          dddggwwgd','        ddgwwvddwdd','      ddgwwpcvdgdd','     dgpwppcvdddtdd','    dgpwppcvdptddd','   dgvppcvdpwpcdgd','   dpccvdpwppcvdd','  dvvvdpppcvddtd','  dcdppcvddccdd',' dvpcvddvpcdgd',' dcvvppccvddd','dpcvvvdddd','dvvppccvgddd',' dvwttcvddtgd',' dcwtcvdgwdvd',' dvpccvdggdvd','  dcvvccdvdgd','  ddvddvtdvd','   dgtddvdd','    ddvdd','      dcd','       dtd','       dgd','        dd'];
+  var c = document.createElement('canvas'), j, i, g, b = ['#6841c0','#2267ae','#b8307c','#7241c2'], h = [HU.v,'#41d7ed','#ff7dbd','#dd81ff'];
+  c.width = 20; c.height = a.length; g = c.getContext('2d');
+  var colors = { d: HU.d, g: '#ffbe64', t: HU.g, w: HU.w, p: ['#ffcefc','#b8fffb','#ffdddf','#ffdefe'][k], c: h[k], v: b[k] };
+  for (j=0;j<a.length;j++) for (i=0;i<a[j].length;i++) if (a[j][i]!==' ') box(g,colors[a[j][i]],i,j,1,1);
+  return HU.wing[k]=c;
+}
+function huFly(g,x,y,k,s,w,r) {
+  var cv=HU.wing[k]||huWing(k), d;
+  g.save(); g.translate(x,y); g.rotate(r); g.scale(s,s); g.imageSmoothingEnabled=false;
+  for (d=-1;d<=1;d+=2) {
+    g.save(); g.scale(d,1);
+    box(g,HU.d,0,-5,1,3); box(g,HU.d,1,-6,1,2); box(g,HU.w,2,-7,1,1);
+    g.scale(w,1); g.rotate((w-1)*0.22); g.drawImage(cv,0,-12);
+    if (k===3) { box(g,HU.w,15,-11,1,3); box(g,HU.w,14,-10,3,1); box(g,HU.g,8,14,1,2); }
+    g.restore();
+  }
+  box(g,HU.d,-1,-4,2,10); box(g,'#ffaf5d',-0.5,0,1,5); box(g,HU.g,-1,-2,2,3); box(g,HU.w,-1,-2,1,2);
+  g.restore();
+}
+// 등꽃이 열린 자리마다 약가루가 나비로 바뀐다. 아군에게는 같은 꽃송이, 적에게는 조는 초승달이 남는다.
+function huFlower(g,x,y,s) {
+  g.save(); g.translate(x,y); g.scale(s,s);
+  box(g,'#215066',-1,0,2,10);
+  for (var i=0;i<7;i++) {
+    var d=i%2 ? 1 : -1, r=4-i*.36, h=i*1.6;
+    box(g,i<2 ? '#258878' : '#7733bf',d*r*.5-r*.55,h,r*1.1,3);
+    box(g,i<2 ? HU.g : i<4 ? HU.v : HU.p,d*r*.5-r*.55,h,r,1.6);
+    box(g,HU.w,d*r*.5,h,1,1);
+  }
+  g.restore();
+}
+X.kind('hu_bud',{L: 1,ink: true, draw: function(g,p,f,time,V,x,y) {
+  var q=out(f), i, a=u01((1-f)*4), dx,dy;
+  g.save(); g.globalAlpha=a;
+  for (i=0;i<(p.big ? 3 : 1);i++) {
+    dx=x+(i===1 ? -23 : i===2 ? 23 : 0)*q; dy=y-(i ? 19 : 31)*q;
+    huFlower(g,dx,dy-9,1.65*q);
+    if (!V.calmN) { g.fillStyle=HU.w; star(g,dx,dy+13*f,5*q); }
+    huFly(g,dx,dy+6,i,.91*out(f*1.2),.28+.71*f,0);
+  }
+  g.restore();
 } });
-X.kind('hu_queen', { L: 1, draw: function (g, p, f, time, V, x, y) { var el = f * p.dur, a = env(el, p.dur, 0.2, 0.45) * 0.82, i, tm = V.calmN ? 0.6 : el; at(g, x, y - 46 - 8 * sin(PI * f), 0, out(el * 3), function () { g.globalAlpha = a; moth(g, 46, 0.45 + 0.55 * cos(tm * 5), HU.v, HU.p); }); for (i = 0; i < 20; i++) { var v = (tm * 0.7 + hs(i, 3)) % 1; g.globalAlpha = a * (1 - v); ball(g, i % 3 ? HU.p : HU.g, x + (hs(i, 5) - 0.5) * 120, y - 44 + 56 * v, 1.6); } g.globalAlpha = 1; } });
+// 실제로 옮긴 때와 칸을 읽는다. 마지막 날갯짓 전에는 셋이 쓰는 이에게 돌아온다.
+X.kind('hu_moth',{L: 1, ink: true, draw: function(g,p,f,time,V) {
+  var w=V.vu[p.tid], st=w && K.has(w.u,'hu_moth'); if (!st || w.u.dead || (p.state && p.state!==st)) return;
+  p.state=st;
+  var big=st.e.n>1, el=V.gclk-(st.until-st.e.dur), calm=V.calmN, lite=calm||V.lite||V.fxK<1;
+  var home=F(V,p), back=big ? u01((el-1.42)/.33) : 0, fade=u01((st.e.dur-el)*4)*(1-back*back*back*back);
+  if (fade<=0) return;
+  g.save();
+  for (var k=0;k<st.e.n;k++) {
+    var L=st.ms && st.ms[k].path, n=L ? L.length : 0, side=k===1 ? -1 : k===2 ? 1 : 0, shade=[HU.v,HU.g,HU.p][k];
+    var x=home[0]+side*23, y=home[1]-(k ? 14 : 25), tilt=0, i,j;
+    for (i=max(1,n-3);i<n;i++) {
+      var A=L[i-1], B=L[i], age=V.gclk-B[3], q=X.ease(u01(age/.2)), a=fade*u01((.72-age)*2);
+      var bx=B[0]*16+8, by=B[1]*16-11, ax=A[0]*16+8+(i===1 ? side*23 : 0), ay=A[1]*16-(i===1 && !k ? 21 : 11);
+      var bend=(side || (i%2 ? 1 : -1))*(calm ? 2 : 11), high=calm ? 3 : 10+k*3;
+      if(a>0) {
+        g.beginPath();
+        for (j=0;j<=10;j++) {
+          var t=q*j/10, arc=4*t*(1-t), xx=ax+(bx-ax)*t+bend*arc, yy=ay+(by-ay)*t-high*arc;
+          g.lineTo(xx,yy);
+          if (!lite && j%2) { g.globalAlpha=a; box(g,j%3 ? shade : HU.w,xx+3*sin(j),yy+4*cos(j)+age*14,1.5,1.5); }
+        }
+        g.globalAlpha=a*.72; g.strokeStyle=shade; g.lineWidth=2.7; g.stroke();
+        g.strokeStyle=HU.w; g.lineWidth=.85; g.stroke();
+        g.globalAlpha=a;
+        if (B[2]) huFlower(g,bx+5,by+2,out(age*8));
+        else {
+          g.save(); g.translate(bx-6,by+3+7*q);
+          col(g,'#402661',[-4,-5,0,-2,5,-4,4,1,0,4,-4,1]);
+          col(g,HU.v,[-4,-5,0,-1,5,-4,3,0,0,2,-3,0]); box(g,HU.w,3,-4,2,2); g.restore();
+        }
+      }
+      if (i===n-1) {
+        x=ax+(bx-ax)*q+4*q*(1-q)*bend; y=ay+(by-ay)*q-4*q*(1-q)*high;
+        tilt=calm ? 0 : u01(Math.abs(bx-ax)/24)*(bx<ax ? -.42 : .42)*sin(PI*q);
+      }
+    }
+    g.globalAlpha=fade;
+    if (back) {
+      var cx=home[0], cy=max(V.cam.y+39,home[1]-35), t2=back*back;
+      if (!lite) {
+        for (j=0;j<9;j++) {
+          var r=max(0,t2-j*.04);
+          box(g,j%2 ? HU.w : shade,x+(cx-x)*r,y+(cy-y)*r,1.6,1.6);
+        }
+      }
+      x+=(cx-x)*t2; y+=(cy-y)*t2;
+    }
+    huFly(g,x,y,k,(big ? 1.04 : 1.31)*(1-back*.42),calm ? .91 : .72+.28*cos(el*20+k*1.6),tilt);
+  }
+  g.restore();
+} });
+X.kind('hu_queen',{L: 0, ink: true, draw: function(g,p,f,time,V,x,y) {
+  var calm=V.calmN, lite=calm||V.lite||V.fxK<1, q=out(f*4), a=u01((1-f)*3), i;
+  var cy=max(V.cam.y+39,y-39), flap=calm ? 1 : .36+.64*q-.38*sin(PI*u01((f-.28)*2.1));
+  g.save(); g.globalAlpha=a;
+  huFly(g,x,cy,3,2.68*(.48+.52*q),flap,0);
+  for (i=0;i<(lite ? 10 : 32);i++) {
+    var t=u01((f-hs(i,3)*.35)*1.6), dx=(hs(i,5)-.5)*110, dy=cy-24+30*hs(i,9)+(calm ? 24 : 69*t*t);
+    if (!t) continue;
+    g.globalAlpha=a*(1-t*t); g.fillStyle=i%2 ? HU.w : HU.g;
+    if (i%3) g.fillRect(x+dx,dy,1.2,2.5);
+    else star(g,x+dx,dy,3);
+  }
+  g.restore();
+} });
 both(function (big) { K.reg('huatuo', big, { motion: big ? '나비 셋을 풀고 큰 나비로 모으기' : '나비를 놓아 상처와 적을 오가기',
-  cast: function (c) { open(c).dim(1.2).castPose(HU.v).sfx('chant').light(c.ux, c.uy, 32, HU.v, 0.5, 0.4).burst(c.ux, c.uy - 0.6, [HU.v, HU.p], 8, { spd: 24, up: 30, life: 0.8, grav: -10 }); if (big) c.at(c.Z - 0.35, function () { c.sfx('swoosh'); c.fx('hu_queen', { x: c.ux, y: c.uy, dur: 1.25 }); }); },
-  beat: function (c, i, L) { c.sfx('heal'); c.who(true, function (x, y) { c.burst(x, y - 0.3, [HU.v, HU.p, HU.g], 4, { spd: 20, up: 30, life: 0.7, grav: -8 }); }, 6); if (i) c.ring(c.ux, c.uy, 56, HU.p, { dur: 0.6, w: 2 }).light(c.ux, c.uy, 44, HU.v, 0.6, 0.5); } }); });
+  cast: function (c) {
+    open(c).dim(1.2).castPose(HU.v).sfx('chant').light(c.ux,c.uy,32,HU.v,.5,.4);
+    c.bud=c.fx('hu_bud',{x: c.ux,y: c.uy,big: big,dur: c.T[0]+.06});
+  },
+  cancel: function(c) {
+    if (c.bud) c.bud.t=c.bud.dur;
+  },
+  beat: function(c,i) {
+    c.sfx('heal');
+    c.hits(function(x,y) { c.burst(x,y-.3,[HU.v,HU.p,HU.g],c.calm ? 1 : 4,{spd: 20,up: 30,life: .7,grav: -8}); },6);
+    if (i) {
+      c.sfx('swoosh').ring(c.ux,c.uy,56,HU.p,{dur: .6,w: 2}).light(c.ux,c.uy,44,HU.v,.6,.5);
+      c.fx('hu_queen',{x: c.ux,y: c.uy,dur: .9});
+    }
+  } }); });
 
 // ───────── 고죠 ─────────
 var ME = { b: '#4a9cff', bl: '#d4f0ff', r: '#ff3b4a', rl: '#ffd4d0', v: '#a83cff', vd: '#3c1080', vl: '#f4e0ff', k: '#080616' };
