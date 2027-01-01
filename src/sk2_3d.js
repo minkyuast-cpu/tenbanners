@@ -378,117 +378,95 @@ function run(c, kind, dur, side, fin, big, zid) {
 });
 })();
 
-// ── 왕건: 배에서 뛰어내리는 수군, 상륙 자리의 물보라 (병사는 소환수 그림) ──
+// ── 왕건 (8.9.34 다시 그림 · 붓은 K.G): 물길이 먼저 밀려들고, 돛을 부풀린 배가 뱃머리로 물을 가르며 달려와 적 한가운데에 닿는다. 닿는 순간 물기둥과 두 갈래 물마루가 솟고
+//   갑판에서 수군이 포물선을 그리며 뛰어내린다 (병사는 소환수 그림). 젖은 땅에 잔물결이 번지다 잦아든다. 각성은 푸른 돛의 큰 배와 작은 배 한 척. 박자와 숫자는 그대로 ──
 (function () {
-var R = Math.round, ink = '#21172a', gold = '#ffbd4d', sky = '#64eff7', white = '#f5ffff', sea = '#1176b7';
-function px(g, x, y, w, h, c) { g.fillStyle = c; g.fillRect(R(x), R(y), w, h); }
-// 대나무 살을 댄 돛. 바람에 앞쪽이 부풀고 깃발 끝이 뒤따라 휜다.
-function sail(g, x, h, w, t, royal) {
-  var i, u, y, a, b, trim = royal ? gold : '#bf8052';
-  px(g,x-1,-h-5,3,h-12,ink); px(g,x,-h-4,1,h-12,trim);
-  for (i=0; i<13; i++) {
-    y = -h-4 + sin(i*.45-t*12);
-    px(g,x-i-1,y,1,i>9 ? 2 : 4,'#bc2132'); px(g,x-i-1,y,1,1,i<8 ? gold : '#ff6352');
-  }
-  px(g,x-1,-h-6,3,2,gold);
-  for (i=0; i<h-15; i++) {
-    u = i/(h-16); y = i-h;
-    a = x-R(w*(.28+.15*u)) + R(2*sin(PI*u));
-    b = x+R(w*(.43+.18*u)+sin(PI*u)*(3+sin(t*9)));
-    px(g,a-1,y,b-a+2,1,ink);
-    if (!i || i===h-16) continue;
-    px(g,a,y,b-a,1,royal ? '#2051b2' : '#ffe4a0');
-    px(g,a+2,y,b-a-5,1,royal ? '#3286d0' : '#fffcdf');
-    px(g,b-2,y,2,1,royal ? '#15387e' : '#e8ae68');
-    if (i%5===1) px(g,a-1,y,b-a+2,1,trim);
-  }
+var WG = { ink: '#21172a', gold: '#ffbd4d', sky: '#64eff7', w: '#f5ffff', sea: '#1176b7', deep: '#0a2a4a', wood: '#a4582e', wd: '#5a2a20' };
+// 돛 한 장: 앞으로 부푼 천 (밝은 면 · 제 빛깔 · 그늘), 가로 살, 돛대, 꼭대기의 붉은 깃발. (x, 0) 이 돛대 밑
+function wgSail(g, x, h, w, t, royal) {
+  var b = 3 + 1.2 * sin(t * 9), gr, i, y, k;
+  g.strokeStyle = WG.ink; g.lineWidth = 2.6; g.lineCap = 'round'; g.beginPath(); g.moveTo(x, -4); g.lineTo(x, -h - 6); g.stroke(); g.strokeStyle = royal ? WG.gold : '#bf8052'; g.lineWidth = 1.1; g.beginPath(); g.moveTo(x, -4); g.lineTo(x, -h - 6); g.stroke();
+  function cloth(m) { g.beginPath(); g.moveTo(x - w * 0.34 - m, -h - m); g.quadraticCurveTo(x + w * 0.2, -h - 2 - m, x + w * 0.46 + m, -h + 2 - m); g.quadraticCurveTo(x + w * 0.7 + b + m, -h * 0.55, x + w * 0.58 + m, -13 + m); g.quadraticCurveTo(x + w * 0.1, -10 + m, x - w * 0.42 - m, -13 + m); g.quadraticCurveTo(x - w * 0.3 - m, -h * 0.55, x - w * 0.34 - m, -h - m); g.closePath(); }
+  g.fillStyle = WG.ink; cloth(1.2); g.fill();
+  gr = g.createLinearGradient(x - w * 0.4, 0, x + w * 0.7, 0); if (royal) { gr.addColorStop(0, '#15387e'); gr.addColorStop(0.45, '#2a66c4'); gr.addColorStop(0.8, '#58a8ee'); gr.addColorStop(1, '#2051b2'); } else { gr.addColorStop(0, '#d89a58'); gr.addColorStop(0.45, '#ffe4a0'); gr.addColorStop(0.8, '#fffcdf'); gr.addColorStop(1, '#e8ae68'); }
+  g.fillStyle = gr; cloth(0); g.fill();
+  g.save(); cloth(0); g.clip(); g.strokeStyle = royal ? WG.gold : '#bf8052'; g.lineWidth = 0.9; for (i = 1; i < 5; i++) { y = -13 - (h - 13) * i / 5; k = i / 5; g.beginPath(); g.moveTo(x - w * 0.5, y); g.quadraticCurveTo(x + w * 0.2, y + 2, x + w * 0.8 + b, y - 1); g.stroke(); }
+  g.fillStyle = '#ffffff'; g.globalAlpha *= 0.28; g.beginPath(); g.ellipse(x + w * 0.38, -h * 0.6, w * 0.16, h * 0.3, 0.1, 0, PI * 2); g.fill(); g.restore();      // 부푼 자리의 빛
+  g.fillStyle = WG.ink; g.beginPath(); g.moveTo(x, -h - 7); for (i = 0; i <= 6; i++) g.lineTo(x - i * 2.2, -h - 7 + sin(i * 0.8 - t * 12) * 1.4 - 1.6); for (i = 6; i >= 0; i--) g.lineTo(x - i * 2.2, -h - 7 + sin(i * 0.8 - t * 12) * 1.4 + (i > 4 ? 0.6 : 2.2)); g.closePath(); g.fill();
+  g.fillStyle = '#d8283a'; g.beginPath(); g.moveTo(x, -h - 6.4); for (i = 0; i <= 6; i++) g.lineTo(x - i * 2.1, -h - 6.6 + sin(i * 0.8 - t * 12) * 1.4 - 1); for (i = 6; i >= 0; i--) g.lineTo(x - i * 2.1, -h - 6.8 + sin(i * 0.8 - t * 12) * 1.4 + (i > 4 ? 0 : 1.5)); g.closePath(); g.fill();
+  g.fillStyle = WG.gold; g.beginPath(); g.arc(x, -h - 7, 1.5, 0, PI * 2); g.fill();
 }
-function hull(g, big, t, lite) {
-  var i, w = big ? 59 : 45, x;
-  sail(g,big ? -36 : -25,big ? 42 : 35,big ? 21 : 19,t,big);
-  if (big) sail(g,-15,32,13,t+.15,false);
-  for (i=0; i<12; i++) {
-    x = -w + R(i*.45);
-    px(g,x,-12+i,-x-R(i*.76),1,ink);
-    if (i<10) px(g,x+2,-12+i,-x-R(i*.76)-4,1,i===0 ? gold : i===1 ? '#ba6131' : i%3 ? '#783731' : '#411e29');
-  }
-  for (i=0; i<4; i++) {
-    px(g,-w+i*2,-16+i,7,1,i ? '#8e4530' : gold);
-    px(g,-6-i*2,-16+i,7,1,i ? '#a64d32' : gold);
-  }
-  for (i=0; i<(big ? 5 : 3); i++) {
-    x = -13-i*8;
-    px(g,x-3,-14,6,9,ink); px(g,x-2,-13,4,7,big ? gold : '#47c0ea');
-    px(g,x-2,-12,4,5,'#19488a'); px(g,x-1,-11,2,2,white);
-    if (!lite) for (var j=0; j<6; j++) px(g,x-j-2+sin(t*11)*j*.5,-5+j,2,1,'#ffcb7d');
-  }
-  for (i=0; i<(lite ? 6 : 13); i++) {
-    x = -i*5;
-    px(g,x-8,0,12,2,sea); px(g,x-6,2+3*hs(i,4),5,1,sky);
-    px(g,x-5,-1+sin(t*18+i),5,2,white);
-  }
-  // 뱃머리가 걷어 올리는 파도
-  for (i=0; i<10; i++) {
-    var h = R((6+sin(t*18))*sin(PI*i/10));
-    px(g,i-10,1-h,2,h+1,sea); px(g,i-11,-h,3,3,sky);
-    px(g,i-10,-h-1,2,2,white);
-  }
-  px(g,1,-8+sin(t*19)*2,2,2,white);
+// 배 한 척 (오른쪽을 본다. 뱃머리가 x 0 쯤, 물 위의 선이 y 0): 휜 뱃전, 널판의 결, 금빛 난간, 옆에 건 방패, 뱃머리가 걷어 올리는 물
+function wgHull(g, G, big, t, lite) {
+  var w = big ? 58 : 45, i, gr, x, h;
+  wgSail(g, big ? -36 : -25, big ? 44 : 36, big ? 23 : 20, t, big); if (big) wgSail(g, -14, 33, 14, t + 0.15, false);
+  function side(m) { g.beginPath(); g.moveTo(-w - m, -13 - m); g.quadraticCurveTo(-w * 0.5, -10 - m, -2, -12 - m); g.quadraticCurveTo(5 + m, -14 - m, 9 + m * 1.4, -19 - m); g.quadraticCurveTo(7 + m, -6, -3, 2 + m); g.lineTo(-w + 8, 2 + m); g.quadraticCurveTo(-w - 2 - m, -2, -w - m, -13 - m); g.closePath(); }
+  g.fillStyle = WG.ink; side(1.3); g.fill(); gr = g.createLinearGradient(0, -14, 0, 3); gr.addColorStop(0, '#c87a40'); gr.addColorStop(0.35, WG.wood); gr.addColorStop(1, WG.wd); g.fillStyle = gr; side(0); g.fill();
+  g.save(); side(0); g.clip(); g.strokeStyle = '#411e29'; g.lineWidth = 0.7; for (i = 0; i < 3; i++) { g.beginPath(); g.moveTo(-w, -8 + i * 3.4); g.quadraticCurveTo(-w * 0.5, -5.4 + i * 3.4, 8, -9 + i * 3.6); g.stroke(); }
+  g.strokeStyle = WG.gold; g.lineWidth = 2; g.beginPath(); g.moveTo(-w, -12.4); g.quadraticCurveTo(-w * 0.5, -9.4, -2, -11.4); g.quadraticCurveTo(5, -13.4, 9, -18.4); g.stroke(); g.strokeStyle = '#ffe8a8'; g.lineWidth = 0.6; g.beginPath(); g.moveTo(-w, -13.2); g.quadraticCurveTo(-w * 0.5, -10.2, -2, -12.2); g.stroke(); g.restore();
+  g.fillStyle = WG.ink; g.fillRect(-w - 1, -21, 13, 10); g.fillStyle = '#8e4530'; g.fillRect(-w, -20, 11, 8); g.fillStyle = '#c87a40'; g.fillRect(-w, -20, 11, 2); g.fillStyle = WG.gold; g.fillRect(-w - 2, -22.4, 15, 1.8);      // 고물의 작은 다락
+  for (i = 0; i < (big ? 5 : 3); i++) { x = -12 - i * 8.4; g.fillStyle = WG.ink; g.beginPath(); g.arc(x, -7.4, 3.8, 0, PI * 2); g.fill(); g.fillStyle = big ? WG.gold : '#3a86d8'; g.beginPath(); g.arc(x, -7.4, 2.9, 0, PI * 2); g.fill(); g.fillStyle = big ? '#fff2b8' : '#a8dcff'; g.beginPath(); g.arc(x - 0.8, -8.3, 1.2, 0, PI * 2); g.fill(); }      // 뱃전의 방패
+  g.save(); g.globalAlpha *= 0.85;      // 물: 배 밑의 띠와 뱃머리의 물마루, 뒤로 끌리는 흰 물살
+  g.fillStyle = WG.sea; g.beginPath(); g.moveTo(-w - 14, 2); g.quadraticCurveTo(-w * 0.5, -1.4 + sin(t * 7), 4, 1); g.quadraticCurveTo(12, 4, 14, 6); g.lineTo(-w - 14, 6); g.closePath(); g.fill();
+  g.fillStyle = WG.sky; for (i = 0; i < (lite ? 4 : 8); i++) { x = -i * 8 - 4 + ((t * 30) % 8); g.beginPath(); g.ellipse(x, 2.6 + sin(t * 9 + i) * 0.8, 4.4, 1, 0, 0, PI * 2); g.fill(); }
+  g.restore();
+  h = 9 + 2 * sin(t * 18); g.fillStyle = WG.sea; g.beginPath(); g.moveTo(2, 3); g.quadraticCurveTo(8, -h * 0.6, 15, -h); g.quadraticCurveTo(13, -2, 18, 4); g.closePath(); g.fill(); g.fillStyle = WG.sky; g.beginPath(); g.moveTo(5, 2); g.quadraticCurveTo(10, -h * 0.5, 15, -h); g.quadraticCurveTo(12, -3, 13, 3); g.closePath(); g.fill(); g.fillStyle = WG.w; g.beginPath(); g.ellipse(15, -h, 2.6, 1.8, 0, 0, PI * 2); g.fill(); g.beginPath(); g.ellipse(18.4, -h + 3.4, 1.4, 1, 0, 0, PI * 2); g.fill();
+  if (!lite) for (i = 0; i < 4; i++) G.streak(g, -w - 30 - i * 6, 3 + i * 1.2, -w - 6, 2 + i * 0.9, 0.9, WG.w, 0.5);
 }
-X.kind('wg_ship', { L: 0, ink: true, draw: function (g,p,f,time,V,x,y) {
-  var q = p.land ? 0 : 1-u01(p.t/p.hold), t = V.calmN ? 0 : p.t+(p.land ? p.hold : 0);
-  var run = V.calmN ? 7*q : (p.big ? 39 : 36)*q*(1.25-.25*q);
-  var dip = V.calmN ? 0 : p.land ? 3*sin(PI*u01(f*3))+6*f*f : -2*sin(q*PI);
-  g.save(); g.translate(R(x),R(y+4)); g.scale(p.dir,1);
-  g.globalAlpha *= p.land ? 1-u01((f-.14)/.86) : .6+.4*u01(p.t/.09);
-  g.save(); g.translate(-R(run),R(dip-p.slope*q)); hull(g,p.big,t,V.lite); g.restore();
-  if (p.big) {
-    g.translate(-R(run*1.13+10),R(dip+24-p.slope*q)); g.scale(.76,.76);
-    hull(g,false,t+.12,true);
+X.kind('wg_ship', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G) return;
+  var q = p.land ? 0 : 1 - u01(p.t / p.hold), t = V.calmN ? 0 : p.t + (p.land ? p.hold : 0), run = V.calmN ? 7 * q : (p.big ? 39 : 36) * q * (1.25 - 0.25 * q), dip = V.calmN ? 0 : p.land ? 3 * sin(PI * u01(f * 3)) + 6 * f * f : -2 * sin(q * PI), al = p.land ? 1 - u01((f - 0.12) / 0.5) : 0.6 + 0.4 * u01(p.t / 0.09), i, k, e, ex, ey, n = p.big ? 5 : 3;
+  g.save(); g.translate(x, y + 4); g.scale(p.dir, 1);
+  if (!p.land) { g.save(); g.globalAlpha *= 0.5 * u01(p.t / 0.12); g.fillStyle = WG.sea; g.beginPath(); g.ellipse(-run * 0.5 - 20, 4 - p.slope * q * 0.5, 44 + run * 0.5, 7, 0, 0, PI * 2); g.fill(); g.fillStyle = WG.sky; g.beginPath(); g.ellipse(-run * 0.5 - 14, 3 - p.slope * q * 0.5, 34 + run * 0.4, 3, 0, 0, PI * 2); g.fill(); g.restore(); }      // 먼저 밀려드는 물길
+  g.globalAlpha *= al;
+  g.save(); g.translate(-run, dip - p.slope * q); wgHull(g, G, p.big, t, V.lite); g.restore();
+  if (p.big) { g.save(); g.translate(-(run * 1.13 + 10), dip + 24 - p.slope * q); g.scale(0.76, 0.76); wgHull(g, G, false, t + 0.12, true); g.restore(); }
+  if (p.land) for (i = 0; i < n; i++) {      // 갑판에서 뛰어내리는 수군의 자취
+    e = u01((p.t - i * 0.05) / 0.32); if (e <= 0 || e >= 1) continue; k = i / n * PI * 2 + 0.6; ex = 6 + cos(k) * 17; ey = -2 + sin(k) * 9;
+    G.streak(g, -22 - i * 6 + (ex + 22 + i * 6) * Math.max(0, e - 0.3), -14 + (ey + 14) * Math.max(0, e - 0.3) - sin(PI * Math.max(0, e - 0.3)) * 18, -22 - i * 6 + (ex + 22 + i * 6) * e, -14 + (ey + 14) * e - sin(PI * e) * 18, 1.8, WG.sky, 0.9); G.flare(g, -22 - i * 6 + (ex + 22 + i * 6) * e, -14 + (ey + 14) * e - sin(PI * e) * 18, 4, WG.w, 1, i);
   }
   g.restore();
 } });
-// 충돌 때 두 갈래로 솟는 물살과 발밑에 남는 포말
-X.kind('wg_surf', { L: 0, ink: true, draw: function (g,p,f,time,V,x,y) {
-  var i, j, a, r, h, k, u = out(f), n = V.lite ? 27 : 58, size = p.big ? 40 : 31;
-  g.save(); g.translate(R(x),R(y+4)); g.globalAlpha *= 1-f*f;
-  for (i=0; i<n; i++) {
-    a = 2*PI*i/n;
-    r = 7+size*u-4*hs(i,7);
-    k = r*cos(a); h = r*sin(a)*.52;
-    px(g,k-3,h,7,2,sea); px(g,k-2,h-1,6,1,i%3 ? sky : white);
-    if (!V.lite && i%2) px(g,k*.72,h*.72+2,3,1,white);
-  }
-  for (i=0; i<(V.lite ? 6 : 12); i++) {
-    a = u01(f*(1.4+hs(i,6)));
-    if (a===1) continue;
-    k = (i%2 ? 1 : -1)*(9+size*out(a)*(.6+hs(i,1)*.44));
-    h = (V.calmN ? 6 : size)*4*a*(1-a)*(.27+.51*hs(i,3));
-    for (j=0; j<h; j++) {
-      var z = j/h, edge = k*(.57+.43*z*z);
-      px(g,edge,i-5-j,6-R(z*3),2,z<.5 ? sea : sky);
-      px(g,edge+(k>0 ? -1 : 4),i-6-j,2,2,z<.5 ? sky : white);
-    }
-    px(g,k,i-7-h,4,3,white); px(g,k*1.13,i-11-h,2,2,white);
-  }
+// 닿는 순간: 물기둥과 양옆으로 갈라지는 물마루, 맞은 자리마다 왕관 꼴 물보라. 젖은 땅에 잔물결이 번지다 잦아든다
+X.kind('wg_surf', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G) return;
+  var t = f * p.dur, tm = V.calmN ? 0 : time, e = u01(t / 0.6), size = p.big ? 42 : 33, fo = u01((p.dur - t) / 0.9), E = p.E || [], i, k, gr;
+  g.save(); g.globalAlpha *= fo;
+  G.soft(g, x, y + 4, size * 1.5, WG.deep, 0.6 * u01(t * 8), 0.6); G.glow(g, x, y + 4, size * 1.1, WG.sea, 0.4 * u01(t * 8), 0.6);      // 젖은 땅
+  for (i = 0; i < 3; i++) { k = (t * 0.55 + i / 3) % 1; G.ring(g, x, y + 5, size * (0.3 + 1.1 * k), WG.sky, 0.5 * (1 - k) * u01((t - 0.3) * 3), { w: 1, core: false }); }      // 잔물결
+  if (!V.lite) for (i = 0; i < 6; i++) G.glow(g, x + cos(i * 1.05 + 0.3) * size * 0.7, y + 5 + sin(i * 1.05 + 0.3) * size * 0.36, 2.4, WG.w, 0.6 * (0.5 + 0.5 * sin(tm * 5 + i * 2)));
   g.restore();
+  if (t < 0.12) G.glow(g, x, y - 6, size * 1.4, '#ffffff', (1 - t / 0.12) * 0.6);
+  if (t < 0.8) { k = 1 - u01((t - 0.3) / 0.5); G.pillar(g, x, y + 6, (p.big ? 19 : 15) * (1 - u01(t / 0.8) * 0.5), (p.big ? 96 : 78) * G.back(t / 0.16) * (1 - 0.35 * u01((t - 0.3) / 0.5)), WG.sky, k * 0.95); G.pillar(g, x, y + 6, (p.big ? 9 : 7), (p.big ? 80 : 64) * G.back(t / 0.14), WG.w, k * 0.8);
+    g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha *= (1 - u01((t - 0.15) / 0.4)) * 0.9; gr = g.createRadialGradient(x, y - 4, 0, x, y - 4, size * G.back(t / 0.2)); gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.45, '#bff6ff'); gr.addColorStop(0.8, '#64eff790'); gr.addColorStop(1, '#1176b700'); g.fillStyle = gr; g.beginPath(); g.arc(x, y - 4, size * G.back(t / 0.2) + 0.5, 0, PI * 2); g.fill(); g.restore(); }      // 솟는 물기둥과 부푸는 물의 반구
+  for (i = -1; i <= 1; i += 2) if (e < 1) {      // 양옆으로 갈라지는 물마루: 어두운 밑 · 푸른 몸 · 흰 마루
+    k = G.out(e); var bx = x + i * size * (0.25 + 0.95 * k), h = size * 0.7 * sin(PI * Math.min(1, e * 1.15)) + 2, ww = 10 + 8 * k;
+    g.save(); g.globalAlpha *= 1 - e * e; g.translate(bx, y + 6); g.scale(i, 1);
+    g.fillStyle = WG.deep; g.globalAlpha *= 0.6; g.beginPath(); g.moveTo(-ww - 1, 1); g.quadraticCurveTo(-ww * 0.3, -h * 0.6 - 1, ww * 0.5, -h - 1.4); g.quadraticCurveTo(ww * 1.5 + 1, -h * 0.8, ww * 1.1 + 1, -h * 0.3); g.quadraticCurveTo(ww * 0.8, -h * 0.5, ww * 0.6 + 1, 1); g.closePath(); g.fill(); g.globalAlpha /= 0.6;
+    gr = g.createLinearGradient(0, -h, 0, 0); gr.addColorStop(0, WG.w); gr.addColorStop(0.22, '#bff6ff'); gr.addColorStop(0.5, '#64eff7d0'); gr.addColorStop(1, '#1176b780'); g.fillStyle = gr; g.beginPath(); g.moveTo(-ww, 0); g.quadraticCurveTo(-ww * 0.3, -h * 0.6, ww * 0.5, -h); g.quadraticCurveTo(ww * 1.4, -h * 0.8, ww * 1.05, -h * 0.32); g.quadraticCurveTo(ww * 0.8, -h * 0.5, ww * 0.6, 0); g.closePath(); g.fill();
+    g.strokeStyle = WG.w; g.lineWidth = 0.8; g.globalAlpha *= 0.7; for (k = 0; k < 3; k++) { g.beginPath(); g.moveTo(-ww * (0.6 - 0.3 * k), -1); g.quadraticCurveTo(-ww * 0.1 + k * 3, -h * 0.5, ww * (0.3 + 0.1 * k), -h * 0.9); g.stroke(); } g.globalAlpha /= 0.7;      // 물결의 결
+    g.fillStyle = WG.w; for (k = 0; k < 6; k++) { g.beginPath(); g.ellipse(ww * (0.45 + 0.13 * k) + sin(tm * 9 + k) * 1.2, -h - 0.6 + k * k * 0.5, 2.8 - k * 0.3, 2 - k * 0.15, 0, 0, PI * 2); g.fill(); }
+    g.restore();
+  }
+  G.ring(g, x, y + 5, 8 + size * 1.8 * G.out(e), WG.sky, (1 - e) * (1 - e), { w: 5 * (1 - e) + 1 });
+  for (i = 0; i < E.length; i++) G.splash(g, E[i][0], E[i][1] + 8, 13, u01((t - 0.03 * i) / 0.6), i + 3, WG.sky, 0.95);
+  if (!V.lite) { for (i = 0; i < 4; i++) G.splash(g, x + cos(i * 1.6 + 0.8) * size * 0.8, y + 5 + sin(i * 1.6 + 0.8) * size * 0.4, 10, u01((t - 0.08 - 0.05 * i) / 0.6), i + 9, WG.w, 0.8); if (e < 1) G.sparks(g, x, y - 4, e, 13, WG.w, { n: 14, r: size * 1.5, up: 0.9, len: 6, grav: 30 }); }
 } });
 [false, true].forEach(function (big) {
   var B = DS.SKILLS[DS.wiUlt('wanggeon', big)].beats;
   K.reg('wanggeon', big, { motion: big ? '수군 다섯과 함께 적진에 상륙하기' : '수군 셋과 함께 적 한가운데 상륙하기',
     cast: function (c) {
-      con(c); c.dim(B[0]+.8).sfx('shout'); K.G.buzz(c, [12, 40, 12, 40, 12]);
-      c.ship = c.fx('wg_ship', { x:c.cx, y:c.cy, dir:c.dx>=0 ? 1 : -1, slope:c.calm ? 0 : c.dy*27, big:big, hold:B[0], dur:B[0]+.6 });
+      con(c); c.dim(B[0] + 0.9).sfx('shout').sfx('water'); K.G.buzz(c, [12, 40, 12, 40, 12]);
+      c.ship = c.fx('wg_ship', { x: c.cx, y: c.cy, dir: c.dx >= 0 ? 1 : -1, slope: c.calm ? 0 : c.dy * 27, big: big, hold: B[0], dur: B[0] + 0.9 });
       if (!c.calm) c.pose('hop', B[0], 3);
     },
     cancel: function (c) { if (c.ship) c.ship.t = c.ship.dur; },
     beat: function (c) {
-      var p = c.ship;
-      if (p) { p.land = true; p.x = c.cx; p.y = c.cy; p.t = 0; p.dur = big ? .62 : .5; }
-      c.fx('wg_surf', { x:c.cx, y:c.cy, big:big, dur:big ? 1.12 : .91 });
-      var E = []; c.hits(function (x,y) { E.push([x*16+8, y*16+1]); c.burst(x,y,[sky,white,gold],c.lite || c.calm ? 3 : 6,{ spd:60, up:50, life:.5, grav:120 }); },8);
-      c.fx('d3_fin', { x:c.cx, y:c.cy, E:E, c:[sky, white, '#3a5a7a'], r: big ? 46 : 38, water: 1, big: 1, dur: 1.7 });      // 상륙의 물보라와 고리 (덧그림)
-      c.boom('slam').shake(big ? .4 : .32).stop(.06).flash(white, .06).light(c.cx, c.cy, 44, sky, .7, .4); K.G.buzz(c, [70, 30, 130]); c.at(.22, function (c2) { c2.boom('quakeHit'); });
+      var p = c.ship, E = [];
+      if (p) { p.land = true; p.x = c.cx; p.y = c.cy; p.t = 0; p.dur = big ? 0.9 : 0.8; }
+      c.hits(function (x, y) { E.push([x * 16 + 8, y * 16 + 1]); c.burst(x, y, [WG.sky, WG.w, WG.gold], c.lite || c.calm ? 3 : 6, { spd: 60, up: 50, life: 0.5, grav: 120 }); }, 8);
+      c.fx('wg_surf', { x: c.cx, y: c.cy, big: big, E: E, dur: big ? 2.4 : 2.2 });
+      c.boom('slam').sfx('splash').shake(big ? 0.42 : 0.34).stop(0.06).flash(WG.w, 0.06).light(c.cx, c.cy, 44, WG.sky, 0.7, 0.4); K.G.buzz(c, [70, 30, 130]); c.at(0.22, function (c2) { c2.boom('quakeHit').shake(0.14); });
     } });
 });
 })();
