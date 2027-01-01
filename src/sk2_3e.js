@@ -751,6 +751,24 @@ X.kind('cr_leaves', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   }
   g.restore();
 } });
+// 8.9.31 다듬기 (붓은 K.G): 꼬리가 지나간 자리에 굵은 풀빛 호가 잠깐 남고 흙먼지가 둥글게 인다. 발 구름에는 작은 고리와 먼지, 끝난 뒤에는 잎이 천천히 내려앉는다
+X.kind('cr_wind', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G || p.a.cut) return; var i, an, R = p.r * 1.12, k = out(f);
+  G.slash(g, x, y + 2, p.ang, R, f, '#7ae06a', { arc: 5.6, w: 0.3, dir: p.dir, sq: 0.62, stay: 0.4, tail: 0.55 });
+  G.slash(g, x, y + 2, p.ang + 0.5 * p.dir, R * 0.72, f, '#e0ffd8', { arc: 5.2, w: 0.2, dir: p.dir, sq: 0.62, stay: 0.4, tail: 0.5 });
+  if (!V.lite) for (i = 0; i < 3; i++) { an = p.ang + p.dir * (i / 3 * 5.4 * k - 2.7); G.dust(g, x + cos(an) * R * 1.05, y + 8 + sin(an) * R * 0.65, u01(f * 1.3 - i * 0.08), i + 3, 0.24 * (1 - f)); }
+  if (p.fin && f < 0.3) G.glow(g, x, y, R, '#e0ffd8', (1 - f / 0.3) * 0.35);
+} });
+X.kind('cr_stomp', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G || p.a.cut) return;
+  G.ring(g, x, y + 6, 6 + p.r * out(f), '#e0ffd8', (1 - f) * (1 - f), { w: 2.4 * (1 - f) + 0.8 }); if (!V.lite) { G.dust(g, x + (p.i % 2 ? 9 : -9), y + 10, f, p.i + 2, 0.26); G.debris(g, x, y + 6, f, p.i + 7, '#6a5a3a', { n: 5, r: 20, h: 12, s: 2 }); }
+} });
+X.kind('cr_after', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G || p.a.cut) return; var t = f * p.dur, e = u01(t / 0.5), i, an, d, R = p.r;
+  if (e < 1) { G.ring(g, x, y + 6, 10 + R * 1.25 * out(e), '#7ae06a', (1 - e) * (1 - e), { w: 4 * (1 - e) + 1 }); if (!V.lite) G.sparks(g, x, y, e, 5, '#e0ffd8', { n: 12, r: R, up: 0.6, len: 6 }); }
+  for (i = 0; i < (V.lite ? 3 : 5); i++) { an = i / 5 * PI * 2 + 0.4; d = R * (0.9 + 0.4 * out(u01(t / 0.6))); G.dust(g, x + cos(an) * d, y + 8 + sin(an) * d * 0.6, u01(t / p.dur), i + 2, 0.26 * u01(t * 8) * u01((p.dur - t) / 0.9)); }
+  if (!V.lite) G.drift(g, x, y + 16, R * 2.6, 84, V.calmN ? 0 : time, 3, ['#5ac85a', '#b6f08c', '#3a8a3a'], 14, u01(t * 5) * u01((p.dur - t) / 0.7), { s: 2.6, fall: 0.3, sway: 8 });
+} });
 [false, true].forEach(function (big) {
   var B = DS.SKILLS[DS.wiUlt('crong', big)].beats;
   K.reg('crong', big, { motion: big ? '쿵쿵쿵 발 구르고 꼬리 세 바퀴' : '꼬리를 크게 두 바퀴 휘두르기',
@@ -759,15 +777,18 @@ X.kind('cr_leaves', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
       M.windup(c, 'shake', B[0] - 0.05, 1);
       var a = M.bindCast(c, 'cr', null, { big: big });
       c.fx('cr_tail', { a: a, x: c.ux, y: c.uy, r: 25, pre: true, dir: 1, dur: B[0] });
+      c.fx('sk2_say', { x: c.ux, y: c.uy, tid: c.u.id, lx: c.ux, ly: c.uy, T: '크롱!', s: c.dx < 0 ? -1 : 1, dur: 0.6 }); K.G.buzz(c, 16);      // 8.9.31
     },
     beat: function (c, i, L) {
       var a = c.cr, step = big && i < 3, d = i % 2 ? -1 : 1;
       var r = step ? 17 + i * 2 : big ? 30 + (i - 3) * 6 : L ? 39 : 35;
       if (step || L) c.fx('cr_turf', { a: a, x: c.ux, y: c.uy, r: r, i: i, step: step, dur: step ? 0.26 : 0.79 });
-      if (step) { c.sfx('slam').shake(0.1); return; }
+      if (step) { c.sfx('slam').shake(0.12); c.fx('cr_stomp', { a: a, x: c.ux, y: c.uy, r: r, i: i, dur: 0.4 }); K.G.buzz(c, 26); return; }      // 8.9.31: 발 구름의 고리와 먼지
       c.fx('cr_tail', { a: a, x: c.ux, y: c.uy, r: r, dir: d, fin: L, dur: L ? 0.43 : B[i + 1] - B[i] });
       if (L) c.fx('cr_leaves', { a: a, x: c.ux, y: c.uy, dir: d, dur: big ? 0.94 : 0.78 });
-      c.hits(function (x, y) { c.burst(x, y, ['#5ac85a', '#e0ffd8'], c.lite ? 2 : 4, { spd: 60, up: 30, life: 0.4 }); }, 8); c.sfx(L ? 'slam' : 'whirl').shake(L ? 0.22 : 0.1);
+      c.fx('cr_wind', { a: a, x: c.ux, y: c.uy, r: r, ang: c.ang, dir: d, fin: L, dur: L ? 0.5 : 0.36 }); K.G.buzz(c, L ? [70, 40, 120] : 30);      // 8.9.31: 굵은 호와 흙먼지, 끝난 뒤의 여운
+      if (L) { c.fx('cr_after', { a: a, x: c.ux, y: c.uy, r: r, dur: 1.9 }); c.stop(0.05).flash('#e0ffd8', 0.05).light(c.ux, c.uy, 40, '#7ae06a', 0.6, 0.4); }
+      c.hits(function (x, y) { c.burst(x, y, ['#5ac85a', '#e0ffd8'], c.lite ? 2 : 4, { spd: 60, up: 30, life: 0.4 }); }, 8); c.sfx(L ? 'slam' : 'whirl').shake(L ? 0.3 : 0.14);
     },
     cancel: function (c) { M.cancelCast(c); }
   });
