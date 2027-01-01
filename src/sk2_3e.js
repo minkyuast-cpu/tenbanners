@@ -604,30 +604,87 @@ X.kind('rai_surge', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
     } });
 });
 
-// ── 프랑켄슈타인: 꿈틀대며 내리꽂히는 검은 창, 변신 중 평타의 창 자국, 끝의 내리꽂기 ──
-X.kind('fk_spear', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var q = u01(f / 0.7), h = 120 * (1 - q * q), a = f < 0.7 ? 1 : (1 - f) / 0.3, w = sin(time * 20) * 2;
-  g.save(); g.translate(x, y - 4 - h); g.globalAlpha = a * 0.35; g.fillStyle = '#8a4aff'; g.fillRect(-5, -40, 10, 40);
-  g.globalAlpha = a; g.fillStyle = '#e8d8ff'; g.beginPath(); g.moveTo(-3.6 + w, -45); g.lineTo(3.6 - w, -45); g.lineTo(3, -6); g.lineTo(0, 6); g.lineTo(-3, -6); g.fill();      // 밝은 테두리
-  g.fillStyle = '#120626'; g.beginPath(); g.moveTo(-2.4 + w, -44); g.lineTo(2.4 - w, -44); g.lineTo(2, -6); g.lineTo(0, 4); g.lineTo(-2, -6); g.fill();
-  g.fillStyle = '#8a4aff'; g.beginPath(); g.moveTo(-5, -12); g.lineTo(0, 6); g.lineTo(5, -12); g.lineTo(0, -6); g.fill();
+// ── 프랑켄슈타인 (8.9.31 다듬기 · 붓은 K.G): 발밑의 봉인 고리가 깨지며 보랏빛 어둠이 타오르고, 하늘에서 꿈틀대는 검은 창이 내리꽂힌다. 꽂힌 창은 잠깐 서 있다 어둠으로 흩어지고,
+//   땅의 금이 보랏빛으로 빛나다 식는다. 박자와 숫자는 그대로, 그림만 바꿨다 ──
+var FK = { v: '#8a4aff', d: '#120626', p: '#e8d8ff', h: '#c09aff', k: '#06020e' };
+function fkSpear(g, L, t, a) {      // 창 한 자루 (촉이 원점, 위로 뻗는다): 꿈틀대는 자루 (밝은 테 · 검은 심), 보랏빛 촉과 흰 날
+  var i, n = 10, P = [], A = g.globalAlpha, w;
+  for (i = 0; i <= n; i++) { w = sin(t * 14 + i * 1.1) * 2.2 * (i / n); P.push([w, -6 - (L - 6) * i / n]); }
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  [[FK.p, 5.2], [FK.v, 3.6], [FK.d, 2.2]].forEach(function (S) { g.strokeStyle = S[0]; g.lineWidth = S[1]; g.globalAlpha = A * a; g.beginPath(); for (i = 0; i <= n; i++) g[i ? 'lineTo' : 'moveTo'](P[i][0], P[i][1]); g.stroke(); });
+  g.fillStyle = FK.d; g.beginPath(); g.moveTo(-6.4, -13); g.lineTo(0, 7.4); g.lineTo(6.4, -13); g.lineTo(0, -7); g.fill();
+  g.fillStyle = FK.v; g.beginPath(); g.moveTo(-5, -12); g.lineTo(0, 6); g.lineTo(5, -12); g.lineTo(0, -7.4); g.fill();
+  g.fillStyle = FK.p; g.beginPath(); g.moveTo(-1.4, -9); g.lineTo(0, 5); g.lineTo(0, -8); g.fill();
+  g.globalAlpha = A;
+}
+// 쓰는 이: 깨지는 봉인 고리와 타오르는 보랏빛 어둠
+X.kind('fk_seal', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G) return; var t = f * p.dur, tm = V.calmN ? 0 : time, a = fade(f, 0.08, 0.3), k = u01(t / 0.35), i, an, A;
+  g.save(); g.globalAlpha *= a; G.soft(g, x, y + 5, 20, FK.k, 0.6, 0.6); G.pool(g, x, y + 4, 22, FK.v, 0.7);
+  g.save(); g.globalCompositeOperation = 'lighter'; A = g.globalAlpha; g.lineCap = 'round';      // 봉인 고리: 여덟 토막으로 깨져 바깥으로 튄다
+  for (i = 0; i < 8; i++) { an = i / 8 * PI * 2 + 0.2; g.strokeStyle = i % 2 ? FK.h : FK.p; g.lineWidth = 1.6; g.globalAlpha = A * (1 - k); g.beginPath(); g.ellipse(x + cos(an) * 14 * out(k), y + 5 + sin(an) * 7 * out(k) - 10 * k * k, 13, 6.6, 0, an - 0.3, an + 0.3); g.stroke(); }
   g.restore();
-  if (f > 0.7) { g.save(); blob(g, x, y + 2, 30 * out((f - 0.7) / 0.3), 12 * out((f - 0.7) / 0.3), '#8a4aff', a * 0.4, 0.15, time * 3); g.restore(); }
+  G.fire(g, x, y + 7, 18, 30 * G.back(u01(t / 0.3)), tm * 1.5, 7, 0.55, ['#3a1a7a', FK.v, FK.p]);
+  if (!V.lite) { G.embers(g, x, y + 6, 24, 44, tm * 1.4, 5, FK.h, 7, 0.9); if (p.big) for (i = 0; i < 2; i++) { an = hs(Math.floor(tm * 16) + i, 2) * PI * 2; G.bolt(g, x + cos(an) * 6, y - 8 + sin(an) * 6, x + cos(an) * 20, y - 8 + sin(an) * 14, FK.h, 0.8, Math.floor(tm * 16) * 3 + i, { jit: 3, segs: 4, w: 0.8, fork: 1 }); } }
+  g.restore();
 } });
-X.kind('fk_stab', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a = 1 - f; g.save(); g.translate(x, y - 6); g.rotate(-0.4); g.globalAlpha = a; g.fillStyle = '#120626'; g.fillRect(-1.4, -18 + f * 6, 2.8, 18); g.fillStyle = '#8a4aff'; g.beginPath(); g.moveTo(-3, -2); g.lineTo(0, 5); g.lineTo(3, -2); g.fill(); g.restore();
+// 하늘에서 내리꽂히는 창: 겨눈 자리의 그림자와 조여 오는 고리, 떨어지는 긴 창과 어둠의 꼬리
+X.kind('fk_spear', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G) return; var t = f * p.dur, tm = V.calmN ? 0 : time, q = u01(t / p.hit), k = Math.pow(q, 2.4), top = Math.max(120, y - V.cam.y + 40), h = top * (1 - k), L = p.big ? 66 : 54, stuck = t >= p.hit, e = stuck ? (t - p.hit) / (p.dur - p.hit) : 0, a = stuck ? 1 - u01((e - 0.55) / 0.45) : 1, sd = Math.floor(tm * 18), i;
+  if (!stuck) { G.shadow(g, x, y + 5, 8 + 16 * q, 0.2 + 0.3 * q); G.ring(g, x, y + 5, 40 - 24 * q, FK.v, 0.3 + 0.5 * q, { w: 1.2 + q, sq: 0.8 }); G.ring(g, x, y + 5, 12 + 30 * ((t * 3) % 1), FK.h, 0.4 * (1 - ((t * 3) % 1)), { w: 0.9, sq: 0.8, core: false }); }
+  g.save(); g.globalAlpha *= a;
+  if (!stuck) { G.streak(g, x, y - h - L - 70, x, y - h - L * 0.4, 7, FK.v, 0.55); G.streak(g, x, y - h - L - 40, x, y - h - 8, 3, FK.p, 0.5); if (!V.lite) for (i = 0; i < 2; i++) G.bolt(g, x, y - h - L, x + (i ? 16 : -16), y - h - L - 30, FK.h, 0.7, sd * 3 + i, { jit: 4, segs: 4, w: 0.8, fork: 1 }); }
+  G.glow(g, x, y - h - L * 0.5, 18, FK.v, 0.6);
+  g.translate(x, y + 2 - h + (stuck ? 3 : 0)); g.rotate(stuck ? 0.08 * sin(tm * 30) * Math.max(0, 1 - e * 4) : 0); fkSpear(g, L * (stuck ? 1 - 0.1 * u01(e * 6) : 1), stuck ? tm * 0.4 : tm, 1);
+  g.restore();
+  if (stuck && !V.lite && e > 0.4) G.embers(g, x, y - 6, 14, L, tm * 1.6, 11, FK.h, 9, (1 - u01((e - 0.8) / 0.2)) * u01((e - 0.4) * 5));      // 어둠으로 흩어진다
 } });
-X.kind('fk_dive', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var q = u01(f / 0.5), h = 100 * (1 - q * q), a = f < 0.5 ? 1 : (1 - f) / 0.5;
-  g.save(); g.globalAlpha = a; g.fillStyle = '#120626'; g.fillRect(x - 3, y - 50 - h, 6, 46); g.fillStyle = '#8a4aff'; g.fillRect(x - 6, y - 10 - h, 12, 4);
-  if (f > 0.5) blob(g, x, y + 2, 34 * out((f - 0.5) / 0.5), 14 * out((f - 0.5) / 0.5), '#8a4aff', a * 0.5, 0.2, time * 3);
+// 꽂힌 자리: 보랏빛 섬광과 퍼지는 고리, 땅을 기는 어둠의 가닥, 튀는 돌. 각성은 창이 울어 고리가 두 번 더 번진다
+X.kind('fk_burst', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G) return; var t = f * p.dur, e = u01(t / 0.55), R = p.big ? 56 : 46, sd = Math.floor((V.calmN ? 0 : time) * 18), i, an, r, k;
+  if (t < 0.1) G.glow(g, x, y - 4, R * 0.9, FK.p, (1 - t / 0.1) * 0.7);
+  if (e < 1) {
+    G.hit(g, x, y - 2, R * 0.55, e, FK.v, 5); G.ring(g, x, y + 5, 10 + R * 1.2 * out(e), FK.v, (1 - e) * (1 - e), { w: 5.5 * (1 - e) + 1, sq: 0.8 });
+    for (i = 0; i < (V.lite ? 4 : 8); i++) { an = i / 8 * PI * 2 + hs(i, 3) * 0.5; r = R * (0.6 + 0.5 * hs(i, 5)) * out(e * 1.5); G.bolt(g, x, y + 5, x + cos(an) * r, y + 5 + sin(an) * r * 0.75, i % 2 ? FK.v : FK.h, (1 - e) * 0.9, sd * 5 + i, { jit: 5, segs: 6, w: 1.1, fork: 2 }); }
+    if (!V.lite) { G.debris(g, x, y + 2, e, 9, '#3a3048', { n: 8, r: R * 0.9, h: 24, s: 2.8 }); G.sparks(g, x, y - 4, e, 11, FK.p, { n: 12, r: R, up: 0.7, len: 7 }); }
+  }
+  if (p.big) for (i = 1; i <= 2; i++) { k = u01((t - i * 0.16) / 0.55); if (k > 0 && k < 1) G.ring(g, x, y + 5, 10 + R * 1.5 * out(k), FK.h, (1 - k) * 0.7, { w: 2, sq: 0.8 }); }
+  if (!V.lite) G.embers(g, x, y + 10, R * 1.5, 46, (V.calmN ? 0 : time) * 1.1, 13, FK.h, 9, u01(t * 4) * u01((p.dur - t) / 0.8));
+} });
+X.kind('fk_scar', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G) return; var t = f * p.dur, a = u01(t * 10) * u01((p.dur - t) / 0.8), hot = 1 - u01(t / 1.5), R = p.big ? 50 : 42;
+  g.save(); g.globalAlpha *= a; G.soft(g, x, y + 5, R, FK.k, 0.72, 0.75); G.soft(g, x, y + 5, R * 0.55, FK.k, 0.6, 0.75);
+  G.crack(g, x, y, R * 0.8, 9, 0.8); if (hot > 0) { g.globalAlpha *= hot; G.crack(g, x, y, R * 0.8, 9, 0.9, FK.v); G.glow(g, x, y + 5, R * 0.5, FK.v, 0.5, 0.75); }
+  g.restore();
+} });
+// 변신 중 평타의 창 자국: 비스듬히 꽂혔다 빠지는 작은 창과 보랏빛 번쩍임
+X.kind('fk_stab', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G) return; var a = 1 - f;
+  G.glow(g, x, y - 4, 10, FK.v, a * 0.7); if (f < 0.4) G.flare(g, x, y - 4, 9 * (1 - f / 0.4), FK.p, 1, 0.4);
+  g.save(); g.globalAlpha *= a; g.translate(x + 3, y + 2 - f * 5); g.rotate(-0.4); g.scale(0.55, 0.55); fkSpear(g, 34, 0, 1); g.restore();
+} });
+// 끝의 내리꽂기 (각성): 창이 하늘로 솟았다가 크게 내리꽂힌다
+X.kind('fk_dive', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G) return; var q = u01(f / 0.5), up = f < 0.2 ? out(f / 0.2) : 1, h = f < 0.2 ? 110 * up : 110 * (1 - Math.pow(u01((f - 0.2) / 0.3), 2)), e = u01((f - 0.5) / 0.5), a = f < 0.75 ? 1 : (1 - f) / 0.25;
+  g.save(); g.globalAlpha *= a; G.shadow(g, x, y + 5, 10, 0.3); if (f < 0.5) G.streak(g, x, y - h - 80, x, y - h - 10, 5, FK.v, 0.6);
+  g.save(); g.translate(x, y + 2 - h); fkSpear(g, 50, V.calmN ? 0 : time, 1); g.restore();
+  if (f >= 0.5) { G.hit(g, x, y - 2, 24, e, FK.v, 3); G.ring(g, x, y + 5, 8 + 44 * out(e), FK.h, (1 - e) * (1 - e), { w: 4 * (1 - e) + 1, sq: 0.8 }); if (!V.lite) G.sparks(g, x, y - 4, e, 7, FK.p, { n: 10, r: 40, up: 0.7, len: 6 }); }
   g.restore();
 } });
 [false, true].forEach(function (big) {
   var S = DS.SKILLS[DS.wiUlt('frank', big)], D0 = S.fall.delay;
   K.reg('frank', big, { motion: big ? '봉인을 풀고 짐승처럼 우는 창으로 싸우기' : '검은 창을 꽂고 창을 든 모습으로',
-    cast: function (c) { con(c); c.dim(D0 + 0.8).castPose('#8a4aff').sfx('dark'); c.fx('fk_spear', { x: c.cx, y: c.cy, dur: D0 + 0.3 }); if (big) c.light(c.ux, c.uy, 24, '#8a4aff', 0.6, D0); },
-    beat: function (c) { c.hits(function (x, y) { c.burst(x, y, ['#8a4aff', '#e8d8ff', '#120626'], c.lite ? 2 : 5, { spd: 60, up: 30, life: 0.45 }); }, 8); c.boom('slam').shake(0.24); } });
+    cast: function (c) {
+      con(c); c.dim(D0 + 1.0).castPose(FK.v).sfx('dark'); K.G.buzz(c, [12, 40, 12, 40, 12]);
+      c.fx('fk_seal', { x: c.ux, y: c.uy, big: big, dur: D0 + 0.9 }); c.fx('fk_spear', { x: c.cx, y: c.cy, big: big, hit: D0, dur: D0 + 1.3 });
+      if (big) { c.light(c.ux, c.uy, 24, FK.v, 0.6, D0); c.fx('sk2_say', { x: c.ux, y: c.uy, tid: c.u.id, lx: c.ux, ly: c.uy, T: '봉인 해제.', s: c.dx < 0 ? -1 : 1, c: [FK.d, '#ffffff', FK.d], dur: D0 + 0.3 }); }
+    },
+    beat: function (c) {
+      c.fx('fk_scar', { x: c.cx, y: c.cy, big: big, dur: 2.6 }); c.fx('fk_burst', { x: c.cx, y: c.cy, big: big, dur: 1.8 });
+      c.hits(function (x, y) { c.burst(x, y, [FK.v, FK.p, FK.d], c.lite ? 2 : 5, { spd: 60, up: 30, life: 0.45 }); }, 8);
+      c.boom('slam').sfx('thunder').shake(big ? 0.4 : 0.32).stop(big ? 0.08 : 0.06).flash(FK.p, big ? 0.09 : 0.06).light(c.cx, c.cy, 44, FK.v, 0.7, 0.5); K.G.buzz(c, [80, 40, 150]);
+      if (big) c.at(0.18, function (c2) { c2.shake(0.2); });
+    } });
 });
 
 // ── 뽀로로 (8.9.31 다듬기 · 붓은 K.G): 눈가루를 뿌리며 하늘로 솟은 썰매가 길게 미끄러져 내리꽂힌다. 눈이 왕관처럼 튀고 눈밭이 남아 천천히 녹는다.
