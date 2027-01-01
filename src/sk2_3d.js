@@ -159,16 +159,8 @@ if (K.art) (function () {
       P(g, cap(41, 28, at ? 46 : 42, at ? 30 : 38, 2.2), '#3a6ac8', 0.6, 0.4);
     });
   } });
-  // 화포: 나무 바퀴 수레 위의 짧은 쇠 포신. 포구에 불씨, 쏠 때 하얀 연기
-  A.add('sk2_cm_cannon', { g: 'pet', rim: '#ffc070', glow: function (g) { A.halo(g, 32, 44, 22, '#ff7a2a', 0.2); }, draw: function (g, pose, step) {
-    if (pose === 'die') { P(g, B([10, 60, 22, 54, 32, 53, 44, 54, 54, 60, 32, 62]), '#5a3a20', 0.8, 0.4); P(g, cap(20, 52, 44, 50, 4), '#3a3a40', 0.8, 0.4); return; }
-    var at = pose === 'atk', k = at ? -3 : 0;
-    P(g, V([12, 44, 52, 44, 54, 50, 10, 50]), '#7a5030', 1.2, 0.6); line(g, [14, 47, 50, 47], '#4a2a14', 0.8);      // 수레
-    [[18, 54], [46, 54]].forEach(function (q) { P(g, B([q[0] - 6, q[1], q[0], q[1] - 6, q[0] + 6, q[1], q[0], q[1] + 6]), '#5a3a20', 1, 0.5); dot(g, q[0], q[1], 1.6, '#c8a060'); });
-    P(g, cap(20 + k, 40, 48 + k, 30, 5.6), '#3a3a44', 1.4, 0.8); P(g, cap(44 + k, 31.5, 50 + k, 29.5, 6.6), '#2a2a30', 1, 0.6);      // 포신
-    line(g, [26 + k, 38, 26 + k, 34], '#8a8a96', 1); line(g, [36 + k, 35, 36 + k, 31], '#8a8a96', 1);
-    dot(g, 52 + k, 29, at ? 3 : 1.6, at ? '#ffe0a0' : '#ff7a2a');
-    if (at) { P(g, B([54, 24, 60, 18, 64, 24, 60, 30]), '#f0f0f0', 0, 0.3, 0); dot(g, 58, 16, 2.4, '#e0e0e0'); }
+  A.add('sk2_cm_cannon', { g: 'pet', rim: '#ffc070', draw: function (g, pose) {
+    g.save(); g.translate(32, 60); g.scale(2.6, 2.6); cmCart(g, pose); g.restore();
   } });
   // 은빛 잔상 기사: 흐릿한 은빛 갑옷 실루엣, 가는 칼만 뚜렷하다
   A.add('sk2_pn_ghost', { g: 'pet', rim: '#ffffff', glow: function (g) { A.halo(g, 32, 34, 22, '#d8e0f0', 0.35); }, draw: function (g, pose, step) {
@@ -361,20 +353,129 @@ X.kind('wg_ship', { L: 1, draw: function (g, p, f, time, V, x, y) {
 });
 
 // ── 최무선: 화포에서 쏘아 올린 불화살 묶음이 정해 둔 자리에 쏟아진다 (화포는 소환수 그림) ──
-X.kind('cm_volley', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var x1 = tx(p.x1), y1 = tx(p.y1), i, a = f > 0.9 ? (1 - f) / 0.1 : 1;
+// 첫 박자가 와야 소환수가 생긴다. 그 전의 쏘는 모습에도 같은 수레를 쓴다.
+function cmCart(g, pose) {
+  var ink = '#231722', brass = '#ed9433', sun = '#ffe882', shot = pose === 'atk';
+  function box(x, y, w, h, c) { g.fillStyle = c; g.fillRect(x, y, w, h); }
+  box(-10,-7,19,4,ink); box(-9,-6,17,2,'#ad4824'); box(-9,-6,16,1,brass);
+  g.save(); g.translate(shot ? -3 : -1, pose === 'die' ? -5 : -9); g.rotate(pose === 'die' ? 0 : -0.48);
+  box(-8,-3,19,7,ink); box(-6,-4,4,9,ink); box(-7,-2,17,5,'#41506b'); box(-5,-2,15,1,'#b3d2d9'); box(-4,1,14,2,'#282939');
+  for (var i = -5; i <= 7; i += 6) {
+    box(i,-3,2,7,'#a34a20'); box(i,-3,2,5,brass); box(i,-3,2,2,sun);
+  }
+  box(7,-4,5,9,ink); box(8,-3,3,7,brass); box(8,-3,3,1,sun); box(10,-2,2,5,ink); box(10,-1,1,3,'#ff4a19');
+  if (shot) { box(11,-2,4,5,'#ff6518'); box(11,-1,6,3,sun); box(11,0,7,1,'#fff'); }
+  g.restore();
+  for (i = -5; i <= 5; i += 10) {
+    box(i-4,-6,8,4,ink); box(i-3,-7,6,6,ink); box(i-2,-8,4,8,ink); box(i-3,-6,6,4,'#ba6227'); box(i-2,-7,4,6,brass);
+    box(i-2,-6,4,4,ink); box(i-1,-5,2,2,sun);
+  }
+}
+(function () {
+var R = Math.round, ink = '#321929', coal = '#812330', red = '#f2421e', fire = '#ffa91b', sun = '#fff47d', hot = '#ffffea';
+function px(g, x, y, w, h, c) { g.fillStyle = c; g.fillRect(R(x), R(y), w, h); }
+function puff(g, x, y, r, c) {
+  var d = R(r * 0.6);
+  px(g, x-r, y-d, r*2, d*2, c); px(g, x-d, y-r, d*2, r*2, c);
+}
+X.kind('cm_prime', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  g.save(); g.translate(R(x),R(y+7)); g.scale(p.side,1);
+  g.globalAlpha = u01((p.dur-p.t)/0.28);
+  cmCart(g, !V.calmN && p.t > p.start && p.t < p.start+0.11 ? 'atk' : '');
+  g.restore();
+} });
+X.kind('cm_volley', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var big = p.big, calm = V.calmN, lite = V.lite || V.fxK < 1, side = p.x1 >= p.x ? 1 : -1;
+  var i, j, n = big && !lite ? 2 : 1;
   g.save();
-  for (i = 0; i < 6; i++) { var o = (hs(i, p.s) - 0.5) * 30, o2 = (hs(i, p.s + 3) - 0.5) * 14, q = u01(f - i * 0.03), cx = x + (x1 + o - x) * q, cy = y - 14 + (y1 + o2 - (y - 14)) * q - sin(q * PI) * 50, an = atan2((y1 + o2 - y) - cos(q * PI) * 50 * PI, x1 + o - x);
-    g.save(); g.translate(cx, cy); g.rotate(an); g.scale(1.9, 1.9); g.globalAlpha = a; g.fillStyle = '#6a4a2a'; g.fillRect(-6, -0.6, 8, 1.2); g.fillStyle = '#ff7a2a'; g.fillRect(2, -1.4, 3, 2.8); g.globalAlpha = a * 0.5; g.fillStyle = '#ffe0a0'; g.fillRect(-12, -0.8, 6, 1.6); g.restore(); }
+  x += 10*side; y -= 7;
+  if (!calm && f < 0.7) {
+    g.globalAlpha = 1-f/0.7;
+    for (i = 0; i < (lite ? 2 : 5); i++) {
+      var sx = x + side*(2 + f*(i-1)*8), sy = y - f*(12+i*2), r = R(2+f*6);
+      puff(g,sx,sy,r+1,'#644353'); puff(g,sx,sy-1,r,'#b99f98'); puff(g,sx,sy-2,r-1,'#ffedc6');
+    }
+    if (f < 0.28) { puff(g,x,y,6,red); puff(g,x,y,4,sun); px(g,x-1,y-8,2,14,hot); }
+  }
+  // 높이와 출발이 다른 불화살도 모두 같은 박자에 닿는다. 꼬리는 지나온 포물선을 따라간다.
+  for (var b = n*2; b >= 0; b--) {
+    i = (b % 2 ? -1 : 1)*Math.ceil(b/2);
+    var lag = Math.abs(i)*0.08, q = (f-lag)/(1-lag);
+    if (q <= 0) continue;
+    var h = (calm ? 21 : 41) - Math.abs(i)*14/n + 2*i, dx = tx(p.x1)-x+side*i*20/n, dy = tx(p.y1)-y+4+(i%2)*6;
+    var core = big && !i, a = calm ? 0.76 : 1, steps = lite ? 8 : 18;
+    for (j = steps; j >= 0; j--) {
+      var u = q - (calm ? 0.14 : 0.36)*j/steps;
+      if (u < 0) continue;
+      var ax = x+dx*u, ay = y+dy*u-4*h*u*(1-u), l = j/steps;
+      g.globalAlpha = a*(1-l*0.75);
+      r = R((core ? 4 : 2.8)*(1-l*0.7));
+      px(g,ax-r,ay-r,r*2+1,r*2+1,core ? '#0c5574' : red);
+      px(g,ax-r+1,ay-r+1,r*2-1,r*2-1,core ? '#4df5ff' : fire);
+      if (!lite && j%4 === 2 && !calm) px(g,ax-3,ay+(j%8-4)*2,2,1,sun);
+    }
+    g.save(); g.globalAlpha = a; g.translate(R(ax),R(ay)); g.rotate(atan2(dy-4*h*(1-2*q),dx));
+    if (core) g.scale(1.26,1.26);
+    else if (big) g.scale(0.78,0.78);
+    px(g,-12,-1,15,3,ink); px(g,-11,0,12,1,sun);
+    px(g,-12,-3,3,6,coal); px(g,-11,-2,3,4,red); px(g,-7,-2,1,4,sun);
+    for (j=0; j<4; j++) {
+      px(g,j*2-1,j-4,3,8-j*2,ink); px(g,j*2-1,j-3,2,6-j*2,core ? '#8bf7ff' : sun);
+    }
+    px(g,0,-1,6,1,hot); g.restore();
+  }
+  g.restore();
+} });
+// 폭발은 발밑을 따라 번지고 검은 연기는 위로 걷혀서 맞은 적을 가리지 않는다.
+X.kind('cm_powder', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var calm = V.calmN, lite = V.lite || V.fxK < 1, n = p.big && !lite ? 2 : 1;
+  var a = (calm ? 0.65 : 1)*u01((1-f)*2.5), k = calm ? 0.5 : 1, lift = sin(PI*sqrt(f));
+  g.save(); g.globalAlpha = a; y += 4;
+  for (var i = -n; i <= n; i++) {
+    var cx = x + p.side*i*20/n, cy = y+(i%2)*6, r = R((p.fin ? 12 : 9)*(0.36+lift*0.7));
+    var h = R(k*(p.fin ? 35 : 22)*(0.78+hs(i,p.sd)*0.45));
+    g.globalAlpha = a*(1-f)*0.96;
+    for (var j = -1; j <= 1; j++) {
+      var sx = cx+j*r*0.86, sy = cy - f*h - (j ? 0 : r*0.8);
+      puff(g,sx,sy,r,ink); puff(g,sx,sy-1,r-2,'#634050'); puff(g,sx,sy-3,R(r*0.52),'#ae7264');
+      px(g,sx-2,sy-r+1,3,1,'#ffbd74');
+    }
+    g.globalAlpha = a;
+    var blue = p.big && !i;
+    for (j = -r; j <= r; j+=2) {
+      var u = 1-Math.abs(j/r), t = R((1-f)*h*u*(0.48+lift*hs(j,p.sd)));
+      px(g,cx+j,cy-t,2,t+3,blue ? ink : coal); px(g,cx+j,cy-t+2,2,t,blue ? '#097baa' : red);
+      px(g,cx+j,cy-R(t*0.65),2,R(t*0.65)+1,blue ? '#65efff' : fire); px(g,cx+j,cy-R(t*0.4),2,R(t*0.4)+1,blue ? hot : sun);
+    }
+    if (!lite && !calm) for (j = 0; j < 6; j++) {
+      px(g,cx+(j-2.5)*11*f,cy-h*f*(1.5+hs(i*7+j,p.sd)-1.5*f),2,2,j%2 ? sun : red);
+    }
+  }
   g.restore();
 } });
 [false, true].forEach(function (big) {
   var S = DS.SKILLS[DS.wiUlt('choemuseon', big)], B = S.beats, n = B.length;
   K.reg('choemuseon', big, { motion: big ? '화포 셋을 세워 불화살을 다섯 번' : '화포를 세워 불화살을 세 번 쏘아 올리기',
-    cast: function (c) { con(c); c.castPose('#ff7a2a').sfx('fire'); for (var k = 0; k < n; k++) c.fx('cm_volley', { x: c.ux + (big ? (k % 3 - 1) * 0.7 : 0.6), y: c.uy + (big ? 0.6 : 0), x1: c.cx, y1: c.cy, s: k * 5 + 1, d: B[k] - 0.5, dur: 0.5 }); },
-    beat: function (c, i, L) { if (i < 3) c.fx('stain', { x: c.cx + (i - 1) * 0.6, y: c.cy + (i % 2 ? 0.3 : -0.2), r: 14, a: 0.45, c: '#3a2010', c2: '#ff7a2a', n: 3, dur: 0.9 });      // 바닥 자국은 박자마다 하나, 셋까지 (상한에 걸려 버려지던 것)
+    cast: function (c) {
+      con(c); c.castPose('#ff7a2a').sfx('fire'); c.cmShots = [];
+      c.prime = c.fx('cm_prime', { x: c.ux, y: c.uy+1, side: c.dx < 0 ? -1 : 1, start: B[0]-0.5, dur: B[0]+0.28 });
+      for (var k = 0; k < n; k++) c.cmShots.push(c.fx('cm_volley', { x: c.ux, y: c.uy+1, x1: c.cx, y1: c.cy, big: big, d: B[k]-0.5, dur: 0.5 }));
+    },
+    cancel: function (c) { if (c.prime) c.prime.t = c.prime.dur; c.cmShots.forEach(function (p) { if (p) p.t = p.dur; }); },
+    beat: function (c, i, L) {
+      if (!i && c.V.sim) {
+        var carts = K.pets(c.V.sim, c.u, 'cm_cannon').slice(big ? -3 : -1);
+        for (var k = 1; k < n && carts.length; k++) {
+          var p = c.cmShots[k], cart = carts[k%carts.length];
+          if (p) { p.x = cart.x; p.y = cart.y; }
+        }
+      }
+      c.fx('cm_powder', { x: c.cx, y: c.cy, side: c.dx < 0 ? -1 : 1, big: big, fin: L, dur: L ? 0.68 : 0.46 });
+      if (i < 3) c.fx('stain', { x: c.cx + (i - 1) * 0.6, y: c.cy + (i % 2 ? 0.3 : -0.2), r: 14, a: 0.45, c: '#3a2010', c2: '#ff7a2a', n: 3, dur: 0.9 });
       c.hits(function (x, y) { c.burst(x, y, ['#ff7a2a', '#ffe0a0', '#3a2010'], c.lite ? 2 : 4, { spd: 50, up: 40, life: 0.45 }); }, 8); c.boom(L ? 'boom' : 'emberPop').shake(L ? 0.22 : 0.08); } });
 });
+
+})();
 
 // ── 척준경: 칼날을 낮춰 뽑고, 적을 지난 자리에서 손목을 꺾어 되벤다 ──
 (function () {

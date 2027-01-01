@@ -595,12 +595,53 @@ function prism(g, x, y, dx, dy, w, a, lite) {
   if (!lite) tip(1, w * 1.7, '#ff9c21', 0.44);
   tip(0.85, w, '#ffe52b', 1); tip(0.58, w * 0.58, '#fffde3', 1);
 }
+// 유리의 두 면을 다른 색으로 잘라 낸다. 진행 방향으로 길게 뻗는 심과 수직인 섬광.
+function kzGlint(g, x, y, r, a, big) {
+  g.save(); g.translate(Math.round(x), Math.round(y)); g.globalAlpha = a;
+  if (r > 7) {
+    g.fillStyle = '#ffbe2c';
+    for (var i = 0; i < 4; i++) {
+      g.fillRect(3, 3, 2, 2); g.fillRect(6, 6, 1, 1); g.rotate(PI / 2);
+    }
+  }
+  g.fillStyle = big ? '#65f8ff' : '#ff891e';
+  g.fillRect(-r, -1, 2 * r, 2); g.fillRect(-1, -r, 2, 2 * r);
+  g.fillStyle = '#ffed4b'; g.fillRect(-3, -2, 6, 4); g.fillRect(-2, -3, 4, 6);
+  g.fillStyle = '#fffef4'; g.fillRect(-r, -0.5, 2 * r, 1);
+  g.fillRect(-0.5, -r, 1, 2 * r); g.fillRect(-1.5, -1.5, 3, 3); g.restore();
+}
+function kzBolt(g, x, y, dx, dy, a, big) {
+  g.save(); g.translate(x, y); g.rotate(atan2(dy, dx)); g.globalAlpha = a;
+  function band(c, l, t, w, h) { g.fillStyle = c; g.fillRect(l, t, w, h); }
+  if (big) {
+    band('#6afaff', -14, -6, 10, 1); band('#d6ffff', -7, -5, 8, 1);
+    band('#26cfec', -13, 5, 12, 1); band('#befbff', -4, 4, 7, 1);
+  }
+  band('#df5721', -10, -2, 15, 5); band('#ff9922', -6, -3, 9, 7);
+  band('#ffc423', -4, -4, 5, 8); band('#ffe733', -13, -2, 17, 4);
+  band('#ffffab', -7, -3, 8, 2); band('#ffec53', 2, -1, 5, 2);
+  band('#ffffff', -16, -1, 22, 1); band('#fffef5', -5, -2, 7, 3);
+  band('#ffb619', 5, -2, 2, 4); band('#fff367', 6, -1, 3, 2);
+  band('#fffef5', -2, -6, 1, 12); band('#ffffff', 4, -1, 4, 1); g.restore();
+}
+X.kind('kz_lens', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var k = V.calmN ? 1 : out(f), a = fade(f, 0.18, 0.22);
+  x += 10 * p.dx; y -= 5;
+  if (!(V.lite || V.lowFx || V.calmN)) {
+    for (var i = 0; i < 6; i++) {
+      var th = i * PI / 3 + k, dx = cos(th), dy = sin(th), r = 17 - 14 * k;
+      prism(g, x + r * dx, y + r * dy, -dx * 6, -dy * 6, 1.1, a, true);
+    }
+  }
+  kzGlint(g, x, y, 4 + 7 * k, a, false);
+} });
 X.kind('kz_beam', { L: 1, ink: true, draw: function (g, p, f, time, V) {
   var pts = p.pts, n = pts.length - 1, lite = V.lite || V.lowFx, calm = V.calmN;
   if (!n || p.cut) return;
-  var head = calm ? n : (p.t / p.fly) * (n + (p.back ? 1 : 0)), d = p.back ? -1 : 1;
+  var head = calm ? n + (p.back ? 1 : 0) : (p.t / p.fly) * (n + (p.back ? 1 : 0)), d = p.back ? -1 : 1;
   var x = tx(pts[0][0]) + p.startX, y = tx(pts[0][1]) - (p.back ? 0 : 6);
   var a = Math.min(1, (1 - f) * 3);
+  var tail = p.back && !calm ? a * (1 - u01((p.t - p.fly) / 0.065)) : a;
   g.save();
   for (var i = 1; i <= n + (p.back ? 1 : 0); i++) {
     var home = i > n, q = home ? p.land : pts[i], tx1 = tx(q[0]), ty1 = tx(q[1]) - 5;
@@ -610,35 +651,51 @@ X.kind('kz_beam', { L: 1, ink: true, draw: function (g, p, f, time, V) {
     if (t > 0) {
       var hx = x + dx * k, hy = y + dy * k, trail = calm ? 0.48 : Math.max(0, 1 - Math.max(0, t - 1) / 2.6);
       if (trail > 0) {
-        g.beginPath(); g.moveTo(x, y); g.lineTo(hx, hy);
-        g.globalAlpha = trail * a * 0.45; g.lineWidth = 3.2; g.strokeStyle = '#ffb627'; g.stroke();
-        g.globalAlpha = trail * a; g.lineWidth = 1.15; g.strokeStyle = '#fff6a2'; g.stroke();
-        if (!calm && t <= 1) {
-          var scale = Math.min(k, 17 / (sqrt(dx * dx + dy * dy) || 1));
-          prism(g, hx, hy, dx * scale, dy * scale, p.big ? 4 : 3, a, lite);
-          g.fillStyle = '#fffce1'; g.globalAlpha = a; g.fillRect(hx - 1.6, hy - 1.6, 3.2, 3.2);
+        g.save(); g.translate(x, y); g.rotate(atan2(dy, dx));
+        var len = k * sqrt(dx * dx + dy * dy), glow = trail * tail;
+        g.globalAlpha = glow * 0.44; g.fillStyle = '#fc761c'; g.fillRect(0, -2, len, 4);
+        g.globalAlpha = glow; g.fillStyle = '#ffc42d'; g.fillRect(0, -1, len, 2);
+        g.fillStyle = '#fffed7'; g.fillRect(0, -1, len, 1);
+        if (!lite && !calm) {
+          g.fillStyle = p.big ? '#81faff' : '#fff570';
+          g.fillRect(len * 0.15, side * 3, len * 0.54, 0.7);
+          g.fillRect(len * 0.61, -side * 3, len * 0.29, 0.7);
+        }
+        g.restore();
+        if (!calm && t <= 1) kzBolt(g, hx, hy, dx, dy, a, p.big && !lite);
+      }
+      // 마지막 빛살은 착지한 칸 양쪽으로 갈라진다. 다음 박자보다 먼저 걷힌다.
+      if (home && t > 1 && !calm) {
+        var h = out(u01((p.t - p.fly) / 0.16));
+        for (var sign = -1; sign <= 1; sign += 2) {
+          prism(g, ex + sign * (4 + 13 * h), ey + 5, sign * 12, 0, 1.8, a, lite);
+          if (!lite) kzGlint(g, ex + sign * (7 + 6 * h), ey + 5 - h * 11, 3, a * 0.85, p.big);
         }
       }
       if (!home) {
         // 꺾이는 순간 궤적에서 떼어 쏜다. 빛탄은 바깥으로 휘어 돌아오며 한 점에 모인다.
         var u = calm ? 1 : u01((t - 0.12) / (n > 1 ? 1.65 : 0.86));
-        var flash = calm ? a * 0.65 : a * u01(3.2 - t);
+        var flash = calm ? a * 0.65 : tail * u01(3.2 - t);
         if (u > 0 && u < 1) {
           var sx = x + dx * 0.22, sy = y + dy * 0.22, arc = sin(PI * u);
           var bow = (p.back ? -1 : 1) * (p.big ? 17 : 14);
           var bx = sx + (tx1 - sx) * u + side * arc * 10, by = sy + (ty1 - sy) * u - bow * arc;
           var vx = tx1 - sx + side * cos(PI * u) * 31, vy = ty1 - sy - bow * PI * cos(PI * u);
           var speed = 9 / (sqrt(vx * vx + vy * vy) || 1);
-          prism(g, bx, by, vx * speed, vy * speed, 1.77, a, lite);
+          // 빛탄이 돌고 온 호를 따라 짧은 꼬리를 남긴다.
           if (!lite) {
-            g.globalAlpha = a; g.fillStyle = '#ffffd0'; g.fillRect(bx - 1.2, by - 1.2, 2.4, 2.4);
-            g.fillStyle = '#ffb225'; g.fillRect(bx - 1 - vx * speed * 1.12, by - 1 - vy * speed * 1.12, 1.6, 1.6);
+            g.beginPath();
+            for (var j = 0; j <= 4; j++) {
+              var z = Math.max(0, u - (4 - j) * 0.08), bend = sin(PI * z);
+              g.lineTo(sx + (tx1 - sx) * z + side * bend * 10, sy + (ty1 - sy) * z - bow * bend);
+            }
+            g.strokeStyle = p.big ? '#7effff' : '#ffcf39'; g.globalAlpha = a * 0.8; g.lineWidth = 1; g.stroke();
           }
+          prism(g, bx, by, vx * speed, vy * speed, 2, a, lite);
+          g.globalAlpha = a; g.fillStyle = '#fff'; g.fillRect(bx - 1.5, by - 1.5, 3, 3);
         }
         if (flash > 0 && u > 0.88) {
-          g.save(); g.translate(tx1, ty1); g.rotate(0.44 * side);
-          g.globalAlpha = flash; g.fillStyle = '#ffcf25'; g.fillRect(-6, -0.75, 12, 1.5);
-          g.fillStyle = '#fffde2'; g.fillRect(-0.8, -6, 1.6, 12); g.fillRect(-1.5, -1.5, 3, 3); g.restore();
+          kzGlint(g, tx1, ty1, 3 + 4 * flash, flash, p.big);
         }
       }
     }
@@ -650,6 +707,10 @@ X.kind('kz_sword', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   var k = V.calmN ? 1 : out(u01(f * 2.6)), a = fade(f, 0.1, 0.3);
   g.save(); g.translate(x + p.dx * 5, y - 4); g.rotate(p.dx * (0.9 - 0.55 * k));
   prism(g, 0, -23 * k, 0, -26 * k, 1.6, a, V.lite);
+  if (!V.lite && !V.lowFx && !V.calmN) {
+    g.globalAlpha = a; g.fillStyle = '#71f6ff'; g.fillRect(-3, -20 * k, 1, 13 * k);
+    g.fillRect(2, -17 * k, 1, 12 * k); kzGlint(g, 0, -19 * k, 7, a, true);
+  }
   g.globalAlpha = a; g.fillStyle = '#ffdb4a'; g.fillRect(-3.6, -2, 7.2, 1.4); g.restore();
 } });
 // 왕복의 끝점에서 빛이 솟고, 발끝이 훑는 궤도가 판정 순간 표적의 발밑을 지난다.
@@ -678,7 +739,7 @@ X.kind('kz_heel', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   K.reg('kizaru', big, { motion: big ? '빛칼과 빛탄으로 여섯을 오간 뒤 발차기' : '적 넷 사이를 왕복하며 빛탄을 쏘기',
     cast: function (c) {
       con(c); c.dim(B[B.length - 1] + 0.6).sfx('thunder');
-      if (big) c.fx('kz_sword', { x: c.ux, y: c.uy, dx: c.dx < 0 ? -1 : 1, dur: B[0] + 0.04 });
+      c.optic = c.fx(big ? 'kz_sword' : 'kz_lens', { x: c.ux, y: c.uy, dx: c.dx < 0 ? -1 : 1, dur: B[0] + (big ? 0.04 : 0) });
       c.light(c.ux, c.uy, 20, '#ffe14a', 0.6, B[0]);
     },
     beat: function (c, i, L) {
@@ -710,6 +771,7 @@ X.kind('kz_heel', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
       else p.pts.push(b);
     },
     cancel: function (c) {
+      if (c.optic) c.optic.t = c.optic.dur;
       if (c.ray) c.ray.cut = true;
       if (c.heel) c.heel.cut = true;
       if (c.v && c.v.skp && c.v.skp.k === 'light') c.v.skp = null;

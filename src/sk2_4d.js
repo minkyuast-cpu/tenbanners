@@ -265,13 +265,97 @@ kind('dm_road', { L: 0, draw: function (g, p, f, time, V, x, y) { var L = p.len 
 });
 
 // ───────── 빛나 · 큰 종과 겹겹이 퍼지는 금빛 물결 ─────────
-kind('bn_bell', { L: 1, draw: function (g, p, f, time, V, x, y) { var a = env(f, 0.06, 0.12), sw = V.calmN ? 0 : sin(time * 10) * 0.08 * (1 - f), bx = x + 12, by = y - 20; g.save(); g.globalAlpha = a; fr(g, bx, by - 10, sw, function () { poly(g, [[-5, 0], [5, 0], [8, 18], [-8, 18]], '#d8a830'); ob(g, 0, 18, 9, 2.4, '#b08020'); ob(g, 0, 21, 1.6, 1.6, '#5a3a0a'); }); g.restore(); } });
-kind('bn_wave', { L: 0, draw: function (g, p, f, time, V, x, y) { var a = 1 - f, i; g.save(); for (i = 0; i < 2; i++) { var q = u01(f * 1.3 - i * 0.2); if (q > 0) { g.globalAlpha = a * (1 - q); ring(g, x + 12, y + 2, 8 + q * 56, '#ffd84a', 3 - i); } } g.restore(); } });
+// 종은 한 줄씩 기울이고, 안쪽 추는 반 박자 늦게 흔들린다.
+var bellRows = [
+  'kkk','kgwgk','kgkgk','kkgggggkk','kgwwgggobk','kkgyyyyyggobbkk',
+  'kbggggoooooobbk','kwwyyyyyggggobk','kywgggggggooobk',
+  'kgygoootttooobk','kgygootwttooobk','kgygotwywtoooobk',
+  'kgygtwywywtoobbk','kgygotwywtooobbk','kgygootttoooobbk',
+  'kgwygggggggooobbk','kkggtttttttttttobbkk','kywwyyyyyyygggggobbbk',
+  'kgggggggooooooooobbbk','kkywwwyyyyyyggggggobbkk','kbbboooooooooooooobbbbk',
+  'kkkbbbbbbbbbbbbbkkk','kkkkkkkkkkk'
+].map(function (row) {
+  var runs = [];
+  for (var j = 0, k; j < row.length; j = k) {
+    for (k = j + 1; row[k] === row[j]; k++) {}
+    runs.push([j - (row.length >> 1), k - j, row[j]]);
+  }
+  return runs;
+});
+kind('bn_bell', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var calm = V.calmN, lite = V.lite || V.fxK < 1, aw = p.big, t = p.t - p.strike;
+  var lift = calm ? 0 : 1 - out(u01(p.t / 0.22)) + u01((f - 0.83) / 0.17);
+  var kick = calm ? 0 : (p.fin ? 7 : 5) * Math.exp(-6 * t), swing = kick * sin(23 * t);
+  var hot = !calm && t < 0.1, a = env(f, 0.07, 0.18);
+  var pal = { k: '#321d35', b: '#712f30', o: hot ? '#ffa52c' : '#bd5d22', g: hot ? '#fff290' : '#f89d20',
+    y: hot ? '#ffffff' : '#ffdf56', w: '#ffffdf', t: aw ? '#087e87' : '#a33d29' };
+  g.save(); g.translate(Math.round(x + 16 * p.dir), Math.round(y - 36 - 7 * lift)); g.globalAlpha = a;
+  function bar(i, j, w, h, c) { g.fillStyle = pal[c]; g.fillRect(Math.round(i), Math.round(j), w, h); }
+  if (aw) { // 지붕 끝의 작은 종들
+    g.save(); g.translate(0, -9);
+    for (var side = -1; side <= 1; side += 2) {
+      var d = side * 34, z = d + p.dir * swing * 0.56;
+      bar(d - 3, 3, 7, 3, 'k'); bar(d - 6, 5, 13, 3, 'k'); bar(d - 8, 6, 17, 3, 'k');
+      bar(d - 5, 5, 11, 2, 't'); bar(d - 7, 7, 15, 1, 'g'); bar(d - 2, 4, 5, 1, 'y');
+      bar(d, 8, 1, 3, 'g'); bar(z - 3, 10, 7, 6, 'k'); bar(z - 4, 14, 9, 3, 'k');
+      bar(z - 2, 11, 5, 4, 'g'); bar(z - 1, 11, 2, 3, 'w'); bar(z - 3, 15, 7, 1, 'y'); bar(z, 17, 1, 2, 'y');
+      if (hot && !lite) { bar(z - 7, 12, 2, 3, 'y'); bar(z + 6, 12, 2, 3, 'y'); }
+    }
+    g.restore();
+  }
+  var dx = p.dir * swing, cl = dx - p.dir * kick * cos(23 * t) * 0.65;
+  bar(cl - 2, 21, 5, 4, 'k'); bar(cl - 1, 22, 3, 2, 'g'); bar(cl - 1, 22, 1, 1, 'w');
+  for (var j = 0; j < bellRows.length; j++) {
+    var row = bellRows[j];
+    for (var i = 0; i < row.length; i++) bar(row[i][0] + dx * j / 21, j, row[i][1], 1, row[i][2]);
+  }
+  if (!lite && kick > 0.3) {
+    for (var h = -1; h <= 1; h += 2) {
+      var r = 13 + out(u01(t / 0.35)) * 9;
+      g.globalAlpha = a * u01(kick / 2);
+      bar(h * r, 12, 1, 5, 'w'); bar(h * (r - 1), 10, 1, 2, 'y'); bar(h * (r - 1), 17, 1, 2, 'y');
+      bar(h * (r + 3), 13, 1, 3, 'g');
+    }
+  }
+  g.restore();
+} });
+kind('bn_wave', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var quiet = V.calmN || V.lite || V.fxK < 1, q = out(u01(f * 1.18)), R = 10 + 44 * q;
+  g.save(); g.translate(Math.round(x + p.dir * 16 * (1 - q)), Math.round(y + 2));
+  function ripple(r, w, color, alpha) {
+    g.fillStyle = color; g.globalAlpha = alpha * (1 - f * f);
+    for (var j = -Math.floor(r / 2); j <= r / 2; j++) {
+      var d = 4 * j * j, hi = Math.round(Math.sqrt(r * r - d));
+      var lo = Math.abs(j) === Math.floor(r / 2) ? 0 : Math.round(Math.sqrt(Math.max(0, (r - w) * (r - w) - d)));
+      g.fillRect(-hi, j, hi - lo + 1, 1); g.fillRect(lo, j, hi - lo + 1, 1);
+    }
+  }
+  if (!quiet) ripple(R, p.fin ? 9 : 5, '#ffa01e', 0.34);
+  ripple(R, quiet ? 1 : 3, '#ffb526', quiet ? 0.65 : 0.94);
+  if (!quiet) {
+    ripple(R - 1, 1.6, '#fffcd1', 1);
+    ripple(R * 0.77, 1, p.big ? '#8effed' : '#ffed79', 0.82);
+    if (p.fin) for (var i = 0; i < 20; i++) {
+      var a = i * PI / 10, bx = Math.round(cos(a) * R), by = Math.round(sin(a) * R / 2 - 15 * f);
+      g.fillStyle = i % 2 ? '#ffca37' : '#fffde5'; g.fillRect(bx, by - 2, 1, 5); g.fillRect(bx - 1, by, 3, 1);
+    }
+  }
+  g.restore();
+} });
 [false, true].forEach(function (big) {
-  var B = DS.SKILLS[DS.wiUlt('bitna', big)].beats;
   K.reg('bitna', big, { motion: big ? '종을 네 번 울려 마을 깨우기' : '큰 종을 세 번 쳐 물결 퍼뜨리기',
-    cast: function (c) { start(c, '#ffd84a', 'back'); c.sfx('bell'); c.fx('bn_bell', { x: c.ux, y: c.uy, dur: B[B.length - 1] + 0.8 }); },
-    beat: function (c, i, L) { c.fx('bn_wave', { x: c.ux, y: c.uy, dur: 0.8 }); c.sfx('bell').shake(L ? 0.2 : 0.08); burstAll(c, ['#ffd84a', '#fff8d8'], 2); } });
+    cast: function (c) {
+      var B = start(c, '#ffd84a', 'back'); c.sfx('bell');
+      c.bellDir = c.u && c.u.face < 0 ? -1 : 1;
+      c.bell = c.fx('bn_bell', { x: c.ux, y: c.uy, dir: c.bellDir, big: big, strike: -1, dur: B[B.length - 1] + 0.8 });
+    },
+    beat: function (c, i, L) {
+      var b = c.bell;
+      if (b) { b.x = c.ux; b.y = c.uy; b.strike = b.t; b.fin = L; }
+      c.fx('bn_wave', { x: c.ux, y: c.uy, dir: c.bellDir, big: big, fin: L, dur: L ? 0.8 : big ? 0.36 : 0.46 });
+      c.sfx('bell').shake(L ? 0.2 : 0.08); burstAll(c, ['#ffd84a', '#fff8d8'], 2);
+    },
+    cancel: function (c) { if (c.bell) c.bell.t = c.bell.dur; } });
 });
 
 // ───────── 별하 · 꼬리를 끌며 나란히 떨어지는 별 ─────────

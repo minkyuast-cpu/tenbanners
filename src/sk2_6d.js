@@ -15,8 +15,8 @@ K.pet('ak_fish', { name: '물고기 떼', base: 'm_sword', sprite: 'sk2_ak_fish'
 K.pet('ak_shark', { size: 1.5, name: '큰 상어', base: 'm_merman', sprite: 'sk2_ak_shark', hp: 1.1, c: ['#6a8aa8', '#1a2a3a', '#e8f0f4'] });
 K.pet('mr_spike', { size: 1.3, name: '물기둥', base: 'm_pike', sprite: 'sk2_mr_spike', still: 1, hp: 0.6, c: ['#7ae8d8', '#1a5a5a', '#e8fffc'] });
 K.pet('mr_spike2', { size: 1.3, name: '물기둥', base: 'm_pike', sprite: 'sk2_mr_spike', still: 1, hp: 0.6, end: { r: 2, aid: [{ t: 'buff', s: 'shd', m: 0.4, stat: 'atk', dur: 8 }] }, c: ['#7ae8d8', '#1a5a5a', '#e8fffc'] });
-K.pet('ar_sword', { size: 1.4, name: '바위 칼', base: 'm_pike', sprite: 'sk2_ar_sword', still: 1, idle: 1, hp: 1.2, pulse: { every: 3, first: 1, r: 2, eff: [{ t: 'dmg', m: 0.42, type: 'magic', stat: 'atk' }], aid: [{ t: 'buff', s: 'def', p: 20, dur: 3.5 }] }, c: ['#ffe07a', '#5a5a64', '#e8f0ff'] });
-K.pet('ar_sword2', { size: 1.4, name: '바위 칼', base: 'm_pike', sprite: 'sk2_ar_sword', still: 1, idle: 1, hp: 1.3, pulse: { every: 3, first: 1, r: 2, eff: [{ t: 'dmg', m: 0.5, type: 'magic', stat: 'atk' }], aid: [{ t: 'buff', s: 'def', p: 30, dur: 3.5 }] }, c: ['#ffe07a', '#5a5a64', '#e8f0ff'] });
+K.pet('ar_sword', { size: 1.4, name: '바위 칼', base: 'm_pike', sprite: 'sk2_ar_sword', rise: 'ar_set', still: 1, idle: 1, hp: 1.2, pulse: { every: 3, first: 1, r: 2, eff: [{ t: 'dmg', m: 0.42, type: 'magic', stat: 'atk' }], aid: [{ t: 'buff', s: 'def', p: 20, dur: 3.5 }] }, c: ['#ffe07a', '#5a5a64', '#e8f0ff'] });
+K.pet('ar_sword2', { size: 1.4, name: '바위 칼', base: 'm_pike', sprite: 'sk2_ar_sword', rise: 'ar_set', still: 1, idle: 1, hp: 1.3, pulse: { every: 3, first: 1, r: 2, eff: [{ t: 'dmg', m: 0.5, type: 'magic', stat: 'atk' }], aid: [{ t: 'buff', s: 'def', p: 30, dur: 3.5 }] }, c: ['#ffe07a', '#5a5a64', '#e8f0ff'] });
 K.pet('jb_ship', { size: 1.8, name: '무역선', base: 'm_merman', sprite: 'sk2_jb_ship', idle: 1, hp: 1.2, pulse: { every: 2, first: 0.5, r: 3, aid: [{ t: 'gauge', v: 6 }] }, c: ['#c8a46a', '#4a2a14', '#f4ecd8'] });
 K.pet('jb_ship2', { size: 1.8, name: '무역선', base: 'm_merman', sprite: 'sk2_jb_ship', idle: 1, hp: 1.3, pulse: { every: 2, first: 0.5, r: 3, aid: [{ t: 'gauge', v: 6 }], push: 1 }, c: ['#c8a46a', '#4a2a14', '#f4ecd8'] });
 
@@ -144,6 +144,24 @@ hero('jangbogo', { arch: 'beast', c: ['#c8a46a', '#1a3a5a', '#f4ecd8'],
     eff: [{ t: 'buff', s: 'quick', p: 45, dur: 16 }, { t: 'gauge', v: 55 }, { t: 'buff', s: 'shd', m: 1.2, stat: 'atk', dur: 14 }, { t: 'wPet', pet: 'jb_ship2', n: 3, dur: 8, k: 0.5, kh: 1.3, kd: 1.3 }],
     desc: '세 나라로 가는 배 셋이 줄지어 나타난다. 모든 아군 기력 45% 덜 든다 (16초), 게이지 +55, 공격의 120% 보호막. 배 셋이 8초 동안 지나며 아군 게이지를 채우고, 곁의 적을 한 칸 밀어낸다.' } });
 
+// 뽑는 칼과 꽂힌 칼은 같은 도안. 코등이가 원점, 칼끝은 아래로 15.
+var AR = { y: '#ffdf63', w: '#fffde0', b: '#2455c4', k: '#19162d', o: '#df842c', ice: '#83efff' };
+function arBlade(g) {
+  function bar(x,y,w,h,c) { g.fillStyle = c; g.fillRect(x,y,w,h); }
+  bar(-2,-9,4,22,AR.k); bar(-3,-8,6,3,AR.k); bar(-1,13,2,2,AR.k);
+  bar(-2,-8,4,2,AR.o); bar(-1,-8,2,2,AR.w); bar(-1,-5,2,5,AR.b);
+  bar(-2,1,4,10,AR.y); bar(-1,2,2,11,AR.w); bar(0,2,1,9,AR.ice); bar(-1,11,2,2,AR.y);
+  bar(-7,-1,14,3,AR.k); bar(-9,-3,3,4,AR.k); bar(6,-3,3,4,AR.k);
+  bar(-8,-2,2,2,AR.y); bar(6,-2,2,2,AR.y); bar(-7,-1,14,2,AR.o); bar(-6,-1,12,1,AR.w);
+  bar(-3,-2,6,4,AR.o); bar(-2,-2,4,5,AR.y); bar(-2,-1,4,3,AR.b); bar(-1,-1,2,2,AR.ice);
+}
+function arRock(g) {
+  g.fillStyle = AR.k; g.fillRect(-10,17,20,4); g.fillRect(-8,14,15,4); g.fillRect(-5,12,9,2);
+  g.fillStyle = '#484568'; g.fillRect(-9,17,18,3); g.fillRect(-7,15,13,3);
+  g.fillStyle = '#8899bb'; g.fillRect(-8,17,5,2); g.fillRect(-6,15,9,2); g.fillRect(-4,13,7,2);
+  g.fillStyle = '#e9e3ca'; g.fillRect(-4,13,6,1); g.fillRect(-6,15,2,1);
+  g.fillStyle = AR.y; g.fillRect(0,13,1,2); g.fillRect(1,15,3,1); g.fillRect(4,16,1,2);
+}
 // ═════════ 소환수 그림 ═════════
 if (K.art) (function () {
   var A = K.art, P = A.P, V = A.V, B = A.B, cap = A.cap, dot = A.dot, line = A.line;
@@ -175,17 +193,10 @@ if (K.art) (function () {
     if (pose !== 'die') { dot(g, 31 + t, 44, 1.6, '#e8fffc'); dot(g, 34 - t, 32, 1.2, '#e8fffc'); dot(g, 30, 22 + t, 1, '#e8fffc'); }      // 맴도는 물방울
     P(g, B([18, 60, 24, 57, 40, 57, 46, 60, 32, 62]), '#2a8a88', 0.6, 0.4);      // 발밑 물
   } });
-  // 바위 칼: 회색 바위에 꽂힌 금빛 손잡이의 긴 칼, 칼날이 은빛. 무늬 없음
-  A.add('sk2_ar_sword', { g: 'pet', rim: '#fff0b0', glow: function (g) { A.halo(g, 32, 30, 22, '#ffe07a', 0.35); }, draw: function (g, pose, step) {
-    var sh = pose === 'atk' ? 1 : 0, gl = step === 1 ? 0.2 : 0;
-    P(g, B([10, 60, 12, 50, 22, 44, 40, 43, 52, 48, 56, 60, 32, 62]), '#7a7a84', 2, 1);      // 바위
-    P(g, B([18, 52, 26, 47, 36, 48, 30, 54]), '#9a9aa4', 0.6, 0.6);
-    if (pose === 'die') return;
-    P(g, V([30, 46, 30, 14 - sh, 32, 8 - sh, 34, 14 - sh, 34, 46]), '#e0e8f4', 1, 1);      // 은빛 칼날
-    line(g, [32, 12 - sh, 32, 44], '#ffffff', 0.8);
-    P(g, V([24, 14 - sh, 40, 14 - sh, 40, 17 - sh, 24, 17 - sh]), '#e8c050', 1, 0.8);      // 금빛 코등이
-    P(g, cap(32, 2 - sh, 32, 13 - sh, 1.8), '#a87a2a', 0.8, 0.5); dot(g, 32, 1 - sh, 2.2, '#ffe07a');      // 손잡이
-    if (gl) { g.globalAlpha = 0.5; dot(g, 32, 20, 3, '#ffffff'); g.globalAlpha = 1; }
+  A.add('sk2_ar_sword', { g: 'pet', rim: '#fff0b0', glow: function (g) { A.halo(g, 32, 30, 22, AR.y, 0.35); }, draw: function (g, pose) {
+    g.save(); g.translate(32, 18); g.scale(2, 2);
+    if (pose !== 'die') arBlade(g);
+    arRock(g); g.restore();
   } });
   // 무역선: 넓은 돛 두 장의 나무배, 뱃전에 둥근 방패들. 깃발에 글자 없음
   A.add('sk2_jb_ship', { g: 'pet', rim: '#f4ecd8', glow: function (g) { A.halo(g, 32, 46, 28, '#4a8ab8', 0.25); }, draw: function (g, pose, step) {
@@ -322,14 +333,91 @@ both('newton', function (big, S, B) {
 });
 
 // ── 아서: 바위에서 뽑은 금빛 칼의 빛 베기, 각성은 땅의 둥근 빛 고리 ──
-var AR = { y: '#ffe07a', w: '#fff8e0', b: '#2a3a8a', st: '#e0e8f4' };
-X.kind('ar_slash', { L: 1, draw: function (g, p, f, time, V, x, y) { var q = out(u01(f / 0.3)), a = 1 - u01((f - 0.3) / 0.7), c0 = cos(p.a), s0 = sin(p.a), L = p.len * 16 * q, o = p.side * 6; g.save(); g.lineCap = 'round'; [[AR.y, 9, 0.35], [AR.w, 3, 1]].forEach(function (C) { g.globalAlpha = a * C[2]; g.strokeStyle = C[0]; g.lineWidth = C[1]; g.beginPath(); g.moveTo(x - s0 * o, y - 6 + c0 * o); g.quadraticCurveTo(x + c0 * L * 0.5 + s0 * o * 2, y - 6 + s0 * L * 0.5 - c0 * o * 2, x + c0 * L - s0 * o, y - 6 + s0 * L + c0 * o); g.stroke(); }); g.restore(); } });
-X.kind('ar_ring', { L: 0, draw: function (g, p, f, time, V, x, y) { var e = out(u01(f / 0.2)), a = fade(f, 0.85), R = 34 * e, rot = V.calmN ? 0 : time; g.save(); g.globalAlpha = a * 0.5; g.strokeStyle = AR.y; g.lineWidth = 2.4; el(g, x, y + 4, R, R * 0.4); g.stroke(); g.globalAlpha = a * 0.9; g.fillStyle = AR.w; for (var i = 0; i < 12; i++) { var an = i / 12 * PI * 2 + rot; el(g, x + cos(an) * R, y + 4 + sin(an) * R * 0.4, 1.4, 1.4); g.fill(); } g.restore(); } });      // 둥근 빛 고리 (둘러앉은 열둘의 자리)
+function arGleam(g, x, y, r) {
+  g.fillStyle = AR.y; g.fillRect(x-r, y-0.5, r*2, 1); g.fillRect(x-0.5, y-r, 1, 2*r);
+  g.fillStyle = AR.w; g.fillRect(x-1, y-1, 2, 2);
+}
+// 칼을 뽑고 첫 베기 후 반대편으로 감는다. 각 단계는 실제 박자에 갈아 끼운다.
+X.kind('ar_draw', { L: 1, ink: true, draw: function (g,p,f,time,V,x,y) {
+  var q = out(u01((f-0.15)/0.72)), lift = p.back ? 1 : q, side = cos(p.a) < 0 ? -1 : 1;
+  var a = p.back ? -1.28-2.35*out(u01(f*1.5))+0.78*f*f : -0.85*q*q;
+  if (V.calmN) a = p.back ? -2.55 : 0;
+  g.save(); g.translate(x+side*10,y+5); g.scale(side,1);
+  g.globalAlpha = 1-lift*lift; g.save(); g.translate(0,-21); arRock(g); g.restore();
+  g.globalAlpha = 1; g.translate(0,-21-(V.calmN ? 2 : 9*lift)+(p.back ? 12 : 0));
+  g.rotate(a); if (p.big) g.scale(1.18,1.18);
+  arBlade(g); if (!p.lean && !V.calmN) arGleam(g,0,12-19*q,2+4*sin(f*PI));
+  g.restore();
+} });
+// 서로 반대로 휘는 두 칼자국. 한 줄씩 폭을 줄여 칼끝부터 빛이 풀린다.
+X.kind('ar_slash', { L: 1, ink: true, draw: function (g,p,f,time,V,x,y) {
+  var a = fade(f,0.26), n = p.len*16, w = (p.fin ? 6 : 4)*(p.big ? 1.24 : 1), step = p.lean ? 3 : 2;
+  g.save(); g.translate(x,y-5); g.rotate(p.a); g.scale(1,p.fin ? -1 : 1);
+  for (var i=4; i<n; i+=step) {
+    var t=i/n, z=4*t*(1-t), h=Math.round(w*z*a), b=Math.round(7-14*z+(V.calmN ? 0 : 10*f)*(0.4-t));
+    if (h < 1) continue;
+    g.globalAlpha = a*0.46; g.fillStyle = p.big ? AR.b : '#e37c22'; g.fillRect(i,b-h-1,step,2*h+2);
+    g.globalAlpha = a*0.78; g.fillStyle = p.big ? AR.ice : AR.o; g.fillRect(i,b-h-1,step,1.4*h+1);
+    g.globalAlpha = a; g.fillStyle = AR.y; g.fillRect(i,b-h,step,h);
+    g.fillStyle = AR.w; g.fillRect(i,b-h,step,0.62*h+0.5);
+    if (!p.lean && !V.calmN) {
+      g.fillStyle = p.big ? AR.ice : AR.y;
+      g.fillRect(i,b-h-2-Math.round(6*z*f),step,1);
+      if (i%18===10) arGleam(g,i,b+h+3+(12+hs(i,4)*15)*f,3*a);
+    }
+  }
+  g.restore();
+} });
+// 열두 자리의 원탁
+X.kind('ar_ring', { L: 0, ink: true, draw: function (g,p,f,time,V,x,y) {
+  var R=V.calmN ? 40 : 12+28*out(u01(f*6)), a=fade(f,0.64);
+  g.save(); g.translate(x,y+5); g.globalAlpha=a*0.34; g.fillStyle=AR.b; el(g,0,0,R,R*0.5); g.fill();
+  g.globalAlpha=a*0.9; g.lineWidth=1; g.strokeStyle=AR.y; g.stroke();
+  el(g,0,0,R-6,(R-6)*0.5); g.stroke();
+  for (var i=0;i<12;i++) {
+    var an=i*PI/6+(V.calmN ? 0 : f*0.9), u=Math.round(cos(an)*(R-3)), v=Math.round(sin(an)*(R-3)*0.5);
+    g.fillStyle=AR.b; g.fillRect(u-2,v-2,4,4); g.fillStyle=AR.y; g.fillRect(u-1,v-2,2,4); g.fillRect(u-2,v-1,4,2);
+    if (!p.lean && i%3===0) arGleam(g,u,v,5);
+  }
+  g.restore();
+} });
+// 실제 소환 위치에 닿은 뒤, 금 간 돌 틈에서 빛과 돌조각이 솟는다.
+X.kind('ar_set', { L: 1, ink: true, draw: function (g,p,f,time,V,x,y) {
+  var v=V.vu[p.uid]; if (!v || v.gone || !v.u || v.u.dead) return;
+  var big=v.u.pet==='ar_sword2', q=V.calmN ? 1 : u01(f*4), a=fade(f,0.38);
+  g.save(); g.translate(x,y+4);
+  if (q<1) { g.save(); g.translate(0,-16-36*(1-q*q)); g.scale(0.8,0.8); arBlade(g); g.restore(); }
+  else {
+    var t=(f-0.25)/0.75;
+    if (!V.calmN) for (var i=0;i<(V.lite ? 4 : 8);i++) {
+      var d=(i%2 ? 1 : -1)*(5+(i+7)*t), h=(10+hs(i,6)*16)*4*t*(1-t);
+      g.globalAlpha=a; g.fillStyle='#4d5071'; g.fillRect(d,-h,3,3); g.fillStyle=AR.y; g.fillRect(d,-h,2,1);
+    }
+    if (big && !V.calmN) {
+      g.globalAlpha=a*0.3; g.fillStyle=AR.y; g.fillRect(-5,-54,10,49);
+      g.globalAlpha=a*0.8; g.fillStyle=AR.w; g.fillRect(-1,-54,2,49);
+    }
+    g.globalAlpha=a; arGleam(g,0,-16,9*a);
+  }
+  g.restore();
+} });
 both('arthur', function (big, S, B) {
   var last = B[B.length - 1];
   K.reg('arthur', big, { motion: big ? '빛 고리 위에서 칼을 두 번 베기' : '바위에서 칼을 뽑아 두 번 베기',
-    cast: function (c) { open(c).dim(last + 0.6).castPose(AR.y).pose('rise', B[0], 3).sfx('holy'); if (big) c.fx('ar_ring', { x: c.ux, y: c.uy, dur: last + 1.6 }); c.o = [c.ux, c.uy]; },
-    beat: function (c, i) { c.fx('ar_slash', { x: c.o[0], y: c.o[1], a: c.ang, len: big ? 6 : 5, side: i ? -1 : 1, dur: 0.5 }); c.sfx(i ? 'slam' : 'slash').shake(i ? (big ? 0.4 : 0.32) : 0.16); c.hits(function (x, y) { c.burst(x, y - 0.4, [AR.y, AR.w], 5, { spd: 70, up: 30, life: 0.4, size: 2 }); }, 6); } });
+    cast: function (c) {
+      open(c).dim(last + 0.6).castPose(AR.y).pose('rise', B[0], 3).sfx('holy');
+      c.o = [c.ux,c.uy];
+      if (big) c.table = c.fx('ar_ring', { x:c.ux, y:c.uy, lean:c.lite, dur:last+1.6 });
+      c.sword = c.fx('ar_draw', { x:c.ux, y:c.uy, big:big, a:c.ang, lean:c.lite, dur:B[0]+0.05 });
+    },
+    beat: function (c,i) {
+      if (c.sword) c.sword.t = c.sword.dur;
+      c.fx('ar_slash', { x:c.o[0], y:c.o[1], a:c.ang, len:S.len, big:big, fin:i, lean:c.lite, dur:i ? 0.48 : 0.34 });
+      if (!i) c.sword = c.fx('ar_draw', { x:c.o[0], y:c.o[1], big:big, a:c.ang, back:1, lean:c.lite, dur:last-B[0]+0.05 });
+      c.sfx(i ? 'slam' : 'slash').shake(i ? (big ? 0.4 : 0.32) : 0.16);
+      c.hits(function (x, y) { c.burst(x, y - 0.4, [AR.y, AR.w], 5, { spd: 70, up: 30, life: 0.4, size: 2 }); }, 6);
+    },
+    cancel: function (c) { if (c.sword) c.sword.t=c.sword.dur; if (c.table) c.table.t=c.table.dur; } });
 });
 
 // ── 동키: 달리며 쏟아지는 말풍선 (글자 없이 점 셋) ──

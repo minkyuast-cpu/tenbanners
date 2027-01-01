@@ -142,18 +142,26 @@ hero('taku', { arch: 'dash', c: ['#f4f4f8', '#2a2a34', '#ffe07a'],
     desc: '길 가장자리 홈에 발을 걸어 더 빠르게 꺾는다. 직선 6칸 300%, 9초 느리게, 한 칸 밀기. 두 줄 연기가 4초 길게 남아 그 위 적을 조금씩 다치게 하고 느리게 한다.' } });
 
 // ═════════ 소환수 그림 ═════════
+// 내리던 별빛이 마지막 박자에 진짜 탑으로 내려앉도록 같은 돌단과 창을 그린다.
+function sdStone(g, x, y, n, gold) {
+  var d = '#211c45', rim = gold ? '#ffb344' : '#84bcff', top = gold ? '#fff6ae' : '#daffff', i, r;
+  function bar(j, h, w, c) { g.fillStyle = c; g.fillRect(x - w, y - j, w * 2, h); }
+  for (i = 0; i < n; i++) {
+    r = [10,9,8,7,6,6,5,5,6][i];
+    bar(i * 3 + 3, 4, r, d); bar(i * 3 + 2, 2, r - 1, '#6864a2');
+    bar(i * 3 + 2, 2, r - 3, gold ? '#dd9c66' : '#99b6dc');
+    g.fillStyle = top; g.fillRect(x - r + 1, y - i * 3 - 2, r - 1, 1);
+    g.fillStyle = '#423968'; g.fillRect(x + (i % 2 ? -2 : 2), y - i * 3 - 2, 1, 2);
+  }
+  if (n > 5) { bar(17, 8, 4, d); bar(16, 5, 3, '#5548b6'); bar(14, 3, 2, rim); bar(11, 1, 3, top); }
+  if (n === 9) { bar(28, 5, 7, d); bar(27, 3, 6, rim); bar(27, 1, 6, top); bar(26, 2, 3, d); }
+}
 if (K.art) (function () {
   var A = K.art, P = A.P, V = A.V, B = A.B, cap = A.cap, dot = A.dot, line = A.line;
-  // 첨성대: 아래가 넓고 위가 좁은 둥근 돌탑, 가운데 네모난 창 하나, 꼭대기에 별빛
   A.add('sk2_sd_tower', { g: 'pet', rim: '#fff0c8', glow: function (g) { A.halo(g, 32, 10, 14, '#bfe0ff', 0.5); }, draw: function (g, pose, step) {
-    if (pose === 'die') { P(g, B([12, 60, 18, 54, 32, 52, 46, 54, 52, 60, 32, 62]), '#a8987a', 1.6, 0.5); return; }
-    var tw = step === 1 ? 1 : step === 2 ? -1 : 0, i;
-    P(g, B([16, 60, 18, 40, 22, 20, 26, 10, 38, 10, 42, 20, 46, 40, 48, 60, 32, 61.6]), '#c8b890', 2, 1);      // 몸통 (아래가 넓다)
-    for (i = 0; i < 6; i++) { var y = 56 - i * 8, hw = 15 - i * 1.8; line(g, [32 - hw, y, 32 + hw, y], '#8a7a5a', 0.8); }      // 돌 단의 줄
-    P(g, V([28, 32, 36, 32, 36, 38, 28, 38]), '#3a2a1a', 0, 0, 0);      // 가운데 네모난 창
-    P(g, V([24, 6, 40, 6, 40, 11, 24, 11]), '#a8987a', 1, 0.6);      // 꼭대기 정자 틀
-    dot(g, 32, 2 + tw * 0.4, 3.4, '#ffffff'); dot(g, 32, 2, 1.6, '#ffe07a');      // 모인 별빛
-    if (pose === 'cast' || pose === 'atk') { g.globalAlpha = 0.5; line(g, [32, -2, 32, -10], '#bfe0ff', 2); g.globalAlpha = 1; }
+    g.save(); g.scale(2, 2); sdStone(g, 16, 30, pose === 'die' ? 2 : 9, false);
+    if (pose !== 'die') { g.fillStyle = '#fff6ae'; g.fillRect(13, 1, 6, 1); g.fillRect(15, 0, 2, 4); }
+    g.restore();
   } });
   // 꽂은 깃발: 땅에 꽂힌 흰 깃발 (글자와 문양 없음, 금빛 술)
   A.add('sk2_jn_flag', { g: 'pet', rim: '#fff8e0', glow: function (g) { A.halo(g, 32, 30, 24, '#ffe07a', 0.35); }, draw: function (g, pose, step) {
@@ -213,21 +221,98 @@ function px(V, id) { var w = V.vu && V.vu[id]; return w ? [w.x * 16 + 8, w.y * 1
 function allies(c) { var to = [], id, w; for (id in c.V.vu) { w = c.V.vu[id]; if (to.length < 8 && w.u && !w.u.dead && w.u.side === c.u.side && w.u.role !== 'summon' && !(w.dying >= 0)) to.push(w.u.id); } return to; }
 
 // ── 선덕여왕: 하늘의 별자리에서 아군마다 내리는 별빛 ──
-var SD = { b: '#bfe0ff', y: '#ffe07a', w: '#ffffff', d: '#2a2a5a' };
-X.kind('sd_stars', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a = fade(f, 0.85), i, S = [], n = p.big ? 7 : 5;
-  for (i = 0; i < n; i++) S.push([x + (hs(i, 3) - 0.5) * 90, y - 70 - hs(i, 5) * 24]);
-  g.save(); var on = u01(f / 0.3);
-  g.globalAlpha = a * on * 0.25; g.fillStyle = SD.d; el(g, x, y - 80, 70, 26); g.fill(); g.globalAlpha = a * on * 0.9; g.strokeStyle = SD.b; g.lineWidth = 2; g.beginPath(); for (i = 0; i < n; i++) g[i ? 'lineTo' : 'moveTo'](S[i][0], S[i][1]); g.stroke();      // 이어진 별자리
-  g.globalAlpha = a * on; S.forEach(function (s, k) { var tw = 1.8 * (V.calmN ? 1 : 0.7 + 0.3 * sin(time * 6 + k)); g.fillStyle = SD.y; poly(g, [s[0], s[1] - 4 * tw, s[0] + 1.2, s[1] - 1.2, s[0] + 4 * tw, s[1], s[0] + 1.2, s[1] + 1.2, s[0], s[1] + 4 * tw, s[0] - 1.2, s[1] + 1.2, s[0] - 4 * tw, s[1], s[0] - 1.2, s[1] - 1.2]); });
-  p.to.forEach(function (id, k) { var q = px(V, id); if (!q) return; p.at.forEach(function (t0) { var z = u01((f - t0 + 0.15) / 0.15); if (z <= 0 || z >= 1.6) return; var s = S[k % n], ex = q[0], ey = q[1] - 6; g.globalAlpha = a * (1 - Math.max(0, z - 1) / 0.6) * 0.8; g.strokeStyle = SD.w; g.lineWidth = 1.4; g.beginPath(); g.moveTo(s[0], s[1]); g.lineTo(s[0] + (ex - s[0]) * Math.min(1, z), s[1] + (ey - s[1]) * Math.min(1, z)); g.stroke(); }); });      // 아군에게 내리는 별빛
+X.kind('sd_stars', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var t = p.t, big = p.big, calm = V.calmN, lean = calm || V.lite, i, j, k, r, q;
+  var close = p.fin == null ? 0 : u01((t - p.fin) / 0.59), open = calm ? 1 : out(u01(t / 0.32));
+  var a = fade(f, 0.83), sky = a * open * (1 - close), gold = '#ffce54', ice = '#7ceeff', col = big ? gold : ice;
+  var cx = Math.round(x + 33 * p.dir), cy = Math.round(y - 34), h = 19, n = Math.ceil(9 * open);
+  function dot(x, y, w, c) { g.fillStyle = c; g.fillRect(Math.round(x) - w, Math.round(y) - w, 2 * w + 1, 2 * w + 1); }
+  function star(x, y, s, c) {
+    x = Math.round(x); y = Math.round(y); s = Math.round(s);
+    dot(x, y, s >= 5 ? 2 : 1, c);
+    g.fillRect(x - s, y, s * 2 + 1, 1); g.fillRect(x, y - s - 1, 1, s * 2 + 3);
+    dot(x, y, s >= 4 ? 1 : 0, W);
+  }
+  var arc = big ? [[-26,-11],[-16,-4],[-11,-15],[0,-9],[11,-15],[16,-4],[26,-11]] : [[-20,-5],[-13,-13],[0,-9],[9,-15],[20,-8]];
+  g.save();
+  // 작은 화면에서도 기술 이름과 겹치지 않게, 탑 뒤에서 밤하늘을 펼친다.
+  for (i = -h; i <= h; i++) {
+    r = Math.round(Math.sqrt(h*h - i*i) * (big ? 1.5 : 1.17) * open);
+    g.globalAlpha = sky * (0.88 - Math.abs(i) * 0.017);
+    g.fillStyle = i < -9 ? '#0d1239' : i < 1 ? '#211958' : i < 10 ? '#38368e' : '#366eb0';
+    g.fillRect(cx - r, cy + i, r * 2 + 1, 1);
+    if (big && r > 0) { g.fillStyle = gold; g.fillRect(cx - r, cy + i, 1, 1); g.fillRect(cx + r, cy + i, 1, 1); }
+  }
+  if (!lean) for (i = 0; i < 38; i++) {
+    g.globalAlpha = sky * (0.58 + 0.4 * sin(i + t * 5));
+    dot(cx + (hs(i, 7) - 0.5) * 60 * open, cy + (hs(i, 12) - 0.5) * 36, 0, i % 3 ? W : gold);
+  }
+  for (i = 0; i < arc.length; i++) {
+    var u = arc[i], v = arc[i-1], glow = calm ? 1 : u01(t * 7 - i * 0.32);
+    g.globalAlpha = sky * glow;
+    if (v) { g.fillStyle = col; DS.VX.pxLine(g, cx + v[0], cy + v[1], cx + u[0], cy + u[1], 1); }
+    star(cx + u[0], cy + u[1], big && i % 2 === 0 ? 4 : 2, i % 2 ? ice : gold);
+  }
+  // 빛을 보내는 동안엔 탑을 띄우고, 마지막엔 발밑의 소환수와 포갠다.
+  var travel = calm || !p.land ? 0 : out(close), tx = cx, ty = cy + 19;
+  if (travel) {
+    tx += Math.round((p.land[0] - cx) * travel);
+    ty += Math.round((p.land[1] - ty) * travel * travel);
+  }
+  g.globalAlpha = a * (1 - close);
+  sdStone(g, tx, ty, n, big);
+  if (n > 0) star(tx, ty - n * 3 - 1, 4, gold);
+  var b = p.count, z = b < p.at.length ? u01(1 + (t - p.at[b]) / 0.29) : 0;
+  var hit = b ? u01((t - p.hit) / (p.fin != null ? 0.58 : 0.3)) : 1;
+  for (i = 0; i < p.to.length; i++) {
+    q = px(V, p.to[i]); if (!q || V.vu[p.to[i]].gone) continue;
+    if (z > 0) {
+      for (j = lean ? 4 : 13; j >= 0; j--) {
+        var m = lean ? 4 : 13, l = z - j * 0.35 / m;
+        if (l < 0) continue;
+        var ex = tx + (q[0] - tx) * l, ey = ty - 28 + (q[1] - ty + 23) * l * l;
+        g.globalAlpha = sky * (1 - j / (m + 1)) * (calm ? 0.6 : 1);
+        if (j) dot(ex, ey, j < m / 2 ? 1 : 0, j % 3 ? col : W);
+        else star(ex, ey, 2 + b * 0.6, col);
+      }
+    }
+    if (hit >= 1 || p.ids.indexOf(p.to[i]) < 0) continue;
+    r = 7 + (calm ? 1 : out(hit) * (2 + b));
+    g.globalAlpha = a * (1 - hit * hit);
+    for (j = 0; j < (lean ? 10 : 24); j++) {
+      k = j * PI * 2 / (lean ? 10 : 24) + (calm ? 0 : hit * 2);
+      dot(q[0] + cos(k) * r, q[1] + 8 + sin(k) * r * 0.34, 0, j % 3 ? col : W);
+    }
+    if (big && !lean && p.fin != null) {
+      k = hit * PI * 2;
+      star(q[0] + cos(k) * r, q[1] + 7 + sin(k) * r * 0.34, 4 - hit, gold);
+    }
+    for (j = -1; j <= 1; j += 2) star(q[0] + j * r, q[1] + 6 - (calm ? 6 : out(hit) * (12 + b)), 3 - hit, j > 0 ? ice : gold);
+  }
   g.restore();
 } });
 both('seondeok', function (big, S, B) {
   var last = B[B.length - 1], dur = last + 0.7;
   K.reg('seondeok', big, { motion: big ? '별자리를 이어 별빛을 다섯 번' : '첨성대를 세워 별빛을 내리기',
-    cast: function (c) { open(c).dim(dur).castPose(SD.b).pose('rise', last, 2).sfx('holy'); c.fx('sd_stars', { x: c.ux, y: c.uy, to: allies(c), at: B.map(function (b) { return b / dur; }), big: big, dur: dur }); },
-    beat: function (c, i, L) { c.sfx('heal'); if (L) c.sfx('shield'); } });
+    cast: function (c) {
+      open(c).dim(dur).castPose('#bfe0ff').pose('rise', last, 2).sfx('holy');
+      var V = c.V, dir = V.cam && (c.ux * 16 + 8 - V.cam.x) * V.k > V.W / 2 ? -1 : 1;
+      c.sky = c.fx('sd_stars', { x: c.ux, y: c.uy, to: allies(c), at: B, big: big, dir: dir, count: 0, dur: dur });
+    },
+    beat: function (c, i, L) {
+      c.sfx('heal'); if (L) c.sfx('shield');
+      var p = c.sky; if (!p) return;
+      p.ids = c.ids || []; p.hit = p.t; p.count = i + 1;
+      if (L) {
+        p.fin = p.t;
+        var units = c.V.sim && c.V.sim.units, key = big ? 'sd_tower2' : 'sd_tower';
+        for (var j = units ? units.length - 1 : -1; j >= 0; j--) {
+          var u = units[j];
+          if (u.owner === c.u.id && u.pet === key && !u.dead) { p.land = [u.x * 16 + 8, u.y * 16 + 14]; break; }
+        }
+      }
+    },
+    cancel: function (c) { if (c.sky) c.sky.dur = c.sky.t; } });
 });
 
 // ── 라이토: 펼친 검은 공책과 적 머리 위의 작은 모래시계 (글자 없음) ──

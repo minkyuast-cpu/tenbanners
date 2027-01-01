@@ -81,3 +81,5 @@
 - `from`은 비교한 원본 소스 커밋이다. 한 배포의 `heroes`에 영웅별로 한 번만 적고, `base`와 `awakened`에 각각 가장 달라진 동작을 남긴다.
 - 첫 여섯 명은 `tools/t_sk2silk.js`로 확인한다. 화면을 켜고 양 진영·간소화·동작 줄이기·시전 중 사망·종료는 `ID=jumong,gangkamchan,janggeum,achilles,jeonwoochi,dracula,todo node tools/shot.js tools/t_sk2_w5.js`로도 대조한다.
 - 8.9.16의 여섯 명은 `tools/t_sk2tide.js`로 첫 시전과 중단, 실제 타격·회복·함포 발동 시점을 대조한다. `tools/t_sk2_w5.js`에서 간소화·자동 절약·동작 줄이기가 시전 중에도 유지되는지 검사한다.
+- 8.9.18은 `tools/t_sk2crest.js`로 열두 명의 첫 시전과 취소, 타격·회복 때의 그림 및 소환 위치를 확인한다. 키자루의 왕복 경로와 착지는 `tools/t_sk2prism.js`도 함께 실행한다. 본편과 도감은 풀밭, 시드 61에서 8.9.17과 같은 대진으로 대조했다.
+- 다음 묶음은 `--list`로 남은 ID에서 고른다. 320 폭에서 줄이 겹치는 전투도 확인한다. 약탕관처럼 적 뒤에 가리는 그림과 첨성대처럼 소환 위치가 바뀌는 그림은 한 줄 대진만 보면 놓치기 쉽다.

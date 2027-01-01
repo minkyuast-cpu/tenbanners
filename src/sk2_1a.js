@@ -313,17 +313,123 @@ both(function (big) { K.reg('huatuo', big, { motion: big ? '나비 셋을 풀고
 
 // ───────── 고죠 ─────────
 var ME = { b: '#4a9cff', bl: '#d4f0ff', r: '#ff3b4a', rl: '#ffd4d0', v: '#a83cff', vd: '#3c1080', vl: '#f4e0ff', k: '#080616' };
-function orb(g, x, y, r, c, l, t) { g.globalAlpha *= 0.4; ball(g, c, x, y, r * 1.6); g.globalAlpha /= 0.4; ball(g, c, x, y, r); ball(g, l, x, y, r * 0.6); g.fillStyle = l; for (var i = 0; i < 3; i++) at(g, x, y, t * 6 + i * 2.1, 1, function () { lens(g, r * 0.8, r * 1.9, r * 0.14); g.fill(); }); }
-X.kind('me_void', { L: 1, draw: function (g, p, f, time, V) {
-  var el = f * p.dur, q = F(V, p), i, x = p.cx * 16 + 8, y = p.cy * 16 - 2, ox = p.ux * 16 + 8, oy = p.uy * 16 - 6, t = V.calmN ? 0.4 : el, a = env(el, p.dur, 0.08, 0.2), an = Math.atan2(y - oy, x - ox), m = p.meet, b = el - p.hit;
-  if (el < p.hit) { var k = u01((el - p.b0 + 0.35) * 3); g.globalAlpha = a * k * 0.8; for (i = 0; i < 16; i++) { var v = (t * 1.7 + hs(i, 3)) % 1, z = i * 2.4 + v * 1.4, r = 62 * (1 - v); at(g, x + cos(z) * r, y + sin(z) * r * 0.62, z + PI / 2 + 0.7, 1, function () { g.fillStyle = i % 3 ? ME.b : ME.bl; lens(g, -7, 7, 1.3); g.fill(); }); } g.globalAlpha = a; orb(g, x, y, (p.big ? 17 : 13) * k * (1 + 0.1 * sin(t * 20)), ME.b, ME.bl, t); var u = X.ease(u01((el - m + 0.4) / 0.4)); if (el > m - 0.55) orb(g, ox + (x - ox) * u + 0, oy - 14 + (y - oy + 14) * u - 20 * sin(PI * u), (p.big ? 15 : 11) * u01((el - m + 0.55) * 6), ME.r, ME.rl, -t); if (el > m - 0.55 && el < m) { g.globalAlpha = a * 0.75; for (i = 0; i < 9; i++) { var tt = i / 8; ball(g, i % 2 ? ME.v : ME.vl, ox + (x - ox) * tt, oy - 14 + (y - oy + 14) * tt - 20 * sin(PI * tt), 2.6); } g.globalAlpha = a; } if (el > m) { var g2 = u01((el - m) / (p.hit - m)); ball(g, ME.vd, x, y, 14 + 15 * g2); ball(g, ME.v, x, y, 11 + 13 * g2); ball(g, ME.vl, x, y, 5 + 6 * g2); } }
-  else { var D = 150 * out(b * 2.6), R = p.big ? 42 : 29; frame(g, x, y + 4, an, function () { g.globalAlpha = a * 0.8; g.fillStyle = p.big ? ME.vd : ME.k; g.beginPath(); g.moveTo(-14, -R * 0.62); g.lineTo(D, -R * 0.62); g.arc(D, 0, R * 0.62, -PI / 2, PI / 2); g.lineTo(-14, R * 0.62); g.closePath(); g.fill(); g.fillStyle = ME.v; g.fillRect(-14, -R * 0.62 - 1.4, D + 14, 2.2); g.fillRect(-14, R * 0.62 - 0.8, D + 14, 2.2); g.globalAlpha = a * (1 - u01(b * 2.2)); ball(g, ME.vd, D, -6, R * 1.12); ball(g, ME.v, D, -6, R); ball(g, ME.vl, D, -6, R * 0.55); for (i = 0; i < 5; i++) { g.fillStyle = i % 2 ? ME.b : ME.r; at(g, D, -6, i * 1.3 + t * 9, 1, function () { lens(g, R * 0.7, R * 1.55, 2); g.fill(); }); } }); }
+// 두 구슬은 거꾸로 휘감긴다. 겹치는 순간엔 빛을 한 점으로 접었다가 다시 연다.
+function meStar(g, x, y, r, c) {
+  x = Math.round(x); y = Math.round(y); r = Math.round(r);
+  box(g, c, x - 1, y - r, 2, r * 2);
+  if (r > 3) box(g, c, x - 2, y - 2, 4, 4);
+  if (r > 6) box(g, c, x - 3, y - 3, 6, 6);
+  box(g, c, x - r, y, r * 2, 1);
+}
+function meOrb(g, x, y, r, c, l, d, spin, eclipse, lite) {
+  if (r < 1) return;
+  var i, j, h, w, z, R, a = g.globalAlpha, step = lite ? 3 : 2;
+  x = Math.round(x); y = Math.round(y); r = Math.round(r);
+  g.globalAlpha = a * 0.25; ball(g, c, x, y, r * 1.45); g.globalAlpha = a;
+  for (i = -r; i < r; i += step) {
+    h = min(step, r - i); w = Math.round(Math.sqrt(r * r - (i + h / 2) * (i + h / 2)));
+    box(g, ME.k, x - w - 1, y + i, 2 * w + 2, h);
+    box(g, i < -r * 0.6 ? W : l, x - w, y + i, w * 2, h);
+    if (w > 4) box(g, c, x - w + 2, y + i, 2 * w - 4, h);
+    if (w > 5 && Math.abs(i) < r * 0.8) box(g, d, x - w + 4, y + i, w * 2 - 8, h);
+  }
+  for (j = 0; j < (eclipse ? 4 : 3); j++) {
+    for (i = 0; i < 28; i += lite ? 2 : 1) {
+      z = spin + j * PI * 2 / (eclipse ? 4 : 3) + i * 0.1;
+      R = r * (1.68 - i * 0.049);
+      w = i < 6 ? 1 : i < 15 || r < 14 ? 2 : 3;
+      box(g, i < 9 ? c : i < 13 ? l : i < 21 ? c : eclipse ? l : d, x + Math.round(cos(z) * R) - w, y + Math.round(sin(z) * R * 0.82) - w, w * 2, w * 2);
+    }
+  }
+  if (eclipse) {
+    ball(g, ME.k, x, y, r * 0.62);
+    for (i = -4; i <= 4; i++) box(g, '#c784ff', x - 6 + Math.abs(i), y + i * 2, 12 - 2 * Math.abs(i), 2);
+  }
+  meStar(g, x, y, r * (eclipse ? 0.48 : 0.65), W);
+}
+X.kind('me_void', { L: 1, ink: true, draw: function (g, p, f, time, V) {
+  var el = f * p.dur, x = p.cx * 16 + 8, y = p.cy * 16 - 2, ox = p.ux * 16 + 8, oy = p.uy * 16 - 14;
+  var lite = V.lite || V.calmN, t = V.calmN ? 0.4 : el, b = el - p.hit, m = el - p.meet, big = p.big, i, z, r, v, a = env(el, p.dur, 0.08, 0.2);
+  g.globalAlpha = a;
+  if (m < 0) {
+    var k = out((el - p.b0 + 0.5) * 2), u = u01(1 + m / 0.46);
+    u *= u;
+    g.globalAlpha = a * k;
+    for (i = 0; i < (lite ? 10 : 23); i++) {
+      v = (t * 1.65 + hs(i, 7)) % 1; z = i * 2.4 + v * 1.9; r = 68 - 56 * v;
+      box(g, i % 3 ? '#39d9ff' : ME.bl, Math.round(x + cos(z) * r), Math.round(y + sin(z) * r * 0.62), 1 + 3 * v, 2);
+    }
+    meOrb(g, x, y, (big ? 16 : 12) * k, '#168fff', '#81faff', '#10236a', t * 4, false, lite);
+    if (m > -0.69) {
+      g.globalAlpha = a;
+      for (i = 0; i < (lite ? 6 : 13); i++) {
+        v = u * i / (lite ? 6 : 13);
+        box(g, i % 2 ? ME.r : '#ffb164', Math.round(ox + (x - ox) * v), Math.round(oy + (y - oy) * v - 15 * sin(PI * v)), 3, 2);
+      }
+      meOrb(g, ox + (x - ox) * u, oy + (y - oy) * u - 15 * sin(PI * u), (big ? 14 : 10) * out((m + 0.69) * 4), ME.r, '#ffb664', '#891139', -t * 4, false, lite);
+    }
+  } else if (b < 0) {
+    v = m / (p.hit - p.meet); r = (big ? 24 : 18) * (0.3 + 0.7 * X.ease(v));
+    for (i = 0; i < (lite ? 6 : 12); i++) {
+      z = i * 2.4 + t; meStar(g, x + cos(z) * (48 - 25 * v), y + sin(z) * (37 - 20 * v), 3, i % 2 ? ME.rl : ME.bl);
+    }
+    meOrb(g, x, y, r, ME.v, ME.vl, ME.vd, t * 6, big, lite);
+  } else {
+    // 앞머리가 지나간 뒤 갈라진 빛이 양옆으로 흩어진다.
+    var travel = u01(b * 2.6), D = 150 * travel * (0.3 + 0.7 * travel), R = big ? 25 : 18, fade = 1 - u01(b * 1.65);
+    frame(g, x, y, Math.atan2(y - oy - 8, x - ox), function () {
+      for (i = -R; i < R; i += 2) {
+        v = Math.abs(i + 1) / R;
+        var tail = (14 + hs(i, 9) * 26) * (1 - v) + 6, h = v > 0.84 ? 1 : 2.18;
+        g.globalAlpha = a * (v > 0.8 ? 1 : 0.82);
+        box(g, v > 0.9 ? ME.vl : v > 0.68 ? ME.v : v > 0.53 ? ME.vd : ME.k, -tail, i, tail + D, h);
+        g.globalAlpha = a * fade;
+        if (v < 0.49) box(g, v < 0.17 ? W : '#d380ff', -tail, i, tail + D, 2);
+        box(g, i < 0 ? '#ff80c2' : '#83e6ff', -tail - 7, i, 4, 1);
+      }
+      for (i = 0; i < (lite ? 8 : 25); i++) {
+        z = i * 2.4; r = R + (8 + 38 * hs(i, 7)) * out(b * 3);
+        box(g, i % 3 ? ME.vl : ME.v, Math.round(cos(z) * r), Math.round(sin(z) * r), 2 + 9 * fade, 2);
+      }
+      g.globalAlpha = a;
+      meOrb(g, D, 0, R, ME.v, ME.vl, ME.vd, t * 6, big, lite);
+    });
+  }
   g.globalAlpha = 1;
 } });
-// 끝없는 별하늘: 바닥이 까맣게 열리고 글자 없는 빛 조각이 쏟아진다
-X.kind('me_sky', { L: 0, draw: function (g, p, f, time, V, x, y) { var el = f * p.dur, a = env(el, p.dur, 0.16, 0.35), th = 1 - 0.72 * u01((el - 0.55) * 2.2), R = 66 * out(el * 4), i, t = V.calmN ? 0.3 : el; g.globalAlpha = a * 0.86 * th; ball(g, ME.k, x, y, R, R * 0.66); g.globalAlpha = a * 0.5 * th; ball(g, ME.vd, x - 24, y - 12, R * 0.4, R * 0.18); ball(g, '#123a7a', x + 26, y + 14, R * 0.36, R * 0.16); for (i = 0; i < 46; i++) { var z = i * 2.4, r = R * Math.sqrt((i + 0.5) / 46) * 0.96; g.globalAlpha = a * (0.3 + 0.7 * th) * (0.4 + 0.6 * hs(i, 3)); if (i % 9) ball(g, i % 4 ? W : ME.bl, x + cos(z) * r, y + sin(z) * r * 0.66, 0.6 + hs(i, 5)); else { g.fillStyle = W; star(g, x + cos(z) * r, y + sin(z) * r * 0.66, 6); } } g.globalAlpha = a; g.fillStyle = ME.vl; ring(g, x, y, R, R * 0.66, 1.6); for (i = 0; i < 16; i++) { var v = (t * 0.8 + hs(i, 8)) % 1; g.globalAlpha = a * (1 - v); box(g, i % 2 ? ME.bl : ME.vl, x + (hs(i, 9) - 0.5) * 120, y - 58 + 70 * v, 2, 6 + 6 * hs(i, 2)); } g.globalAlpha = 1; } });
+// 각성은 별시계의 눈금과 떨어지던 별 조각이 첫 박자에 멎는다.
+X.kind('me_sky', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var el = f * p.dur, k = out(el * 3), a = env(el, p.dur, 0.16, 0.48), t = V.calmN ? 0.3 : min(el, p.hold), i, z, r, h, dx, dy;
+  g.globalAlpha = a * 0.95;
+  for (i = -40; i <= 40; i++) {
+    h = Math.round(41 * k * Math.sqrt(1 - i * i / 1681)); dx = x + i * 2.8 * k;
+    box(g, ME.k, dx, y - h, 2.8 * k + 0.3, 2 * h);
+    box(g, i < 0 ? '#40267f' : '#153884', dx, y - h, 2.8 * k, h * (0.2 + 0.45 * hs(i, 11)));
+    box(g, i < 0 ? '#a774ff' : '#65dbff', dx, y - h, 2.8 * k, 1);
+    box(g, '#8e71ff', dx, y + h, 2.8 * k, 1);
+  }
+  for (i = 0; i < (V.lite ? 42 : 96); i++) {
+    z = i * 2.4; r = k * Math.sqrt(hs(i, 7));
+    dx = x + cos(z) * 109 * r; dy = y + sin(z) * 40 * r;
+    if (i % 17) box(g, i % 3 ? ME.bl : ME.v, Math.round(dx), Math.round(dy), 1, 1);
+    else meStar(g, dx, dy, 4, W);
+  }
+  g.globalAlpha = a * 0.55; g.fillStyle = '#9daaff'; ring(g, x, y, 59 * k, 36 * k, 0.55);
+  g.globalAlpha = a;
+  for (i = 0; i < 48; i++) {
+    z = i * PI / 24 + 1.5 * t; dx = x + cos(z) * 63 * k; dy = y + sin(z) * 39 * k;
+    if (i % 4) box(g, ME.bl, Math.round(dx), Math.round(dy), 1, 1);
+    else meStar(g, dx, dy, 5, '#ffe4a1');
+  }
+  for (i = 0; i < (V.lite ? 5 : 10); i++) {
+    dx = Math.round(x + (hs(i, 9) - 0.5) * 133); dy = Math.round(y - 57 + ((t + hs(i, 5)) % 1) * 71);
+    box(g, i % 2 ? ME.b : ME.v, dx, dy - 10, 1, 10); meStar(g, dx, dy, 3, ME.vl);
+  }
+  g.globalAlpha = 1;
+} });
 both(function (big) { K.reg('merlin', big, { motion: big ? '별하늘로 멈추고 보랏빛으로 지우기' : '푸른 구슬과 붉은 구슬을 합치기',
-  cast: function (c) { open(c).dim(c.Z + 0.4).castPose(ME.b).pose('rise', 0.5, 4).sfx('charge'); var q = tgt(c); if (big) { c.fx('me_sky', { x: c.cx, y: c.cy, dur: c.Z + 0.35 }); c.wash(ME.k, 0.1, 1.2); } c.fx('me_void', on(q, { cx: c.cx, cy: c.cy, ux: c.ux, uy: c.uy, b0: big ? c.T[1] : c.T[0], meet: c.Z - 0.3, hit: c.Z, big: big, dur: c.Z + 0.65 })); },
+  cast: function (c) { open(c).dim(c.Z + 0.4).castPose(ME.b).pose('rise', 0.5, 4).sfx('charge'); var q = tgt(c); if (big) { c.sky = c.fx('me_sky', { x: c.cx, y: c.cy, hold: c.T[0], dur: c.Z + 0.35 }); c.wash(ME.k, 0.1, 1.2); } c.core = c.fx('me_void', on(q, { cx: c.cx, cy: c.cy, ux: c.ux, uy: c.uy, b0: big ? c.T[1] : c.T[0], meet: c.Z - 0.3, hit: c.Z, big: big, dur: c.Z + 0.65 })); },
+  cancel: function (c) { if (c.sky) c.sky.t = c.sky.dur; if (c.core) c.core.t = c.core.dur; },
   beat: function (c, i, L) { if (!L) { c.boom(big && !i ? 'starFall' : 'wind').shake(0.14); if (!(big && !i)) c.ring(c.cx, c.cy, 40, ME.b, { dur: 0.35, w: 2, inv: 1 }); return; } bang(c, big, 'boom', c.cx, c.cy, ME.vl, [ME.v, ME.b, ME.r], c.a0, 0.8); c.sfx('thunder'); } }); });
 
 // ───────── 쿠라피카 ─────────
