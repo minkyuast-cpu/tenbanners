@@ -405,7 +405,7 @@ X.kind('db_bird', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {  
         c.at(B[1] - B[0] - 0.28, function (c2) { if (!a.cancel) { c2.sfx('fire').pose('back', 0.3, 3); c2.fx('sk2_say', { x: c.ux, y: c.uy, tid: c.u.id, lx: c.ux, ly: c.uy, T: '이제 그만.', s: c.dx < -0.05 ? -1 : 1, dur: 0.8 }); } }); return; }
       c.fx('db_bird', { x: c.cx, y: c.cy, track: a, r: R, big: big, dur: 2.2 });
       c.hits(function (x, y) { c.burst(x, y - 0.3, [DB.f, DB.o, DB.y], c.lite ? 3 : 6, { spd: 70, up: 40, life: 0.5 }); }, 8);
-      c.boom('fireRoar').sfx('splash').shake(big ? 0.42 : 0.32).stop(0.07).flash(DB.y, 0.09).wash(DB.o, 0.07, 0.5).light(c.cx, c.cy, 42, DB.o, 0.8, 0.45); K.G.buzz(c, [80, 40, 150]); c.at(0.26, function (c2) { c2.shake(0.16); });
+      c.boom('fireRoar').sfx('water').shake(big ? 0.42 : 0.32).stop(0.07).flash(DB.y, 0.09).wash(DB.o, 0.07, 0.5).light(c.cx, c.cy, 42, DB.o, 0.8, 0.45); K.G.buzz(c, [80, 40, 150]); c.at(0.26, function (c2) { c2.shake(0.16); });
     } });
 });
 
