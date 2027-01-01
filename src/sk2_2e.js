@@ -303,6 +303,13 @@ kind('js_wave', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   }
   g.restore(); g.globalAlpha = 1;
 } });
+kind('js_fest', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 끝음 뒤: 길 위로 색종이가 흩날리고 음마다 반짝임이 차례로 켜진다
+  var G = K.G, k, u, t = G.t(V, time), el = f * p.dur; if (!G) return;
+  g.save(); g.globalAlpha = 1;
+  G.drift(g, x, y + 12, 124, 78, t, 3, [JS.r, JS.y, JS.b, JS.p], G.n(V, 16), G.env(f, 0.08, 0.45), { s: 2.8, fall: 0.34, sway: 7 });
+  for (k = 0; k < 6; k++) { u = G.u01((el - k * 0.07) / 0.5); if (u > 0 && u < 1) G.flare(g, x + cos(p.a) * (k - 2.5) * 17, y - 14 + sin(p.a) * (k - 2.5) * 17 - sin(k * 2.2) * 9, 11 * sin(PI * u) + 2, RIB[k % 3], 1 - u, u * 2 + k); }
+  g.restore(); g.globalAlpha = 1;
+} });
 two('jessie', function (id, big, B) { reg(id, big, { motion: big ? '산을 셋 세우고 화음 부르기' : '말 등에 서서 요들 메아리 부르기',
   cast: function (c) { con(c); var e = B[B.length - 1], C = cos(c.a0), S = sin(c.a0), D = 100, H = big ? [[6.6, -1.9, 0.8], [7, 1.7, 0.9], [6.9, 0, 1.1]] : [[6.8, 0, 1.15]]; c.dim(e + 0.7).castPose(JS.y).sfx('spellHoly').fx('js_sing', { x: c.o[0], y: c.o[1], s: c.s0, hat: big ? e - 0.1 : 0, dur: e + 0.6 }); K.G.buzz(c, 16);
     e5fx(c, 'e5_zone', { x: c.o[0], y: c.o[1], a: c.a0, D: 104, wd: 13, c1: JS.y, c2: W, dk: '#2c1418', dur: e + 0.2 });
@@ -313,7 +320,7 @@ two('jessie', function (id, big, B) { reg(id, big, { motion: big ? '산을 셋 �
   cancel: e5cut,
   beat: function (c, i, L) {
     var mx = c.o[0] + cos(c.a0) * 3.4, my = c.o[1] + sin(c.a0) * 3.4;
-    if (L) { e5fx(c, 'e5_burst', { x: mx, y: my, R: big ? 44 : 36, c1: JS.y, c2: W, sd: 8, pil: big ? 12 : 0, dur: big ? 0.9 : 0.65 }); e5fx(c, 'e5_scar', { x: mx, y: my, R: 42, c1: JS.y, dk: '#2c1418', dka: 0.45, nocrack: 1, hot: 1.8, dur: 2.3 }); }
+    if (L) { e5fx(c, 'e5_burst', { x: mx, y: my, R: big ? 44 : 36, c1: '#ffa838', c2: JS.y, sd: 8, pil: big ? 12 : 0, dur: big ? 0.9 : 0.65 }); e5fx(c, 'e5_scar', { x: mx, y: my, R: 42, c1: JS.y, dk: '#2c1418', dka: 0.3, nocrack: 1, hot: 1.8, dur: 2.3 }); e5fx(c, 'js_fest', { x: mx, y: my, a: c.a0, dur: 2.3 }); }
     c.sfx('guard').shake(L ? (big ? 0.34 : 0.28) : 0.14).stop(L ? 0.06 : 0.02); if (L) { c.boom('qi').light(c.cx, c.cy, 40, JS.y, 0.5, 0.3); e5end(c, JS.y, 0.2); }
     c.hits(function (x, y) { bits(c, x, y, [RIB[i % 3], JS.y], 3); }, 6); e5hit(c, i, L, { c1: RIB[i % 3], c2: JS.y, R: 11 }); } }); });
 
@@ -461,6 +468,14 @@ kind('dw_rain', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 비가
   var el = f * p.dur, a = min(1, f * 5) * min(1, (1 - f) * 5), i, t = V.calmN ? 0 : el, u = X.ease(sg(el, p.go - 0.45, p.go)), v = sg(el, p.go, p.dur); for (i = 0; i < p.n; i++) { var k = (hs(i, 3) + t * 1.7) % 1; g.globalAlpha = a * 0.75; bf(g, DW.lit, [[x + (hs(i, 5) - 0.5) * 170 - k * 12, y - 90 + k * 130], [x + (hs(i, 5) - 0.5) * 170 - k * 12 - 2.4, y - 78 + k * 130]], 0.9); } if (u) { var R = 16 + out(v) * 46, h = 34 * u * (1 - v * 0.8), m = 60, A = [], C = []; for (i = 0; i <= m; i++) { var b = i / m * PI * 2, w = h * (0.9 + 0.1 * sin(b * 5 + t * 5)); A.push([x + cos(b) * R, y + 9 + sin(b) * R * 0.6]); C.push([x + cos(b) * R * 1.08, y + 9 - w + sin(b) * R * 0.6]); } g.globalAlpha = a * 0.7 * (1 - v); for (i = 0; i < m; i++) poly(g, Math.floor(i / 5) % 2 ? DW.b : DW.d, [A[i], A[i + 1], C[i + 1], C[i]]); g.globalAlpha = a * (1 - v * 0.7); bf(g, DW.lit, C, 1.7); } g.globalAlpha = 1;
 } });
 // 8.9.32 잔손질: 둘레 3칸에 물빛 고리가 먼저 번지고, 털 때마다 물 고리가 퍼지며 맞은 자리에 물보라가 선다. 끝에는 큰 물 고리가 터지고 젖은 바닥에 물빛이 오래 남는다
+kind('dw_wet', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {      // 젖은 바닥: 물빛 웅덩이 위로 잔물결이 거듭 퍼진다. 끝내기 때는 둘레에 물기둥 여덟이 차례로 솟는다
+  var G = K.G, el = f * p.dur, fo = G.u01((p.dur - el) / 1.2) * G.u01(el / 0.15), k, u, t = G.t(V, time), b; if (!G) return;
+  g.save(); g.globalAlpha = fo; G.soft(g, x, y + 4, 92, '#0c2a44', 0.6, 0.6); G.pool(g, x, y, 62, DW.b, 0.5);
+  for (k = 0; k < 3; k++) { u = (t * 0.5 + k / 3) % 1; G.ring(g, x, y + 5, 8 + u * 52, k % 2 ? DW.lit : DW.b, (1 - u) * 0.7, { w: 1.6, sq: 0.6 }); }
+  if (!V.lite) G.embers(g, x, y + 6, 96, 26, t, 8, DW.lit, 8, 0.8);
+  if (p.big) for (k = 0; k < 8; k++) { u = G.u01((el - k * 0.04) / 0.7); if (u > 0 && u < 1) { b = k / 8 * PI * 2 + 0.3; g.globalAlpha = 1; G.pillar(g, x + cos(b) * 46, y + 6 + sin(b) * 46 * 0.6, 7, 54 * sin(PI * G.out(u)), DW.b, (1 - u) * 0.9); } }
+  g.restore(); g.globalAlpha = 1;
+} });
 two('daewi', function (id, big, B) { reg(id, big, { motion: big ? '집채만 한 해태와 비를 부르기' : '주먹을 맞대 해태 부르기',
   cast: function (c) { con(c); var e = B[B.length - 1]; c.dim(e + 0.8, 0.8).castPose(DW.b).sfx('chant').fx('dw_cloud', { x: c.o[0], y: c.o[1], s: c.s0, big: big, sz: big ? 1.4 : 1, t0: B[0], dur: e + 0.3 }); K.G.buzz(c, 16);
     e5fx(c, 'e5_zone', { x: c.o[0], y: c.o[1], R: 58, c1: DW.b, c2: DW.lit, dk: '#0c2030', dur: e + 0.2 });
@@ -469,7 +484,7 @@ two('daewi', function (id, big, B) { reg(id, big, { motion: big ? '집채만 한
   cancel: e5cut,
   beat: function (c, i, L) {
     e5fx(c, 'e5_burst', { x: c.o[0], y: c.o[1], R: L ? (big ? 46 : 40) : 30, c1: DW.b, c2: DW.lit, sd: 2 + i, pil: big && L ? 16 : 0, dur: L ? (big ? 0.95 : 0.7) : 0.45 });
-    if (L) e5fx(c, 'e5_scar', { x: c.o[0], y: c.o[1], R: 50, c1: DW.b, dk: '#0c2030', dka: 0.6, nocrack: 1, hot: 2.2, dur: 2.6 });
+    if (L) e5fx(c, 'dw_wet', { x: c.o[0], y: c.o[1], big: 1, dur: 2.8 });
     c.boom(L ? 'water' : 'splash').shake(L ? (big ? 0.38 : 0.28) : 0.16).stop(L ? 0.07 : 0.02).light(c.ux, c.uy, 40, DW.b, 0.5, 0.4).fx('dw_shake', { x: c.ux + c.s0 * 1.2, y: c.uy, r: 3.2, dur: 0.7 });
     if (L) { pals(c, 6).forEach(function (q) { c.burst(q[0], q[1], [DW.lit, DW.b], 5, { spd: 34, up: 60, grav: 30, life: 0.7, size: 2.2 }); c.fx('star', { x: q[0], y: q[1] - 0.4, s: 5, c: DW.lit, dur: 0.4 }); }); e5end(c, DW.b, big ? 0.24 : 0.2); }
     c.hits(function (x, y) { bits(c, x, y, [DW.b, DW.lit], 3); }, 7); e5hit(c, i, L, { m: 'wet', c1: DW.b, c2: DW.lit, R: 13 }); } }); });
