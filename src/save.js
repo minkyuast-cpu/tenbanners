@@ -529,12 +529,14 @@ DS.GIFT_MAIL = [{ id: 'xmas26', t: '성탄 선물이 왔어요', b: '함께해 �
   { id: 'ny2027', all: 1, t: '새해 복 많이 받으세요', b: '2027년 새해가 밝았어요. 지난 한 해 함께 걸어 주셔서 고맙습니다. 새해 선물로 100만 골드를 드려요. 올해도 건강하고, 좋은 일만 가득하길 바라요!', from: '전민동 회관', gold: 1000000, until: Date.parse('2027-01-08T00:00:00+09:00') },
   // 8.9.22 (주인 요청): 한 사람에게만 가는 편지
   { id: 'to0101a', to: '1ggeg22', t: '잃어버린 무기를 대신해', b: '강화하다가 아끼던 전설 무기를 잃었다는 이야기를 들었어요. 마음이 쓰여 100만 골드와 강화 보호 부적 10장을 보내요. 다음에는 부적을 바르고 두드려 보세요!', from: '전민동 회관', gold: 1000000, prot: 10, before: '8.9.22' },
+  // 8.9.28 (주인 요청): 한 사람에게만 가는 편지. 사라진 장비를 같은 것으로 돌려준다
+  { id: 'to0101b', to: '1ggeg22', t: '맹세의 검을 돌려드려요', b: '아끼던 맹세의 검 +8이 사라졌다는 이야기를 듣고 살펴봤어요. 까닭을 끝내 찾지 못했지만, 저희 쪽 잘못일 수 있어 같은 검을 다시 보내요. 불편을 드려 미안해요.', from: '전민동 회관', gear: 'sword.oath+8', before: '8.9.28' },
   { id: 'sun1227sorry', t: '첫 레이드에 불편을 드려 죄송합니다', b: '첫 레이드에서 전투가 불안정했고, 끝난 뒤에도 당첨자 표시가 바뀌어 혼란을 드렸습니다. 죄송합니다. 기다려 주신 모든 분께 50만 골드를 드립니다.', from: '전민동 회관', gold: 500000, before: '8.7.15' }];
 DS.giftTo = function (n) { n = String(n == null ? '' : n).replace(/[\[\]\s]/g, '').toLowerCase(); var a = 2166136261; for (var i = 0; i < n.length; i++) { a ^= n.charCodeAt(i); a = Math.imul(a, 16777619) >>> 0; } return a.toString(36); };
 function giftMine(g, s) { return !g.to || g.to === DS.giftTo(DS.playerName ? DS.playerName(s) : ''); }
 function giftLetter(g, fresh) {
   var m = { id: g.id, t: g.t, b: g.b, from: g.from };
-  ['tk', 'gold', 'ltk', 'wtk', 'prot'].forEach(function (key) { if (g[key]) m[key] = g[key]; });
+  ['tk', 'gold', 'ltk', 'wtk', 'prot', 'gear'].forEach(function (key) { if (g[key]) m[key] = g[key]; });      // 8.9.28: gear = 장비 한 점의 식별자
   if (fresh) m.nw = 1;
   return m;
 }
@@ -586,6 +588,11 @@ DS.giftClaim = function (s, ids) {
     if (g.wtk) s.tickets = (+s.tickets || 0) + g.wtk;
     if (g.prot) { s.items = s.items || {}; s.items.prot = Math.max(0, Math.round(+s.items.prot || 0)) + g.prot; }      // 강화 보호 부적: 가진 수에 그대로 더한다
     if (g.pwi) s.pwi = Math.min(10, Math.max(0, Math.round(+s.pwi || 0)) + g.pwi);
+    if (g.gear && DS.gear && DS.gear(g.gear)) {      // 8.9.28: 장비 한 점. 가방에 넣고 잠근다 (줍는 길로 넣어 내력이 남는다. 전설은 가방이 차도 팔리지 않는다)
+      var put = DS.lootPut ? DS.lootPut(s, g.gear, { at: '우편' }) : null;
+      if (!put || put.sold || !(s.gear[g.gear] > 0)) { s.gear = s.gear || {}; s.gear[g.gear] = (s.gear[g.gear] || 0) + 1; }
+      (s.lock = s.lock && typeof s.lock === 'object' ? s.lock : {})[g.gear] = 1;
+    }
     (s.gotMail = Array.isArray(s.gotMail) ? s.gotMail : []).push(m.id);
     taken.push(m);
     return false;

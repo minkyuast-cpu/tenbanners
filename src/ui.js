@@ -2133,6 +2133,12 @@ function giftSummary(letters, mode) {
     else if (mode === 'receipt') parts.push(k === 'gold' ? qty + '골드' : label + ' ' + n + '장');
     else parts.push('<i class="' + k + '">' + (k === 'gold' ? '골드' : k === 'prot' ? '보호 부적' : label.split(' ')[0]) + ' ' + qty + '</i>');
   });
+  letters.forEach(function (m) {      // 8.9.28: 장비 한 점
+    var gr = m.gear && DS.gear(m.gear); if (!gr) return;
+    if (mode === 'total') parts.push('<span class="gift-sum gear">' + DS.iconHtml('gear', m.gear, { size: 30 }) + '<b>' + esc(gr.name) + '</b><strong>×1</strong></span>');
+    else if (mode === 'receipt') parts.push(gr.name);
+    else parts.push('<i class="gear">' + esc(gr.name) + '</i>');
+  });
   return parts.join(mode === 'receipt' ? ', ' : '');
 }
 DS.showGiftMail = function (done) {
