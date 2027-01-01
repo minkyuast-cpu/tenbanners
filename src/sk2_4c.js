@@ -539,13 +539,13 @@ kind('rj_blast', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
 [false, true].forEach(function (big) {
   var S = DS.SKILLS[DS.wiUlt('renji', big)], B = S.beats, chg = Math.min(0.5, B[2] - B[1] - 0.05);
   K.reg('renji', big, { motion: big ? '뼈 뱀의 입에서 굵은 빛 쏘기' : '마디 칼로 물고 주홍 빛 쏘기',
-    cast: function (c) { start(c, '#ff7a2a', 'back'); c.sfx('whip'); K.G.buzz(c, 12);
+    cast: function (c) { start(c, '#ff7a2a', 'back'); c.sfx('hf_whip'); K.G.buzz(c, 12);
       c.at(B[2] - chg, function (c2) { if (c.rjOff) return; c.rjW = c2.fx('rj_whip', { x: c.ux, y: c.uy, a: c.ang, len: S.len, fire: 1, chg: chg, big: big, dur: chg + 0.8 }); c2.sfx('charge'); }); },      // 끝 박자 앞: 입 안에 빛을 모은다
     cancel: function (c) { c.rjOff = true; if (c.rjW) c.rjW.dur = 0; },
     beat: function (c, i, L) { var P = w4pts(c, 8);
       if (L) { c.fx('rj_blast', { x: c.ux, y: c.uy, a: c.ang, len: S.len, pts: P, big: big, dur: 2.4 }); c.boom('quakeHit').flash('#fff0d0', big ? 0.1 : 0.07); }
       else c.fx('rj_whip', { x: c.ux, y: c.uy, a: c.ang, len: S.len, pts: P, big: big, dur: 0.35 });
-      c.sfx(L ? 'laser' : 'slash').shake(L ? (big ? 0.42 : 0.32) : 0.13).stop(L ? 0.07 : 0.025); K.G.buzz(c, L ? [80, 40, 150] : 24); burstAll(c, L ? ['#ff7a2a', '#fff0d0'] : ['#c8c0b0'], L ? 5 : 2); } });
+      c.sfx(L ? 'hf_laser' : 'slash').shake(L ? (big ? 0.42 : 0.32) : 0.13).stop(L ? 0.07 : 0.025); K.G.buzz(c, L ? [80, 40, 150] : 24); burstAll(c, L ? ['#ff7a2a', '#fff0d0'] : ['#c8c0b0'], L ? 5 : 2); } });
 });
 
 // ───────── 야마모토 · 칼끝에서 퍼지는 불 고리 ─────────
@@ -688,7 +688,7 @@ kind('sh_beam', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) { var
     cast: function (c) { start(c, '#b06aff', 'back'); c.sfx('charge'); c.shC = c.fx('sh_charge', { x: c.ux, y: c.uy, a: c.ang, at: B, dur: B[B.length - 1] + 0.3 }); K.G.buzz(c, 12); },
     cancel: function (c) { if (c.shC) c.shC.dur = 0; },
     beat: function (c, i, L) { c.fx('sh_beam', { x: c.ux, y: c.uy, a: c.ang + (L ? 0 : (i % 2 ? 0.05 : -0.05)), len: S.len, big: L, pts: w4pts(c, 8), dur: L ? 1.8 : 0.45 });
-      c.sfx('laser').shake(L ? (big ? 0.38 : 0.3) : 0.12).stop(L ? 0.06 : 0.025); K.G.buzz(c, L ? [70, 40, 130] : 24); if (L) c.boom('boom').flash('#e8d8ff', big ? 0.08 : 0.06); burstAll(c, ['#b06aff', '#e8d8ff'], 3); } });
+      c.sfx('hf_laser').shake(L ? (big ? 0.38 : 0.3) : 0.12).stop(L ? 0.06 : 0.025); K.G.buzz(c, L ? [70, 40, 130] : 24); if (L) c.boom('boom').flash('#e8d8ff', big ? 0.08 : 0.06); burstAll(c, ['#b06aff', '#e8d8ff'], 3); } });
 });
 
 // ───────── 아투마 · 갈라진 땅에서 솟구쳐 지나가는 고래 ─────────
