@@ -931,16 +931,6 @@ X.kind('wk_fur', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   }
   g.restore();
 } });
-// 머리 위의 한마디 (말풍선)
-X.kind('wk_say', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, a = Math.min(1, el / 0.06) * Math.min(1, (p.dur - el) / 0.25), k = V.calmN || !K.G ? 1 : K.G.back(u01(el / 0.18)), T = p.big ? '변해라!' : '후!', w;
-  g.save(); g.globalAlpha *= Math.max(0, a); g.translate(x + p.s * 4, y - 33); g.scale(k, k);
-  g.font = '700 8.5px "TB Body B", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; w = Math.max(16, g.measureText(T).width + 11);
-  g.fillStyle = WK.k; g.beginPath(); g.moveTo(-w / 2 - 1.2, -9.2); g.lineTo(w / 2 + 1.2, -9.2); g.lineTo(w / 2 + 1.2, 7.2); g.lineTo(3.4 * p.s + 3, 7.2); g.lineTo(-1 * p.s, 13.4); g.lineTo(3.4 * p.s - 4.6, 7.2); g.lineTo(-w / 2 - 1.2, 7.2); g.closePath(); g.fill();
-  g.fillStyle = WK.cl; g.beginPath(); g.moveTo(-w / 2, -8); g.lineTo(w / 2, -8); g.lineTo(w / 2, 6); g.lineTo(3.4 * p.s + 1.8, 6); g.lineTo(-0.6 * p.s, 11); g.lineTo(3.4 * p.s - 3.4, 6); g.lineTo(-w / 2, 6); g.closePath(); g.fill();
-  g.fillStyle = WK.k; g.fillText(T, 0, -0.6);
-  g.restore();
-} });
 // 원숭이가 서는 자리 (소환수의 등장 조각): 털 한 올이 날아와 꽂히고, 펑 하고 흰 연기가 터진다
 X.kind('wk_poof', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   var G = K.G, w = V.vu[p.uid]; if (!G || (w && (w.gone || (w.u && w.u.dead)))) return;
@@ -988,7 +978,7 @@ X.kind('wk_staff', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
       c.fx('wk_sweep', { x: x, y: y, r: R, s: s, big: big, dur: big ? 0.85 : 0.62 });
       if (pts.length) c.fx('wk_hit', { x: x, y: y, pts: pts, big: big, dur: 0.45 });
       c.fx('wk_fur', { x: x, y: y, s: s, big: big, d: 0.12, dur: big ? 2 : 1.7 });
-      c.fx('wk_say', { x: x, y: y, s: s, big: big, d: 0.12, dur: 0.9 });
+      c.fx('sk2_say', { x: x, y: y, tid: c.u.id, lx: x, ly: y, T: big ? '변해라!' : '후!', s: s, c: [WK.k, WK.cl, WK.k], d: 0.12, dur: 0.9 });      // 말풍선은 붓의 것
       c.hits(function (tx, ty) { c.burst(tx, ty, [WK.g, WK.r, WK.gl], c.lite ? 2 : 5, { spd: 70, up: 34, life: 0.5 }); }, 8);
       c.pose('spin', 0.3, 3).flash(WK.gl, big ? 0.1 : 0.07).wash(WK.g, 0.06, 0.6).light(x, y, 44, WK.gl, 0.8, 0.5);
       c.boom('slam').sfx('swoosh').shake(big ? 0.45 : 0.3).stop(big ? 0.08 : 0.05); K.G.buzz(c, big ? [80, 40, 150] : [50, 30, 90]);
