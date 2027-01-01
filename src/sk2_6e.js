@@ -591,21 +591,111 @@ both('curie', function (big, S, B) {
     zoneEnd: function (c) { c.sfx('boom'); c.shake(0.2); } });
 });
 
-// ── 항우: 창에 들려 뒤집히는 둥근 땅덩이와 날리는 바위 ──
-var XY = { r: '#c8302a', rk: '#8a6a4a', rk2: '#b8987a', d: '#3a2a1a', g: '#5a8a3a' };
-X.kind('xy_lift', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var a = fade(f, 0.85), i;
-  g.save();
-  p.at.forEach(function (t0, j) { var q = u01((f - t0 + 0.25) / 0.35); if (q <= 0) return; var R = (26 + j * 8), lift = sin(Math.min(1, q) * PI) * 18, tilt = q * PI * (j % 2 ? -1 : 1) * 0.9;
-    if (q < 1) { g.globalAlpha = a; frame(g, x, y + 4 - lift, tilt * 0.3, function () { g.fillStyle = XY.d; g.beginPath(); g.ellipse(0, 4, R, R * 0.38, 0, 0, PI); g.fill(); g.fillStyle = XY.rk; g.beginPath(); g.ellipse(0, 0, R, R * 0.38, 0, 0, PI * 2); g.fill(); g.fillStyle = XY.g; g.beginPath(); g.ellipse(0, -1, R * 0.92, R * 0.32, 0, PI, PI * 2); g.fill(); }); }      // 들려 뒤집히는 둥근 땅덩이
-    else { var b = u01((f - t0 - 0.1) / 0.5); g.globalAlpha = a * (1 - b); g.fillStyle = XY.rk2; for (i = 0; i < 10; i++) { var an = i / 10 * PI * 2 + j, r = R * (0.6 + b * 0.6); poly(g, [x + cos(an) * r - 4, y + 4 + sin(an) * r * 0.4, x + cos(an) * r, y + 4 + sin(an) * r * 0.4 - 7 * (1 - b), x + cos(an) * r + 4, y + 4 + sin(an) * r * 0.4]); } } });      // 무너져 날리는 바위
+// ── 항우: 뒤집힌 흙의 풀뿌리가 위아래를 가른다. 바위는 체력 막대 뒤로, 창은 앞으로 ──
+var XY = { r: '#c8302a', k: '#29192a', gold: '#ffb739', sun: '#fff6be' };
+function xyDraw(g, part, f, time, V, x, y) {
+  var p = part.pike || part, big = p.big, n = p.count, t = p.t, age = t-p.hit, fin = n === p.at.length;
+  var calm = V.calmN, lean = calm || V.lite || V.fxK < 1, k = XY.k, gold = XY.gold, sun = XY.sun;
+  var u = fin ? 1 : u01(age / (p.at[n] - (n ? p.at[n-1] : 0))), i, j, h, r, d, a, b;
+  var drop = fin ? u01(age/0.39) : 0, dig = u01((t-0.06)/0.14);
+  function rect(x, y, w, h, c) {
+    g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+  }
+  g.save(); g.translate(Math.round(x), Math.round(y)); g.scale(p.dir, 1);
+  if (part.pike) {
+    // 창끝에서 갈라진 금. 각성은 먼저 뜬 풀밭 아래에서 두 번째 암반이 일어난다.
+    g.globalAlpha = dig * fade(f, 0.78);
+    for (i = -8; i <= 8; i++) {
+      d = Math.round(3*hs(i,7)); r = Math.round(6-i*i/12);
+      rect(i*4-2,6-r+d,5,2*r,k);
+      rect(i*4-2,4+d,4,2,big ? gold : '#f68034');
+    }
+    for (j = 0; j <= (big ? 1 : 0); j++) {
+      var q = j > n ? 0 : j === n ? u01((u-0.4)/0.6)*0.26 : j+1 === n && !fin ? 0.26 + u*0.74 : 1;
+      if (!q) continue;
+      var lift = (j ? 20 : big ? 39 : 29)*out(q*0.85), roll = cos(q*PI), tilt = sin(q*PI)*(j ? -1 : 1);
+      var step = lean ? 4 : 2, rad = j ? 38 : 32;
+      g.globalAlpha = u01(q*8)*(fin ? 1-u01((age-0.27)/0.4) : 1);
+      for (i = -rad; i < rad; i += step) {
+        var group = Math.floor((i+rad)/7), seed = hs(group,9+j), edge = Math.sqrt(1-(i+1)*(i+1)/(rad*rad));
+        var fall = u01(drop*(1.05+seed*0.55)), chip = (i+rad)%7;
+        a = i+Math.round((group-4)*fall*4);
+        h = Math.round((3+edge*(5+11*Math.abs(roll))+seed*4)*(1-fall*0.65));
+        b = 7-lift*(1-fall*fall)-i*tilt*(calm ? 0.16 : 0.55)-6*seed-h/2;
+        rect(a,b,step,h,k);
+        rect(a,b+1,step,h-3,j ? '#77303a' : '#784439');
+        rect(a,b+1,step,1+chip*h/13,j ? '#cb4430' : '#c1764a');
+        rect(a,b+1,step,1+seed*2,j ? gold : '#ffe198');
+        d = b+(h-4)*(1-roll)/2;
+        rect(a,d,step,4,j ? '#ef4925' : '#538130');
+        rect(a,d+1,step,2,j ? gold : '#c0e749');
+        if (!lean && chip < 2) {
+          rect(a,b+3,1,h/3,k); rect(a+1,d+(roll > 0 ? -2 : 3),1,3,j ? sun : '#c6ef66');
+        }
+      }
+    }
+    // 땅을 내려칠 때 흙과 함께 돌 조각이 사방으로 튄다.
+    if (fin && !lean) for (i = 0; i < 20; i++) {
+      d = age/0.7; a = cos(i*2.4)*(16+32*d); b = 8+sin(i*2.4)*13-4*d*(1-d)*(9+hs(i,3)*25);
+      g.globalAlpha = 1-u01(d*d); rect(a,b,4,4,k); rect(a,b,3,2,gold);
+    }
+  } else {
+    // 두 번째로 휘두른 창은 끝 박자에 수직으로 뻗고, 술은 한 박자 늦게 풀린다.
+    var thrust = big && n >= 2, rise = thrust ? u01((u-0.67)/0.33) : 0;
+    var ang = !n ? 2.94 - 0.85*u01((u-0.65)/0.35) :
+      thrust ? 2.94*(1-u01(u/0.76)) : 2.09-(big ? 5.43 : 4.05)*u;
+    if (calm) ang = !n ? 2.94 : thrust ? 0 : 1.7;
+    var len = !n ? 11 + 16*(1-dig) + 16*u01((u-0.65)/0.35) :
+      thrust ? 27-12*sin(PI*u)+19*rise*rise : 27;
+    if (fin) len -= 7*drop*drop;
+    g.translate(8, !n ? -4-32*(1-dig) : -3);
+    g.globalAlpha = 1-u01((drop-0.53)/0.47);
+    if (thrust && rise && !calm && drop < 0.63) for (i = -2; i <= 2; i++) {
+      h = i ? 28+hs(i,3)*14 : 54;
+      rect(i*5,-h*rise,1,(15+hs(i,1)*12)*rise,i ? gold : sun);
+    }
+    if (!lean && !fin && n && !rise) for (i = 1; i < 15; i++) {
+      d = ang + i*0.08*u01(u*6);
+      g.globalAlpha = (1-i/15)*0.8;
+      rect(len*sin(d),-len*cos(d),3,3,i < 4 ? sun : gold);
+      rect((len-4)*sin(d),-(len-4)*cos(d),2,2,'#ed4221');
+    }
+    g.globalAlpha = 1-u01((drop-0.53)/0.47);
+    g.rotate(ang); g.translate(0,-Math.round(len));
+    rect(-2,11,4,39,k); rect(-1,12,1,37,'#ec8d42');
+    rect(-2,44,4,2,gold); rect(-2,48,4,2,gold);
+    for (i = 0; i < (big ? 15 : 10); i++) {
+      d = calm ? 0 : sin(i*0.46-t*18)*i*0.21;
+      rect(-i-2,13+i*0.45+d,3,4,'#8e1730'); rect(-i-2,13+i*0.45+d,2,2,'#ff482b');
+    }
+    for (i = 0; i < 13; i++) {
+      r = 1+Math.floor(Math.min(i*0.43, (13-i)*0.87));
+      rect(-r,i,2*r,1,k); rect(1-r,i,r,1,W);
+      if (r > 1) rect(1,i,r-2,1,big ? gold : '#73b5cc');
+    }
+    rect(-4,12,8,2,k); rect(-3,12,6,1,gold); rect(-2,15,4,1,sun);
+  }
   g.restore();
-} });
+}
+X.kind('xy_lift', { L: 0, ink: true, draw: xyDraw });
+X.kind('xy_pike', { L: 1, ink: true, draw: xyDraw });
 both('xiangyu', function (big, S, B) {
   var last = B[B.length - 1], dur = last + 0.8;
   K.reg('xiangyu', big, { motion: big ? '땅을 두 겹 뒤집고 하늘을 찌르기' : '창으로 땅째 들어 올려 엎기',
-    cast: function (c) { open(c).dim(dur).castPose(XY.r).pose('sink', B[0], 3).sfx('shout'); c.fx('xy_lift', { x: c.ux, y: c.uy, at: B.map(function (b) { return b / dur; }), dur: dur }); },
-    beat: function (c, i, L) { c.boom(L ? 'slam' : 'quakeHit').shake(L ? (big ? 0.48 : 0.4) : 0.22).stop(L ? 0.08 : 0.03); c.hits(function (x, y) { c.burst(x, y, [XY.rk, XY.rk2], L ? 6 : 3, { spd: 80, up: 60, grav: 160, life: 0.5, size: 2 }); }, 8); } });
+    cast: function (c) {
+      open(c).dim(dur).castPose(XY.r).pose('sink', B[0], 3).sfx('shout');
+      c.pike = c.fx('xy_pike', { x: c.ux, y: c.uy, at: B, big: big, dir: c.dx < 0 ? -1 : 1, dur: dur, count: 0, hit: 0 });
+      if (c.pike) c.earth = c.fx('xy_lift', { x: c.ux, y: c.uy, pike: c.pike, dur: dur });
+    },
+    beat: function (c, i, L) {
+      if (c.pike) { c.pike.hit = c.pike.t; c.pike.count = i+1; }
+      c.boom(L ? 'slam' : 'quakeHit').shake(L ? (big ? 0.48 : 0.4) : 0.22).stop(L ? 0.08 : 0.03);
+      if (!c.calm) c.hits(function (x, y) { c.burst(x, y, [XY.gold, '#af6141'], L ? 6 : 3, { spd: 80, up: 60, grav: 160, life: 0.5, size: 2 }); }, 8);
+    },
+    cancel: function (c) {
+      if (c.pike) c.pike.dur = c.pike.t;
+      if (c.earth) c.earth.dur = c.earth.t;
+    } });
 });
 
 // ── 타쿠미: 굽은 길을 따라 남는 두 줄 흰 연기 ──

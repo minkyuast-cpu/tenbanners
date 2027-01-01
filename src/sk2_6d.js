@@ -17,8 +17,8 @@ K.pet('mr_spike', { size: 1.3, name: '물기둥', base: 'm_pike', sprite: 'sk2_m
 K.pet('mr_spike2', { size: 1.3, name: '물기둥', base: 'm_pike', sprite: 'sk2_mr_spike', still: 1, hp: 0.6, end: { r: 2, aid: [{ t: 'buff', s: 'shd', m: 0.4, stat: 'atk', dur: 8 }] }, c: ['#7ae8d8', '#1a5a5a', '#e8fffc'] });
 K.pet('ar_sword', { size: 1.4, name: '바위 칼', base: 'm_pike', sprite: 'sk2_ar_sword', rise: 'ar_set', still: 1, idle: 1, hp: 1.2, pulse: { every: 3, first: 1, r: 2, eff: [{ t: 'dmg', m: 0.42, type: 'magic', stat: 'atk' }], aid: [{ t: 'buff', s: 'def', p: 20, dur: 3.5 }] }, c: ['#ffe07a', '#5a5a64', '#e8f0ff'] });
 K.pet('ar_sword2', { size: 1.4, name: '바위 칼', base: 'm_pike', sprite: 'sk2_ar_sword', rise: 'ar_set', still: 1, idle: 1, hp: 1.3, pulse: { every: 3, first: 1, r: 2, eff: [{ t: 'dmg', m: 0.5, type: 'magic', stat: 'atk' }], aid: [{ t: 'buff', s: 'def', p: 30, dur: 3.5 }] }, c: ['#ffe07a', '#5a5a64', '#e8f0ff'] });
-K.pet('jb_ship', { size: 1.8, name: '무역선', base: 'm_merman', sprite: 'sk2_jb_ship', idle: 1, hp: 1.2, pulse: { every: 2, first: 0.5, r: 3, aid: [{ t: 'gauge', v: 6 }] }, c: ['#c8a46a', '#4a2a14', '#f4ecd8'] });
-K.pet('jb_ship2', { size: 1.8, name: '무역선', base: 'm_merman', sprite: 'sk2_jb_ship', idle: 1, hp: 1.3, pulse: { every: 2, first: 0.5, r: 3, aid: [{ t: 'gauge', v: 6 }], push: 1 }, c: ['#c8a46a', '#4a2a14', '#f4ecd8'] });
+K.pet('jb_ship', { size: 1.8, name: '무역선', base: 'm_merman', sprite: 'sk2_jb_ship', idle: 1, hp: 1.2, pulse: { k: 'jb_wake', dur: 2, every: 2, first: 0.5, r: 3, aid: [{ t: 'gauge', v: 6 }] }, c: ['#c8a46a', '#4a2a14', '#f4ecd8'] });
+K.pet('jb_ship2', { size: 1.8, name: '무역선', base: 'm_merman', sprite: 'sk2_jb_ship2', idle: 1, hp: 1.3, pulse: { k: 'jb_wake', dur: 2, every: 2, first: 0.5, r: 3, aid: [{ t: 'gauge', v: 6 }], push: 1 }, c: ['#c8a46a', '#4a2a14', '#f4ecd8'] });
 
 // ═════════ 기술 ═════════
 // 아쿠아맨: 물고기 떼가 직선으로 쏟아져 지나가고, 떼는 남아 둘레를 쪼아 문다. 각성은 큰 상어도 함께
@@ -198,18 +198,33 @@ if (K.art) (function () {
     if (pose !== 'die') arBlade(g);
     arRock(g); g.restore();
   } });
-  // 무역선: 넓은 돛 두 장의 나무배, 뱃전에 둥근 방패들. 깃발에 글자 없음
-  A.add('sk2_jb_ship', { g: 'pet', rim: '#f4ecd8', glow: function (g) { A.halo(g, 32, 46, 28, '#4a8ab8', 0.25); }, draw: function (g, pose, step) {
-    var r = step === 1 ? 1 : step === 2 ? -1 : 0;
-    if (pose === 'die') { P(g, B([6, 60, 20, 56, 44, 56, 58, 60, 32, 62]), '#6a4a2a', 1.6, 0.5); return; }
-    P(g, B([2, 58, 14, 55, 32, 56, 50, 55, 62, 58, 32, 62]), '#4a8ab8', 0.6, 0.4, 0);      // 물결
-    P(g, V([4, 46 + r, 60, 46 - r, 54, 57, 10, 57]), '#8a5a2a', 2, 1); line(g, [6, 49, 58, 49], '#5a3a1a', 1);      // 배 몸
-    [12, 22, 32, 42, 52].forEach(function (x, i) { dot(g, x, 51.6, 3, i % 2 ? '#c8302a' : '#2a5ab8'); dot(g, x, 51.6, 1, '#e8d8a0'); });      // 뱃전의 둥근 방패
-    line(g, [22, 46, 22, 8], '#5a3a1a', 1.6); line(g, [42, 46, 42, 14], '#5a3a1a', 1.6);      // 돛대 둘
-    P(g, V([12, 12, 32, 10, 30, 40, 14, 42]), '#f4ecd8', 1.2, 0.8); P(g, V([34, 18, 52, 16, 50, 42, 36, 43]), '#f4ecd8', 1.2, 0.8);      // 넓은 돛
-    line(g, [22, 26, 22, 26], '#c8a46a', 1);
-    P(g, V([22, 8, 30, 5, 22, 3]), '#c8302a', 0.6, 0.4);      // 글자 없는 깃발
-  } });
+  // 멀리서도 한 척과 세 척이 갈리도록 돛빛과 깃발을 바꾼다. 뱃전은 위아래 칸을 덜 가리게 낮춘다.
+  [false, true].forEach(function (big) {
+    A.add(big ? 'sk2_jb_ship2' : 'sk2_jb_ship', { g: 'pet', rim: '#ffefb4', draw: function (g, pose, step) {
+      var r = step === 1 ? 1 : step === 2 ? -1 : 0, k = '#191932', gold = '#ffbf48', ivory = '#fff8ce', i;
+      function b(x,y,w,h,c) { g.fillStyle = c; g.fillRect(x,y,w,h); }
+      b(5,56,54,4,'#117aa0'); b(12,59,39,2,'#72fdec'); b(3,55,10,2,ivory); b(48,55,13,2,ivory);
+      if (pose === 'die') { b(19,55,24,3,k); return; }
+      function sail(x,y,n,w) {
+        b(x+5,y-6,3,50-y,k); b(x+6,y-6,1,49-y,gold);
+        b(x-6,y-5,12,4,k); b(x-8,y-5+r,6,4,k); b(x-7,y-4+r,13,2,big?'#56ffee':'#ff4846');
+        for (var j=0;j<n;j++) {
+          var u=x+(j===0||j===n-1?0:2+r), v=y+j*6;
+          b(u-2,v-1,w+4,8,k); b(u,v,w,5,big?'#b02b39':'#c78a51');
+          b(u+3,v,w-4,5,big?'#fe563c':'#ffe191'); b(u+w-7,v,6,5,big?'#ffab47':ivory);
+          b(u,v,w,1,big?gold:ivory);
+        }
+      }
+      sail(12,15,4,18); sail(36,21,3,14);
+      b(6,42,52,9,k); b(3,40,10,7,k); b(51,39,10,8,k); b(10,51,44,5,k);
+      b(6,42,6,2,gold); b(53,41,6,2,gold); b(8,45,48,4,'#bc5527'); b(12,51,40,3,'#76354a');
+      b(8,44,48,2,gold);
+      for (i=14;i<=47;i+=11) {
+        b(i-4,46,8,6,k); b(i-3,45,6,8,k); b(i-3,47,6,4,gold); b(i-2,46,4,6,gold);
+        b(i-2,47,4,4,big?'#aa1630':'#146bb0'); b(i-1,48,2,2,ivory);
+      }
+    } });
+  });
 })();
 
 // ═════════ 장면 ═════════
@@ -586,12 +601,107 @@ both('kimyusin', function (big, S, B) {
     beat: function (c, i, L) { c.boom(L ? 'slam' : 'quakeHit').shake(L ? 0.38 : 0.16).stop(L ? 0.06 : 0.02); c.hits(function (x, y) { c.burst(x, y, [KY.rk, KY.rk2], L ? 6 : 3, { spd: 80, up: 60, grav: 160, life: 0.5, size: 2 }); }, 6); } });
 });
 
-// ── 장보고: 바닷길의 물결 (배는 소환수 그림), 뱃고동의 고리 ──
-var JB = { w: '#4a8ab8', fo: '#e8f6ff', g: '#c8a46a' };
-X.kind('jb_horn', { L: 1, draw: function (g, p, f, time, V, x, y) { var i; g.save(); for (i = 0; i < 3; i++) { var z = u01(f * 1.3 - i * 0.2); if (z <= 0 || z >= 1) continue; g.globalAlpha = (1 - z) * 0.6; g.strokeStyle = i % 2 ? JB.g : JB.fo; g.lineWidth = 2.4; el(g, x, y + 2, 12 + z * 80, (12 + z * 80) * 0.4); g.stroke(); } g.restore(); } });      // 뱃고동이 퍼지는 고리
+// ── 장보고: 출항기를 올리면 물마루가 부서져 뱃길이 열린다. 물길은 체력과 배 뒤에 깐다. ──
+var JB = ['#10295d','#1366b6','#10b8cc','#66f7ea','#fcfff2','#ffd467','#ff9143'];
+function jbBar(g,x,y,w,h,i) { g.fillStyle = JB[i]; g.fillRect(Math.round(x),Math.round(y),Math.round(w),h); }
+X.kind('jb_horn', { L: 0, ink: true, draw: function (g,p,f,t,V,x,y) {
+  var i, h = V.calmN ? 1 : out(f*1.6);
+  g.save(); g.translate(Math.round(x), Math.round(y)+6); g.scale(p.dir,1);
+  g.globalAlpha = fade(f,0.68)*u01(f*5);
+  for (i=0;i<(p.big?3:1);i++) {
+    var u=30+i*11, v=-Math.round((39-i*7)*h), r=V.calmN?0:Math.round(sin(i+f*7)*2);
+    jbBar(g,u,v,2,-v,0); jbBar(g,u,v,1,-v,5); jbBar(g,u-1,v-1,3,3,4);
+    jbBar(g,u+1,v+2,10,8,0); jbBar(g,u+1,v+3,10,6,5);
+    jbBar(g,u+9,v+2+r,8,2,5); jbBar(g,u+9,v+7+r,10,2,5);
+    g.fillStyle=p.big?'#eb3a36':'#0089bf'; g.fillRect(u+1,v+4,11,4);
+    jbBar(g,u+4,v+4,2,4,4); jbBar(g,u-5,0,13,2,3); jbBar(g,u-8,2,10,1,4);
+  }
+  g.restore();
+} });
+// 물마루의 안쪽 빈 곳까지 한 줄씩 깎아 파도가 앞으로 말린다.
+var jbFoam = [
+  '         44  4','       44444444','      4333334444','     43222233444',
+  '    4321111233434','   432111000034 4','   3211100  4 44','  4321100     4',
+  ' 43211100    4','43211100   4','32111000  443  4','211110004433344',
+  '111000032222333','000002221111122'
+];
+X.kind('jb_strait', { L: 0, ink: true, draw: function (g,p,f,t,V,x,y) {
+  var big=p.n===3, calm=V.calmN, z=calm?0:f, i,j,q,u,v,h,a=fade(f,0.62)*u01(f*7);
+  g.save(); g.translate(Math.round(x),Math.round(y)+5); g.scale(p.dir,1);
+  if (big) {
+    // 햇살이 아래로 길어지다가 세 갈래에 닿는다.
+    h=calm?1:out(f*2.5);
+    for (i=-12;i<12;i++) {
+      v=-27+i+Math.round(21*(1-h)); if (v>-18) break;
+      u=Math.round(Math.sqrt(144-i*i));
+      g.globalAlpha=a; jbBar(g,43-u,v,u*2,1,i<-7?4:i<1?5:6);
+    }
+    if (!V.lite) for (i=0;i<3;i++) {
+      u=27+i*14+z*11; v=-35+4*(i%2);
+      jbBar(g,u,v,2,1,0); jbBar(g,u-2,v-1,2,1,0); jbBar(g,u+2,v-1,2,1,0);
+      jbBar(g,u-3,v-2,2,1,4); jbBar(g,u+3,v-2,2,1,4);
+    }
+  }
+  for (j=0;j<p.n;j++) {
+    q=calm?0.54:u01(f*1.08-j*0.065); if (!q) continue;
+    var front=Math.round(11+out(q*1.45)*44+q*18), row=big?(j-1)*19:0, stride=V.lite?5:3;
+    h=calm?1:out(q*3)*fade(q,0.5);
+    for (i=-42; i<front; i+=stride) {
+      var d=i+42, w=Math.round((big?5:8)*Math.min(1,d/24,(front-i)/12)), edge=row+Math.round(sin(i/12-z*10+j)*2);
+      g.globalAlpha=a*0.87; jbBar(g,i,edge-w,stride,w*2,0);
+      jbBar(g,i,edge-w,stride,w,1); jbBar(g,i,edge-w,stride,2,2);
+      if (d%9 || !V.lite) jbBar(g,i,edge+w,stride,1,d%12?2:4);
+      if (d%6===0) jbBar(g,i,edge+Math.round(sin(i-z*20)*w),5,1,big&&Math.abs(i-43)<9?5:3);
+      if (!V.lite&&d%12===3) jbBar(g,i,edge-w+2,5,1,4);
+    }
+    // 각성은 위아래의 작은 물결 사이로 큰 파도가 뒤늦게 솟는다.
+    var size=big&&j!==1?1:2;
+    g.globalAlpha=a*h; g.save(); g.translate(front-size*11,row+4);
+    g.scale(size,size*h);
+    for (i=0;i<jbFoam.length;i++) {
+      var line0=jbFoam[i];
+      for (u=0;u<line0.length;u=v) {
+        v=u+1; while (line0[v]===line0[u]) v++;
+        if (line0[u]!==' ') jbBar(g,u,i-14,v-u,1,+line0[u]);
+      }
+    }
+    g.restore();
+    if (!V.lite&&!calm) for (i=0;i<13;i++) {
+      var r=(q*1.8+hs(i,8))%1;
+      jbBar(g,front-6+24*r,row-10*size*h-40*r*(1-r)+i,1+i%2,2,big&&i%3===0?5:4);
+    }
+  }
+  g.restore();
+} });
+// 물살은 각 배가 실제로 기력을 줄 때만 퍼진다. 배가 먼저 사라지면 바닥에도 남기지 않는다.
+X.kind('jb_wake', { L: 0, ink: true, draw: function (g,p,f,t,V,x,y) {
+  var w=V.vu[p.uid]; if (!w || w.gone || !w.u || w.u.dead || w.u.life<=0) { p.t=p.dur; return; }
+  var big=w.u.pet==='jb_ship2', q=V.calmN?1:u01(f*3.2), i,s, r=q*p.r*16;
+  x=Math.round(w.x*16)+8; y=Math.round(w.y*16)+14;
+  g.save(); g.globalAlpha=0.8*fade(f,0.88)*u01(w.u.life*3);
+  jbBar(g,x-15,y-1,30,3,1); jbBar(g,x-12,y+2,24,2,2);
+  for (s=-1;s<=1;s+=2) {
+    jbBar(g,x+s*12-3,y-2,6,2,3); jbBar(g,x+s*10-3,y+2,6,1,4);
+    if (q>=1) continue;
+    g.save(); g.globalAlpha*=fade(q,0.55);
+    for (i=V.lite?-1:-3;i<=(V.lite?1:3);i++) {
+      var u=x+s*(r-Math.abs(i)*3), v=y+i*3;
+      jbBar(g,u-3,v,7,2,1); jbBar(g,u-1,v-1,4,2,big?5:3); jbBar(g,u,v-2,2,1,4);
+    }
+    g.restore();
+  }
+  g.restore();
+} });
 both('jangbogo', function (big, S, B) {
   K.reg('jangbogo', big, { motion: big ? '세 나라로 가는 배 셋을 띄우기' : '뱃고동을 울려 무역선을 부르기',
-    cast: function (c) { open(c).dim(B[0] + 0.8).castPose(JB.g).sfx('shout'); c.fx('jb_horn', { x: c.ux, y: c.uy, dur: 1.2 }); },
-    beat: function (c) { c.sfx('mar_splash'); c.sfx('shield'); } });
+    cast: function (c) {
+      open(c).dim(B[0]+0.8).castPose(JB[5]).sfx('shout');
+      c.flag=c.fx('jb_horn',{ x:c.ux,y:c.uy,big:big,dir:c.ally?1:-1,dur:B[0]+0.22 });
+    },
+    cancel: function (c) { if (c.flag) c.flag.t=c.flag.dur; },
+    beat: function (c) {
+      c.sfx('mar_splash'); c.sfx('shield');
+      c.fx('jb_strait',{ x:c.ux,y:c.uy,n:big?3:1,dir:c.ally?1:-1,dur:big?1.66:1.35 });
+    } });
 });
 })();

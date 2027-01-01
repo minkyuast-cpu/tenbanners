@@ -376,13 +376,155 @@ kind('sh_rain', { L: 1, ink: true, draw: function (g, p, f, time, V) {
     cancel: function (c) { c.drops.forEach(function (p) { if (p) p.t = p.dur; }); } });
 });
 
-// ───────── 성돌 · 쿵 닫히는 돌문 두 짝 ─────────
-kind('sd_gate', { L: 1, draw: function (g, p, f, time, V, x, y) { var c = out(u01(f / 0.25)), a = 1 - u01((f - 0.6) / 0.4), W = 18, i; g.save(); g.globalAlpha = a; [-1, 1].forEach(function (k) { var gx = x + k * (W + 6) * (1 - c) + k * 0.5, P = [[gx, y + 6], [gx + k * W, y + 6], [gx + k * W, y - 34], [gx, y - 30]]; poly(g, P, '#a8a090'); for (i = 1; i < 4; i++) stroke(g, '#6a6050', 1, [[gx, y + 6 - i * 10], [gx + k * W, y + 6 - i * 10]]); }); if (c >= 1) { g.globalAlpha = a * (1 - u01((f - 0.25) / 0.3)); ring(g, x, y + 6, 10 + (f - 0.25) * 90, '#d8d0c0', 3); } g.restore(); } });
-[false, true].forEach(function (big) {
+// ───────── 성돌 · 맞물리는 돌문 두 짝 ─────────
+(function () {
+var M = DS.ultMotion, ink = '#211e2b', iron = '#534953', gold = '#eaa249', sun = '#fff1ac', jade = '#78ffe2';
+function cut(g,x,y,w,h,c) { g.fillStyle = c; g.fillRect(x,y,w,h); }
+function block(g,x,y,w,h,mid,top) {
+  cut(g,x,y,w,h,ink); cut(g,x+1,y+1,w-2,h-2,iron);
+  cut(g,x+1,y+1,w-3,h-3,mid); cut(g,x+1,y+1,w-3,1,top);
+}
+// 한쪽씩 새긴 산등성이와 빗장. 양쪽의 반쪽 마름모가 닫힐 때 한 자물쇠가 된다.
+function leaf(g,aw,hot,lock,lean) {
+  var face = aw ? '#678899' : '#b09e87', rim = aw ? '#c9e9df' : '#fbe0ae', glint = hot ? '#fffdec' : aw ? jade : gold, i;
+  cut(g,0,-40,27,40,ink);
+  for (i=0;i<4;i++) {
+    block(g,0,-39+i*9,20,10,face,rim); block(g,19,-38+i*9,8,10,face,rim);
+    if (!lean) { cut(g,13,-34+i*9,3,1,iron); cut(g,21,-35+i*9,1,3,rim); }
+  }
+  block(g,0,-5,29,6,face,rim); block(g,0,-43,29,6,face,rim);
+  block(g,0,-47,10,6,face,rim); block(g,8,-45,10,5,face,rim); block(g,21,-46,7,6,face,rim);
+  cut(g,1,-39,2,35,ink); cut(g,2,-38,1,33,glint);
+  // 문짝의 깊은 홈에는 두 줄의 계단 무늬를 남긴다.
+  for (i=0;i<4;i++) {
+    cut(g,3+i*3,-38+i*2,4,3,ink); cut(g,3+i*3,-38+i*2,3,1,glint);
+    cut(g,3+i*3,-8-i*2,4,3,ink); cut(g,3+i*3,-6-i*2,3,1,rim);
+  }
+  block(g,1+lock,-30,17-lock,6,gold,sun);
+  cut(g,12,-29,2,3,iron); cut(g,12,-29,1,1,sun);
+  block(g,4,-24,9,9,gold,sun); cut(g,6,-22,5,5,ink);
+  cut(g,6,-24,5,3,gold); cut(g,7,-24,3,1,sun);
+  for (i=0;i<5;i++) {
+    cut(g,0,-33+i,i+2,13-2*i,ink);
+    cut(g,0,-32+i,i+1,11-2*i,lock ? iron : glint);
+  }
+  if (aw) {
+    cut(g,20,-39,6,23,ink); cut(g,21,-38,4,20,'#aa3037'); cut(g,21,-38,1,18,'#ff6247');
+    cut(g,22,-19,2,4,ink); cut(g,20,-38,6,2,gold); cut(g,21,-26,4,1,gold); cut(g,22,-28,2,5,sun);
+  }
+}
+function shield(g,x,y,aw) {
+  block(g,x-5,y-5,10,9,gold,sun); cut(g,x-4,y+3,8,2,ink); cut(g,x-2,y+5,4,1,ink);
+  cut(g,x-3,y+2,6,2,gold); cut(g,x-3,y-3,6,5,aw ? '#116060' : '#943a24');
+  cut(g,x-1,y-3,2,6,aw ? jade : sun); cut(g,x-2,y-2,4,2,sun);
+}
+// 문은 체력 막대 뒤에 둔다. 박자를 받기 전에는 틈을 남기고, 첫 충격의 반동으로 다시 벌어진다.
+kind('sd_gate', { L:0, ink:true, draw:function (g,p,f,time,V,x,y) {
+  var aw=p.big, calm=V.calmN, lean=M.compact(V), i=p.i, t=p.t-p.strike, hit=i>=0;
+  var q=u01(t/p.span), open=hit ? i ? 0 : out((q-0.18)*3)*(1-q*q*q) : 1-q*q*q;
+  var gap=(i<0 || i===0 && t>0.095) ? 1+Math.round(open*(calm ? 5 : hit ? 15 : 18)) : 0;
+  var lift=aw && i===1 && !calm ? 6*sin(PI*q) : 0, hot=!calm && hit && t<0.12;
+  var fade=p.fin ? u01((t-0.17)/0.41) : 0, n, a, v;
+  g.save(); g.translate(Math.round(x),Math.round(y+3));
+  g.globalAlpha=u01(p.t*7)*(1-fade);
+  for (n=-1;n<=1;n+=2) {
+    g.save(); g.scale(n,1); g.translate(gap,Math.round(calm ? 0 : 15*(1-out(p.t*5))-lift+fade*9));
+    leaf(g,aw,hot,i<1 ? 4 : 0,lean); g.restore();
+  }
+  if (hit && !gap) {
+    if (hot) cut(g,-1,-46,2,43,sun);
+    if (i>=1) {
+      cut(g,-2,-41,4,14,ink); cut(g,-1,-39,2,12,gold); shield(g,0,-41,aw);
+    }
+    if (!lean && t<0.28) for (n=0;n<12;n++) {
+      v=t/0.28; g.globalAlpha=(1-v)*(1-fade);
+      cut(g,Math.round((n%2 ? -1 : 1)*v*(7+n)),Math.round(-39+n*3-18*v+22*v*v),2,2,n%3 ? sun : gold);
+    }
+  }
+  // 각성은 다섯 방패가 차례로 솟고 발을 구르면 한꺼번에 땅에 박힌다.
+  if (aw && i>=1) for (n=-2;n<=2;n++) {
+    v=i===1 ? u01((t-(n+2)*0.065)*6) : 1;
+    a=n*0.57; g.globalAlpha=v*(1-fade);
+    shield(g,Math.round(sin(a)*37),Math.round(cos(a)*25+(calm ? 0 : i===1 ? 5-10*out(v) : 2*(1-out(t*5)))),true);
+  }
+  g.restore();
+} });
+kind('sd_stone', { L:0, ink:true, draw:function (g,p,f,time,V,x,y) {
+  var calm=V.calmN, n=M.compact(V) ? 5 : 10, q=calm ? 0.85 : out(f*1.8);
+  var r=(p.stomp ? 51 : p.fin ? 40 : 32)*q, a, i;
+  g.save(); g.translate(x,y+6); g.globalAlpha=1-f*f;
+  for (i=0;i<n;i++) {
+    a=i*PI2/n; g.save(); g.scale(1,0.64); g.rotate(a); g.scale(r/36,1);
+    g.beginPath(); g.moveTo(3,0); g.lineTo(16,1); g.lineTo(21,-2); g.lineTo(26,1); g.lineTo(33+hs(i,4)*6,0);
+    g.lineWidth=p.stomp ? 4 : 2; g.strokeStyle=ink; g.stroke();
+    g.lineWidth=p.stomp ? 2 : 1; g.strokeStyle=p.stomp ? jade : sun; g.stroke(); g.restore();
+  }
+  g.globalAlpha=1-f; ring(g,0,0,r+4,p.stomp ? jade : gold,2); g.restore();
+} });
+// 적에게는 안을 향한 붉은 쐐기, 보호막을 받은 아군에게는 작은 빗장 방패.
+kind('sd_chip', { L:1, ink:true, draw:function (g,p,f,time,V,x,y) {
+  var calm=V.calmN, lean=M.compact(V), t=p.t, q=u01(t/0.36), i,j,u,b,k;
+  g.save();
+  for (i=0;i<p.pts.length;i++) {
+    u=p.pts[i]; b=at(V,u);
+    g.save(); g.translate(Math.round(b[0]),Math.round(b[1])); g.globalAlpha=1-f*f;
+    if (u.ward) {
+      g.translate(6,calm ? 4 : 9-6*out(f*2)); g.scale(0.7,0.7); shield(g,0,0,p.big);
+    } else {
+      if (q<1) {
+        g.globalAlpha=1-q*q; k=calm ? 3 : Math.round(out(q)*9);
+        for (j=-1;j<=1;j+=2) {
+          cut(g,j*k-2,3,4,2,gold); cut(g,j*k,3,2,1,sun);
+          if (!lean) block(g,j*(k+2)-2,Math.round(3-32*q+40*q*q),4,4,'#a28665',sun);
+        }
+      }
+      if (u.lure && t>0.08) {
+        g.globalAlpha=1-f*f; g.rotate(Math.atan2(y+4-b[1],x-b[0])); g.translate(calm ? 7 : 11-5*out(f*2),4);
+        g.beginPath(); g.moveTo(-2,-2); g.lineTo(1,0); g.lineTo(-2,2);
+        g.lineWidth=3; g.strokeStyle=ink; g.stroke(); g.lineWidth=1.6; g.strokeStyle='#ff6545'; g.stroke();
+      }
+    }
+    g.restore();
+  }
+  g.restore();
+} });
+// 마지막 박자에서 실제로 새로 받은 보호막과 도발만 잇는다. 소환 직후의 다른 기술은 세지 않는다.
+function sdRead(c,ev,i) {
+  var a=c.sd, e=ev[i], pts=[], j,h,w;
+  if (e.t!=='beat' || a.cut) return;
+  c.hits(function (x,y,n,u) { pts.push({ tid:u.id, lx:x, ly:y }); },e.ids.length);
+  if (e.last) {
+    for (j=i+1;j<ev.length;j++) {
+      h=ev[j]; if (M.beatBoundary(h.t)) break;
+      if (h.t==='taunt') M.readTaunt(c,h,e.ids);
+      if (h.t!=='buff' || h.s!=='shd' || !(h.p>0) || !M.lastBuff(ev,j)) continue;
+      w=c.V.vu[h.id];
+      if (w && !w.gone && !w.u.dead && w.u.side===c.u.side && c.V.onScreen(w.x,w.y))
+        pts.push({ tid:h.id, lx:w.x, ly:w.y, ward:true });
+    }
+    a.calls.forEach(function (h) {
+      for (var k=0;k<pts.length;k++) if (pts[k].tid===h.id) pts[k].lure=true;
+    });
+  }
+  if (pts.length) c.stones.push(c.fx('sd_chip',{ x:c.ux,y:c.uy,pts:pts,big:a.big,dur:e.last ? 0.64 : 0.32 }));
+}
+[false,true].forEach(function (big) {
   K.reg('seongdol', big, { motion: big ? '돌문 둘에 발을 굴러 성벽 세우기' : '돌문을 닫고 방패꾼 부르기',
-    cast: function (c) { start(c, '#a8a090', 'rise'); c.sfx('charge'); },
-    beat: function (c, i, L) { if (!(big && L)) c.fx('sd_gate', { x: c.ux, y: c.uy, dur: 0.7 }); c.boom('slam').shake(L ? 0.3 : 0.18); burstAll(c, ['#a8a090', '#d8d0c0'], 3); } });
+    cast:function (c) {
+      var B=start(c,'#a8a090'); c.dim(B[0]+0.18).sfx('charge');
+      M.bindCast(c,'sd',sdRead,{ big:big, calls:[] }); M.windup(c,'rise',B[0]*0.8,2);
+      c.gate=c.fx('sd_gate',{ x:c.ux, y:c.uy, i:-1, big:big, strike:0, span:B[0], dur:B[B.length-1]+0.75 });
+      c.stones=[c.gate];
+    },
+    beat:function (c,i,L) {
+      var p=c.gate, B=c.S.beats;
+      if (p) { p.i=i; p.strike=p.t; p.x=c.ux; p.y=c.uy; p.fin=L; p.span=L ? 1 : B[i+1]-B[i]; }
+      c.stones.push(c.fx('sd_stone',{ x:c.ux,y:c.uy,stomp:big && L,fin:L,dur:L ? 0.62 : 0.29 }));
+      c.boom('slam').shake(L ? 0.3 : 0.18);
+    },
+    cancel:function (c) { M.cancelCast(c); c.stones.forEach(function (p) { if (p) p.t=p.dur; }); } });
 });
+})();
 
 // ───────── 달마루 · 땅에 깔린 반달 빛 길 ─────────
 kind('dm_road', { L: 0, draw: function (g, p, f, time, V, x, y) { var L = p.len * 16 * out(u01(f / 0.25)), a = 1 - u01((f - 0.5) / 0.5), i; fr(g, x, y + 4, p.a, function () { g.globalAlpha = a * 0.5; g.fillStyle = '#ffe8a0'; g.beginPath(); g.moveTo(0, -7); g.quadraticCurveTo(L / 2, -16, L, -7); g.lineTo(L, 7); g.quadraticCurveTo(L / 2, -2, 0, 7); g.closePath(); g.fill();      // 반달 꼴로 휜 빛 길
@@ -391,7 +533,7 @@ kind('dm_road', { L: 0, draw: function (g, p, f, time, V, x, y) { var L = p.len 
   var S = DS.SKILLS[DS.wiUlt('dalma', big)];
   K.reg('dalma', big, { motion: big ? '보름달 길을 달려 동료 구하기' : '반달 빛 길을 깔고 말로 달리기',
     cast: function (c) { start(c, '#ffe8a0', 'back'); c.sfx('charge'); c.fx('dm_road', { x: c.ux, y: c.uy, a: c.ang, len: S.len, big: big, dur: 1.4 }); },
-    beat: function (c) { c.sfx('hoof').shake(0.22); burstAll(c, ['#ffe8a0', '#ffffff'], 4); } });
+    beat: function (c) { c.sfx('cav_gallop').shake(0.22); burstAll(c, ['#ffe8a0', '#ffffff'], 4); } });
 });
 
 // ───────── 빛나 · 큰 종과 겹겹이 퍼지는 금빛 물결 ─────────
@@ -475,7 +617,7 @@ kind('bn_wave', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
 [false, true].forEach(function (big) {
   K.reg('bitna', big, { motion: big ? '종을 네 번 울려 마을 깨우기' : '큰 종을 세 번 쳐 물결 퍼뜨리기',
     cast: function (c) {
-      var B = start(c, '#ffd84a', 'back'); c.sfx('bell');
+      var B = start(c, '#ffd84a', 'back'); c.sfx('cle_bell');
       c.bellDir = c.u && c.u.face < 0 ? -1 : 1;
       c.bell = c.fx('bn_bell', { x: c.ux, y: c.uy, dir: c.bellDir, big: big, strike: -1, dur: B[B.length - 1] + 0.8 });
     },
@@ -483,7 +625,7 @@ kind('bn_wave', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
       var b = c.bell;
       if (b) { b.x = c.ux; b.y = c.uy; b.strike = b.t; b.fin = L; }
       c.fx('bn_wave', { x: c.ux, y: c.uy, dir: c.bellDir, big: big, fin: L, dur: L ? 0.8 : big ? 0.36 : 0.46 });
-      c.sfx('bell').shake(L ? 0.2 : 0.08); burstAll(c, ['#ffd84a', '#fff8d8'], 2);
+      c.sfx('cle_bell').shake(L ? 0.2 : 0.08); burstAll(c, ['#ffd84a', '#fff8d8'], 2);
     },
     cancel: function (c) { if (c.bell) c.bell.t = c.bell.dur; } });
 });
@@ -538,7 +680,7 @@ kind('rd_arm', { L: 1, draw: function (g, p, f, time, V, x, y) { var tx = p.tx *
   if (p.slam && f > 0.65) { var s = u01((f - 0.65) / 0.15); g.globalAlpha = a; ob(g, tx, ty - 30 + s * 26, 6, 5, '#3a7aff'); } g.restore(); } });
 [false, true].forEach(function (big) {
   K.reg('reed', big, { motion: big ? '늘린 팔로 묶고 내려치기' : '팔을 늘려 적을 한데 묶기',
-    cast: function (c) { start(c, '#3a7aff', 'back'); c.sfx('whip'); c.fx('rd_arm', { x: c.ux, y: c.uy, tx: c.cx, ty: c.cy, slam: big, dur: big ? 1.7 : 1.3 }); },
-    beat: function (c, i, L) { c.sfx(L ? 'slam' : 'whip').shake(L ? 0.22 : 0.08); if (i) burstAll(c, ['#3a7aff', '#e0ecff'], 3); } });
+    cast: function (c) { start(c, '#3a7aff', 'back'); c.sfx('hf_whip'); c.fx('rd_arm', { x: c.ux, y: c.uy, tx: c.cx, ty: c.cy, slam: big, dur: big ? 1.7 : 1.3 }); },
+    beat: function (c, i, L) { c.sfx(L ? 'slam' : 'hf_whip').shake(L ? 0.22 : 0.08); if (i) burstAll(c, ['#3a7aff', '#e0ecff'], 3); } });
 });
 })();

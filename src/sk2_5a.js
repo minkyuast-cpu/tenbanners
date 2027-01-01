@@ -887,18 +887,127 @@ both('sejong',function(big){var Bt=S('sejong',big).beats;
     }};
 });
 
-// ── 곽재우: 지나간 길 위에 줄지어 펄럭이는 붉은 잔상 ──
-kind('gj_ghost', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 말 탄 붉은 옷의 잔상
-  var a = fade(f, 0.1, 0.5) * 0.55, fl = V.calmN ? 0 : sin(time * 10 + p.sd) * 2; frame(g, x, y, 0, function () { g.scale(p.s, 1); g.globalAlpha = a;
-    g.fillStyle = '#3a0a12'; g.beginPath(); g.ellipse(0, -4, 10, 4, 0, 0, TAU); g.fill(); g.fillRect(-8, -4, 2, 6); g.fillRect(6, -4, 2, 6); g.beginPath(); g.moveTo(8, -6); g.lineTo(13, -12); g.lineTo(11, -4); g.fill();
-    g.fillStyle = '#e0283a'; g.beginPath(); g.moveTo(-3, -6); g.lineTo(3, -6); g.lineTo(2, -16); g.lineTo(-2, -16); g.fill(); g.beginPath(); g.moveTo(-2, -14); g.quadraticCurveTo(-12, -12 + fl, -16, -6 + fl); g.lineTo(-2, -8); g.fill();
-    g.fillStyle = '#1a0a0a'; g.beginPath(); g.arc(0, -18, 2.6, 0, TAU); g.fill(); });
+// ── 곽재우: 금실로 감친 옷단이 바람을 가르고 풀린 매듭만 길에 남는다 ──
+var gjInk = '#500e30', gjRed = '#ed1638', gjFire = '#ff6040', gjGold = '#ffc051', gjIvory = '#fff9d6';
+// 말머리에서 불어오는 바람을 거슬러 옷자락이 먼저 들린다. 각성의 네 줄기는 셋째에 한 점으로 모인다.
+kind('gj_silk', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var t = p.t - p.at, calm = V.calmN, lite = DS.ultMotion.compact(V), n = p.big ? 4 : 1, back = p.step === 1;
+  var q = p.fin || calm ? 1 : u01(t / p.span), pull = !p.step ? u01(q * 3) : 1, run = !p.step ? u01((q - 0.32) / 0.68) : q;
+  var d = p.len, tip = calm ? d : (d + 5) * run * (1.45 - 0.45 * run) - 5 * pull;
+  var fadeOut = p.fin ? u01(t / 0.34) : 0, stride = lite ? 3 : 2;
+  g.translate(Math.round(x), Math.round(y) + (p.big ? 16 : 11)); g.rotate(p.an);
+  if (back) { g.translate(d, 0); g.scale(-1, 1); }
+  g.globalAlpha = (calm ? 0.58 : 0.97) * (1 - fadeOut);
+  for (var j = 0; j < n; j++) {
+    var lane = p.big ? (j - 1.5) * 13 : 0, reach = p.big ? 42 : 56;
+    var h = calm ? 0 : p.t * 18 + j, start = Math.max(-26, tip - reach) + (calm ? 0 : fadeOut * reach);
+    for (var k = tip; k >= start; k -= stride) {
+      var u = u01(k / d), r = (tip - k) / reach, crest = sin(k * 0.145 + h);
+      var a = lane * cos(u * PI) * pull * (p.step === 2 ? 1 - u : 1);
+      var v = Math.round(a + (p.big ? 2 : 7) * crest * (0.3 + r));
+      var w = Math.max(1, Math.round((p.big ? 5 : 9) * (1 - r) * (0.8 + 0.2 * crest)));
+      var z = Math.round(k), top = v - (w >> 1);
+      if (k === tip) {
+        g.fillStyle = gjFire; g.fillRect(z + 2, v - 1, 5, 3);
+        g.fillStyle = gjIvory; g.fillRect(z - 2, v, 12, 1); g.fillRect(z + 3, v - 3, 1, 7);
+      }
+      g.fillStyle = gjInk; g.fillRect(z, top - 1, stride, w + 2);
+      g.fillStyle = crest < -0.4 ? '#ac0935' : j % 2 ? gjFire : gjRed; g.fillRect(z, top, stride, w);
+      g.fillStyle = r < 0.15 ? gjIvory : crest > 0 ? gjGold : '#ff6571'; g.fillRect(z, top, stride, 1);
+      if (!lite && w > 3) { g.fillStyle = '#ff9863'; g.fillRect(z, v + 1, stride, 1); }
+      if (!lite && r > 0.45 && r < 0.8) {
+        g.fillStyle = gjGold; g.fillRect(z, v - w - 2, stride, 1);
+      }
+    }
+  }
 } });
-both('gwakjaeu', function (big) { var L = last('gwakjaeu', big);
+// 길에 걸린 잔상은 한 칸에 한 올씩. 찢어진 두 끝이 서로 다른 박자로 들린다.
+kind('gj_ghost', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var calm = V.calmN, lite = DS.ultMotion.compact(V), t = calm ? 0 : p.t;
+  var loose = u01((t - 0.81 + p.sd * 0.055) * 1.6), h = t * 9 + p.sd * 1.7;
+  g.translate(Math.round(x + p.s * (5 + loose * 8)), Math.round(y + 10 + sin(h) * 1.6));
+  g.scale(p.s, 1); g.globalAlpha = fade(f, 0.12, 0.42) * (calm ? 0.68 : 0.95);
+  for (var j = 0; j < 12; j++) {
+    var wave = sin(h + j * 0.4), top = Math.round(j * (0.48 - wave * 0.38 + loose * 0.65));
+    var w = Math.min(5, j + 1, 12 - j);
+    if (loose && (j % 4 + 1) <= loose * 4) continue;
+    g.fillStyle = gjInk; g.fillRect(-j, top - 1, 1, w + 2);
+    g.fillStyle = wave < -0.6 ? '#b71033' : gjRed; g.fillRect(-j, top, 1, w);
+    g.fillStyle = p.big || j < 4 ? gjGold : gjFire; g.fillRect(-j, top, 1, 1);
+    if (!lite && j > 1 && j < 10) {
+      g.fillStyle = j === 9 ? gjGold : gjFire;
+      g.fillRect(-j, Math.round(3 + j * (1.05 + loose - sin(h - 0.4 * j) * 0.3)), 1, j < 7 ? 3 : 2);
+    }
+  }
+} });
+// 옆으로 늘어진 매듭의 수는 실제로 남은 회피 횟수다. 빗나간 뒤에만 한 올이 풀린다.
+function gjGuard(g, a, w, V) {
+  var n = a.guard.n, t = V.calmN ? 0 : V.gclk - a.at;
+  var q = a.turn && !V.calmN ? u01((V.gclk - a.turn.at) / 0.3) : 1;
+  for (var j = 0; j < n; j++) {
+    var x = -5 - j * 2, y = -7 + j + Math.round(sin(t * 7 + j * 0.8));
+    g.fillStyle = gjInk; g.fillRect(x - 1, y - 1, 2, 5);
+    g.fillStyle = gjRed; g.fillRect(x - 1, y, 2, 3);
+    g.fillStyle = gjGold; g.fillRect(x, y, 1, 2);
+  }
+  if (q < 1) {
+    g.globalAlpha *= 1 - q; g.fillStyle = a.turn.back ? gjGold : gjFire;
+    g.fillRect(-6 - n * 2 - Math.round(q * 5), -6 + n - Math.round(q * 4), 3, 2);
+  }
+}
+function gjRead(c, events, i) {
+  if (!events[i].last || !c.v) return;
+  for (var j = i + 1; j < events.length; j++) {
+    var e = events[j];
+    if (DS.ultMotion.beatBoundary(e.t)) break;
+    if (e.t === 'wiMark' && e.k === 'dodge' && e.id === c.u.id && e.ids.indexOf(e.id) >= 0) {
+      DS.ultMotion.dodgeGear(c, events, j, gjGuard, c.v); break;
+    }
+  }
+}
+// 벤 자리만 희게 벌어진다. 세 번 엇갈린 뒤엔 길 전체를 한 획으로 쓸어 낸다.
+kind('gj_cut', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var calm = V.calmN, q = calm ? 0.7 : out(f * 2), r = p.w, wide = p.fin, step = wide || V.lite ? 2 : 1;
+  g.translate(Math.round(x), Math.round(y)); g.rotate(p.an);
+  if (wide && cos(p.an) < 0) g.scale(1, -1);
+  g.globalAlpha = u01((1 - f) * 1.6) * (calm ? 0.64 : 1);
+  for (var j = -r; j <= r; j += step) {
+    var u = j / r, v = 1 - u * u, z = Math.round(wide ? -5 + v * (9 + 14 * q) : u * p.s * 7 + v * (5 * q - 2));
+    var w = Math.ceil(v * (wide ? 6 : 3) * (1 - f));
+    g.fillStyle = gjRed; g.fillRect(j, z - w, step, w + 2);
+    g.fillStyle = gjGold; g.fillRect(j, z - w, step, 1);
+    g.fillStyle = gjIvory; g.fillRect(j, z, step, wide ? 2 : 1);
+    if (wide && !calm && !V.lite && j % 6) { g.fillStyle = gjFire; g.fillRect(j, z + 3 + Math.round(v * 6 * q), step, 1); }
+  }
+} });
+both('gwakjaeu', function (big) { var beats = S('gwakjaeu', big).beats, L = last('gwakjaeu', big);
   return { motion: big ? '붉은 잔상 넷과 엇갈려 달리기' : '붉은 옷으로 줄을 가르며 달리기',
-    cast: function (c) { open(c, '#e0283a', L + 1, 'swoosh'); },
-    beat: function (c, i, last2) { var s = c.dx < -0.01 ? -1 : 1; c.tiles.forEach(function (t, j) { c.fx('gj_ghost', { x: t[0], y: t[1] + (big ? (i % 2 ? 0.4 : -0.4) : 0), s: s, sd: j + i * 5, dur: last2 ? 1.6 : 0.7 }); });
-      c.streak(4, c.ang, '#e0283a', 0.35, 0.3).sfx('slash').shake(last2 ? 0.26 : 0.12); c.hits(function (tx, ty) { c.burst(tx, ty - 0.3, ['#ffd0c8', '#e0283a'], 4, { spd: 60, up: 20, life: 0.4 }); }, 8); } };
+    cast: function (c) {
+      open(c, '#e0283a', L + 1, 'swoosh');
+      c.readBeat = gjRead;
+      var end = c.tiles[c.tiles.length - 1], n = end ? Math.hypot(end[0] - c.ux, end[1] - c.uy) : c.dist;
+      var a = c.gj = { cast: c.v && c.v.cast, pieces: [], len: Math.max(1, n) * 16, an: c.ang };
+      a.silk = c.fx('gj_silk', { x: c.ux, y: c.uy, len: a.len, an: a.an, big: big, step: 0, at: 0, span: beats[0], dur: L + 0.4 });
+      a.pieces.push(a.silk);
+    },
+    cancel: function (c) {
+      if (!c.gj) return;
+      DS.ultMotion.cancelPose(c, c.gj);
+      c.gj.pieces.forEach(function (p) { if (p) p.t = p.dur; });
+    },
+    beat: function (c, i, fin) {
+      var a = c.gj, p = a.silk, s = c.dx < -0.01 ? -1 : 1;
+      if (p) { p.step = fin ? i : i + 1; p.at = p.t; p.fin = fin; if (!fin) p.span = beats[i + 1] - beats[i]; }
+      c.sfx('slash').shake(fin ? 0.26 : 0.12);
+      c.hits(function (tx, ty) {
+        a.pieces.push(c.fx('gj_cut', { x: tx, y: ty, an: 0, w: 10, s: i % 2 ? s : -s, dur: fin ? 0.32 : 0.22 }));
+      }, 8);
+      if (!fin) return;
+      if (big) a.pieces.push(c.fx('gj_cut', { x: c.cx, y: c.cy, L: Math.abs(c.dy) > 0.5 ? 0 : 1, an: a.an, w: Math.round(a.len / 2) + 8, fin: true, dur: 0.44 }));
+      c.each(function (tx, ty, j) {
+        a.pieces.push(c.fx('gj_ghost', { x: tx, y: ty, big: big, s: s, sd: j, d: j * 0.035, dur: 1.6 - j * 0.06 }));
+      });
+    } };
 });
 
 // ── 사명대사: 겹쳐 보이는 주먹과 흩어지는 염주 알 ──

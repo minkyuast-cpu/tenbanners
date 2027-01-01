@@ -431,28 +431,158 @@ X.kind('ky_peel_go', { L: 1, draw: function (g, p, f, time, V, x, y) {
     beat: function (c) { c.hits(function (x, y) { c.burst(x, y, ['#ffe14a', '#fff6c8', '#2a2a2a'], c.lite ? 2 : 4, { spd: 60, up: 30, life: 0.4 }); }, 6); c.boom('slam').shake(0.18); } });
 });
 
-// ── 도깨비: 함박눈이 내려 발밑이 하얀 눈밭이 되고, 아군마다 눈꽃 화환이 앉는다 (각성은 메밀꽃이 돋고 햇살이 비친다) ──
-X.kind('dk_field', { L: 0, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, a = 1 - u01((el - p.dur + 0.5) / 0.5), u = out(u01(el / p.full)), i, n = 11, t = V.calmN ? 0 : time, R = p.r;
-  [['#b8c8e4', 3], ['#f4f8ff', 0]].forEach(function (C) { g.globalAlpha = a * (C[1] ? 0.7 : 0.82); QD.ball(g, C[0], x, y + 5 + C[1], R * 0.8 * u, R * 0.5 * u); for (i = 0; i < n; i++) { var z = i / n * PI * 2, r = R * (0.78 + 0.12 * hs(i, 3)) * u; QD.ball(g, C[0], x + cos(z) * r, y + 5 + sin(z) * r * 0.62 + C[1], 15 * u, 9 * u); } });
-  if (p.big) for (i = 0; i < 26; i++) { var z2 = i * 2.4, r2 = R * (0.3 + 0.66 * hs(i, 8)), b = out(u01((el - 0.5 - 0.035 * i) * 4)), X0 = x + cos(z2) * r2, Y0 = y + 6 + sin(z2) * r2 * 0.6, w = 1.6 * sin(t * 2 + i); if (b <= 0) continue; g.globalAlpha = a; g.fillStyle = '#5a9a5a'; QD.band(g, [[X0, Y0], [X0 + w * 0.5, Y0 - 5 * b], [X0 + w, Y0 - 10 * b]], function () { return 0.8; }); for (var j = 0; j < 5; j++) QD.ball(g, j % 2 ? '#ffffff' : '#ffe4ee', X0 + w + cos(j * 1.26) * 2.8 * b, Y0 - 10 * b + sin(j * 1.26) * 2.4 * b, 2.1 * b); QD.ball(g, '#e8b84a', X0 + w, Y0 - 10 * b, 1.1 * b); }
-  g.globalAlpha = 1;
+// ── 도깨비: 큰 눈 결정이 갈라져 첫눈이 된다. 각성은 눈이 그치면 메밀밭에 볕이 든다. ──
+function dkDot(g, x, y, w, h, col) {
+  g.fillStyle = col; g.fillRect(Math.round(x - w / 2), Math.round(y - h / 2), w, h);
+}
+function dkStar(g, x, y, r, sun) {
+  dkDot(g, x, y, 3, 3, sun ? '#ffb441' : '#68c7ff');
+  dkDot(g, x, y, r, 1, '#ffffff'); dkDot(g, x, y, 1, r + 2, '#ffffff');
+}
+// 꽃술은 노랗게, 뒤집힌 꽃잎에만 분홍 그늘이 진다.
+function dkFlower(g, x, y, r) {
+  for (var j = 0; j < 5; j++) {
+    var t = j * PI * 0.4, xx = x + sin(t) * r, yy = y - cos(t) * r;
+    dkDot(g, xx, yy + 1, r + 2, r + 2, '#d281a0');
+    dkDot(g, xx, yy, r + 1, r + 1, j % 2 ? '#ffdfec' : '#ffffff');
+  }
+  dkDot(g, x, y, 3, 3, '#ec813f'); dkDot(g, x, y - 1, 2, 2, '#fff695');
+}
+X.kind('dk_field', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var a = p.a; if (a.cut) return;
+  var calm = V.calmN, lite = DS.ultMotion.compact(V), t = p.t, light = a.big && a.done ? u01((t - a.last) * 3) : 0;
+  var r = (a.big ? 69 : 56) * (calm ? 1 : out(u01(t / a.last))), h = Math.round(r * 0.54), alpha = fade(f, 0.16, 0.25);
+  g.save(); g.translate(Math.round(x), Math.round(y + 6));
+  // 눈밭의 층마다 바람에 패인 가장자리를 어긋나게 깐다.
+  for (var i = -h; i <= h && h; i++) {
+    var span = Math.round(r * sqrt(1 - i * i / (h * h))), drift = 4 * sin(i * 0.32) + 2 * sin(i * 0.91);
+    g.globalAlpha = alpha * 0.69;
+    dkDot(g, drift, i + 2, span * 2, 1, '#344c83');
+    dkDot(g, drift, i, span * 2, 1, light > 0.5 ? '#ffe5be' : '#9fd8ff');
+    if (span > 5) dkDot(g, drift, i, (span - 4) * 2, 1, sin(i * 0.61) > 0.6 ? '#d2edff' : '#effaff');
+  }
+  if (light) {
+    for (i = 0; i < 8; i++) {
+      var sx = i * 21 - 87, width = i % 2 ? 3 : 14;
+      g.globalAlpha = alpha * light * 0.39; g.fillStyle = '#fff5b0';
+      g.beginPath(); g.moveTo(sx + 47, -90); g.lineTo(sx + width + 47, -90);
+      g.lineTo(sx + width, 40); g.lineTo(sx - width * 0.4, 40); g.fill();
+    }
+  }
+  for (i = 0; i < (lite ? 9 : 24); i++) {
+    var theta = i * 2.4, d = r * (0.54 + hs(i, 3) * 0.43), px = cos(theta) * d, py = sin(theta) * d * 0.53;
+    g.globalAlpha = alpha;
+    var grow = a.big ? u01((t - 0.65 - hs(i, 5) * 0.88) * 3) : 0;
+    if (!grow) { dkDot(g, px, py, 7, 1, '#81bae5'); dkDot(g, px - 2, py - 1, 5, 1, '#ffffff'); continue; }
+    var height = Math.round((5 + 8 * hs(i, 13)) * (calm ? 1 : out(grow)));
+    var lean = calm ? 0 : sin(i + t * 3) * 2;
+    for (var j = 0; j < height; j++) dkDot(g, px + lean * j / height, py - j, 2, 1, '#296566');
+    dkDot(g, px + 2, py - height / 3, 4, 2, '#63aa68');
+    dkDot(g, px - 2, py - height / 2, 3, 2, '#307d67');
+    if (grow > 0.45) dkFlower(g, px + lean, py - height, i % 3 ? 1 : 2);
+    if (light && i % 3 === 0) dkStar(g, px + 5, py - height - 4, 5, true);
+  }
+  g.restore();
 } });
-X.kind('dk_snow', { L: 1, draw: function (g, p, f, time, V, x, y) {
-  var el = f * p.dur, a = QD.env(el, p.dur, 0.2, 0.4), t = V.calmN ? 0.35 : el, n = V.lite ? 18 : p.petal ? 44 : 32, i, sun = p.petal ? u01((el - p.last) * 3) * (1 - u01((f - 0.82) / 0.18)) : 0;
-  if (sun > 0) for (i = 0; i < 4; i++) { g.globalAlpha = sun * 0.24; var sx = x - 70 + i * 38; QD.col(g, i % 2 ? '#fff6c8' : '#ffe9a0', [sx + 46, y - 110, sx + 62, y - 110, sx + 22, y + 34, sx - 12, y + 34]); }
-  for (i = 0; i < n; i++) { var q = (t * (0.42 + hs(i, 5) * 0.3) + hs(i, 3)) % 1, px = x + (hs(i, 7) - 0.5) * 156 + sin(t * 2 + i) * 6, py = y - 92 + q * 132, s = 1.8 + hs(i, 9) * 2.6, pe = p.petal && i % 3 === 0; g.globalAlpha = a * Math.min(1, sin(PI * q) * 2) * 0.95; if (pe) QD.at(g, px, py, i + t * 2, 1, function () { QD.ball(g, '#ffd8e6', 0, 0, s + 1.4, s * 0.55); }); else { QD.ball(g, '#a8bce0', px + 0.5, py + 0.8, s); QD.ball(g, '#ffffff', px, py, s); } }
-  g.globalAlpha = 1;
+// 여섯 가지를 먼저 키운 다음, 첫 회복에서 끝이 떨어져 나와 각자 다른 속도로 흩어진다.
+X.kind('dk_snow', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var a = p.a; if (a.cut) return;
+  var calm = V.calmN, lite = DS.ultMotion.compact(V), t = calm ? 0.32 : p.t, big = a.big;
+  var split = u01((t - a.first) * 1.65), u = out(u01(t * 3.4)), alpha = fade(f, 0.11, 0.33);
+  g.save(); g.translate(Math.round(x), Math.round(y));
+  var cx = a.dir * (38 + 4 * sin(t * 4)), cy = -34 + 7 * t;
+  for (var i = 0; i < 6 && split < 1; i++) {
+    var angle = i * PI / 3 + t * 0.83, dx = cos(angle), dy = sin(angle);
+    var sx = cx + dx * split * 16, sy = cy + dy * split * 16 + 23 * split * split;
+    g.globalAlpha = alpha * (1 - split * split);
+    for (var l = 1; l >= 0; l--) {
+      var col = l ? '#45659b' : '#f6ffff';
+      for (var j = 0; j <= 14 * u; j++) {
+        var xx = sx + dx * j, yy = sy + dy * j, w = 2 + 2 * l;
+        dkDot(g, xx, yy, w, w, col);
+        if (j === 6 || j === 10) for (var k = 1; k <= 4; k++) {
+          dkDot(g, xx + (dx + dy) * k, yy + (dy - dx) * k, w, w, col);
+          dkDot(g, xx + (dx - dy) * k, yy + (dy + dx) * k, w, w, col);
+        }
+      }
+    }
+    dkStar(g, sx + dx * 16 * u, sy + dy * 16 * u, 5, big);
+  }
+  if (split < 1) {
+    if (big) dkFlower(g, cx, cy, 3); else dkStar(g, cx, cy, 9, false);
+  }
+  // 눈과 꽃잎은 체력 막대를 가리지 않게 뒤에, 어깨에 닿은 자국만 앞에 둔다.
+  for (i = 0; i < (lite ? 22 : big ? 94 : 61); i++) {
+    var seed = hs(i, 9), q = (hs(i, 2) + t * (0.36 + seed * 0.45)) % 1, sway = sin(t * 4 + i);
+    var px = (hs(i, 5) - 0.5) * 165 + sway * (4 + 6 * seed), py = -68 + q * 110;
+    g.globalAlpha = alpha * Math.min(1, 4 * q, 5 - 5 * q);
+    if (big && i % 4 === 0) {
+      var bend = Math.round(sway * 2);
+      dkDot(g, px, py + 1, 5, 3, '#e37c9f');
+      dkDot(g, px, py, 4, 2, '#ffd2e6'); dkDot(g, px + bend, py - 1, 3, 2, '#ffffff');
+    } else if (i % 7 === 0) dkStar(g, px, py, 5, false);
+    else {
+      var size = 1 + Math.round(seed * (big ? 3 : 2));
+      dkDot(g, px, py + 1, size + 1, size, '#77acdd'); dkDot(g, px, py, size, size, '#ffffff');
+    }
+  }
+  g.restore();
 } });
-// 눈꽃 화환: 여섯 갈래 눈꽃이 그 사람의 발밑에서 피고, 어깨에 눈이 소복이 앉는다
-X.kind('dk_wreath', { L: 0, draw: function (g, p, f, time, V) {
-  var q = FD(V, p), el = f * p.dur, a = QD.env(el, p.dur, 0.12, 0.35), i, u = out(u01(el * 4)), t = V.calmN ? 0 : el; QD.at(g, q[0], q[1] + 5, 0, [1, 0.7], function () { for (i = 0; i < 6; i++) QD.at(g, 0, 0, i * PI / 3 + t * 0.25, u, function () { g.globalAlpha = a; [['#6a8ad0', 1.4], ['#ffffff', 0]].forEach(function (C) { var o = C[1]; QD.box(g, C[0], 5, -1.3 - o, 18 + o, 2.6 + 2 * o); [-1, 1].forEach(function (s) { [11, 17].forEach(function (d) { QD.at(g, d, 0, s * 0.85, 1, function () { QD.box(g, C[0], 0, -1 - o, (d > 12 ? 6 : 8) + o, 2 + 2 * o); }); }); }); }); }); }); g.globalAlpha = 1;
+X.kind('dk_land', { L: 1, ink: true, draw: function (g, p, f, time, V) {
+  var w = V.vu[p.tid]; if (p.a.cut || !w || w.gone || w.u.dead || w.u.veil) return;
+  var calm = V.calmN, t = calm ? 0.22 : p.t, u = out(u01(t * 4)), sun = p.a.big && p.ward;
+  var q = FD(V, p), side = p.side;
+  g.save(); g.translate(Math.round(q[0]), Math.round(q[1]));
+  g.globalAlpha = fade(f, 0.04, 0.33);
+  if (p.heal || p.clean) {
+    var h = -3 - 16 * (1 - u) * (1 - u);
+    dkStar(g, side * (6 + 3 * (1 - u)), h, t < 0.23 ? 7 : 4, sun);
+    dkDot(g, side * 6, -1, 5, 2, '#f3ffff');
+    if (!calm && !DS.ultMotion.compact(V)) for (var i = 0; i < 5; i++)
+      dkDot(g, side * (5 + i * u * 2), -2 - (3 + i) * sin(u01(t * 2.5) * PI), 1, 2, '#ffffff');
+  }
+  if (p.ward) {
+    for (var d = -1; d <= 1; d += 2) {
+      for (var j = 0; j < 19 * u; j++) {
+        var x = d * (4 + sin(0.14 * j) * 6), y = 8 - j * 0.78;
+        dkDot(g, x, y, 2, 2, sun ? '#f1a13e' : '#439aca');
+        dkDot(g, x - d, y, 1, 1, '#ffffff');
+      }
+      if (sun) dkFlower(g, d * 9, 6 - 8 * u, 1); else dkStar(g, d * 9, 6 - 8 * u, 5, false);
+    }
+  }
+  g.restore();
 } });
+// 겨눈 칸에 있던 이 중 실제로 나았거나 씻겼거나 막을 받은 이만 한 번씩 센다.
+function dkRead(c, events, i) {
+  var beat = events[i], marks = Object.create(null);
+  if (beat.t !== 'beat' || c.dk.cut) return;
+  if (beat.last) c.dk.done = true;
+  for (var j = i + 1; j < events.length; j++) {
+    var e = events[j]; if (DS.ultMotion.beatBoundary(e.t)) break;
+    var key = e.t === 'heal' && e.v > 0 ? 'heal' : e.t === 'cleanse' ? 'clean' : e.t === 'buff' && e.s === 'shd' ? 'ward' : '';
+    if (!key || beat.ids.indexOf(e.id) < 0) continue;
+    var mark = marks[e.id] || (marks[e.id] = {});
+    mark[key] = true;
+  }
+  c.hits(function (x, y, k, v) {
+    var m = marks[v.id];
+    if (!m || v.side !== c.u.side || v.dead) return;
+    c.fx('dk_land', { x: x, y: y, tid: v.id, side: k % 2 ? -1 : 1, a: c.dk, heal: !!m.heal, clean: !!m.clean, ward: !!m.ward, dur: m.ward ? 1.25 : 0.45 });
+  }, 16);
+}
 [false, true].forEach(function (big) {
-  var S = DS.SKILLS[DS.wiUlt('dokkaebi', big)], B = S.beats, n = B.length;
+  var B = DS.SKILLS[DS.wiUlt('dokkaebi', big)].beats;
   K.reg('dokkaebi', big, { motion: big ? '함박눈과 메밀꽃, 그친 뒤의 햇살' : '하얀 첫눈을 내려 상처를 메우기',
-    cast: function (c) { con(c); c.castPose('#e8f0ff').sfx('chant'); c.fx('dk_field', { x: c.ux, y: c.uy, r: big ? 74 : 60, big: big, full: B[n - 1], dur: B[n - 1] + 1.5 }); c.fx('dk_snow', { x: c.ux, y: c.uy, petal: big, last: B[n - 1], dur: B[n - 1] + 1.3 }); },
-    beat: function (c, i, L) { c.who(true, function (x, y, k, v) { c.burst(x, y - 0.8, ['#ffffff', '#e8f0ff'], c.lite ? 1 : 3, { spd: 10, up: -10, life: 0.6 }); if (L) { c.fx('dk_wreath', { x: x, y: y, tid: v.id, lx: x, ly: y, dur: 1.4 }); c.fx('dome', { x: x, y: y, r: 12, a: 0.4, c: '#e8f0ff', dur: 0.8 }); } }, 10); c.sfx(L ? 'heal' : 'buff'); } });
+    cast: function (c) {
+      con(c); c.castPose('#e8f0ff').sfx('chant');
+      var a = DS.ultMotion.bindCast(c, 'dk', dkRead, { big: big, first: B[0], last: B[B.length - 1], dir: c.u.face < 0 ? -1 : 1 });
+      c.fx('dk_field', { x: c.ux, y: c.uy, a: a, dur: a.last + 1.5 });
+      c.fx('dk_snow', { x: c.ux, y: c.uy, a: a, dur: a.last + 0.47 });
+    },
+    beat: function (c, i, L) { c.sfx(L ? 'heal' : 'buff'); },
+    cancel: function (c) { DS.ultMotion.cancelCast(c); }
+  });
 });
 
 // ── 손오공: 여의봉의 큰 한 바퀴, 흩날리는 털 (원숭이는 소환수 그림) ──

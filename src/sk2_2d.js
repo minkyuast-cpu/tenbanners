@@ -631,19 +631,229 @@ two('baram', function (id, big, B) {
     if (c.blades) c.blades.pulse = c.blades.t;
     c.sfx('swoosh'); c.hits(function (x, y) { c.fx('uf_slit', { x: x, y: y, lx: x, ly: y, jx: 0, jy: 0, a: c.ang, len: 24, w: 2, core: W, c: BR.gl, dur: 0.3 }); bits(c, x, y, [BR.gl, BR.g], 3); }, 6); } }); });
 
-// ───────── 놀 ─────────
-var NL = { ink: '#38140c', o: '#ff7430', y: '#ffd860', hot: '#fffbe0', r: '#c83020', sail: '#d84838', rock: '#54302c', sky: '#ff6840' };
-var TRI = [[-1.7, 0.9], [1.7, 0.9], [0, -1.5]];
-kind('nl_signal', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 높이 떴다 천천히 휘어 꽂히는 불화살. 꽂히면 봉화처럼 탄다
-  var el = f * p.dur, u = min(1, el / p.go), X0 = p.x0 * 16 + 8, Y0 = p.y0 * 16 - 8, H = 96, i, P = []; if (u < 1) { for (i = 0; i <= 10; i++) { var v = max(0, u - (10 - i) * 0.03); P.push([X0 + (x - X0) * v, Y0 + (y - Y0) * v - sin(PI * v) * H]); } bf(g, NL.o, P, function (v) { return 4 * v; }); bf(g, NL.y, P, function (v) { return 2 * v; }); disc(g, NL.hot, P[10][0], P[10][1], 4); g.globalAlpha = 0.34; disc(g, NL.y, P[10][0], P[10][1], 11); g.globalAlpha = 1; return; } var a = 1 - sg(f, 0.9, 1); g.globalAlpha = a; put(g, x, y + 8, 1, 1, 0.2, function () { bf(g, NL.ink, [[0, 0], [0, -20]], 1.7); bf(g, '#a87040', [[0, 0], [0, -20]], 0.9); pk(g, NL.ink, W, [[-3, -22], [3, -22], [0, -14]], 1.2); }); for (i = 0; i < 3; i++) { g.fillStyle = [NL.o, NL.y, NL.hot][i]; g.globalAlpha = a * 0.92; var h = [27, 18, 9][i] + hs(kn(V, el, 11), i) * 6, w = [8, 5.4, 2.8][i]; g.beginPath(); g.moveTo(x - w, y + 6); g.bezierCurveTo(x - w * 1.4, y - h * 0.4, x - 1, y - h * 0.5, x + (hs(kn(V, el, 11), 7) - 0.5) * 6, y - h); g.bezierCurveTo(x + 2, y - h * 0.4, x + w * 1.4, y - h * 0.3, x + w, y + 6); g.closePath(); g.fill(); } g.globalAlpha = 1;
+// ───────── 노을 ─────────
+var NL = { ink:'#34132c', red:'#b02138', o:'#ff6023', y:'#ffbf38', hot:'#fffac6', sea:'#28456d' };
+var TRI = [[-1.7,1],[1.7,1],[0,-1.2]], PORT = [-53,-15,-31], SEA_Y = -36;
+function nlPx(g,c,x,y,w,h) {
+  g.fillStyle=c; g.fillRect(Math.round(x),Math.round(y),w,h);
+}
+// 끝과 깃 사이 불씨가 포물선을 따라 흐른다. 세 발은 시위를 떠날 때 벌어지고 같은 박자에 꽂힌다.
+kind('nl_signal', { L:1, ink:true, draw:function(g,p,f,time,V,x,y){
+  var t=(V.gclk-p.start)/p.go, u=sg(t,.16,1), d=1-sg(t,0,.16);
+  var a=p.ax+p.s*(5+4*d), b=p.ay-9-6*d, dx=x-a, dy=y-b, H=p.h, j;
+  for(j=p.lite?7:14;j>0;j--){
+    var v=u-j*.022; if(v<0) continue;
+    var X1=a+v*dx, Y1=b+v*dy-4*H*v*(1-v), w=j<6?3:2;
+    g.globalAlpha=1-j*.058;
+    nlPx(g,j>6?NL.red:NL.o,X1-1,Y1-1,w,w);
+    nlPx(g,j>6?NL.o:NL.hot,X1,Y1,1,1);
+  }
+  g.globalAlpha=1;
+  put(g,a+u*dx,b+u*dy-4*H*u*(1-u),1,1,Math.atan2(dy-4*H*(1-2*u),dx),function(){
+    nlPx(g,NL.ink,-17,-1,15,3); nlPx(g,NL.y,-16,0,13,1);
+    for(var i=-1;i<=1;i+=2){
+      nlPx(g,NL.red,-18,i*2-1,5,2); nlPx(g,NL.o,-16,i*2-1,4,1);
+      nlPx(g,NL.hot,-14,i,3,1);
+    }
+    nlPx(g,NL.red,-7,-2,2,5);
+    for(i=0;i<6;i++){
+      var h=1+Math.round(.6*i);
+      nlPx(g,NL.red,-i,-h,1,2*h+1); nlPx(g,i<4?NL.hot:NL.y,-i,1-h,1,2*h-1);
+    }
+  });
 } });
-kind('nl_ball', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 바다 쪽에서 비스듬히 떨어지는 불덩이
-  var u = min(1, f / 0.62), th = sg(f, 0.62, 1), R = p.r, i, dx = -p.s * 120 * (1 - u), dy = -150 * (1 - u); if (!th) { bf(g, NL.r, [[x + dx * 1.5 - p.s * 28, y + dy * 1.4 - 44], [x + dx, y + dy]], function (v) { return R * 0.9 * v; }); bf(g, NL.o, [[x + dx * 1.35 - p.s * 20, y + dy * 1.3 - 32], [x + dx, y + dy]], function (v) { return R * 0.7 * v; }); bf(g, NL.y, [[x + dx * 1.2 - p.s * 10, y + dy * 1.15 - 18], [x + dx, y + dy]], function (v) { return R * 0.44 * v; }); put(g, x + dx, y + dy, 1, 1, f * 14, function () { dk(g, NL.ink, NL.rock, 0, 0, R * 0.62, R * 0.62, 2.4); bf(g, NL.y, [[-R * 0.4, -2], [0, 2], [R * 0.4, -3]], 1); bf(g, NL.o, [[-2, -R * 0.4], [2, R * 0.4]], 1); }); return; } var o = out(th * 2); for (i = 0; i < (p.flower ? 10 : 8); i++) { var b = i * PI * 2 / (p.flower ? 10 : 8) + 0.2; if (p.flower) put(g, x, y, 1, 0.7, b, function () { g.globalAlpha = 1 - sg(th, 0.4, 1); g.fillStyle = NL.o; g.beginPath(); g.ellipse(R * 1.3 * o, 0, R * 0.9 * o, R * 0.44, 0, 0, PI * 2); g.fill(); g.fillStyle = NL.y; g.beginPath(); g.ellipse(R * 1.1 * o, 0, R * 0.6 * o, R * 0.24, 0, 0, PI * 2); g.fill(); }); else { g.globalAlpha = 1 - th; bf(g, i % 2 ? NL.o : NL.y, [[x + cos(b) * 5, y + sin(b) * 4], [x + cos(b) * R * 1.7 * o, y - 6 + sin(b) * R * 1.1 * o]], function (v) { return R * 0.4 * (1 - v); }); } } g.globalAlpha = 1 - th; disc(g, NL.hot, x, y, R * 0.8 * (1 - th * 0.5), R * 0.6 * (1 - th * 0.5)); g.globalAlpha = 1;
+// 작은 놋쇠 화로와 바람에 갈라지는 불길. 맞은 봉화만 먼저 사그라진다.
+kind('nl_beacon',{ L:1, ink:true, draw:function(g,p,f,time,V,x,y){
+  var rise=X.ease(sg(p.t,0,.13)), t=V.calmN?0:p.t, i;
+  nlPx(g,NL.ink,x-5,y-1,11,2); nlPx(g,NL.y,x-3,y-1,7,1);
+  nlPx(g,NL.ink,x-1,y-9,3,8); nlPx(g,NL.o,x,y-8,1,6);
+  nlPx(g,NL.ink,x-4,y-9,9,4); nlPx(g,NL.y,x-3,y-8,7,1);
+  for(i=-1;i<=1;i++){
+    var H=Math.round(rise*((i===0?11:6)+sin(t*13+i*2)*2)), X1=x+i*2;
+    for(var j=0;j<H;j+=2) {
+      var dx=Math.round(j*j*.02*p.s+sin(t*8+j*.4));
+      nlPx(g,j<4?NL.y:NL.o,X1+dx-1,y-10-j,3,2);
+      if(j<H-2) nlPx(g,j<4?NL.hot:NL.y,X1+dx,y-10-j,1,2);
+    }
+  }
+  if(!p.lite) for(i=0;i<3;i++){
+    var u=(t*1.6+i/3)%1;
+    nlPx(g,i===1?NL.hot:NL.y,x+p.s*(i*3+u*4-3),y-14-12*u,1,2);
+  }
 } });
-kind('nl_ship', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 멀리서 부푸는 붉은 돛들. 각성은 수평선이 노을처럼 붉어진다
-  var i, a = min(1, f * 5) * min(1, (1 - f) * 4), t = V.calmN ? 0 : time, L = p.big ? [[-70, 0, 0.8], [-34, -8, 0.6], [6, -4, 0.7], [44, 2, 0.6]] : [[-46, 0, 0.9]]; if (p.big) { g.globalAlpha = a * 0.4; [[NL.r, 22], [NL.sky, 14], [NL.y, 6]].forEach(function (m) { g.fillStyle = m[0]; g.beginPath(); g.ellipse(x, y - 74, 112, m[1], 0, 0, PI * 2); g.fill(); }); } L.forEach(function (q, k) { put(g, x + p.s * q[0], y - 72 + q[1] + sin(t * 2 + k) * 1.6, p.s * q[2], q[2], 0, function () { var pf = 4 + 5 * sin(PI * sg(f, 0.2, 0.9)); g.globalAlpha = a * 0.95; bf(g, NL.ink, [[0, 6], [0, -30]], 1.3); pk(g, NL.ink, NL.sail, [[1, -28], [12 + pf, -22], [15 + pf, -10], [10, 0], [1, 0]], 2); [-20, -12].forEach(function (h) { bf(g, NL.ink, [[1, h], [13 + pf, h + 2]], 0.6); }); pk(g, NL.ink, NL.rock, [[-19, 4], [21, 4], [14, 13], [-13, 13]], 2); if (hs(kn(V, f, 9), k) > 0.6) { g.globalAlpha = a; star4(g, NL.y, 21, 5, 8); } }); }); g.globalAlpha = 1;
+// 갑판과 포문은 그대로 두고 돛폭이 바람을 받는다.
+function nlSail(g,x,y,s,bill,small) {
+  function r(c,a,b,w,h){ nlPx(g,c,x+s*a,y+b,s*w,h); }
+  var n=small?8:14;
+  r(NL.ink,-n/2,-2,n+2,3); r(NL.ink,1-n/2,1,n-2,2);
+  r('#a14037',-n/2,-2,n+1,1); r(NL.y,2-n/2,0,n-3,1);
+  r(NL.ink,-2,-n-4,1,n+2); r(NL.o,-2,-n-4,4,1);
+  for(var i=0;i<n-4;i++){
+    var w=Math.round((small?4:6)+bill*sin((i+1)*PI/(n-3)));
+    r(NL.ink,-1,-n-2+i,w+1,1);
+    r(i%4===0?NL.ink:NL.red,-1,-n-2+i,w,1);
+    if(i%4) r(i===1?NL.y:NL.o,w-4,-n-2+i,3,1);
+  }
+  if(!small) { r(NL.ink,-6,-10,3,7); r(NL.red,-6,-9,2,5); }
+  r(NL.sea,-n/2-2,3,n+5,1); r('#ffaca0',-n/2-3,3,5,1);
+}
+// 수평선 위 노을이 열리고 각 포문에서 발사한 불씨가 꼭짓점에 닿는다.
+kind('nl_ship',{ L:1, ink:true, draw:function(g,p,f,time,V,x,y){
+  var t=V.calmN ? .32 : p.t, s=p.s, h=y+SEA_Y, x0=x-s*(p.big?38:50), open=X.ease(sg(p.t,0,.26));
+  var i, r=Math.round((p.big?45:22)*open), a=open*(1-sg(f,.78,1));
+  for(i=0;i<6;i++){
+    var w=Math.round(r*(1-i*.1));
+    g.globalAlpha=a*(p.big ? .9 : .57)*(1-i*.14);
+    nlPx(g,i===0?NL.o:i<3?NL.red:'#8f2540',x0-w,h-4-i*2,2*w,2);
+  }
+  g.globalAlpha=a;
+  if(p.big) for(i=0;i<10;i++){
+    var b=Math.round(Math.sqrt(100-i*i));
+    nlPx(g,i<3?NL.y:NL.hot,x0-b,h-5-i,2*b,2);
+  }
+  nlPx(g,NL.o,x0-r,h-2,2*r,2); nlPx(g,NL.sea,x0-r+3,h,max(0,2*r-6),3);
+  for(i=0;i<(p.lite?3:10);i++){
+    var q=x0+sin(i*2.3)*r*.9+sin(t*3+i)*2;
+    nlPx(g,i%2?NL.o:'#ffdd92',q,h+2+i%5,2+i%6,1);
+  }
+  for(i=p.big?2:0;i>=0;i--){
+    nlSail(g,x+PORT[i]*s,h+6*(1-open)+(i===2?-3:0),s,1+open*(2+sin(t*5+i)),i!==0);
+  }
+  g.globalAlpha=1;
 } });
-two('nol', function (id, big, B) { reg(id, big, { motion: big ? '신호 화살 셋으로 함포 부르기' : '하늘로 신호 화살 쏘아 올리기',
-  cast: function (c) { con(c); var e = B[B.length - 1], S = big ? TRI : [[0, 0]], s = c.s0; c.dim(e + 0.7).castPose(NL.y).sfx('arrow'); S.forEach(function (t, i) { c.fx('nl_signal', { x: c.cx + t[0], y: c.cy + t[1], x0: c.o[0], y0: c.o[1], go: B[0] - (S.length - 1 - i) * 0.04, dur: e + 0.25 }); }); c.at(B[0] - 0.05, function () { c.sfx('gandalHorn').fx('nl_ship', { x: c.cx, y: c.cy, s: s, big: big, dur: e - B[0] + 0.3 }); }); B.slice(1).forEach(function (t, i) { var last = big && i === 3, P = big ? (last ? [0, 0] : TRI[i]) : [[-1, 0.4], [1.1, 0.3], [0, -0.4]][i]; c.at(t - 0.4, function () { c.sfx('fallWhistle').fx('nl_ball', { x: c.cx + P[0], y: c.cy + P[1], s: s, r: last ? 27 : 17, flower: last, dur: 0.645 * (last ? 1 : 1) }); }); }); },
-  beat: function (c, i, L) { if (!i) { c.sfx('emberPop').shake(0.1).light(c.cx, c.cy, 30, NL.y, 0.6, 0.5); c.hits(function (x, y) { bits(c, x, y, [NL.y, NL.o], 2); }, 5); return; } c.boom('boom').shake(L ? (big ? 0.46 : 0.34) : 0.26).stop(L ? 0.07 : 0.03).light(c.cx, c.cy, 42, NL.o, 0.7, 0.3); if (L) { c.fx('crack', { x: c.cx, y: c.cy + 0.3, r: big ? 44 : 32, n: 10, c: NL.o, dur: 2.2 }); if (big) c.flash(NL.hot, 0.09).wash(NL.sky, 0.09, 0.8); } c.hits(function (x, y) { bits(c, x, y, [NL.y, NL.o, NL.rock], 3); }, 6); } }); });
+kind('nl_line',{ L:0, ink:true, draw:function(g,p,f,time,V,x,y){
+  var t=sg(p.t,0,.23);
+  for(var i=0;i<3;i++) {
+    var a=TRI[i], b=TRI[(i+1)%3];
+    for(var j=0;j<24*t;j++){
+      var u=j/24;
+      nlPx(g,j%4?NL.o:NL.hot,x+16*(a[0]+(b[0]-a[0])*u),y+16*(a[1]+(b[1]-a[1])*u),2,2);
+    }
+  }
+} });
+// 포구부터 따라온 불꼬리. 금이 간 포탄은 떨어질수록 커진다.
+kind('nl_ball',{ L:1, ink:true, draw:function(g,p,f,time,V,x,y){
+  var u=sg(V.gclk,p.start,p.land), v, i, dx=x-p.ax, dy=y-p.ay;
+  var H=p.flower?21:12, R=(p.flower?10:6), n=p.lite?6:12;
+  for(i=n;i>=0;i--){
+    v=u-.36*i/n; if(v<0) continue;
+    var X1=p.ax+v*dx, Y1=p.ay+v*dy-4*H*v*(1-v);
+    var w=Math.round((2+v*R)*(1-.83*i/n));
+    var side=Math.ceil(w*.58);
+    nlPx(g,i>n/2?NL.red:NL.o,X1-side,Y1-w,side*2,w*2);
+    nlPx(g,i>n/2?NL.red:NL.o,X1-w,Y1-side,w*2,side*2);
+    nlPx(g,i>n/2?NL.o:NL.y,X1-side,Y1-side,side*2,side*2);
+    if(!p.lite && i%2) nlPx(g,NL.y,X1-w-1,Y1-w-2,2,2);
+  }
+  var r=Math.max(2,w-1);
+  for(i=-r;i<=r;i++){
+    var a=Math.round(Math.sqrt((r+.25)*(r+.25)-i*i)), k=Math.round(sin(i*.7+u*5)*r*.4);
+    nlPx(g,NL.hot,X1-a,Y1+i,2*a+1,2);
+    if(a>1){
+      nlPx(g,NL.ink,X1-a+1,Y1+i,2*a-1,2);
+      nlPx(g,i>0?NL.red:'#7b3240',X1-a+1,Y1+i,a-1,2);
+      nlPx(g,i===0?NL.hot:NL.o,X1+k,Y1+i,i===0?a-k:1,2);
+    }
+  }
+} });
+// 맞은 박자에만 그린다. 큰 불꽃은 겉꽃잎이 펴진 뒤 안쪽 꽃잎이 따라 핀다.
+var PETAL_WIDTH=[2,4,5,7,8,10,11,12,13,13,12,10,7,4];
+kind('nl_bloom',{ L:1, ink:true, draw:function(g,p,f,time,V,x,y){
+  var u=X.ease(sg(f,0,p.flower ? .21 : .31)), fade=1-sg(f,.4,1), n=p.flower?9:7, R=p.flower?54:p.fin?33:23;
+  for(var i=0;i<n;i++){
+    var a=2*PI*i/n-PI/2, dx=cos(a), dy=sin(a), v=u*R;
+    if(p.ground) {
+      put(g,x,y,1,.69,a,function(){
+        g.globalAlpha=fade;
+        var edge=PETAL_WIDTH;
+        for(var j=0;j<edge.length;j++){
+          var w=max(1,Math.round(edge[j]*u)), pos=j*v/edge.length;
+          nlPx(g,NL.red,pos,-w,5,2*w);
+          if(j<13) nlPx(g,NL.o,pos,1-w,5,2*w-2);
+          if(j<11) nlPx(g,NL.y,pos,3-w,5,max(0,2*w-6));
+          if(j<9) nlPx(g,NL.hot,pos,-1,5,2);
+          if(!p.lite&&j>6&&j<12) nlPx(g,NL.y,pos,1-w,4,1);
+        }
+      });
+      continue;
+    }
+    g.globalAlpha=fade;
+    var r=p.flower?X.ease(sg(f,.05,.42))*R*.46:v;
+    if(!p.flower) {
+      var h0=y-5*sin(PI*f);
+      for(var m=0;m<4;m++){
+        var dist=r*(.6+.14*m);
+        nlPx(g,m===0?NL.hot:m<3?NL.y:NL.o,x+dx*dist-2,h0+dy*dist*.62-2,5-m,4-m);
+      }
+    }
+    for(var k=0;k<5;k++){
+      var d=r*(.22+k*.18), b=a+(p.flower?PI/n:.08);
+      nlPx(g,k<2?NL.hot:k===2?NL.y:NL.o,x+cos(b)*d-2,y+sin(b)*d*.73-2,5-k,6-k);
+    }
+    if(!p.lite) nlPx(g,NL.y,x+dx*(v+8*f),y+dy*v*.7-12*sin(f*PI),2,2);
+  }
+  if(p.ground) { g.globalAlpha=1; return; }
+  g.globalAlpha=1-sg(f,.06,.48);
+  var z=max(1,Math.round((p.flower?10:6)*(1-f)));
+  for(var h=0;h<=z;h+=2){
+    var w=1+Math.round(1.5*z*(1-h/z)*(1-h/z));
+    nlPx(g,h?NL.y:NL.hot,x-w,y-h,2*w,2*h+2);
+    nlPx(g,NL.hot,x-w+1,y-h+1,2*w-2,2*h);
+  }
+  g.globalAlpha=1;
+} });
+two('nol', function(id,big,B){
+  var end=B[B.length-1], S=big?TRI:[[0,0]];
+  function cut(p){ if(p) p.t=p.dur; }
+  function clear(c){ c.nlOff=true; c.nl.forEach(cut); }
+  function add(c,k,p){
+    p.lite=c.lite||c.calm;
+    var q=c.fx(k,p); if(q) c.nl.push(q); return q;
+  }
+  reg(id,big,{ motion:big?'신호 화살 셋으로 함포 부르기':'하늘로 신호 화살 쏘아 올리기',
+    cast:function(c){
+      con(c);
+      var start=c.V.gclk, s=c.s0, x=c.cx, y=c.cy;
+      c.nl=[]; c.balls=[];
+      c.dim(end+.7).castPose(NL.y).sfx('arrow');
+      S.forEach(function(q,i){
+        add(c,'nl_signal',{ x:x+q[0],y:y+q[1],s:s,ax:c.ux*16+8,ay:c.uy*16+8,h:big?[36,46,22][i]:34,start:start,go:B[0],dur:B[0]+.3 });
+      });
+      B.slice(1).forEach(function(t,i){
+        var flower=big&&i===3, q=big&&!flower?TRI[i]:[0,0], go=flower ? .52 : .4;
+        c.at(t-go,function(){
+          if(c.nlOff||c.i>i) return;
+          c.sfx('fallWhistle');
+          c.balls[i]=add(c,'nl_ball',{ x:x+q[0],y:y+q[1],ax:x*16+8+s*(PORT[big&&!flower?i:0]+6),ay:y*16+8+SEA_Y+(big&&i===2?-3:0),
+            flower:flower,start:start+t-go,land:start+t,dur:go+.3 });
+        });
+      });
+    },
+    cancel:clear,
+    beat:function(c,i,L){
+      if(!i){
+        c.nl.forEach(cut);
+        c.sfx('mar_cry').sfx('emberPop').shake(.1).light(c.cx,c.cy,30,NL.y,.6,.5);
+        add(c,'nl_ship',{ x:c.cx,y:c.cy,s:c.s0,big:big,dur:end-B[0]+.16 });
+        if(big) add(c,'nl_line',{ x:c.cx,y:c.cy,dur:end-B[0]+.2 });
+        c.fires=S.map(function(q){
+          return add(c,'nl_beacon',{ x:c.cx+q[0],y:c.cy+q[1],s:c.s0,dur:end-B[0]+.25 });
+        });
+      } else {
+        var q=big&&!L?TRI[i-1]:[0,0], x=c.cx+q[0], y=c.cy+q[1];
+        cut(c.balls[i-1]);
+        if(big) cut(c.fires[i-1]);
+        if(L) clear(c);
+        c.boom('boom').shake(L ? (big ? .46 : .34) : .26).stop(L ? .07 : .03).light(x,y,42,NL.o,.7,.3);
+        if(big&&L) add(c,'nl_bloom',{ x:x,y:y,L:0,ground:true,flower:true,dur:.72 });
+        add(c,'nl_bloom',{ x:x,y:y,flower:big&&L,fin:L,dur:L ? (big ? .72 : .5) : .29 });
+        if(L) {
+          c.fx('crack',{ x:x,y:y,r:big?44:32,n:10,c:NL.o,dur:2.2 });
+          if(big&&!c.calm) c.flash(NL.hot,.07).wash(NL.o,.06,.6);
+        }
+      }
+      c.hits(function(x,y){ bits(c,x,y,[NL.y,NL.o,NL.ink],c.lite||c.calm?1:i?3:2); },6);
+    }
+  });
+});
 })();

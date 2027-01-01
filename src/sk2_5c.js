@@ -652,23 +652,102 @@ both('zhaoyun',function(big) {
     cancel:function(c) { if(c.zy)c.zy.t=c.zy.dur; } };
 });
 
-// ── 제갈량: 땅에 줄지어 선 돌무더기 여덟과 그 사이를 휘감는 붉은 바람 ──
-kind('zg_stones', { L: 0, draw: function (g, p, f, time, V, x, y) {      // 남는 자리: 줄을 따라 놓인 돌무더기 (진)
-  var el = f * p.dur, up = out(u01(el / 0.4)), a = Math.min(1, (p.dur - el) / 0.6), i, n = 8, t = V.calmN ? 0 : time;
-  frame(g, x, y + 4, p.a, function () { for (i = 0; i < n; i++) { var d = (i + 0.5) / n * p.len, side = i % 2 ? 9 : -9, h = 9 * up;
-      g.globalAlpha = a; g.fillStyle = '#5a5248'; g.beginPath(); g.moveTo(d - 6, side + 3); g.lineTo(d - 3, side + 3 - h); g.lineTo(d + 2, side + 3 - h * 0.8); g.lineTo(d + 6, side + 3); g.fill();
-      g.fillStyle = '#8a8274'; g.fillRect(d - 3, side + 3 - h, 4, 2); }
-    g.globalAlpha = a * 0.35; g.strokeStyle = '#e85a3a'; g.lineWidth = 1.6; g.beginPath(); for (i = 0; i <= 24; i++) { var dd = i / 24 * p.len; g[i ? 'lineTo' : 'moveTo'](dd, sin(dd / 10 + t * 3) * 9); } g.stroke(); });
+// ── 제갈량: 깃부채가 바람을 접어 보낼 때마다 돌 사이로 불길이 말려 오른다 ──
+var zgPlume, zgCairn, zgCurl = [];
+kind('zg_fan', { L: 0, ink: true, draw: function (g,p,f,time,V,x,y) {
+  if (!zgPlume) zgPlume=luStamp([
+    '    kk','   kwwk','  kwwwk',' kwwwwwk',' kwwswwk','kwawswwk','kwwwswak','kwawswwk',
+    'kawwswwk',' kwaswak','kawwswak',' kawsaak',' katstak',' ktgggtk','  ktgtk','  ktttk','   kgk','   kgk'
+  ],{k:'#132238',w:'#fffbe9',a:'#a9d8d8',s:'#65a0aa',t:'#137674',g:'#ffba42'});
+  var calm=V.calmN, u=out(p.t/0.3), b=p.i<0 ? 0 : u01((p.t-p.tick)/0.4);
+  var sweep=calm ? 0 : p.fin ? out(b*1.6) : sin(PI*b), z=(p.big ? 1.83 : 1.56)*(0.7+0.3*u);
+  g.globalAlpha=fade(f,0.08,0.19); g.imageSmoothingEnabled=false;
+  g.translate(x+p.sign*(8+2*sweep),y-11); g.scale(p.sign*z,z); g.rotate(0.15+0.82*sweep);
+  g.fillStyle='#301a26'; g.fillRect(-1.5,-3,3,13); g.fillStyle='#e39032'; g.fillRect(-1,-2,1,11);
+  for (var i=-3;i<=3;i++) {
+    g.save(); g.rotate(i*0.36*(calm ? 1 : 0.12+0.88*u)*(1-sweep*0.33));
+    g.drawImage(zgPlume,-4,-19+Math.abs(i),8,19-Math.abs(i)); g.restore();
+  }
+  g.fillStyle='#943024'; g.fillRect(-3,-2,6,4); g.fillStyle='#ffc752'; g.fillRect(-2,-1,4,2);
+  g.rotate(-sweep); g.fillStyle='#ff3920'; g.fillRect(-3,1,1,6); g.fillRect(-4,6,3,5); g.fillStyle='#ffaf35'; g.fillRect(-4,6,3,1);
 } });
-kind('zg_wind', { L: 1, draw: function (g, p, f, time, V, x, y) {      // 줄을 따라 휘감고 가는 붉은 불바람
-  var q = out(f), a = 1 - u01((f - 0.5) / 0.5), i; frame(g, x, y - 8, p.a, function () { for (i = 0; i < 4; i++) { var d0 = (q * 1.2 - i * 0.12) * p.len; if (d0 < 0) continue; g.globalAlpha = a * (1 - i * 0.2);
-    g.strokeStyle = i % 2 ? '#ffd080' : '#e85a3a'; g.lineWidth = 3 - i * 0.5; g.beginPath(); g.arc(Math.min(d0, p.len), 0, 8 + i * 2, -2.6 + i, 0.5 + i); g.stroke(); } });
+// 바람을 거슬러 말리는 끝은 여덟 돌 사이의 불씨에도 쓴다.
+function zgFlame(hot) {
+  var n=hot ? 1 : 0;
+  if (!zgCurl[n]) zgCurl[n]=luStamp([
+    '                     rrrrr','                   rrroooorrr','             r    rrooyyyyyoor','           rr    rrooywwwwwyyor',
+    '          ro   rrooywwyoooywyor','         roo rrroyywyor   oywor','        rooyrooyywwyo   rr oyyr','      rrooyyooywwwyo   ryor oyr',
+    '    rrrooywyywwwyyor   oyyo oor','   rrroyywwwwyyyoor    oooo or','  rrooywwwyyyooorr      rroor',' roooyyyyyoooorr          rr',
+    'rooyyoooorrrr','roooorrr      rooor','rrr         rooyyr','       rrrrooorr','  rrrrroooorr'
+  ],hot ? {r:'#b81731',o:'#ff4821',y:'#ffb921',w:'#fff9a0'} : {r:'#145052',o:'#23a596',y:'#87f7ce',w:'#fffee1'});
+  return zgCurl[n];
+}
+kind('zg_wind', { L: 0, ink: true, draw: function (g,p,f,time,V,x,y) {
+  var calm=V.calmN, lite=V.lite||V.fxK<1, fin=p.fin, high=fin&&p.big, amt=calm ? 0.65 : 1;
+  var run=calm ? 1 : 0.24+0.76*out(f*(fin ? 2.3 : 1.6)), a=fade(f,0.1,0.44), w=p.len;
+  var z=(high ? 2.65 : fin ? 1.9 : p.i ? 1.78 : 1.37)*amt*(0.67+0.33*out(4*f)), lead=w*run;
+  g.translate(x,y); g.rotate(p.a); g.translate(-8,0); g.imageSmoothingEnabled=false;
+  // 첫 바람은 한쪽 둑을 넘고 마지막에 반대쪽까지 불붙는다. 몸과 체력 막대는 앞으로 보낸다.
+  for (var j=0;j<(high ? 2 : 1);j++) {
+    g.save(); g.scale(1,(j||p.i===1&&!fin ? -1 : 1)*(cos(p.a)<-0.5 ? -1 : 1));
+    var hot=fin||p.i>0, h=high ? 18 : fin ? 13 : 10;
+    g.globalAlpha=a*(calm ? 0.6 : 0.88);
+    for (var d=0;d<lead;d+=3) {
+      var r=Math.round((h+5*sin(d*0.13-(calm ? 0 : 6*f)+j))*amt*sin(PI*0.86*d/w));
+      g.fillStyle=hot ? '#dc2020' : '#137977'; g.fillRect(d,r-3,3,6);
+      g.fillStyle=hot ? '#ffb136' : '#abffe2'; g.fillRect(d,r+1,3,2);
+    }
+    for (var i=0;i<(lite ? 1 : fin ? 3 : 2);i++) {
+      var head=lead-i*w*0.3, width=Math.min(head,31*z*(1-0.2*i));
+      if (width<5) continue;
+      var height=width*0.57*(1-0.25*j)*(1+0.12*sin((calm ? 0 : 7*f)+i));
+      g.save(); g.translate(head,(j||p.i===1&&!fin ? 7 : 2)+height); g.scale(1,-1); g.drawImage(zgFlame(hot),-width,0,width,height); g.restore();
+    }
+    g.restore();
+  }
 } });
+kind('zg_stones', { L: 0, ink: true, draw: function (g,p,f,time,V,x,y) {
+  var zone=V.skZone&&V.skZone[p.zid];
+  if (!zone) { p.t=p.dur; return; }
+  if (!zgCairn) zgCairn=luStamp([
+    '   kkkkkk','  kgllllsk','  ksssdssk','   kddddk','  kddddddk','  kddddddk','  kddddddk','  kddddddk',
+    '  kddddddk',' kkssddsskk','kslgsskldssk','kssddksddsdk',' kkkkkkkkkk'
+  ],{k:'#1c192b',g:'#ffe89d',l:'#ac9d84',s:'#6c6570',d:'#393145'});
+  var dx=Math.round(cos(p.a)),dy=Math.round(sin(p.a)), pulse=zone.pulse||0, step=p.len/4;
+  g.imageSmoothingEnabled=false;
+  for (var i=0;i<8;i++) {
+    var up=V.calmN ? 1 : out((p.t-i*0.026)/0.28), d=(0.5+(i>>1))*step-8, side=i%2 ? 1 : -1;
+    if (!up) continue;
+    g.save(); g.translate(x+d*dx+side*13*Math.abs(dy),y+d*dy+(dx ? 6+side*13 : 5));
+    g.scale(Math.min(1,step/12),up*Math.min(1,step/12)); g.globalAlpha=u01((p.dur-p.t)/0.36);
+    g.drawImage(zgCairn,-6,-13);
+    g.fillStyle=pulse>0.2 ? '#fffdb7' : p.big ? '#ff9c31' : '#ffd667';
+    for (var l=0;l<3;l++) {
+      var gap=(i>>l)&1;
+      g.fillRect(-2,-10+2*l,2-gap,1); g.fillRect(gap,-10+2*l,2-gap,1);
+    }
+    var h=(p.big ? 6 : 4)+(V.calmN ? 0 : sin(p.t*6+i)+pulse*6);
+    g.drawImage(zgFlame(true),-3,-12-h,h*1.5,h); g.restore();
+  }
+} });
+// 밀린 시전자 대신 실제 판정 칸의 양 끝을 잡아 짧게 끊긴 가장자리도 맞춘다.
+function zgLine(c,big,fin,e) {
+  var T=c.tiles, first=T[0], tail=T[T.length-1]; if (!first) return;
+  var a=T.length>1 ? Math.atan2(tail[1]-first[1],tail[0]-first[0]) : Math.round(c.ang*2/PI)*PI/2;
+  return c.fx(e ? 'zg_stones' : 'zg_wind',{x:first[0],y:first[1],x1:tail[0],y1:tail[1],a:a,len:T.length*16,
+    i:c.i,big:big,fin:fin,zid:e&&e.zid,dur:e ? e.dur : fin ? 0.69 : 0.4});
+}
 both('zhugeliang', function (big) {
   return { motion: big ? '진 위로 붉은 불바람 세 번' : '돌무더기로 팔진도를 펴기',
-    cast: function (c) { open(c, '#e85a3a', last('zhugeliang', big) + 0.6, 'wind'); },
-    zone: function (c, e) { c.fx('zg_stones', { x: c.ux, y: c.uy, a: c.ang, len: (c.tiles.length + 0.5) * 16, dur: e.dur }); },
-    beat: function (c, i, L) { c.fx('zg_wind', { x: c.ux, y: c.uy, a: c.ang, len: c.tiles.length * 16, dur: 0.6 }); c.sfx(L ? 'fire' : 'wind').shake(L ? 0.2 : 0.08);
+    cast: function (c) {
+      var t=last('zhugeliang',big); open(c,'#e85a3a',t+0.6,'wind');
+      c.zgFan=c.fx('zg_fan',{x:c.ux,y:c.uy,sign:c.dx<-0.5 ? -1 : 1,big:big,i:-1,tick:0,dur:t+0.36});
+    },
+    cancel: function (c) { if (c.zgFan) c.zgFan.t=c.zgFan.dur; if (c.zgWind) c.zgWind.t=c.zgWind.dur; },
+    zone: function (c,e) { zgLine(c,big,true,e); },
+    beat: function (c,i,L) {
+      var fan=c.zgFan; if (fan) { fan.tick=fan.t; fan.i=i; fan.fin=L; }
+      c.zgWind=zgLine(c,big,L); c.sfx(L ? 'fire' : 'wind').shake(L ? 0.2 : 0.08);
       c.hits(function (tx, ty) { c.burst(tx, ty - 0.3, ['#e85a3a', '#ffd080'], 3, { spd: 50, up: 30, life: 0.4 }); }, 8); } };
 });
 
