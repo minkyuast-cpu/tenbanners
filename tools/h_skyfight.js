@@ -20,7 +20,7 @@ function duel(a,h,seed) {
   a.x = 14; a.y = 20;
   var me = sim.add(a), b = sim.add(D.skySpec(h,14,14));
   sim.hunt = true; sim.leader = sim.heroId = me.id;
-  sim.sky = {u:b,engaged:true,slain:0,state:{gen:h ? 2 : 1,kills:0,hero:h || null}};
+  sim.sky = {u:b,engaged:true,state:{gen:h ? 2 : 1,wins:0,hero:h || null}};
   b.aggro = sim.combat = true; b.gcd = 0; b.busy = .3;
   return {s:sim,me:me,b:b};
 }
