@@ -227,6 +227,7 @@ X.kind('dd_bless', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   var G = K.G; if (!G || p.track.cancel) return;
   var A = p.A, t = f * p.dur, e = u01(t / 0.6), a = 1 - u01((t - 0.5) / (p.dur - 0.5)), tm = V.calmN ? 0 : time, i, top;
   if (!p.col) G.ring(g, x, y + 6, 10 + 110 * G.out(e), DD.g, (1 - e) * 0.7, { w: 2.4 * (1 - e) + 0.6 });      // 쓰는 이에게서 번지는 물결
+  if (p.fin && !V.lite) G.drift(g, x, y + 6, 110, 70, tm, 3, [DD.g, DD.l, '#3a9a4a'], 9, a * u01(t * 4), { s: 2.4, fall: 0.3, sway: 7 });      // 끝에 흩날리는 풀잎
   for (i = 0; i < A.length; i++) {
     if (p.col) { top = Math.max(90, A[i][1] - V.cam.y + 20); G.pillar(g, A[i][0], A[i][1] + 14, (p.fin ? 13 : 10) * (1 - 0.5 * u01(t / 0.7)), top * G.out(t / 0.18), DD.g, a * 0.4); G.pillar(g, A[i][0], A[i][1] + 14, (p.fin ? 9 : 7) * (1 - 0.5 * u01(t / 0.7)), top * G.out(t / 0.18), DD.w, a * (p.fin ? 0.9 : 0.7)); }
     G.glow(g, A[i][0], A[i][1], 16, DD.w, 0.8 * a * sin(PI * Math.min(1, e * 1.5 + 0.2))); G.pool(g, A[i][0], A[i][1] + 10, 16, DD.g, 0.6 * a); G.ring(g, A[i][0], A[i][1] + 9, 4 + 16 * G.out(e), DD.g, (1 - e) * 0.8, { w: 1.4 });
@@ -339,7 +340,7 @@ X.kind('gk_break', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   }
   g.restore();
 } });
-// 덧그림 (8.9.31 뒤 · 붓은 K.G): 둑 틈으로 새는 물줄기, 물마루를 따라가는 흰 물안개, 맞은 자리마다 솟는 물보라. 코덱스의 물결 그림 위에 얹는다
+// 덧그림 (8.9.31 뒤 · 붓은 K.G): 둑 틈으로 새는 물줄기, 물마루를 따라가는 흰 물안개, 맞은 자리마다 솟는 물보라. 앞서 다시 그린 물결 그림 위에 얹는다
 X.kind('gk_spray', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   var G = K.G, t = f * p.dur, i, e, q, fx, fy, E = p.E || []; if (!G) return;
   if (p.leak) {      // 터지기 전: 둑이 떨고 틈에서 물이 샌다
@@ -769,7 +770,7 @@ function d3Punch(g, G, col, x, y, an, sz, al, glow) {
   if (!im) { G.orb(g, x, y, sz * 0.3, glow, al); return; }
   g.save(); g.globalAlpha *= al; g.translate(x, y); g.rotate(an); if (left) g.scale(1, -1); g.imageSmoothingEnabled = true; g.drawImage(im, -sz * 0.92, -sz * 0.372, sz, sz * 117 / 157); g.restore();
 }
-// 끝내기의 덧그림 (왕건 · 최무선 · 척준경이 코덱스의 그림 위에 얹는다): 한가운데의 퍼지는 고리, 맞은 자리마다 작은 터짐과 불티, 물보라(water)나 불(fire)이나 먼지, 떠오르는 빛가루
+// 끝내기의 덧그림 (왕건 · 최무선 · 척준경이 앞서 다시 그린 그림 위에 얹는다): 한가운데의 퍼지는 고리, 맞은 자리마다 작은 터짐과 불티, 물보라(water)나 불(fire)이나 먼지, 떠오르는 빛가루
 X.kind('d3_fin', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   var G = K.G; if (!G) return;
   var t = f * p.dur, e = u01(t / 0.55), E = p.E || [], C = p.c, i, q, tm = V.calmN ? 0 : time, R = p.r || 40;
