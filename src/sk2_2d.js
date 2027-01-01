@@ -1453,6 +1453,19 @@ kind('br_wind', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
     for (i = 0; i < (V.lite ? 7 : 14); i++) { d = h - hs(i, 3) * 150; g.globalAlpha = a; brLeaf(g, x + ca * d - sa * (hs(i, 5) - 0.5) * 110, by + sa * d + ca * (hs(i, 5) - 0.5) * 84 - sin(PI * f) * 14 * hs(i, 9), f * (9 + 8 * hs(i, 7)) + i, 1.3, p.big && i % 2 === 0); } }
   g.globalAlpha = 1;
 } });
+// 8.9.40 바람만의 끝내기 (기본기): 창이 지나간 자리에서 풀빛 기둥이 화면 위로 솟고 잎들이 회오리로 감겨 오른다. 바람의 물결이 화면 끝에서 끝까지 몇 번 쓸고 간 뒤, 잎이 팔랑팔랑 오래 내려앉는다
+kind('d2br_fin', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G) return; var el = f * p.dur, ca = cos(p.a), sa = sin(p.a), q = u01(el / 0.7), top = V.cam.y - 20, H = y - top + 30, n = V.lite ? 9 : 18, i, j, v, P, A = g.globalAlpha, fade = 1 - sg(f, 0.8, 1), t = V.calmN ? 0.5 : el;
+  if (q < 1) { G.pillar(g, x, y + 4, 36 * (1 - q * 0.5), H + 10, BR.g, (1 - q) * 0.9); G.pillar(g, x, y + 4, 12 * (1 - q * 0.5), H + 10, BR.lit, (1 - q) * 0.9);
+    G.ring(g, x, y + 3, 14 + 250 * G.out(q), BR.gl, (1 - q) * 0.9, { w: 4.5, sq: 0.6 }); G.ring(g, x, y + 3, 8 + 170 * G.out(q), W, (1 - q) * 0.6, { w: 2, sq: 0.6 }); }
+  g.save(); g.globalCompositeOperation = 'lighter';
+  for (i = 0; i < (V.lite ? 3 : 5); i++) { v = u01((el - 0.05 - i * 0.2) / 0.9); if (v <= 0 || v >= 1) continue; var e2, d, bow = 26 + i * 4; for (e2 = 0; e2 < (V.lite ? 1 : 3); e2++) { d = -130 + 400 * v - e2 * 13; P = []; for (j = -6; j <= 6; j++) { var w = j / 6; P.push([x + ca * (d - bow * w * w + sin(j * 1.3 + i * 2) * 4) - sa * w * 105, y - 6 + sa * (d - bow * w * w) + ca * w * 105 * 0.8]); }
+    g.globalAlpha = A * sin(PI * v) * 0.3 * (1 - e2 * 0.3); bf(g, BR.g, P, function (u) { return (6 - e2 * 2) * sin(PI * u); }); g.globalAlpha = A * sin(PI * v) * 0.75 * (1 - e2 * 0.3); bf(g, (i + e2) % 2 ? BR.gl : BR.lit, P, function (u) { return (2.2 - e2 * 0.7) * sin(PI * u); }); } }
+  g.restore(); g.globalAlpha = A;
+  for (i = 0; i < n; i++) { v = (el * 0.8 - i / n * 1.3); if (v <= 0 || v >= 1 || el > 2.1 + i / n * 0.5) continue; var th = i * 2.4 + t * 7, r = 8 + 30 * v; g.globalAlpha = A * sin(PI * v) * fade; brLeaf(g, x + cos(th) * r, y - 4 - H * v * v + sin(th) * r * 0.35, th + i, 1.5, false); if (!V.lite && i % 3 === 0) G.glow(g, x + cos(th) * r, y - 4 - H * v * v + sin(th) * r * 0.35, 7, BR.gl, 0.5 * sin(PI * v)); }
+  for (i = 0; i < (V.lite ? 7 : 14); i++) { v = u01((el - 0.9 - hs(i, 3) * 0.7) / 1.7); if (v <= 0 || v >= 1) continue; g.globalAlpha = A * min(1, v * 6) * (1 - sg(v, 0.75, 1)); brLeaf(g, x + (hs(i, 5) - 0.5) * 210 + ca * 30 * v + (V.calmN ? 0 : sin(t * 3 + i * 1.9) * 9), y - 86 + hs(i, 7) * 40 + v * (70 + hs(i, 9) * 40), (V.calmN ? i : sin(t * 4 + i) * 0.9 + i), 1.4, false); }
+  g.globalAlpha = A;
+} });
 two('baram', function (id, big, B) {
   var e = B[B.length - 1];
   function field(c, zone) {
@@ -1487,7 +1500,7 @@ two('baram', function (id, big, B) {
     if (L) { c.brOff = true; if (c.blades) c.blades.t = c.blades.dur; }
     var Q = []; c.hits(function (x, y) { Q.push([x, y]); bits(c, x, y, big ? [BR.petal, BR.gl] : [BR.g, BR.gl], c.lite ? 2 : L ? 5 : 3); }, 6);
     c.fx('br_wind', { x: c.o[0], y: c.o[1], a: c.a0, Q: Q, i: i, fin: L, big: big, dur: L ? 0.75 : 0.36 }); K.G.buzz(c, L ? [80, 40, 150] : 24);
-    c.sfx('swoosh').shake(L ? (big ? 0.42 : 0.32) : 0.14).stop(L ? 0.07 : 0.02).fx('br_gust', { x: c.o[0], y: c.o[1], a: c.a0, o: [-6, 5, 0, 0][i], big: big, fin: L, lite: c.lite, dur: 0.42 }); if (L) { c.boom('pike_thrust').light(c.cx, c.cy, 48, BR.gl, 0.7, 0.5).flash(W, 0.09).wash(big ? '#90d8ff' : BR.g, 0.08, 0.6); c.at(.2, function () { c.shake(.15); }); c.at(.42, function () { c.shake(.07); }); } },
+    c.sfx('swoosh').shake(L ? (big ? 0.42 : 0.32) : 0.14).stop(L ? 0.07 : 0.02).fx('br_gust', { x: c.o[0], y: c.o[1], a: c.a0, o: [-6, 5, 0, 0][i], big: big, fin: L, lite: c.lite, dur: 0.42 }); if (L && !big) { c.fin2 = c.fx('d2br_fin', { x: c.cx, y: c.cy, a: c.a0, dur: 3 }); c.sfx('wind'); } if (L) { c.boom('pike_thrust').light(c.cx, c.cy, 48, BR.gl, 0.7, 0.5).flash(W, 0.09).wash(big ? '#90d8ff' : BR.g, 0.08, 0.6); c.at(.2, function () { c.shake(.15); }); c.at(.42, function () { c.shake(.07); }); } },
   zoneTick: function (c) {
     if (c.blades) c.blades.pulse = c.blades.t;
     c.sfx('swoosh'); c.hits(function (x, y) { c.fx('uf_slit', { x: x, y: y, lx: x, ly: y, jx: 0, jy: 0, a: c.ang, len: 24, w: 2, core: W, c: BR.gl, dur: 0.3 }); bits(c, x, y, [BR.gl, BR.g], 3); }, 6); } }); });
