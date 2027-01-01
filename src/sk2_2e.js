@@ -778,6 +778,12 @@ goFX('stamp',1,function(g,s,t,f,V,p) {
   }
   star4(g,moon?W:c.y,0,0,(m?8:6)*(1-f));
 });
+// 8.9.32 잔손질: 끝내기에 붉은 꽃빛(각성은 달빛) 고리가 터지고, 꽃잎이 담요 위로 천천히 흩날리며 자국이 식는다
+kind('go_petal', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G) return; g.save(); g.globalAlpha = 1;
+  G.drift(g, x, y + 14, 120, 70, G.t(V, time), 5, p.cs, G.n(V, 14), G.env(f, 0.1, 0.45) * 0.95, { s: 3, fall: 0.3, sway: 8 });
+  g.restore(); g.globalAlpha = 1;
+} });
 two('goni',function(id,big,B) { reg(id,big,{
   motion:big?'마지막 장을 뒤집어 달 굴리기':'담요 위 패 두 장 밀어 보기',
   cast:function(c) {
@@ -795,9 +801,15 @@ two('goni',function(id,big,B) { reg(id,big,{
       c.at(B[2]+.36,function() { if(!s.cancel&&!c.V.skOver) { c.sfx('dark'); show('moon',e-B[2]-.02); } });
     }
   },
-  cancel:function(c) { if(c.go) c.go.cancel=true; },
+  cancel:function(c) { if(c.go) c.go.cancel=true; e5cut(c); },
   beat:function(c,i,L) {
     if(!c.go||c.go.cancel) return;
+    K.G.buzz(c, L ? [80, 40, 150] : 24);
+    if (L) { var ex = c.o[0] + cos(c.a0) * (big ? 5 : 3.2), ey = c.o[1] + sin(c.a0) * (big ? 5 : 3.2);
+      e5fx(c, 'e5_burst', { x: ex, y: ey, R: big ? 46 : 36, c1: big ? GO.moon : GO.r, c2: big ? W : GO.w, sd: 6, pil: big ? 15 : 0, deb: big ? '#3c3858' : null, dur: big ? 0.95 : 0.65 });
+      e5fx(c, 'e5_scar', { x: ex, y: ey, R: big ? 46 : 40, c1: big ? GO.moon : GO.r, dk: big ? '#0c0e26' : '#2a0c14', dka: big ? 1 : 0.6, nocrack: !big, dust: big, big: big, dcol: ['#585878', '#9090b0', '#d8d8ec'], hot: 1.8, dur: 2.5 });
+      e5fx(c, 'go_petal', { x: c.o[0] + cos(c.a0) * 3.2, y: c.o[1] + sin(c.a0) * 3.2, cs: big ? [GO.moon, W, GO.y] : [GO.r, '#ff8090', GO.w], dur: 2.4 });
+      e5end(c, big ? GO.moon : GO.r, big ? 0.28 : 0.2); }
     c.sfx(L?'slam':'punch').shake(L?(big?.45:.28):.14).stop(L?(big?.08:.05):.02);
     if(L) c.boom(big?'boom':'kick').light(c.cx,c.cy,42,big?GO.moon:GO.r,.6,.4);
     if(big&&L&&!c.calm) c.flash(GO.moon,.09);
