@@ -53,6 +53,7 @@ module.exports=async function(p,shot,L){
     const s=DS.newSave('연습','inf');
     DS.wiStart(s,'inf',()=>.13);
     const team=[{g:1,p:1,c:DS.hallSnap(s,'h')}];
+    window.clockTeam=team;
     window.b=DS.fiveField(team,team,{foe:'연습',seed:812,practice:true}).battle;
     b.A[0].busy=b.B[0].busy=120;
     b.A[0].hp=Math.floor(b.A[0].mhp*.5);
@@ -61,9 +62,28 @@ module.exports=async function(p,shot,L){
   await end();
   check(await ev(()=>{
     const f=document.querySelector('.fv-fight:not(.ghost)'), list=f.querySelector('.fv-points');
-    return b.how==='time' && b.win==='enemy' && b.A[0].hp>0 && list &&
+    const hp=Math.round(b.decision.ally.hp/1000)/10;
+    return f.querySelector('.fv-report p').innerText.includes('생존　우리 1명 : 상대 1명\n체력 비율 합　우리 '+hp+'% : 상대 100%') && b.how==='time' && b.win==='enemy' && b.A[0].hp>0 && list &&
       [...list.querySelectorAll('button')].map(k=>k.dataset.return).join()==='14,24,34,44,54,64,74' &&
       list.scrollWidth<=list.clientWidth && f.querySelector('[data-rewind]').textContent.includes('84초');
   }),'탈락 없는 시간 패배도 첫 지휘와 마지막 추천을 뺀 일곱 번만 표시');
   await shot('time');
+
+  // 손님은 위 진영을 우리로 본다. 생존 수 우선과 동수일 때만 필요한 소수점도 확인한다.
+  for(const more of [false,true]){
+    await L.closeAll(p);
+    await ev(extra=>{
+      const other=extra?clockTeam.concat({g:2,p:3,c:clockTeam[0].c}):clockTeam;
+      window.b=DS.fiveField(other,clockTeam,{foe:'연습',seed:812,guest:true}).battle;
+      b.max=.05;
+      b.A.forEach(u=>{u.hp=extra?1:999999;u.mhp=1000000;});
+    },more);
+    await p.waitForSelector('.fv-fight:not(.ghost) .fv-report');
+    check(await ev(extra=>{
+      const f=document.querySelector('.fv-fight:not(.ghost)'),t=f.querySelector('.fv-report p').innerText;
+      return !f.querySelector('[data-back],[data-return]') && (extra?
+        b.win==='ally' && t.includes('생존　우리 1명 : 상대 2명') && !t.includes('체력'):
+        b.win==='enemy' && t.includes('체력 비율 합　우리 100% : 상대 99.9999%'));
+    },more),more?'생존 수가 다르면 체력 합 생략':'손님 시점의 체력 합은 근소한 차이도 표시');
+  }
 };
