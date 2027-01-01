@@ -668,31 +668,49 @@ K.PET.dn_dragon.pulse.k = 'dn_puff';
       c.boom('fireRoar').boom('quakeHit').shake(big ? 0.42 : 0.32).stop(0.07).flash('#ffd28a', big ? 0.1 : 0.07); K.G.buzz(c, [80, 40, 150]); },
     cancel: function (c) { (c.dnAll || []).forEach(function (o) { if (o) o.dur = 0; }); } });
 });
-// ───────── 피터 팬 · 아군 머리 위를 한 바퀴 도는 빛 요정과 쏟아지는 금빛 가루 (요정을 크게, 가루가 아군마다 내린다)
-//   둘째 마당 다듬기: 요정은 빛 덩이와 파르르 떠는 두 쌍의 날개로, 꼬리는 빛나는 리본으로. 지나간 아군 발밑에 금빛 고리가 뜨고 가루가 내린다.
-//   각성은 하늘에 큰 별 하나가 켜지고 별빛 길이 열린다. 요정이 떠난 뒤에도 가루가 천천히 내려앉는다. 붓은 K.G
+// ───────── 피터 팬 · 아군 머리 위를 한 바퀴 도는 빛 요정과 쏟아지는 금빛 가루 ─────────
+//   둘째 마당 다시 그리기 (붓은 K.G). 피해가 없는 기술이라 「다 함께 떠오르는 순간」을 크게 그린다:
+//   요정이 금빛 리본 꼬리를 남기며 아군 머리 위를 돌고 (pp_fairy: 꼬리는 지나간 길에 한동안 남는다), 요정이 닿은 아군은 몸이 잠깐 떠오르며 (그림만) 별가루가 나선으로 감아 오른다.
+//   한 바퀴를 다 돌면 쓰는 이 머리 위에서 큰 네 갈래 별이 터지고 금빛 물결이 아군 쪽으로 퍼진다. 각성은 하늘의 큰 별에서 별빛 길이 띠로 내려온다. 가루는 오래 내려앉는다
+function ppStar4(g, x, y, r, rot, a, col) { if (!(a > 0) || !(r > 0)) return; var i, P = [], Q = []; for (i = 0; i < 8; i++) { var an = rot + i * PI / 4, q = i % 2 ? r * 0.26 : r; P.push([x + cos(an) * q, y + sin(an) * q]); Q.push([x + cos(an) * q * 0.5, y + sin(an) * q * 0.5]); } g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = a; poly(g, P, col || '#ffe27a'); poly(g, Q, '#ffffff'); g.restore(); }      // 네 갈래 별 하나
+function ppAt(p, t) { var n = p.pts.length, q = u01(t) * Math.max(1, n - 1), i0 = Math.min(n - 1, Math.floor(q)), i1 = Math.min(n - 1, i0 + 1), u = q - i0, P0 = p.pts[i0], P1 = p.pts[i1]; return [(P0[0] + (P1[0] - P0[0]) * u) * 16 + 8, (P0[1] + (P1[1] - P0[1]) * u) * 16 - 26 - sin(u * PI) * 12, i0]; }      // 요정이 나는 길 위의 한 점
 kind('pp_fairy', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
-  var G = K.G, el = f * p.dur, fly = p.fly, ff = u01(el / fly), a = Math.min(1, el / 0.1, (p.dur - el) / 0.6), fa = Math.min(1, el / 0.1, (fly - el) / 0.15), n = p.pts.length, q = ff * Math.max(1, n - 1), i0 = Math.min(n - 1, Math.floor(q)), i1 = Math.min(n - 1, i0 + 1), u = q - i0, P0 = p.pts[i0], P1 = p.pts[i1], fx = (P0[0] + (P1[0] - P0[0]) * u) * 16 + 8, fy = (P0[1] + (P1[1] - P0[1]) * u) * 16 - 34 - sin(u * PI) * 12, i, k, low = V.calmN || p.lean || V.fxK < 1;
+  var G = K.G, el = f * p.dur, fly = p.fly, ff = u01(el / fly), a = Math.min(1, el / 0.1, (p.dur - el) / 0.7), fa = Math.min(1, el / 0.1, (fly - el) / 0.15), F = ppAt(p, ff), fx = F[0], fy = F[1], i0 = F[2], i, k, low = V.calmN || p.lean || V.fxK < 1, t = V.calmN ? 0 : time, done = el - fly;
   if (!(a > 0)) return;
-  if (p.big && V.cam) { var sx = V.cam.x + V.W / (V.k || 1) - 30, sy = V.cam.y + 58 / (V.k || 1) + 16, sa2 = a * u01(el / 0.4);      // 하늘의 큰 별과 별빛 길
-    G.flare(g, sx, sy, 15 + 2 * sin(time * 4), '#fffbe0', sa2, 0.2); G.glow(g, sx, sy, 22, '#ffe27a', sa2 * 0.5);
-    if (!low) for (i = 1; i < 9; i++) { var tq = i / 9; G.glow(g, sx + (x - sx) * tq, sy + (y - 30 - sy) * tq - sin(PI * tq) * 18, 2.4 + 1.5 * sin(time * 5 + i), i % 2 ? '#ffe27a' : '#ffffff', sa2 * (0.5 + 0.4 * sin(time * 3 + i * 1.7))); } }
-  for (k = 0; k <= i0; k++) { var Q = p.pts[k], gx = Q[0] * 16 + 8, gy = Q[1] * 16 - 30;      // 지나간 아군: 발밑의 금빛 고리와 위에서 내리는 가루
-    G.pool(g, gx, Q[1] * 16 + 8, 12, '#ffe27a', a * 0.45); G.ring(g, gx, Q[1] * 16 + 12, 9 + 1.5 * sin(time * 3 + k), '#ffe27a', a * 0.6, { w: 1.3, sq: 0.45 });
-    if (!V.calmN) G.drift(g, gx, gy + 36, 22, 38, time * 0.9, k + 3, ['#ffe27a', '#ffffff', '#fff3b0'], low ? 4 : 8, a, { s: 1.6, fall: 0.8, sway: 2.5, round: 1 }); }
+  if (p.big && V.cam) { var sx = V.cam.x + V.W / (V.k || 1) - 30, sy = V.cam.y + 58 / (V.k || 1) + 16, sa2 = a * u01(el / 0.4);      // 하늘의 큰 별과 띠로 내려오는 별빛 길
+    G.glow(g, sx, sy, 24, '#ffe27a', sa2 * 0.5); ppStar4(g, sx, sy, 15 + 2 * sin(t * 4), 0.2, sa2, '#fff3b0');
+    g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; [[9, '#ffb020', 0.1], [4.5, '#ffe27a', 0.28], [1.4, '#ffffff', 0.5]].forEach(function (C) { g.strokeStyle = C[1]; g.lineWidth = C[0]; g.globalAlpha = sa2 * C[2]; g.beginPath(); g.moveTo(sx, sy); g.quadraticCurveTo((sx + x) / 2 + 10, Math.min(sy, y - 30) - 26, x, y - 30); g.stroke(); }); g.restore();
+    if (!low) for (i = 0; i < 7; i++) { var tq = ((t * 0.35 + i / 7) % 1), ix = (1 - tq) * (1 - tq) * sx + 2 * tq * (1 - tq) * ((sx + x) / 2 + 10) + tq * tq * x, iy = (1 - tq) * (1 - tq) * sy + 2 * tq * (1 - tq) * (Math.min(sy, y - 30) - 26) + tq * tq * (y - 30); ppStar4(g, ix, iy, 2.6 + 1.4 * hs(i, 3), t * 2 + i, sa2 * sin(PI * tq), i % 2 ? '#ffe27a' : '#fff3b0'); } }
+  for (k = 0; k <= i0; k++) { var Q = p.pts[k], gx = Q[0] * 16 + 8, gy = Q[1] * 16 + 8, age = u01((ff * Math.max(1, p.pts.length - 1) - k) / 1.2);      // 요정이 닿은 아군: 발밑의 금빛 고리, 나선으로 감아 오르는 별가루, 위에서 내리는 가루
+    if (k === p.pts.length - 1) continue;
+    G.pool(g, gx, gy, 13, '#ffe27a', a * 0.5); G.ring(g, gx, gy + 4, 9 + 1.5 * sin(t * 3 + k), '#ffe27a', a * 0.7, { w: 1.4, sq: 0.45 });
+    if (!V.calmN) { for (i = 0; i < (low ? 3 : 6); i++) { var sp = (t * 0.7 + i / 6 + k * 0.13) % 1, an = sp * PI2 * 1.5 + i; ppStar4(g, gx + cos(an) * (9 - 3 * sp), gy + 2 - sp * 30 + sin(an) * 3, 1.8 + 1.4 * hs(i, k + 2), t * 3 + i, a * sin(PI * sp) * 0.95, i % 2 ? '#ffe27a' : '#fff3b0'); }
+      G.drift(g, gx, gy - 2, 24, 40, time * 0.9, k + 3, ['#ffe27a', '#ffffff', '#fff3b0'], low ? 4 : 8, a, { s: 1.6, fall: 0.8, sway: 2.5, round: 1 }); if (age < 1) G.ring(g, gx, gy + 4, 6 + 16 * out(age), '#fff3b0', (1 - age) * 0.9, { w: 2, sq: 0.45 }); } }
+  if (!V.calmN) { g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; g.lineJoin = 'round';      // 지나간 길에 남는 금빛 리본
+    var t0 = Math.max(0, ff - 0.42), fadeAll = done > 0 ? 1 - u01(done / 0.6) : 1; [[6, '#ffb020', 0.18], [2.6, '#ffe27a', 0.7], [1, '#ffffff', 0.8]].forEach(function (C) { for (i = 0; i < 14; i++) { var ta = t0 + (ff - t0) * i / 14, tb = t0 + (ff - t0) * (i + 1) / 14, A = ppAt(p, ta), B2 = ppAt(p, tb); g.strokeStyle = C[1]; g.lineWidth = C[0] * (0.35 + 0.65 * (i + 1) / 14); g.globalAlpha = a * fadeAll * C[2] * (i + 1) / 14; g.beginPath(); g.moveTo(A[0], A[1] + 2); g.lineTo(B2[0], B2[1] + 2); g.stroke(); } }); g.restore();
+    if (!low) for (i = 0; i < 8; i++) { var ts = t0 + (ff - t0) * hs(i, 4), S2 = ppAt(p, ts); ppStar4(g, S2[0] + (hs(i, 5) - 0.5) * 8, S2[1] + 4 + (hs(i, 6)) * 10, 1.6 + 1.6 * hs(i, 7), t * 2 + i, a * fadeAll * (0.5 + 0.5 * sin(t * 6 + i)), '#fff3b0'); } }
   if (fa > 0) {
-    if (!V.calmN) G.streak(g, fx - (P1[0] - P0[0]) * 16 * 0.8, fy + 5 - (P1[1] - P0[1]) * 16 * 0.8, fx, fy, 3, '#ffe27a', fa * 0.8);      // 요정의 꼬리
-    G.orb(g, fx, fy, 3.6, '#ffe27a', fa);
-    g.save(); g.globalCompositeOperation = 'lighter'; [-1, 1].forEach(function (s2) { var fl = 2.5 + Math.abs(sin(time * 28)) * 3.5; g.globalAlpha = fa * 0.45; g.fillStyle = '#bfe8f4'; g.beginPath(); g.ellipse(fx + s2 * 6, fy - 3, 5.5, fl * 0.7, s2 * 0.5, 0, PI2); g.fill(); g.globalAlpha = fa * 0.3; g.beginPath(); g.ellipse(fx + s2 * 4.4, fy + 2, 3.6, fl * 0.45, -s2 * 0.5, 0, PI2); g.fill(); }); g.restore();      // 파르르 떠는 두 쌍의 날개
+    G.glow(g, fx, fy, 13, '#ffe27a', fa * 0.5); G.orb(g, fx, fy, 4.6, '#ffe27a', fa);
+    g.save(); [-1, 1].forEach(function (s2) { var fl = 3.4 + Math.abs(sin(t * 28)) * 4.6;      // 파르르 떠는 두 쌍의 날개: 테가 있는 잎 모양
+      g.globalAlpha = fa * 0.6; g.fillStyle = '#5aa8c8'; g.beginPath(); g.ellipse(fx + s2 * 5.6, fy - 3.4, 5.2, fl * 0.5 + 0.7, s2 * 0.5, 0, PI2); g.fill(); g.fillStyle = '#dff6ff'; g.beginPath(); g.ellipse(fx + s2 * 5.6, fy - 3.4, 4.5, fl * 0.5, s2 * 0.5, 0, PI2); g.fill();
+      g.globalAlpha = fa * 0.5; g.fillStyle = '#5aa8c8'; g.beginPath(); g.ellipse(fx + s2 * 4, fy + 2.4, 3.4, fl * 0.32 + 0.6, -s2 * 0.5, 0, PI2); g.fill(); g.fillStyle = '#c8ecff'; g.beginPath(); g.ellipse(fx + s2 * 4, fy + 2.4, 2.8, fl * 0.32, -s2 * 0.5, 0, PI2); g.fill(); }); g.restore();
+    G.orb(g, fx, fy, 3.2, '#fffbe0', fa);
     if (!low) G.sparks(g, fx, fy, (el * 4) % 1, Math.floor(el * 4), '#fffbe0', { n: 4, r: 10, up: -0.6, grav: 10 });
   }
+  if (done > 0 && !V.calmN) { var bq = u01(done / 0.55), hx = x, hy = y - 30;      // 한 바퀴를 마치면: 머리 위의 큰 별과 아군 쪽으로 퍼지는 금빛 물결
+    ppStar4(g, hx, hy, (p.big ? 26 : 20) * K.G.back(u01(done / 0.18)) * (1 - bq * 0.4), 0.1 + done * 0.8, 1 - bq * bq, '#ffe27a'); ppStar4(g, hx, hy, (p.big ? 14 : 11) * out(u01(done / 0.18)), PI / 4 + done * 0.8, (1 - bq) * 0.8, '#fff3b0');
+    G.ring(g, x, y + 6, 10 + (p.big ? 96 : 76) * out(bq), '#ffe27a', (1 - bq) * 0.9, { w: 3.4 * (1 - bq) + 0.8, sq: 0.5 });
+    bq = u01((done - 0.12) / 0.55); if (bq > 0 && bq < 1) G.ring(g, x, y + 6, 8 + (p.big ? 70 : 54) * out(bq), '#fff3b0', (1 - bq) * 0.6, { w: 1.8, sq: 0.5 }); }
 } });
 function star(g, x, y, r, c) { var P = []; for (var i = 0; i < 8; i++) { var an = i * PI / 4, q = i % 2 ? r * 0.4 : r; P.push([x + cos(an) * q, y + sin(an) * q]); } poly(g, P, c); }
 [false, true].forEach(function (big) {
   K.reg('peterpan', big, { motion: big ? '별빛 길을 열고 다섯을 띄우기' : '요정 가루를 뿌려 아군 띄우기',
-    cast: function (c) { start(c, '#ffe27a', 'rise'); c.sfx('magic'); var pts = [[c.ux, c.uy]]; c.who(true, function (x, y) { pts.push([x, y]); }, big ? 6 : 4); pts.push([c.ux, c.uy]); c.ppF = c.fx('pp_fairy', { x: c.ux, y: c.uy, pts: pts, lean: c.lite, big: big, fly: big ? 2.2 : 1.8, dur: big ? 3.6 : 3.1 }); if (big) c.wash('#ffe27a', 0.08, 1.0); K.G.buzz(c, 12); },
-    cancel: function (c) { if (c.ppF) c.ppF.dur = 0; },
-    beat: function (c) { c.sfx('buff').sfx('star'); K.G.buzz(c, [30, 40, 60]); c.who(true, function (x, y) { c.ring(x, y + 0.2, 14, '#ffe27a', { dur: 0.6, w: 1.6 }); }, 8); c.who(true, function (x, y) { c.burst(x, y - 0.8, ['#ffe27a', '#fffbe0'], c.lite ? 3 : 8, { spd: 14, up: 36, life: 0.9 }); }, 8); } });
+    cast: function (c) { start(c, '#ffe27a', 'rise'); c.sfx('magic'); var pts = [[c.ux, c.uy]], ids = [c.u && c.u.id], FLY = big ? 2.2 : 1.8; c.who(true, function (x, y, k, u) { if (u && c.u && u.id === c.u.id) return; pts.push([x, y]); ids.push(u && u.id); }, big ? 6 : 4); pts.push([c.ux, c.uy]);
+      c.ppF = c.fx('pp_fairy', { x: c.ux, y: c.uy, pts: pts, lean: c.lite, big: big, fly: FLY, dur: FLY + 1.8 }); if (big) c.wash('#ffe27a', 0.08, 1.0); K.G.buzz(c, 12);
+      ids.forEach(function (id, k) { if (id == null || c.calm) return; c.at(Math.max(0.02, FLY * k / (pts.length - 1)), function () { var w = c.V.vu[id]; if (c.ppOff || !w) return; if (!w.skp) c.V.skPoses.push(w); w.skp = { k: 'rise', t: 0, dur: 1.1, amp: 7, dx: 0, dy: 0, ox: 0, oy: 0 }; if (k) c.sfx('star'); }); });      // 요정이 닿으면 몸이 잠깐 떠오른다 (그림만)
+      c.at(FLY, function (c2) { if (c.ppOff) return; c2.sfx('buff').flash('#ffe27a', 0.04); K.G.buzz(c, [60, 40, 110]); }); },
+    cancel: function (c) { c.ppOff = true; if (c.ppF) c.ppF.dur = 0; },
+    beat: function (c) { c.sfx('buff').sfx('star'); K.G.buzz(c, [30, 40, 60]); c.who(true, function (x, y) { c.burst(x, y - 0.8, ['#ffe27a', '#fffbe0'], c.lite ? 3 : 6, { spd: 14, up: 36, life: 0.9 }); }, 8); } });
 });
 // ───────── 링크 · 회색으로 멈춘 적과 커지는 노란 화살표 ─────────
 //   둘째 마당 다듬기: 활을 당기면 화살촉에 금빛이 모이고 (lk_bow), 금빛 화살이 꼬리를 끌며 날아가 꽂힌다 (lk_shot).
