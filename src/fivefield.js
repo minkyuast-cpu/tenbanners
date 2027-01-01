@@ -43,8 +43,17 @@ function alive(a){return a.reduce(function(n,u){return n+(!u.dead?1:0);},0);}
 function vitality(u){return u.dead?0:Math.max(0,Math.ceil(u.hp*100/u.mhp));}
 function standing(line){return line.find(function(u){return !u.dead;});}
 function amount(n){return Math.round(n).toLocaleString('ko-KR');}
-function fallen(line) {
-  return line.reduce(function(f,u){return u.dead && (!f || u.deadT<f.deadT)?u:f;},null);
+// 한 틱에 같이 쓰러진 경우 대수순으로 한 명을 첫 탈락자로 지목하지 않는다.
+function fallen(line,after) {
+  var first;
+  line.forEach(function(u){
+    if(!u.dead)return;
+    var tick=Math.round(u.deadT*20);
+    if(tick<=after)return;
+    if(!first || tick<first.tick)first={tick:tick,g:u.generation};
+    else if(tick===first.tick)first.tie=(first.tie||1)+1;
+  });
+  return first;
 }
 var outcomes={ally:'승리',enemy:'패배',draw:'무승부'};
 var orders=['실패','한 번 방어','패링','돌파','엇박 돌파'];
@@ -77,7 +86,8 @@ function lossSite(b,u) {
   return (u.x===6?'가운데':u.x<6?'왼쪽':'오른쪽')+' 다리';
 }
 function review(b,mine,foe,turns,peaks,trace,lastLoss) {
-  var first=fallen(mine), attacker=first && foe.find(function(u){return u.id===b.defeatedBy[first.id];});
+  var fall=fallen(mine,0), first=fall && !fall.tie && mine.find(function(u){return u.generation===fall.g;});
+  var attacker=first && foe.find(function(u){return u.id===b.defeatedBy[first.id];});
   // 시간 판정으로 지면 쓰러진 맹주가 없어도 앞선 지휘를 바꿔 볼 수 있다.
   var lost=b.win==='enemy', focus=lost && first?first.generation:0;
   var peak=peaks[focus];
@@ -97,8 +107,8 @@ function review(b,mine,foe,turns,peaks,trace,lastLoss) {
       end.grade=turn.grade;
     }
   }
-  return {lost:lost, opening:trace.opening(), left:left, end:end, focus:focus, peak:peak, loss:loss, compared:tracked && trace.compare(b.tick,tracked),
-    attacker:attacker && attacker.generation, time:first && first.deadT, casts:first && b.ults[first.id], outcome:outcomes[b.win],
+  return {lost:lost, together:lost && fall && fall.tie, opening:trace.opening(), left:left, end:end, focus:focus, peak:peak, loss:loss, compared:tracked && trace.compare(b.tick,tracked),
+    attacker:attacker && attacker.generation, time:first?first.deadT:fall && fall.tick/20, casts:first && b.ults[first.id], outcome:outcomes[b.win],
     places:mine.map(function(u){return {g:u.generation,p:u.slot};}), turns:turns};
 }
 function firstChange(now,last) {
@@ -117,28 +127,39 @@ function earlierPoint(now,last) {
   return {match:last,order:old,turn:last.turns[i+1]};
 }
 // 같은 다섯 자리를 다시 짠 판에서만 첫 지휘 이전을 비교한다. 양 팀에서 변화가 가장 큰 한 명씩.
-function openingNote(before,after) {
+function openingNote(before,after,moves) {
   if(!before || !after)return '';
   function stat(hit){return hit?Object.keys(hit.by).length+'명 · '+amount(hit.damage):'0명 · 0';}
+  // 한 명만 옮겼다면 양쪽 최대 변화와 별도로 그 맹주가 치른 대가도 비교한다.
+  var moved=moves.length===1 && moves[0].g;
   function line(side,label){
     var a=before[side], b=after[side], gap=0, top;
     Object.keys(Object.assign({},a,b)).forEach(function(g){
       var diff=Math.abs(Math.round(a[g]?a[g].damage:0)-Math.round(b[g]?b[g].damage:0));
       if(diff>gap){gap=diff;top=g;}
     });
-    if(!top)return '';
+    if(!top || (side==='ally' && +top===moved))return '';
     var old=a[top], now=b[top];
     var summary='<div>'+label+' '+top+'대　'+stat(old)+' → '+stat(now)+'</div>';
-    if(!old || !now)return summary;
+    return summary+assist(side,old,now);
+  }
+  function assist(side,old,now){
+    if(!old || !now)return '';
     // 지난 판에 때린 맹주가 모두 그대로고 한 명만 합류한 경우에만 그 몫을 짚는다.
     var joined=Object.keys(now.by).filter(function(g){return !old.by[g];});
     if(joined.length===1 && Object.keys(now.by).length===Object.keys(old.by).length+1){
       var who=side==='ally'?'상대':'우리', g=joined[0];
-      summary+='<small>'+who+' '+g+'대 협공 합류 · '+amount(now.by[g])+' 피해</small>';
+      return '<small>'+who+' '+g+'대 협공 합류 · '+amount(now.by[g])+' 피해</small>';
     }
-    return summary;
+    return '';
   }
   var text=line('ally','우리')+line('enemy','상대');
+  if(moved){
+    var a=D.fiveOpening(before,moved), b=D.fiveOpening(after,moved);
+    if(a.received!==b.received || a.count!==b.count || a.dealt!==b.dealt)
+      text='<div class="fv-moved"><b>옮긴 '+moved+'대</b>　'+stat(before.ally[moved])+' → '+stat(after.ally[moved])+
+        '<small>직접 준 피해　'+amount(a.dealt)+' → '+amount(b.dealt)+'</small>'+assist('ally',before.ally[moved],after.ally[moved])+'</div>'+text;
+  }
   return text?'<div class="fv-turn fv-opening"><b>첫 '+FIRST/20+'초 · 공격한 맹주 수와 받은 피해</b>'+text+'</div>':'';
 }
 function changes(now,last,from) {
@@ -146,7 +167,7 @@ function changes(now,last,from) {
   var layout=D.fiveFlipLabel(moves,now.places) ||
     (!moves?'편성 변경':!moves.length?'같은 진형':moves.length===1?moves[0].g+'대 이동':moves.length+'명 이동');
   var title='<b>'+last.outcome+' → '+now.outcome+'</b> · '+layout;
-  var opening=moves && moves.length?openingNote(last.opening,now.opening):'';
+  var opening=moves && moves.length?openingNote(last.opening,now.opening,moves):'';
   var n=Math.min(last.turns.length,now.turns.length), i=firstChange(now,last);
   if(i>=0){
     var prev=last.turns[i], turn=now.turns[i];
@@ -227,7 +248,8 @@ function reportDiff(b,mine,foe,now,last,from) {
   }
   var counts=last && (!prior || now.focus) && (!finish || (now.end && last.left!==1));
   if(counts)text+=(prior?'<br>':'')+'상대 생존 · '+last.left+'명 → '+now.left+'명';
-  var first=now.focus && fallen(mine);
+  if(now.together)text+=(text?'<br>':'')+now.time.toFixed(1)+'초에 우리 맹주 '+now.together+'명이 함께 쓰러졌어요.';
+  var first=now.focus && mine.find(function(u){return u.generation===now.focus;});
   if(first) {
     var line=['앞줄','가운데','뒷줄'][Math.floor(first.slot/5)];
     text+=(prior || counts?'<br>':'')+line+'에서 출발한 '+first.generation+'대가 먼저 쓰러졌어요.'+
@@ -299,9 +321,9 @@ function result(b,mine,foe,opt,next,now,retry,back) {
   var draw=b.win==='draw', win=b.win===(opt.guest?'enemy':'ally');
   var st=b.stats[opt.guest?'enemy':'ally'];
   function stats(line,title,red) {
-    var first=fallen(line);
+    var first=fallen(line,0);
     return '<section'+(red?' class="foe"':'')+'><h4><span>'+U.esc(title)+' · '+alive(line)+'명 생존</span>'+
-      (first?'<small>첫 탈락 '+first.generation+'대 · '+first.deadT.toFixed(1)+'초</small>':'')+'</h4>'+
+      (first?'<small>첫 탈락 '+(first.tie?first.tie+'명 동시':first.g+'대')+' · '+(first.tick/20).toFixed(1)+'초</small>':'')+'</h4>'+
       line.map(function(u) {
         return '<div><span>'+u.generation+'대 '+U.esc(u.name)+'</span><b>'+amount(b.dmg[u.id])+'</b>'+
           '<b>'+amount(b.heal[u.id])+'</b><b>'+b.guards[u.id]+'</b></div>';
@@ -326,7 +348,7 @@ function timing(p,zone){
 D.fiveField=function(a,b,opt,resume) {
   var guest=opt.guest, link=opt.link, side=guest?'enemy':'ally';
   var moves=!link && D.fiveMoves(opt.last,guest?b:a), same=moves?opt.last:null;
-  var rematch=same && !moves.length && same.lost, replay=rematch;
+  var rematch=same && !moves.length && same.lost, replay=rematch, sameOrders=!!same;
   var lastLoss=same && same.loss, trace=D.fiveTrace(side,lastLoss,!!link);
   var seed=opt.seed||1+Math.floor(Math.random()*2147483646), battle=D.fiveBattle(a,b,{seed:seed,trace:trace});
   if(!battle){U.toast('진형을 다시 확인해 주세요.');return null;}
@@ -389,14 +411,7 @@ D.fiveField=function(a,b,opt,resume) {
     turn.exchange=trace.exchange(battle.tick);
     // 다음 지휘 판정까지 진행한 판끼리만 생존 수를 비교한다.
     if(battle.tick===gate)turn.score={us:alive(mine),them:alive(foe)};
-    // 지휘는 다음 틱부터 적용된다. 같은 틱에 여럿이 쓰러지면 한 명을 지목하지 않는다.
-    mine.forEach(function(u){
-      if(!u.dead)return;
-      var tick=Math.round(u.deadT*20);
-      if(tick<=turn.sec*20)return;
-      if(!turn.fall || tick<turn.fall.tick)turn.fall={tick:tick,g:u.generation};
-      else if(tick===turn.fall.tick)turn.fall.tie=true;
-    });
+    turn.fall=fallen(mine,turn.sec*20);
     // 지난 고비와 같은 구간을 끝까지 본 경우에만 3초간 뜬 수치를 결과에도 남긴다.
     if(peak && turn.sec===peak.sec && D.fiveSawUntil(battle.tick,marked.u,turn.sec*20+rule.rally)){
       var taken=markedHit();
@@ -476,7 +491,7 @@ D.fiveField=function(a,b,opt,resume) {
     risk=fall && !fall.tie && !(duel && duel.sec===past.sec) &&
       cells.find(function(c){return c.u.side===side && c.u.generation===fall.g;});
     var slip=replay && past && past.miss;
-    recall=past && past.sec===gate/20?from+' '+effect(past,true)+' · ':'';
+    recall=sameOrders && past && past.sec===gate/20?from+' '+effect(past,true)+' · ':'';
     if(slip)pad.style.setProperty('--prior',slip.at*100/WINDOW+'%');
     pad.classList.toggle('fv-prior',!!slip);
     pad.style.setProperty('--safe',SAFE*100/WINDOW+'%');
@@ -539,17 +554,34 @@ D.fiveField=function(a,b,opt,resume) {
   function labelFighter(c){
     var info=c.solo?' · '+c.life.textContent+(c.u.ult?' · '+c.charge.textContent:''):'';
     if(c.crowd)info+=' · 최근 1초간 '+(c.u.side===side?'상대':'우리')+' 맹주 '+c.crowd+'명에게 피격';
+    if(c.best)info+=' · '+(c.stance===2?'패링으로 막은 피해 ':'돌파로 추가한 피해 ')+amount(c.best);
     c.el.setAttribute('aria-label',c.label+info);
   }
+  // 두 진영에서 한 명씩만 짚는다. 공동 1위나 이미 쓰러진 맹주에게 표식을 옮겨 붙이지 않는다.
+  function leader(side){
+    var g=battle.active(side), high=0, id;
+    if(!g || g.grade<2 || !g.total)return;
+    for(var k in g.by){
+      var n=g.by[k];
+      if(n>high){high=n;id=k;}
+      else if(n===high)id=null;
+    }
+    return id;
+  }
   function watch(tick){
-    if(lastWatch===tick)return;
-    lastWatch=tick;
-    var crowded=false;
+    var frame=battle.done || wait?-1:battle.tick;
+    if(lastWatch===frame)return;
+    lastWatch=frame;
+    var crowded=false, ours=frame>=0 && leader(side), theirs=frame>=0 && leader(opposite(side));
     cells.forEach(function(c){
       var own=c.u.side===side, n=tick<0?0:trace.attackers(tick,c.u);
+      var best=!c.u.dead && c.u.id===(own?ours:theirs)?battle.active(c.u.side).by[c.u.id]:0;
       if(n<2)n=0;
-      if(own && n)crowded=true;
-      if(c.crowd===n)return;
+      if(own && (n || best))crowded=true;
+      if(c.crowd===n && c.best===best)return;
+      if(best)c.tag.dataset.best=(c.stance===2?'막음 ':'추가 ')+amount(best);
+      else if(c.best)delete c.tag.dataset.best;
+      c.best=best;
       c.crowd=n;
       var key=own?'crowd':'assist';
       if(n)c.tag.dataset[key]=n;
@@ -638,7 +670,7 @@ D.fiveField=function(a,b,opt,resume) {
         // 앞선 지휘와 배치가 같고 우리만 지휘를 바꾼 첫 구간에 한한다.
         if(replay && past && past.grade!==my && past.foe===other && past.score && past.fall && !past.fall.tie)
           turn.afterFall={g:past.fall.g,tick:past.fall.tick,damage:0};
-        if(!past || past.grade!==my || past.foe!==other)replay=false;
+        if(!past || past.grade!==my || past.foe!==other)sameOrders=replay=false;
         if(alive(mine)===1 && alive(foe)===1){
           turn.ours=standing(mine).generation;
           turn.rival=standing(foe).generation;
