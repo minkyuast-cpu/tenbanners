@@ -664,31 +664,19 @@ both('jangyeongsil', function (big) {
 // ── 서산대사: 염주를 던져 펼치면 붉은 실이 팽팽해지고, 칼이 결계를 받친다. ──
 var ssInk = '#201525', ssGold = '#ffc554', ssLight = '#fffad2', ssRed = '#da3330';
 function ssBox(g, c, x, y, w, h) { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); }
-var ssWood, ssSteel;
-// 나뭇결과 구멍, 칼등과 금빛 코등이는 처음 한 번만 그린다.
-function ssPrint(blade) {
-  var cv = document.createElement('canvas'), g = cv.getContext('2d'), r = ssBox;
-  cv.width = 13; cv.height = blade ? 34 : 11;
-  if (!blade) {
-    r(g, ssInk, 3, 0, 5, 11); r(g, ssInk, 1, 1, 9, 9); r(g, ssInk, 0, 3, 11, 5);
-    r(g, '#642238', 2, 2, 7, 7); r(g, '#ac4825', 1, 3, 8, 4); r(g, '#e5792c', 2, 2, 6, 3);
-    r(g, ssGold, 3, 1, 4, 1); r(g, ssLight, 2, 3, 2, 2); r(g, ssGold, 4, 2, 2, 1);
-    r(g, '#f79738', 2, 6, 2, 1); r(g, '#ec7334', 4, 7, 3, 1); r(g, ssGold, 7, 6, 2, 1);
-    r(g, '#ff923a', 9, 4, 1, 3); r(g, ssInk, 7, 4, 2, 2);
-  } else {
-    r(g, ssInk, 3, 4, 7, 20); r(g, ssInk, 4, 2, 5, 5); r(g, ssInk, 5, 0, 3, 5);
-    r(g, '#439bba', 4, 5, 5, 17); r(g, '#aaffee', 5, 3, 3, 18);
-    r(g, ssLight, 4, 5, 2, 16); r(g, ssLight, 5, 3, 1, 4); r(g, ssLight, 6, 1, 1, 4);
-    r(g, '#226280', 6, 8, 1, 13); r(g, ssGold, 6, 17, 1, 5);
-    r(g, ssInk, 0, 21, 13, 5); r(g, ssInk, 4, 25, 5, 9);
-    r(g, ssGold, 1, 22, 11, 2); r(g, ssLight, 5, 21, 3, 2); r(g, ssRed, 5, 23, 3, 2);
-    for (var j = 26; j < 33; j += 2) r(g, j === 32 ? ssGold : ssRed, 5, j, 3, 1);
-  }
-  return cv;
-}
+// 8.9.33 다시 그림 (붓의 결): 점으로 찍던 염주 알과 칼을 부드러운 꼴로. 어두운 테 · 몸 · 밝은 면
+function ssBead(g, x, y, size) {      // 나무 염주 알 하나: 둥근 알, 위쪽의 주황빛과 금빛 반짝임, 실이 지나는 구멍
+  var r = size / 2; g.fillStyle = ssInk; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); g.fillStyle = '#8a3624'; g.beginPath(); g.arc(x, y, r - 0.9, 0, TAU); g.fill();
+  g.fillStyle = '#e5792c'; g.beginPath(); g.arc(x - r * 0.16, y - r * 0.2, r * 0.62, 0, TAU); g.fill(); g.fillStyle = ssGold; g.beginPath(); g.arc(x - r * 0.32, y - r * 0.38, r * 0.26, 0, TAU); g.fill();
+  if (size > 6) { g.fillStyle = ssLight; g.beginPath(); g.arc(x - r * 0.4, y - r * 0.46, r * 0.11, 0, TAU); g.fill(); g.fillStyle = ssInk; g.beginPath(); g.arc(x + r * 0.42, y + r * 0.1, r * 0.16, 0, TAU); g.fill(); } }
+function ssSword(g) {      // 곧게 선 칼 (자루 끝이 (0,0), 칼끝이 위): 옥빛 날과 흰 등, 금빛 코등이, 붉은 실을 감은 자루
+  g.lineJoin = 'round';
+  g.beginPath(); g.moveTo(-3.2, -12); g.lineTo(-3.2, -28); g.lineTo(0.4, -34); g.lineTo(3.4, -28); g.lineTo(3.4, -12); g.closePath(); g.strokeStyle = ssInk; g.lineWidth = 1.8; g.stroke(); g.fillStyle = '#439bba'; g.fill();
+  g.fillStyle = '#aaffee'; g.beginPath(); g.moveTo(-2.4, -12.6); g.lineTo(-2.4, -27.6); g.lineTo(0.4, -32.4); g.lineTo(0.4, -12.6); g.fill(); g.fillStyle = ssLight; g.fillRect(-2, -27, 1.2, 14);
+  g.fillStyle = ssInk; g.fillRect(-6.8, -13.4, 14, 4.8); g.fillRect(-2.6, -9, 5.6, 9.4); g.fillStyle = ssGold; g.fillRect(-5.8, -12.4, 12, 2.6); g.fillStyle = ssLight; g.fillRect(-5.8, -12.4, 12, 0.9);
+  g.fillStyle = ssRed; g.fillRect(-1.6, -8.6, 3.6, 8); g.fillStyle = ssGold; g.fillRect(-1.6, -6.6, 3.6, 0.9); g.fillRect(-1.6, -3.8, 3.6, 0.9); g.fillRect(-1.6, -1.2, 3.6, 1.2); }
 function ssStrand(g, R, lift, turn, n, size, swing) {
   var r = ssBox, d = Math.round(size / 2);
-  if (!ssWood) ssWood = ssPrint(false);
   g.save(); g.translate(0, -lift);
   g.beginPath(); g.ellipse(0, 0, R, R * 0.51, 0, 0, TAU);
   g.lineWidth = 3; g.strokeStyle = ssInk; g.stroke();
@@ -706,7 +694,7 @@ function ssStrand(g, R, lift, turn, n, size, swing) {
       }
       g.restore();
     }
-    g.drawImage(ssWood, 0, 0, 11, 11, x - d, y - d, size, size);
+    ssBead(g, x, y, size);
   }
   g.restore();
 }
@@ -754,7 +742,6 @@ kind('ss_swords', { L: 0, ink: true, draw: function (g, p, f, time, V) {
   var still = V.calmN, t = still ? 1 : ready ? p.t - a.span : V.gclk - a.lock;
   var fan = out((t + a.span) / a.span), settle = out(t / 0.4), lift = sin(PI * u01(t / 0.53));
   var lean = DS.ultMotion.compact(V), n = lean ? 6 : 10;
-  if (!ssSteel) ssSteel = ssPrint(true);
   g.translate((w ? w.x : a.x) * 16 + 8, (w ? w.y : a.y) * 16 + 12);
   g.imageSmoothingEnabled = false; g.globalAlpha = u01((p.dur - p.t) * 1.45) * (still ? 0.75 : 1);
   for (var i = 0; i < n; i++) {
@@ -762,7 +749,7 @@ kind('ss_swords', { L: 0, ink: true, draw: function (g, p, f, time, V) {
     g.save();
     g.translate(dx * (11 + 22 * fan + 8 * settle), dy * (8 + 13 * fan) - 4 * lift);
     g.rotate(dx * (0.13 + 0.53 * (1 - settle))); g.scale(1, h * (1 + 0.27 * lift));
-    g.drawImage(ssSteel, -6, -34);
+    if (K.G && !still) K.G.glow(g, 0, -22, 10, '#aaffee', 0.35); ssSword(g);
     if (!lean) {
       var z = 2 + Math.round(4 * lift + 1.7 * sin(t * 8 + i));
       if (z > 2) { ssBox(g, ssGold, -2, -36, 5, 5); ssBox(g, ssLight, -1, -35, 3, 3); }
@@ -776,14 +763,12 @@ function ssGuard(g, a, w, V, front) {
   if (!front || a.cut) return;
   var q = w.attire.riposte, t = q && (V.gclk - q.at) / 0.28;
   g.globalAlpha *= u01(w.attire.buff.t * 3); g.imageSmoothingEnabled = false;
-  if (!ssWood) ssWood = ssPrint(false);
-  for (var i = -1; i <= 1; i += 2) g.drawImage(ssWood, 0, 0, 11, 11, i * 6 - 2, -4, 5, 5);
+  for (var i = -1; i <= 1; i += 2) ssBead(g, i * 6 + 0.5, -1.5, 5);
   if (!q || t >= 1 || V.calmN) return;
-  if (!ssSteel) ssSteel = ssPrint(true);
   g.translate(q.dx * 16 * (w.u.face < 0 ? -1 : 1), q.dy * 16 - 9);
   g.globalAlpha *= 1 - t * t; g.rotate(2.4 * out(t) - 0.94);
-  g.drawImage(ssSteel, -4, -14, 9, 24);
-  if (a.big) { g.rotate(-1.48); g.drawImage(ssSteel, -4, -14, 9, 24); }
+  g.save(); g.translate(0.2, 9.8); g.scale(0.7, 0.7); ssSword(g); g.restore();
+  if (a.big) { g.rotate(-1.48); g.save(); g.translate(0.2, 9.8); g.scale(0.7, 0.7); ssSword(g); g.restore(); }
 }
 function ssRead(c, events, i) {
   var M = DS.ultMotion;
