@@ -435,8 +435,10 @@ two('mori', function (id, big, B) { reg(id, big, { motion: big ? '구름 위에�
     c.fx('mr_gale', { a: a, x: q[0], y: q[1], tid: a.tid, lx: q[0], ly: q[1], dur: e + .08 });
     c.fx('mr_air', { a: a, x: q[0], y: q[1], tid: a.tid, lx: q[0], ly: q[1], s: c.s0, big: big, H: big ? 76 : 52, ts: B, dur: e + 0.25 });
     c.at(e - 0.24, function () { if (!a.done && mrActive(c.V, a)) c.sfx('fallWhistle'); });
+    // 8.9.32 잔손질: 겨눈 적의 발밑에 푸른 고리가 먼저 켜진다. 차는 발끝마다 푸른 초승달이 남고, 내리꽂으면 푸른 고리와 흙이 터진 뒤 갈라진 바닥이 천천히 식는다
+    K.G.buzz(c, 16); e5fx(c, 'e5_zone', { x: q[0], y: q[1], R: 24, c1: MR.b, c2: MR.lit, dk: '#101c2c', dur: e + 0.1 });
   },
-  cancel: function (c) { DS.ultMotion.cancelCast(c); },
+  cancel: function (c) { DS.ultMotion.cancelCast(c); e5cut(c); },
   beat: function (c, i, L) {
     if (!c.ids || !c.ids.length) { DS.ultMotion.cancelCast(c); return; }
     if (c.mr.cut) return;
@@ -444,7 +446,9 @@ two('mori', function (id, big, B) { reg(id, big, { motion: big ? '구름 위에�
     c.mr.tid = c.ids[0]; c.mr.done = L;
     c.mr.hit = c.V.gclk - c.mr.at;
     if (L) c.fx('mr_break', { x: q[0], y: q[1], big: big, dur: big ? .84 : .67 });
-    c.sfx(L ? 'slam' : 'kick').shake(L ? (big ? 0.46 : 0.34) : 0.13).stop(L ? 0.09 : 0.02); if (L) { c.boom('slam').light(q[0], q[1], 42, MR.b, 0.6, 0.4).fx('mr_scale', { x: q[0], y: q[1], n: big ? 4 : 2, dur: 2 }); c.fx('shock', { x: q[0], y: q[1] + 0.3, r0: 8, r: big ? 60 : 42, w: 5, c: MR.lit, dust: '#d8d0b8', dur: 0.42 }); if (big) c.flash(W, 0.09); bits(c, q[0], q[1], ['#c8b890', W, MR.b], 10); } else c.shape({ k: 'impact', x: q[0], y: q[1] - (i ? (big ? 4.4 : 3) : 0.4), dur: 0.16, c: W, r: 10 }); } }); });
+    c.sfx(L ? 'slam' : 'kick').shake(L ? (big ? 0.46 : 0.34) : 0.13).stop(L ? 0.09 : 0.02); if (L) { c.boom('slam').light(q[0], q[1], 42, MR.b, 0.6, 0.4).fx('mr_scale', { x: q[0], y: q[1], n: big ? 4 : 2, dur: 2 }); c.fx('shock', { x: q[0], y: q[1] + 0.3, r0: 8, r: big ? 60 : 42, w: 5, c: MR.lit, dust: '#d8d0b8', dur: 0.42 }); if (big) c.flash(W, 0.09); bits(c, q[0], q[1], ['#c8b890', W, MR.b], 10);
+      e5fx(c, 'e5_burst', { x: q[0], y: q[1], R: big ? 44 : 34, c1: MR.b, c2: MR.lit, deb: '#6c5c48', sd: 9, pil: big ? 14 : 0, dur: big ? 0.9 : 0.6 }); e5fx(c, 'e5_scar', { x: q[0], y: q[1], R: big ? 46 : 38, c1: MR.b, dk: '#101820', dust: 1, big: big, hot: 1.6, dur: 2.5 }); e5end(c, MR.b, big ? 0.28 : 0.22); K.G.buzz(c, [80, 40, 150]);
+    } else { e5fx(c, 'e5_hits', { x: q[0], y: q[1], Q: [[q[0], q[1] - (i ? (big ? 4.4 : 3) : 0.4)]], i: i, m: 'slash', c1: MR.b, c2: MR.lit, R: 15, dur: 0.3 }); K.G.buzz(c, 24); } } }); });
 
 // ───────── 대위 ─────────
 var DW = { ink: '#183448', b: '#58b0e8', d: '#2c70a8', lit: '#e8faff', c: '#6c98b8', l: '#a8cce0', bell: '#f0c040', cl: '#f0f8ff' };
