@@ -4982,7 +4982,7 @@ DS.fiveBattle = function (a, b, opt) {
       if (e.t !== 'hit' || !e.by) return;
       var by = sim.byId[e.by], unit = sim.byId[e.id];
       if (!by || !unit || by.side === unit.side) return;
-      var id = by.owner || by.id; if (D.dmg[id] != null) D.dmg[id] += e.v;
+      var id = by.owner || by.id; if (D.dmg[id] != null) D.dmg[id] += e.lost == null ? e.v : e.lost;
     });
     return ev;
   };
@@ -5363,7 +5363,8 @@ function lossSite(b,u) {
 }
 function review(b,mine,foe,turns,peaks,trace,lastLoss) {
   var first=fallen(mine), attacker=first && foe.find(function(u){return u.id===b.defeatedBy[first.id];});
-  var focus=b.win==='enemy' && first?first.generation:0;
+
+  var lost=b.win==='enemy', focus=lost && first?first.generation:0;
   var peak=peaks[focus];
 
   if(peak && peak.damage*10<first.mhp)peak=null;
@@ -5381,7 +5382,7 @@ function review(b,mine,foe,turns,peaks,trace,lastLoss) {
       end.grade=turn.grade;
     }
   }
-  return {left:left, end:end, focus:focus, peak:peak, loss:loss, compared:tracked && trace.compare(b.tick,tracked),
+  return {lost:lost, left:left, end:end, focus:focus, peak:peak, loss:loss, compared:tracked && trace.compare(b.tick,tracked),
     attacker:attacker && attacker.generation, time:first && first.deadT, casts:first && b.ults[first.id], outcome:outcomes[b.win],
     places:mine.map(function(u){return {g:u.generation,p:u.slot};}), turns:turns};
 }
@@ -5474,7 +5475,7 @@ function reportDiff(b,mine,foe,now,last) {
 
 
 function retryTurn(now) {
-  if(!now || !now.focus)return null;
+  if(!now || !now.lost)return null;
   return now.turns.find(function(t){return t.miss;}) ||
     now.turns.find(function(t){return t.sec>FIRST/20 && t.ours && now.end && t.sec===now.end.sec;}) ||
     now.turns.find(function(t){return t.sec>FIRST/20 && t.fall && !t.fall.tie;});
@@ -5487,6 +5488,21 @@ function retryLine(t) {
   if(t.sec===FIRST/20)return '<div class="fv-slip">4초 지휘 · '+missed(t.miss)+'</div>';
   var why=t.miss?missed(t.miss):t.ours?'마지막 맞대결':t.fall.g+'대 탈락 전';
   return '<button type="button" class="fv-rewind" data-rewind><b>'+t.sec+'초 다시 지휘</b><span>'+why+'</span></button>';
+}
+
+
+function returnPoints(now,retry) {
+  if(!now || !now.lost)return '';
+  var keys='';
+  now.turns.forEach(function(t,i){
+    if(!i || t===retry)return;
+    var score=now.turns[i-1].score;
+    if(!score)return;
+    keys+='<button type="button" data-return="'+t.sec+'" aria-label="'+t.sec+'초 다시 지휘 · 우리 '+score.us+'명, 상대 '+score.them+'명">'+
+      '<b>'+t.sec+'초</b><small><strong>'+score.us+'</strong> : <em>'+score.them+'</em></small></button>';
+  });
+  return keys?'<div class="fv-points"><div><b>다시 지휘할 때를 고르세요</b>지휘 전 생존　<strong>우리</strong> : <em>상대</em></div>'+
+    '<div>'+keys+'</div></div>':'';
 }
 function result(b,mine,foe,opt,next,now,retry) {
   var draw=b.win==='draw', win=b.win===(opt.guest?'enemy':'ally');
@@ -5504,7 +5520,7 @@ function result(b,mine,foe,opt,next,now,retry) {
   return '<div class="fv-report"><h2>'+(draw?'무승부':win?'승리':'패배')+'</h2><p>'+
     (b.how==='time'?'시간 종료 · 생존 수와 남은 체력 비율로 판정':'전멸로 종료')+' · '+b.t.toFixed(1)+'초</p>'+
     '<div class="fv-score"><b>정확한 지휘 '+st.perfect+'회</b><span>막은 피해 '+amount(st.blocked)+'</span><span>추가 피해 '+amount(st.extra)+'</span></div>'+
-    retryLine(retry)+(now?reportDiff(b,mine,foe,now,opt.last):'')+
+    retryLine(retry)+(opt.guest?'':returnPoints(now,retry))+(now?reportDiff(b,mine,foe,now,opt.last):'')+
     '<div class="fv-stats"><span>맹주</span><b>피해</b><b>회복</b><b>방어</b></div>'+
     stats(mine,'우리 진형',false)+stats(foe,opt.foe,true)+'</div>'+
     '<footer><button class="btn" data-close>돌아가기</button>'+
@@ -5519,7 +5535,7 @@ function timing(p,zone){
 D.fiveField=function(a,b,opt,resume) {
   var guest=opt.guest, link=opt.link, side=guest?'enemy':'ally';
   var moves=!link && D.fiveMoves(opt.last,guest?b:a), same=moves?opt.last:null;
-  var replay=same && !moves.length && same.focus;
+  var replay=same && !moves.length && same.lost;
   var lastLoss=same && same.loss, trace=D.fiveTrace(side,lastLoss,!!link);
   var seed=opt.seed||1+Math.floor(Math.random()*2147483646), battle=D.fiveBattle(a,b,{seed:seed,trace:trace});
   if(!battle){U.toast('진형을 다시 확인해 주세요.');return null;}
@@ -5879,6 +5895,9 @@ D.fiveField=function(a,b,opt,resume) {
         sheet.querySelector('[data-retry]').onclick=function(){again(null);};
         var rewind=sheet.querySelector('[data-rewind]');
         if(rewind)rewind.onclick=function(){again(retry);};
+        sheet.querySelectorAll('[data-return]').forEach(function(key){
+          key.onclick=function(){again(nowReview.turns.find(function(t){return t.sec===+key.dataset.return;}));};
+        });
       }
       return;
     }
@@ -6939,6 +6958,13 @@ G.hs = hs; G.u01 = u01; G.out = out;
 G.io = function (f) { f = u01(f); return f * f * (3 - 2 * f); };
 G.back = function (f) { f = u01(f) - 1; return 1 + 2.4 * f * f * f + 1.4 * f * f; };      // 살짝 넘쳤다 돌아온다 (튀어나오는 것)
 G.env = function (f, i, o) { return f < i ? f / i : f > 1 - o ? max(0, (1 - f) / o) : 1; };      // 들어오고 머물고 나간다
+
+
+G.buzz = function (c, ms) {
+  if (!c || !c.mine || !c.on || c.calm) return;
+  var s = DS.G && DS.G.save; if (s && s.opt && s.opt.hap === false) return;
+  try { if (typeof navigator !== 'undefined' && navigator.vibrate) navigator.vibrate(ms); } catch (x) {}
+};
 G.n = function (V, n) { return V && V.lite ? Math.ceil(n / 2) : n; };
 G.t = function (V, time) { return V && V.calmN ? 0 : time; };      // 조용한 화면은 흔들리지 않는다
 
@@ -7159,6 +7185,43 @@ G.splash = function (g, x, y, r, f, seed, col, a) {
 
 
 
+
+
+G.dust = function (g, x, y, q, seed, a, big, cols) {
+  if (!(a > 0.01)) return; var n = big ? 8 : 5, k = 1 - Math.pow(1 - u01(q), 3), C = cols || ['#a8946e', '#d2c09a', '#efe4c6'], i;
+  function ball(col, cx, cy, rx, ry) { g.fillStyle = col; g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, TAU); g.fill(); }
+  g.save(); g.globalAlpha *= a;
+  for (i = 0; i < n; i++) { var an = hs(i, seed) * TAU, d = (big ? 30 : 15) * k * (0.45 + 0.55 * hs(i, seed + 1)), r = (big ? 11 : 7) * (0.55 + 0.75 * k) * (0.7 + 0.6 * hs(i, seed + 2)), cx = x + cos(an) * d, cy = y + sin(an) * d * 0.42 - (6 + 14 * hs(i, seed + 3)) * q - r * 0.3;
+    ball(C[0], cx, cy + r * 0.22, r * 1.06, r * 0.9); ball(C[1], cx, cy, r, r * 0.84); ball(C[2], cx - r * 0.22, cy - r * 0.26, r * 0.62, r * 0.48); }
+  g.restore();
+};
+
+
+
+
+G.say = function (g, V, x, y, T, f, dur, o) {
+  o = o || {}; var el = f * dur, a = G.env(f, 0.07 / dur, 0.25 / dur), k = V.calmN ? 1 : G.back(u01(el / 0.18)), C = o.c || ['#141414', '#ffffff', '#141414'], fs = o.big ? 10.5 : 8.5, s = o.s < 0 ? -1 : 1;
+  if (!(a > 0) || !T) return;
+  g.save(); g.font = '700 ' + fs + 'px "TB Body B", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  var w = g.measureText(T).width + 11, h = fs + 6.5, vk = V.k || 2, x0 = V.cam ? V.cam.x + 3 : x - 999, x1 = V.cam ? V.cam.x + V.W / vk - 3 : x + 999;
+  var bx = x - s * (w / 2 + 13), by = y - 10, side = bx - w / 2 >= x0 && bx + w / 2 <= x1, P;
+  if (!side) { bx = max(x0 + w / 2, min(x1 - w / 2, x)); by = y + 20; }
+  g.globalAlpha *= a; g.translate(bx, by); g.scale(k, k);
+  function shape(m) {
+    g.beginPath(); g.moveTo(-w / 2 - m, -h / 2 - m); g.lineTo(w / 2 + m, -h / 2 - m); g.lineTo(w / 2 + m, h / 2 + m); g.lineTo(-w / 2 - m, h / 2 + m); g.closePath(); g.fill();
+    g.beginPath();
+    if (side) { g.moveTo(s * (w / 2 - 1), -3.4 - m); g.lineTo(s * (w / 2 + 6.5 + m * 1.6), 1.5); g.lineTo(s * (w / 2 - 1), 3.4 + m); }      // 꼬리: 쓰는 이 쪽으로
+    else { var tx = max(-w / 2 + 5, min(w / 2 - 5, x - bx)); g.moveTo(tx - 3.6 - m, -h / 2 + 1); g.lineTo(tx, -h / 2 - 5.5 - m * 1.6); g.lineTo(tx + 3.6 + m, -h / 2 + 1); }
+    g.closePath(); g.fill();
+  }
+  g.fillStyle = C[0]; shape(1.2); g.fillStyle = C[1]; shape(0); g.fillStyle = C[2] || C[0]; g.fillText(T, 0, 0.3);
+  g.restore();
+};
+if (DS.skfx && DS.skfx.kind) DS.skfx.kind('sk2_say', { L: 1, ink: true, draw: function (g, p, f, time, V) {
+  var w = p.tid != null && V.vu ? V.vu[p.tid] : null; if (w) { p.lx = w.x; p.ly = w.y; }
+  var ux = p.lx != null ? p.lx : p.x, uy = p.ly != null ? p.ly : p.y;
+  G.say(g, V, ux * 16 + 8, uy * 16 + 4, p.T, f, p.dur, p);
+} });
 G.tone = function (col, k) {
   var m = /^#?([0-9a-f]{6})/i.exec(col); if (!m) return col; var v = parseInt(m[1], 16), r = v >> 16, gg = v >> 8 & 255, b = v & 255, t = k < 0 ? 0 : 255, q = abs(k);
   r = Math.round(r + (t - r) * q); gg = Math.round(gg + (t - gg) * q); b = Math.round(b + (t - b) * q);
@@ -10411,15 +10474,6 @@ function saFist(g, ink, paper) {
   g.strokeStyle = paper; g.lineWidth = 1.8; g.beginPath(); g.arc(14.5, -15, 5.4, -2.5, -1.25); g.stroke(); g.beginPath(); g.arc(19, -5, 4.6, -1.3, -0.5); g.stroke(); g.beginPath(); g.moveTo(-14, -16.5); g.lineTo(3, -18.5); g.stroke();      // 빛
 }
 
-X.kind('sa_say', { L: 1, ink: true, draw: function (g, p, f, time, V) {      // ink: 글자를 쓰려면 붓 덧칠(sk2paint)을 거치지 않은 본래 화면이어야 한다
-  var q = F(V, p), el = f * p.dur, a = env(el, p.dur, 0.06, 0.25), k = V.calmN ? 1 : GX.back(u01(el / 0.18)), T = '진심 펀치.', w;
-  g.save(); g.globalAlpha *= a; g.translate(q[0] + p.s * 3, q[1] - 31); g.scale(k, k);
-  g.font = '700 8.5px "TB Body B", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; w = g.measureText(T).width + 11;
-  g.fillStyle = SA.k; g.beginPath(); g.moveTo(-w / 2 - 1.2, -9.2); g.lineTo(w / 2 + 1.2, -9.2); g.lineTo(w / 2 + 1.2, 7.2); g.lineTo(3.4 * p.s + 3, 7.2); g.lineTo(-1 * p.s, 13.4); g.lineTo(3.4 * p.s - 4.6, 7.2); g.lineTo(-w / 2 - 1.2, 7.2); g.closePath(); g.fill();
-  g.fillStyle = SA.w; g.beginPath(); g.moveTo(-w / 2, -8); g.lineTo(w / 2, -8); g.lineTo(w / 2, 6); g.lineTo(3.4 * p.s + 1.8, 6); g.lineTo(-0.6 * p.s, 11); g.lineTo(3.4 * p.s - 3.4, 6); g.lineTo(-w / 2, 6); g.closePath(); g.fill();
-  g.fillStyle = SA.k; g.fillText(T, 0, -0.6);
-  g.restore();
-} });
 
 
 var SA_BOX = [1, 182, 157, 117];
@@ -10514,7 +10568,7 @@ X.kind('sa_sky', { L: 1, draw: function (g, p, f, time, V, x, y) {
   g.restore();
 } });
 both(function (big) { K.reg('saita', big, { motion: big ? '장바구니를 내려놓고 진심으로 한 방' : '하품하며 툭, 뒤늦게 갈라지기',
-  cast: function (c) { open(c).sfx('step'); var q = tgt(c), s = q.x < c.ux - 0.05 ? -1 : 1; c.fs = s; c.fx('sa_bag', on({ id: c.u.id, x: c.ux, y: c.uy }, { s: s, drop: big, dur: c.Z + (big ? 1.1 : 0.5) })); if (!big) c.fx('sa_back', on({ id: c.u.id, x: c.ux, y: c.uy }, { s: s, dur: c.Z + 0.3 })); if (!big) c.at(0.55, function () { c.sfx('tap').lunge(); c.fx('sa_tap', { x: q.x, y: q.y, s: s, dur: 0.4 }); }); else { c.dim(c.Z + 0.5); c.at(0.12, function (c2) { c2.fx('sa_say', on({ id: c.u.id, x: c.ux, y: c.uy }, { s: s, dur: Math.max(0.5, c.Z - 0.3) })); }); c.at(c.Z - 0.4, function (c2) { c2.fx('sa_fist', { x: q.x, y: q.y, a: c.a0, big: 1, hit: 0.4, dur: 0.82 }); c2.sfx('swoosh'); }); } },
+  cast: function (c) { open(c).sfx('step'); var q = tgt(c), s = q.x < c.ux - 0.05 ? -1 : 1; c.fs = s; c.fx('sa_bag', on({ id: c.u.id, x: c.ux, y: c.uy }, { s: s, drop: big, dur: c.Z + (big ? 1.1 : 0.5) })); if (!big) c.fx('sa_back', on({ id: c.u.id, x: c.ux, y: c.uy }, { s: s, dur: c.Z + 0.3 })); if (!big) c.at(0.55, function () { c.sfx('tap').lunge(); c.fx('sa_tap', { x: q.x, y: q.y, s: s, dur: 0.4 }); }); else { c.dim(c.Z + 0.5); c.at(0.12, function (c2) { c2.fx('sk2_say', { x: c.ux, y: c.uy, tid: c.u.id, lx: c.ux, ly: c.uy, T: '진심 펀치.', s: s, dur: Math.max(0.5, c.Z - 0.3) }); }); c.at(c.Z - 0.4, function (c2) { c2.fx('sa_fist', { x: q.x, y: q.y, a: c.a0, big: 1, hit: 0.4, dur: 0.82 }); c2.sfx('swoosh'); }); } },
   beat: function (c, i, L) { if (!L) { c.sfx('land').shake(0.1); c.ring(c.ux, c.uy + 0.3, 40, SA.y, { dur: 0.5 }); if (big) { c.fx('sa_focus', on({ id: c.u.id, x: c.ux, y: c.uy }, { s: c.fs || 1, dur: Math.max(0.2, c.Z - 0.34 - c.S.beats[0]) })); c.sfx('wind'); } return; } var q = tgt(c); c.fx('sa_wake', { x: q.x, y: q.y, a: c.a0, big: big, lean: c.lite, dur: big ? 4.2 : 2.6 }); if (big) c.fx('sa_boom', { x: q.x, y: q.y, dur: 0.7 }); c.boom('quakeHit').shake(big ? 0.6 : 0.42).stop(big ? 0.12 : 0.05).flash(SA.w, 0.1); c.sfx('thunder'); if (big) c.at(0.16, function (c2) { c2.fx('sa_sky', { x: q.x, y: q.y, a: c.a0, dur: 3.6 }); }); chips(c, [SA.w, SA.g, SA.y], 7); } }); });
 
 

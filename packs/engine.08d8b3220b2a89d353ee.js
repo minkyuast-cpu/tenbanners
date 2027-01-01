@@ -641,6 +641,7 @@ P.hurt = function (v, dmg, src, o) {
     v.pouchOwner = pouch ? pouch.id : null;
   }
   if (this.fiveGuard) dmg = this.fiveGuard(v, dmg, src, o);      // 회피와 보호막을 거쳐 실제로 맞는 한 번만
+  var hpBefore = v.hp;
   v.hp -= dmg; this.lastHit = this.t; if (v.side === 'ally' && dmg > 0) this.hitT = this.t;      // 2.18.0: 우리 편이 마지막으로 맞은 때 (마을 이동은 이 뒤 3초부터)
   if (!o.repeat && this.tacAim && this.tacAim.marks && dmg > 0 && !o.refl && o.type !== 'reflect' && o.type !== 'poison' && o.type !== 'burn') DS.tacContact(this,v,src);
   if (v.fx && v.hp > 0) {      // 전설 손질: 마지막 비늘(보호막) · 맞으며 크는 막내
@@ -665,6 +666,8 @@ P.hurt = function (v, dmg, src, o) {
   if (!o.repeat && this.duet) DS.duetHit(this, src, v, he, o.skill);
   if (v.hp <= 0 && (v.trait === 'survivor' || v.survX) && !v.surv) { v.surv = true; v.hp = 1; v.back = true; this.say(v, '구사일생!'); }
   if (v.hp <= 0 && v.fx && v.fx.undying && !v._und && !this.result) { v._und = 1; v.hp = 1; v._invT = this.t + Math.min(4, v.fx.undying); this.gfx(v, 'undying'); }      // 전설 손질: 안개 수렁의 수의 (싸움마다 한 번)
+
+  if (this.five) he.lost = Math.max(0, hpBefore - Math.max(0, v.hp));
   if (v.side === 'enemy') this.rouse(v);
   if (v.hp <= 0) this.kill(v, src);
   if (src && v.fx && v.fx.reflect && !o.refl && src !== v && !src.dead && !this.result)      // 받은 피해의 일부를 되돌려 준다 (되돌린 피해는 다시 되돌아오지 않는다)
