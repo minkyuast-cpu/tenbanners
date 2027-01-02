@@ -5452,6 +5452,7 @@ var outcomes={ally:'승리',enemy:'패배',draw:'무승부'};
 var orders=['실패','한 번 방어','패링','돌파','엇박 돌파'];
 function effect(turn,short) {
   if(!turn.grade)return '지휘 실패';
+  if(turn.waiting)return short?'엇박 발동 전 종료':'엇박 돌파 · 발동 전 종료';
   var type=short && turn.grade===1?'방어':orders[turn.grade];
   return type+(short && turn.grade>=3?' +':' ')+amount(turn.total)+(turn.grade<3?' 막음':short?'':' 추가 피해');
 }
@@ -5515,9 +5516,13 @@ function compareOrders(now,last) {
   if(i<0 && old)i=old.index;
   if(i<0 || !now.turns[i])return null;
   for(var j=0;j<=i;j++)if(now.turns[j].foe!==last.turns[j].foe)return null;
-  var scores=old && old.index===i?old.scores.slice():[null,null,null,null];
+
+  var a=last.turns[i], b=now.turns[i], duel=!!(a.duel && b.duel);
+  if((a.duel || b.duel) && (!duel || a.ours!==b.ours || a.rival!==b.rival))return null;
+  var scores=old && old.index===i && old.duel===duel?old.scores.slice():[null,null,null,null];
   [last,now].forEach(function(match){
     var t=match.turns[i];
+    if(duel){scores[t.grade-1]=t.duel;return;}
     if(!t.grade || !t.score)return;
     var follow=[];
     for(var k=i+1;k<match.turns.length;k++){
@@ -5529,7 +5534,7 @@ function compareOrders(now,last) {
     scores[t.grade-1]={us:t.score.us,them:t.score.them,follow:follow};
   });
   var left=scores.map(function(s,k){return s?'':k===0?'자동 방어':orders[k+1];}).filter(Boolean);
-  return {index:i,scores:scores,left:left};
+  return {index:i,scores:scores,left:left,duel:duel};
 }
 
 function trialGap(rows,sec) {
@@ -5548,22 +5553,29 @@ function trialGap(rows,sec) {
 function winningTrial(now) {
   if(!now || now.outcome!==outcomes.ally || !now.trials)return null;
   var book=now.trials, t=now.turns[book.index], n=book.left.length;
-  return t && t.score && t.grade && n>0 && n<=2?t:null;
+  return t && (t.score || t.duel) && t.grade && n>0 && n<=2?t:null;
 }
 function trialNote(now,next) {
   var book=now.trials;
   if(!book)return '';
   var rows=book.scores.filter(Boolean), t=now.turns[book.index];
-  if(rows.length<2 || !t.score || !t.grade)return '';
-  var sec=t.sec+EVERY/20, view=trialGap(rows,sec), gap=view.gap, trial=winningTrial(now);
+  if(rows.length<2 || !(t.score || t.duel) || !t.grade)return '';
+  var sec=t.sec+EVERY/20, view=book.duel?{}:trialGap(rows,sec), gap=view.gap, trial=winningTrial(now);
   function pair(s){return '<strong>'+s.us+'</strong> : <em>'+s.them+'</em>';}
-  return '<div class="fv-trials"><div><b>'+t.sec+'초 지휘 → '+sec+'초 생존</b>　'+
+  function resultCell(s){
+    if(!s)return '미기록';
+    if(!book.duel)return pair(gap?s.follow[gap-1]:s);
+    return s.win?'<strong>우리 '+s.hp+'%</strong>':'<em>상대 '+s.hp+'%</em>';
+  }
+  var title=book.duel?'<b>'+t.sec+'초 맞대결 · 우리 '+t.ours+'대 : 상대 '+t.rival+'대</b><br>승리한 쪽과 남은 체력':
+    '<b>'+t.sec+'초 지휘 → '+sec+'초 생존</b>　'+
     (gap?'모두 '+pair(t.score)+'<br>이후 같은 지휘 · <b>'+(sec+gap*EVERY/20)+'초 생존</b>　':'')+
-    '<strong>우리</strong> : <em>상대</em>'+(view.stop?'<br>'+view.stop:'')+'</div>'+
+    '<strong>우리</strong> : <em>상대</em>'+(view.stop?'<br>'+view.stop:'');
+  return '<div class="fv-trials"><div>'+title+'</div>'+
     book.scores.map(function(s,i){
       var current=t.grade===i+1;
       return '<div'+(current?' aria-current="true"':'')+'>'+shortOrder(i+1)+(current?' · 이번':'')+
-        '<div>'+(s?pair(gap?s.follow[gap-1]:s):'미기록')+'</div></div>';
+        '<div>'+resultCell(s)+'</div></div>';
     }).join('')+'</div>'+
     (trial && (next || book.index)?'<button type="button" class="fv-trial" data-trial><b>'+t.sec+'초 다시 지휘</b><span>미기록 · '+book.left.join(' / ')+' 〉</span></button>':'');
 }
@@ -5785,9 +5797,10 @@ function retryTurn(now) {
     now.turns.find(function(t){return t.sec>FIRST/20 && t.ours && now.end && t.sec===now.end.sec;}) ||
     now.turns.find(function(t){return t.sec>FIRST/20 && t.fall && !t.fall.tie;});
 }
-function missed(m) {
-  return orders[m.order]+' '+Math.abs(m.offset)/20+'초 '+(m.offset<0?'빠름':'늦음');
+function offsetText(m) {
+  return Math.abs(m.offset)/20+'초 '+(m.offset<0?'빠름':'늦음');
 }
+function missed(m){return orders[m.order]+' '+offsetText(m);}
 
 function shortOrder(g){return g===1?'방어':g===4?'엇박':orders[g];}
 function orderPair(t) {
@@ -5938,9 +5951,16 @@ D.fiveField=function(a,b,opt,resume) {
     if(!turns.length)return;
     var turn=turns[turns.length-1];
     turn.total=previous?previous.total:0;
+
+    if(battle.done && previous && battle.tick<=previous.waitUntil)turn.waiting=true;
     turn.exchange=trace.exchange(battle.tick);
 
     if(battle.tick===gate)turn.score={us:alive(mine),them:alive(foe)};
+    else if(battle.done && !battle.decision && turn.ours && turn.rival && turn.grade && !turn.miss){
+      var win=battle.win===side, winner=standing(win?mine:foe);
+      if(winner && winner.generation===(win?turn.ours:turn.rival) && !alive(win?foe:mine))
+        turn.duel={win:win,hp:vitality(winner)};
+    }
     turn.fall=fallen(mine,turn.sec*20);
 
     if(peak && turn.sec===peak.sec && D.fiveSawUntil(battle.tick,marked.u,turn.sec*20+rule.rally)){
@@ -6087,6 +6107,8 @@ D.fiveField=function(a,b,opt,resume) {
     var status=forecast || (us+them?'필살기 임박　우리 '+us+'명 · 상대 '+them+'명':wonOrder?'이긴 판 '+wonOrder:'');
     return action+(status?' · '+status:'');
   }
+
+  var slipKey=null, detail='';
   function press(e){
     if(e.type==='pointerdown' && !e.isPrimary)return;
     if(e.type==='click' && e.detail)return;
@@ -6096,7 +6118,13 @@ D.fiveField=function(a,b,opt,resume) {
     var wanted=+e.currentTarget.dataset.order;
     input=grade===2?wanted:grade;
 
-    if(turns && grade!==2)miss={order:wanted,at:p,offset:p-(p<zone?zone:zone+GOLD-1)};
+    if(grade!==2){
+      miss={order:wanted,at:p,offset:p-(p<zone?zone:zone+GOLD-1)};
+      slipKey=e.currentTarget;
+      detail=slipKey.lastChild.textContent;
+      slipKey.lastChild.textContent=offsetText(miss);
+      slipKey.classList.add('fv-offset');
+    }
     at=p; U.A(input===2?'shieldSlam':input>=3?'slam':input?'tap':'deny'); paint();
   }
   keys.forEach(function(el){
@@ -6232,6 +6260,11 @@ D.fiveField=function(a,b,opt,resume) {
     var reveal=!battle.done && !wait && battle.tick<lastUntil;
     showClash(reveal);
     if(reveal)return;
+    if(slipKey && input==null){
+      slipKey.lastChild.textContent=detail;
+      slipKey.classList.remove('fv-offset');
+      slipKey=null;
+    }
     needle(p,open,final);
     var foePlan=link?1:foeOrder((gate-FIRST)/EVERY);
     var forecast=foePlan>1?'상대 '+orders[foePlan]+' 예정':'';
