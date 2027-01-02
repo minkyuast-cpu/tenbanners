@@ -825,7 +825,7 @@ X.kind('c3hg_umb', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
       if (Q.length) c.fx('hg_hit', { x: Q[0][0], y: Q[0][1], track: a, Q: Q, big: big, dur: 0.5 });
       if (A.length) c.fx('hg_coins', { x: A[0][0], y: A[0][1], track: a, Q: A, dur: 1.4 });
       c.boom('slam').shake(big ? 0.36 : 0.28).stop(0.06).flash(big ? '#ffe0f0' : HG.y, 0.05); K.G.buzz(c, [80, 40, 150]); c.at(0.22, function (c2) { c2.sfx('coin').shake(0.1); });
-      if (o) c.at(0.3, function (c2) { if (a.cancel) return; var ux2 = (o.x + o.x1) / 2, uy2 = (o.y + o.y1) / 2; c2.fx('c3hg_umb', { x: ux2, y: uy2, track: a, big: big, dur: 4.5 }); c2.fx('c3hg_umb', { x: ux2, y: uy2, L: 0, up: 1, track: a, big: big, dur: 1.9 }); c2.at(0.3, function (c3) { if (!a.cancel) c3.sfx('hf_pop').shake(0.18); }); if (big) c2.at(1.35, function (c3) { if (!a.cancel) { c3.fx('w3_prop', { x: ux2, y: o.y1 > o.y + 1 ? o.y : uy2, track: a, key: 'p3_pumpkin', way: 'rise', z: 0.96, dy: 12, gy: 40, gl: '#ffa83a', gr: 110, hot: 0.05, em: '#ffe09a', dur: 3.1 }); c3.sfx('hf_pop').shake(0.2); } }); c2.fx('hg_fin', { x: o.x1, y: o.y1, track: a, dir: o.dir, big: big, dur: big ? 1.9 : 1.5 }); c2.boom(big ? 'emberPop' : 'boom').sfx('swoosh').shake(0.22).light(o.x1, o.y1, 36, big ? HG.pk : HG.o, 0.7, 0.4); K.G.buzz(c2, big ? [40, 60, 40, 60, 40] : [60, 30, 60]);
+      if (o) c.at(0.3, function (c2) { if (a.cancel) return; var ux2 = (o.x + o.x1) / 2, uy2 = (o.y + o.y1) / 2; c2.fx('c3hg_umb', { x: ux2, y: uy2, track: a, big: big, dur: 4.5 }); c2.fx('c3hg_umb', { x: ux2, y: uy2, L: 0, up: 1, track: a, big: big, dur: 1.9 }); c2.at(0.3, function (c3) { if (!a.cancel) c3.sfx('hf_pop').shake(0.18); }); if (big) c2.at(1.35, function (c3) { if (!a.cancel) { c3.fx('w3_prop', { x: ux2, y: uy2, track: a, key: 'p3_pumpkin', way: 'rise', z: 0.96, dy: 12, gy: 40, gl: '#ffa83a', gr: 110, hot: 0.05, em: '#ffe09a', dur: 3.1 }); c3.sfx('hf_pop').shake(0.2); } }); c2.fx('hg_fin', { x: o.x1, y: o.y1, track: a, dir: o.dir, big: big, dur: big ? 1.9 : 1.5 }); c2.boom(big ? 'emberPop' : 'boom').sfx('swoosh').shake(0.22).light(o.x1, o.y1, 36, big ? HG.pk : HG.o, 0.7, 0.4); K.G.buzz(c2, big ? [40, 60, 40, 60, 40] : [60, 30, 60]);
         if (big) [0.14, 0.28].forEach(function (d) { c2.at(d, function (c3) { if (!a.cancel) c3.boom('emberPop').shake(0.12); }); }); });
     } });
 });
@@ -1304,7 +1304,7 @@ X.kind('c3vg_rocks', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) 
         });
         return;
       }
-      if (big) c.fx('p3_vg_aura', { x: c.cx, y: c.cy, track: a, d: 0.35, dur: 4 });      // 그림은 sk2_3e 의 p3_ 조각
+      if (big) c.fx('p3_vg_aura', { x: c.cx, y: c.cy, track: a, ca: ca, sa: sa, len: c.dist * 16, d: 0.3, dur: 4.1 });      // 그림은 sk2_3e 의 p3_ 조각
       c.fx('c3vg_rocks', { x: c.cx, y: c.cy, track: a, d: big ? 0.3 : 0.16, dur: 4.3 });
       if (big) c.fx('vg_flash', { x: c.ux, y: c.uy, uid: id, track: a, qx: c.cx, qy: c.cy, ca: ca, sa: sa, dur: 1.9 }); else c.fx('vg_bang', { x: c.cx, y: c.cy, track: a, dur: 2.2 });
       c.hits(function (x, y) { c.burst(x, y - 0.2, [VG.y, VG.w, VG.o], c.lite ? 3 : 7, { spd: 84, up: 44, life: 0.5 }); }, 8);
