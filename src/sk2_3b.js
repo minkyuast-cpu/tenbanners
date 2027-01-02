@@ -393,7 +393,7 @@ X.kind('b3kt_crown', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) 
     beat: function (c, i, L) {
       var a = c.kt || (c.kt = { n: 0, at: [], px: [], py: [] }); a.at[i] = c.V.gclk; a.px[i] = (i - 1) * 0.6 * 16; a.py[i] = (i === 1 ? -0.5 : 0.3) * 16 * 0.49; a.n = i + 1; if (L) a.end = c.V.gclk;
       c.hits(function (x, y) { c.burst(x, y - 0.3, [KT.c, KT.w, KT.v], c.lite ? 2 : 5, { spd: 50, up: 40, life: 0.45, grav: 100 }); }, 8);
-      c.sfx(L ? 'quakeHit' : 'slam').boom(L ? 'quakeHit' : 'slam').shake(L ? 0.34 : 0.18).stop(L ? 0.07 : 0.03).light(c.cx, c.cy, 40, KT.w, 0.5, 0.35); if (L) { c.flash(KT.w, 0.06); c.fx('b3kt_crown', { x: c.cx, y: c.cy, R: big ? 66 : 54, big: big, dur: 4.5 }); c.fx('b3kt_crown', { x: c.cx, y: c.cy, L: 1, up: 1, R: big ? 66 : 54, big: big, dur: 1.5 }); c.fx('b3kt_fin', { x: c.cx, y: c.cy, r: R, dur: 1.5 }); c.at(0.24, function (c2) { c2.shake(0.16); }); } K.G.buzz(c, L ? [80, 40, 150] : 40);
+      c.sfx(L ? 'quakeHit' : 'slam').boom(L ? 'quakeHit' : 'slam').shake(L ? 0.34 : 0.18).stop(L ? 0.07 : 0.03).light(c.cx, c.cy, 40, KT.w, 0.5, 0.35); if (L) { c.flash(KT.w, 0.06); c.fx('b3kt_crown', { x: c.cx, y: c.cy, R: big ? 66 : 54, big: big, dur: 4.5 }); c.fx('b3kt_crown', { x: c.cx, y: c.cy, L: 0, up: 1, R: big ? 66 : 54, big: big, dur: 1.5 }); c.fx('b3kt_fin', { x: c.cx, y: c.cy, r: R, dur: 1.5 }); c.at(0.24, function (c2) { c2.shake(0.16); }); } K.G.buzz(c, L ? [80, 40, 150] : 40);
     } });
 });
 
@@ -1632,11 +1632,12 @@ function put2(g, c, x, y, k, a) { b3Put(g, c, x, y, k, k, a); }
 [false, true].forEach(function (big) {
   var S = DS.SKILLS[DS.wiUlt('beida', big)], B = S.beats;
   K.reg('beida', big, { motion: big ? '일곱 그림자가 돌고 굵은 초록 섬광' : '지팡이를 천천히 들어 초록 섬광 한 줄기',
-    cast: function (c) { var a = c.bd = {}; con(c); c.dim(B[0] + 1.7).wash(BD.dk, 0.1, B[0]).sfx('dark'); K.G.buzz(c, [10, 80, 10, 80, 10]);
+    cast: function (c) { var a = c.bd = {}; con(c); c.dim(B[0] + (big ? 0 : 1.7)).wash(BD.dk, 0.1, B[0]).sfx('dark'); K.G.buzz(c, [10, 80, 10, 80, 10]);
       c.fx('bd_ground', { x: c.cx, y: c.cy, track: a, big: big, z: B[0], sx: c.ux, sy: c.uy, dir: c.dx >= 0 ? 1 : -1, dur: B[0] + 3.4 });
       c.fx('bd_charge', { x: c.ux, y: c.uy, x1: c.cx, y1: c.cy, track: a, dir: c.dx >= 0 ? 1 : -1, big: big, dur: B[0] + 0.03 }); },
     cancel: function (c) { if (c.bd) c.bd.cancel = true; },
     beat: function (c) { var a = c.bd || (c.bd = {}); a.end = c.V.gclk;
+      if (big) c.fx('p3_bd_seven', { x: c.cx, y: c.cy, track: a, d: 0.3, dur: 4.2 });
       c.fx('b3bd_snake', { x: c.cx, y: c.cy, track: a, big: big, dur: 4.6 }); c.fx('b3bd_snake', { x: c.cx, y: c.cy, L: 1, up: 1, track: a, big: big, s: c.dx < -0.05 ? -1 : 1, d: 0.18, dur: 1.4 }); c.at(1.05, function (c2) { if (a.cancel) return; c2.boom('dark').shake(0.34).stop(0.05); K.G.buzz(c2, [70, 30, 120]); });
       c.fx('bd_bolt', { x: c.ux, y: c.uy, x1: c.cx, y1: c.cy, track: a, dir: c.dx >= 0 ? 1 : -1, big: big, dur: 2.2 });
       c.hits(function (x, y) { c.burst(x, y - 0.3, [BD.g, BD.w, '#06200e'], c.lite ? 3 : 7, { spd: 60, up: 30, life: 0.5 }); c.light(x, y, 30, BD.g, 0.7, 0.4); }, 2);
