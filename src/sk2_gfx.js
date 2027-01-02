@@ -38,7 +38,9 @@ function spr(col) {
 function blob(g, x, y, r, col, a, sy, add) {
   if (!(a > 0) || !(r > 0)) return; var s = spr(col); if (!s) return;
   g.save(); if (add) g.globalCompositeOperation = 'lighter'; g.globalAlpha *= min(1, a); g.imageSmoothingEnabled = true;
-  g.drawImage(s, x - r, y - r * (sy || 1), r * 2, r * 2 * (sy || 1)); g.restore();
+  // 큰 번짐의 바깥 끝은 거의 비어 있다: 눈에 안 띄는 데까지만 그려 넓이를 줄인다 (가장자리에 남는 진하기가 255 가운데 3 아래일 때만)
+  if (r > 36) { var k = 1 - min(0.2, 0.048 / (g.globalAlpha || 1)), c = 32 * (1 - k); g.drawImage(s, c, c, 64 - 2 * c, 64 - 2 * c, x - r * k, y - r * k * (sy || 1), r * 2 * k, r * 2 * k * (sy || 1)); } else g.drawImage(s, x - r, y - r * (sy || 1), r * 2, r * 2 * (sy || 1));
+  g.restore();
 }
 // 빛나는 번짐 (더하는 겹). sy 는 세로 납작함 (바닥의 빛은 0.4 쯤)
 G.glow = function (g, x, y, r, col, a, sy) { blob(g, x, y, r, col, a == null ? 1 : a, sy, true); };
