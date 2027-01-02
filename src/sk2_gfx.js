@@ -294,4 +294,19 @@ G.blade = function (g, x, y, ang, len, w, col, o) {
   g.fillStyle = '#14101a'; g.fillRect(-1, -w * 0.8 - 1, hl - 1, w * 1.6 + 2); g.fillStyle = hilt; g.fillRect(0, -w * 0.8, hl - 2, w * 1.6);
   g.restore(); if (o.glint) G.flare(g, x + cos(ang) * (hl + len * 0.8), y + sin(ang) * (hl + len * 0.8), w * 3, '#ffffff', o.glint, 0.5);
 };
+// 미리 구운 그림(캔버스)의 공용 창고. 빈 객체처럼 쓴다: var S = G.store(); S[key] = canvas; S[key]
+//   모든 창고가 한도(기본 64MB)를 함께 쓰고, 넘으면 15초 넘게 안 꺼낸 것부터 버린다 (버려진 것은 다음에 다시 굽는다). 오래 하거나 도감을 훑어도 휴대폰의 그림 기억이 차지 않는다.
+//   그러니 구운 그림은 그릴 때마다 창고에서 꺼낸다 (조각의 칸에 오래 쥐고 있으면 버려지지 않는다).
+var ST = G.storeStat = { max: 64 * 1048576, keep: 15000, bytes: 0, n: 0, drop: 0 }, ALL = new Map(), SN = 0;
+function now() { return typeof performance !== 'undefined' ? performance.now() : Date.now(); }
+function size(v) { var b = 0, i; if (!v || typeof v !== 'object') return 0; if (v.width > 0 && v.height > 0 && v.getContext) return v.width * v.height * 4; if (Array.isArray(v)) for (i = 0; i < v.length; i++) b += size(v[i]); return b; }
+G.store = function () {
+  var id = ++SN;
+  return new Proxy({}, {
+    get: function (o, k) { var v = o[k], e; if (v && typeof k === 'string') { e = ALL.get(id + ' ' + k); if (e) e.t = now(); } return v; },
+    set: function (o, k, v) { var q = id + ' ' + String(k), old = ALL.get(q), t = now(), b = size(v), L; if (old) { ST.bytes -= old.b; ALL.delete(q); } o[k] = v; if (b) { ALL.set(q, { o: o, k: k, b: b, t: t }); ST.bytes += b; }
+      if (ST.bytes > ST.max) { L = []; ALL.forEach(function (e, q2) { if (q2 !== q && t - e.t > ST.keep) L.push([e.t, q2, e]); }); L.sort(function (x, y) { return x[0] - y[0]; }); for (var i = 0; i < L.length && ST.bytes > ST.max * 0.75; i++) { delete L[i][2].o[L[i][2].k]; ALL.delete(L[i][1]); ST.bytes -= L[i][2].b; ST.drop++; } }
+      ST.n = ALL.size; return true; }
+  });
+};
 })();

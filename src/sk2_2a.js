@@ -209,7 +209,7 @@ function reg(id, big, o) { K.reg(id, big, o); }
 function two(id, fn) { fn(id, false, DS.SKILLS[DS.wiUlt(id, false)].beats); fn(id, true, DS.SKILLS[DS.wiUlt(id, true)].beats); }
 
 // 한 번만 구워 두는 작은 그림 (w × h, 그리는 손 fn(q)). 두 번째부터는 그대로 돌려준다
-var a2SP = {};
+var a2SP = (K.G && K.G.store ? K.G.store() : {});      // 공용 창고: 오래 안 쓴 것은 버린다
 function a2bake(k, w, h, fn) { if (a2SP[k]) return a2SP[k]; if (typeof document === 'undefined') return null; var cv = document.createElement('canvas'); cv.width = w; cv.height = h; fn(cv.getContext('2d')); return (a2SP[k] = cv); }
 function a2scr(V) { var k = V.k || 2; return { x: V.cam.x, y: V.cam.y, w: V.W / k, h: V.H / k, top: V.cam.y + 58 / k }; }      // 지금 보이는 화면 (싸움터 픽셀)
 Q.b.bake = a2bake; Q.b.scr = a2scr;
