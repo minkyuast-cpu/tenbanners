@@ -2,7 +2,9 @@
 // 실행 순서는 build.js 의 ORDER 한 곳에서만 관리한다. 주소에 쓴 요약값은 브라우저가 원문과 다시 대조한다.
 'use strict';
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
-const starts = new Set(('notes meta world save engine sprites tiles view play skfx game ui minimap final pitdeal stage trio asc film wi_data h1_data wi wi_art h1_inf_art wi_fx h1_inf_fx signature ultfx ultfx_m ultfx_z stellar_atlas direction ultmotion tales wingletter roundtable starlens voidblade mountainfall wishlamp wi_ui hall jointult landmarks skillhall daylight nighthunt roomprops scene6 prologue mon6 bossacting asura phone').split(' '));
+const starts = new Set(('notes meta world save engine sprites tiles view play skfx game ui minimap final pitdeal stage trio asc film wi_data h1_data wi wi_art h1_inf_art wi_fx h1_inf_fx signature ultfx ultfx_m ultfx_z stellar_atlas direction ultmotion tales wingletter roundtable starlens voidblade mountainfall wishlamp wi_ui hall jointult landmarks skillhall daylight nighthunt roomprops scene6 prologue mon6 bossacting asura sk2 skyfight phone').split(' '));
+// 위인 필살기 그림(sk2_1a ~ sk2_6e)은 파일마다 따로 나눈다. 한 묶음이 6.5MB 를 넘으면 브라우저가 기억하지 못해 첫 접속에 두 번 받는다 (t_webpacks 가 잡는다).
+for (const k of '123456') for (const c of 'abcde') starts.add('sk2_' + k + c);
 
 module.exports = function webPacks(web, html, names, modules, prefix) {
   const dir = path.join(web, 'packs'), keep = new Set();
