@@ -190,6 +190,32 @@ function follow(V, p) { var w = p.tid != null && V.vu ? V.vu[p.tid] : null; if (
 function open(c) { if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c); return c; }
 function both(id, fn) { [false, true].forEach(function (big) { var S = DS.SKILLS[DS.wiUlt(id, big)]; if (S) fn(big, S, S.beats || [0.3]); }); }
 
+// ── 몫 6 이 함께 쓰는 도구 (그림이 아니라 셈만: 영웅마다 그림은 저마다 그린다). 6a 가 먼저 실리므로 6b ~ 6e 도 K.F6 으로 부른다 ──
+var F6 = K.F6 = (function () {
+  var B = {}, F = {};
+  // 무거운 그림을 한 번만 굽는다. 단위는 게임 칸의 px, (ox, oy) 가 그림 속의 원점. 구울 때는 그라디언트를 마음껏 써도 된다
+  F.bake = function (key, w, h, ox, oy, fn, s) {
+    var b = B[key]; if (b !== undefined) return b; if (typeof document === 'undefined') return (B[key] = null);
+    s = s || 3; var cv = document.createElement('canvas'); cv.width = Math.ceil(w * s); cv.height = Math.ceil(h * s); var q = cv.getContext('2d'); q.scale(s, s); q.translate(ox, oy); q.lineCap = 'round'; q.lineJoin = 'round'; fn(q);
+    return (B[key] = { c: cv, w: w, h: h, ox: ox, oy: oy });
+  };
+  F.put = function (g, S, x, y, rot, sx, sy, a, add) {
+    if (!S || a <= 0) return; g.save(); if (add) g.globalCompositeOperation = 'lighter'; if (a != null) g.globalAlpha *= Math.min(1, a); g.imageSmoothingEnabled = true; g.translate(x, y); if (rot) g.rotate(rot); if (sx != null) g.scale(sx, sy == null ? sx : sy); g.drawImage(S.c, -S.ox, -S.oy, S.w, S.h); g.restore();
+  };
+  // 지금 보이는 화면 (게임 칸의 px). top 은 맨 위 줄(HUD) 아래
+  F.view = function (V) { var k = V.k || 2, c = V.cam || { x: 0, y: 0 }; return { x0: c.x, y0: c.y, x1: c.x + V.W / k, y1: c.y + V.H / k, top: c.y + 58 / k, w: V.W / k, h: V.H / k }; };
+  F.lg = function (q, x0, y0, x1, y1, st) { var r = q.createLinearGradient(x0, y0, x1, y1), i; for (i = 0; i < st.length; i += 2) r.addColorStop(st[i], st[i + 1]); return r; };
+  F.rg = function (q, x, y, r0, r1, st) { var r = q.createRadialGradient(x, y, r0, x, y, r1), i; for (i = 0; i < st.length; i += 2) r.addColorStop(st[i], st[i + 1]); return r; };
+  // 겨눈 이들 (쏘는 순간에는 아직 맞은 이가 없다: 그때는 겨눈 칸에 선 이)
+  F.aims = function (c, n) { var to = []; c.hits(function (x, y, k, u) { if (u && to.indexOf(u.id) < 0) to.push(u.id); }, n); if (!to.length) c.who(false, function (x, y, k, u) { if (u && to.length < n && to.indexOf(u.id) < 0) to.push(u.id); }, n); return to; };
+  // 그 가운데 가장 센 이 (엔진의 wTop 과 같은 잣대)
+  F.top = function (c, to) { var b = null; to.forEach(function (id) { var w = c.V.vu[id], u = w && w.u; if (!u) return; if (!b || (u.role === 'boss') > (b.role === 'boss') || ((u.role === 'boss') === (b.role === 'boss') && (u.mhp || 0) > (b.mhp || 0))) b = u; }); return b ? b.id : to[0]; };
+  // 움직이는 이의 자리 (쓰러지면 마지막 자리를 기억한다): [가운데 x, 발밑 쪽 y]
+  F.pos = function (V, p, id) { var w = V.vu && V.vu[id], K0 = p.kp || (p.kp = {}); if (w) K0[id] = [w.x * 16 + 8, w.y * 16 + 6]; return K0[id] || null; };
+  F.mid = function (V, p, ids, x, y) { var n = 0, sx = 0, sy = 0; ids.forEach(function (id) { var q = F.pos(V, p, id); if (q) { n++; sx += q[0]; sy += q[1]; } }); return n ? [sx / n, sy / n] : [x, y]; };
+  return F;
+})();
+
 // ── 이타치 (둘째 마당에서 다시 그림 · 붓은 K.G): 발밑이 붉게 물들고 붉은 달이 뜬다. 까마귀 그림자가 박자마다 다른 쪽에서 스치고, 달이 깨지면 검은 불이 남는다 ──
 var IT = { red: '#e8303a', dk: '#1a0608', moon: '#c8102a', mh: '#ff6a70', crow: '#0a0608', pale: '#ffd0d0', pur: '#3a0a2a' };
 function itCrow(g, x, y, s, fl, an) { frame(g, x, y, an || 0, function () { g.fillStyle = IT.crow; g.beginPath(); g.moveTo(-s * 1.5, -fl * s); g.quadraticCurveTo(-s * 0.6, -s * 0.7 - fl * s * 0.3, 0, -s * 0.1); g.quadraticCurveTo(s * 0.6, -s * 0.7 - fl * s * 0.3, s * 1.5, -fl * s); g.quadraticCurveTo(s * 0.7, s * 0.1, s * 0.3, s * 0.3); g.lineTo(s * 0.9, s * 0.1); g.lineTo(s * 0.2, s * 0.55); g.lineTo(0, s * 0.8); g.lineTo(-s * 0.3, s * 0.4); g.quadraticCurveTo(-s * 0.7, s * 0.1, -s * 1.5, -fl * s); g.fill(); g.fillStyle = IT.red; g.fillRect(s * 0.42, s * 0.12, Math.max(0.8, s * 0.14), Math.max(0.8, s * 0.14)); }); }
