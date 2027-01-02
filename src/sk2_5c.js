@@ -701,7 +701,7 @@ both('guanyu', function (big) { var Bt = S('guanyu', big).beats;
       if (big && i===3) blade(c,true);
       if (c.gyB && (!i || big && L)) c.gyB.hit=c.gyB.t;
       var pts = [], len = c.tiles.length * 16;
-      if (L && big) { var gm = c.tiles[Math.min(c.tiles.length - 1, 2)] || [c.ux, c.uy]; (c.gyAll = c.gyAll || []).push(c.fx('p3_gy_gate', { x: gm[0], y: c.dy > 0.7 ? c.uy + 0.3 : gm[1], dur: 3.9 })); c.at(0.32, function (c2) { c2.boom('quakeHit').shake(0.3); }); }
+      if (L && big) { var gT = DS.sk2w.b.tail(c, 6) / 16; (c.gyAll = c.gyAll || []).push(c.fx('p3_gy_gate', { x: c.ux + c.dx * (c.dy * c.dy > 0.5 ? 0 : gT), y: c.uy + (c.dy * c.dy > 0.5 ? c.dy * gT + (c.dy > 0 ? 1.2 : 2.4) : 1.4), dur: 3.9 })); c.at(0.32, function (c2) { c2.boom('quakeHit').shake(0.3); }); }
       if (L && !big) { (c.gyAll = c.gyAll || []).push(c.fx('p3_gy_drake', { x: c.ux, y: c.uy, a: c.ang, len: len, dur: 3.5 })); c.at(0.2, function (c2) { c2.sfx('slam').shake(0.24); GYB.buzz(c2, 40); }); }
       if (L) { (c.gyAll = c.gyAll || []).push(c.fx('gy_chop',{x:c.ux,y:c.uy,a:c.ang,len:len,gold:big,dur:2.3})); if (c.gyW) c.gyW.scar = c.gyW.t; }      // 끝내기의 큰 조각을 먼저
       if (c.gyG) { c.gyG.brk[i] = c.gyG.t; if (L) for (var j = 0; j < 5; j++) if (c.gyG.brk[j] == null) c.gyG.brk[j] = c.gyG.t; }
