@@ -531,10 +531,9 @@ X.kind('db_orb', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   g.save(); g.globalAlpha *= a;
   G.shadow(g, x, y + 2, R * 0.9, 0.4); G.ring(g, x, y + 6, R * (0.6 + 0.7 * ((t * 1.2) % 1)), DB.l, 0.5 * (1 - (t * 1.2) % 1), { w: 1, core: false }); G.pool(g, x, y + 4, R * 1.3, DB.w, 0.45);
   for (i = 0; i < (V.lite ? 6 : 12); i++) { an = hs(i, 4) * PI * 2 + tm * 1.5; q = (t * (0.9 + hs(i, 5)) + hs(i, 6)) % 1; G.streak(g, x + cos(an) * (R + 34 * (1 - q) + 8), cy + sin(an) * (R + 34 * (1 - q) + 8) * 0.7, x + cos(an + 0.25) * (R + 34 * (1 - q)), cy + sin(an + 0.25) * (R + 34 * (1 - q)) * 0.7, 1.3, DB.l, 0.8 * sin(PI * q)); }      // 빨려 드는 물방울
-  G.glow(g, x, cy, R * 1.5, DB.w, 0.35);
-  gr = g.createRadialGradient(x - R * 0.3, cy - R * 0.35, R * 0.05, x, cy, R); gr.addColorStop(0, '#f0faffe0'); gr.addColorStop(0.3, '#9ad0ffb0'); gr.addColorStop(0.75, '#3a86d8a0'); gr.addColorStop(0.95, '#1a4a8ad0'); gr.addColorStop(1, '#1a4a8a00'); g.fillStyle = gr; g.beginPath(); g.arc(x, cy, R, 0, PI * 2); g.fill();
+  gr = g.createRadialGradient(x, cy, R * 0.05, x, cy, R);      // 속은 비우고 테두리만 진하게: 안에 든 적이 보인다 gr.addColorStop(0, '#9ad0ff10'); gr.addColorStop(0.55, '#9ad0ff18'); gr.addColorStop(0.8, '#5aa8f060'); gr.addColorStop(0.94, '#2a6ac8e0'); gr.addColorStop(1, '#1a4a8a00'); g.fillStyle = gr; g.beginPath(); g.arc(x, cy, R, 0, PI * 2); g.fill();
   g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = DB.l; g.lineWidth = 1; for (i = 0; i < 4; i++) { an = -tm * (2 + i * 0.4) + i * 1.7; g.globalAlpha = a * 0.6; g.beginPath(); g.ellipse(x, cy, R * (0.45 + 0.13 * i), R * (0.3 + 0.1 * i), an * 0.3, an, an + 1.5); g.stroke(); } g.restore();      // 속을 도는 물결
-  G.glow(g, x - R * 0.35, cy - R * 0.4, R * 0.28, '#ffffff', 0.8); G.ring(g, x, cy, R * 0.98, DB.l, 0.5, { w: 0.9, sq: 1 });
+  G.glow(g, x - R * 0.35, cy - R * 0.4, R * 0.28, '#ffffff', 0.8); G.ring(g, x, cy, R * 0.96, DB.l, 0.85, { w: 2.2, sq: 1 });
   g.restore();
 } });
 X.kind('db_bird', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 불새: 날개를 펴며 솟고, 구슬이 김과 물보라로 터진다. 젖은 땅에서 김이 오른다
