@@ -561,7 +561,7 @@ both('sasuke', function (big, S, B) {
   K.reg('sasuke', big, { motion: big ? '하늘의 번개 짐승을 끌어내리기' : '손에 번개를 모아 꿰뚫기',
     cast: function (c) {
       var t = tgt(c), s = t.x < c.ux ? -1 : 1, a = c.ss = { n: 0, at: [], s: s }, id = c.u ? c.u.id : null;
-      open(c).dim(Z + (big ? 1.2 : -0.35)).castPose(SS.b).sfx('zap'); c.shake(0.08); K.G.buzz(c, [8, 30, 8, 30, 8, 30, 8, 30, 8]);
+      open(c).dim(Z - 0.35).castPose(SS.b).sfx('zap'); c.shake(0.08); K.G.buzz(c, [8, 30, 8, 30, 8, 30, 8, 30, 8]);
       if (!big) {
         c.fx('ss_ground', { x: c.ux, y: c.uy, track: a, ex: (t.x - c.ux) * 16, ey: (t.y - c.uy) * 16, dur: Z + 2.0 });
         c.fx('ss_chirp', { x: c.ux, y: c.uy, track: a, s: s, full: B[0], dur: B[0] + 0.06 }); c.pose('sink', B[0], 4);
@@ -569,7 +569,7 @@ both('sasuke', function (big, S, B) {
       }
       c.wash('#101838', 0.1, Z + 0.8).sfx('thunderBig');
       c.fx('ss_mark', { tid: t.id, lx: t.x, ly: t.y, x: t.x, y: t.y, track: a, z: B[0], dur: Z + 2.2 });
-      c.fx('ss_sky', { x: c.ux, y: c.uy, track: a, dur: Z + 2.4 });
+      c.fx('ss_sky', { x: c.ux, y: c.uy, track: a, dur: Z + 0.55 });
       c.fx('ss_chirp', { x: c.ux, y: c.uy, track: a, s: s, full: 0.3, dur: 0.34 });
       c.at(0.14, function (c2) { if (a.cancel) return; c2.fx('ss_up', { x: c.ux, y: c.uy, track: a, s: s, dur: 0.5 }); c2.sfx('zap').pose('hop', 0.3, 3); a.fl = c2.V.gclk; });
       c.at(B[0] - 0.13, function (c2) { if (a.cancel) return; c2.fx('ss_kirin', { tid: t.id, lx: t.x, ly: t.y, x: t.x, y: t.y, track: a, n: 0, s: -s, hit: 0.13, dur: 0.75 }); a.fl = c2.V.gclk; });
@@ -583,6 +583,7 @@ both('sasuke', function (big, S, B) {
         c.boom('thunderBig').shake(L ? 0.45 : 0.34).stop(L ? 0.09 : 0.06).flash(SS.p, L ? 0.1 : 0.06).light(t.x, t.y, 44, SS.b, 0.8, 0.5);
         c.burst(t.x, t.y - 0.4, [SS.b, SS.core], L ? 12 : 7, { spd: 90, up: 40, life: 0.45, size: 2 }); K.G.buzz(c, L ? [90, 30, 160, 40, 110] : [60, 30, 90]);
         if (!L) { c.fx('ss_arc', { tid: t.id, lx: t.x, ly: t.y, x: t.x, y: t.y, track: a, dur: Z - B[0] - 0.14 }); return; }
+        c.fx('p3_trace', { x: t.x, y: t.y, key: 'p3_scorch', track: a, zx: 1.08, z: 1.08, cool: 2.8, keep: 0.25, rc: '#bfe8ff', dur: 4 }); c.fx('p3_ss_kirin', { x: t.x, y: t.y, s: s, a: a, dur: 3.8 });      // 그림은 sk2_3e 의 p3_ 조각
         c.fx('ss_eye', { uid: id, x: c.ux, y: c.uy, track: a, dur: 1.6 }); c.light(c.ux, c.uy, 26, SS.red, 0.5, 1);
         [0.14, 0.3].forEach(function (d, j) { c.at(d, function (c2) { c2.shake(0.24 - 0.08 * j); }); }); c.at(0.25, function (c2) { c2.boom('quakeHit'); });
         return;
