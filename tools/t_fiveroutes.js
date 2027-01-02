@@ -53,6 +53,15 @@ module.exports=async function(p,shot,L){
   for(const [width,height] of [[390,844],[844,390],[320,640]]){
     await p.setViewportSize({width,height});await L.sleep(320);
     const original=await map();
+    const period='[data-fv=period]';
+    check(await ev(()=>document.querySelector('.fv-home:not(.ghost) [data-fv=period]').getBoundingClientRect().height>=44),'첫 탈락자 피해 비교 버튼');
+    await tap(period);
+    const early=await map();
+    check(early[0].includes('우리 4대\n받은 피해 없음 · 5,081 줌') && early[1]==='-/-/-/-/-' &&
+      !early[2] && early[3] && early[4]===original[4] && await untouched(),width+' · 끌지 않고 개전 피해 확인');
+    await shot('early'+width);await tap(period);
+    check(await untouched() && JSON.stringify(original)===JSON.stringify(await map()),width+' · 탈락 피해로 복귀');
+    await shot('fall'+width);
     check((await drag(12,1))?.includes('1대와 교환') && await places()==='12,3,5,1,9',width+' · 맞바꾸기 미리 보기');
     const blank=await map();
     check(blank[0].includes('우리 4대\n받은 피해 없음 · 5,081 줌') && blank[1]==='-/-/-/-/-' && blank[4]===original[4],
@@ -97,7 +106,7 @@ module.exports=async function(p,shot,L){
     win.includes('이번엔 우리 4대가 상대 3대에 결정타') && await ev(()=>b.defeatedBy[b.B[2].id]===b.A[3].id),win);
   check(await ev(()=>{
     const f=document.querySelector('.fv-fight:not(.ghost) .fv-opening');
-    return b.hash()===2706139389 && f?.innerText==='첫 4초 · 공격한 맹주 수와 받은 피해\n옮긴 2대　3명 · 19,543 → 2명 · 10,985\n직접 준 피해　9,380 → 7,646\n우리 1대　2명 · 10,294 → 3명 · 20,090\n상대 1대 협공 합류 · 8,405 피해\n상대 4대　2명 · 16,495 → 3명 · 25,180\n우리 4대 협공 합류 · 8,528 피해' &&
+    return b.hash()===2706139389 && f?.innerText==='첫 4초 · 공격한 맹주 수와 받은 피해\n옮긴 2대　3명 · 19,543 → 2명 · 10,985\n직접 준 피해　9,380 → 7,646\n상대 1대에게 받은 피해\n우리 2대 8,355 → 1대 8,405\n우리 1대　2명 · 10,294 → 3명 · 20,090\n상대 4대　2명 · 16,495 → 3명 · 25,180\n우리 4대 협공 합류 · 8,528 피해' &&
       f.scrollWidth<=f.clientWidth;
   }),'2대 이동 뒤 양쪽에서 받은 피해가 가장 크게 달라진 1대와 4대');
   await shot('turn');
