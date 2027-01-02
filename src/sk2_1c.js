@@ -709,8 +709,8 @@ both(function (big) { K.reg('gwanggaeto', big, { motion: big ? '금을 세 번 �
     chips(c,[GW.r,GW.y,GW.l],4);
     if (L) {
       c.sfx('guard'); c.ring(c.ux,c.uy+.2,60,GW.y,{dur:.5,w:3});
-      if (!big) { c.gwAll.push(c.fx('p3_trace',{x:c.ux,y:c.uy,key:'p3_realm',cool:2.6,keep:.2,em:'#ffd86a',rc:'#ffe08a',dur:3.5}),c.fx('w3_prop',{x:c.ux,y:c.uy,key:'p3_stele',way:'rise',z:.76,dy:15,gy:64,gl:'#ffb83a',gr:112,hot:.07,d:.09,dur:3.3})); c.at(.3,function(c2){ c2.sfx('slam').shake(.2); }); }      // 그림은 sk2_3e 의 p3_ 조각
-      if (big) { c.fx('gw_stele',{x:c.ux-1.3,y:c.uy,dur:2.2}); c.gwAll.push(c.fx('p3_trace',{x:c.ux,y:c.uy,key:'p3_realm',zx:1.2,z:1.2,cool:3,keep:.35,em:'#ffd86a',rc:'#ffe08a',dur:4}),c.fx('w3_prop',{x:c.ux,y:c.uy,key:'p3_crow',way:'bloom',z:.86,dy:60,gy:1,gl:'#ff9a2a',gr:140,hot:.1,sway:.03,d:.08,dur:3.9})); c.flash(GW.y,.07); }
+      if (!big) { c.gwAll.push(c.fx('p3_trace',{x:c.ux,y:c.uy,key:'p3_realm',cool:2.6,keep:.2,em:'#ffd86a',rc:'#ffe08a',d:.04,dur:3.46}),c.fx('w3_prop',{x:c.ux,y:c.uy,key:'p3_stele',way:'rise',z:.76,dy:15,gy:64,gl:'#ffb83a',gr:112,hot:.07,d:.09,dur:3.3})); c.at(.3,function(c2){ c2.sfx('slam').shake(.2); }); }      // 그림은 sk2_3e 의 p3_ 조각
+      if (big) { c.gwAll.push(c.fx('p3_trace',{x:c.ux,y:c.uy,key:'p3_realm',zx:1.2,z:1.2,cool:3,keep:.35,em:'#ffd86a',rc:'#ffe08a',dur:4}),c.fx('w3_prop',{x:c.ux,y:c.uy,key:'p3_crow',way:'bloom',z:.86,dy:60,gy:1,gl:'#ff9a2a',gr:140,hot:.1,sway:.03,d:.08,dur:3.9}),c.fx('gw_stele',{x:c.ux-1.3,y:c.uy,dur:3.6})); c.flash(GW.y,.07); }
     }
   },
   cancel:function(c){ if (c.gw) c.gw.dur=0; if (c.gwRush) c.gwRush.dur=0; (c.gwAll||[]).forEach(function(o){ if (o) o.dur=0; }); }
