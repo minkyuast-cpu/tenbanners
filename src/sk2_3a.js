@@ -2053,7 +2053,7 @@ X.kind('a3kz_lance', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) 
   var S = DS.SKILLS[DS.wiUlt('kizaru', big)], B = S.beats;
   K.reg('kizaru', big, { motion: big ? '빛칼과 빛탄으로 여섯을 오간 뒤 발차기' : '적 넷 사이를 왕복하며 빛탄을 쏘기',
     cast: function (c) {
-      con(c); c.dim(B[B.length - 1] + 2.0).sfx('thunder');
+      con(c); c.dim(B[B.length - 1] + (big ? -0.35 : 2.0)).sfx('thunder');
       c.optic = c.fx(big ? 'kz_sword' : 'kz_lens', { x: c.ux, y: c.uy, dx: c.dx < 0 ? -1 : 1, dur: B[0] + (big ? 0.04 : 0) });
       c.light(c.ux, c.uy, 20, '#ffe14a', 0.6, B[0]);
     },
@@ -2062,7 +2062,7 @@ X.kind('a3kz_lance', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) 
         c.hits(function (x, y) {
           if (c.heel) { c.heel.x = x; c.heel.y = y; }
           c.burst(x, y, ['#ffe14a', '#fffbe0'], c.lite ? 4 : 10, { spd: 90, up: 40, life: 0.5 });
-          c.light(x, y, 34, '#ffe14a', 0.7, 0.3); c.fx('a3kz_kick', { x: x, y: y, sd: c.dx < 0 ? -1 : 1, dur: 1.1 }); c.fx('kz_burst', { x: x, y: y, big: 1, dur: 1.15 }); c.fx('a3kz_mark', { x: x, y: y, big: 1, dur: 3.6 });
+          c.light(x, y, 34, '#ffe14a', 0.7, 0.3); c.fx('p3_trace', { x: x, y: y, key: 'p3_halo', cool: 3, keep: 0.3, em: '#ffe89a', rc: '#fff6c0', dur: 4 }); c.fx('w3_prop', { x: x, y: y, key: 'p3_relic', way: 'fall', z: 0.9, dy: 12, gy: 56, gl: '#ffd83a', gr: 130, hot: 0.16, em: '#fff0a0', d: 0.16, dur: 3.8 }); c.fx('a3kz_kick', { x: x, y: y, sd: c.dx < 0 ? -1 : 1, dur: 1.1 }); c.fx('kz_burst', { x: x, y: y, big: 1, dur: 1.15 }); c.fx('a3kz_mark', { x: x, y: y, big: 1, dur: 3.6 });
         }, 1); c.boom('boom').shake(0.36).stop(0.07).flash('#fffbe0', 0.08); K.G.buzz(c, [80, 40, 150]); return;
       }
       var q = c.ids && c.ids.length && c.pos(c.ids[0]);
