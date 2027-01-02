@@ -700,9 +700,10 @@ both('taku', function (big, S, B) {
 });
 
 
-'it_moon mn_path mg_steam rl_air rl_slam ts_slug md_rock md_boom ks_wall ks_bite ks_leap tt_rain sk_front nj_spin jr_drop jr_ball or_form or_form8 wv_rake dp_guns gb_cards bs_pounce kc_drop px_link f6_mseyes st_jump cl_drop jg_phoenix stark_axe stark_vent fn_volley ht_drops dk_twist au_scale ig_spin f6_brswarm jn_hover ch_petals bg_dome ak_school om_wall mr_rise ng_lamps nt_apple nt_split ar_draw dn_chatter sr_roll ky_peaks jb_horn f6_jbfleet sd_stars lt_book ry_apple sm_tiara st_wall jd_flag np_barrage jj_beam gb_rank cu_shatter xy_pike tk_drift'.split(' ').forEach(function (k) { F6.peek(k); });
+'it_moon mn_path mg_steam rl_air rl_slam ts_slug md_rock md_boom ks_wall ks_bite ks_leap tt_rain sk_front nj_spin jr_drop jr_ball or_form or_form8 wv_rake dp_guns gb_cards bs_pounce kc_drop px_link f6_mseyes st_jump cl_drop jg_phoenix stark_axe stark_vent fn_volley ht_drops dk_twist au_scale ig_spin f6_brswarm ch_petals bg_dome ak_school om_wall mr_rise ng_lamps nt_apple nt_split ar_draw dn_chatter sr_roll ky_peaks jb_horn f6_jbfleet sd_stars lt_book ry_apple sm_tiara st_wall jd_flag np_barrage jj_beam gb_rank cu_shatter xy_pike tk_drift'.split(' ').forEach(function (k) { F6.peek(k); });
 'mn_ball dp_shot gm_pop kc_bamf jj_dog lt_sand dn_run dp_nade gb_fall'.split(' ').forEach(function (k) { F6.peek(k, { soft: 1 }); });
 [['ig_mark', 0.72], ['au_mark', 0.78], ['nj_dome', 0.85], ['f6_bgfloor', 0.75], ['f6_chfloor', 0.75], ['jn_scar', 0.85], ['f6_htglass', 0.85]].forEach(function (k) { F6.peek(k[0], { soft: 1, h: 0, a: function () { return k[1]; } }); });      // 땅의 진한 무늬는 한 겹 옅게
+F6.peek('jn_hover', { last: 1, h: 0.85 });      // 창 일곱 내내 덮지 않고 마지막 창에서만 진하다
 F6.peek('px_net', { soft: 1, h: 0, a: function (p, t) { return 1 - 0.68 * u01((t - (p.last || 1.2) - 1) / 1); } });
 })();
 

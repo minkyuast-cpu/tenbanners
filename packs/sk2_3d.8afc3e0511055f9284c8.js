@@ -1065,7 +1065,7 @@ X.kind('d3jt_star', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
   K.reg('jotaro', big, { motion: big ? '시간을 멈추고 투사가 다섯 적에게 주먹' : '등 뒤의 푸른 투사가 주먹을 쏟아붓기',
     cast: function (c) {
       con(c); var d = c.dx >= 0 ? 1 : -1, a = c.jt = { hit: [], dir: d, sx: tx(c.ux) - d * 9, sy: tx(c.uy) - 2, stop: big };
-      c.dim(Z + (big ? 0.7 : 2.6)).sfx('dark').pose('sink', 0.25, 3).shake(0.08); K.G.buzz(c, [16, 30, 16]);
+      c.dim(Z + (big ? -0.3 : 2.6)).sfx('dark').pose('sink', 0.25, 3).shake(0.08); K.G.buzz(c, [16, 30, 16]);
       a.tx = tx(c.cx); a.ty = tx(c.cy) - 7; c.fx('jt_ground', { x: big ? c.ux : c.cx, y: big ? c.uy : c.cy, track: a, r: big ? 54 : 36, ring: big, trench: !big, c: C, dur: Z + (big ? 2.0 : 4.8) });
       c.fx('jt_stand', { x: c.ux, y: c.uy, track: a, ga: big ? 1 : 0.42, sc: big ? 1 : 0.86, dur: Z + 0.9 });
       c.fx('jt_rush', { x: c.ux, y: c.uy, track: a, c: C, dur: Z + (big ? 1.7 : 2.6) });
@@ -1082,6 +1082,7 @@ X.kind('d3jt_star', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
         an = Math.atan2(py - (a.sy - 12), px - a.sx); if (a.hit.length > 40) a.hit.shift(); a.hit.push({ t: now, x: px, y: py, a: an, big: L && first, n: big ? null : i });
         if (L && first) { a.fx = tx(x); a.fy = tx(y); a.ka = Math.atan2(y - c.uy, x - c.ux); } if (first && !big) { a.tx = tx(x); a.ty = tx(y) - 7; } first = false;
       }, big ? 5 : 3);
+      if (L && big) c.fx('p3_jt_shower', { x: c.ux, y: c.uy, track: a, d: 0.15, dur: 4.5 });
       if (L) { var jx = big ? c.ux : a.fx != null ? (a.fx - 8) / 16 : c.cx, jy = big ? c.uy : a.fy != null ? (a.fy - 8) / 16 : c.cy, js = c.dx < -0.05 ? -1 : 1; c.fx('d3jt_star', { x: jx, y: jy, track: a, R: big ? 72 : 60, fin: 0.72, dur: 5.1 }); c.fx('d3jt_star', { x: jx, y: jy, L: 1, up: 1, track: a, s: js, R: big ? 72 : 60, big: big, fin: 0.72, dur: 2.0 }); c.at(0.72, function (c2) { if (a.cancel) return; c2.boom('quakeHit').shake(0.42).stop(0.07).flash(JT.w, 0.07); K.G.buzz(c2, [90, 40, 160]); }); }
       if (L) { a.end = now; c.hits(function (x, y) { c.burst(x, y, [JT.b, JT.w], c.lite ? 3 : 7, { spd: 80, up: 30, life: 0.45 }); }, 5); c.boom('punch').shake(big ? 0.42 : 0.32).stop(0.07).flash(JT.w, 0.07).light(c.cx, c.cy, 40, JT.b, 0.7, 0.4); K.G.buzz(c, [70, 30, 140]); c.at(0.2, function (c2) { c2.boom('quakeHit'); }); if (!big) [0.3, 0.55, 0.8].forEach(function (d) { c.at(d, function (c2) { if (!a.cancel) { c2.sfx('hit').shake(0.07); K.G.buzz(c2, 12); } }); }); return; }
       c.shake(big ? 0.12 : 0.05 + 0.006 * i); if (big || i % 2 === 0) { c.sfx('hit'); K.G.buzz(c, big ? 22 : 12); }
@@ -1844,7 +1845,7 @@ K.w3.P.edneedle = function () {      // 길 끝에 꽂힌 커다란 은빛 바�
   var S = DS.SKILLS[DS.wiUlt('endorsi', big)], B = S.beats, FIN = big ? B[1] : B[0] + 0.32;
   K.reg('endorsi', big, { motion: big ? '빛 바늘로 꿰뚫고 되돌아오며 실 당기기' : '하얀 빛 바늘로 줄을 꿰뚫기',
     cast: function (c) {
-      QE.open(c); c.dim(FIN + 1.8).sfx('charge'); K.G.buzz(c, [14, 30, 14]); c.edo = [c.ux, c.uy];
+      QE.open(c); c.dim(FIN + (big ? -0.3 : 1.8)).sfx('charge'); K.G.buzz(c, [14, 30, 14]); c.edo = [c.ux, c.uy];
       c.edp = [c.fx('ed_seam', { x: c.ux, y: c.uy, a: c.a0, len: 5.4 * 16, rev: big, q: 1, d: FIN, dur: 4.6 }), c.fx('ed_shine', { x: c.ux, y: c.uy, a: c.a0, open: 1, dur: Math.max(0.2, B[0] - 0.05) })];
       c.edp[3] = c.fx('d3ed_quilt', { x: c.ux, y: c.uy, a: c.a0, len: 5.4 * 16, rev: big, big: big, pull: FIN - B[0] + 0.1, d: Math.max(0, B[0] - 0.1), dur: FIN - B[0] + 0.1 + 4.6 });
       c.edp[2] = c.fx('ed_trail', { x: c.ux, y: c.uy, a: c.a0, len: 5.4 * 16, at: B, big: big, dur: FIN + 1.0 });
@@ -1857,6 +1858,7 @@ K.w3.P.edneedle = function () {      // 길 끝에 꽂힌 커다란 은빛 바�
       var E = [], o = c.edo || (c.edo = [c.ux, c.uy]);
       c.hits(function (x, y) { E.push([tx(x), tx(y) - 7]); c.burst(x, y, [ED.w, ED.l], c.lite ? 2 : 5, { spd: 60, up: 30, life: 0.4 }); }, 6);
       if (L) c.at(big ? 0.3 : 0.5, function (c2) { if (c.edx) return; var nd = c2.fx('w3_prop', { x: o[0] + cos(c.a0) * 6.1, y: o[1] + sin(c.a0) * 6.1, key: 'edneedle', way: 'fall', z: big ? 0.92 : 0.8, dy: 7, flip: cos(c.a0) < -0.05, tilt: cos(c.a0) < -0.05 ? -0.16 : 0.16, hot: 0.5, gl: '#ff9ad8', gr: 84, em: '#ffd0ec', dur: 3.7 }); if (c.edp) c.edp.push(nd); c2.at(0.2, function (c3) { c3.sfx('sword').shake(0.2); K.G.buzz(c3, 40); }); });
+      if (L && big) { var er = c.fx('p3_ed_rain', { x: o[0] + cos(c.a0) * 2.9, y: o[1] + sin(c.a0) * 2.9 - 0.3, c: c, d: 0.6, dur: 3.9 }); if (c.edp) c.edp.push(er); [0.9, 1.3, 1.7].forEach(function (d) { c.at(d, function (c2) { if (!c.edx) { c2.sfx('sword').shake(0.1); K.G.buzz(c2, 16); } }); }); }
       if (L) c.at(big ? 0.08 : 0.34, function (c2) { if (c.edx) return; var bw = c2.fx('d3ed_bow', { x: o[0] + cos(c.a0) * 2.9, y: o[1] + sin(c.a0) * 2.9, big: big, v: Math.abs(sin(c.a0)), dur: 1.75 }); if (c.edp) c.edp.push(bw); });
       c.fx('ed_shine', { x: o[0], y: o[1], a: c.a0, len: 5.4 * 16, E: E, rev: i > 0, fin: L, dur: L ? 0.8 : 0.5 });
       c.boom(L ? 'slam' : 'slash').shake(L ? 0.34 : 0.16).stop(L ? 0.07 : 0.03); K.G.buzz(c, L ? [70, 30, 130] : 26); if (L) c.flash(ED.l, 0.06).light(c.cx, c.cy, 40, ED.p, 0.6, 0.4);

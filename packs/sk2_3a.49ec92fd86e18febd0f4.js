@@ -821,7 +821,7 @@ X.kind('a3ak_erupt', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) 
 [false, true].forEach(function (big) {
   var B = DS.SKILLS[DS.wiUlt('akainu', big)].beats;
   K.reg('akainu', big, { motion: big ? '용암 주먹을 하늘로 쏘아 떨어뜨리기' : '땅을 두 번 쳐 용암 바다 만들기',
-    cast: function (c) { con(c); c.dim(B[B.length - 1] + 0.8).castPose('#ff5a1f').sfx('fire'); c.aks = c.dx < 0 ? -1 : 1;
+    cast: function (c) { con(c); c.dim(B[B.length - 1] + (big ? -0.35 : 0.8)).castPose('#ff5a1f').sfx('fire'); c.aks = c.dx < 0 ? -1 : 1;
       c.fx('ak_fist', { x: c.ux, y: c.uy, s: c.aks, dur: B[0] + 0.03 }); K.G.buzz(c, [14, 40, 14, 40, 14]);
       if (!c.calm) c.pose('hop', B[0], 3); },
     beat: function (c, i, L) {
@@ -834,6 +834,7 @@ X.kind('a3ak_erupt', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) 
       }, 8);
       if (pts.length) c.fx('ak_slag', { x: c.ux, y: c.uy, pts: pts, dur: 0.34 });
       if (big && i === 1) { c.hail = c.fx('ak_hail', { x: c.ux, y: c.uy, dur: B[2] - B[1] }); }
+      if (L && big) { c.fx('p3_ak_rain', { x: c.ux, y: c.uy, d: 0.5, dur: 4.2 }); [0.9, 1.5, 2.1, 2.7].forEach(function (d) { c.at(d, function (c2) { c2.sfx('fire').shake(0.14); K.G.buzz(c2, 22); }); }); }
       if (L) { c.fx('a3ak_erupt', { x: c.ux, y: c.uy, R: big ? 78 : 68, big: big, dur: 4.7 }); c.fx('a3ak_erupt', { x: c.ux, y: c.uy, L: 1, up: 1, R: big ? 78 : 68, big: big, dur: 4.7 }); }
       c.light(c.ux, c.uy, 44, fire, 0.7, 0.4); if (i) c.stop(L ? 0.08 : 0.04).flash(hot, L ? 0.08 : 0.04); if (L) c.wash(fire, 0.08, 0.6);
       if (!c.calm) c.pose(i === 1 ? 'sink' : 'hop', 0.3, 3);
@@ -1056,12 +1057,13 @@ X.kind('a3kd_ryu', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
   K.reg('kaido', big, { motion: big ? '용이 되어 불을 뿜다 하늘에서 내리꽂기' : '내리찍고 푸른 용이 되어 불 뿜기',
     cast: function (c) {
       con(c); var s = c.dx < 0 ? -1 : 1; c.ks = s;
-      c.dim(B[0] + 1.4).castPose(KD.b).sfx('thunder').wash(KD.d, 0.08, B[0]); if (!c.calm) c.pose('hop', B[0], 4); K.G.buzz(c, [12, 60, 12, 60, 12, 60, 12]);
+      c.dim(B[0] + (big ? -0.35 : 1.4)).castPose(KD.b).sfx('thunder').wash(KD.d, 0.08, B[0]); if (!c.calm) c.pose('hop', B[0], 4); K.G.buzz(c, [12, 60, 12, 60, 12, 60, 12]);
       c.fx('kd_club', { x: c.ux, y: c.uy, uid: c.u.id, s: s, hit: B[0], dur: B[0] + 0.35 });
     },
     beat: function (c) {
       var s = c.ks || 1;
       c.fx('kd_quake', { x: c.ux + s * 0.5, y: c.uy, dur: 2.8 }); c.fx('kd_dust', { x: c.ux, y: c.uy, s: s, dur: 1.1 });
+      if (big) c.fx('p3_kd_twister', { x: c.ux, y: c.uy, d: 0.1, dur: 4.6 });      // 그림은 sk2_3e 의 p3_ 조각
       c.at(0.18, function (c2) { c2.fx('a3kd_ryu', { x: c.ux, y: c.uy, R: big ? 76 : 66, s: s, big: big, dur: 4.7 }); c2.fx('a3kd_ryu', { x: c.ux, y: c.uy, L: 1, up: 1, R: big ? 76 : 66, s: s, big: big, dur: 2.45 }); c2.sfx('shout'); c2.at(1.0, function (c3) { c3.sfx('fireRoar').shake(0.3); K.G.buzz(c3, [60, 20, 60, 20, 120]); }); });
       c.hits(function (x, y) { c.burst(x, y, [KD.b, KD.y, KD.d], c.lite ? 2 : 5, { spd: 60, up: 40, life: 0.4 }); }, 8);
       c.boom('quakeHit').sfx('thunderBig').flash(KD.w, 0.09).shake(0.42).stop(0.08).light(c.ux, c.uy, 44, KD.b, 0.7, 0.5); K.G.buzz(c, [90, 40, 160]);

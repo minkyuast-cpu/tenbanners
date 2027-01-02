@@ -963,7 +963,7 @@ kind('c4yd_calm', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {  
     cast: function (c) { start(c, '#7aff8a', 'sink'); c.sfx('magic'); var s = c.dx < -0.01 ? -1 : 1, P = []; c.ydIds = [];
       c.who(false, function (tx, ty, j, u) { P.push([tx * 16 + 8, ty * 16 + 8]); var w = u && c.V.vu[u.id]; if (w && !c.calm) { if (!w.skp) c.V.skPoses.push(w); w.skp = { k: 'rise', t: 0, dur: Z + 0.12, amp: big ? 15 : 12, dx: 0, dy: 0, ox: 0, oy: 0 }; c.ydIds.push(u.id); } }, 8);
       c.ydAll = [c.fx('c4yd_rocks', { x: c.ux, y: c.uy, pts: P, big: big, hit: Z, dur: Z + 0.7 }), c.fx('sk2_say', { x: c.ux, y: c.uy, tid: c.u.id, lx: c.ux, ly: c.uy, T: '음…', s: s, c: ['#0a3a14', '#f0fff0', '#0a3a14'], dur: Math.min(0.7, Z - 0.05) })];
-      if (big) c.ydAll.push(c.fx('c4yd_isle', { x: c.ux, y: c.uy, hit: Z, dur: Z + 2.6 })); K.G.buzz(c, 12); },
+      if (big) c.ydAll.push(c.fx('c4yd_isle', { x: c.ux, y: c.uy, hit: Z, dur: Z + 1.1 })); K.G.buzz(c, 12); },
     beat: function (c, i, L) { var k; c.ydAll = c.ydAll || [];
       if (L) { for (k = 0; k < 2; k++) c.ydAll.push(c.fx('c4yd_calm', { x: c.ux, y: c.uy, big: big, back: !k, L: k, d: 0.15, dur: big ? 5 : 4.2 })); c.boom('quakeHit').boom('slam').flash('#c8ffd0', 0.05).stop(0.08); K.G.buzz(c, [80, 40, 150]); }
       else { c.hits(function (tx, ty) { c.ring(tx, ty + 0.2, 15, '#7aff8a', { dur: 0.45, w: 2.4 }); }, 8); K.G.buzz(c, 24); }
