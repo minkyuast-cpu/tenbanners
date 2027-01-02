@@ -259,12 +259,13 @@ function open() {
     var pick=record(selected), move=moved[0];
     var change=flip || move && (moved.length===1?move.g+'대 · '+spot(move.from)+' → '+spot(move.to):moved.length+'명의 자리를 바꿨어요.');
     var repeat=D.fiveShift(last,diff);
+    if(repeat)change=repeat.length===2?repeat[0]+'대 ↔ '+repeat[1]+'대':move.g+'대 · '+spot(move.to);
     var who=pick?'<b>'+U.esc(label(pick))+' · '+D.CLASSES[pick.c.cls].name+'</b>':'';
     if(history && history.focus===selected && pick && (history.loss || history.peak))
       who='<button type="button" data-fv="period">'+who+'<span>'+openingLabel+'</span></button>';
     h+='</div><div class="fv-line fv-pick'+(move || pick?'':' fv-tip')+'">'+(pick?who+
       (current(selected)?button('out','편성에서 빼기'):'<span>'+(team.length===5?'교체할 자리 선택':'자리를 골라 주세요')+'</span>'):
-      move?(repeat?'<button type="button" data-fv="repeat"><b>'+move.g+'대 · '+spot(move.to)+'</b><span>지난 지휘로 재대결 〉</span></button>':
+      move?(repeat?'<button type="button" data-fv="repeat"><b>'+change+'</b><span>지난 지휘로 재대결 〉</span></button>':
         '<span>'+change+'</span>')+button('restore','이전 배치',false,writing):
       '<span>맹주를 끌거나, 맹주와 옮길 칸을 차례로 누르세요.</span>')+'</div>';
     var d=drills[drill], pinned=rematch && rematch.practice;
@@ -323,8 +324,14 @@ function open() {
       !team.length?'출전할 맹주를 골라 주세요.':registered?'다른 사람도 이 진형에 도전할 수 있어요.':'등록하면 맹주의 모습과 장비, 능력, 배치와 작전을 공개해요.');
     if(lastDrill && placing)hint=drills[drill].name+' · 연습전에서 지난 판과 비교해 보세요.';
     if(retry)hint=retry.practice?'같은 상대 · 첫 배치와 '+plans[retry.plan]+' 유지':retry.foe+' · '+plans[retry.plan]+' 상대 재도전';
-    if(placing && selected && lastMatch() && current(selected))hint=selected===lastMatch().shift?
-      '첫 탈락 '+selected+'대 · 빈칸으로 옮겨 지난 지휘로 겨뤄 보세요.':selected+'대 선택 · 칸을 누르거나 다른 맹주를 끌어 보세요.';
+    var last=placing && selected && lastMatch();
+    if(last && current(selected)){
+      hint=selected+'대 선택 · 칸을 누르거나 다른 맹주를 끌어 보세요.';
+      if(selected===last.shift)hint='첫 탈락 '+selected+'대 · 빈칸으로 옮겨 지난 지휘로 겨뤄 보세요.';
+      var diff=last.exits && selected===last.focus && D.fiveMoves(last,team);
+      if(diff && !diff.length)
+        hint='첫 탈락 '+selected+'대 · 동료를 눌러 자리를 맞바꿔 보세요.';
+    }
     foot.innerHTML='<small role="status">'+U.esc(hint)+'</small><div>'+
       button('test',trial?team.length+' 대 '+team.length+' 체험전':retry && retry.practice?'새 연습':'연습전',trial,!team.length)+
       (retry?button('retry',retry.practice?'같은 상대':'다시 도전',true,!team.length):'')+

@@ -162,9 +162,15 @@ D.fiveMoves=function(last,team) {
   }
   return moves;
 };
-// 한 명 더 살리기에서 고전한 첫 탈락자만 빈칸으로 옮긴 판. 두 명의 교환이나 명단 변경은 제외한다.
+// 지난 지휘로 비교할 맹주를 첫 탈락자부터 돌려준다. 구출은 빈칸 한 곳,
+// 패배는 그 사람과 동료 한 명이 서로의 칸을 정확히 바꾼 경우에 한한다.
 D.fiveShift=function(last,moves){
-  return !!(last && last.shift && moves && moves.length===1 && moves[0].g===last.shift);
+  if(!last || !moves)return null;
+  if(last.shift && moves.length===1 && moves[0].g===last.shift)return [last.shift];
+  if(!last.exits || moves.length!==2)return null;
+  var a=moves[0], b=moves[1];
+  if(a.to!==b.from || b.to!==a.from || (a.g!==last.focus && b.g!==last.focus))return null;
+  return [last.focus,a.g===last.focus?b.g:a.g];
 };
 // 복기에는 전투 객체와 상대 명단을 보관하지 않는다.
 function site(b,u,detail) {
@@ -232,7 +238,13 @@ function review(b,mine,foe,turns,peaks,trace,lastLoss,best) {
       end.grade=turn.grade;
     }
   }
-  return {lost:lost, shift:shift, together:lost && fall && fall.tie, opening:trace.opening(), left:left, end:end, focus:focus, peak:peak, loss:loss, closing:peak && recent, compared:tracked && trace.compare(b.tick,tracked),
+  // 맞바꾸기 전 동료의 탈락 시각도 필요하다. 같은 틱의 공동 탈락은 지목하지 않는다.
+  var exits=null, opening=trace.opening();
+  if(focus && mine.length===5 && foe.length===5 && turns.length && opening){
+    exits={};
+    mine.forEach(function(u){exits[u.generation]=u.dead?u.deadT:null;});
+  }
+  return {lost:lost, exits:exits, shift:shift, together:lost && fall && fall.tie, opening:opening, left:left, end:end, focus:focus, peak:peak, loss:loss, closing:peak && recent, compared:tracked && trace.compare(b.tick,tracked),
     attacker:attacker && attacker.generation, time:first?first.deadT:fall && fall.tick/20, casts:first && b.ults[first.id], outcome:outcomes[b.win], survivors:survivors, seconds:b.t,
     places:mine.map(function(u){return {g:u.generation,p:u.slot};}), turns:turns};
 }
@@ -400,7 +412,7 @@ function targetChange(before,after,moved){
   return change;
 }
 // 같은 다섯 자리를 다시 짠 판에서만 첫 지휘 이전을 비교한다. 양 팀에서 변화가 가장 큰 한 명씩.
-function openingNote(before,after,moves) {
+function openingNote(before,after,moves,pair) {
   if(!before || !after)return '';
   function stat(hit){return hit?Object.keys(hit.by).length+'명 · '+amount(hit.damage):'0명 · 0';}
   // 한 명만 옮겼다면 양쪽 최대 변화와 별도로 그 맹주가 치른 대가도 비교한다.
@@ -414,6 +426,11 @@ function openingNote(before,after,moves) {
     });
     if(!top || (side==='ally' && +top===moved))return '';
     var old=a[top], now=b[top];
+    // 교환한 두 맹주의 수치는 위 표에 있다. 새 협공이 붙은 경우에만 풀어 쓴다.
+    if(side==='ally' && pair && pair.indexOf(+top)>=0){
+      var extra=assist(side,old,now);
+      return extra?'<div>우리 '+top+'대'+extra+'</div>':'';
+    }
     var summary='<div>'+label+' '+top+'대　'+stat(old)+' → '+stat(now)+'</div>';
     return summary+assist(side,old,now);
   }
@@ -484,7 +501,7 @@ function changes(now,last,from) {
       '<strong>'+(saved.orders?'이긴':moves.length?'직전':'앞선')+' 배치로 돌아가기 〉</strong></span>'+
       '<span aria-hidden="true">'+map+'</span></button>';
   }
-  var opening=moves && moves.length?openingNote(last.opening,now.opening,moves):'';
+  var opening=moves && moves.length?openingNote(last.opening,now.opening,moves,moves.length===2 && D.fiveShift(last,moves)):'';
   var n=Math.min(last.turns.length,now.turns.length), i=firstChange(now,last);
   if(i>=0){
     var prev=last.turns[i], turn=now.turns[i];
@@ -645,6 +662,18 @@ function finishLine(b,guest) {
   return line+'<br>체력 비율 합　우리 '+pct(us.hp)+' : 상대 '+pct(them.hp);
 }
 // 한 사람을 살리고도 팀이 더 많이 쓰러질 수 있다. 이동한 맹주와 팀의 실제 결과를 같이 보여 준다.
+function swapNote(last,now,mine,pair) {
+  function record(opening,g,t){
+    var hit=D.fiveOpening(opening,g);
+    return '<div>'+hit.count+'명 · '+amount(hit.received)+'<small>'+(t==null?'생존':t.toFixed(1)+'초 탈락')+'</small></div>';
+  }
+  return '<div class="fv-swap"><b>첫 '+FIRST/20+'초 · 공격한 맹주 수와 받은 피해</b>'+
+    '<div class="fv-sides"><strong>교환</strong><strong>지난 판</strong><strong>이번 판</strong>'+
+    pair.map(function(g){
+      var u=mine.find(function(m){return m.generation===g;});
+      return '<b>'+g+'대</b>'+record(last.opening,g,last.exits[g])+record(now.opening,g,u.dead?u.deadT:null);
+    }).join('')+'</div></div>';
+}
 function shiftNote(last,now,mine) {
   var u=mine.find(function(m){return m.generation===last.shift;});
   function when(t){return (Math.round(t*20)/20).toFixed(1)+'초 탈락';}
@@ -665,11 +694,14 @@ function result(b,mine,foe,opt,next,now,retry,back,goal,shifted) {
           '<b>'+amount(b.heal[u.id])+'</b><b>'+b.guards[u.id]+'</b></div>';
       }).join('')+'</section>';
   }
+  var moved='';
+  if(shifted && shifted.length===1)moved=shiftNote(opt.last,now,mine);
+  if(shifted && shifted.length===2 && now.opening)moved=swapNote(opt.last,now,mine,shifted);
   U.A(win?'win':'open');
   return '<div class="fv-report"><h2>'+(draw?'무승부':win?'승리':'패배')+'</h2><p>'+
     finishLine(b,opt.guest)+'</p>'+
     '<div class="fv-score"><b>정확한 지휘 '+st.perfect+'회</b><span>막은 피해 '+amount(st.blocked)+'</span><span>추가 피해 '+amount(st.extra)+'</span></div>'+
-    (shifted?shiftNote(opt.last,now,mine):'')+rescueNote(goal,mine,next)+(now?trialNote(now,next):'')+retryLine(retry,back)+(opt.guest?'':returnPoints(now,retry,back))+previousLine(back)+(now?reportDiff(b,mine,foe,now,opt.last,opt.restored||'지난 판',opt.branch):'')+
+    moved+rescueNote(goal,mine,next)+(now?trialNote(now,next):'')+retryLine(retry,back)+(opt.guest?'':returnPoints(now,retry,back))+previousLine(back)+(now?reportDiff(b,mine,foe,now,opt.last,opt.restored||'지난 판',opt.branch):'')+
     '<div class="fv-stats"><span>맹주</span><b>피해</b><b>회복</b><b>방어</b></div>'+
     stats(mine,'우리 진형',false)+stats(foe,opt.foe,true)+'</div>'+
     '<footer><button class="btn" data-close>돌아가기</button>'+
@@ -789,9 +821,13 @@ D.fiveField=function(a,b,opt,resume) {
     return {el:el, life:el.querySelector('strong'), charge:el.querySelector('small'),
       tag:el.querySelector('b'), solo:false, label:el.getAttribute('aria-label'), crowd:0, bar:el.querySelector('i'), power:el.querySelector('em'), u:battle.sim.byId[el.dataset.fighter]};
   });
-  // 배치만 바꿔 본 맹주의 체력은 협공이 끊겨도 추적한다.
-  var follow=shifted && cells.find(function(c){return c.u.side===side && c.u.generation===same.shift;});
-  if(follow)follow.el.classList.add('fv-follow');
+  // 맞바꾼 두 맹주의 체력은 협공이 끊겨도 함께 추적한다.
+  if(shifted)cells.forEach(function(c){
+    if(c.u.side!==side || shifted.indexOf(c.u.generation)<0)return;
+    c.follow=true;
+    c.el.classList.add('fv-follow');
+    if(c.u.generation!==shifted[0])c.el.classList.add('fv-partner');
+  });
   var state={battle:battle,view:V,abort:function(){o.close();}};
   o.five=state;
   var peak=same && same.peak, duel=same && same.end;
@@ -867,7 +903,7 @@ D.fiveField=function(a,b,opt,resume) {
     }
     if(!ledger){
       ledger=document.createElement('div');
-      ledger.className='fv-exchange';
+      ledger.className='fv-exchange'+(opt.plan===4?' fv-delayed':'');
       pad.prepend(ledger);
     }
     var span=rule.rally/20;
@@ -885,7 +921,9 @@ D.fiveField=function(a,b,opt,resume) {
     if(!past || past.sec!==gate/20)repeat=false;
     wonOrder=won && won[round]?shortOrder(won[round]):'';
     // 같은 배치와 같은 지휘로 돌아온 판만 짚는다. 맞대결과 첫 탈락자 복기를 우선한다.
-    showExchange(replay && past && past.exchange);
+    // 지휘가 같으면 지금 교전이 끝날 때까지 같은 시각의 지난 판 수치를 옆에 둔다.
+    // 다른 수를 둔 순간에는 이전 판의 표를 곧바로 거둔다.
+    if(!replay || battle.tick>=lastUntil)showExchange(replay && past && past.exchange);
     var fall=replay && past && past.fall;
     risk=fall && !fall.tie && !(duel && duel.sec===past.sec) &&
       cells.find(function(c){return c.u.side===side && c.u.generation===fall.g;});
@@ -962,6 +1000,7 @@ D.fiveField=function(a,b,opt,resume) {
     if(el.dataset.phase!==state)el.dataset.phase=state;
   }
   function showClash(on){
+    if(!on && shownTick>=0 && replay)showExchange(past && past.exchange);
     if(on!==(shownTick>=0))pad.classList.toggle('fv-show',on);
     if(!on){shownTick=-1;return;}
     if(shownTick===battle.tick)return;
@@ -974,7 +1013,7 @@ D.fiveField=function(a,b,opt,resume) {
   function labelFighter(c){
     var info=c.solo?' · '+c.life.textContent+(c.u.ult?' · '+c.charge.textContent:''):'';
     if(!c.solo){
-      var show=c.crowd || (c===follow && !c.u.dead);
+      var show=c.crowd || (c.follow && !c.u.dead);
       put(c.life,show?c.hp+'%':'');
       if(show)info+=' · 체력 '+c.hp+'%';
     }
@@ -1047,7 +1086,7 @@ D.fiveField=function(a,b,opt,resume) {
         }
         c.hp=pct; c.bar.style.width=pct+'%'; c.el.classList.toggle('down',pct===0);
         // 공격자 수가 그대로여도 추가 피해나 회복을 바로 표시한다.
-        if((c.crowd || c===follow) && !solo)labelFighter(c);
+        if((c.crowd || c.follow) && !solo)labelFighter(c);
       }
       if(power!==c.uc){c.uc=power; c.power.style.width=power+'%';}
       var g=battle.active(c.u.side), stance=g && g.grade>1?g.grade:0;
