@@ -36,10 +36,10 @@ module.exports=async function(page,shot,L) {
   await cls.selectOption('mon');
   A((await ids()).length===39 && await ev(()=>document.querySelector('[data-person=heojun] em').textContent==='책 스물다섯 권과 큰 약탕관으로 약 달이기'),'신관의 각성 동작과 병과');
   await shot('mon');
-  await input.fill('아홉 첩 반상');
-  A((await ids()).join()==='janggeum' && await ev(()=>document.querySelector('[data-person=janggeum] em').textContent==='아홉 첩 반상을 차리기'),'끝동작으로 찾기');
+  await input.fill('수라상 차리기');
+  A((await ids()).join()==='janggeum' && await ev(()=>document.querySelector('[data-person=janggeum] em').textContent==='병풍 앞에 수라상 차리기'),'끝동작으로 찾기');
   await tap(shelf+'[data-pin=janggeum]');
-  await input.fill('약을 다섯 번');
+  await input.fill('약탕관으로 약');
   await tap(shelf+'[data-person=heojun]');
   await page.waitForFunction(()=>pairShots.some(x=>x[0]==='w_heojun_x'));
   A(await ev(()=>pairShots.slice(-2).map(x=>x[0]).join()==='w_janggeum_x,w_heojun_x' && document.querySelector('.sg-pair [data-aw]').textContent==='기본 보기') && await fit(),'각성부터 바로 나란히 본다');
