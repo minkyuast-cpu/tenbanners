@@ -45,6 +45,7 @@ function mini(team) {
 function open() {
   var s=D.G.save, book=D.fiveBook(s), trial=!book.length, team=trial?sample({jobs:['inf','cav','arc','mag','cle'],slots:[1,3,5,12,9],pick:.13}):D.fiveTeam(s);
   if (trial) book=team.slice();
+  var openingLabel='첫 4초 위치와 피해 보기';
   var choice=0, plans=['','자동 방어','패링','돌파','엇박 돌파'];
   var drill=0, tactical=false, wins=[[],[]], cleared=wins[0], opponentsByDrill=[], rematch=null, lastDrill=null;
   var selected=0, tab='place', progress=false, writing=false, message='', list=N.rows(), loaded=false, show=12;
@@ -179,7 +180,7 @@ function open() {
       '<p>진 판과 같은 배치로 다시 도전하면 지휘 버튼 위에 지난 판 맹주끼리 주고받은 피해가 떠요. 직후에 많이 맞았다면 패링, 많이 때렸다면 돌파, 그 다음에 많이 때렸다면 엇박 돌파를 노려 보세요. 지휘를 바꾸면 그 뒤의 수치는 숨겨요.</p>'+
       '<p>지휘 직전 내 맹주 위에 ‘3명 집중’이 뜨면 최근 1초 동안 상대 맹주 세 명에게 맞았다는 뜻이에요. 상대 아래에 ‘3명 협공’이 뜨면 우리 맹주 세 명이 그 상대를 때린 거예요. 얇은 노란 줄은 필살기 준비 정도예요. 지휘 직전에 85% 이상 찬 맹주에게 금빛 별이 떠요. 패링과 돌파가 이어지는 동안 가장 많이 막거나 추가 피해를 가장 많이 준 맹주에게 그 수치가 떠요. 한쪽에 맹주가 한 명만 남으면 얼굴 옆에 체력과 필살기 준비 정도가 숫자로 나와요.</p>'+
       '<p>푸른 칸이나 자동 방어는 3.5초 안에 맞는 첫 한 방을 35% 줄여요. 너무 일찍 누르거나 늦으면 실패해요.</p>'+
-      '<p>연습전과 등록전에서 지면 먼저 쓰러진 맹주가 지휘 직후 2.5초 동안 가장 크게 다친 때를 짚어 줘요. 두 번 이상 맞아 최대 체력의 10% 이상을 잃었을 때만 나와요. 상대의 출발 칸에는 그때 각 맹주가 직접 준 피해가 나와요. 맹주를 끌면 지난 판 첫 4초에 그 맹주가 누구에게 얼마나 맞았는지 보여요. 한 명만 옮겨 다시 싸우면 그 맹주가 처음에 주고받은 피해를 비교해요. 같은 맹주들의 자리를 바꾸고 지면 결과에서 직전 배치를 다시 불러올 수 있어요. 먼저 쓰러진 맹주의 이름을 누르면 첫 4초와 고비를 번갈아 볼 수 있어요. 먼저 쓰러진 맹주가 크게 다친 시각이 다가오면 얼굴에 금빛 테가 생겨요. 지난 판 마지막 지휘 때 한 명씩 남았다면 같은 시각에 같은 둘이 남았을 때 지난 지휘와 상대가 끝까지 남긴 체력을 보여 줘요.</p>'+
+      '<p>연습전과 등록전에서 지면 먼저 쓰러진 맹주가 지휘 직후 2.5초 동안 가장 크게 다친 때를 짚어 줘요. 두 번 이상 맞아 최대 체력의 10% 이상을 잃었을 때만 나와요. 상대의 출발 칸에는 그때 각 맹주가 직접 준 피해가 나와요. 맹주를 누르거나 끌면 지난 판 첫 4초 동안 누구에게 얼마나 맞았는지 보여요. 작은 지도는 4초에 그 맹주를 중심으로 본 모습이에요. 십자 안의 세모는 바로 붙은 적이고 네모는 아군이에요. 한 명만 옮겨 다시 싸우면 위치와 포위가 어떻게 바뀌었는지, 처음에 주고받은 피해가 얼마인지 비교할 수 있어요. 같은 맹주들의 자리를 바꾸고 지면 결과에서 직전 배치를 다시 불러올 수 있어요. 먼저 쓰러진 맹주의 이름을 누르면 첫 4초와 고비를 번갈아 볼 수 있어요. 먼저 쓰러진 맹주가 크게 다친 시각이 다가오면 얼굴에 금빛 테가 생겨요. 지난 판 마지막 지휘 때 한 명씩 남았다면 같은 시각에 같은 둘이 남았을 때 지난 지휘와 상대가 끝까지 남긴 체력을 보여 줘요.</p>'+
       '<p>양쪽의 공격 피해는 '+D.FIVE_BATTLE.heat+'초마다 2배, 3배로 커져요. 다음 배율과 남은 시간은 화면 위에서 확인하세요. 상대를 모두 쓰러뜨리면 승리해요. 90초가 지나면 살아남은 맹주 수, 남은 체력 비율의 합 순으로 겨뤄요. 개인전 점수와 본편은 그대로예요.</p></details>';
   }
   function lastMatch(){return rematch?rematch.last:lastDrill;}
@@ -222,7 +223,9 @@ function open() {
       striker=null;
       title='지난 판 첫 4초 · 우리 '+g+'대<br>'+(detail.count?detail.count+'명에게 '+compact(detail.received)+' 받음':'받은 피해 없음')+' · '+(detail.dealt?compact(detail.dealt)+' 줌':'준 피해 없음');
     }
-    return '<div class="fv-strike">'+title+'</div>'+
+    var head='<div class="fv-strike">'+title+'</div>';
+    var spot=g && D.fiveCloseup(last.opening,g);
+    return (spot?'<div class="fv-glance">'+spot+head+'</div>':head)+
       '<small>상대</small><div class="fv-scout fv-hits'+(g?' fv-start':'')+'">'+foe.map(function(m){
         var hit=detail && detail.by[m.g], label='';
         if(hit){
@@ -257,7 +260,7 @@ function open() {
     var change=flip || move && (moved.length===1?move.g+'대 · '+spot(move.from)+' → '+spot(move.to):moved.length+'명의 자리를 바꿨어요.');
     var who=pick?'<b>'+U.esc(label(pick))+' · '+D.CLASSES[pick.c.cls].name+'</b>':'';
     if(history && history.focus===selected && pick && (history.loss || history.peak))
-      who='<button type="button" data-fv="period">'+who+'<span>첫 4초 보기</span></button>';
+      who='<button type="button" data-fv="period">'+who+'<span>'+openingLabel+'</span></button>';
     h+='</div><div class="fv-line fv-pick'+(move || pick?'':' fv-tip')+'">'+(pick?who+
       (current(selected)?button('out','편성에서 빼기'):'<span>'+(team.length===5?'교체할 자리 선택':'자리를 골라 주세요')+'</span>'):
       move?'<span>'+change+'</span>'+button('restore','이전 배치',false,writing):
@@ -388,7 +391,7 @@ function open() {
       if(!map || !last || selected!==last.focus)return;
       var start=!map.querySelector('.fv-start');
       map.innerHTML=scout(last,start?selected:0);
-      b.querySelector('span').textContent=!start?'첫 4초 보기':last.peak?last.peak.sec+'초 지휘 뒤 보기':'탈락 직전 보기';
+      b.querySelector('span').textContent=!start?openingLabel:last.peak?last.peak.sec+'초 지휘 뒤 보기':'탈락 직전 보기';
       return;
     }
     if(k===tab)return;
