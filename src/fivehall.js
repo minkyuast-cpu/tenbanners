@@ -237,13 +237,13 @@ function open() {
   }
   function opponentView(last){
     if(!last)return preview();
-    var g=selected!==last.focus && current(selected)?selected:0;
+    var g=selected!==last.focus && current(selected)?selected:last.shift || 0;
     return '<section class="fv-history">'+scout(last,g)+'</section>';
   }
   function spot(p){return ranks[Math.floor(p/5)]+' '+(p%5+1)+'칸';}
   function grid() {
     var last=lastMatch(), diff=D.fiveMoves(last,team), moved=diff || [], flip=D.fiveFlipLabel(moved,team);
-    var history=diff && last.lost && last.opening && last;
+    var history=diff && (last.lost || last.shift) && last.opening && last;
     var canFlip=team.some(function(m){return m.p%5!==2;});
     var h='<div class="fv-line fv-arrange"><b>'+(trial?'체험 진형':'출전 맹주')+' <em>'+team.length+' / 5</em></b>'+
       '<div class="fv-layout">'+button('auto','추천')+button('left','집중')+button('wide','분산')+
@@ -258,12 +258,14 @@ function open() {
     }
     var pick=record(selected), move=moved[0];
     var change=flip || move && (moved.length===1?move.g+'대 · '+spot(move.from)+' → '+spot(move.to):moved.length+'명의 자리를 바꿨어요.');
+    var repeat=D.fiveShift(last,diff);
     var who=pick?'<b>'+U.esc(label(pick))+' · '+D.CLASSES[pick.c.cls].name+'</b>':'';
     if(history && history.focus===selected && pick && (history.loss || history.peak))
       who='<button type="button" data-fv="period">'+who+'<span>'+openingLabel+'</span></button>';
     h+='</div><div class="fv-line fv-pick'+(move || pick?'':' fv-tip')+'">'+(pick?who+
       (current(selected)?button('out','편성에서 빼기'):'<span>'+(team.length===5?'교체할 자리 선택':'자리를 골라 주세요')+'</span>'):
-      move?'<span>'+change+'</span>'+button('restore','이전 배치',false,writing):
+      move?(repeat?'<button type="button" data-fv="repeat"><b>'+move.g+'대 · '+spot(move.to)+'</b><span>지난 지휘로 재대결 〉</span></button>':
+        '<span>'+change+'</span>')+button('restore','이전 배치',false,writing):
       '<span>맹주를 끌거나, 맹주와 옮길 칸을 차례로 누르세요.</span>')+'</div>';
     var d=drills[drill], pinned=rematch && rematch.practice;
     h+='<div class="fv-drills"><b>연습 상대</b><small>5 대 5 승리 '+cleared.filter(Boolean).length+' / 3</small><div>'+
@@ -321,7 +323,8 @@ function open() {
       !team.length?'출전할 맹주를 골라 주세요.':registered?'다른 사람도 이 진형에 도전할 수 있어요.':'등록하면 맹주의 모습과 장비, 능력, 배치와 작전을 공개해요.');
     if(lastDrill && placing)hint=drills[drill].name+' · 연습전에서 지난 판과 비교해 보세요.';
     if(retry)hint=retry.practice?'같은 상대 · 첫 배치와 '+plans[retry.plan]+' 유지':retry.foe+' · '+plans[retry.plan]+' 상대 재도전';
-    if(placing && selected && lastMatch() && current(selected))hint=selected+'대 선택 · 칸을 누르거나 다른 맹주를 끌어 보세요.';
+    if(placing && selected && lastMatch() && current(selected))hint=selected===lastMatch().shift?
+      '첫 탈락 '+selected+'대 · 빈칸으로 옮겨 지난 지휘로 겨뤄 보세요.':selected+'대 선택 · 칸을 누르거나 다른 맹주를 끌어 보세요.';
     foot.innerHTML='<small role="status">'+U.esc(hint)+'</small><div>'+
       button('test',trial?team.length+' 대 '+team.length+' 체험전':retry && retry.practice?'새 연습':'연습전',trial,!team.length)+
       (retry?button('retry',retry.practice?'같은 상대':'다시 도전',true,!team.length):'')+
@@ -353,15 +356,16 @@ function open() {
     if(match)lastDrill=null;
     // 이번 패배의 복기를 남겨, 배치를 되돌린 뒤에도 방금 진 자리로 다시 갈 수 있다.
     if(places && !writing && D.fiveMoves({places:places},team))return applyPlaces(places,true);
-    selected=last && last.focus && current(last.focus)?last.focus:0;
+    var target=last && (last.focus || last.shift);
+    selected=current(target)?target:0;
     draw(true);
   }
-  function practice(){
+  function practice(repeat){
     var i=drill, d=drills[i], n=team.length;
     // 내 진형의 복사본도 등록전처럼 유지해, 편성이나 작전을 고쳐도 상대는 그대로 둔다.
     if(!d)return challenge({team:mirrored(),foe:'맞은편 진형',plan:plan(),practice:true});
     if(!opponentsByDrill[i])opponentsByDrill[i]=sample(d);
-    D.fiveField(team,opponentsByDrill[i].slice(0,n),{foe:d.name,practice:true,plan:drillPlan(d),seed:d.seed,last:lastDrill,
+    D.fiveField(team,opponentsByDrill[i].slice(0,n),{foe:d.name,practice:true,plan:drillPlan(d),seed:d.seed,last:lastDrill,repeat:repeat,
       remember:function(last){lastDrill=last;draw();},edit:function(last,seed,places){edit(null,last,places);},
       onWin:function(){
         if(n!==5)return;
@@ -370,8 +374,8 @@ function open() {
         if(next>=0)return function(){lastDrill=null;drill=next;draw();practice();};
       }});
   }
-  function challenge(match){
-    D.fiveField(team,match.team,{foe:match.foe,practice:!!match.practice,seed:match.seed,plan:match.plan,last:match.last,
+  function challenge(match,repeat){
+    D.fiveField(team,match.team,{foe:match.foe,practice:!!match.practice,seed:match.seed,plan:match.plan,last:match.last,repeat:repeat,
       remember:function(last){match.last=last;if(rematch===match)draw();},edit:function(last,seed,places){match.seed=seed;edit(match,last,places);}});
   }
   box.addEventListener('click',function(e) {
@@ -415,6 +419,7 @@ function open() {
     if(k==='refresh'||k==='publish'||k==='remove')return online(k);
     if(!team.length || D.liveNet.busy())return;
     var why=D.arenaCan();if(why){U.toast(why);return;}
+    if(k==='repeat' && !writing && D.fiveShift(lastMatch(),moves()))return rematch?challenge(rematch,true):practice(true);
     if(k==='test'){rematch=null;selected=0;draw();practice();return;}
     if(k==='retry' && rematch)return challenge(rematch);
     var r=rivals[+k.split('-')[1]];

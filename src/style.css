@@ -12616,8 +12616,9 @@ html body #app#app .ov:is(.fv-home,.fv-fight,.fv-ask)>.sheet::after{inset:0}
 #app .fv-home .fv-pick{min-height:47px;color:#b5d4e0;font-size:12px;word-break:keep-all}
 #app .fv-home .fv-pick.fv-tip{min-height:24px}
 #app .fv-pick b{color:#ffe3a9;font-size:14px}
-#app .fv-pick [data-fv=period]{flex:1;min-width:0;height:44px;padding:1px 6px;border:1px solid #598c8f;background:#10313b;color:#a7f4ea;border-radius:6px;text-align:left;line-height:18px;font-size:12px}
-#app .fv-pick [data-fv=period] b{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#app .fv-pick :is([data-fv=period],[data-fv=repeat]){flex:1;min-width:0;height:44px;padding:1px 6px;border:1px solid #598c8f;background:#10313b;color:#a7f4ea;border-radius:6px;text-align:left;line-height:18px;font-size:12px}
+#app .fv-pick :is([data-fv=period],[data-fv=repeat]) b{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#app .fv-pick [data-fv=repeat]{background:#124747;border-color:#6cdac5;text-align:center}
 #app .fv-pick [data-fv=period] span::after{content:'  〉'}
 #app .fv-rule,#app .fv-blank{line-height:1.55;color:#c7d5e2;font-size:13px;margin:0 0 8px;word-break:keep-all}
 #app .fv-blank{padding:24px 0;text-align:center}
@@ -12674,7 +12675,7 @@ html body #app#app .ov:is(.fv-home,.fv-fight,.fv-ask)>.sheet::after{inset:0}
 .fv-strip span b[data-crowd]::after,.fv-strip span b[data-assist]::after{content:"";position:absolute;left:50%;transform:translateX(-50%);border:4px solid transparent}
 .fv-strip span b[data-crowd]::after{top:-7px;border-top-color:#ffad84}
 .fv-strip span b[data-assist]::after{bottom:-7px;border-bottom-color:#68ebd5;z-index:1}
-.fv-strip span.fv-mark{outline:2px solid #ffd88a;color:#ffde94}
+.fv-strip span.fv-follow:not(.down),.fv-strip span.fv-mark{outline:2px solid #ffd88a;color:#ffde94}
 .fv-strip span.fv-safe{outline-color:#72ead3;color:#aaefdf}
 .fv-strip{--fv-color:#5be1cf;display:flex;justify-content:center;gap:4px;padding:4px;background:#112c37}
 .fv-strip.foe{--fv-color:#ff8775;background:#321f2b}
@@ -12682,9 +12683,9 @@ html body #app#app .ov:is(.fv-home,.fv-fight,.fv-ask)>.sheet::after{inset:0}
 #app .fv-strip canvas{max-width:50%;max-height:33px}
 .fv-strip span.down{opacity:.4;filter:grayscale(1)}
 #app .fv-strip span strong,#app .fv-strip span small,.fv-strip.fv-solo .down b{display:none}
-/* 여러 명이 때리는 맹주만 대수 아래에 현재 체력을 쓴다. 한 명 남았을 때는 넓은 기존 칸을 쓴다. */
-.fv-strip:not(.fv-solo) b:is([data-crowd],[data-assist]){align-self:flex-start;line-height:var(--fv-row,16px);text-align:center;min-width:26px}
-#app .fv-strip:not(.fv-solo) b:is([data-crowd],[data-assist])+strong{display:block;position:absolute;right:0;top:var(--fv-row,16px);width:50%;color:#fff7df;font-size:11px;line-height:var(--fv-row,14px);letter-spacing:-.04em;text-align:center;font-variant-numeric:tabular-nums}
+/* 협공을 받거나 자리를 바꿔 추적하는 맹주는 대수 아래에 현재 체력을 쓴다. 한 명 남았을 때는 넓은 기존 칸을 쓴다. */
+.fv-strip:not(.fv-solo) :is(b[data-crowd],b[data-assist],.fv-follow:not(.down) b){align-self:flex-start;line-height:var(--fv-row,16px);text-align:center;min-width:26px}
+#app .fv-strip:not(.fv-solo) :is(b[data-crowd],b[data-assist],.fv-follow:not(.down) b)+strong{display:block;position:absolute;right:0;top:var(--fv-row,16px);width:50%;color:#fff7df;font-size:11px;line-height:var(--fv-row,14px);letter-spacing:-.04em;text-align:center;font-variant-numeric:tabular-nums}
 .fv-strip.fv-solo span.down{width:8%}
 #app .fv-strip.fv-solo .down canvas{max-width:100%}
 .fv-strip.fv-solo span:not(.down){flex:1;gap:4px;font-variant-numeric:tabular-nums}
@@ -12732,7 +12733,7 @@ html body #app#app .ov:is(.fv-home,.fv-fight,.fv-ask)>.sheet::after{inset:0}
 #app .fv-opening small{display:block;padding-left:9px;color:#ffdb9a;font-size:12px}
 #app .fv-drills p{font-size:12px;color:#9ae1da;line-height:1.45;margin:0;word-break:keep-all}
 .fv-strip .fv-soon::after{content:"★";position:absolute;top:-4px;right:0;color:#ffdb70;font-size:13px;line-height:1;text-shadow:0 1px 2px #35260b}
-.fv-strip:not(.fv-solo) .fv-soon:has(b[data-crowd],b[data-assist])::after{left:0;right:auto}
+.fv-strip:not(.fv-solo) .fv-soon:is(.fv-follow,:has(b[data-crowd],b[data-assist]))::after{left:0;right:auto}
 #app .fv-review{margin:8px 0 12px;padding:9px 11px;border-left:3px solid #63dfcb;background:#1a3740;color:#c8f3e5;text-align:left;font-size:13px;line-height:1.6;word-break:keep-all}
 #app .fv-pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:5px 10px 10px;background:linear-gradient(#132834,#0f1b2c);text-align:center}
 #app .fv-pad p{grid-column:1/-1;text-wrap:balance;word-break:keep-all;line-height:1.3;font-size:13px;margin:0;color:#f2f5e9;font-variant-numeric:tabular-nums}
@@ -12786,6 +12787,8 @@ html body #app#app .ov:is(.fv-home,.fv-fight,.fv-ask)>.sheet::after{inset:0}
 #app .fv-rescue small{font-size:12px}
 #app .fv-rescue :is(strong,em){font-size:13px;text-align:right;font-style:normal}
 #app .fv-rescue em{color:#ffe1a0}
+#app .fv-shift{margin-bottom:10px;border-block:1px solid #528888;background:#153d43;color:#acf6ea;padding:6px 2px;font-size:13px;line-height:1.55;font-variant-numeric:tabular-nums}
+#app .fv-shift b{color:#ffe2a1}
 #app .fv-survivors{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin-bottom:10px;font-size:12px;color:#ccefe9;line-height:1.45}
 #app .fv-survivors b,#app .fv-survivors div:first-of-type{grid-column:1/-1;font-size:13px}
 #app .fv-survivors b{color:#ffe1a0;font-size:15px}
