@@ -767,8 +767,8 @@ kind('ml_burst', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {   
 } });
 // 끝내기: 붉은 빛의 벽들이 길을 따라 쿵, 쿵, 하늘에서 내려와 선다. 벽은 웅웅 울리며 출렁이다가 한 장씩 꺼진다
 kind('a2ml_gate', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
-  var G = K.G; if (!G) return; var el = f * p.dur, S = b0.scr(V), n = p.n, k, i, t = V.calmN ? 0 : el, vert = Math.abs(sin(p.a)) > 0.7, H = y - S.y + 60, W2 = 46;
-  for (k = 0; k < n; k++) { var o = vert ? k : cos(p.a) < 0 ? k : k, d = p.D * (0.12 + 0.94 * o / (n - 1)), T = k * 0.09, u = u01((el - T) / 0.12), off = u01((el - p.dur + 0.28 + (n - 1 - k) * 0.17) / 0.24), a = (1 - off) * (0.62 + 0.38 * (1 - u01((el - T - 0.3) / 0.5))), cx2 = x + cos(p.a) * d, cy2 = y + 6 + sin(p.a) * d, A, B, h = H * u, j = off > 0 ? (hs(Math.floor(el * 40), k) > 0.5 ? 1 : 0.3) : 1; if (u <= 0 || off >= 1) continue;
+  var G = K.G; if (!G) return; var el = f * p.dur, S = b0.scr(V), n = p.n, k, i, t = V.calmN ? 0 : el, vert = Math.abs(sin(p.a)) > 0.7, H0 = y - S.y + 60, W2 = 46;
+  for (k = 0; k < n; k++) { var H = vert && k ? 20 : H0, o = vert ? k : cos(p.a) < 0 ? k : k, d = p.D * (0.12 + 0.94 * o / (n - 1)), T = k * 0.09, u = u01((el - T) / 0.12), off = u01((el - p.dur + 0.28 + (n - 1 - k) * 0.17) / 0.24), a = (1 - off) * (0.62 + 0.38 * (1 - u01((el - T - 0.3) / 0.5))), cx2 = x + cos(p.a) * d, cy2 = y + 6 + sin(p.a) * d, A, B, h = H * u, j = off > 0 ? (hs(Math.floor(el * 40), k) > 0.5 ? 1 : 0.3) : 1; if (u <= 0 || off >= 1) continue;
     A = vert ? [cx2 - 62, cy2] : [cx2 + 15, cy2 - W2 * 0.62]; B = vert ? [cx2 + 62, cy2] : [cx2 - 15, cy2 + W2 * 0.62]; var yt = H * (1 - u); g.save(); g.globalCompositeOperation = 'lighter'; var A0 = g.globalAlpha * a * j;
     function q4(u0, v0, u1, v1) { function P2(uu, vv) { return [A[0] + (B[0] - A[0]) * uu, A[1] + (B[1] - A[1]) * uu - vv * H - yt * 0]; } pts(g, [P2(u0, v0), P2(u1, v0), P2(u1, v1), P2(u0, v1)]); g.fill(); }
     var v0 = 1 - u, gr = g.createLinearGradient(0, cy2 - H, 0, cy2); gr.addColorStop(0, '#ff304018'); gr.addColorStop(0.6, '#ff304050'); gr.addColorStop(1, '#ff6058a0'); g.fillStyle = gr; g.globalAlpha = A0 * (vert ? 0.22 : 1); q4(0, v0, 1, 1);
