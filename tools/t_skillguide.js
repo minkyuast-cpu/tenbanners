@@ -34,7 +34,7 @@ module.exports=async function(page,shot,L) {
   await cls.selectOption('ride');
   A((await ids()).length===await ev(()=>DS.WI_LIST.filter(w=>DS.SKILLS[DS.wiUlt(w.id,true)].ride).length),'전법은 병과 칸에서 찾는다');
   await cls.selectOption('mon');
-  A((await ids()).length===39 && await ev(()=>document.querySelector('[data-person=heojun] em').textContent==='책 더미 곁에서 약을 다섯 번 달이기'),'신관의 각성 동작과 병과');
+  A((await ids()).length===39 && await ev(()=>document.querySelector('[data-person=heojun] em').textContent==='책 스물다섯 권과 큰 약탕관으로 약 달이기'),'신관의 각성 동작과 병과');
   await shot('mon');
   await input.fill('아홉 첩 반상');
   A((await ids()).join()==='janggeum' && await ev(()=>document.querySelector('[data-person=janggeum] em').textContent==='아홉 첩 반상을 차리기'),'끝동작으로 찾기');
