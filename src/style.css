@@ -12769,6 +12769,9 @@ html body #app#app .ov:is(.fv-home,.fv-fight,.fv-ask)>.sheet::after{inset:0}
 #app .fv-report .fv-score{display:flex;justify-content:space-evenly;gap:4px;margin:10px 0;padding:10px 2px;border-block:1px solid #71818977;font-size:13px;color:#ffe3a6;background:#123043}
 #app .fv-score span{color:#8deee4}
 #app .fv-score span:last-child{color:#ffba80}
+#app .fv-trial{display:flex;align-items:center;justify-content:space-between;gap:4px;width:100%;min-height:46px;margin:0 0 10px;padding:6px 10px;border:1px solid #488a89;border-radius:6px;background:linear-gradient(#20474e,#132f38);color:#b3e3df;font-size:13px;touch-action:manipulation}
+#app .fv-trial b{flex-shrink:0;font-size:14px;color:#a2ffdf}
+#app .fv-trial:active{background:#315960}
 #app .fv-trials{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin:0 0 10px;font-size:12px;line-height:1.55;font-variant-numeric:tabular-nums}
 #app .fv-trials>div{padding:3px 0;color:#ccdbe6;background:#152d40;border-radius:4px}
 #app .fv-trials>div:first-child{grid-column:1/-1;background:none;padding:0 0 2px;font-size:13px}
