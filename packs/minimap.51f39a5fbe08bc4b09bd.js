@@ -23,6 +23,15 @@ function terrain(z) {
   }
   g.putImageData(im, 0, 0);
   ter = { z: z, cv: c };
+  var v=G.view;
+  if (z.id==='starfall' && v && v.map && z.rows===v.map.rows && v.maps[0]._peaks) {
+    var relief=document.createElement('canvas');
+    relief.width=z.w*8; relief.height=z.h*8;
+    var bg=relief.getContext('2d');
+    bg.drawImage(v.maps[0],0,0,relief.width,relief.height);
+    bg.fillStyle='rgba(9,13,27,.28)'; bg.fillRect(0,0,relief.width,relief.height);
+    ter.relief=relief;
+  }
   return ter;
 }
 function dangerCol(L, pl) { return pl < DS.halfOfL(L) ? COL.risk : pl < DS.recOfL(L) ? COL.low : COL.safe; }
@@ -42,7 +51,7 @@ function gateDone(p) { var sv = G.save, eg = !!(DS.egActive && DS.egActive(sv));
 function paint(c, z, S, big) {
   var g = c.getContext('2d'), T = terrain(z), sim = G.sim, view = G.view, pl = DS.partyL(G.save), r = big ? 4 : 2, i, p, x, y;
   g.imageSmoothingEnabled = false; g.globalAlpha = 1;
-  g.drawImage(big && DS.atlas ? DS.atlas(z,T.cv) : T.cv, 0, 0, c.width, c.height);
+  g.drawImage(T.relief || (big && DS.atlas ? DS.atlas(z,T.cv) : T.cv), 0, 0, c.width, c.height);
   if (DS.wayLine) DS.wayLine(g,sim,S,big);
 
   if (sim && sim.groups && sim.mode === 'zone') {
@@ -79,6 +88,12 @@ function paint(c, z, S, big) {
     else if (big && c._places && c._places[p.t] && c._places[p.t].poi === p) DS.wayIcon(g,p.t,x,y,28);
     else { if (p.done || p.used) g.globalAlpha = 0.45; dot(g, x, y, r - 1, typeof p.mini === 'string' ? p.mini : COL.etc); g.globalAlpha = 1; }
   }
+  if (sim && sim.fld && sim.fld.zone==='starfall') sim.units.forEach(function (u) {
+    if (!u.maLord || u.dead || u.gone) return;
+    var px=Math.round((u.x+.5)*S), py=Math.round((u.y+.5)*S);
+    var done=sim.fld.lords && sim.fld.lords[u.maLord];
+    diamond(g,px,py,r+2,done?'#99b6b7':'#ffcf73'); diamond(g,px,py,r,done?'#3e6066':'#bf2637');
+  });
   if (sim && sim.sky && sim.sky.u && !sim.sky.u.dead) {
     var sky = sim.sky.u;
     x = Math.round((sky.x + 1) * S); y = Math.round((sky.y + 1) * S);
@@ -156,7 +171,13 @@ function scout(c, z, S, panel) {
     groups.push({ p: point, members: members, label: label, dist: d, dir: dir });
   }
   sim.groups.forEach(function (g) {
-    if (g.alive > 0 && units[g.id]) add(g, units[g.id], el[g.id] ? '현상금' : g.lair ? '소굴' : units[g.id][0].treasure ? '보물 궤짝' : '');      // 5.41.0: 자는 궤짝은 정찰 목록에서 제 이름으로
+    var lord = z.id==='starfall' && units[g.id] && units[g.id].find(function (u) { return u.maLord; });
+    if (lord) {
+      var done=sim.fld.lords && sim.fld.lords[lord.maLord];
+      add(lord,units[g.id],(done ? '✓ ' : '')+DS.tenPeaks.lords[lord.maLord-1].name);
+      groups[groups.length-1].origin=g;
+    }
+    else if (g.alive > 0 && units[g.id]) add(g, units[g.id], el[g.id] ? '현상금' : g.lair ? '소굴' : units[g.id][0].treasure ? '보물 궤짝' : '');      // 5.41.0: 자는 궤짝은 정찰 목록에서 제 이름으로
   });
   if (gold && gold.us) {
     var left = gold.us.filter(function (u) { return !u.dead && !u.gone; });
@@ -171,7 +192,7 @@ function scout(c, z, S, panel) {
   groups.sort(function (a,b) { return a.dist - b.dist; });
   if (!groups.length) { panel.textContent = '지금 보이는 무리가 없다.'; return; }
   c._scout = true;
-  var html = '<div class="sc-top"><b>무리 정찰</b><span>지도에서 누르거나 옆으로 밀기</span></div><div class="sc-list" aria-label="가까운 무리부터">';
+  var html = '<div class="sc-top"><b>무리 정찰</b><span>' + (z.id==='starfall' ? '붉은 마름모 · 마존 격파 ' + Object.keys(sim.fld.lords||{}).length + '/10' : '지도에서 누르거나 옆으로 밀기') + '</span></div><div class="sc-list" aria-label="가까운 무리부터">';
   groups.forEach(function (a,i) {
     html += '<button'+(a.vow?' class="vow-pick"':'')+' data-scout="' + i + '"><b>' + U.esc(a.label || a.members[0].name) + '</b><small>' + a.dir + ' ' + a.dist + '칸</small></button>';
   });
@@ -195,7 +216,7 @@ function scout(c, z, S, panel) {
         rows += (elite ? '<span class="sc-elite">' : '<span>') + U.sprTag(U.esc(face[0]),U.esc(face[1] || ''),1.55,true) + (elite && item.unit.title ? U.esc(item.unit.title) + ' · ' : '') + U.esc(k) + ' ×' + item.n + '</span>';
       });
       info.innerHTML = '<div class="sc-head"><strong style="color:' + color + '">' + status + '</strong><span>' + DS.lvText(L) + ' · ' + a.members.length + '마리</span><b>' + a.dir + ' ' + a.dist + '칸</b></div>' +
-        '<div class="sc-members">' + rows + '</div><div class="sc-bot"><span>우리 평균 ' + DS.lvText(pl) + '<br>권장 ' + DS.lvText(DS.recOfL(L)) + '</span>' +
+        (p.maLord ? '<small>'+DS.tenPeaks.lords[p.maLord-1].tip+' 먼저 꺾으면 호위가 4초간 느려진다.</small>' : '') + '<div class="sc-members">' + rows + '</div><div class="sc-bot"><span>우리 평균 ' + DS.lvText(pl) + '<br>권장 ' + DS.lvText(DS.recOfL(L)) + '</span>' +
         '<button data-scout-walk' + (held ? ' disabled' : '') + '>' + (sim.combat ? '싸우는 중' : held ? '이동 불가' : '걸어가기') + '</button></div>';
     }
     U.hydrate(info);
@@ -242,7 +263,7 @@ function scout(c, z, S, panel) {
     var menu = panel.closest('.ov.menu'), a = groups[chosen];
     if (!menu || !menu.isConnected || menu.classList.contains('ghost')) return;
     if (!!vow!==!!a.vow) return;
-    var why = z !== fieldNow() || sim !== G.sim ? '들판이 바뀌었다' : vow ? DS.vowGo(sim,a.members,vow.dataset.vow) : DS.scoutWalk(sim,a.p,a.members);
+    var why = z !== fieldNow() || sim !== G.sim ? '들판이 바뀌었다' : vow ? DS.vowGo(sim,a.members,vow.dataset.vow) : DS.scoutWalk(sim,a.origin || a.p,a.members);
     if (why) { U.A('cancel'); U.toast(why); return; }
     menu.close(); U.A('ok');
     if (vow) {
@@ -931,9 +952,12 @@ DS.egHouseKids = function (s, alsoYoung) {
   return prev ? sortK(kidsOf(s, prev).filter(ok)) : [];
 };
 
-DS.egStart = function (s) {
-  if (!DS.egCanStart(s).ok) return null;
+DS.egStart = function (s, throne) {
+
+  var sky = throne && throne === s.skyEnding && throne.g === DS.egGen(s);
+  if (sky ? DS.egPassOn(s) || DS.standOn(s) : !DS.egCanStart(s).ok) return null;
   var e = E(s), sd = DS.standDone ? DS.standDone(s) : null, Y = DS.standYears ? DS.standYears(s) : DS.EG.years, years = DS.ageAdvance ? Y : 0;      // 2.8: 창의 길이 = 이 대의 마지막 물결이 지킨 평화의 해 (치르지 않았으면 스무 해)
+  if (sky) { Y = years = 100; sd = null; }
 
   var prev = lastDawn(s); if (prev) e.dawn = prev;
   if (DS.fiveKeep) DS.fiveKeep(s);      // 평화 동안 맹주가 바뀌거나 레벨이 내려가기 전에 이 대의 마지막 모습을 남긴다.

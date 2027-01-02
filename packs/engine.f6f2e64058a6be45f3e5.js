@@ -2572,6 +2572,7 @@ P.aiEnemy = function (u) {
     var R = this.noticeRange(u), near = false, md = 1e9;      // 연막 주머니: 두 칸까지 다가가야 알아본다
     for (var i = 0; i < allies.length; i++) { var di = dist(u, allies[i]); if (di < md) md = di; if (di <= R) { near = true; break; } }
     if (near && this.mode !== 'town' && !(u.calmT > this.t)) { this.rouse(u); return; }
+    if (u.maGuard && DS.tenPeaks.guard(this,u,md)) return;
     if (this.mode === 'zone' && md > 22 && dist(u, u.home) <= 3) { if (u.hp < u.mhp) u.hp = Math.min(u.mhp, u.hp + u.mhp * 0.3); this.wait(u, 1.2 + this.rand() * 0.6); return; }      // 2.13.0: 넓어진 들판 — 우리 편에서 먼 무리는 드문드문 생각한다 (제자리에서 쉬기만)
     if (this.mode === 'zone') {
       if (u.hp < u.mhp) u.hp = Math.min(u.mhp, u.hp + u.mhp * 0.08);
@@ -3169,9 +3170,9 @@ DS.FIELD_BOSS = {
   end: { name: '재날개', title: '길을 태운 재에서 일어난 용', like: 'demon',      k: 1.6, sprite: 'b_dragon',  pal: 'plague',   skills: ['b_meteor', 'b_breath', 'b_dark'],
             say: '(날갯짓 한 번에 재가 하늘을 덮는다.)', last: '(마지막 연기가 바람에 흩어진다.)' },
   beyond: { name: '흰갈기', title: '한빛탑 쪽을 등지고 선 파수꾼', like: 'iceGolem',   k: 2.2, mul: { hp: 3.2, atk: 1.35, def: 1.1, res: 1.3 }, sprite: 'b_beast', pal: 'specter', skills: ['b_frost', 'b_pounce', 'b_howl'],
-            say: '(송신탑에 빨간 불이 켜질 때마다 흰갈기가 한 발씩 다가온다.)', last: '(눈보라가 멎자 능선 너머로 하얀 천문대가 보인다.)' },
-  starfall: { name: '별 먹는 것', title: '꺼진 별 부스러기를 먹은 것',   like: 'demon',      k: 2.8, sprite: 'b_dragon', pal: 'mephisto', skills: ['b_meteor', 'b_dark', 'b_cross'],
-            say: '(망원경을 들여다보니 별이 한 알씩 사라진다. 바로 등 뒤에서 꿀꺽.)', last: '(삼켰던 별이 하나씩 도로 떠오른다.)' }
+            say: '(송신탑에 빨간 불이 켜질 때마다 흰갈기가 한 발씩 다가온다.)', last: '(눈보라가 멎자 능선 너머로 붉은 등불이 줄지어 켜진다.)' },
+  starfall: { name: '별 먹는 것', title: '천마신교의 산을 지키는 용',   like: 'demon',      k: 2.8, sprite: 'b_dragon', pal: 'mephisto', skills: ['b_meteor', 'b_dark', 'b_cross'],
+            say: '(전각 너머로 별이 하나씩 사라진다. 검은 용이 입을 벌린다.)', last: '(삼켰던 별이 하나씩 도로 떠오른다.)' }
 };
 
 DS.FIELD_SAY = {
@@ -3502,6 +3503,7 @@ if (P) {
     var n = this.ev.length; kill0.call(this, v, by);
     if (v.side === 'ally' && (F.amb || F.boss)) { if (v.role === 'cmd') DS.fieldStats.cmdDie++; else if (v.role === 'merc') DS.fieldStats.mercDie++; }      // 기습·보스 중에 쓰러진 우리 사람 (봇 보고용)
     if (this.sky && v.dead) DS.skyField.down(this, v, by);
+    if (v.maLord && v.dead) DS.tenPeaks.down(this,v);
     if (v.side !== 'enemy' || v.sky) return;
     if (!v.summoned) F.kills++;
     if (v.fa || v.fb) for (var i = n; i < this.ev.length; i++) { var e = this.ev[i]; if (e.t === 'reward') { if (v.fa) e.fa = 1; if (v.fb === 1) e.fb = 1; } }

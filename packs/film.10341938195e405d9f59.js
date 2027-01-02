@@ -2427,7 +2427,7 @@ if (fx0) DS.fixSave = function (s) { var r = fx0(s); if (r) DS.r2Fix(r); return 
 
 var st0 = DS.egStart;
 if (st0) DS.egStart = function (s) {
-  var r = st0(s);
+  var r = st0.apply(this, arguments);
   if (r && s && s.eg && s.eg.on && s.eg.gen >= 2) { var R = RR(s, true); R.ask = s.eg.gen; R.g = 0; R.c = {}; }
   return r;
 };

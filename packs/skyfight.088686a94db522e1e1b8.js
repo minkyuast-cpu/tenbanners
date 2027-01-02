@@ -447,10 +447,10 @@ var DS = globalThis.DS = globalThis.DS || {};
 'use strict';
 var F = D.skyField = {}, api = D.skyWorld;
 var VISIT = 7, LOW = 0.3, AGAIN = 60;
-var rites = new WeakMap(), ERA = 2;
+var ERA = 2;
 F.limit = function (b) { return b.skyHero ? 75 : 33; };
 F.floor = function (b) { return Math.ceil(b.mhp * .2); };
-var paths = [[70,28],[70,21],[62,21],[62,27]];
+var paths = D.tenPeaks.road;
 F.localState = function (s) {
   var v = s.skyLocal, hero = v && D.skyClean(v.hero);
 
@@ -482,13 +482,21 @@ function spawn(sim) {
 F.patrol = function (sim, u) {
   var a = sim.sky, goal = paths[a.way];
 
-  if (D.fpTile(goal[0], goal[1], u) === 0 || a.stuck > 2) {
-    a.way = (a.way + 1) % paths.length; goal = paths[a.way]; a.stuck = 0;
+  var x=u.x, y=u.y;
+  u.gauge=100;
+  if (a.approach) sim.goNear(u,a.approach.x,a.approach.y,1,32);
+  else {
+    if ((x===goal[0] && y===goal[1]) || a.stuck>16) {
+      a.way=(a.way+1)%paths.length; goal=paths[a.way]; a.stuck=0;
+    }
+    var nx=x+Math.sign(goal[0]-x), ny=y+(nx===x ? Math.sign(goal[1]-y) : 0);
+    if ((x===goal[0] || y===goal[1]) && sim.fits(u,nx,ny)) sim.step(u,ny*sim.w+nx);
+    else sim.go(u,function (cx,cy,cost) {
+      return 100*(Math.abs(cx-goal[0])+Math.abs(cy-goal[1]))+cost;
+    },40);
+    a.stuck=x===u.x && y===u.y ? a.stuck+1 : 0;
   }
-  var x = u.x, y = u.y;
-  u.gauge = 100; sim.goNear(u, goal[0], goal[1], 0, 24);
-  a.stuck = x === u.x && y === u.y ? a.stuck + 1 : 0;
-  u.busy = .9;
+  u.busy=.64;
 };
 function clearOrder(sim) {
   var a = sim.sky, me = a.approach;
@@ -580,23 +588,55 @@ function watch(sim) {
 
 function succeed(sim,old,crown,account) {
   if (!D.skyRite || !crown || !crown.hero || crown.gen !== old.gen+1) return;
-  var save = sim.fld.save, q = rites.get(save) || [];
-  q.push({ past:old.hero, gen:crown.gen, hero:crown.hero, account:account });
-  rites.set(save,q);
+  var s=sim.fld.save;
+  if (s.skyEnding || sim.sky.house!==D.egGen(s) || (account && (!D.Online || D.Online.uid!==account))) return;
+  s.skyEnding={ g:D.egGen(s), gen:crown.gen, hero:crown.hero, past:old.hero || null };
+  if (D.G && D.G.save===s && D.ui) D.ui.persist();
 }
+
+
+function validEnding(s,r) {
+  return r && r.g===D.egGen(s) && Number.isSafeInteger(r.gen) && r.gen>=2 && D.skyClean(r.hero);
+}
+F.century = function (s) {
+  var r=s.skyEnding;
+  if (!validEnding(s,r) || D.egPassOn(s) || D.standOn(s)) return null;
+  var next=JSON.parse(JSON.stringify(s)), opened=D.egOn(s), year=D.calNow(s).yr;
+  var begin=D.egStart(next,next.skyEnding);
+  if (!begin) return null;
+  var passed=D.egRunAuto(next);
+  if (D.egPassOn(next) || passed.years!==100 || D.calNow(next).yr!==year+100 || D.egGen(next)!==r.g+1) return null;
+  if (!opened) next.eg.on=0;
+  next.eg.throne={g:r.g, gen:r.gen, name:r.hero.name, year:year};
+  delete next.skyEnding;
+  delete next.gk; delete next.pos;
+  next.zone=next.town;
+  D.partySync(next);
+  return next;
+};
+var deferred = new WeakSet();
 F.celebrate = function (G) {
-  var q = rites.get(G.save);
-  if (!q || G.hold || G.ending || G.scn || document.hidden || D.cineBusy()) return;
-  var sim = G.sim;
-  if (!sim || (!sim.fld && sim.mode !== 'town') || sim.result || sim.sky && (sim.sky.engaged || sim.sky.panel)) return;
-  var r = q[0];
-  if (r.account && (!D.Online || r.account !== D.Online.uid)) return;
-  D.skyRite.show(r,function () {
-    var a = sim.sky;
-    if (a && !a.u && !a.pending && !a.closed) a.due = sim.t + .35;
+  var s=G.save,r=s && s.skyEnding;
+  if (!r || G.hold || G.ending || G.scn || G.saveStale || document.hidden || D.cineBusy()) return;
+  var sim=G.sim;
+  if (!sim || (!sim.fld && sim.mode!=='town') || sim.result || sim.sky && (sim.sky.engaged || sim.sky.panel)) return;
+  if (!validEnding(s,r)) { delete s.skyEnding; return; }
+  if (D.egPassOn(s) || D.standOn(s) || deferred.has(r)) return;
+  D.skyRite.show({past:D.skyClean(r.past),hero:D.skyClean(r.hero),gen:r.gen,ending:true,house:r.g+1},function () {
+    if (G.save!==s || G.saveStale || s.skyEnding!==r) return;
+    var next=F.century(s);
+    if (!next) {
+      deferred.add(r);
+      D.ui.toast('승계를 보관했습니다. 저장을 다시 열어 주세요.');
+      return;
+    }
+    if (sim.sky && F.active===sim) detach(sim);
+    G.sim=null; G.gk=null; G.pause=false;
+    G.save=next;
+    D.enterZone(next.town);
+    D.ui.persist();
+    G.pendBan=['제'+D.egGen(next)+'대 맹주 '+D.heroCall(next),'100년 후 · '+G.zone.name,3800];
   });
-  q.shift();
-  if (!q.length) rites.delete(G.save);
 };
 function publish(sim, ticket, wins, hero) {
   var a = sim.sky, job = {tries:0};
@@ -636,7 +676,7 @@ function end(sim, hero, loss) {
   if (!a.remote && (hero || wins)) {
     a.state = sim.fld.save.skyLocal = {era:ERA, gen:hero ? r.gen+1 : r.gen, wins:hero ? 0 : Math.min(1e9, r.wins+wins), hero:hero || r.hero};
     if (hero) succeed(sim,r,a.state);
-    if (here(sim) && D.ui) D.ui.persist();
+    else if (here(sim) && D.ui) D.ui.persist();
   }
   a.due = sim.t + (hero ? 3 : 8);
 }
@@ -668,6 +708,8 @@ F.start = function (sim, ticket) {
   var a = sim.sky, me = lead(sim);
   if (!a || !a.u || a.u.dead || a.engaged || !me || sim.result || a.closed || a.pending ||
       (a.remote && !a.readOnly && (!ticket || ticket.key !== a.state.key))) return false;
+  if (here(sim) && sim.fld.save.skyEnding) return false;
+  a.house=D.egGen(sim.fld.save);
   a.ticket = ticket; a.approach = me;
   if (D.skyMarch && here(sim)) D.skyMarch(me, a.u);
   else sim.setOrder(me.id, {t:'attack', tid:a.u.id});
@@ -791,13 +833,14 @@ function card(sim, danger) {
     '<h3>천마에게 자비를 빌겠습니까?</h3><p>' + U.esc(me.name) + '의 체력 <b>' + pct + '%</b> · 천마 ' +
     Math.ceil(100*u.hp/u.mhp) + '%</p><p>목숨을 빌면 남은 체력 그대로 들머리로 돌아갑니다. ' +
     (a.readOnly ? '연습 결투는 기록에 남지 않습니다.' : '<b>천마의 1승</b>으로 기록됩니다.') + '</p>' :
-    '<p>마지막 일격을 가한 이의 기술을 잇습니다. 공방은 1.5배, 최대 체력은 100배입니다.</p>' +
+    '<p>마지막 일격을 가한 이가 천마가 됩니다. 공방 1.5배, 체력 100배.</p>' +
     '<div class="sky-arts"><b>천마군림보</b> 세 번째 발길에 밀려납니다.<br><b>월식참</b> 두 칸 너비로 달려듭니다.<br><b>흑풍장</b> 멀리 있는 적을 끌어옵니다.' +
     (skill ? '<br><b>이어받은 필살기</b> ' + U.esc(skill.name) : '') + '</div>' +
     '<p><b>결투 '+F.limit(u)+'초</b> · 호신강기가 피해를 80% 줄이고 마지막 체력 20%를 지킵니다. 마지막 타격 전에 <b>비키기</b>나 직접 이동으로 붉은 칸을 벗어나세요.</p>' +
     '<p><b>빈틈 '+F.GAP+'초</b> · '+(next ? '피해 3배, 두 칸 안에서 6배' : '호신강기 해제, 두 칸 안에서 피해 2배')+'</p>';
   var tip = danger ? '' : '<p class="sky-tip">결투 중 이탈 불가 · 체력 30% 이하에서 빌기<br>' +
-    (a.readOnly ? '연습 결투 · 로그인하면 결과를 함께 기록합니다.' : a.remote ? '승계 시 캐릭터와 지휘관 이름이 공개됩니다.' : '다른 접속자에게는 기록이 보이지 않습니다.') + '</p>';
+    (a.readOnly ? '연습 결투 · 세대와 기록은 바뀌지 않습니다.' :
+      '<b>승리 시 100년 후 · 후계 자동 선택 · 전원 1레벨</b><br>'+(a.remote ? '캐릭터와 지휘관 이름이 공개됩니다.' : '이 저장에만 기록됩니다.')) + '</p>';
   var buttons = danger ? '<button class="btn" data-sky-stay>계속 싸운다</button><button class="btn gold" data-sky-beg>살려달라고 빌기</button>' :
     '<button class="btn" data-close>돌아가기</button><button class="btn gold" data-sky-start>맞선다</button>';
   var o = a.panel = U.overlay('<div class="sky-info">' + intro + body + '</div>' + tip + '<div class="sky-keys">' + buttons + '</div>', 'modal center sky-card' + (danger ? ' sky-low' : ''));
@@ -2096,10 +2139,142 @@ function mercy(g,t,k,r,body,mask,still) {
   }
   g.restore();
 }
+
+function stained(body) {
+  var c=document.createElement('canvas'); c.width=c.height=body.width;
+  var g=c.getContext('2d');
+  g.drawImage(body,0,0);
+
+  var image=g.getImageData(0,0,c.width,c.height), pixels=image.data;
+  for(var i=0;i<pixels.length;i+=4) {
+    if(!pixels[i+3]) continue;
+    var v=(pixels[i]*.32+pixels[i+1]*.53+pixels[i+2]*.15)/255;
+    var y=Math.floor(i/4/c.width)/c.height, heat=sat((v-.35)*2);
+    pixels[i]=9+v*49+heat*191;
+    pixels[i+1]=5+v*22+heat*heat*(91-63*y);
+    pixels[i+2]=20+v*94+heat*16-heat*y*46;
+  }
+  g.putImageData(image,0,0);
+  return c;
+}
+
+function blaze(g,t,rise) {
+  for(var side=-1;side<=1;side+=2) {
+    g.save();g.translate(195,426);g.scale(side,1);
+    for(var i=0;i<9;i++) {
+      var a=i*1.75+t*3+side,u=sin(a),x=81+10*i,y=-rise*(38+39*i+13*u);
+      var tip=x-39+u*22,back=x+28+sin(a+1)*14;
+      for(var j=0;j<3;j++) {
+        g.beginPath();g.moveTo(10,7);
+        g.bezierCurveTo(132,0,back+29-j*11,y*.63,x+4-j*4,y*.82);
+        g.quadraticCurveTo(tip+5,y+28,tip,y);
+        g.bezierCurveTo(tip-7,y+46,x+32,y*.55,101,y*.44);
+        g.quadraticCurveTo(124,y*.26,10,7);
+        g.fillStyle=['#9c104e','#ff553e','#170924'][j]; g.fill();
+      }
+    }
+    g.restore();
+  }
+}
+function sun(g,x,y,s,c) {
+  g.beginPath(); g.arc(x,y,s,0,pi*2); g.fillStyle=c; g.fill();
+}
+
+function dawn(g,t,r) {
+  var a=g.createLinearGradient(0,0,0,540);
+  a.addColorStop(0,'#17122b'); a.addColorStop(.36,'#884158'); a.addColorStop(.68,'#ffb576'); a.addColorStop(1,'#1c172e');
+  g.fillStyle=a; g.fillRect(0,0,390,760);
+  var y=304-32*t, i,j,x;
+  glow(g,195,y,170,'#ff885ae0'); sun(g,195,y,51,'#fff0b4');
+  for(i=0;i<22;i++) {
+    x=(83*i+22*t)%490-96;
+    g.fillStyle='#fff4c441';g.fillRect(x,205+i*71%147,25+i*29%87,1+i%3);
+  }
+  for(i=0;i<6;i++) {
+    var p=[0,760];
+    for(j=0;j<=195;j++) {
+      x=2*j;
+      y=257+46*i-Math.abs(195-x)*.44+46*Math.abs(sin(i*2+x*.037))+31*Math.abs(sin(i+x*.082))+4*sin(x*38+i);
+      if (i>=3 && j%4===1 && Math.abs(195-x)>53) {
+        var f=6+round(i*2*(1+sin(x*81)));
+        p.push(x-6,y-1,x-2,y-f*.4,x-5,y-f*.36,x,y-f,x+4,y-f*.4,x+2,y-f*.44,x+6,y);
+      }
+      p.push(x,round(y));
+    }
+    polygon(g,['#b7615c88','#a05561a0','#7a4658cd','#4a2f4e','#281e38','#130f22'][i],p.concat([390,760]));
+  }
+  polygon(g,'#130f22',[132,503,154,459,189,443,213,446,241,485,260,530]);
+  g.fillStyle='#180f23'; g.fillRect(190,350,3,96);
+  polygon(g,'#180f23',[187,353,191,343,196,353]);
+  var d=sin(t*4)*4;
+  polygon(g,'#9e1731',[193,356,215,352+d,247,359,269,354-d,253,366,265,370,227,384,218,380+d,193,385]);
+  polygon(g,'#ffc883',[193,356,215,352+d,247,359,215,354+d,193,359]);
+  line(g,'100년 후',122,39,white);
+  line(g,'제'+r.house+'대 맹주',524,19,gold);
+  line(g,'산 아래, 새 깃발이 올랐다.',561,21,white);
+}
+function eclipse(g,t,k,r,body,ink,still) {
+  var a=still ? (k===5 ? 1.35 : k===6 ? 3.2 : 5.65) : t-7.35;
+  var q=sat((a-.15)/2.12), b=sat((a-2.16)*2), i,x,y;
+  g.save();g.textAlign='center';g.textBaseline='middle';
+  if(k===7) {
+    dawn(g,sat((a-4.3)/2),r);
+  } else {
+    D.skyCrowd.draw(g,7,true);
+    g.fillStyle='rgba(9,4,22,'+(.56+.19*q)+')';g.fillRect(0,0,390,760);
+    var radius=97+q*33;
+    glow(g,195,261,240,'#b60041');sun(g,195,261,radius+2,'#ff384a');
+    sun(g,195,261,radius,'#ff915f');sun(g,195,249+11*q,radius-1,'#12081c');
+    blaze(g,a,q);
+    glow(g,195,391,152,'#ff203994');
+    for (i=0;i<20;i++) {
+      var angle=i*.31+a*.31;
+      g.strokeStyle=i%3 ? '#f54061' : '#ffda95';g.lineWidth=i%2 ? .8 : 1.5;
+      g.beginPath();g.arc(195,261,radius+4+4*sin(i+a),angle,angle+.03+.16*sat(sin(i*9)));
+      g.stroke();
+    }
+    var h=round(163+84*q+8*sin(b*pi)), left=round(195-h/2), top=424-h;
+    g.shadowColor='#f52461'; g.shadowBlur=18+25*q;
+    g.drawImage(q===1 ? ink : body,left,top,h,h); g.shadowBlur=0;
+    if(q<1) {
+
+      g.save();g.beginPath();g.moveTo(left,430);
+      for (i=0;i<=h+4;i+=4) g.lineTo(left+i,440-(h+50)*q+8*sin(i*.18+a*7)+5*sin(i*.54));
+      g.lineTo(left+h,430);g.clip();g.drawImage(ink,left,top,h,h);g.restore();
+    }
+
+    var pulse=sat((a-2.2)*1.6);
+    g.fillStyle='rgba(255,197,126,'+(.19*sin(pulse*pi))+')';g.fillRect(0,0,390,760);
+    for(i=0;i<3;i++) {
+      g.strokeStyle=i ? '#eb284e' : '#ffb966';g.lineWidth=.8;
+      g.beginPath();g.ellipse(195,423,77+17*i+9*sin(a*5+i),5+i*3,0,0,pi*2);g.stroke();
+    }
+    for(i=0;i<68;i++) {
+      var f=(i*.618+a*.28)%1;
+      x=195+(i%2 ? -1 : 1)*(24+97*f+51*sin(i+f*6));
+      y=440-f*(226+175*q);
+      g.fillStyle=i%3 ? '#f75242' : '#ffd881';g.fillRect(round(x),round(y),2,2+i%5);
+    }
+    if(k===5) {
+      line(g,'십만대산',84,18,gold);
+      line(g,'발밑의 그림자가',509,21,white);
+      line(g,'내 심장까지 파고들었다.',545,21,white);
+    } else {
+      line(g,'제'+r.gen+'대 천마',68,18,gold);line(g,r.hero.name,108,35,white,290);
+      line(g,'“이제, 내가 하늘이다.”',525,26,white);
+    }
+  }
+  g.fillStyle='#0a0512';
+  g.globalAlpha=Math.max(sat(1-a*3),sat(1-Math.abs(a-4.3)*3),sat((a-6.18)*3));
+  g.fillRect(0,0,390,760);
+  g.restore();
+}
 D.skyRite = { show:function (r,done) {
   var U = D.ui, still = U.calm(), body = r.mercy ? D.skyArt.regalia({skyHero:r.hero}) : D.skyArt.effigy({skyHero:r.hero});
   var draw = r.mercy ? mercy : paint, delay = r.mercy ? mercyDelay : 0;
   if (!still && !r.replay && !r.mercy) r.previous = D.skyArt.effigy({skyHero:r.past});
+  var end=r.ending && !r.replay && !r.mercy, ink=end && stained(body);
+  var stages=end ? beats.concat([7.35,9.55,11.65]) : beats;
   var mask;
   if (!r.mercy && !still) {
     mask = document.createElement('canvas'); mask.width = mask.height = body.width;
@@ -2121,21 +2296,27 @@ D.skyRite = { show:function (r,done) {
     if (last && !document.hidden) elapsed += Math.min(100,now-last);
     last = now;
     if (btn.disabled && elapsed>=800) btn.disabled = false;
-    if (elapsed>=7350+delay*1000) { o.close(); return; }
+    if (elapsed>=(end ? 13850 : 7350+delay*1000)) { o.close(); return; }
     var t = elapsed/1000, k = 0;
-    while (k+1<beats.length && beats[k+1]+delay<=t) k++;
+    while (k+1<stages.length && stages[k+1]+delay<=t) k++;
     var changed = k!==stage;
     if (changed) {
       stage = k; o.dataset[r.mercy ? 'mercy' : 'rite'] = k;
-      if (k===4) btn.textContent = '들판으로';
-      U.A(k===4 && r.mercy ? 'boom' : ['bossIn','boom','slam','thunderBig','rare'][k]);
+      if (k===4 && !end) btn.textContent = '들판으로';
+      if (k===7) btn.textContent = '다음 세대로';
+      if (k>=5) c.setAttribute('aria-label',['마기에 물드는 '+r.hero.name,'제'+r.gen+'대 천마 '+r.hero.name,'100년 후, 제'+r.house+'대 맹주'][k-5]);
+      U.A(k===4 && r.mercy ? 'boom' : ['bossIn','boom','slam','thunderBig','rare','bossIn','thunderBig','rare'][k]);
       if (k>=1 && k<=3) {
         U.A(k===3 ? 'skyBow' : 'skyHail');
         if (!still) U.haptic(k===3 ? 48 : 16);
       }
     }
     var tick = Math.floor(t*30);
-    if (changed || (!still && tick!==prev)) { draw(g,t,k,r,body,mask,still); prev = tick; }
+    if (changed || (!still && tick!==prev)) {
+      if (k>=5) eclipse(g,t,k,r,body,ink,still);
+      else draw(g,t,k,r,body,mask,still);
+      prev = tick;
+    }
     frame = requestAnimationFrame(render);
   }
   o.onclose = function () { active = false; cancelAnimationFrame(frame); done(); };
