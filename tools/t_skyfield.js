@@ -43,6 +43,28 @@ module.exports = async function (p,shot,L) {
   L.assert(await p.isVisible('[data-sky-start]'),'천마 맞서기');
   L.assert(await p.evaluate(()=>DS.G.sim.sky.u.mhp===310000 && DS.G.sim.sky.state.gen===1 &&
     document.querySelector('.sky-card').textContent.includes('33초')),'초대 천마의 체력과 도전 시간');
+  L.assert(await p.evaluate(()=>{
+    const a=DS.skyArt,u=DS.G.sim.sky.u,b=a.effigy(u);
+    const ctx=b.getContext('2d'), c=document.querySelector('.sky-card canvas');
+    // 전대 천마가 사라질 때 4줄씩 40조각으로 나눈다. 손끝, 왼쪽 머리채, 옷단도 남아야 한다.
+    const filled=(x,y,w,h)=>ctx.getImageData(x,y,w,h).data.some((v,i)=>i%4===3 && v>180);
+    return !u.skyHero && b===a.effigy(u) && b.width===160 && b.height===160 &&
+      filled(110,0,14,10) && filled(0,25,20,65) && filled(48,140,44,16) &&
+      c && c.toDataURL()===a.portrait(u).toDataURL();
+  }),'이천상 전용 초상과 승계 직전 전신');
+  L.assert(await p.evaluate(()=>{
+    const c=document.createElement('canvas'); c.width=c.height=128;
+    const g=c.getContext('2d'), sim=DS.G.sim;
+    function pose(time,calmN,casting,flash) {
+      const v={u:{...sim.sky.u,casting},alpha:1,t:1,flash};
+      g.clearRect(0,0,128,128);
+      DS.skyArt.body({sim,time,calmN,lite:true},g,v,64,96,0,0,-1);
+      return c.toDataURL();
+    }
+    const hand={sk:'sky_grip',t:.01,dur:1};
+    return pose(0,false)!==pose(0,false,hand) && pose(0,false,hand)!==pose(0,false,hand,1) &&
+      pose(0,true)===pose(1,true,hand,1);
+  }),'시전과 피격은 자세에 반영하고 움직임 줄이기는 고정한다');
   await shot('face');
   await press('[data-sky-start]');
   await wait(()=>DS.G.sim.sky.engaged && DS.G.sim.tele.some(t=>t.u.sky));
@@ -151,6 +173,11 @@ module.exports = async function (p,shot,L) {
     const m=DS.G.sim,a=m.sky, u=m.byId[m.leader], b=a.u;
     return b.mhp===100*u.mhp && b.atk===Math.round(1.5*u.atk) && b.ult===u.ult && a.state.gen===2 && b.skyHero.own==='바람숲';
   }),'2대 천마 · 분신과 출신');
+  L.assert(await p.evaluate(()=>{
+    const a=DS.skyArt, u=DS.G.sim.sky.u;
+    return a.effigy(u).toDataURL()!==a.effigy({}).toDataURL() &&
+      a.portrait(u).toDataURL()!==a.portrait({}).toDataURL();
+  }),'후대의 전신과 초상은 이천상과 구별된다');
   await L.sleep(380); await shot('heir');
   await p.setViewportSize({width:320,height:630});
   await p.emulateMedia({reducedMotion:'reduce'}); await L.sleep(340);

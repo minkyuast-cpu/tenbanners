@@ -257,7 +257,12 @@ function mercy(g,t,k,r,body,mask,still) {
   var leave=k===4 ? (still ? .3 : call-beats[4]) : 0;
   g.save(); g.textAlign='center'; g.textBaseline='middle';
   D.skyCrowd.draw(g,call,still); dais(g,now);
-  rise(g,now,body,mask,still ? 1 : .5+.5*Math.cos(3*t));
+  if (r.hero) rise(g,now,body,mask,still ? 1 : .5+.5*Math.cos(3*t));
+  else {
+    g.save(); g.translate(195,364);
+    D.skyArt.audience(g,still ? 1 : t);
+    g.restore();
+  }
   if (k===4) part(g,still ? 1 : leave);
   if (!still) command(g,k===4 ? leave : t-.2);
   petitioner(g,still ? 1 : t,leave);
@@ -417,7 +422,7 @@ function eclipse(g,t,k,r,body,ink,still) {
   g.restore();
 }
 D.skyRite = { show:function (r,done) {
-  var U = D.ui, still = U.calm(), body = r.mercy ? D.skyArt.regalia({skyHero:r.hero}) : D.skyArt.effigy({skyHero:r.hero});
+  var U = D.ui, still = U.calm(), body = (r.hero || !r.mercy) && D.skyArt.effigy({skyHero:r.hero});
   var draw = r.mercy ? mercy : paint, delay = r.mercy ? mercyDelay : 0;
   if (!still && !r.replay && !r.mercy) r.previous = D.skyArt.effigy({skyHero:r.past});
   var end=r.ending && !r.replay && !r.mercy, ink=end && stained(body);
