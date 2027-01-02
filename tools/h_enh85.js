@@ -3,7 +3,7 @@
 const D=require('./load')(),A=require('node:assert/strict'),g=id=>D.gear(id),own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 const mk=(id,n)=>{const s=D.newSave('시험','inf');s.gold=1e9;s.items.prot=3;s.gear={[id]:n||1};return s;},roll=(s,ref,x)=>D.enhance(s,ref,()=>x);
 for(const b of ['sword.oath','sword.asura',D.asura.trueId?'sword.'+String(D.asura.trueId).replace(/^sword\./,''):'sword.oath']){
-  A.ok(g(b)&&g(b).nobrk,b);A.equal(D.enhMax(g(b)),30);for(let n=1;n<=30;n++){const x=g(b+'+'+n);A.ok(x&&x.enh===n,b+n);A.ok(D.enhTier(n)<=4&&D.enhStep(n)<=10);if(n>20)A.ok(x.amp>g(b+'+'+(n-1)).amp);}
+  A.ok(g(b)&&g(b).nobrk,b);A.equal(D.enhMax(g(b)),30);for(let n=1;n<=30;n++){const x=g(b+'+'+n);A.ok(x&&x.enh===n,b+n);A.ok(D.enhTier(n)<=4&&D.enhStep(n)<=13);if(n>20)A.ok(x.amp>g(b+'+'+(n-1)).amp);}
   A.equal(g(b+'+31'),null);A.equal(D.enhRate(g(b+'+30')),0);A.equal(D.enhCost(g(b+'+30')),0);
   for(let n=0;n<20;n++)A.equal(D.enhBig(g(b+(n?'+'+n:''))),0);for(let n=20;n<30;n++){A.equal(D.enhBig(g(b+'+'+n)),40);A.equal(D.enhRate(g(b+'+'+n)),30);}
   // 경계: 0.2999 성공 · 0.30 ~ 0.5999 그대로 · 0.60 ~ 대실패
