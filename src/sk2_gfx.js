@@ -38,7 +38,9 @@ function spr(col) {
 function blob(g, x, y, r, col, a, sy, add) {
   if (!(a > 0) || !(r > 0)) return; var s = spr(col); if (!s) return;
   g.save(); if (add) g.globalCompositeOperation = 'lighter'; g.globalAlpha *= min(1, a); g.imageSmoothingEnabled = true;
-  g.drawImage(s, x - r, y - r * (sy || 1), r * 2, r * 2 * (sy || 1)); g.restore();
+  // 큰 번짐의 바깥 끝은 거의 비어 있다: 눈에 안 띄는 데까지만 그려 넓이를 줄인다 (가장자리에 남는 진하기가 255 가운데 3 아래일 때만)
+  if (r > 36) { var k = 1 - min(0.2, 0.048 / (g.globalAlpha || 1)), c = 32 * (1 - k); g.drawImage(s, c, c, 64 - 2 * c, 64 - 2 * c, x - r * k, y - r * k * (sy || 1), r * 2 * k, r * 2 * k * (sy || 1)); } else g.drawImage(s, x - r, y - r * (sy || 1), r * 2, r * 2 * (sy || 1));
+  g.restore();
 }
 // 빛나는 번짐 (더하는 겹). sy 는 세로 납작함 (바닥의 빛은 0.4 쯤)
 G.glow = function (g, x, y, r, col, a, sy) { blob(g, x, y, r, col, a == null ? 1 : a, sy, true); };
@@ -316,5 +318,11 @@ G.fade = function (cv, b, s, k) {
   if (b > 0) { g = q.createLinearGradient(0, h - b, 0, h); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.55, 'rgba(0,0,0,0.45)'); g.addColorStop(1, 'rgba(0,0,0,1)'); q.fillStyle = g; q.fillRect(0, h - b, w, b); }
   if (s > 0) for (i = 0; i < 2; i++) { g = q.createLinearGradient(i ? w : 0, 0, i ? w - s : s, 0); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.35, 'rgba(0,0,0,0.85)'); g.addColorStop(1, 'rgba(0,0,0,0)'); q.fillStyle = g; q.fillRect(i ? w - s : 0, 0, s, h); }
   q.restore(); return cv;
+};
+// 마지막 타에 세울 큰 그림을 시전하는 동안 하나씩 미리 굽는다 (한꺼번에 구우면 그 한 장이 멈칫한다).
+//   G.warm(c, [function () { 굽는함수(); }, …]): cast 의 맨 앞에서 부른다. 0.05초에 하나씩이고, 이미 구운 것은 그냥 지나간다
+G.warm = function (c, L) {
+  var n = 0; if (!c || !c.at || !L || !L.length) return c;
+  (function go() { if (n < L.length) c.at(0.05, function () { try { L[n++](); } finally { go(); } }); })(); return c;
 };
 })();
