@@ -800,7 +800,7 @@ function cut(c) { if (c.lf) c.lf.t = c.lf.dur; }
     var span = L ? 0.4 : B[i + 1] - (B[i] || 0);
     if (L && big) { c.fx('p3_trace', { x: q[0], y: q[1], key: 'p3_lava', track: a, cool: 3.2, keep: 0.35, rc: '#ffd08a', dc: '#5a2a1e', dur: 4 }); c.fx('w3_prop', { x: q[0], y: q[1], track: a, key: 'p3_volcano', way: 'rise', z: 0.84, dy: 12, gy: 50, gl: '#ff5a1c', gr: 130, hot: 0.1, dur: 3.9 }); c.fx('p3_lf_erupt', { x: q[0], y: q[1] - 0.1, a: a, d: 0.22, dur: 3.6 }); }      // 그림은 sk2_3e 의 p3_ 조각
     if (i === 0 && !big) c.fx('p3_lf_rain', { x: q[0], y: q[1], a: a, fin: B[B.length - 1] - B[0], dur: B[B.length - 1] - B[0] + 3.3 });
-    if (L && big) c.fx('lf_blast', { x: q[0], y: q[1], a: Math.atan2(q[1] - c.uy, q[0] - c.ux), fire: big, kn: big ? 2 : 1, dur: big ? 2.5 : 2.1 });      // 끝내기의 큰 조각을 먼저
+    if (L && big) c.fx('lf_blast', { x: q[0], y: q[1], a: Math.atan2(q[1] - c.uy, q[0] - c.ux), fire: big, kn: big ? 2 : 1, dur: 1.3 });      // 끝내기의 큰 조각을 먼저
     c.lf = c.fx('lf_fists', { x: c.ux, y: c.uy, uid: c.u.id, tid: id, lx: q[0], ly: q[1], i: i, fin: L, fire: big, lean: c.lite, span: span, dur: L ? span : span + 0.12, d: L ? 0 : c.V.gdt });
     if (i < 0) return;
     if (a) { a.n = i + 1; a.at[i] = c.V.gclk; a.tid = id; if (L) { a.end = c.V.gclk; a.hx = q[0]; a.hy = q[1]; a.ang = Math.atan2(q[1] - c.uy, q[0] - c.ux); } }
@@ -937,7 +937,7 @@ kind('nr_orb', { L: 1, ink: true, draw: function (g, p, f, time, V) {
         c.at(0.08, function (c2) { if (!a.cancel) { c2.sfx('charge'); f1buzz(c2, [10, 60, 10, 60, 10]); } });
         return;
       }
-      a.end = now; a.ix = x + (big ? 0 : a.s * 0.85); a.iy = y; if (big) c.fx('p3_nr_fox', { x: a.ix, y: a.iy, a: a, d: 0.1, dur: 3.9 }); if (!big) { c.fx('p3_nr_drill', { x: a.ix, y: a.iy, a: a, dur: 3.6 }); c.at(1.15, function (c2) { if (!a.cancel) c2.boom('whirl').shake(0.24); }); }
+      a.end = now; a.ix = x + (big ? 0 : a.s * 0.85); a.iy = y; if (big) { c.fx('p3_trace', { x: a.ix, y: a.iy, key: 'p3_claw', track: a, cool: 3, keep: 0.3, rc: '#ffd08a', d: 0.05, dur: 3.95 }); c.fx('p3_nr_tails', { x: a.ix, y: a.iy, a: a, d: 0.1, dur: 3.9 }); } if (!big) { c.fx('p3_nr_drill', { x: a.ix, y: a.iy, a: a, dur: 3.6 }); c.at(1.15, function (c2) { if (!a.cancel) c2.boom('whirl').shake(0.24); }); }
       c.boom('whirl').boom('quakeHit').sfx('slam').shake(big ? 0.45 : 0.32).stop(big ? 0.09 : 0.07).flash('#ffffff', big ? 0.1 : 0.08).light(a.ix, a.iy, 44, NR.b, 0.8, 0.5);
       if (big) c.wash(NR.a, 0.1, 0.8);
       c.hits(function (tx, ty) { c.burst(tx, ty - 0.3, [NR.a, '#cfeaff', '#ffffff'], c.lite ? 3 : 6, { spd: 70, up: 20, life: 0.4 }); }, 8);
