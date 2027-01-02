@@ -1023,9 +1023,9 @@ kind('so_split', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {   
 two('soro', function (id, big, B) { reg(id, big, { motion: big ? '세모 셋을 그리고 곧게 가르기' : '길을 꺾어 달리고 칼 넣기',
   cast: function (c) {
     con(c); var e = B[B.length - 1], r = e - (big ? 0.62 : 0.66), a = c.so = { n: 0 }, n = big ? 7 : 4, k;
-    c.dim(e + 0.7).castPose(SO.lit).sfx('step'); K.G.buzz(c, 16);
+    c.dim(e + (big ? 0.7 : -0.4)).castPose(SO.lit).sfx('step'); K.G.buzz(c, 16);
     c.fx('so_mark', { x: c.o[0], y: c.o[1], a: c.a0, big: big, track: a, go: r, dur: e + 2.4 });
-    c.fx('so_run', { x: c.o[0], y: c.o[1], a: c.a0, big: big, go: r, dur: e });
+    if (big) c.fx('so_run', { x: c.o[0], y: c.o[1], a: c.a0, big: big, go: r, dur: e }); else c.fx('p3_so_run', { x: c.o[0], y: c.o[1], a: c.a0, len: 64, track: a, go: r, dur: r + 0.45 });      // 그림은 sk2_3e 의 p3_ 조각
     for (var t = 0.1; t < r; t += 0.17) c.at(t, function () { c.sfx('step'); });
     for (k = 1; k < n; k++) c.at(r * k / n, function (c2) { if (!a.cancel) K.G.buzz(c2, 14); });      // 꺾을 때마다 툭
     c.at(r, function () { if (a.cancel) return; c.fx('so_sheath', { x: c.o[0], y: c.o[1], s: c.s0, go: e - r, dur: e - r + 0.25 }); });
@@ -1038,7 +1038,7 @@ two('soro', function (id, big, B) { reg(id, big, { motion: big ? '세모 셋을 
     c.sfx('slash').shake(L ? (big ? 0.42 : 0.32) : 0.12).stop(L ? 0.09 : 0.02); K.G.buzz(c, L ? [80, 40, 150] : 24);
     if (Q.length) c.fx('so_nick', { x: Q[0][0], y: Q[0][1], Q: Q, i: i, big: L, dur: L ? 0.45 : 0.28 });
     if (!L) return;
-    a.end = c.V.gclk;
+    a.end = c.V.gclk; if (!big) { c.fx('p3_so_cut', { x: c.o[0], y: c.o[1], a: c.a0, len: 64, track: a, dur: 3.4 }); c.dim(0.05); }
     c.boom('slash').flash(SO.lit, big ? 0.1 : 0.07).wash(SO.g, 0.07, 0.5).light(c.cx, c.cy, 42, SO.g, 0.7, 0.45).fx('so_split', { x: c.o[0], y: c.o[1], a: c.a0, big: big, dur: big ? 1.0 : 0.7 });
     if (big) { c.sfx('whirl'); [0.15, 0.32].forEach(function (d, j) { c.at(d, function (c2) { c2.shake(0.22 - 0.08 * j); }); }); }
   } }); });

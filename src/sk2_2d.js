@@ -335,7 +335,8 @@ two('ribawi', function (id, big, B) { var Z = B[B.length - 1]; reg(id, big, { mo
   cast: function (c) {
     con(c); var o = c.o, H = marks(c).slice(0, 4), M = mid(H, c), P = [[o[0], o[1]]].concat(H.length ? H : [[c.cx, c.cy]]), mx = M[0] * 16 + 8, my = M[1] * 16 + 8, A = [[mx - 54, my - 118], [mx + 54, my - 118]], R = [], i, b;
     P.push([M[0] + c.s0 * 2.4, M[1] - 0.6]); P = trail(P.map(function (q) { return [q[0] * 16 + 8, q[1] * 16 + 8]; }), 6);
-    c.dim(Z + 0.7).castPose(RB.w).sfx('hook').pose('sink', 0.12, 3); K.G.buzz(c, [14, 30, 14]);
+    c.dim(big ? Z + 0.7 : 0.4).castPose(RB.w).sfx('hook').pose('sink', 0.12, 3); K.G.buzz(c, [14, 30, 14]);
+    if (!big) { c.fx('p3_rb_trees', { x: M[0], y: M[1], cut: Z, dur: Z + 3.3 }); }      // 그림은 sk2_3e 의 p3_ 조각
     c.fx('rb_hook', { x: o[0], y: o[1], A: A, s: c.s0, dur: 0.17 });
     c.fx('rb_broom', { x: o[0], y: o[1], P: P, t0: 0.12, go: (B[3] - 0.04) * 0.94, dur: Z + 2.4 });
     if (big) c.fx('sk2_say', { x: o[0], y: o[1], tid: c.u.id, lx: o[0], ly: o[1], T: '먼지가 남았군.', s: c.s0, dur: 0.7 });
@@ -352,7 +353,8 @@ two('ribawi', function (id, big, B) { var Z = B[B.length - 1]; reg(id, big, { mo
     c.hits(function (x, y) { c.burst(x, y - 0.3, [RB.w, RB.g], c.lite ? 1 : heavy ? 5 : 2, { spd: 60, up: 26, life: 0.35 }); }, 4);
     if (!L) return;
     M = mid(Q, c); c.boom('slash').flash(W, 0.07).light(M[0], M[1], 40, RB.g, 0.6, 0.4);
-    c.fx('rb_dust', { x: M[0], y: M[1], Q: Q, s: c.s0, dur: 2.2 }); if (big) c.fx('rb_clean', { x: M[0], y: M[1], dur: 2.6 });
+    if (!big) { c.fx('p3_rb_spin', { x: M[0], y: M[1], s: c.s0, dur: 0.6 }); c.fx('p3_rb_floor', { x: M[0], y: M[1], dur: 3.2 }); c.at(0.9, function (c2) { c2.boom('quakeHit').shake(0.26); }); }
+    if (big) c.fx('rb_dust', { x: M[0], y: M[1], Q: Q, s: c.s0, dur: 2.2 }); if (big) c.fx('rb_clean', { x: M[0], y: M[1], dur: 2.6 });
     c.at(0.24, function () { c.sfx('swoosh').fx('rb_wipe', { x: c.V.vu[c.u.id] ? c.u.x : c.ux, y: c.V.vu[c.u.id] ? c.u.y : c.uy, s: c.s0, dur: 1.0 }); });
     c.at(0.24 + 0.68, function () { c.sfx('blink'); });
   } }); });

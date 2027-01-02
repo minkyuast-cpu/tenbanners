@@ -547,7 +547,7 @@ both('frieren', function (big, S, B) {
   var last = B[B.length - 1];
   K.reg('frieren', big, { motion: big ? '숨겨 둔 마력으로 진을 여섯 펴기' : '공중에 마법진 넷을 펴고 빛살',
     cast: function (c) {
-      open(c).dim(last + (big ? 2.3 : 1.7)).castPose(FR.b).sfx('holy'); c.frS = c.dx < 0 ? -1 : 1;
+      open(c).dim(big ? last + 2.3 : 0.35).castPose(FR.b).sfx('holy'); c.frS = c.dx < 0 ? -1 : 1;
       c.fx('fr_floor', { x: c.ux, y: c.uy, big: big, dur: last + 1.3 });
       if (big) { c.fx('fr_aura', { x: c.ux, y: c.uy, dur: 1.05 }); c.shake(0.2).boom('shieldUp'); }
       c.light(c.ux, c.uy, 34, FR.b, 0.55, B[0] + 0.2); K.G.buzz(c, big ? [24, 40, 24, 40, 24] : 16);
@@ -558,13 +558,15 @@ both('frieren', function (big, S, B) {
         c.sfx('magic').shake(0.08); K.G.buzz(c, 16);
         c.fx('fr_shot', { x: c.ux, y: c.uy, tid: t.id, lx: t.x, ly: t.y, s: s, dur: 0.3 });
         c.fx('fr_gate', { x: c.ux, y: c.uy, tid: t.id, lx: t.x, ly: t.y, s: s, fire: fire, big: big, dur: fire + 0.7 });
+        if (!big) c.fx('p3_fr_rings', { x: t.x, y: t.y, go: fire, dur: fire + 1.9 });
         c.burst(t.x, t.y - 0.4, [FR.w, FR.b], 5, { spd: 60, up: 24, life: 0.35, size: 2 });
         c.at(fire * 0.45, function (c2) { c2.sfx('charge'); K.G.buzz(c2, [10, 50, 10, 50, 10]); });
         return;
       }
       if (i === 1) {
         c.fx('fr_beam', { x: c.ux, y: c.uy, tid: t.id, lx: t.x, ly: t.y, s: s, w: big ? 4.4 : 3.7, dur: 1 });
-        c.fx('fr_bloom', { x: t.x, y: t.y, hx: (c.ux - t.x) * 16 + s * 18, hy: (c.uy - t.y) * 16, wait: 0.45, dur: big ? 3 : 2.7 });
+        if (!big) c.fx('p3_fr_field', { x: c.ux, y: c.uy, a: Math.atan2(t.y - c.uy, t.x - c.ux), len: Math.hypot(t.x - c.ux, t.y - c.uy) * 16, d: 0.3, dur: 3.6 });
+        else c.fx('fr_bloom', { x: t.x, y: t.y, hx: (c.ux - t.x) * 16 + s * 18, hy: (c.uy - t.y) * 16, wait: 0.45, dur: big ? 3 : 2.7 });
         if (big) c.frSky = c.fx('fr_sky', { x: t.x, y: t.y, tid: t.id, lx: t.x, ly: t.y, hit: B[2] - B[1], dur: B[2] - B[1] + 1.5 });
         c.boom(L ? 'thunder' : 'zap').sfx('zap').flash(W, 0.08).wash(FR.b, 0.06, 0.6).light(t.x, t.y, 40, FR.w, 0.8, 0.45).shake(L ? 0.32 : 0.24).stop(0.06);
         c.burst(t.x, t.y - 0.4, [FR.w, FR.b], 10, { spd: 90, up: 34, life: 0.45, size: 2 }); K.G.buzz(c, L ? [80, 40, 150] : [50, 30, 60]);
