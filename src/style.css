@@ -12825,7 +12825,7 @@ html body #app#app .ov:is(.fv-home,.fv-fight,.fv-ask)>.sheet::after{inset:0}
   #app .fv-strip canvas{max-height:24px}
 }
 
-/* 천문대의 천마. 필드 쪽에서는 지도를 가리지 않고, 결투를 시작하면 거둔다. */
+/* 십만대산의 천마. 필드 쪽에서는 지도를 가리지 않고, 결투를 시작하면 거둔다. */
 #s-game #skyTrail{position:absolute;z-index:5;left:var(--gut-l,8px);top:calc(var(--top-h,120px) + 6px);display:grid;grid-template-columns:27px 1fr;gap:1px 5px;align-items:center;text-align:left;max-width:46%;min-height:46px;padding:5px 11px 6px 6px;border:1px solid #9d7ca8;border-radius:5px 12px 12px 5px;background:linear-gradient(103deg,#341b49ed,#180f26e8 80%);color:#ffe9bc;font-size:14px;box-shadow:inset 0 -2px #0005,0 2px 6px #09021755}
 #s-game #skyTrail[hidden],#s-game.hud-off #skyTrail{display:none}
 #skyTrail span{grid-row:1/3;width:26px;height:29px;background:linear-gradient(#ffe6b7,#ff9561 42%,#e458ab 48%,#986aff);clip-path:polygon(50% 0,66% 46%,100% 16%,81% 74%,50% 98%,19% 74%,0 16%,34% 46%,50% 0,50% 44%,37% 64%,50% 83%,63% 64%,50% 44%)}

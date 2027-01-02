@@ -2785,7 +2785,7 @@ DS.scoutWalk = function (sim, spot, members) {
   var target = members.filter(function (u) { return !u.dead && !u.gone && sim.byId[u.id] === u; })[0];
   if (!target || (target.gp ? !sim.pl || !sim.pl.gp || sim.pl.gp.us.indexOf(target) < 0 :
       !spot.alive || target.grp !== spot.id || sim.groups.indexOf(spot) < 0)) return '이미 사라진 무리다';
-  if (target.gp) spot = target;
+  if (target.gp || target.maLord) spot = target;
   if (G.aim) cancelAim();
   G.guideExit = G.pendPoi = null;
   G.goal = { x:spot.x, y:spot.y, zone:G.zone.id, poi:null, tries:0, scout:target.grp };

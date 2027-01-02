@@ -8,6 +8,18 @@ module.exports = async function (p,shot,L) {
     await Promise.all(sheet.getAnimations().map(a=>a.finished));
   });
   const press = sel => p.locator(sel).first().click({timeout:5500});
+  // 다른 프로세스에서 누름을 마치고 왕복하는 동안 첫 장면이 이미 지날 수 있다.
+  // 실제 첫 프레임과 잠금 해제 프레임을 화면 시계로 기록한다.
+  const watchSkip=()=>p.evaluate(()=>{
+    const state=window.riteLock={};
+    const observer=new MutationObserver(()=>{
+      const btn=document.querySelector('.sky-rite:is([data-mercy],[data-rite]) [data-close]');
+      if(!btn) return;
+      if(state.first==null) {state.first=document.timeline.currentTime;state.disabled=btn.disabled;}
+      if(!btn.disabled) {state.ms=document.timeline.currentTime-state.first;observer.disconnect();}
+    });
+    observer.observe(document.body,{subtree:true,attributes:true,attributeFilter:['data-mercy','data-rite','disabled']});
+  });
   const audible=await p.evaluate(async()=>{
     const b=await DS.Audio.probe([['skyHail',0],['skyBow',1.4]],{secs:3.2,sr:16000});
     const d=b.getChannelData(0);
@@ -62,7 +74,7 @@ module.exports = async function (p,shot,L) {
   }),'320 폭에서도 빌기와 계속 싸우기만 선택할 수 있다');
   await shot('low320');
   const left=await p.evaluate(()=>DS.G.sim.byId[DS.G.sim.leader].hp);
-  await press('[data-sky-beg]');
+  await watchSkip(); await press('[data-sky-beg]');
   // 화면 저장이 끝날 때는 이미 들판일 수 있다. 각 장면이 실제로 열린 프레임에서 검사한다.
   const stage=async (kind,k,timeout)=>{
     const state=await p.waitForFunction(sel=>{
@@ -74,7 +86,7 @@ module.exports = async function (p,shot,L) {
   };
   const mercy=k=>stage('mercy',k,7000), ritual=k=>stage('rite',k,10000);
   await mercy(0);
-  L.assert(await p.isDisabled('.sky-rite [data-close]'),'연타로 자비 장면을 넘기지 않는다');
+  L.assert(await p.evaluate(()=>window.riteLock.disabled),'연타로 자비 장면을 넘기지 않는다');
   L.assert(await p.evaluate(()=>DS.cineBusy() && !DS.skyField.beg(DS.G.sim)),'연출 중 중복 항복 차단');
   await L.sleep(530); await shot('pardon320');
   await p.setViewportSize({width:390,height:844}); await L.sleep(320); await shot('pardon');
@@ -83,6 +95,7 @@ module.exports = async function (p,shot,L) {
     L.assert(at.hold && at.busy && at.hp===left && at.wins===1,name+' · 연출 중 남은 체력과 승수 유지');
     await L.sleep(k===3 ? 720 : k===4 ? 890 : 370); await shot(name);
   }
+  L.assert(await p.evaluate(()=>window.riteLock.ms>=800),'자비 연출 시작 뒤 800ms 동안 연타 방지');
   await wait(()=>!DS.cineBusy() && !DS.G.hold);
   L.assert(await p.evaluate(()=>!DS.travelHeld() && !DS.warpWhy(DS.G.save.town)),'천마의 자비로 귀환한 뒤 지도 이동 가능');
   L.assert(await p.evaluate(()=>{
@@ -97,6 +110,8 @@ module.exports = async function (p,shot,L) {
   await wait(()=>DS.G.sim.sky.engaged);
   await p.evaluate(()=>{
     const m=DS.G.sim,a=m.sky,u=m.byId[m.leader];
+    DS.syncVitals(); // 앞서 항복한 때의 체력 대신 지금 결투에 들어간 맹주의 체력을 복원한다.
+    window.firstHouse=JSON.stringify(DS.G.save); window.firstYear=DS.calNow(DS.G.save).yr;
     m.hurt(a.u,a.u.mhp*5,u,{});
     if (a.u.hp!==DS.skyField.floor(a.u)) throw Error('호신강기 마무리 보호');
     a.u.skyOpen=m.t+DS.skyField.GAP;
@@ -109,6 +124,28 @@ module.exports = async function (p,shot,L) {
     await L.sleep(k===3 ? 680 : 200);
     await shot(scene);
   }
+  for (const [k,scene] of [[5,'eclipse'],[6,'heaven'],[7,'century']]) {
+    const at=await ritual(k);
+    L.assert(at.busy && at.hold && at.time===started && at.gen===2,scene+' · 즉위식에 이어 들판 정지');
+    await L.sleep(k===5 ? 1110 : 650); await shot(scene);
+  }
+  const nextHouse=async gen=>{
+    await wait(()=>!DS.cineBusy() && !DS.G.hold && DS.G.zone.town);
+    L.assert(await p.evaluate(n=>{
+      const s=DS.G.save;
+      return !s.skyEnding && DS.egGen(s)===2 && DS.calNow(s).yr===window.firstYear+100 &&
+        s.eg.throne.gen===n && s.skyLocal.gen===2 && s.chars[s.hero].L===1 && DS.G.sim.mode==='town';
+    },gen),'100년 뒤 다음 맹주, 본래 마을에서 한 번만 시작');
+  };
+  // 후계자의 레벨과 무기는 다르다. 처음과 같은 11단 대진으로 분신 능력치를 대조한다.
+  const revisit=()=>p.evaluate(()=>{
+    const G=DS.G,local=G.save.skyLocal;
+    G.sim=null; G.save=JSON.parse(window.firstHouse); G.save.skyLocal=local;
+    G.pause=false; DS.enterZone('starfall','beyond');
+    const me=G.sim.byId[G.sim.leader];
+    if(me.hp<me.mhp*.95) throw Error('다시 꾸린 대진의 맹주 체력');
+  });
+  await nextHouse(2); await shot('new-house'); await revisit();
   await wait(()=>DS.G.sim.sky.u && DS.G.sim.sky.u.skyHero && !document.querySelector('.sky-rite'));
   L.assert(await p.evaluate(()=>{
     const m=DS.G.sim,a=m.sky, u=m.byId[m.leader], b=a.u;
@@ -130,9 +167,11 @@ module.exports = async function (p,shot,L) {
     const b=document.querySelector('[data-sky-start]').getBoundingClientRect();
     return r.height>r.width && b.left>=r.left-1 && b.right<=r.right+1 && b.bottom<=innerHeight+1;
   }),'회전해도 세로 구도 안에 도전 버튼');
-  await press('.sky-replay'); await ritual(0);
-  L.assert(await p.isDisabled('.sky-rite [data-close]'),'첫 화면 연타 보호');
-  await ritual(1); await press('.sky-rite [data-close]');
+  await watchSkip(); await press('.sky-replay'); await ritual(0);
+  L.assert(await p.evaluate(()=>window.riteLock.disabled),'첫 화면 연타 보호');
+  await ritual(1);
+  L.assert(await p.evaluate(()=>window.riteLock.ms>=800),'다시 보기 시작 뒤 800ms 동안 연타 방지');
+  await press('.sky-rite [data-close]');
   await wait(()=>!DS.G.hold && !DS.cineBusy() && DS.G.save.skyLocal.gen===2);
   await L.closeAll(p);
   await p.setViewportSize({width:390,height:844});
@@ -149,7 +188,9 @@ module.exports = async function (p,shot,L) {
         return Promise.resolve({status:'stale',state:{gen:3,key:'b',hero,wins:0}});
       }
     });
-    D.enterZone('starfall','beyond'); D.G.pause=false;
+    // 순행 거리와 기술 선택이 화면 캡처 소요 시간에 따라 달라지지 않게 맞선다.
+    D.enterZone('starfall','beyond'); D.G.pause=true;
+    D.G.sim.rand=D.rng(123);
   });
   await wait(()=>DS.G.sim.sky.u && DS.G.sim.sky.remote);
   await press('#skyTrail'); await settled();
@@ -158,23 +199,29 @@ module.exports = async function (p,shot,L) {
     k.sync({...k.current,wins:8});
     return document.querySelector('[data-sky-record]').textContent==='8승';
   }),'다른 접속자의 항복이 열린 도전 창에도 반영된다');
-  await shot('shared'); await press('[data-sky-start]');
+  await shot('shared');
+  // 승수 동기화를 기다리는 동안에도 첫 예고를 놓치지 않는다. 화면의 비키기만 누른다.
+  await p.evaluate(()=>{
+    const m=DS.G.sim,k=window.skyMock;
+    requestAnimationFrame(function dodge(){
+      if (DS.G.sim!==m || !m.sky.u) return;
+      const b=m.sky.u,c=b.casting,btn=document.querySelector('#sideStep');
+      if (b.skyOpen>m.t) return;
+      if (c && DS.SKILLS[c.sk].sky && k.last!==c && btn && !btn.hidden && c.dur-c.t>=.1) {
+        btn.click();
+        k.last=c; k.steps=(k.steps||0)+1;
+      }
+      requestAnimationFrame(dodge);
+    });
+  });
+  await press('[data-sky-start]');
   await wait(()=>DS.G.sim.sky.engaged);
   L.assert(await p.evaluate(()=>{
     const k=window.skyMock, a=DS.G.sim.sky, before=a.u;
     k.sync({...k.current,wins:9});
     return a.engaged && a.u===before && a.state.wins===9 && document.querySelector('#boss b').textContent.startsWith('9승') && document.querySelector('#boss b').offsetWidth>0;
   }),'다른 결투의 결과는 보스 막대에도 반영되고 내 결투는 이어진다');
-  // 첫 예고에 자동 기술을 쓰는 중이면 다음 기회를 기다린다. 실제 화면에 나온 비키기로만 연다.
-  await wait(()=>{
-    const m=DS.G.sim,b=m.sky.u,c=b.casting,k=window.skyMock,btn=document.querySelector('#sideStep');
-    if (b.skyOpen>m.t) return k.steps>0;
-    if (c && DS.SKILLS[c.sk].sky && k.last!==c && btn && !btn.hidden && c.dur-c.t>=.1) {
-      btn.click();
-      k.last=c; k.steps=(k.steps||0)+1;
-    }
-    return false;
-  });
+  await wait(()=>window.skyMock.steps>0 && DS.G.sim.sky.u.skyOpen>DS.G.sim.t);
   L.assert(await p.evaluate(()=>window.skyMock.steps>0 && DS.G.sim.sky.u.skyOpen>DS.G.sim.t),'비키기 후 마지막 타격 밖에서 빈틈이 열린다');
   await shot('gap');
   await p.evaluate(()=>{
@@ -213,13 +260,15 @@ module.exports = async function (p,shot,L) {
   await ritual(1);
   L.assert(await p.evaluate(()=>DS.G.sim.sky.state.gen===7 && document.querySelector('.sky-rite canvas').ariaLabel.includes('제6대')),'다음 승계가 앞선 즉위식을 닫지 않는다');
   await press('.sky-rite [data-close]');
-  await wait(()=>!DS.cineBusy() && !DS.G.hold && DS.G.sim.sky.u);
+  await nextHouse(6);
+  await p.evaluate(()=>{window.skyMock.current={gen:7,key:'f',hero:DS.G.save.skyLocal.hero,wins:0};});
+  await revisit(); await wait(()=>DS.G.sim.sky.u && DS.G.sim.sky.state.gen===7);
   L.assert(await p.evaluate(()=>{
     const D=DS,a=D.G.sim.sky,k=window.skyMock;
     D.skyWorld.watch=()=>{k.watches=(k.watches||0)+1;return ()=>{k.unsub++;};};
     a.error=true; a.check=0;
     for (let i=0;i<20;i++) D.skyField.frame(D.G.sim,performance.now());
-    return k.watches===1 && k.unsub===1 && D.G.save.skyLocal.gen===2;
+    return k.watches===1 && k.unsub===2 && D.G.save.skyLocal.gen===2;
   }),'승계 건너뛰기, 로컬 기록 분리, 재연결 도중 구독 한 번');
   await reengage();
   await p.evaluate(()=>{
@@ -230,12 +279,12 @@ module.exports = async function (p,shot,L) {
     m.kill(m.sky.u,m.byId[m.leader]);
     DS.enterZone('dawn');
   });
-  await wait(()=>window.skyMock.unsub===2 && !document.querySelector('#skyTrail'));
+  await wait(()=>window.skyMock.unsub===3 && !document.querySelector('#skyTrail'));
   await p.evaluate(()=>window.skyMock.done());
   await ritual(1);
   L.assert(await p.evaluate(()=>document.querySelector('.sky-rite canvas').ariaLabel.includes('제8대')),'다른 들판에서 늦게 받은 승계');
   await press('.sky-rite [data-close]');
-  await wait(()=>!DS.G.hold && !DS.cineBusy());
+  await nextHouse(8); await revisit();
   // 공유 천마에게 항복한 뒤 같은 대에서 다른 결투도 끝난다. 연출 중의 갱신은 의식을 다시 열지 않는다.
   await p.evaluate(()=>{
     const D=DS,k=window.skyMock;

@@ -1,14 +1,14 @@
-// 대전시민천문대의 천마. 계승하는 것은 도전자 자신의 능력과 기술이다.
+// 십만대산의 천마. 계승하는 것은 도전자 자신의 능력과 기술이다.
 // 전투 중의 체력, 순찰 위치와 항복 결정은 각자 다르고 같은 대의 주인과 승수만 공유한다.
 var DS = globalThis.DS = globalThis.DS || {};
 (function (D) {
 'use strict';
 var F = D.skyField = {}, api = D.skyWorld;
 var VISIT = 7, LOW = 0.3, AGAIN = 60;
-var rites = new WeakMap(), ERA = 2;
+var ERA = 2;
 F.limit = function (b) { return b.skyHero ? 75 : 33; };
 F.floor = function (b) { return Math.ceil(b.mhp * .2); };
-var paths = [[70,28],[70,21],[62,21],[62,27]];
+var paths = D.tenPeaks.road;
 F.localState = function (s) {
   var v = s.skyLocal, hero = v && D.skyClean(v.hero);
   // 같은 대의 기존 기록을 이어받고 다음 정산부터 결투 단위로 센다.
@@ -39,14 +39,22 @@ function spawn(sim) {
 }
 F.patrol = function (sim, u) {
   var a = sim.sky, goal = paths[a.way];
-  // 한쪽이 막히면 다른 길로 계속 걷는다. 일반 몬스터의 경계나 자동 사냥에 끼어들지 않는다.
-  if (D.fpTile(goal[0], goal[1], u) === 0 || a.stuck > 2) {
-    a.way = (a.way + 1) % paths.length; goal = paths[a.way]; a.stuck = 0;
+  // 도전자가 오면 서로 다가간다. 순찰은 네 칸이 모두 비었을 때만 한 걸음씩.
+  var x=u.x, y=u.y;
+  u.gauge=100;
+  if (a.approach) sim.goNear(u,a.approach.x,a.approach.y,1,32);
+  else {
+    if ((x===goal[0] && y===goal[1]) || a.stuck>16) {
+      a.way=(a.way+1)%paths.length; goal=paths[a.way]; a.stuck=0;
+    }
+    var nx=x+Math.sign(goal[0]-x), ny=y+(nx===x ? Math.sign(goal[1]-y) : 0);
+    if ((x===goal[0] || y===goal[1]) && sim.fits(u,nx,ny)) sim.step(u,ny*sim.w+nx);
+    else sim.go(u,function (cx,cy,cost) {
+      return 100*(Math.abs(cx-goal[0])+Math.abs(cy-goal[1]))+cost;
+    },40);
+    a.stuck=x===u.x && y===u.y ? a.stuck+1 : 0;
   }
-  var x = u.x, y = u.y;
-  u.gauge = 100; sim.goNear(u, goal[0], goal[1], 0, 24);
-  a.stuck = x === u.x && y === u.y ? a.stuck + 1 : 0;
-  u.busy = .9;
+  u.busy=.64;
 };
 function clearOrder(sim) {
   var a = sim.sky, me = a.approach;
@@ -138,23 +146,55 @@ function watch(sim) {
 // 같은 저장에서 내 즉위식을 한 번 보여 준다. 구독으로 들은 다른 사람의 승계는 넣지 않는다.
 function succeed(sim,old,crown,account) {
   if (!D.skyRite || !crown || !crown.hero || crown.gen !== old.gen+1) return;
-  var save = sim.fld.save, q = rites.get(save) || [];
-  q.push({ past:old.hero, gen:crown.gen, hero:crown.hero, account:account });
-  rites.set(save,q);
+  var s=sim.fld.save;
+  if (s.skyEnding || sim.sky.house!==D.egGen(s) || (account && (!D.Online || D.Online.uid!==account))) return;
+  s.skyEnding={ g:D.egGen(s), gen:crown.gen, hero:crown.hero, past:old.hero || null };
+  if (D.G && D.G.save===s && D.ui) D.ui.persist();
 }
+// 저장 사본에서 백 년의 출생과 천수, 후계 결정을 다 끝낸 뒤 한 번에 넘긴다.
+// 이전 상태에는 아직 보지 못한 즉위식만 남기므로 창을 다시 열어도 두 대가 지나지 않는다.
+function validEnding(s,r) {
+  return r && r.g===D.egGen(s) && Number.isSafeInteger(r.gen) && r.gen>=2 && D.skyClean(r.hero);
+}
+F.century = function (s) {
+  var r=s.skyEnding;
+  if (!validEnding(s,r) || D.egPassOn(s) || D.standOn(s)) return null;
+  var next=JSON.parse(JSON.stringify(s)), opened=D.egOn(s), year=D.calNow(s).yr;
+  var begin=D.egStart(next,next.skyEnding);
+  if (!begin) return null;
+  var passed=D.egRunAuto(next);
+  if (D.egPassOn(next) || passed.years!==100 || D.calNow(next).yr!==year+100 || D.egGen(next)!==r.g+1) return null;
+  if (!opened) next.eg.on=0;
+  next.eg.throne={g:r.g, gen:r.gen, name:r.hero.name, year:year};
+  delete next.skyEnding;
+  delete next.gk; delete next.pos;
+  next.zone=next.town;
+  D.partySync(next);
+  return next;
+};
+var deferred = new WeakSet();
 F.celebrate = function (G) {
-  var q = rites.get(G.save);
-  if (!q || G.hold || G.ending || G.scn || document.hidden || D.cineBusy()) return;
-  var sim = G.sim;
-  if (!sim || (!sim.fld && sim.mode !== 'town') || sim.result || sim.sky && (sim.sky.engaged || sim.sky.panel)) return;
-  var r = q[0];
-  if (r.account && (!D.Online || r.account !== D.Online.uid)) return;
-  D.skyRite.show(r,function () {
-    var a = sim.sky;
-    if (a && !a.u && !a.pending && !a.closed) a.due = sim.t + .35;
+  var s=G.save,r=s && s.skyEnding;
+  if (!r || G.hold || G.ending || G.scn || G.saveStale || document.hidden || D.cineBusy()) return;
+  var sim=G.sim;
+  if (!sim || (!sim.fld && sim.mode!=='town') || sim.result || sim.sky && (sim.sky.engaged || sim.sky.panel)) return;
+  if (!validEnding(s,r)) { delete s.skyEnding; return; }
+  if (D.egPassOn(s) || D.standOn(s) || deferred.has(r)) return;
+  D.skyRite.show({past:D.skyClean(r.past),hero:D.skyClean(r.hero),gen:r.gen,ending:true,house:r.g+1},function () {
+    if (G.save!==s || G.saveStale || s.skyEnding!==r) return;
+    var next=F.century(s);
+    if (!next) {
+      deferred.add(r);
+      D.ui.toast('승계를 보관했습니다. 저장을 다시 열어 주세요.');
+      return;
+    }
+    if (sim.sky && F.active===sim) detach(sim);
+    G.sim=null; G.gk=null; G.pause=false;
+    G.save=next;
+    D.enterZone(next.town);
+    D.ui.persist();
+    G.pendBan=['제'+D.egGen(next)+'대 맹주 '+D.heroCall(next),'100년 후 · '+G.zone.name,3800];
   });
-  q.shift();
-  if (!q.length) rites.delete(G.save);
 };
 function publish(sim, ticket, wins, hero) {
   var a = sim.sky, job = {tries:0};
@@ -194,7 +234,7 @@ function end(sim, hero, loss) {
   if (!a.remote && (hero || wins)) {
     a.state = sim.fld.save.skyLocal = {era:ERA, gen:hero ? r.gen+1 : r.gen, wins:hero ? 0 : Math.min(1e9, r.wins+wins), hero:hero || r.hero};
     if (hero) succeed(sim,r,a.state);
-    if (here(sim) && D.ui) D.ui.persist();
+    else if (here(sim) && D.ui) D.ui.persist();
   }
   a.due = sim.t + (hero ? 3 : 8);
 }
@@ -226,6 +266,8 @@ F.start = function (sim, ticket) {
   var a = sim.sky, me = lead(sim);
   if (!a || !a.u || a.u.dead || a.engaged || !me || sim.result || a.closed || a.pending ||
       (a.remote && !a.readOnly && (!ticket || ticket.key !== a.state.key))) return false;
+  if (here(sim) && sim.fld.save.skyEnding) return false;
+  a.house=D.egGen(sim.fld.save);
   a.ticket = ticket; a.approach = me;
   if (D.skyMarch && here(sim)) D.skyMarch(me, a.u);
   else sim.setOrder(me.id, {t:'attack', tid:a.u.id});
@@ -349,13 +391,14 @@ function card(sim, danger) {
     '<h3>천마에게 자비를 빌겠습니까?</h3><p>' + U.esc(me.name) + '의 체력 <b>' + pct + '%</b> · 천마 ' +
     Math.ceil(100*u.hp/u.mhp) + '%</p><p>목숨을 빌면 남은 체력 그대로 들머리로 돌아갑니다. ' +
     (a.readOnly ? '연습 결투는 기록에 남지 않습니다.' : '<b>천마의 1승</b>으로 기록됩니다.') + '</p>' :
-    '<p>마지막 일격을 가한 이의 기술을 잇습니다. 공방은 1.5배, 최대 체력은 100배입니다.</p>' +
+    '<p>마지막 일격을 가한 이가 천마가 됩니다. 공방 1.5배, 체력 100배.</p>' +
     '<div class="sky-arts"><b>천마군림보</b> 세 번째 발길에 밀려납니다.<br><b>월식참</b> 두 칸 너비로 달려듭니다.<br><b>흑풍장</b> 멀리 있는 적을 끌어옵니다.' +
     (skill ? '<br><b>이어받은 필살기</b> ' + U.esc(skill.name) : '') + '</div>' +
     '<p><b>결투 '+F.limit(u)+'초</b> · 호신강기가 피해를 80% 줄이고 마지막 체력 20%를 지킵니다. 마지막 타격 전에 <b>비키기</b>나 직접 이동으로 붉은 칸을 벗어나세요.</p>' +
     '<p><b>빈틈 '+F.GAP+'초</b> · '+(next ? '피해 3배, 두 칸 안에서 6배' : '호신강기 해제, 두 칸 안에서 피해 2배')+'</p>';
   var tip = danger ? '' : '<p class="sky-tip">결투 중 이탈 불가 · 체력 30% 이하에서 빌기<br>' +
-    (a.readOnly ? '연습 결투 · 로그인하면 결과를 함께 기록합니다.' : a.remote ? '승계 시 캐릭터와 지휘관 이름이 공개됩니다.' : '다른 접속자에게는 기록이 보이지 않습니다.') + '</p>';
+    (a.readOnly ? '연습 결투 · 세대와 기록은 바뀌지 않습니다.' :
+      '<b>승리 시 100년 후 · 후계 자동 선택 · 전원 1레벨</b><br>'+(a.remote ? '캐릭터와 지휘관 이름이 공개됩니다.' : '이 저장에만 기록됩니다.')) + '</p>';
   var buttons = danger ? '<button class="btn" data-sky-stay>계속 싸운다</button><button class="btn gold" data-sky-beg>살려달라고 빌기</button>' :
     '<button class="btn" data-close>돌아가기</button><button class="btn gold" data-sky-start>맞선다</button>';
   var o = a.panel = U.overlay('<div class="sky-info">' + intro + body + '</div>' + tip + '<div class="sky-keys">' + buttons + '</div>', 'modal center sky-card' + (danger ? ' sky-low' : ''));

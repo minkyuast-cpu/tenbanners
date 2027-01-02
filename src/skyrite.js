@@ -286,10 +286,142 @@ function mercy(g,t,k,r,body,mask,still) {
   }
   g.restore();
 }
+// 보좌에 선 바로 그 분신의 채색만 바꾼다. 복장과 무기, 머리 모양은 그대로 남긴다.
+function stained(body) {
+  var c=document.createElement('canvas'); c.width=c.height=body.width;
+  var g=c.getContext('2d');
+  g.drawImage(body,0,0);
+  // 승계 때 한 번만 원래 갑옷과 날의 밝기를 읽어 먹·자주·주홍으로 물들인다.
+  var image=g.getImageData(0,0,c.width,c.height), pixels=image.data;
+  for(var i=0;i<pixels.length;i+=4) {
+    if(!pixels[i+3]) continue;
+    var v=(pixels[i]*.32+pixels[i+1]*.53+pixels[i+2]*.15)/255;
+    var y=Math.floor(i/4/c.width)/c.height, heat=sat((v-.35)*2);
+    pixels[i]=9+v*49+heat*191;
+    pixels[i+1]=5+v*22+heat*heat*(91-63*y);
+    pixels[i+2]=20+v*94+heat*16-heat*y*46;
+  }
+  g.putImageData(image,0,0);
+  return c;
+}
+// 불길은 팔과 투구 바깥을 휘돈다. 가장 긴 불길의 끝이 검은 해의 테에 닿는다.
+function blaze(g,t,rise) {
+  for(var side=-1;side<=1;side+=2) {
+    g.save();g.translate(195,426);g.scale(side,1);
+    for(var i=0;i<9;i++) {
+      var a=i*1.75+t*3+side,u=sin(a),x=81+10*i,y=-rise*(38+39*i+13*u);
+      var tip=x-39+u*22,back=x+28+sin(a+1)*14;
+      for(var j=0;j<3;j++) {
+        g.beginPath();g.moveTo(10,7);
+        g.bezierCurveTo(132,0,back+29-j*11,y*.63,x+4-j*4,y*.82);
+        g.quadraticCurveTo(tip+5,y+28,tip,y);
+        g.bezierCurveTo(tip-7,y+46,x+32,y*.55,101,y*.44);
+        g.quadraticCurveTo(124,y*.26,10,7);
+        g.fillStyle=['#9c104e','#ff553e','#170924'][j]; g.fill();
+      }
+    }
+    g.restore();
+  }
+}
+function sun(g,x,y,s,c) {
+  g.beginPath(); g.arc(x,y,s,0,pi*2); g.fillStyle=c; g.fill();
+}
+// 산 아래 먼동. 한 줄씩 옅어지는 봉우리 사이로 다음 세대의 깃발만 남는다.
+function dawn(g,t,r) {
+  var a=g.createLinearGradient(0,0,0,540);
+  a.addColorStop(0,'#17122b'); a.addColorStop(.36,'#884158'); a.addColorStop(.68,'#ffb576'); a.addColorStop(1,'#1c172e');
+  g.fillStyle=a; g.fillRect(0,0,390,760);
+  var y=304-32*t, i,j,x;
+  glow(g,195,y,170,'#ff885ae0'); sun(g,195,y,51,'#fff0b4');
+  for(i=0;i<22;i++) {
+    x=(83*i+22*t)%490-96;
+    g.fillStyle='#fff4c441';g.fillRect(x,205+i*71%147,25+i*29%87,1+i%3);
+  }
+  for(i=0;i<6;i++) {
+    var p=[0,760];
+    for(j=0;j<=195;j++) {
+      x=2*j;
+      y=257+46*i-Math.abs(195-x)*.44+46*Math.abs(sin(i*2+x*.037))+31*Math.abs(sin(i+x*.082))+4*sin(x*38+i);
+      if (i>=3 && j%4===1 && Math.abs(195-x)>53) {
+        var f=6+round(i*2*(1+sin(x*81)));
+        p.push(x-6,y-1,x-2,y-f*.4,x-5,y-f*.36,x,y-f,x+4,y-f*.4,x+2,y-f*.44,x+6,y);
+      }
+      p.push(x,round(y));
+    }
+    polygon(g,['#b7615c88','#a05561a0','#7a4658cd','#4a2f4e','#281e38','#130f22'][i],p.concat([390,760]));
+  }
+  polygon(g,'#130f22',[132,503,154,459,189,443,213,446,241,485,260,530]);
+  g.fillStyle='#180f23'; g.fillRect(190,350,3,96);
+  polygon(g,'#180f23',[187,353,191,343,196,353]);
+  var d=sin(t*4)*4;
+  polygon(g,'#9e1731',[193,356,215,352+d,247,359,269,354-d,253,366,265,370,227,384,218,380+d,193,385]);
+  polygon(g,'#ffc883',[193,356,215,352+d,247,359,215,354+d,193,359]);
+  line(g,'100년 후',122,39,white);
+  line(g,'제'+r.house+'대 맹주',524,19,gold);
+  line(g,'산 아래, 새 깃발이 올랐다.',561,21,white);
+}
+function eclipse(g,t,k,r,body,ink,still) {
+  var a=still ? (k===5 ? 1.35 : k===6 ? 3.2 : 5.65) : t-7.35;
+  var q=sat((a-.15)/2.12), b=sat((a-2.16)*2), i,x,y;
+  g.save();g.textAlign='center';g.textBaseline='middle';
+  if(k===7) {
+    dawn(g,sat((a-4.3)/2),r);
+  } else {
+    D.skyCrowd.draw(g,7,true);
+    g.fillStyle='rgba(9,4,22,'+(.56+.19*q)+')';g.fillRect(0,0,390,760);
+    var radius=97+q*33;
+    glow(g,195,261,240,'#b60041');sun(g,195,261,radius+2,'#ff384a');
+    sun(g,195,261,radius,'#ff915f');sun(g,195,249+11*q,radius-1,'#12081c');
+    blaze(g,a,q);
+    glow(g,195,391,152,'#ff203994');
+    for (i=0;i<20;i++) {
+      var angle=i*.31+a*.31;
+      g.strokeStyle=i%3 ? '#f54061' : '#ffda95';g.lineWidth=i%2 ? .8 : 1.5;
+      g.beginPath();g.arc(195,261,radius+4+4*sin(i+a),angle,angle+.03+.16*sat(sin(i*9)));
+      g.stroke();
+    }
+    var h=round(163+84*q+8*sin(b*pi)), left=round(195-h/2), top=424-h;
+    g.shadowColor='#f52461'; g.shadowBlur=18+25*q;
+    g.drawImage(q===1 ? ink : body,left,top,h,h); g.shadowBlur=0;
+    if(q<1) {
+      // 같은 장비 실루엣 안에서 먹빛이 발끝부터 차오른다.
+      g.save();g.beginPath();g.moveTo(left,430);
+      for (i=0;i<=h+4;i+=4) g.lineTo(left+i,440-(h+50)*q+8*sin(i*.18+a*7)+5*sin(i*.54));
+      g.lineTo(left+h,430);g.clip();g.drawImage(ink,left,top,h,h);g.restore();
+    }
+    // 발밑의 충격파가 바깥으로 걷히면 무기와 얼굴만 온전히 남는다.
+    var pulse=sat((a-2.2)*1.6);
+    g.fillStyle='rgba(255,197,126,'+(.19*sin(pulse*pi))+')';g.fillRect(0,0,390,760);
+    for(i=0;i<3;i++) {
+      g.strokeStyle=i ? '#eb284e' : '#ffb966';g.lineWidth=.8;
+      g.beginPath();g.ellipse(195,423,77+17*i+9*sin(a*5+i),5+i*3,0,0,pi*2);g.stroke();
+    }
+    for(i=0;i<68;i++) {
+      var f=(i*.618+a*.28)%1;
+      x=195+(i%2 ? -1 : 1)*(24+97*f+51*sin(i+f*6));
+      y=440-f*(226+175*q);
+      g.fillStyle=i%3 ? '#f75242' : '#ffd881';g.fillRect(round(x),round(y),2,2+i%5);
+    }
+    if(k===5) {
+      line(g,'십만대산',84,18,gold);
+      line(g,'발밑의 그림자가',509,21,white);
+      line(g,'내 심장까지 파고들었다.',545,21,white);
+    } else {
+      line(g,'제'+r.gen+'대 천마',68,18,gold);line(g,r.hero.name,108,35,white,290);
+      line(g,'“이제, 내가 하늘이다.”',525,26,white);
+    }
+  }
+  g.fillStyle='#0a0512';
+  g.globalAlpha=Math.max(sat(1-a*3),sat(1-Math.abs(a-4.3)*3),sat((a-6.18)*3));
+  g.fillRect(0,0,390,760);
+  g.restore();
+}
 D.skyRite = { show:function (r,done) {
   var U = D.ui, still = U.calm(), body = r.mercy ? D.skyArt.regalia({skyHero:r.hero}) : D.skyArt.effigy({skyHero:r.hero});
   var draw = r.mercy ? mercy : paint, delay = r.mercy ? mercyDelay : 0;
   if (!still && !r.replay && !r.mercy) r.previous = D.skyArt.effigy({skyHero:r.past});
+  var end=r.ending && !r.replay && !r.mercy, ink=end && stained(body);
+  var stages=end ? beats.concat([7.35,9.55,11.65]) : beats;
   var mask;
   if (!r.mercy && !still) {
     mask = document.createElement('canvas'); mask.width = mask.height = body.width;
@@ -311,21 +443,27 @@ D.skyRite = { show:function (r,done) {
     if (last && !document.hidden) elapsed += Math.min(100,now-last);
     last = now;
     if (btn.disabled && elapsed>=800) btn.disabled = false;
-    if (elapsed>=7350+delay*1000) { o.close(); return; }
+    if (elapsed>=(end ? 13850 : 7350+delay*1000)) { o.close(); return; }
     var t = elapsed/1000, k = 0;
-    while (k+1<beats.length && beats[k+1]+delay<=t) k++;
+    while (k+1<stages.length && stages[k+1]+delay<=t) k++;
     var changed = k!==stage;
     if (changed) {
       stage = k; o.dataset[r.mercy ? 'mercy' : 'rite'] = k;
-      if (k===4) btn.textContent = '들판으로';
-      U.A(k===4 && r.mercy ? 'boom' : ['bossIn','boom','slam','thunderBig','rare'][k]);
+      if (k===4 && !end) btn.textContent = '들판으로';
+      if (k===7) btn.textContent = '다음 세대로';
+      if (k>=5) c.setAttribute('aria-label',['마기에 물드는 '+r.hero.name,'제'+r.gen+'대 천마 '+r.hero.name,'100년 후, 제'+r.house+'대 맹주'][k-5]);
+      U.A(k===4 && r.mercy ? 'boom' : ['bossIn','boom','slam','thunderBig','rare','bossIn','thunderBig','rare'][k]);
       if (k>=1 && k<=3) {
         U.A(k===3 ? 'skyBow' : 'skyHail');
         if (!still) U.haptic(k===3 ? 48 : 16);
       }
     }
     var tick = Math.floor(t*30);
-    if (changed || (!still && tick!==prev)) { draw(g,t,k,r,body,mask,still); prev = tick; }
+    if (changed || (!still && tick!==prev)) {
+      if (k>=5) eclipse(g,t,k,r,body,ink,still);
+      else draw(g,t,k,r,body,mask,still);
+      prev = tick;
+    }
     frame = requestAnimationFrame(render);
   }
   o.onclose = function () { active = false; cancelAnimationFrame(frame); done(); };
