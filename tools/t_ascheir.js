@@ -7,7 +7,7 @@ module.exports = async function (page, shot, L) {
     DS.houseOpenN(s, 10); DS.charList(s).forEach(function (c) { var b = c.id === s.hero ? c.ps : DS.bearer(s, c); if (b) { b.L = 100; b.exp = 0; b.fz = 1; } }); DS.mercTidy(s); DS.pSync(s);
     var cs = DS.ascCands(s), h = cs.filter(function (x) { return x.role === 'hero'; })[0], o = cs.filter(function (x) { return x.cls !== h.cls; }); DS.ascend(s, [h.key, o[0].key, o[1].key]);
     s.chars[s.hero].down = true; DS.linSettle(s, '시험터'); DS.linSucceed(s, s.hero, null, { rnd: function () { return 0.3; } });
-    var w = DS.heroPs(s); w.fz = 1; w.L = 96; DS.pSync(s);
+    s.chars[s.hero].cls = 'mag'; var w = DS.heroPs(s); w.fz = 1; w.L = 96; DS.pSync(s);
   });
   await L.closeAll(page);
   const open = async () => { await ev(() => { DS.G.quiet = true; DS.ui.closeAll(); DS.openShop('church'); }); await sleep(500); };
@@ -25,4 +25,10 @@ module.exports = async function (page, shot, L) {
   for (let i = 0; i < 12 && !(await ev(() => !!document.querySelector('.ascres'))); i++) { await page.mouse.click(195, 700); await sleep(500); }
   await sleep(300); await shot('5-결과'); t = await ev(() => { const o = document.querySelector('.ascres'); return o ? o.innerText.replace(/\s+/g, ' ') : ''; }); A(/혼자 초월/.test(t) && !/두 가주를|undefined|NaN/.test(t), '결과 창: ' + t.slice(0, 120));
   A(!(await ev(() => !!DS.ascHeir(DS.G.save))), '오른 뒤에는 다시 뜨지 않는다');
+  // 8.9.81 선대의 기술을 이어받는다: 결과 창 · 전투의 기술 줄
+  A(/기술 \d+개를 이어받았다/.test(t), '결과 창에 이어받은 기술이 보인다: ' + t.slice(-220));
+  await ev(() => { DS.ui.closeAll(); DS.rebuildParty(); }); await sleep(600);
+  const k = await ev(() => { const s = DS.G.save, h = s.chars[s.hero], me = DS.G.sim.byId['c' + h.id], row = document.querySelector('.arow.sk'), b = [...document.querySelectorAll('.arow.sk .act[data-sk]')], q = document.querySelector('#bot').getBoundingClientRect(); return { n: DS.charSkills(h).length, me: me && me.skills.length, kit: (h.asK || []).length, btn: b.filter(x => !x.classList.contains('ult')).length, miss: (h.asK || []).filter(i => !b.some(x => x.dataset.sk === i)), scroll: row && row.scrollWidth > row.clientWidth, over: document.documentElement.scrollWidth > innerWidth + 1, bot: Math.round(q.bottom), vh: innerHeight, txt: row && row.innerText.slice(0, 200) }; });
+  await shot('6-기술줄'); A(k.kit >= 6 && !k.over && !/undefined/.test(k.txt || ''), '기술 줄: ' + JSON.stringify(k));
+  await ev(() => { const r = document.querySelector('.arow.sk'); if (r) r.scrollLeft = 99999; }); await sleep(300); await shot('7-기술줄 끝');
 };

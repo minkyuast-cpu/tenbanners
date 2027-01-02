@@ -936,12 +936,13 @@ DS.whoHouse = function (s, who) {      // 그 사람이 선 가문 (맹주 = 대
 };
 DS.pSyncRow = function (ch, b, vac) {      // vac: 맹주 가문이 아닌 빈 가문 — 가주와 함께 레벨·단을 잃는다
   if (!ch) return;
-  if (!b) { if (vac) { ch.L = 1; ch.exp = 0; } if (ch.L > 100 || vac) delete ch.tk; if (ch.L > 100 && !ch.tk) ch.L = 100; if (!ch.tk) delete ch.asU; ch.Ls = ch.L; return; }
+  if (!b) { if (vac) { ch.L = 1; ch.exp = 0; } if (ch.L > 100 || vac) delete ch.tk; if (ch.L > 100 && !ch.tk) ch.L = 100; if (!ch.tk) { delete ch.asU; delete ch.asK; } ch.Ls = ch.L; return; }
   if (b.L == null || !(+b.L >= 1)) { b.L = ch.L; b.exp = +ch.exp || 0; if (ch.L > 70) b.fz = 1; }
   else if (ch.L !== b.L && (ch.Ls == null || ch.L !== ch.Ls)) { b.L = ch.L; b.exp = +ch.exp || 0; if (ch.L > 70) b.fz = 1; }      // 바깥이 가문 줄의 레벨을 바꿨다 → 가주에게
   b.L = DS.pL(b); ch.L = b.L; ch.exp = +b.exp || 0; ch.Ls = ch.L;
   if (DS.ascOk(b)) ch.tk = b.tk; else delete ch.tk;      // 2.28.0: 가문 줄은 11단 가주의 짝을 비춘다
   if (ch.tk && Array.isArray(b.asU)) ch.asU = b.asU.slice(); else delete ch.asU;      // 2.28.3: 하나가 되기 전 세 사람의 필살기
+  if (ch.tk && Array.isArray(b.asK)) ch.asK = b.asK.slice(); else delete ch.asK;      // 8.9.81: 선대 맹주에게 이어받은 기술
 };
 DS.pSync = function (s) {
   if (!s || !s.chars) return s;

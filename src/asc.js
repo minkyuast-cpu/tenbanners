@@ -236,8 +236,50 @@ DS.ascSkills = function (ch) {
   var A = DS.ASC[ch.tk];
   var base = {}, k; for (k in ch) base[k] = ch[k]; base.L = 100; delete base.tk;
   // 7.4.0 (주인의 말: 「10단 맹주의 기술들은 모두 가지고 올라오도록」): 대표가 10단까지 쓰던 기술을 하나도 잃지 않는다
-  return [A.sk].concat(DS.ascUlts(ch).map(DS.ascUltSk).filter(Boolean), DS.charSkills(base)).filter(function (id, i, a) { return id && a.indexOf(id) === i; });
+  return [A.sk].concat(DS.ascUlts(ch).map(DS.ascUltSk).filter(Boolean), DS.charSkills(base), DS.ascKFix(ch.asK) || []).filter(function (id, i, a) { return id && a.indexOf(id) === i; });      // asK = 선대 맹주에게 이어받은 기술 (맨 뒤)
 };
+// ── 8.9.81 선대의 기술: 11단 맹주가 죽은 뒤 후계가 다시 11단이 되면, 선대가 죽기 전에 쓰던 기술을 모두 이어받는다 (주인의 말: 「다시 11단되면 죽기전의 기술들을 가지고 갈 수 있게」) ──
+//   asK = 제 것이 아닌 선대의 기술 이름들 (11단 기술 · 기술이 된 필살기 xu_ · 10단까지의 기술). 사람(ps · m) · 가문 줄 · 가계도(P)에 asU 와 나란히 남고, 대를 이어 쌓인다
+DS.ASC_KMAX = 40;
+var KSET = null;
+DS.ascKOk = function (id) {
+  if (typeof id !== 'string' || id.length > 40) return false;
+  if (/^xu_/.test(id)) return DS.ascUltSk(id.slice(3)) === id;
+  if (!KSET) { KSET = {}; Object.keys(DS.CLASSES).forEach(function (c) { var C = DS.CLASSES[c]; (C.skills || []).forEach(function (q) { KSET[q[0]] = 1; }); for (var k in C.kit || {}) KSET[C.kit[k]] = 1; }); Object.keys(DS.ASC).forEach(function (k) { KSET[DS.ASC[k].sk] = 1; }); }
+  return own(KSET, id) && own(DS.SKILLS, id) && !DS.SKILLS[id].ult;
+};
+DS.ascKFix = function (a) { if (!Array.isArray(a)) return null; var o = a.map(function (x) { return DS.skOld && typeof x === 'string' && !/^xu_/.test(x) && !own(DS.SKILLS, x) ? DS.skOld(x) : x; }).filter(function (x, i, b) { return DS.ascKOk(x) && b.indexOf(x) === i; }).slice(0, DS.ASC_KMAX); return o.length ? o : null; };
+// 가계도의 그 사람(11단이던 선대)이 죽기 전에 쓰던 기술. 이어받은 것까지
+DS.ascKit = function (s, p, n) {
+  if (!p) return []; var tk = own(DS.ASC, p.asT) ? p.asT : '', cls = p.snap && p.snap.cls || p.cls || '', up = Array.isArray(p.asK) ? p.asK : null;
+  if (!tk) { var g = DS.ascLegacy(s); if (g && g.p === p) tk = g.tk; } if (!tk) return [];
+  if (!own(DS.CLASSES, cls) || DS.ASC[tk].cs.indexOf(cls) < 0) cls = DS.ASC[tk].cs[0];
+  if (!up && !(n > 8)) { var q = DS.ascFrom(s, p); if (q) up = DS.ascKit(s, q, (n || 0) + 1); }      // 이 규칙이 생기기 전에 혼자 오른 선대: 그 선대의 것부터 거슬러 오른다
+  return DS.ascSkills({ cls: cls, L: 101, tk: tk, asU: DS.ascUFix(p.asU) || [], asK: up || [] });
+};
+DS.ascFrom = function (s, p) {      // 혼자 오른 사람(p)이 길을 이은 선대 (없으면 null)
+  var P = s && s.lin && s.lin.P, log = s && s.lin && Array.isArray(s.lin.log) ? s.lin.log : [], r = null, k, q; if (!P || !p) return null;
+  if (p.asH && P[p.asH] && P[p.asH] !== p) return P[p.asH];
+  log.forEach(function (e) { if (e && e.t === 'ascHeir' && e.a === p.id && P[e.b] && P[e.b] !== p) r = P[e.b]; });
+  if (!r && Array.isArray(p.as3) && p.as3.length === 1) for (k in P) { q = P[k]; if (q && q !== p && Array.isArray(q.as3) && q.st === 'dead' && (q.seat || q.hand) && q.id < p.id && (!r || q.id > r.id)) r = q; }      // 연대기가 잘린 저장: 저보다 앞선 11단 맹주
+  return r;
+};
+DS.ascInherit = function (s, w, from) {      // w(방금 11단이 된 맹주)에게 선대 from(가계도 사람)의 기술을 넘긴다. 돌려주는 것: 새로 얻은 기술 이름들
+  if (!w || !from || !DS.ascOk(w)) return []; var h = s.chars[s.hero], me = DS.ascSkills({ cls: h.cls, L: 101, tk: w.tk, asU: w.asU });
+  var k = DS.ascKFix((Array.isArray(w.asK) ? w.asK : []).concat(DS.ascKit(s, from)).filter(function (id) { return me.indexOf(id) < 0; }));
+  w.asK = k || []; return w.asK.slice();
+};
+DS.ascStamp = function (s) {      // 11단 맹주의 짝 · 필살기 · 이어받은 기술을 가계도에도 적어 둔다 (죽은 뒤 후계가 읽는다)
+  var w = DS.heroPs(s), h = s && s.chars && s.chars[s.hero], p = h && h.pid && s.lin && s.lin.P && s.lin.P[h.pid]; if (!w || !p || !DS.ascOk(w)) return;
+  p.asT = w.tk; if (Array.isArray(w.asU)) p.asU = w.asU.slice(); if (Array.isArray(w.asK)) p.asK = w.asK.slice();
+  if (!Array.isArray(p.as3)) p.as3 = Array.isArray(w.as3) ? w.as3.slice() : [h.name || s.name || '맹주'];
+};
+DS.ascKBack = function (s) {      // 이 규칙이 생기기 전에 혼자 다시 오른 맹주에게 선대의 기술을 돌려준다 (저장을 읽을 때 한 번)
+  var w = DS.heroPs(s), h = s && s.chars && s.chars[s.hero], p = h && h.pid && s.lin && s.lin.P && s.lin.P[h.pid]; if (!w || !p || !DS.ascOk(w) || Array.isArray(w.asK)) return;
+  var q = DS.ascFrom(s, p); if (q) DS.ascInherit(s, w, q);
+};
+var ls9 = DS.linSettle;
+if (ls9) DS.linSettle = function (s) { try { DS.ascStamp(s); } catch (x) { if (DS.DEBUG) throw x; } return ls9.apply(this, arguments); };
 // ── 이름 · 모습: 11단은 그 짝의 것 ──
 var ln0 = DS.lookName;
 if (ln0) DS.lookName = function (cls, tier, tk) { if (tier >= 11 && tk) { var zc = DS.ascCls(tk); if (zc) return zc + '_11'; } if (DS.CLASSES[cls] && DS.CLASSES[cls].asc) return cls + '_11'; return ln0(cls, Math.min(10, tier)); };
@@ -294,9 +336,9 @@ DS.ascend = function (s, keys, opt) {
   var nameOf = function (w) { return w === hp ? (s.chars[s.hero].name || s.name || '맹주') : (w.ttl || w.n || ''); };
   var houses = who.map(function (w) { return DS.whoHouse(s, w); }), ri = who.indexOf(rw), H = houses[ri], names = who.map(nameOf);
   var trio = [names[ri]].concat(names.filter(function (n, i) { return i !== ri; }));
-  var from = { L: DS.pL(rw), tier: DS.tierOfL(DS.pL(rw)) };
+  var from = { L: DS.pL(rw), tier: DS.tierOfL(DS.pL(rw)) }, heirOf = rw === hp ? DS.ascLegacy(s) : null;      // 11단이던 선대 맹주가 있으면 셋이 오를 때도 그 기술을 잇는다
   var ulx = [rw].concat(who.filter(function (w) { return w !== rw; })).map(function (w) { var id = null; try { id = DS.ultFor(s, w); } catch (x) { id = null; } return id; }).filter(DS.ascUltOk);      // 세 사람의 필살기 (하나가 되기 전, 10단의 것)
-  rw.tz = 1; rw.tk = chk.tk; rw.fz = 1; rw.L = 101; rw.exp = 0; rw.as3 = trio.slice(); rw.asG = gen; rw.asU = ulx;
+  rw.tz = 1; rw.tk = chk.tk; rw.fz = 1; rw.L = 101; rw.exp = 0; rw.as3 = trio.slice(); rw.asG = gen; rw.asU = ulx; delete rw.asK; if (heirOf) DS.ascInherit(s, rw, heirOf.p);
   if (H) { H.dae = gen; if (DS.hAdd) DS.hAdd(s, H, DS.ASC_HX); else H.hx = (+H.hx || 0) + DS.ASC_HX; }
   var gone = [], z = s.fzShut = s.fzShut && typeof s.fzShut === 'object' && !Array.isArray(s.fzShut) ? s.fzShut : {};
   houses.forEach(function (h, i) {
@@ -314,7 +356,7 @@ DS.ascend = function (s, keys, opt) {
   DS.pSync(s);
   if (DS.sortieFix) { var hold = DS.sortieHold; DS.sortieHold = null; try { DS.sortieFix(s); } finally { DS.sortieHold = hold; } }
   if (DS.partySync) DS.partySync(s);
-  DS.lastAsc = { tk: chk.tk, A: DS.ASC[chk.tk], ults: DS.ascUlts(rw), ids: keys, rk: rk, repWho: rw, rep: H ? H.id : 0, repCls: H ? H.cls : '', trio: trio, names: names, gone: gone, gen: gen, from: from, hx: DS.ASC_HX };
+  DS.lastAsc = { tk: chk.tk, A: DS.ASC[chk.tk], ults: DS.ascUlts(rw), ids: keys, rk: rk, repWho: rw, rep: H ? H.id : 0, repCls: H ? H.cls : '', trio: trio, names: names, gone: gone, gen: gen, from: from, hx: DS.ASC_HX, kit: (rw.asK || []).slice(), kitOf: heirOf ? heirOf.name : '' };
   if (DS.linAscRec) { try { DS.linAscRec(s, DS.lastAsc); } catch (x) { /* 가계도 기록이 없어도 초월은 그대로 */ } }
   s.ascN = (+s.ascN || 0) + 1; (s.ascSeen = s.ascSeen && typeof s.ascSeen === 'object' && !Array.isArray(s.ascSeen) ? s.ascSeen : {})[chk.tk] = 1;      // 도감
   return rw;
@@ -338,17 +380,17 @@ DS.ascHeir = function (s) {      // { ok, why, tk, from, L } · 이을 선대가
   if (!h.cls || DS.CLASSES[h.cls].master || !(DS.RISE_OF && DS.RISE_OF[h.cls])) return null;
   var cs = g.tk.split('+'), tk = g.tk; if (cs.indexOf(h.cls) < 0) { var i = Math.max(0, cs.indexOf(g.cls)); cs[i] = h.cls; tk = DS.ascKey(cs); }
   if (!own(DS.ASC, tk)) return null;
-  var L = DS.pL(w); return { ok: L >= DS.ASC_MIN, why: L >= DS.ASC_MIN ? '' : '맹주가 10단 Lv10이 되면 할 수 있다', tk: tk, from: g.name, pid: g.p.id, L: L, ults: g.ults };
+  var L = DS.pL(w); return { ok: L >= DS.ASC_MIN, why: L >= DS.ASC_MIN ? '' : '맹주가 10단 Lv10이 되면 할 수 있다', tk: tk, from: g.name, pid: g.p.id, L: L, ults: g.ults, kit: DS.ascKit(s, g.p) };
 };
 DS.ascendHeir = function (s) {
   var H = DS.ascHeir(s); if (!H || !H.ok) return null;
   var w = DS.heroPs(s), h = s.chars[s.hero], gen = DS.genNow(s), me = h.name || s.name || '맹주', from = { L: DS.pL(w), tier: DS.tierOfL(DS.pL(w)) }, u = null;
   try { u = DS.ultFor(s, w); } catch (x) { u = null; }
   var ul = [u].concat(H.ults.slice(1)).filter(DS.ascUltOk).filter(function (x, i, a) { return a.indexOf(x) === i; }).slice(0, 3);      // 제 필살기 + 선대에게 흡수된 두 사람의 것 (모르면 병과의 것 — ascUlts)
-  w.tz = 1; w.tk = H.tk; w.fz = 1; w.L = 101; w.exp = 0; w.as3 = [me]; w.asG = gen; w.asU = ul;
+  w.tz = 1; w.tk = H.tk; w.fz = 1; w.L = 101; w.exp = 0; w.as3 = [me]; w.asG = gen; w.asU = ul; delete w.asK; DS.ascInherit(s, w, s.lin.P[H.pid]);      // 선대가 죽기 전에 쓰던 기술을 모두
   h.dae = gen; if (DS.hAdd) DS.hAdd(s, h, DS.ASC_HX); else h.hx = (+h.hx || 0) + DS.ASC_HX;
   DS.pSync(s); if (DS.sortieFix) DS.sortieFix(s); if (DS.partySync) DS.partySync(s);
-  DS.lastAsc = { tk: H.tk, A: DS.ASC[H.tk], ults: DS.ascUlts(w), ids: ['h'], rk: 'h', repWho: w, rep: h.id, repCls: h.cls, trio: [me], names: [me], gone: [], gen: gen, from: from, hx: DS.ASC_HX, heir: H.from, heirPid: H.pid };
+  DS.lastAsc = { tk: H.tk, A: DS.ASC[H.tk], ults: DS.ascUlts(w), ids: ['h'], rk: 'h', repWho: w, rep: h.id, repCls: h.cls, trio: [me], names: [me], gone: [], gen: gen, from: from, hx: DS.ASC_HX, heir: H.from, heirPid: H.pid, kit: DS.ascKit(s, s.lin.P[H.pid]).filter(function (id) { return DS.charSkills({ cls: h.cls, L: 100 }).concat([DS.ASC[H.tk].sk, DS.ascUltSk(u)]).indexOf(id) < 0; }), kitOf: H.from };
   if (DS.linAscRec) { try { DS.linAscRec(s, DS.lastAsc); } catch (x) { /* 가계도 기록이 없어도 초월은 그대로 */ } }
   s.ascN = (+s.ascN || 0) + 1; (s.ascSeen = s.ascSeen && typeof s.ascSeen === 'object' && !Array.isArray(s.ascSeen) ? s.ascSeen : {})[H.tk] = 1;
   return w;
@@ -359,6 +401,7 @@ if (fx0) DS.fixSave = function (s0) {
   var r = fx0.apply(this, arguments), z = r && r.ascSeen;
   if (r && z != null) { if (typeof z !== 'object' || Array.isArray(z)) delete r.ascSeen; else { for (var k in z) if (!own(DS.ASC, k)) delete z[k]; else z[k] = 1; } }
   if (r) r.ascN = Math.max(0, Math.round(+r.ascN || 0)) || undefined;
+  if (r) try { DS.ascKBack(r); DS.ascStamp(r); DS.pSync(r); } catch (x) { if (DS.DEBUG) throw x; }      // 8.9.81
   return r;
 };
 // 봇 · 시험용: 셋을 골라 차례로

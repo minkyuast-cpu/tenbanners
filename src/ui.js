@@ -1224,16 +1224,21 @@ function ascAsk(s, pick, rk, closeFn) {
   });
 }
 // 8.9.56 혼자 초월: 11단이던 선대 맹주가 죽었을 때, 뒤를 이은 맹주 한 사람
+// 8.9.81 선대에게 이어받는 기술 이름들 (제 것과 겹치는 것은 뺀다). 많으면 앞의 여덟과 「외 N개」
+function kitNames(ids, own) { return (ids || []).filter(function (k) { return DS.SKILLS[k] && (own || []).indexOf(k) < 0; }).map(function (k) { return DS.SKILLS[k].name; }).filter(function (n, i, a) { return a.indexOf(n) === i; }); }
+function kitLine(ns) { return ns.length > 8 ? ns.slice(0, 8).join(', ') + ' 외 ' + (ns.length - 8) + '개' : ns.join(', '); }
+function heirKit(s, H) { var ch = s.chars[s.hero]; return kitNames(H.kit, DS.charSkills({ cls: ch.cls, L: 100 }).concat([DS.ASC[H.tk].sk])); }
 function ascHeirBox(s, H) {
   var A0 = DS.ASC[H.tk], me = DS.charName(s.chars[s.hero]), p = Math.max(0.04, Math.min(1, (H.L - 90) / (DS.ASC_MIN - 90)));
   return '<div class="furep2 mgbox aheir"><p class="fuhd"><b>혼자 초월</b> <b class="num">' + (H.ok ? '가능' : lv(H.L)) + '</b><small>11단이던 ' + esc(H.from) + esc(josa(H.from, '이가').slice(-1)) + ' 세상을 떠났다. 뒤를 이은 ' + esc(me) + esc(josa(me, '은는').slice(-1)) + ' 10단 Lv10이면 혼자서 11단에 오른다</small></p>' +
+    (heirKit(s, H).length ? '<p class="mgtip ahkit"><b>' + esc(H.from) + '의 기술 ' + heirKit(s, H).length + '개를 이어받는다</b><small>' + esc(kitLine(heirKit(s, H))) + '</small></p>' : '') +
     (H.ok ? '<p class="mgtip">사라지는 사람도, 잠드는 가문도 없다</p><button class="btn gold wide" data-ascheir="1">혼자 초월</button>' + ascCard(A0, true, true) :
       '<div class="mgnr"><span class="tx"><b>' + esc(me) + '</b><small>' + lv(H.L) + ', ' + (DS.ASC_MIN - H.L) + '레벨 남음</small></span><i class="mgbar"><u style="width:' + Math.round(p * 100) + '%"></u></i></div>') + '</div>';
 }
 function ascHeirAsk(s, closeFn) {
   var H = DS.ascHeir(s); if (!H || !H.ok) return; var A0 = DS.ASC[H.tk], ch = s.chars[s.hero], me = DS.charName(ch);
   var q = overlay('<div class="result fuask ascask"><h2>혼자 초월할까?</h2><div class="asc-crown"><div class="ascaskf">' + DS.ascSprOf(H.tk, 4) + '</div><div><small>11단 · ' + esc(me) + '</small><b>' + esc(A0.t) + '</b><span>' + esc(A0.fl) + '</span></div></div>' +
-    '<p class="mnote">' + esc(H.from) + '의 길을 잇는다. 사라지는 사람은 없다</p><p class="mnote">' + esc(me) + esc(josa(me, '은는').slice(-1)) + ' 이제 혼자 출전한다</p>' +
+    '<p class="mnote">' + esc(H.from) + '의 길을 잇는다. 사라지는 사람은 없다</p>' + (heirKit(s, H).length ? '<p class="mnote ahkit"><b>이어받는 기술 ' + heirKit(s, H).length + '개</b><small>' + esc(kitLine(heirKit(s, H))) + '</small></p>' : '') + '<p class="mnote">' + esc(me) + esc(josa(me, '은는').slice(-1)) + ' 이제 혼자 출전한다</p>' +
     '<p class="mwarn">되돌릴 수 없음</p><div class="asc-choice"><button class="btn wide" data-close>취소</button><button class="btn gold wide" id="yesAscH">초월</button></div></div>', 'modal center');
   $('#yesAscH', q).addEventListener('click', function () {
     if (q.dataset.done) return; q.dataset.done = '1'; q.close(); if (busy()) return;
@@ -1256,7 +1261,7 @@ DS.showAsc = function (hid, LA, cb) {
   var o = overlay('<div class="result promo res2 ascres"><p class="eyebrow">' + (LA.heir ? '혼자 초월' : '세 가주 초월') + '</p><h2>11단 ' + esc(A.t) + '</h2><div class="evo">' + DS.gfr(DS.gradeOfCh(s, ch), charSpr(ch, 5), { lord: ch.id === s.hero, cls: 'x' }) + '</div>' +
     '<p class="rn">' + esc(DS.charName(ch)) + (LA.heir ? '. ' + esc(LA.heir) + '의 길을 이었다' : '. 두 가주를 받아들여 하나가 되었다') + '</p><p class="say">' + esc(A.fl) + '</p>' +
     '<div class="stats grow">' + cells + '</div><p class="dim">10단 Lv10과 견준 능력</p>' +
-    '<ul class="loot"><li class="hl"><b>' + esc(A.sn) + '</b> 습득. ' + esc(DS.SKILLS[A.sk].desc) + '</li><li class="hl"><b>' + esc(A.un) + '</b> (필살기). ' + esc(DS.SKILLS[A.ul].desc) + '</li>' + (sig.length ? '<li><b>' + esc(sig.join(', ')) + '</b> 습득. 세 사람의 필살기를 이제 기술로 쓴다</li>' : '') + '</ul>' +
+    '<ul class="loot"><li class="hl"><b>' + esc(A.sn) + '</b> 습득. ' + esc(DS.SKILLS[A.sk].desc) + '</li><li class="hl"><b>' + esc(A.un) + '</b> (필살기). ' + esc(DS.SKILLS[A.ul].desc) + '</li>' + (sig.length ? '<li><b>' + esc((LA.heir ? sig.slice(0, 1) : sig).join(', ')) + '</b> 습득. ' + (LA.heir ? '제 필살기를' : '세 사람의 필살기를') + ' 이제 기술로 쓴다</li>' : '') + (kitNames(LA.kit).length ? '<li class="hl ahkit"><b>' + esc(LA.kitOf) + '의 기술 ' + kitNames(LA.kit).length + '개</b>를 이어받았다. ' + esc(kitLine(kitNames(LA.kit))) + '</li>' : '') + '</ul>' +
     '<p class="nextl"><i>앞으로</i>11단은 언제나 혼자 출전한다. 레벨 하나에 10단 전체만큼 경험치가 든다. 11단 Lv10까지</p>' +
     '<button class="btn gold wide stick" data-close>확인</button></div>', 'modal center');
   o.onclose = function () { if (cb) cb(); };
@@ -2516,7 +2521,7 @@ function charSheet(id, parent) {
       if (asura) html += '<button class="btn small" data-asura-watch>'+esc(DS.SKILLS[weapon.fx.ult].name)+' · 필살기 보기</button>';
       skl.forEach(function (sk) {
         var S = DS.SKILLS[sk[0]], has = t >= sk[1];
-        html += '<div class="row sk' + (has ? '' : ' dim') + '"><div class="tx"><b>' + S.name + ' <span class="skc"><i>마나 ' + DS.skMp(S) + '</i>' + (S.tick || S.cd ? '<i>재사용 ' + (Math.round(Math.max(S.cd || 0, S.tick / DS.TICK.regen) * 10) / 10) + '초</i>' : '') + '</span>' + (has ? '' : ' <i class="tg">' + sk[1] + '단</i>') + '</b><small>' + S.desc + '</small></div></div>';
+        html += '<div class="row sk' + (has ? '' : ' dim') + '"><div class="tx"><b>' + S.name + ' <span class="skc"><i>마나 ' + DS.skMp(S) + '</i>' + (S.tick || S.cd ? '<i>재사용 ' + (Math.round(Math.max(S.cd || 0, S.tick / DS.TICK.regen) * 10) / 10) + '초</i>' : '') + '</span>' + (has ? '' : ' <i class="tg">' + sk[1] + '단</i>') + ((ch.asK || []).indexOf(sk[0]) >= 0 ? ' <i class="tg">선대의 기술</i>' : '') + '</b><small>' + S.desc + '</small></div></div>';
       });
       if (c.passive) html += '<div class="row sk"><div class="tx"><b>' + DS.PASSIVES[c.passive].name + ' <i class="own">특성</i></b><small>' + DS.PASSIVES[c.passive].desc + '</small></div></div>';
     }
