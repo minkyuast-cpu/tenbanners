@@ -1065,19 +1065,19 @@ kind('d2rn_rut', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {   
 } });
 two('ran', function (id, big, B) { var Z = B[B.length - 1]; reg(id, big, { motion: big ? '쌓은 힘으로 송판 열 장 뚫기' : '동료 앞에서 흘리고 되지르기',
   cast: function (c) {
-    con(c); var o = c.o;
+    con(c); var o = c.o, rdx = 0, rdy = 0; Object.keys(c.V.vu).forEach(function (k) { var u = c.V.vu[k].u; if (!u || u.dead || u.side === c.u.side || u.side === 'neutral') return; if (max(Math.abs(u.x - c.u.x), Math.abs(u.y - c.u.y)) <= 1) { rdx += u.x - c.u.x; rdy += u.y - c.u.y; } }); c.rnA = Math.abs(rdx) + Math.abs(rdy) > 0.4 ? Math.atan2(rdy, rdx) : c.ang; if (Math.abs(rdx) > 0.4) c.s0 = rdx < 0 ? -1 : 1;      // 8.9.48 제 둘레를 치는 기술이라 겨눔이 없다: 맞을 적들의 가운데 쪽으로 지른다 (적이 위아래에만 있어도 옆으로 나가던 것). 사방에 고르게 서 있으면 예전처럼 바라보는 쪽
     c.dim(Z + 1.3).castPose(RN.b).sfx('ready'); K.G.buzz(c, 14);
-    c.rn = [c.fx('rn_ring', { x: o[0], y: o[1], a: c.a0, dx: cos(c.a0) * (big ? 40 : 16), dy: sin(c.a0) * (big ? 40 : 16), big: big, go: Z, dur: Z + 2.5 })];
+    c.rn = [c.fx('rn_ring', { x: o[0], y: o[1], a: c.rnA, dx: cos(c.rnA) * (big ? 40 : 16), dy: sin(c.rnA) * (big ? 40 : 16), big: big, go: Z, dur: Z + 2.5 })];
     c.fx('sk2_say', { x: o[0], y: o[1], tid: c.u.id, lx: o[0], ly: o[1], T: big ? '한 번에 간다!' : '물러서!', s: c.s0, c: [RN.ink, W, RN.ink], dur: 0.7 });
-    if (big) c.at(B[3] + 0.16, function () { if (c.rnCut) return; var g0 = Z - B[3] - 0.16; c.sfx('wallUp'); c.rn.push(c.fx('rn_wall', { x: o[0], y: o[1], a: c.a0, go: g0, dur: g0 + 0.7 })); c.at(g0 - 0.3, function () { if (!c.rnCut) c.sfx('shout'); }); K.G.buzz(c, [10, 60, 10, 60, 10, 60, 10]); });
+    if (big) c.at(B[3] + 0.16, function () { if (c.rnCut) return; var g0 = Z - B[3] - 0.16; c.sfx('wallUp'); c.rn.push(c.fx('rn_wall', { x: o[0], y: o[1], a: c.rnA, go: g0, dur: g0 + 0.7 })); c.at(g0 - 0.3, function () { if (!c.rnCut) c.sfx('shout'); }); K.G.buzz(c, [10, 60, 10, 60, 10, 60, 10]); });
   },
   beat: function (c, i, L) {
-    var Q = [], m = L ? 2 : i % 2, an = L ? c.a0 : c.a0 + [0.5, 0, -0.5, 0.25][i % 4] * c.s0;
+    var Q = [], m = L ? 2 : i % 2, an = L ? c.rnA : c.rnA + [0.5, 0, -0.5, 0.25][i % 4] * c.s0;
     c.hits(function (x, y) { Q.push([x, y]); bits(c, x, y, big && L ? [RN.wood, RN.tile, W] : [W, RN.b], c.lite ? 2 : L ? 5 : 3); }, 5);
     c.fx('rn_move', { x: c.o[0], y: c.o[1], a: an, s: i % 4 < 2 ? c.s0 : -c.s0, m: m, i: i, big: big, Q: Q, dur: L ? 0.6 : 0.36 });
     c.boom(L ? 'slam' : m ? 'slash' : 'punch').shake(L ? (big ? 0.44 : 0.32) : 0.15).stop(L ? 0.08 : 0.03).light(c.ux, c.uy, L ? 46 : 32, RN.b, L ? 0.7 : 0.5, L ? 0.5 : 0.25); K.G.buzz(c, L ? [80, 40, 150] : 24);
     if (!L) return;
-    if (!big) { c.rn.push(c.fx('d2rn_rut', { x: c.o[0], y: c.o[1], a: c.a0, dur: 2.8 }), c.fx('d2rn_fin', { x: c.o[0], y: c.o[1], a: c.a0, dur: 2.6 })); c.sfx('swoosh'); } c.sfx('shout').flash(W, big ? 0.1 : 0.12).wash(RN.b, 0.08, 0.6); c.at(0.2, function () { c.shake(big ? 0.2 : 0.13); }); c.at(0.42, function () { c.shake(0.07); });
+    if (!big) { c.rn.push(c.fx('d2rn_rut', { x: c.o[0], y: c.o[1], a: c.rnA, dur: 2.8 }), c.fx('d2rn_fin', { x: c.o[0], y: c.o[1], a: c.rnA, dur: 2.6 })); c.sfx('swoosh'); } c.sfx('shout').flash(W, big ? 0.1 : 0.12).wash(RN.b, 0.08, 0.6); c.at(0.2, function () { c.shake(big ? 0.2 : 0.13); }); c.at(0.42, function () { c.shake(0.07); });
   },
   cancel: function (c) { c.rnCut = true; (c.rn || []).forEach(function (p) { if (p) p.t = p.dur; }); } }); });
 

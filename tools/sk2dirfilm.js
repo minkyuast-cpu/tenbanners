@@ -2,7 +2,7 @@
 //   오른쪽을 겨눈 표본으로만 보면 왼쪽 · 위 · 아래를 겨눌 때 뒤집히거나 엉뚱한 쪽으로 나가는 그림을 놓친다. 「움직임 줄이기」와 「가볍게」를 켠 화면도 여기서 본다.
 //   DIR=L|U|D|R (겨누는 쪽. 쓰는 이를 기준으로 부대 자리를 옮기고 겨눔도 그쪽으로 다시 잡는다. 기본 R) CALM=1 (움직임 줄이기) LITE=1 (효과 가볍게)
 //   ID=ran,luke [AW=0|1|both] [SECS=8] [EVERY=4] [ZOOM=2.6] [VH=620] OUT=<폴더> PAGE=../dist/test.html DSF=1 W=390 H=844 node tools/shot.js tools/sk2dirfilm.js
-//   제 둘레를 치는 기술(tg self)은 겨눔이 없다: 적이 위아래에 서도 그림이 옆으로만 나가는지 D 와 U 로 본다. 사진기는 L 이면 쓰는 이의 왼쪽을, U · D 면 쓰는 이를 가운데에 둔다
+//   SIDE=U|D|L|R (표본의 적을 쓰는 이의 그쪽에만 모아 세운다. 제 둘레를 치는 기술(tg self)은 부대를 통째로 돌려도 적이 사방에 서서 가려지지 않는다: 이걸로 그림이 맞은 적 쪽으로 나가는지 본다. DIR 과 함께 쓰지 않는다)
 'use strict';
 const fs = require('fs'), path = require('path');
 module.exports = async (page, shot, L, env) => {
@@ -18,6 +18,13 @@ module.exports = async (page, shot, L, env) => {
       var tg = sk.tg === 'enemy' ? en : sk.tg === 'ally' ? al : (sk.tg === 'dir' || sk.tg === 'tile') ? { x: en.x, y: en.y } : null;
       r.cast = function () { me.busy = 0; var ok = sim.cast(me, sid, tg, true); me.busy = 1e6; return ok; }; return r; };
   }, [E.DIR || 'R', E.CALM === '1', E.LITE === '1']);
+  if (E.SIDE) await page.evaluate((SIDE) => { window.__CX = SIDE === 'L' ? -3 : SIDE === 'R' ? 3 : 0; var s1 = DS.skillSample;
+    DS.skillSample = function (cls, hero, sid, tactics) { var r = s1(cls, hero, sid, tactics), sim = r.sim, me = sim.units.filter(function (u) { return u.id === 'test0'; })[0];
+      var f = { U: [0, -1], D: [0, 1], L: [-1, 0], R: [1, 0] }[SIDE], q = [f[1], f[0]], O = [[1, 0], [1, 1], [1, -1], [2, 0], [2, 1]], en = sim.units.filter(function (u) { return u.side === 'enemy'; });
+      if (SIDE === 'U' || SIDE === 'D') { sim.unplace(me); me.y = SIDE === 'U' ? 5 : 3; sim.place(me); }      // 세로로는 자리가 좁아 쓰는 이를 한 칸 물린다
+      en.forEach(function (u) { sim.unplace(u); }); en.forEach(function (u, i) { var o = O[i % O.length]; u.x = me.x + f[0] * o[0] + q[0] * o[1]; u.y = me.y + f[1] * o[0] + q[1] * o[1]; sim.place(u); });
+      return r; };
+  }, E.SIDE);
   const errs = []; page.on('pageerror', e => errs.push(String(e)));
   for (const id of (E.ID || 'jinwoo').split(',')) for (const aw of E.AW === '0' ? [false] : E.AW === 'both' ? [false, true] : [true]) {
     const sid = 'w_' + id + (aw ? '_x' : '');
