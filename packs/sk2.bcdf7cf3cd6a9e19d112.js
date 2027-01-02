@@ -930,6 +930,12 @@ G.fade = function (cv, b, s, k) {
   if (s > 0) for (i = 0; i < 2; i++) { g = q.createLinearGradient(i ? w : 0, 0, i ? w - s : s, 0); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.35, 'rgba(0,0,0,0.85)'); g.addColorStop(1, 'rgba(0,0,0,0)'); q.fillStyle = g; q.fillRect(i ? w - s : 0, 0, s, h); }
   q.restore(); return cv;
 };
+
+
+G.warm = function (c, L) {
+  var n = 0; if (!c || !c.at || !L || !L.length) return c;
+  (function go() { if (n < L.length) c.at(0.05, function () { try { L[n++](); } finally { go(); } }); })(); return c;
+};
 })();
 
 
