@@ -776,12 +776,17 @@ DS.GEAR_OFF = 0.5;      // 2.6.0: 병과에 맞지 않는 장비는 그 장비�
 
 DS.ENH = { max: 20, rate: [0, 90, 80, 70, 60, 50, 50, 50, 50, 50, 50, 45, 40, 35, 30, 25, 20, 15, 10, 10, 10],
 
-  rateN: [0, 90, 80, 70, 60, 40, 30, 20, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10],
+
+
+  rateN: [0, 90, 80, 70, 60, 40, 30, 20, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30],
+  big: { from: 20, top: 30, p: 40 },
   amp: 0.06, crit: 0.01, ad: 0.06, safe: 0,
   cost: { base: 250, pow: 2.2, grade: [1, 1, 1, 1, 1.5, 2] } };
+DS.enhMax = function (g) { return g ? DS.enhTable(g).length - 1 : DS.ENH.max; };      // 이 장비의 끝 (보통 +20 · 부서지지 않는 장비 +30)
+DS.enhBig = function (g) { return g && g.nobrk && !g.pouch && g.enh >= DS.ENH.big.from && g.enh < DS.enhMax(g) ? DS.ENH.big.p : 0; };      // 이번 굴림의 대실패 확률(%): 한 단계 내려간다
 DS.enhTable = function (g) { return g && g.pouch ? DS.bellNotice.chance : g && g.nobrk ? DS.ENH.rateN : DS.ENH.rate; };      // 이 장비의 확률표
 DS.enhCost = function (g) {
-  if (!g || !(g.slot === 'w' || g.slot === 'a') || g.enh >= DS.ENH.max || !DS.enhTable(g)[g.enh + 1]) return 0;
+  if (!g || !(g.slot === 'w' || g.slot === 'a') || !DS.enhTable(g)[g.enh + 1]) return 0;
   if (g.pouch) return DS.bellNotice.cost(g.enh + 1);
   var C = DS.ENH.cost, k = C.grade[Math.max(1, Math.min(5, g.grade || 1))] || 1;
   return Math.max(10, Math.round(C.base * Math.pow(g.enh + 1, C.pow) * k / 10) * 10);
@@ -790,7 +795,7 @@ DS.protFieldChance = .5;      // 깃술 조각을 모은 보상과 두 번째부
 DS.protMax = 15;      // +15까지 보호. +15 → +16부터 부적을 바를 수 없다.
 DS.enhSafe = function (g) { return !!g && !g.pouch && (g.enh + 1 <= (DS.ENH.safe || 0) || !!g.nobrk); };      // 이번 굴림이 실패해도 부서지지 않는가 (nobrk: 「닳지 않는」 전설)
 
-DS.enhTier = function (n) { return n >= 16 ? 4 : n >= 10 ? 3 : n >= 5 ? 2 : n >= 1 ? 1 : 0; };      // 이펙트 단계: 1~4 / 5~9 / 10~15 / 16~20
+DS.enhTier = function (n) { return n >= 16 ? 4 : n >= 10 ? 3 : n >= 5 ? 2 : n >= 1 ? 1 : 0; };      // 이펙트 단계: 1~4 / 5~9 / 10~15 / 16~30
 DS.ENH_COL = ['', '#dff0ff', '#5fc4ff', '#c58cff', '#ffd75e'];
 DS.STATUS = { poison: { name: '중독' }, slow: { name: '둔화' }, burn: { name: '화상' }, mark: { name: '표식' }, wet: { name: '젖음' } };      // 2.2.6: 화상(법사) · 표식(궁병) · 젖음(해병)
 DS.PASSIVES = {

@@ -1203,7 +1203,7 @@ function hornSend(b) {
 function hornEnh(res) {
   if (!res || !hornOutOn()) return;
   if (res.ok && res.to && res.to.enh >= HN.min) hornSend({ k: 'up', n: res.to.enh, gid: res.to.id });
-  else if (!res.ok && res.from && !res.from.pouch && res.from.enh + 1 >= HN.min) hornSend({ k: 'brk', n: res.from.enh + 1, gid: res.from.id });
+  else if (!res.ok && !res.kept && res.from && !res.from.pouch && res.from.enh + 1 >= HN.min) hornSend({ k: 'brk', n: res.from.enh + 1, gid: res.from.id });
 }
 function hornFuse(s) {
   var LF = DS.lastFuse, ids = LF && LF.ids; if (!ids || !hornOutOn()) return;
@@ -1226,13 +1226,14 @@ if (fuseH) DS.fuse = function (s, ids) { var r = fuseH.apply(this, arguments); t
 function hornRow(id, d) {
   if (!okId(id) || !d || typeof d !== 'object') return null;
   var k = d.k; if (k !== 'up' && k !== 'brk' && k !== 'fuse') return null;
-  var n = rng(d.n, 1, 20), at = beAt(d), nm = clean(d.name, 8), now = Date.now();
+  var n = rng(d.n, 1, k === 'fuse' ? 20 : 30), at = beAt(d), nm = clean(d.name, 8), now = Date.now();
   if (n == null || !nm || !(at > now - HN.age && at < now + 864e5)) return null;
   var r = { id: id, k: k, n: n, at: at, name: nm, me: id === O.uid };
   if (k === 'fuse') { var fc = hornCls()[(n - 1) % 10]; if (!fc) return null; r.cls = fc; r.lord = n > 10; return r; }
-  if (typeof d.gid !== 'string' || d.gid.length > 64 || n < HN.min || n > ((DS.ENH && DS.ENH.max) || 10)) return null;
+  if (typeof d.gid !== 'string' || d.gid.length > 64 || n < HN.min || n > 30) return null;
   var g = null; try { g = DS.gear(d.gid); } catch (e) { g = null; }
   if (!g || g.id !== d.gid || !(g.slot === 'w' || g.slot === 'a')) return null;
+  if (n > DS.enhMax(g)) return null;
   if ((k === 'up' && g.enh !== n) || (k === 'brk' && g.enh !== n - 1)) return null;      // 식별자 끝의 +단계와 n 이 맞아야 한다
   var pl = (O.players || []).filter(function (x) { return x.id === id; })[0];
   if (pl && n > 2 * pl.top + 4) return null;      // 2.1.0: 장비에 단이 없다 — 그 사람의 최고 단에 견주어 터무니없이 높은 강화는 믿지 않는다

@@ -127,7 +127,7 @@ DS.gearLive = function (g) {
 };
 var gcache = Object.create(null);      // 'constructor'·'__proto__' 같은 저장 속 식별자가 Object 의 것을 장비로 꺼내지 않게
 DS.gearId = function (cat, line) { return cat + '.' + line; };
-DS.ENH_RE = /^(?:[1-9]|1[0-9]|20)$/;      // 강화 단계 글자 (+1 ~ +20)
+DS.ENH_RE = /^(?:[1-9]|[12][0-9]|30)$/;      // 강화 단계 글자 (+1 ~ +30. +21 부터는 부서지지 않는 장비만 — DS.enhMax)
 DS.gear = function (id) {
   if (gcache[id] !== undefined) return gcache[id];
 
@@ -177,7 +177,7 @@ DS.autoEquip = function (save, ch) {
 
 
 
-DS.enhRate = function (g) { return g && (g.slot === 'w' || g.slot === 'a') && g.enh < DS.ENH.max ? DS.enhTable(g)[g.enh + 1] || 0 : 0; };
+DS.enhRate = function (g) { return g && (g.slot === 'w' || g.slot === 'a') ? DS.enhTable(g)[g.enh + 1] || 0 : 0; };
 DS.enhance = function (save, ref, rnd) {
   var sl = ref.sl === 'a' ? 'a' : 'w', ch = ref.ch ? save.chars[ref.ch] : null, id = ch ? ch[sl] : ref.id, g = DS.gear(id);
   if (!g || (ch ? g.slot !== sl : !(g.slot === 'w' || g.slot === 'a')) || !DS.enhRate(g)) return null;
@@ -189,10 +189,10 @@ DS.enhance = function (save, ref, rnd) {
   var safe = DS.enhSafe && DS.enhSafe(g), prot = !!ref.prot && !safe && save.items && save.items.prot > 0;
   var rate = DS.enhTable(g)[g.enh + 1];
   save.gold -= cost; if (prot) save.items.prot--;      // 7.0.1 (주인의 말): 바른 부적은 성공해도 사라진다
-  var ok = (rnd || Math.random)() * 100 < rate;
-  if (!ok && (safe || prot)) return { ok: false, kept: true, prot: prot, from: g, to: null, rate: rate, cost: cost };      // 안전 구간·닳지 않는 장비·부적: 골드만 들고 그대로
+  var roll = (rnd || Math.random)() * 100, ok = roll < rate, big = !ok && !!DS.enhBig && roll >= 100 - DS.enhBig(g);      // 8.9.86: 한 번 굴려 아래쪽은 성공, 위쪽 끝은 대실패, 사이는 그대로
+  if (!ok && !big && (safe || prot)) return { ok: false, kept: true, prot: prot, from: g, to: null, rate: rate, cost: cost };      // 안전 구간·닳지 않는 장비·부적: 골드만 들고 그대로
 
-  var nid = ok ? g.base + '+' + (g.enh + 1) : g.pouch ? g.base : null;
+  var nid = ok ? g.base + '+' + (g.enh + 1) : big ? g.base + '+' + (g.enh - 1) : g.pouch ? g.base : null;
   if (nid !== id) {
     if (ch) ch[sl] = nid;
     else {
@@ -206,6 +206,7 @@ DS.enhance = function (save, ref, rnd) {
   }
   var res = { ok: ok, from: g, to: nid ? DS.gear(nid) : null, prot: prot, rate: rate, cost: cost };
   if (!ok && nid) res.kept = true;
+  if (big) res.big = true;
   return res;
 };
 
@@ -1757,7 +1758,7 @@ function build(id) {
   var ax = q[0].split('~'); if (ax.length > 3) return null;
   var p = ax[0].split('.'); if (p.length !== 2 || !own(DS.GEAR_CAT, p[0])) return null;
   var C = DS.GEAR_CAT[p[0]], U = own(UNIQ, p[0]) && own(UNIQ[p[0]], p[1]) ? UNIQ[p[0]][p[1]] : null, aD = DS.aDef(refTe()), g, k, i;
-  if (!C || !C.slot || (en && ((C.slot !== 'w' && C.slot !== 'a') || en > DS.ENH.max))) return null;
+  if (!C || !C.slot || (en && ((C.slot !== 'w' && C.slot !== 'a') || en > (U && U.x && U.x.nobrk ? DS.ENH.rateN.length - 1 : DS.ENH.max)))) return null;
   var X = (U && U.x) || {}, ex = X.enx || 1;
   if (X.pouch && (ax.length !== 1 || en >= DS.bellNotice.chance.length)) return null;
   if (U) {
@@ -1791,7 +1792,7 @@ function build(id) {
       else if (k === 'eng') { f.eng = DS.fxMerge(f.eng, X.eng); g.special = g.special.concat(engText(X.eng)); }
       else if (k === 'enx') g.special.push('강화 효과가 ' + X.enx + '배 (단계마다 공격, 마공 +' + pct(DS.ENH.amp * X.enx) + '%, 치명타 +' + pct(DS.ENH.crit * X.enx) + '%)');
       else if (k === 'anycls') { g.anycls = true; g.special.push('어느 병과든 제 힘을 낸다: 병과가 맞지 않아도 수치가 깎이지 않는다'); }      // 8.9.27 (주인의 말): 아수라파천검
-      else if (k === 'nobrk') { g.nobrk = true; g.special.push('닳지 않는다: 강화에 실패해도 부서지지 않는다. 대신 +5부터 잘 안 된다 (40%, 30%, 20%, 그 뒤 10%)'); }
+      else if (k === 'nobrk') { g.nobrk = true; g.special.push('닳지 않는다: 강화에 실패해도 부서지지 않는다. 대신 +5부터 잘 안 된다 (40%, 30%, 20%, 그 뒤 10%)'); g.special.push('+' + (DS.ENH.rateN.length - 1) + '까지 강화된다. +' + DS.ENH.big.from + '부터는 성공 ' + DS.ENH.big.top + '%, 그대로 ' + (100 - DS.ENH.big.top - DS.ENH.big.p) + '%, 대실패 ' + DS.ENH.big.p + '%. 대실패하면 한 단계 내려간다'); }
       else if (k === 'pair') {
         f.eng = DS.fxMerge(f.eng, { pair: X.pair + '.' + p[0] });
         var pn = PAIR_NAME[X.pair] || [], other = pn.filter(function (n) { return n !== U.n; })[0] || '짝';
