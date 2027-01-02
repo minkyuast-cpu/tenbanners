@@ -225,7 +225,14 @@ var sin = Math.sin, cos = Math.cos, PI = Math.PI, hs = X.hs, out = U.out, u01 = 
 // 셋째 몫의 파일들이 함께 쓰는 손: 무거운 그림을 작은 캔버스에 한 번 구워 두고 찍는다 (모양은 영웅마다 제 것을 그린다)
 if (!K.w3) K.w3 = { S: (K.G && K.G.store ? K.G.store() : {}), bake: function (key, W, H, ox, oy, fn) { var c = K.w3.S[key], q; if (c || typeof document === 'undefined') return c || null; c = document.createElement('canvas'); c.width = Math.ceil(W * 2); c.height = Math.ceil(H * 2); q = c.getContext('2d'); q.scale(2, 2); q.translate(ox, oy); q.lineJoin = q.lineCap = 'round'; fn(q); c.ox = ox; c.oy = oy; c.w = W; c.h = H; return (K.w3.S[key] = c); },
   put: function (g, c, x, y, sx, sy, a, add) { if (!c || !(a > 0)) return; g.save(); g.globalAlpha *= Math.min(1, a); if (add) g.globalCompositeOperation = 'lighter'; g.imageSmoothingEnabled = true; g.translate(x, y); g.scale(sx == null ? 1 : sx, sy == null ? sx == null ? 1 : sx : sy); g.drawImage(c, -c.ox, -c.oy, c.w, c.h); g.restore(); } };
-var bake = K.w3.bake, put = K.w3.put;
+var bake = K.w3.bake, put = K.w3.put; K.w3.P = K.w3.P || {};
+// 등 뒤에 크게 서는 그림 하나 (셋째 몫이 함께 쓴다). key = K.w3.P 의 그림, way = rise 솟기 · fall 내려꽂히기 · bloom 피어나기, z 크기, dy 높이, gl 빛깔, tilt 기울기, spin 도는 빠르기, sink 사라질 때 가라앉는 만큼
+X.kind('w3_prop', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G, im, t = f * p.dur, tm = V.calmN ? 0 : time, T = p.way === 'fall' ? 0.2 : 0.36, q = V.calmN ? 1 : u01(t / T), k = p.way === 'fall' ? 1 : V.calmN ? 1 : G.back(q), al = u01((p.dur - t) / 0.7), u = t - T, z = p.z || 1, sk = (p.sink || 0) * Math.pow(1 - al, 2), e, wob; if (!G || p.track && p.track.cancel || !(im = K.w3.P[p.key] && K.w3.P[p.key]())) return; y -= p.dy || 0;
+  if (p.gl) G.glow(g, x, y - (p.gy || 50), p.gr || 110, p.gl, 0.55 * al * q); wob = p.way === 'fall' && u > 0 && u < 0.5 && !V.calmN ? 0.06 * sin(u * 46) * (1 - u * 2) : 0; if (p.way !== 'bloom') G.soft(g, x, y, im.w * 0.36 * z, '#0a0a0c', 0.5 * al * q, 0.3);
+  g.save(); g.translate(x, y + sk - (p.way === 'fall' ? 200 * (1 - q * q) : 0)); g.rotate((p.tilt || 0) + wob + (p.spin || 0) * tm + (p.sway || 0) * sin(tm * 1.8)); put(g, im, 0, 0, z * (p.flip ? -1 : 1) * (p.way === 'bloom' ? k : 1), z * k, al); if (p.hot) put(g, im, 0, 0, z * (p.flip ? -1 : 1) * (p.way === 'bloom' ? k : 1), z * k, al * p.hot * (0.8 + 0.2 * sin(tm * 7)), 1); g.restore();
+  if (u > 0 && u < 0.6 && !V.calmN) { e = u / 0.6; G.ring(g, x, y - (p.way === 'bloom' ? (p.gy || 50) : 0), 14 + 80 * G.out(e), p.gl || '#ffffff', (1 - e) * (1 - e), { w: 6 * (1 - e) + 1, sq: p.way === 'bloom' ? 1 : 0.5 }); if (p.way === 'fall') { G.debris(g, x, y, e, 7, '#6a5a44', { n: 8, r: 46, h: 40, s: 3 }); G.dust(g, x, y + 2, e, 4, 0.7 * (1 - e), 1); } } if (p.em && !V.lite) G.embers(g, x, y - 10, 120, 100, tm, 7, p.em, 12, al);
+} });
 function tx(t) { return t * 16 + 8; }
 function ell(g, x, y, rx, ry, r, a0, a1) { g.ellipse(x, y, rx > 0.01 ? rx : 0.01, ry > 0.01 ? ry : 0.01, r, a0, a1); }      // 반지름이 0 아래로 내려가도 그리기가 멈추지 않게
 function fade(f, a, b) { return f < a ? f / a : f > 1 - b ? (1 - f) / b : 1; }
@@ -1483,6 +1490,11 @@ X.kind('a3lw_slab', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
   G.soft(g, x, y + 4, R * 1.5, '#04101c', 0.7 * al, 0.6); for (i = 0; i < 3; i++) { e = V.calmN ? 0 : G.back(u01((t - 0.05 * i) / 0.32)) * (1 - dn); lift = [40, 24, 10][i] * e; off = s * [26, -18, 24][i] * e; put(g, lwSlab(R, i), x + off, y - lift + sin(tm * 2.4 + i) * 1.4 * e, 1, 1, al); if (i < 2) { a = [-0.3, 0.3][i] * R * 0.62; G.streak(g, x + off - R * 0.95, y - lift + a + R * 0.11, x + off + R * 0.95, y - lift + a - R * 0.11, 2.2, LW.b, al * (0.35 + 0.65 * Math.max(e, hot))); } }      // 칼이 지난 이음매의 푸른 빛
   if (!V.lite) G.embers(g, x, y, R * 1.9, 80, tm, 7, LW.p, 10, al * 0.9);
 } });
+X.kind('a3lw_dome', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {      // 등 뒤까지 덮는 푸른 막의 반구. 긋는 순간 허리에서 잘려 위쪽이 비스듬히 미끄러진다
+  var G = K.G, a = p.track; if (!G || a.cancel) return; var t = f * p.dur, tm = V.calmN ? 0 : time, k = V.calmN ? 1 : G.back(u01(t / 0.4)), al = u01((p.dur - t) / 0.8), R = 76 * k, q = a.end == null ? 0 : V.calmN ? 1 : G.out(u01((V.gclk - a.end - 0.16) / 0.5)), i, h, gr; if (R < 2) return; y += 8;
+  function dome(cut) { g.save(); g.beginPath(); if (cut) { g.moveTo(x - 120, y - 52 - 16); g.lineTo(x + 120, y - 52 + 16); g.lineTo(x + 120, y - 190); g.lineTo(x - 120, y - 190); } else { g.moveTo(x - 120, y - 52 - 16); g.lineTo(x + 120, y - 52 + 16); g.lineTo(x + 120, y + 60); g.lineTo(x - 120, y + 60); } g.closePath(); g.clip(); gr = g.createRadialGradient(x - R * 0.3, y - R * 0.9, R * 0.1, x, y - R * 0.3, R * 1.25); gr.addColorStop(0, '#d8fbff'); gr.addColorStop(0.3, '#5ac8e0'); gr.addColorStop(0.75, '#1c6a98'); gr.addColorStop(1, '#8af0ff'); g.globalAlpha *= 0.46 * al; g.fillStyle = gr; g.beginPath(); g.ellipse(x, y, R, R * 1.3, 0, PI, 0); g.ellipse(x, y, R, R * 0.34, 0, 0, PI); g.fill(); g.globalAlpha = al; g.strokeStyle = '#c8f8ff'; g.lineWidth = 2.4; g.beginPath(); g.ellipse(x, y, R, R * 1.3, 0, PI, 0); g.stroke(); g.globalAlpha = 0.4 * al; g.lineWidth = 1; for (i = 1; i < 5; i++) { h = i / 5; g.beginPath(); g.ellipse(x, y - R * 1.3 * h, R * sqrt(1 - h * h), R * 0.3 * sqrt(1 - h * h), 0, 0, PI * 2); g.stroke(); } for (i = 0; i < 4; i++) { h = Math.abs(cos(tm * 0.5 + i * PI / 4)); g.beginPath(); g.ellipse(x, y, R * h, R * 1.3, 0, PI, 0); g.stroke(); } g.globalAlpha = 0.85 * al; g.lineWidth = 5; g.strokeStyle = '#ffffff'; g.beginPath(); g.ellipse(x, y, R * 0.84, R * 1.12, 0, PI * 1.12, PI * 1.34); g.stroke(); g.restore(); }
+  G.glow(g, x, y - 46, 110, '#3ac8e8', 0.4 * al); if (q <= 0) { dome(0); dome(1); } else { dome(0); g.save(); g.translate(26 * q, 12 * q - 9 * q); g.rotate(0); dome(1); g.restore(); h = 1 - u01((V.gclk - a.end - 0.1) / 0.9); if (h > 0) G.streak(g, x - 130, y - 70, x + 130, y - 34, 7 * h, '#ffffff', h); }
+} });
 [false, true].forEach(function (big) {
   var S = DS.SKILLS[DS.wiUlt('law', big)], B = S.beats, Z = B[B.length - 1], Rr = 2.6 * 16;
   K.reg('law', big, { motion: big ? '막 안의 적과 아군을 뒤섞어 옮기기' : '푸른 막을 펴고 먼 적을 앞으로 옮기기',
@@ -1496,6 +1508,7 @@ X.kind('a3lw_slab', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
     cancel: function (c) { if (c.lw) c.lw.cancel = true; },
     beat: function (c, i, L) {
       var a = c.lw || (c.lw = { cuts: [] }), s = c.ls || 1;
+      if (!i) c.fx('a3lw_dome', { x: c.cx, y: c.cy, track: a, dur: Z - B[0] + 3.4 });
       if (L) a.end = c.V.gclk;
       if (!i) { c.sfx('blink').shake(0.1).light(c.cx, c.cy, 40, LW.b, 0.5, 0.3); K.G.buzz(c, 24); c.hits(function (x, y) { c.burst(x, y, [LW.b, LW.w], c.lite ? 2 : 4, { spd: 30, up: 30, life: 0.4 }); }, 8); return; }
       var h = i === 1 ? Rr * 0.34 : Rr * 0.62; a.cuts.push([c.V.gclk, h]);
