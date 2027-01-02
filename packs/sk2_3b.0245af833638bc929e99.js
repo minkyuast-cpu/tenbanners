@@ -1429,7 +1429,7 @@ function tmWisp(g, x, y, h, sway, t, sd, col, a) {      // 연기 한 가닥 (8.
   g.restore();
   if (G) for (i = 0; i < 3; i++) { k = 0.72 + i * 0.13; G.soft(g, (L[Math.round(k * n) > n ? n : Math.round(k * n)][0] + R[Math.round(k * n) > n ? n : Math.round(k * n)][0]) / 2 + sin(t + i + sd) * 2, y - h * k, (4 + 3 * i) * (h / 40), col, a * 0.16); }      // 위에서 풀리는 덩이
 }
-function tmBloom(c) { return b3Bake('tm_bloom' + c, 24, 24, 12, 12, function (q) { for (var j = 0; j < 5; j++) { q.save(); q.rotate(j / 5 * PI * 2); tmPetal(q, 10, 4.2, c, 0.95); q.restore(); } }); }
+function tmBloom(c) { return b3Bake('tm_bloom' + c, 24, 24, 12, 12, function (q) { for (var j = 0; j < 5; j++) { q.save(); q.rotate(j / 5 * PI * 2); tmPetal(q, 10, 4.2, c, 0.95); q.restore(); } K.G.orb(q, 0, 0, 2.6, '#fff6c0', 0.95); }); }
 function tmWheel(R, k) { return b3Bake('tm_wheel' + Math.round(R) + k, R * 2.16, R * 2.16, R * 1.08, R * 1.08, function (q) { for (var i = 0, n = k ? 8 : 12; i < n; i++) { q.save(); q.rotate(i / n * PI * 2 + (k ? 0.3 : 0)); q.translate(R * (k ? 0.16 : 0.46), 0); if (k) tmPetal(q, R * 0.34, R * 0.11, TMC.l, 0.9); else tmPetal(q, R * 0.56, R * 0.14, i % 2 ? TMC.v : '#e05ac0', 0.95); q.restore(); } }); }
 function tmPetal(g, len, wid, col, a) {      // 꽃잎 한 장 (오른쪽을 본다 · 8.9.39): 선 없이 빛의 면으로. 뿌리는 비치고 끝으로 갈수록 제 빛깔이 짙다가 희게 빛난다
   var A = g.globalAlpha, gr;
@@ -1441,7 +1441,7 @@ X.kind('tm_burner', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   var G = K.G, el = f * p.dur, a = Math.min(1, (el - p.w) / 0.15, (p.dur - el) / 0.4), t = V.calmN ? 0.4 : el, s = p.s * out(u01((el - p.w) * 5)), px = x + p.qx, py = y + p.qy, i, q; if (el < p.w || !G) return;
   g.save(); g.globalAlpha *= a;
   G.soft(g, px, py + 13 * s, 26 * s, '#14061a', 0.5, 0.5); G.shadow(g, px, py + 13 * s, 14 * s, 0.4); G.pool(g, px, py + 14 * s, 20 * s, '#ffb070', 0.4); G.soft(g, px, py - 34 * s, 20 * s, TMC.v, 0.14); if (el - p.w < 0.3 && !V.lite) G.dust(g, px, py + 14 * s, (el - p.w) / 0.3, 3, 0.3 * (1 - (el - p.w) / 0.3));      // 놓이는 순간의 먼지
-  g.save(); g.translate(px, py); g.scale(s, s); tmPot(g, 0.5 + 0.5 * sin(t * 6)); g.restore();
+  g.save(); g.translate(px, py); g.scale(s, s); b3Put(g, b3Bake('tm_pot', 72, 72, 36, 36, function (q2) { tmPot(q2, 0.5); }), 0, 0, 1, 1, 1); g.restore();
   G.glow(g, px, py - 9 * s, (6 + 1.5 * sin(t * 6)) * s, '#ff9a4a', 0.7);
   for (i = 0; i < (V.lite ? 2 : 3); i++) tmWisp(g, px + (i - 1) * 4.6 * s, py - 12 * s, (40 + 9 * i) * s, (8 + 3 * i) * s, t, i * 2.1 + p.qx, i === 1 ? TMC.l : TMC.v, 0.9 - 0.12 * i);
   if (!V.lite) G.embers(g, px, py - 10 * s, 10 * s, 26 * s, t * 0.9, 3 + p.qx, '#ffc070', 3, 0.8);      // 구멍에서 오르는 불티 몇 알
@@ -1491,8 +1491,7 @@ X.kind('b3tm_field', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) 
   p.at.forEach(function (T) { var d = el - T; if (d > 0) bt = Math.max(bt, 1 - u01(d / 0.5)); });
   op = out(u01(el / 0.9));
   g.save(); g.globalAlpha *= a;
-  G.soft(g, x, y + 5, R * 1.3, '#1a0624', 0.6, 0.62);
-  k = g.createRadialGradient(0, 0, R * 0.15, 0, 0, R * 1.08); k.addColorStop(0, 'rgba(38,10,52,0.5)'); k.addColorStop(0.75, 'rgba(30,8,44,0.72)'); k.addColorStop(1, 'rgba(26,6,36,0)'); g.save(); g.translate(x, y + 5); g.scale(1, 0.62); g.fillStyle = k; g.beginPath(); g.arc(0, 0, R * 1.08, 0, PI * 2); g.fill(); g.restore();      // 해 질 녘 빛의 바닥: 이 위에서 꽃이 또렷하다
+  b3Put(g, b3Bake('tm_floor' + Math.round(R), R * 2.7, R * 1.7, R * 1.35, R * 0.85, function (q2) { G.soft(q2, 0, 0, R * 1.3, '#1a0624', 0.6, 0.62); var k2 = q2.createRadialGradient(0, 0, R * 0.15, 0, 0, R * 1.08); k2.addColorStop(0, 'rgba(38,10,52,0.5)'); k2.addColorStop(0.75, 'rgba(30,8,44,0.72)'); k2.addColorStop(1, 'rgba(26,6,36,0)'); q2.scale(1, 0.62); q2.fillStyle = k2; q2.beginPath(); q2.arc(0, 0, R * 1.08, 0, PI * 2); q2.fill(); }), x, y + 5, 1, 1, 1);      // 해 질 녘 빛의 바닥: 이 위에서 꽃이 또렷하다
   G.pool(g, x, y + 5, R * (0.9 + 0.08 * bt), TMC.v, 0.2 + 0.14 * bt);
   g.save(); g.translate(x, y + 5); g.scale(1, 0.62);
   if (op > 0.995 && el > 1.2) { [[0.12, 0, 1 + 0.03 * bt], [-0.2, 1, 1]].forEach(function (L) { g.save(); g.rotate(t * L[0]); b3Put(g, tmWheel(R, L[1]), 0, 0, L[2], L[2], 1); g.restore(); }); } else {      // 다 핀 꽃판은 구워 둔 두 장을 돌린다
@@ -1505,7 +1504,7 @@ X.kind('b3tm_field', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) 
   for (i = 0; i < n; i++) { an = i / n * PI * 2 * 3 + hs(i, 3) * 0.9; r = R * (0.24 + 0.8 * sqrt((i + 0.5) / n)); fx2 = x + cos(an) * r; fy2 = y + 5 + sin(an) * r * 0.62; e = out(u01((el - 0.3 - hs(i, 11) * 1.5) / 0.4)); if (e <= 0) continue; c = COL[i % COL.length]; k = (5 + 3 * hs(i, 5)) * e * (1 + 0.15 * bt);
     G.glow(g, fx2, fy2, k * 1.7, c, 0.5);
     g.save(); g.translate(fx2, fy2); g.scale(1, 0.7); g.rotate(hs(i, 2) * 3); b3Put(g, tmBloom(c), 0, 0, k / 10, k / 10, 1); g.restore();
-    G.orb(g, fx2, fy2, 1.5, '#fff6c0', 0.95); }
+  }
   g.restore();
 } });
 
