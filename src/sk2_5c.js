@@ -708,6 +708,7 @@ both('guanyu', function (big) { var Bt = S('guanyu', big).beats;
     cancel:function(c) { if(c.gyD)c.gyD.t=c.gyD.dur; if(c.gyB)c.gyB.t=c.gyB.dur; (c.gyAll||[]).forEach(function(o){ if(o)o.t=o.dur; }); } };
 });
 
+K.luSteed = luSteed;      // 곽재우 (sk2_5a) 도 이 말을 탄다
 function luSteed(g, run, time, Q) {      // 목을 뻗고 내닫는 큰 말 (기본은 적토마, Q 로 빛깔을 바꾸면 조운의 흰 말). 근육의 밝은 결, 가는 다리와 굽, 금빛 굴레. 갈기와 꼬리는 불이다
   var B = K.B5, W = Q || { c: ['#240610', '#7a1614', '#c8352a'], far: '#4e0e10', b: '#9a1e18', d: '#5c0f12', h: '#d8442e', f: ['#f22037', '#ff7a1c', '#ffe08a'], e: '#fff6d6', r: '#ffc44d' }, C = W.c, sw = sin(run) * 5, i; g.lineJoin = 'round';
   function leg(P, far) { B.rib(g, P, function (z) { return 4.6 - 3.2 * Math.min(1, z * 1.5) + (z > 0.88 ? 1.2 : 0); }, far ? [C[0], W.far, null] : C, 1); var e = P[P.length - 1]; g.fillStyle = '#1a0a0c'; g.beginPath(); g.ellipse(e[0], e[1], 2.6, 1.9, 0.5, 0, TAU); g.fill(); }
