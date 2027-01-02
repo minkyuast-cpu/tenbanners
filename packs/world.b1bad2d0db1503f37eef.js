@@ -189,7 +189,7 @@ function buildField(id, Z) {
 }
 
 
-var SHOPS = [['forge', 2, 3], ['arena', 6, 3], ['item', 12, 3], ['shrine', 15, 3], ['merc', 2, 9], ['church', 12, 9], ['hall', 6, 9], ['blades', 15, 9]];      // 첫째 민가 자리에 전설의 성소 (sanctum.js: 전 서버에서 가장 값진 장비 다섯 점). 집주인은 그 곁에 선다      // 5.3.0: 셋째 민가 자리에 전설의 전당 (PvP 의 집)      // 넷째 민가 자리에 근린공원 (같은 3×2칸 · 같은 문 칸 — 길과 마을 사람 자리, 가운데 깃대는 그대로)
+var SHOPS = [['forge', 2, 3], ['arena', 6, 3], ['shrine', 12, 3], ['item', 15, 3], ['merc', 2, 9], ['church', 12, 9], ['hall', 6, 9], ['blades', 15, 9]];      // 전설의 성소 오른쪽에 엑스포코아. 예전 집주인은 원래 자리에 남는다.      // 5.3.0: 셋째 민가 자리에 전설의 전당 (PvP 의 집)      // 넷째 민가 자리에 근린공원 (같은 3×2칸 · 같은 문 칸 — 길과 마을 사람 자리, 가운데 깃대는 그대로)
 DS.SHOP_NAME = { forge: '대화공단', weapon: '대화공단', armor: '대화공단', item: '엑스포코아', merc: '영웅관', church: '성당', house: '민가', blades: '근린공원', arena: '중앙광장', hall: '전설의 전당', shrine: '전설의 성소' };      // weapon·armor: 옛 이름으로 부르는 곳(시험 도구 등)도 대장간으로
 DS.SHOP_USE = { arena: '연무장', forge: '대장간', item: '잡화점', blades: '칼 뽑기', shrine: '가장 값진 장비' };
 function buildTown(id, Z) {
