@@ -650,7 +650,7 @@ kind('c4ka_cape', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {  
   K.reg('kara', big, { motion: big ? '별똥별로 내리꽂힌 뒤 두 주먹으로 내려치기' : '빨간 망토를 끌며 별똥별로 내리꽂히기',
     cast: function (c) { start(c, '#ff3a3a', 'rise'); c.sfx('wind'); var s = c.dx < -0.01 ? -1 : 1; c.kaAll = [c.fx('c4ka_mark', { x: c.cx, y: c.cy, dur: D + 0.02 }), c.fx('c4ka_dive', { x: c.cx, y: c.cy, s: s, hit: D, dur: D + 0.18 })]; K.G.buzz(c, 12); },
     cancel: function (c) { (c.kaAll || []).forEach(function (o) { if (o) o.dur = 0; }); },
-    beat: function (c, i, L) { var s = c.dx < -0.01 ? -1 : 1; c.fx('c4ka_boom', { x: c.cx, y: c.cy, pts: w4pts(c, 8), dur: 1.05 }); if (!i) { c.fx('c4ka_crater', { x: c.cx, y: c.cy, big: big, T2: big ? B[1] - B[0] : 0, dur: (Z ? Z.dur : 3.6) + 0.6 }); c.fx('c4ka_cape', { x: c.cx, y: c.cy, s: s, big: big, d: L ? 0.3 : B[1] - B[0] + 0.25, dur: big ? 4 : 3.5 }); }
+    beat: function (c, i, L) { var s = c.dx < -0.01 ? -1 : 1; K.F4.under(c, c.fx('c4ka_boom', { x: c.cx, y: c.cy, pts: w4pts(c, 8), dur: 1.05 }), 0.45); if (!i) { c.fx('c4ka_crater', { x: c.cx, y: c.cy, big: big, T2: big ? B[1] - B[0] : 0, dur: (Z ? Z.dur : 3.6) + 0.6 }); c.fx('c4ka_cape', { x: c.cx, y: c.cy, s: s, big: big, d: L ? 0.3 : B[1] - B[0] + 0.25, dur: big ? 4 : 3.5 }); }
       c.boom('slam').boom('quakeHit').shake(L ? 0.52 : 0.46).stop(0.09).flash('#ffb07a', 0.05).light(c.cx, c.cy, 50, '#ff7a3a', 0.9, 0.8); K.G.buzz(c, [80, 40, 150]); } });
 });
 

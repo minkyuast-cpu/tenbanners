@@ -633,7 +633,7 @@ kind('bn_wave', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {    
     cast: function (c) {
       var B = start(c, '#ffd84a', 'back'); c.sfx('cle_bell');
       c.bellDir = c.u && c.u.face < 0 ? -1 : 1;
-      c.bell = c.fx('bn_bell', { x: c.ux, y: c.uy, dir: c.bellDir, big: big, strike: -1, at: B, dur: B[B.length - 1] + 2.1 }); c.fx('bn_town', { x: c.ux, y: c.uy, at: B, big: big, dur: B[B.length - 1] + 4 });
+      c.bell = c.fx('bn_bell', { x: c.ux, y: c.uy, dir: c.bellDir, big: big, strike: -1, at: B, dur: B[B.length - 1] + 2.1 }); K.F4.under(c, c.bell, B[0] + 0.35); c.fx('bn_town', { x: c.ux, y: c.uy, at: B, big: big, dur: B[B.length - 1] + 4 });
     },
     beat: function (c, i, L) {
       var b = c.bell;
