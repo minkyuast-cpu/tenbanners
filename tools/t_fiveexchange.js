@@ -20,7 +20,13 @@ module.exports=async function(p,shot,L){
   await end();
   check(await ev(()=>b.win==='enemy'),'상대 지휘를 켠 포격대에 패배');
   await start('[data-retry]');
+  const height=()=>ev(()=>document.querySelector('.fv-fight:not(.ghost) .fv-land').clientHeight);
+  const initial=await height();
   await until(104);
+  check(await ev(sel=>{
+    const row=document.querySelector(sel);
+    return row.closest('.fv-show') && row.firstChild.textContent.includes('지난 판 4초 ') && row.querySelector('small');
+  },panel),'4초 교전 중에는 지난 판 4초의 엇박 피해를 유지');
   for(const [width,height] of [[390,844],[844,390],[320,640]]){
     await p.setViewportSize({width,height});await L.sleep(270);
     check(await ev(sel=>{
@@ -39,6 +45,7 @@ module.exports=async function(p,shot,L){
     },panel),width+'폭 세로 전장과 버튼별 피해 정렬');
   }
   await until(223);
+  check(await height()===initial,'14초 복기로 넘어가도 세로 전장 높이 유지');
   const text=await p.locator(panel+' > *').allTextContents();
   check(JSON.stringify(text)===JSON.stringify(['지난 판 14초 직후 2.5초 피해','다음 2.5초','받음 16,424','가함 37,121','가함 39,024']),
     '버튼별 두 구간 직접 피해 '+JSON.stringify(text));
