@@ -84,7 +84,7 @@ var ZONE = {
   ash:    { darkKnight: ['그늘 말잡이', D + 'gobRider'], darkPriest: ['끊긴 간호사', C + 'darkPriest'], iceGolem: ['때밀이 눈사람', X + 'snowman'], boomer: ['콩고물 떡', X + 'tteok'], magma: ['불붙은 석탄', X + 'coal'], cultist: ['불티 석탄', X + 'coal_spit'] },
   end:    { darkKnight: ['재투성이 기사', X + 'a_knight'], cultist: ['재투성이 사제', X + 'a_priest'], emberSeer: ['재투성이 불티꾼', X + 'a_seer'], iceGolem: ['언 그늘 투사', X + 'i_demon'], iceThorn: ['언 그늘 왕방울', X + 'i_drop'], frostWisp: ['언 그늘 박쥐', X + 'i_bat'], golem: ['언 장승', X + 'jangseung_ice'], magma: ['해 부스러기', X + 'sunbit'], ashGiant: ['그늘 거인', X + 'd_giant'] },
   beyond: { darkKnight: ['그늘 말잡이', D + 'gobRider'], golem: ['언 장승', X + 'jangseung_ice'], ashGiant: ['그늘 거인', X + 'd_giant'] },
-  starfall: { darkKnight: ['그늘 말잡이', D + 'gobRider'], cultist: ['그늘 불티꾼', X + 'd_spark'], ashGiant: ['그늘 거인', X + 'd_giant'] }
+  starfall: DS.tenPeaks.ranks
 };
 function has6(s) { return !!(DS.mon6 && DS.mon6.MON6[s]); }
 function pick(type, tab) {
@@ -115,7 +115,7 @@ if (bs0) DS.buildScenario = function (s) {
   return r;
 };
 var fs0 = DS.fieldSpec;
-if (fs0) DS.fieldSpec = function (type, L0, o) { var u = fs0.apply(this, arguments); return o && typeof o.zone === 'string' ? dress(u, o.zone) : u; };
+if (fs0) DS.fieldSpec = function (type, L0, o) { var u = fs0.apply(this, arguments); if (o && typeof o.zone === 'string') dress(u,o.zone); return o && o.zone === 'starfall' ? DS.tenPeaks.station(u,o) : u; };
 // 픽셀 그림 모드에서는 본래의 옛 격자를 빌린다
 if (DS.SPR) [SCN, ZONE].forEach(function (T) { for (var k in T) for (var t in T[k]) if (EN[t] && /^stem_/.test(T[k][t][1]) && DS.SPR[EN[t].sprite]) DS.SPR[T[k][t][1]] = DS.SPR[EN[t].sprite]; });
 
@@ -195,7 +195,7 @@ var FIELD = {
   ash: [[0, '꺼진 별마다 사람들이 멈춰 있다. 왕의 어스름이 지킨다.'], [21, '별 하나가 켜졌다. 어디선가 김이 오른다.'], [23, '켠 별이 셋이다. 시래기 냄새가 여기까지 온다.'], [26, '켠 별이 여섯이다. 어스름이 길가로 밀려났다.'], [32, '열 별이 다 켜졌다. 못 돌아간 것들만 남았다.']],
   end: [[0, '산들이 도망쳐 온다. 길이 타고 있다.'], [27, '길가에 화덕 불이 하나 켜졌다. 온이가 지킨다.'], [29, '해가 도로 떴다. 한빛탑이 조금 기울었다.'], [30, '켠 별이 열이다. 종만 치면 된다.'], [32, '문은 한 뼘 열려 있다. 오늘 당번이 손을 흔든다.']],
   beyond: [[0, '한빛탑에서 밀려난 어스름이 눈 속에 모였다.'], [32, '문에서 돌려보낸 어스름이 이 고개를 넘어간다.']],
-  starfall: [[0, '별을 지켜보던 곳이다. 꺼진 별의 부스러기가 떨어진다.'], [32, '켜진 별을 도로 삼키려는 것들이 모였다.']]
+  starfall: [[0, '천마신교의 땅. 열 마존이 산길을 지킨다.'], [32, '산문을 넘어 구름 위를 걷는다. 천마의 발소리가 가깝다.']]
 };
 DS.stemZone = function (id, sv) { return at(own(FIELD, id) ? FIELD[id] : null, sv); };
 DS.STEM.field = FIELD; DS.STEM.kin = KIN;
