@@ -184,20 +184,28 @@ function ruled(k) { var q = ruleC[k], K0; if (q != null) return q; K0 = X.KINDS[
 function marks(c, o) { var T = c.S.beats || [0], z = T[T.length - 1], L = (c.S.eff || []).concat(c.S.wx || []), i, d; for (i = 0; i < L.length; i++) { d = L[i].dur || (L[i].ds && L[i].ds.dur) || 0; if (d && (Math.abs(o.dur - d) < 1.2 || Math.abs(o.dur - z - d) < 1.2)) return true; } return false; }
 function tail(c, o) { return !!(c.S && c.S.sk2 && !c.zoned && (o.tid == null || o.dur >= 2.2 && !marks(c, o)) && !o.ids && !o.end && !o.keep && !o.uid && !(o.dur > TAIL.max) && !ruled(o.k)); }
 VP.skTail = function (d) {
-  var L = this.skfx, i, p, C = [], now = this.gclk || 0, old, n = 0;
+  var L = this.skfx, i, p, C = [], K = [], now = this.gclk || 0, old, n = 0;
+  for (i = 0; i < L.length; i++) { p = L[i]; if (p._k && p.t >= 0 && p.dur >= 1.2 && K.indexOf(p._k) < 0) K.push(p._k); }
+  this._skSh = Math.max(0, Math.min(1, (this._skSh || 0) + (K.length >= SHADE.from ? d : -d) / SHADE.io));
   for (i = 0; i < L.length; i++) { p = L[i]; if (p._o != null) p._o += d; else if (p._c && p.t >= 0 && p.dur >= 2.2 && p._c.doneT != null && !p._c.gone && C.indexOf(p._c) < 0) C.push(p._c); }
   if (C.length <= TAIL.keep) return;
   C.sort(function (a, b) { return a.doneT - b.doneT; });
   for (n = 0; C.length - n > TAIL.keep; n++) { old = C[n]; if (!old.over || now - old.doneT < TAIL.hold) break; old.gone = 1; X.stat.tail = (X.stat.tail || 0) + 1; for (i = 0; i < L.length; i++) { p = L[i]; if (p._c === old && p._o == null && p.dur - p.t > TAIL.out) p._o = 0; } }
 };
 
-VP.skFade = function (g, p) {
-  var a = 1 - p._o / TAIL.out, cv, q; if (a <= 0 || p.t < 0) return;
-  cv = this._skOut || (this._skOut = document.createElement('canvas')); if (!g.getTransform || !g.canvas) return;
-  if (cv.width !== g.canvas.width || cv.height !== g.canvas.height) { cv.width = g.canvas.width; cv.height = g.canvas.height; }
-  q = cv.getContext('2d'); q.setTransform(1, 0, 0, 1, 0, 0); q.globalAlpha = 1; q.globalCompositeOperation = 'source-over'; q.clearRect(0, 0, cv.width, cv.height);
-  q.save(); q.setTransform(g.getTransform()); drawSk(q, p, p.t / p.dur, this.time, this); q.restore();
-  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = a; g.globalCompositeOperation = 'source-over'; g.drawImage(cv, 0, 0); g.restore();
+VP.skFade = function (g, c, layer) {
+  var L = this.skfx, i, p, a = 0, cv, q; if (!g.getTransform || !g.canvas) return;
+  for (i = 0; i < L.length; i++) { p = L[i]; if (p._c !== c || !(p._o > 0) || p.L !== layer || p.t < 0) continue;
+    if (!q) { a = 1 - p._o / TAIL.out; if (a <= 0) return; cv = this._skOut || (this._skOut = document.createElement('canvas')); if (cv.width !== g.canvas.width || cv.height !== g.canvas.height) { cv.width = g.canvas.width; cv.height = g.canvas.height; } q = cv.getContext('2d'); q.setTransform(1, 0, 0, 1, 0, 0); q.globalAlpha = 1; q.globalCompositeOperation = 'source-over'; q.clearRect(0, 0, cv.width, cv.height); }
+    q.save(); q.setTransform(g.getTransform()); drawSk(q, p, p.t / p.dur, this.time, this); q.restore(); }
+  if (!q) return; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = a; g.globalCompositeOperation = 'source-over'; g.drawImage(cv, 0, 0); g.restore();
+};
+
+var SHADE = X.SHADE = { from: 3, io: 0.3, a: 0.5, c: '#141826' }, shadeC;
+VP.skShade = function (g) {
+  var z = this._skSh || 0, id, w, cv, q, gr; if (!(z > 0)) return;
+  if (!shadeC) { cv = shadeC = document.createElement('canvas'); cv.width = cv.height = 48; q = cv.getContext('2d'); gr = q.createRadialGradient(24, 24, 0, 24, 24, 24); gr.addColorStop(0, SHADE.c); gr.addColorStop(0.6, SHADE.c + 'e0'); gr.addColorStop(1, SHADE.c + '00'); q.fillStyle = gr; q.fillRect(0, 0, 48, 48); }
+  g.save(); g.globalAlpha = SHADE.a * z; for (id in this.vu) { w = this.vu[id]; if (!w || w.gone || w.dying >= 0 || !w.u || w.u.dead || w.u.veil || !this.onScreen(w.x, w.y)) continue; g.drawImage(shadeC, w.x * 16 - 5, w.y * 16 - 11, 26, 33); } g.restore();
 };
 var DECAL = { stain: 1, crack: 1 }, LAYER = { sigil: 0, shock: 0, crack: 0, stain: 0, shadow: 0, ghost: 0, streak: 2 };
 
@@ -217,7 +225,7 @@ CP.fx = function (k, o) {
   if (k === 'zap' && this.calm) o.nf = 1;      // 움직임 줄이기: 깜빡이지 않는 번개
   if (k === 'emit') { var tot = Math.ceil((o.rate || 8) * o.dur) * (o.n || 1); tot = Math.min(tot, this.B.parts - this.pn); if (tot <= 0) { this.sn--; return null; } this.pn += tot; o.left = Math.ceil(tot * this.pk); o.acc = 0; }
   if (o.c2 == null && (k === 'cloud')) o.c2 = '#5a5478';
-  if (tail(this, o)) o._c = this;
+  if (this.S && this.S.sk2) o._k = this; if (tail(this, o)) o._c = this;
   V.skfx.push(o); return o;
 };
 CP.light = function (x, y, r, col, a, life) { if (this.V.onScreen(x, y)) this.V.light(x * 16 + 8, y * 16 + 6, Math.min(r, this.B.light[0]), col, Math.min(a, this.B.light[1]), life || 0.4); return this; };
@@ -282,7 +290,7 @@ X.Ctx = Ctx;
 function skErr(x, id) { X.stat.err++; X.lastErr = id + ': ' + (x && x.message); if (DS.loopErr) DS.loopErr(x, 'skfx:' + id); else if (typeof console !== 'undefined') console.error('skfx ' + id, x); }
 
 
-VP.skReset = function () { this.wearEpoch = (this.wearEpoch || 0) + 1; this.scenes = []; this.blessings = []; this.skfx = []; this.skq = []; this.skSeq = {}; this.skZone = {}; this.skLast = {}; this.skPoses = []; this.skWash = null; this.gclk = null; this.gdt = 0; };
+VP.skReset = function () { this.wearEpoch = (this.wearEpoch || 0) + 1; this.scenes = []; this.blessings = []; this.skfx = []; this.skq = []; this.skSeq = {}; this.skZone = {}; this.skLast = {}; this.skPoses = []; this.skWash = null; this._skSh = 0; this.gclk = null; this.gdt = 0; };
 
 VP.skClock = function () {
   var s = this.sim, g = s ? s.t + (s.acc || 0) : 0;
@@ -682,13 +690,14 @@ function drawHead(g, p, x, y, vx, vy, time) {
 
 VP.skDraw = function (g, layer) {
 
-  var L = this.skfx, i, p, f, w, ended = this.sim && this.sim.result;
+  var L = this.skfx, i, p, f, w, F, ended = this.sim && this.sim.result;
   if (!L) return;
   if (layer === 0) this.skZones(g);
   if (DS.direction) {
     try { DS.direction.draw(this,g,layer); } catch (x) { skErr(x,'direction'); this.scenes.length=0; this.blessings.length=0; }
   }
-  for (i = 0; i < L.length; i++) { p = L[i]; if (p.L !== layer || p.t < 0 || p.k === 'emit' || (ended && p.battleOnly)) continue; if (p._o > 0) { this.skFade(g, p); g.globalAlpha = 1; continue; } f = p.t / p.dur; drawSk(g, p, f, this.time, this); }
+  for (i = 0; i < L.length; i++) { p = L[i]; if (p.L !== layer || p.t < 0 || p.k === 'emit' || (ended && p.battleOnly)) continue; if (p._o > 0) { if (!F || F.indexOf(p._c) < 0) { (F = F || []).push(p._c); this.skFade(g, p._c, layer); g.globalAlpha = 1; } continue; } f = p.t / p.dur; drawSk(g, p, f, this.time, this); }
+  if (layer === 0 && !ended) this.skShade(g);
   if (DS.ultMotion && this.scenes && this.scenes.length && layer<2) {
     try { DS.ultMotion.draw(this,g,layer); }
     catch (x) { skErr(x,'ultMotion'); this.scenes.length=0; }

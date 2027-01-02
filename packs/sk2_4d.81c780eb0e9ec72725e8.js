@@ -275,10 +275,12 @@ kind('jh_cut', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {     
     if (!V.calmN) G.sparks(g, cx, cy, q, p.n + 3, '#a8ccff', { n: 11, r: 38, up: 0.5, len: 10 }); }
   if (el > 0.08) { w = b > 0 ? 1 - u01(b / 0.34) : 0.62 + 0.16 * sin(el * 23 + p.n); var wd = b > 0 ? 1.2 + 5.5 * (1 - u01(b / 0.34)) : 0.8, sh = b > 0 ? 1.15 : 0.8; if (w > 0) K.F4.neon(g, function (q2) { q2.beginPath(); q2.moveTo(cx - c * L * sh, cy - s * L * sh); q2.lineTo(cx + c * 2, cy + s * 2 - 1.5); q2.lineTo(cx + c * L * sh, cy + s * L * sh); }, wd, '#5a96ff', w); }
 } });
-kind('jh_crack', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
-  var G = K.G, F = K.F4, el = f * p.dur, o = at(V, p), S = F.scr(V), W = p.big ? 1 : 0.84, sx = 72 * W, sy = 39 * W, cx = o[0] + 16 * (p.sd2 || 1), cy, wait = p.wait, b = el - wait, low = w4low(V), t = V.calmN ? 0 : time, i, j, q, k, grow, st, P, C, a;
-  if (b <= 0 || !p.fix) p.fix = [cx, Math.max(S.y0 + sy * 0.8, o[1] - 88), o[0], o[1] + 4]; cx = p.fix[0]; cy = p.fix[1]; var gx = p.fix[2], gy = p.fix[3];
+function jhCrack(g, p, f, time, V, x, y) {
+  var G = K.G, F = K.F4, el = f * p.dur, o = at(V, p), S = F.scr(V), W = p.big ? 1 : 0.84, hz = Math.abs(p.ax) >= Math.abs(p.ay), dn = !hz && p.ay > 0, sx = (hz ? 31 : 72) * W, sy = (hz ? 66 : 39) * W, cx = hz ? Math.max(S.x0 + 36, Math.min(S.x1 - 36, o[0] + (p.ax < 0 ? -1 : 1) * 86)) : o[0] + 16 * (p.sd2 || 1), cy, wait = p.wait, b = el - wait, low = w4low(V), t = V.calmN ? 0 : time, i, j, q, k, grow, st, P, C, a;
+  if (b <= 0 || !p.fix) p.fix = [cx, hz ? Math.max(S.y0 + sy, o[1] - 14) : dn ? Math.min(S.y1 - sy, o[1] + 84) : Math.max(S.y0 + sy * 0.8, o[1] - 88), o[0], o[1] + 4];      // 갈라진 하늘은 벤 쪽의 끝에 선다 (옆이면 좁고 길게)
+  cx = p.fix[0]; cy = p.fix[1]; var gx = p.fix[2], gy = p.fix[3];
   if (!p.web) { p.web = jhWeb(0, 0, sx, sy, 4); p.cel = jhCells(p.web); } P = p.web; C = p.cel;
+  if (!p.bk !== b < 0) return;      // 금이 가는 동안은 앞 층, 열린 뒤에는 뒤 층 (틈 앞에 선 적이 가려지지 않는다)
   g.save(); g.translate(cx, cy);
   if (b < 0) { st = 0; p.cuts.forEach(function (T) { if (el >= T) st += 1; }); var m = p.cuts.length + 1, last = el - (p.cuts.length ? p.cuts[p.cuts.length - 1] : 0); q = st / m + out(u01((st ? el - p.cuts[st - 1] : el) / 0.18)) / m; grow = 0.3 + 0.38 * q + 0.32 * Math.pow(u01(last / (wait - (p.cuts.length ? p.cuts[p.cuts.length - 1] : 0))), 2);
     G.soft(g, 0, 0, sx * 1.25 * grow, '#060a28', 0.55, sy / sx); G.glow(g, 0, 0, sx * 0.9 * grow, '#2a4cd0', 0.4 + 0.2 * sin(el * 16), sy / sx);
@@ -295,12 +297,14 @@ kind('jh_crack', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   if (!low) for (i = 0; i < 6; i++) if (heal < 0.8) G.flare(g, (hs(i, 3) - 0.5) * sx * 1.1, (hs(i, 5) - 0.5) * sy, 5 + 3 * sin(t * 4 + i * 2), '#a8ccff', (0.5 + 0.5 * sin(t * 5 + i * 1.7)) * (1 - heal));
   g.restore();
 
-  q = u01(b / 0.9); if (!V.calmN) { a = (1 - q) * (b < 0.05 ? b / 0.05 : 1); g.save(); g.globalCompositeOperation = 'lighter'; for (i = 0; i < 7; i++) { var u = (i - 3) / 3, wd = (i === 3 ? 15 : 5 + 4 * hs(i, 2)) * (1 - 0.6 * q), ax = cx + u * sx * 0.55, bx = gx + u * 50; g.globalAlpha = a * (i === 3 ? 0.85 : 0.45); g.fillStyle = F.lg(g, ax, cy, bx, gy, [0, 'rgba(150,196,255,.95)', 0.7, 'rgba(70,120,255,.75)', 1, 'rgba(60,110,255,0)']); F.path(g, [[ax - wd * 0.5, cy], [ax + wd * 0.5, cy], [bx + wd * 1.5, gy + 4], [bx - wd * 1.5, gy + 4]]); g.fill(); } g.globalAlpha = a; g.fillStyle = F.lg(g, cx, cy, gx, gy, [0, 'rgba(255,255,255,.9)', 0.85, 'rgba(230,242,255,.9)', 1, 'rgba(255,255,255,0)']); F.path(g, [[cx - 2.5, cy], [cx + 2.5, cy], [gx + 6 * (1 - q), gy + 2], [gx - 6 * (1 - q), gy + 2]]); g.fill(); g.restore(); }
+  function A2(w) { return hz ? [cx, cy + w] : [cx + w, cy]; } function G2(w) { return hz ? [gx, gy + w * 0.6] : [gx + w, gy + 3]; }
+  q = u01(b / 0.9); if (!V.calmN) { a = (1 - q) * (b < 0.05 ? b / 0.05 : 1); g.save(); g.globalCompositeOperation = 'lighter'; for (i = 0; i < 7; i++) { var u = (i - 3) / 3, wd = (i === 3 ? 15 : 5 + 4 * hs(i, 2)) * (1 - 0.6 * q), ax = u * (hz ? sy : sx) * 0.55, bx = u * (hz ? 26 : 50); g.globalAlpha = a * (i === 3 ? 0.85 : 0.45); g.fillStyle = F.lg(g, cx, cy, gx, gy, [0, 'rgba(150,196,255,.95)', 0.7, 'rgba(70,120,255,.75)', 1, 'rgba(60,110,255,0)']); F.path(g, [A2(ax - wd * 0.5), A2(ax + wd * 0.5), G2(bx + wd * 1.5), G2(bx - wd * 1.5)]); g.fill(); } g.globalAlpha = a; g.fillStyle = F.lg(g, cx, cy, gx, gy, [0, 'rgba(255,255,255,.9)', 0.85, 'rgba(230,242,255,.9)', 1, 'rgba(255,255,255,0)']); F.path(g, [A2(-2.5), A2(2.5), G2(6 * (1 - q)), G2(-6 * (1 - q))]); g.fill(); g.restore(); }
   q = u01(b / 0.55); G.ring(g, gx, gy, 10 + (p.big ? 78 : 60) * out(q), '#5a96ff', (1 - q), { w: 7 * (1 - q) + 0.8, sq: 0.5 }); q = u01((b - 0.1) / 0.6); if (b > 0.1) G.ring(g, gx, gy, 6 + (p.big ? 58 : 44) * out(q), '#cfe2ff', (1 - q) * 0.8, { w: 3 * (1 - q) + 0.5, sq: 0.5 });
   q = u01(b / 0.5); if (!V.calmN) { G.lines(g, gx, gy - 8, 12 + 30 * q, 40 + 50 * q, 13, 5, '#bcd8ff', (1 - q) * 0.8, 0.7); G.sparks(g, gx, gy - 8, q, 9, '#a8ccff', { n: low ? 8 : 18, r: 64, up: 0.8, len: 11 }); }
 
-  var n = low ? 7 : p.big ? 17 : 12; for (j = 0; j < n; j++) { var D = jhFall(j, W), fq = (b - D.d) / 0.3; if (fq <= 0 || fq >= 1) continue; a = cx + D.x * 0.7; i = cy + D.y; F.put(g, jhBit(j & 3), a + (gx + D.gx - a) * fq, i + (gy + D.gy - i) * fq * fq, D.s, D.s, j + fq * (4 + j % 3) * (j % 2 ? 1 : -1), 1); G.streak(g, a + (gx + D.gx - a) * fq * 0.6, i + (gy + D.gy - i) * fq * fq * 0.55, a + (gx + D.gx - a) * fq, i + (gy + D.gy - i) * fq * fq, 2.6, '#5a8cff', 0.45); }
-} });
+  var n = low ? 7 : p.big ? 17 : 12; for (j = 0; j < n; j++) { var D = jhFall(j, W), fq = (b - D.d) / 0.3; if (fq <= 0 || fq >= 1) continue; a = cx + (hz ? D.y : D.x * 0.7); i = cy + (hz ? D.x * 0.7 : D.y); F.put(g, jhBit(j & 3), a + (gx + D.gx - a) * fq, i + (gy + D.gy - i) * fq * fq, D.s, D.s, j + fq * (4 + j % 3) * (j % 2 ? 1 : -1), 1); G.streak(g, a + (gx + D.gx - a) * fq * 0.6, i + (gy + D.gy - i) * fq * fq * 0.55, a + (gx + D.gx - a) * fq, i + (gy + D.gy - i) * fq * fq, 2.6, '#5a8cff', 0.45); }
+}
+kind('jh_crack', { L: 1, ink: true, draw: jhCrack }); kind('jh_open', { L: 0, ink: true, draw: jhCrack });
 function jhFall(j, W) { var an = j * 2.4 + hs(j, 3), r = 0.35 + 0.65 * hs(j, 5); return { d: 0.02 + hs(j, 4) * 0.34, x: (hs(j, 7) - 0.5) * 110 * W, y: (hs(j, 8) - 0.5) * 36, gx: cos(an) * 66 * W * r, gy: sin(an) * 31 * W * r, s: 0.3 + 0.42 * hs(j, 2) * hs(j, 6) + (j % 5 === 0 ? 0.22 : 0), r: (hs(j, 11) - 0.5) * 1.3 }; }
 kind('jh_pool', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {      // 땅에 고인 밤하늘과 꽂힌 조각
   var G = K.G, F = K.F4, b = f * p.dur, W = p.big ? 1 : 0.84, gx = x, gy = y + 4, low = w4low(V), t = V.calmN ? 0 : time, heal = u01((b - 1.1) / (p.dur - 1.15)), sx = 64 * W, sy = 31 * W, k = out(u01(b / 0.28)), i, q, D, n = low ? 7 : p.big ? 17 : 12;
@@ -318,7 +322,7 @@ kind('jh_pool', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {    
     cast: function (c) { start(c, '#7ab0ff', 'back'); c.sfx('charge'); K.G.buzz(c, 12); c.jhF = []; },
     cancel: function (c) { (c.jhF || []).forEach(function (o) { if (o) o.dur = 0; }); },
     beat: function (c, i, L) { var t = tgt(c), q = t.q, now = B[i] - B[0]; function add(k, o) { o.x = o.lx = q[0]; o.y = o.ly = q[1]; o.tid = t.id; o.big = big; var z = c.fx(k, o); if (z) c.jhF.push(z); return z; }
-      if (!i) add('jh_crack', { wait: wait, cuts: B.slice(1, -1).map(function (T) { return T - B[0]; }), sd2: c.dx < -0.3 ? -1 : 1, dur: wait + 4.2 });
+      if (!i) ['jh_crack', 'jh_open'].forEach(function (k, n) { add(k, { bk: n, wait: wait, cuts: B.slice(1, -1).map(function (T) { return T - B[0]; }), sd2: c.dx < -0.3 ? -1 : 1, ax: c.dx, ay: c.dy, dur: wait + (n ? 4.2 : 0.05) }); });
       if (!L) add('jh_cut', { n: i, r: Math.abs(c.dy) > Math.abs(c.dx) * 1.2 ? 1 : 0, brk: wait - now, dur: wait - now + 0.36 }); else { c.fx('jh_pool', { x: q[0], y: q[1], big: big, dur: 4.2 }); c.at(0.3, function (c2) { c2.shake(0.2).sfx('iceBreak'); }); }
       c.sfx(L ? 'iceBreak' : 'slash').shake(L ? 0.42 : 0.16).stop(L ? 0.08 : 0.03).light(q[0], q[1], 40, '#7ab0ff', 0.7, L ? 0.8 : 0.3); K.G.buzz(c, L ? [80, 40, 150] : 24); if (L) c.boom('quakeHit').flash('#a8ccff', 0.06); } });
 });
