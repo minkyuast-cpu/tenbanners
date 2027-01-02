@@ -205,6 +205,9 @@ function puffs(g, L) { g.beginPath(); L.forEach(function (q) { g.moveTo(q[0] + q
 function kind(name, spec) { var d = spec.draw; spec.draw = function (g, p, f, time, V) { if (V.sim && V.sim.result) return; return d.apply(this, arguments); }; return X.kind(name, spec); }
 function st(V, p, n) { var w = V.vu && V.vu[p.tid]; return w && w.u && w.u.sk2S && w.u.sk2S[n] || null; }      // 화면이 엔진의 상태를 읽는다 (고치지 않는다)
 Q.b = { kind: kind, sg: sg, pts: pts, poly: poly, ell: ell, disc: disc, band: band, bf: bf, pk: pk, dk: dk, lim: lim, sil: sil, kn: kn, put: put, star4: star4, con: con, marks: marks, mid: mid, pals: pals, bits: bits, trail: trail, at: at, volt: volt, zig: zig, puffs: puffs, st: st, hs: hs, u01: u01, out: out, sin: sin, cos: cos, PI: PI, max: max, min: min, W: W, X: X, U: U };
+
+Q.b.ring = function b0ring(x, y, n, rx, ry, a0) { var I = [], k; for (k = 0; k < n; k++) { var b = k / n * PI * 2 + (a0 || 0); I.push([x + cos(b) * rx, y + sin(b) * ry, k]); } return I.sort(function (A, B) { return A[1] - B[1]; }); };
+Q.b.stamp = function b0stamp(g, im, x, y, ox, oy, rot, sx, sy, a) { if (!im || a <= 0) return; g.save(); if (a != null) g.globalAlpha *= a; g.imageSmoothingEnabled = true; g.translate(x, y); if (rot) g.rotate(rot); g.scale(sx, sy == null ? sx : sy); g.drawImage(im, -ox, -oy); g.restore(); };
 function reg(id, big, o) { K.reg(id, big, o); }
 function two(id, fn) { fn(id, false, DS.SKILLS[DS.wiUlt(id, false)].beats); fn(id, true, DS.SKILLS[DS.wiUlt(id, true)].beats); }
 
