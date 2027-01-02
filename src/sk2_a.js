@@ -115,7 +115,7 @@ X.kind('jw_rise', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   K.reg('jinwoo', big, { motion: big ? '그림자의 땅을 넓히고 군대를 일으키기' : '그림자를 번지게 하고 병사를 일으키기',
     cast: function (c) {
       if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c);
-      c.dim(Z + (big ? 1.4 : -0.4)).castPose(JW.v).sfx('dark').light(c.ux, c.uy, 40, JW.v, 0.5, 0.5);
+      c.dim(Z - 0.4).castPose(JW.v).sfx('dark').light(c.ux, c.uy, 40, JW.v, 0.5, 0.5);
       c.jw = c.fx('jw_land', { x: c.ux, y: c.uy, r: R, at: B, dur: Z + 2.6 });
       if (!c.calm) c.pose('back', B[0] - 0.06, 2);
       K.G.buzz(c, [20, 40, 20]);
@@ -123,7 +123,7 @@ X.kind('jw_rise', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
     cancel: function (c) { c.jwCut = true; if (c.jw) c.jw.t = c.jw.dur; },
     beat: function (c, i, L) {
       var pts = [], G = K.G;
-      if (L && !big) { var jp = c.fx('w3_prop', { x: c.ux, y: c.uy, track: { get cancel() { return c.jwCut; } }, key: 'p3_legion', way: 'rise', z: 0.72, dy: 15, gy: 60, gl: '#6a3aff', gr: 124, hot: 0.2, em: '#a88aff', sink: 30, d: 0.05, dur: 3.45 }); c.dim(0.05); }
+      if (L) { var jp = c.fx('w3_prop', { x: c.ux, y: c.uy, track: { get cancel() { return c.jwCut; } }, key: big ? 'p3_throne' : 'p3_legion', way: 'rise', z: big ? 0.66 : 0.72, dy: big ? 18 : 15, gy: 60, gl: '#6a3aff', gr: 124, hot: 0.2, em: '#a88aff', sink: 30, d: 0.05, dur: 3.45 }); c.dim(0.05); }
       if (L) { c.fx('jw_rise', { x: c.ux, y: c.uy, r: R, big: big, dur: 1.5 }); }
       c.hits(function (tx, ty) { pts.push([tx - c.ux, ty - c.uy]); c.burst(tx, ty - 0.3, [JW.v, JW.d, JW.e], c.lite ? 3 : 6, { spd: 60, up: 40, life: 0.4 }); }, 10);
       if (pts.length) c.fx('jw_spike', { x: c.ux, y: c.uy, pts: pts, i: i, fin: L, h: L ? (big ? 56 : 46) : 30 + 4 * i, dur: L ? 0.8 : 0.55 });

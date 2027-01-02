@@ -309,4 +309,12 @@ G.store = function () {
       ST.n = ALL.size; return true; }
   });
 };
+// 배경이나 큰 물건을 따로 그린 캔버스의 아랫단과 양옆을 옅게 지운다 (잔디로 녹는다. 자로 자른 듯한 끝이 남지 않는다).
+//   G.fade(캔버스, 아래 24, 옆 40, 배율 1): 길이는 게임의 픽셀, 배율은 그 캔버스를 몇 배로 그렸는가. 밑변은 캔버스의 맨 아래다
+G.fade = function (cv, b, s, k) {
+  var q = cv && cv.getContext && cv.getContext('2d'), w, h, g, i; if (!q) return cv; k = k || 1; b = (b == null ? 24 : b) * k; s = (s == null ? 40 : s) * k; w = cv.width; h = cv.height; q.save(); q.setTransform(1, 0, 0, 1, 0, 0); q.globalAlpha = 1; q.globalCompositeOperation = 'destination-out';
+  if (b > 0) { g = q.createLinearGradient(0, h - b, 0, h); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.55, 'rgba(0,0,0,0.45)'); g.addColorStop(1, 'rgba(0,0,0,1)'); q.fillStyle = g; q.fillRect(0, h - b, w, b); }
+  if (s > 0) for (i = 0; i < 2; i++) { g = q.createLinearGradient(i ? w : 0, 0, i ? w - s : s, 0); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.35, 'rgba(0,0,0,0.85)'); g.addColorStop(1, 'rgba(0,0,0,0)'); q.fillStyle = g; q.fillRect(i ? w - s : 0, 0, s, h); }
+  q.restore(); return cv;
+};
 })();

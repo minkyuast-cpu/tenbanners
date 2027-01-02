@@ -62,7 +62,7 @@ module.exports = async function (page, shot, L) {
       },
       xiangyu({big, all, beats, check, turns}) {
         const [pike] = all('xy_pike'), [earth] = all('xy_lift');
-        check(pike?.big === big && earth?.pike === pike && earth.L === 0 && pike.L === 1, '창과 뒤집힌 땅');
+        check(pike?.big === big && earth?.pike === pike && earth.L === 0 && pike.L === 0, '창과 뒤집힌 땅');
         check(beats.every((e, i) => turns[i] === i + 1) && pike?.count === beats.length, '창의 회전과 막타');
       },
       dokkaebi({big, all, at, beats, check, frames}) {

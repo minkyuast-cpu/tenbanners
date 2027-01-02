@@ -798,8 +798,9 @@ X.kind('d3cm_char', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
   var S = DS.SKILLS[DS.wiUlt('choemuseon', big)], B = S.beats, n = B.length;
   K.reg('choemuseon', big, { motion: big ? '화포 셋을 세워 불화살을 다섯 번' : '화포를 세워 불화살을 세 번 쏘아 올리기',
     cast: function (c) {
-      con(c); c.dim(B[n - 1] + 2.0).castPose('#ff7a2a').sfx('fire'); K.G.buzz(c, 18); c.cmShots = [];
+      con(c); c.dim(big ? 0.3 : B[n - 1] + 2.0).castPose('#ff7a2a').sfx('fire'); K.G.buzz(c, 18); c.cmShots = [];
       var a = c.cmk = { t0: c.V.gclk, B: B, big: big, side: c.dx < 0 ? -1 : 1, x0: tx(c.ux), y0: tx(c.uy + 1), x1: tx(c.cx), y1: tx(c.cy) };
+      if (big) c.fx('p3_cm_cart', { x: (c.ux + c.cx) / 2, y: Math.min(c.uy, c.cy) - 0.6, track: a, B: B, s: a.side, dur: B[n - 1] + 0.9 });
       c.fx('d3cm_scorch', { x: c.cx, y: c.cy, track: a, dur: B[n - 1] + 4.2 }); c.fx('d3cm_salvo', { x: c.ux, y: c.uy, track: a, dur: B[n - 1] + 1.2 });
       c.prime = c.fx('cm_prime', { x: c.ux, y: c.uy + 1, qx: c.cx, qy: c.cy, side: c.dx < 0 ? -1 : 1, start: B[0] - 0.5, dur: B[0] + 0.28 });
       for (var k = 0; k < n; k++) c.cmShots.push(c.fx('cm_volley', { x: c.ux, y: c.uy + 1, x1: c.cx, y1: c.cy, big: big, sd: k * 3, d: B[k] - 0.5, dur: 0.5 }));
@@ -943,7 +944,7 @@ X.kind('d3cj_fin', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
         sx: -16 * sqrt(dx * dx + dy * dy), ex: moved ? 16 * (ex * cos(a) + ey * sin(a)) : -10, ey: moved ? 16 * (ey * cos(a) - ex * sin(a)) * flip : 0,
         calm: c.calm, lite: c.lite, dur: L ? big ? 0.95 : 0.9 : B[i + 1] - B[i] });
       if (!L) T.cuts.push({ x0: tx(c.cjx), y0: tx(c.cjy), x1: tx(c.u.x), y1: tx(c.u.y), t: c.V.gclk }); else { T.end = { x: tx(x), y: tx(y), t: c.V.gclk };
-        if (!T.cancel) { c.fx('d3cj_fin', { x: x, y: y, track: T, big: big, dur: 2.7 }); c.at(0.5, function (c2) { if (T.cancel) return; T.fin = c.V.gclk; c2.boom('slam').shake(0.3).stop(0.05).flash(CJ.light, 0.05).light(x, y, 44, big ? CJ.red : CJ.gold, 0.7, 0.5); K.G.buzz(c2, [60, 30, 120]); }); } }      // 끝내기: 큰 칼이 한가운데에 내리꽂힌다 (그림만, 숫자는 없다)
+        if (!T.cancel) { c.fx('d3cj_fin', { x: x, y: y, L: 0, track: T, big: big, dur: 2.7 }); c.at(0.5, function (c2) { if (T.cancel) return; T.fin = c.V.gclk; c2.boom('slam').shake(0.3).stop(0.05).flash(CJ.light, 0.05).light(x, y, 44, big ? CJ.red : CJ.gold, 0.7, 0.5); K.G.buzz(c2, [60, 30, 120]); }); } }      // 끝내기: 큰 칼이 한가운데에 내리꽂힌다 (그림만, 숫자는 없다)
       if (!L && !c.calm) c.ghost(-cos(a) * 1.2, -sin(a) * 1.2, big ? CJ.red : CJ.gold, 0.28, 0.5);
       c.cjx = c.u.x; c.cjy = c.u.y;
       c.hits(function (hx, hy) { c.burst(hx, hy, [CJ.light, CJ.gold, big ? CJ.red : '#a0b6d4'], c.lite ? 2 : L ? 6 : 4, { spd: L ? 70 : 60, up: 24, life: L ? 0.45 : 0.35 }); }, L ? 8 : 2);
@@ -1418,7 +1419,7 @@ function jsMosaic(R) {      // 땅에 박힌 보석 무늬: 마름모와 하트�
 X.kind('d3js_gem', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
   var G = K.G; if (!G || p.track.cancel) return; var t = f * p.dur, tm = V.calmN ? 0 : time, R = p.R, al = u01((p.dur - t) / 1.0), i, e, a, F = jsFacets(), S, cy, o, v, fl; y += 7;
   if (!p.up) { e = V.calmN ? 1 : G.back(u01(t / 0.5)); G.soft(g, x, y, R * 1.6, '#2a0a22', 0.35 * al, 0.62); put(g, jsMosaic(R), x, y, e, e, al); G.glow(g, x, y, R * 1.15, JS.p, al * 0.3 * (1 - u01(t / 1.4)), 0.62); if (!V.lite) { for (i = 0; i < 8; i++) { a = i * 0.79; o = Math.pow(sin(PI * ((tm * 0.5 + hs(i, 6)) % 1)), 3); G.flare(g, x + cos(a) * R * 0.92, y + sin(a) * R * 0.57, 3 + 8 * o, '#ffffff', o * al, 0.4); } G.embers(g, x, y, R * 1.9, 76, tm * 0.8, 6, JS.l, 12, al); } return; }
-  if (V.calmN) return; S = (p.big ? 1.1 : 0.9); cy = y - 84 - 5 * sin(t * 3); fl = 1 - u01((t - 1.35) / 0.45); if (fl <= 0) return;      // 흩어진 조각들이 되감기듯 모여 커다란 보석이 된다
+  if (V.calmN) return; S = (p.big ? 1.1 : 0.9); cy = y - 84 - 5 * sin(t * 3); fl = 1 - u01((t - p.dur + 0.5) / 0.45); if (fl <= 0) return;      // 흩어진 조각들이 되감기듯 모여 커다란 보석이 된다
   if (t > 0.4) { o = u01((t - 0.4) / 0.3); for (i = 0; i < 12; i++) { a = i / 12 * PI * 2 + t * 0.5; G.streak(g, x + cos(a) * 40, cy + sin(a) * 40, x + cos(a) * (70 + 60 * o + (i % 2) * 34), cy + sin(a) * (70 + 60 * o + (i % 2) * 34), 4, i % 2 ? JS.l : JS.p, 0.55 * fl * o); } G.glow(g, x, cy, 90, JS.p, 0.55 * fl); }
   for (i = 0; i < F.length; i++) { v = F[i].v; e = 1 - Math.pow(1 - u01((t - 0.02 * i) / 0.42), 2); e = e * e; a = hs(i, 2) * PI * 2; o = (1 - e) * (90 + 60 * hs(i, 3)); g.save(); g.globalAlpha *= fl * u01(t * 8); g.translate(x + cos(a) * o, cy + sin(a) * o * 0.8 + 60 * (1 - e)); g.rotate((1 - e) * (hs(i, 5) - 0.5) * 9); g.scale(S, S); jsTri(g, v, F[i].c); g.restore(); }
   if (t > 0.44) { o = u01((t - 0.44) / 0.5); G.ring(g, x, cy, 30 + 130 * G.out(o), '#ffffff', (1 - o) * (1 - o), { w: 6 * (1 - o) + 1, sq: 1 }); G.ring(g, x, y, 20 + 110 * G.out(o), JS.p, (1 - o) * (1 - o), { w: 6 * (1 - o) + 1, sq: 0.62 }); G.glow(g, x, cy, 80, '#ffffff', 0.9 * (1 - o) * (1 - o)); var sx = ((t - 0.5) * 1.6) % 1; g.save(); g.translate(x, cy); g.scale(S, S); g.beginPath(); g.moveTo(-24, -34); g.lineTo(24, -34); g.lineTo(46, -12); g.lineTo(0, 46); g.lineTo(-46, -12); g.closePath(); g.clip(); g.globalCompositeOperation = 'lighter'; g.globalAlpha *= 0.6 * fl; g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(-90 + 190 * sx, -40); g.lineTo(-76 + 190 * sx, -40); g.lineTo(-106 + 190 * sx, 50); g.lineTo(-120 + 190 * sx, 50); g.fill(); g.restore(); G.flare(g, x - 22 * S, cy - 24 * S, 24 + 6 * sin(t * 12), '#ffffff', fl, t); }
@@ -1442,7 +1443,7 @@ X.kind('d3js_gem', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
       a.hit.push({ t: c.V.gclk + 0.05, x: px - a.dir * (5 + 3 * hs(i, 3)), y: py + 15 + (hs(i, 7) - 0.5) * 5, big: L });      // 주먹은 아군의 몸이 아니라 발치 옆에 꽂힌다
       c.fx('js_mend', { x: w[0], y: w[1], track: a, sd: i * 7 + 1, big: L, awk: big, all: (L || (big ? i % 2 === 0 : !i)) ? a.all : null, dur: L ? 1.1 : 0.6 });
       c.sfx(i % 2 ? 'heal' : 'punch').shake(L ? 0.12 : 0.05); K.G.buzz(c, L ? [40, 20, 80] : 16);
-      if (L && c.jsp) { c.jsp.push(c.fx('d3js_gem', { x: c.ux, y: c.uy, track: a, R: big ? 72 : 62, dur: 4.6 }), c.fx('d3js_gem', { x: c.ux, y: c.uy, L: 1, up: 1, track: a, big: big, dur: 1.85 })); c.at(0.44, function (c2) { if (!a.cancel) c2.sfx('cle_bell'); }); }
+      if (L && c.jsp) { c.jsp.push(c.fx('d3js_gem', { x: c.ux, y: c.uy, track: a, R: big ? 72 : 62, dur: 4.6 }), c.fx('d3js_gem', { x: c.ux, y: c.uy, L: 0, up: 1, track: a, big: big, dur: big ? 3.4 : 1.85 })); c.at(0.44, function (c2) { if (!a.cancel) c2.sfx('cle_bell'); }); }
       if (L) c.sfx('holy').light(w[0], w[1], 34, JS.p, 0.6, 0.5).flash(JS.l, 0.04);
     } });
 });
@@ -1539,7 +1540,7 @@ X.kind('d3rk_bite', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
         a.top = top || far; c.fx('rk_spear', { x: c.ux, y: c.uy, x1: a.top[0], y1: a.top[1], big: big, E: E, pull: big ? B[1] - B[0] + 0.1 : null, track: a, d: -0.1, dur: big ? B[1] - B[0] + 0.8 : 2.8 }); c.fx('d3rk_furrow', { x: c.ux, y: c.uy, x1: a.top[0], y1: a.top[1], big: big, track: a, d: -0.1, dur: Z - B[0] + 3.0 }); if (!big) a.end = c.V.gclk; }
       else a.end = c.V.gclk;
       c.hits(function (x, y) { c.burst(x, y, [RK.g, RK.l, RK.wd], c.lite ? 2 : 5, { spd: 60, up: 30, life: 0.4 }); }, 6);
-      c.boom(i ? 'slash' : 'slam').shake(L ? 0.36 : 0.26).stop(L ? 0.08 : 0.05).light(a.top ? a.top[0] : c.cx, a.top ? a.top[1] : c.cy, 40, RK.g, 0.7, 0.4); K.G.buzz(c, L ? [80, 40, 150] : [50, 20, 80]); if (L) { c.flash(RK.l, 0.06); var bt = a.top || [c.cx, c.cy]; c.fx('d3rk_bite', { x: bt[0], y: bt[1], track: a, R: big ? 54 : 48, dur: 4.6 }); c.fx('d3rk_bite', { x: bt[0], y: bt[1], L: 1, up: 1, track: a, s: c.dx < -0.05 ? -1 : 1, big: big, R: big ? 54 : 48, dur: 1.3 }); c.at(0.34, function (c2) { if (a.cancel) return; c2.boom('slam').shake(0.4).stop(0.07); K.G.buzz(c2, [90, 40, 150]); }); }
+      c.boom(i ? 'slash' : 'slam').shake(L ? 0.36 : 0.26).stop(L ? 0.08 : 0.05).light(a.top ? a.top[0] : c.cx, a.top ? a.top[1] : c.cy, 40, RK.g, 0.7, 0.4); K.G.buzz(c, L ? [80, 40, 150] : [50, 20, 80]); if (L) { c.flash(RK.l, 0.06); var bt = a.top || [c.cx, c.cy]; c.fx('d3rk_bite', { x: bt[0], y: bt[1], track: a, R: big ? 54 : 48, dur: 4.6 }); c.fx('d3rk_bite', { x: bt[0], y: bt[1], L: 0, up: 1, track: a, s: c.dx < -0.05 ? -1 : 1, big: big, R: big ? 54 : 48, dur: 1.3 }); c.at(0.34, function (c2) { if (a.cancel) return; c2.boom('slam').shake(0.4).stop(0.07); K.G.buzz(c2, [90, 40, 150]); }); }
     } });
 });
 
