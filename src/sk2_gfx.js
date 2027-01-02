@@ -319,4 +319,10 @@ G.fade = function (cv, b, s, k) {
   if (s > 0) for (i = 0; i < 2; i++) { g = q.createLinearGradient(i ? w : 0, 0, i ? w - s : s, 0); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.35, 'rgba(0,0,0,0.85)'); g.addColorStop(1, 'rgba(0,0,0,0)'); q.fillStyle = g; q.fillRect(i ? w - s : 0, 0, s, h); }
   q.restore(); return cv;
 };
+// 마지막 타에 세울 큰 그림을 시전하는 동안 하나씩 미리 굽는다 (한꺼번에 구우면 그 한 장이 멈칫한다).
+//   G.warm(c, [function () { 굽는함수(); }, …]): cast 의 맨 앞에서 부른다. 0.05초에 하나씩이고, 이미 구운 것은 그냥 지나간다
+G.warm = function (c, L) {
+  var n = 0; if (!c || !c.at || !L || !L.length) return c;
+  (function go() { if (n < L.length) c.at(0.05, function () { try { L[n++](); } finally { go(); } }); })(); return c;
+};
 })();

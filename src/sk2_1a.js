@@ -242,7 +242,7 @@ function bolt(g, x0, y0, x1, y1, w, c, sd, n) {      // 꺾인 번개 한 줄
 // 끝 장면의 그림판은 시전하는 동안 한 번에 하나씩 미리 굽는다 (마지막 타에 한꺼번에 구우면 화면이 멈칫한다)
 var WARM = {};
 function warm(id, L, L2) { WARM['w_' + id] = L; WARM['w_' + id + '_x'] = L2 || L; }
-function heat(c) { var L = WARM[c.id], n = 0; if (!L) return; (function go() { if (n < L.length) c.at(0.05, function () { L[n++](); go(); }); })(); }
+function heat(c) { if (K.G && K.G.warm) K.G.warm(c, WARM[c.id]); }      // 굽는 차례는 공용 손 K.G.warm 이 맡는다
 function open(c) { heat(c); if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c); var q = c.tiles && c.tiles[0], x = q ? q[0] - c.ux : 0, y = q ? q[1] - c.uy : 0; c.a0 = c.ang; c.o = [c.ux, c.uy]; if (c.S.tg === 'dir' && x * x + y * y > 0.2) c.a0 = Math.abs(x) >= Math.abs(y) ? (x < 0 ? PI : 0) : (y < 0 ? -PI / 2 : PI / 2); c.s = cos(c.a0) < -0.01 ? -1 : 1; c.T = c.S.beats || [0]; c.Z = c.T[c.T.length - 1]; return c; }
 function tgt(c) { var id = c.ids && c.ids[0], p; if (id == null && c.V && c.V.vu) for (var k in c.V.vu) { var w = c.V.vu[k]; if (w && w.u && !w.u.dead && Math.abs(w.x - c.cx) < 0.6 && Math.abs(w.y - c.cy) < 0.6 && w.u.side !== c.u.side) { id = w.u.id; break; } } p = id != null ? c.pos(id) : null; return { id: id, x: p ? p[0] : c.cx, y: p ? p[1] : c.cy }; }
 function on(q, o) { o.x = o.x == null ? q.x : o.x; o.y = o.y == null ? q.y : o.y; o.tid = q.id; o.lx = q.x; o.ly = q.y; return o; }      // 맞는 이를 따라가는 조각
