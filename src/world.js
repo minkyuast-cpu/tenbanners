@@ -65,7 +65,7 @@ DS.ZONES = {
   beyond: { name: '식장산 눈길', theme: 'snow', w: 80, h: 72, seed: 151, L: [98, 106], more: 1, mobs: ['frostWisp', 'iceThorn', 'banshee', 'shade', 'darkKnight', 'gargoyle', 'iceGolem', 'ashGiant'],
     exits: [{ side: 'E', at: 0.5, to: 'end' }, { side: 'W', at: 0.4, to: 'starfall', tier: 11 }], gates: [],
     terr: { forest: 0.74, hill: 0.64, water: 0.82, mount: 0.74 } },
-  starfall: { name: '대전시민천문대', theme: 'moon', w: 80, h: 72, seed: 167, L: [106, 116], more: 1, mobs: ['shade', 'cultist', 'spireEye', 'demon', 'hellhound', 'darkKnight', 'golem', 'ashGiant'],
+  starfall: { name: '십만대산', theme: 'moon', w: 80, h: 72, seed: 167, L: [106, 116], more: 1, mobs: ['shade', 'cultist', 'spireEye', 'demon', 'hellhound', 'darkKnight', 'golem', 'ashGiant'],
     exits: [{ side: 'E', at: 0.4, to: 'beyond' }], gates: [],
     terr: { forest: 0.86, hill: 0.6, water: 0.95, mount: 0.72 } }
 };
@@ -167,7 +167,7 @@ function buildField(id, Z) {
   var gateL = {}; DS.SCENARIOS.forEach(function (sc) { gateL[sc.id] = sc.L; });
   var entry = pois[0], spawns = [], far = 1, tries = 0, want = Math.round(w * h / DS.FIELD_DEN);      // 2.13.0: 105 → 80 칸에 한 무리 (들판이 넓어지고 더 붐빈다)
   pois.forEach(function (p) { far = Math.max(far, Math.abs(p.x - entry.x) + Math.abs(p.y - entry.y)); });
-  if (Z.exits.length < 2) far = Math.max(far, Math.round(0.8 * Math.max(entry.x, w - 1 - entry.x) + 0.8 * Math.max(entry.y, h - 1 - entry.y)));      // 5.3.0: 드나드는 곳이 하나뿐인 땅(대전시민천문대 · 마을 길이 없어진 추동 나루)은 가장 먼 구석까지를 잰다 (가까운 입구 하나만 재면 모든 무리가 최고 레벨 · 한두 종류가 된다)
+  if (Z.exits.length < 2) far = Math.max(far, Math.round(0.8 * Math.max(entry.x, w - 1 - entry.x) + 0.8 * Math.max(entry.y, h - 1 - entry.y)));      // 5.3.0: 드나드는 곳이 하나뿐인 땅(십만대산 · 마을 길이 없어진 추동 나루)은 가장 먼 구석까지를 잰다 (가까운 입구 하나만 재면 모든 무리가 최고 레벨 · 한두 종류가 된다)
   while (spawns.length < want && tries++ < 24000) {
     x = 3 + Math.floor(rnd() * (w - 6)); y = 3 + Math.floor(rnd() * (h - 6));
     if (BLOCK[g[y][x]] || g[y][x] === 'L' || g[y][x] === 'r' || g[y][x] === '=' || !land[x + ',' + y]) continue;
@@ -184,6 +184,7 @@ function buildField(id, Z) {
     spawns.push({ id: 'g' + spawns.length, x: x, y: y, L: L, list: list });
   }
   if (DS.fieldDress) DS.fieldDress(id, Z, { w: w, h: h, g: g, land: land, pois: pois, spawns: spawns, block: BLOCK });      // 2.14.0: 들판 볼거리 · 소굴 · 필드 보스의 터 · 마을 출구 곁 레벨 (play.js — 무리 자리와 종류는 그대로)
+  if (id === 'starfall') DS.tenPeaks.carve(g, spawns, pois);
   return { w: w, h: h, rows: rowsOf(g), pois: pois, spawns: spawns, seed: s };
 }
 // 마을: 19×17, 가운데 십자 길과 가게들

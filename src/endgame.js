@@ -258,9 +258,12 @@ DS.egHouseKids = function (s, alsoYoung) {
   return prev ? sortK(kidsOf(s, prev).filter(ok)) : [];
 };
 // 돌려주는 것: { g: 새 세대, years: 흐를 해(나이 달력이 없으면 0 — 봇은 멈추고 알린다) } 또는 null
-DS.egStart = function (s) {
-  if (!DS.egCanStart(s).ok) return null;
+DS.egStart = function (s, throne) {
+  // 천마를 이긴 저장의 별도 맺음. 본편을 깨지 않았어도 세대는 바뀌되 승리 표시는 주지 않는다.
+  var sky = throne && throne === s.skyEnding && throne.g === DS.egGen(s);
+  if (sky ? DS.egPassOn(s) || DS.standOn(s) : !DS.egCanStart(s).ok) return null;
   var e = E(s), sd = DS.standDone ? DS.standDone(s) : null, Y = DS.standYears ? DS.standYears(s) : DS.EG.years, years = DS.ageAdvance ? Y : 0;      // 2.8: 창의 길이 = 이 대의 마지막 물결이 지킨 평화의 해 (치르지 않았으면 스무 해)
+  if (sky) { Y = years = 100; sd = null; }
   // 옛 판의 마지막 아침도 선택과 승리 기록이 바뀌기 전에 남긴다.
   var prev = lastDawn(s); if (prev) e.dawn = prev;
   if (DS.fiveKeep) DS.fiveKeep(s);      // 평화 동안 맹주가 바뀌거나 레벨이 내려가기 전에 이 대의 마지막 모습을 남긴다.
