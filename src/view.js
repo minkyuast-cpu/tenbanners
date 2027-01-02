@@ -216,7 +216,9 @@ V.setScene = function (sim, map) {
   this.sim = sim; this.map = map;
   if (map.season == null && DS.seasonNow && DS.seasonLand && DS.seasonLand(map.theme)) { var sn0 = DS.seasonNow(); if (sn0 != null) map.season = sn0; }      // 2.6 계절: 온화한 땅은 달력의 계절 빛깔로 굽는다 (tiles.js palOf)
   var mc = MAPC && MAPC.rows === map.rows && MAPC.season === map.season && MAPC.theme === map.theme ? MAPC : null;      // 2.13.0: 넓어진 들판은 굽는 데 네 배가 든다 — 마지막 들판 한 장을 쥐고 있다가 (시나리오 · 마을에서) 돌아오면 그대로 쓴다
-  this.maps = mc ? mc.maps : [warmTake(map) || DS.paintMap(map, 0), null];      // r4 hd: 2배 지도는 굽는 데 품이 들어, 물결 둘째 장은 장면이 뜬 뒤 쉴 때 굽는다 (그동안은 첫 장)
+  var peaks = sim && sim.fld && sim.fld.zone === 'starfall';
+  this.maps = mc ? mc.maps : peaks ? [DS.tenPeaks.paint(map),null] : [warmTake(map) || DS.paintMap(map, 0), null];      // r4 hd: 2배 지도는 굽는 데 품이 들어, 물결 둘째 장은 장면이 뜬 뒤 쉴 때 굽는다 (그동안은 첫 장)
+  if (peaks) this.maps[1] = this.maps[0];
   if (!mc && sim && sim.mode === 'zone') MAPC = { rows: map.rows, season: map.season, theme: map.theme, maps: this.maps };
   // r30: 둘째 장은 덩이 일감으로 쉴 때 조금씩 (한 번에 굽던 때는 장면이 뜨고 1.5초 뒤 300ms 넘게 멈췄다). 한 조각은 8ms 안쪽, 남으면 다음 쉼에
   var selfM = this, mapM = map, job = null, ric = typeof requestIdleCallback === 'function', bake = function (dl) {
@@ -1020,6 +1022,7 @@ V.handle1 = function (e, sim, volley) {
         break;
       case 'aggro':
         if (!on) break;
+        if (u.maLord && self.bark) self.bark(u.id,DS.tenPeaks.lords[u.maLord-1].taunt,1.7);
         self.float(ux, uy, '!', '#ff4d6d', { dy: -6, life: 0.7, num: true, big: true });
         if (u.role === 'boss' && !u.fake) { self.shake = Math.max(self.shake, 0.35); self.rings.push({ x: ux, y: uy, t: 0, dur: 0.5, c: '#ff4d6d', r: 16 }); self.rings.push({ x: ux, y: uy, t: -0.12, dur: 0.5, c: '#ffd0d6', r: 22 }); self.sfx('bossIn'); }
         break;
@@ -1262,6 +1265,7 @@ V.frame = function (dt, evs) {
   var mp0 = this.maps[Math.floor(this.time * 2) % 2] || this.maps[0];
   if (mp0 && mp0._w3) { g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; }      // 5.0: 3D 세계는 고운 그림이라 부드럽게 줄이고 늘린다 (픽셀 그림은 그대로 또렷하게)
   g.drawImage(mp0, 0, 0, this.mw * 16, this.mh * 16);
+  if (mp0._peaks) DS.tenPeaks.air(this,g,mp0._peaks);
   g.imageSmoothingEnabled = false;
   var GO = DS.gfxOpt || {};
   var rich = !this.lowFx || GO.force;
@@ -3348,7 +3352,7 @@ V.drawText = function (g, dt) {
   g.font = cvFont(10);
   for (var eid in this.vu) {
     var evv = this.vu[eid], eu = evv.u;
-    if ((eu.elite == null && !eu.nmk) || eu.side !== 'enemy' || evv.dying >= 0 || !eu.name) continue;
+    if ((eu.elite == null && !eu.nmk && !eu.maLord) || eu.side !== 'enemy' || evv.dying >= 0 || !eu.name) continue;
     var es = this.screenOf(evv.x, evv.y);
     if (es.x < -20 || es.y < this.inset.top + 10 || es.x > this.W + 20 || es.y > this.H - this.inset.bottom) continue;
     var enw = g.measureText(eu.name).width, eny = es.y - (eu.big ? 30 : 22) * k - 6, enl, enj;
