@@ -822,6 +822,24 @@ kind('dw_crown', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
     for (i = 0; i < 5; i++) { b = -PI * (0.12 + i * 0.19); d = (p.big ? 13 : 9) * out(f); g.globalAlpha = 1 - f * f; dwDrop(g, px + cos(b) * d, py + sin(b) * d * 1.5 * sin(PI * min(1, f * 1.2 + 0.15)), b, 0.6); } }
   g.restore(); g.globalAlpha = 1;
 } });
+// 일렁이는 물빛 그물 (한 번 구워 둔다)
+function dwNet() { return b0.bake('dwNet', 256, 256, function (q) { var P = [], i, x, y, im = q.createImageData(256, 256), a, b, k; for (i = 0; i < 26; i++) P.push([hs(i, 3) * 256, hs(i, 5) * 256]); for (y = 0; y < 256; y++) for (x = 0; x < 256; x++) { a = b = 1e9; var wx = x + 11 * sin(y * 0.0736 + 1) + 7 * sin(x * 0.0491 + y * 0.0982), wy = y + 11 * sin(x * 0.0736) + 7 * sin(y * 0.0491 - x * 0.0982); for (i = 0; i < 26; i++) { var dx = Math.abs(P[i][0] - wx), dy = Math.abs(P[i][1] - wy), d; if (dx > 128) dx = Math.abs(256 - dx); if (dy > 128) dy = Math.abs(256 - dy); d = Math.sqrt(dx * dx + dy * dy); if (d < a) { b = a; a = d; } else if (d < b) b = d; } k = Math.pow(1 - Math.min(1, (b - a) / 26), 3.2) * (0.35 + 0.65 * hs(0, 1) * (0.5 + 0.5 * sin(wx * 0.05) * sin(wy * 0.05)) * 2); i = (y * 256 + x) * 4; im.data[i] = 150 + 105 * k; im.data[i + 1] = 222 + 33 * k; im.data[i + 2] = 255; im.data[i + 3] = 235 * Math.min(1, k); } q.putImageData(im, 0, 0); }); }
+// 깊은 물: 끝 박자에 둘레가 짙푸른 못이 되어 물빛 그물이 오래 일렁인다
+kind('a2dw_pool', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G, im = dwNet(); if (!G || !im) return; var el = f * p.dur, a = min(1, el / 0.25) * (1 - u01((el - p.dur + 1.6) / 1.6)), r = p.R * G.out(el / 0.5), t = V.calmN ? 0 : el, i; y += 6; g.save(); g.globalAlpha *= a; G.soft(g, x, y, r * 1.5, '#06203c', 1, 0.6); G.soft(g, x, y, r * 1.2, '#08305c', 1, 0.6);
+  g.save(); g.translate(x, y); g.scale(1, 0.6); var gr = g.createRadialGradient(0, 0, 0, 0, 0, r); gr.addColorStop(0, '#2c8cd8b0'); gr.addColorStop(0.7, '#1460a8d0'); gr.addColorStop(0.95, '#0c3c74c0'); gr.addColorStop(1, '#0c3c7400'); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, r, 0, PI * 2); g.fill(); g.clip(); g.globalCompositeOperation = 'lighter'; g.imageSmoothingEnabled = true;
+  for (i = 0; i < 2; i++) { var ox = (t * (i ? 9 : -7)) % 110, oy = (t * (i ? -5 : 8)) % 110, m, k2; g.globalAlpha = a * (i ? 0.3 : 0.5); for (m = -2; m < 2; m++) for (k2 = -2; k2 < 2; k2++) g.drawImage(im, m * 110 + ox + (i ? 40 : 0), k2 * 110 + oy, 110.5, 110.5); } g.restore();
+  for (i = 0; i < 4; i++) { var u = (t * 0.45 + i / 4) % 1; G.ring(g, x, y, r * u, DW.lit, (1 - u) * 0.8, { w: 1.6, sq: 0.6 }); } G.ring(g, x, y, r * 0.98, '#d8f4ff', 0.75, { w: 2, sq: 0.6 }); g.restore();
+} });
+// 끝내기: 물이 벽처럼 일어서 겹겹이 밀려 나가고, 사이사이로 물기둥이 화면 위까지 솟는다
+kind('a2dw_wave', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G) return; var el = f * p.dur, S = b0.scr(V), H0 = y - S.y + 20, i, j, k, m = V.lite ? 32 : 64; y += 7;
+  function jet(j) { var an = j / 8 * PI * 2 + 0.35, T = 0.05 + 0.05 * (j % 4), u = u01((el - T) / 0.95), h, w, px, py, gr; if (u <= 0 || u >= 1) return; px = x + cos(an) * 66; py = y + sin(an) * 40; h = H0 * (0.72 + 0.4 * hs(j, 2)) * Math.pow(sin(PI * Math.pow(u, 0.62)), 0.8) * (p.big ? 1 : 0.8); w = 8 * (1 - u * 0.4); g.save(); gr = g.createLinearGradient(0, py - h, 0, py); gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.2, '#c8ecff'); gr.addColorStop(0.7, '#4ca8ec'); gr.addColorStop(1, '#1c6cb4'); g.globalAlpha = 0.9 * min(1, (1 - u) * 4); g.fillStyle = gr; g.beginPath(); g.moveTo(px - w * 1.7, py); g.quadraticCurveTo(px - w * 0.6, py - h * 0.5, px - w * 0.8, py - h); g.arc(px, py - h, w * 0.8, PI, 0); g.quadraticCurveTo(px + w * 0.6, py - h * 0.5, px + w * 1.7, py); g.fill(); g.fillStyle = '#ffffff'; g.globalAlpha *= 0.8; bf(g, '#ffffff', [[px - w * 0.3, py - 4], [px - w * 0.15, py - h * 0.5], [px - w * 0.3, py - h]], w * 0.16); g.restore(); G.glow(g, px, py - h, 20, DW.lit, 0.7 * (1 - u)); for (var z = 0; z < (V.lite ? 2 : 5); z++) { var b = (z / 4 - 0.5) * 2.4; g.globalAlpha = 1 - u; dwDrop(g, px + b * 15 * u * 1.6, py - h - 6 + Math.abs(b) * 7 + 46 * u * u, PI / 2 + b * -0.4, 1 - u * 0.4); } g.globalAlpha = 1; }
+  for (j = 0; j < 8; j++) if (sin(j / 8 * PI * 2 + 0.35) < 0) jet(j);
+  for (k = 0; k < 3; k++) { var u = u01((el - k * 0.17) / 1.15); if (u <= 0 || u >= 1) continue; var R = 20 + 190 * Math.pow(u, 0.85), h = (k ? 20 : 30) * Math.pow(sin(PI * min(1, u * 1.15 + 0.06)), 0.8), A = [], C = [], a = min(1, (1 - u) * 2.2); for (i = 0; i <= m; i++) { var b = i / m * PI * 2, w = h * (0.84 + 0.2 * sin(b * 7 + k * 2 + el * 7)); A.push([x + cos(b) * R, y + sin(b) * R * 0.6]); C.push([x + cos(b) * R * 1.05, y - w + sin(b) * R * 0.6]); }
+    g.save(); for (i = 0; i < m; i++) { var s = sin((i + 0.5) / m * PI * 2), L2 = 0.5 + 0.5 * cos((i + 0.5) / m * PI * 2 + 2.3); g.globalAlpha = a * (s < 0 ? 0.5 : 0.8); g.fillStyle = L2 > 0.66 ? '#7cccff' : L2 > 0.33 ? '#3c94dc' : '#1c60a4'; pts(g, [A[i], A[i + 1], C[i + 1], C[i]]); g.fill(); } g.globalAlpha = a; bf(g, '#ffffff', C, 2.2); bf(g, '#bfe8ff', C.map(function (q) { return [q[0], q[1] + 4]; }), 1); g.restore(); }
+  for (j = 0; j < 8; j++) if (sin(j / 8 * PI * 2 + 0.35) >= 0) jet(j);
+} });
 two('daewi', function (id, big, B) { reg(id, big, { motion: big ? '집채만 한 해태와 비를 부르기' : '주먹을 맞대 해태 부르기',
   cast: function (c) { con(c); var e = B[B.length - 1]; c.dw = { };
     e5fx(c, 'dw_wet', { x: c.o[0], y: c.o[1], big: big, ts: B, track: c.dw, dur: e + 2.8 });
@@ -832,7 +850,7 @@ two('daewi', function (id, big, B) { reg(id, big, { motion: big ? '집채만 한
   cancel: function (c) { if (c.dw) c.dw.cut = true; e5cut(c); },
   beat: function (c, i, L) {
     e5fx(c, 'dw_spray', { x: c.ux + c.s0 * 1.2, y: c.uy, i: i, big: L, dur: L ? 0.9 : 0.6 });
-    if (L && c.dw) c.dw.end = c.V.gclk;
+    if (L && c.dw) { c.dw.end = c.V.gclk; e5fx(c, 'a2dw_wave', { x: c.o[0], y: c.o[1], big: big, dur: 1.6 }); e5fx(c, 'a2dw_pool', { x: c.o[0], y: c.o[1], R: big ? 102 : 88, dur: 4.6 }); }
     c.boom(L ? 'water' : 'mar_splash').shake(L ? (big ? 0.38 : 0.28) : 0.16).stop(L ? 0.07 : 0.02).light(c.ux, c.uy, 40, DW.b, 0.5, 0.4);
     if (L) { pals(c, 6).forEach(function (q) { c.burst(q[0], q[1], [DW.lit, DW.b], 5, { spd: 34, up: 60, grav: 30, life: 0.7, size: 2.2 }); c.fx('star', { x: q[0], y: q[1] - 0.4, s: 5, c: DW.lit, dur: 0.4 }); }); e5end(c, DW.b, big ? 0.24 : 0.2); }
     var Q = e5Q(c); if (Q.length) e5fx(c, 'dw_crown', { x: Q[0][0], y: Q[0][1], Q: Q, i: i, big: L, dur: L ? 0.6 : 0.45 }); K.G.buzz(c, L ? [80, 40, 150] : 24); Q.forEach(function (q) { bits(c, q[0], q[1], [DW.b, DW.lit], 3); }); } }); });
