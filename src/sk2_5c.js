@@ -686,7 +686,7 @@ both('guanyu', function (big) { var Bt = S('guanyu', big).beats;
     c.gyB = c.fx('gy_blade',{x:c.ux,y:c.uy,a:c.ang,len:c.tiles.length*16,chop:end,raise:r,dur:r+0.36});
   }
   return { motion: big ? '바람 용이 네 번 꺾이고 큰 칼로' : '칼끝에서 바람 용을 풀어 보내기',
-    cast: function (c) { open(c, '#3ab878', Bt[Bt.length - 1] + 0.6, 'wind'); blade(c,false);
+    cast: function (c) { open(c, '#3ab878', Bt[Bt.length - 1] + (big ? 0.6 : -0.35), 'wind'); blade(c,false);
       var len = c.tiles.length * 16;
       c.gyW = c.fx('gy_wind',{x:c.ux,y:c.uy,a:c.ang,len:len,gold:big,dur:Bt[Bt.length-1]+2.5});
       c.gyAll = [c.gyW, c.fx('sk2_say',{x:c.ux,y:c.uy,tid:c.u.id,lx:c.ux,ly:c.uy,T:big?'지나가겠다.':'물러서라!',s:c.dx<-0.01?-1:1,c:[gyInk,gyFoam,'#0b535e'],dur:0.8})];
@@ -699,6 +699,7 @@ both('guanyu', function (big) { var Bt = S('guanyu', big).beats;
       if (big && i===3) blade(c,true);
       if (c.gyB && (!i || big && L)) c.gyB.hit=c.gyB.t;
       var pts = [], len = c.tiles.length * 16;
+      if (L && !big) { (c.gyAll = c.gyAll || []).push(c.fx('p3_gy_drake', { x: c.ux, y: c.uy, a: c.ang, len: len, dur: 3.5 })); c.at(0.2, function (c2) { c2.sfx('slam').shake(0.24); GYB.buzz(c2, 40); }); }
       if (L) { (c.gyAll = c.gyAll || []).push(c.fx('gy_chop',{x:c.ux,y:c.uy,a:c.ang,len:len,gold:big,dur:2.3})); if (c.gyW) c.gyW.scar = c.gyW.t; }      // 끝내기의 큰 조각을 먼저
       if (c.gyG) { c.gyG.brk[i] = c.gyG.t; if (L) for (var j = 0; j < 5; j++) if (c.gyG.brk[j] == null) c.gyG.brk[j] = c.gyG.t; }
       c.hits(function (tx, ty) { pts.push([tx * 16 + 8, ty * 16 + 8]); c.burst(tx, ty - 0.3, ['#3ab878', '#d8ffe8'], 4, { spd: 60, up: 20, life: 0.4 }); }, 8);
