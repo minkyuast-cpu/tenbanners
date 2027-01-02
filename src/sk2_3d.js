@@ -1155,6 +1155,7 @@ X.kind('dio_snap', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
 X.kind('dio_roller', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   var G = K.G; if (!G || p.track.cancel) return;
   var t = f * p.dur, q = Math.pow(u01(t / p.hit), 2.4), top = Math.max(120, y - V.cam.y + 60), h = top * (1 - q), land = t >= p.hit, u = land ? t - p.hit : 0, a = 1 - u01((t - (p.dur - 0.5)) / 0.5), bo = land && u < 0.25 ? sin(u / 0.25 * PI) * 3 : 0, W2 = 34, H2 = 15, gr, i, cy = y - 6 - h - bo;
+  if (land) a *= 1 - 0.68 * u01((u - 0.16) / 0.3);      // 떨어지는 순간만 진하고, 그 뒤에는 밑에 깔린 사람이 비친다
   G.shadow(g, x, y + 2, 14 + 26 * q, 0.5 * a);
   g.save(); g.globalAlpha *= a; g.translate(x, cy - 2); g.scale(1.16, 1.16);
   gr = g.createLinearGradient(0, -H2, 0, H2); gr.addColorStop(0, '#9aa2b4'); gr.addColorStop(0.18, '#e8ecf4'); gr.addColorStop(0.4, '#7c8496'); gr.addColorStop(0.8, '#3a3e4c'); gr.addColorStop(1, '#1c1e28');
@@ -1167,7 +1168,7 @@ X.kind('dio_roller', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) 
   i = u01(u / 0.5);
   if (u < 0.12) G.glow(g, x, y, 70, '#ffffff', (1 - u / 0.12) * 0.7);
   G.ring(g, x, y + 6, 20 + 80 * G.out(i), DO.g, (1 - i) * (1 - i), { w: 6 * (1 - i) + 1 }); if (!V.lite && i < 1) { G.debris(g, x, y + 4, u01(u / 0.8), 13, '#5a4a38', { n: 10, r: 66, h: 26, s: 3 }); G.sparks(g, x, y, i, 7, DO.w, { n: 14, r: 70, up: 0.5, len: 8 }); }
-  G.dust(g, x - 26, y + 12, u01(u / 1.6), 3, 0.6 * (1 - u01(u / 1.6)), 1); G.dust(g, x + 26, y + 12, u01(u / 1.6), 9, 0.6 * (1 - u01(u / 1.6)), 1);
+  G.dust(g, x - 26, y + 12, u01(u / 1.6), 3, 0.6 * Math.pow(1 - u01(u / 1.1), 2), 1); G.dust(g, x + 26, y + 12, u01(u / 1.6), 9, 0.6 * Math.pow(1 - u01(u / 1.1), 2), 1);
 } });
 // 하늘에 선 커다란 금빛 시계판 (한 번 구워 둔다 · 가운데가 원점): 톱니 테, 로마 숫자, 안쪽의 태엽
 function doDial(b) {
