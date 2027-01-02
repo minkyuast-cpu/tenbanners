@@ -451,7 +451,7 @@ two('grogu', function (id, big, B) { reg(id, big, { motion: big ? '모든 것을
     [.12,.24,.4].forEach(function (t) { c.at(t, function () { if (!a.cut && !c.u.dead) c.sfx(t === .4 ? 'chant' : 'step'); }); });
     if (big) c.fx('gg_still', { a: a, x: c.o[0], y: c.o[1], dur: e + .44 });
     c.gg2 = []; var A = []; pals(c, 8).forEach(function (q) { if (q[0] !== c.ux || q[1] !== c.uy) A.push([(q[0] - c.ux) * 16, (q[1] - c.uy) * 16]); }); c.gg2P = A;
-    c3keep(c, 'gg2', c.fx('gg2_aura', { x: c.ux, y: c.uy, pts: A, ts: B, dur: e + 2.4 })); c3keep(c, 'gg2', c.fx('gg_lift', { a: a, big: big, x: c.ux, y: c.uy, s: c.s0, ts: B, go: e, dur: e + 2.2 })); K.G.buzz(c, 14);
+    c3keep(c, 'gg2', c.fx('gg2_aura', { x: c.ux, y: c.uy, pts: A, ts: B, dur: e + 2.4 })); c3keep(c, 'gg2', c.fx('gg_lift', { a: a, big: big, x: c.ux, y: c.uy, s: c.s0, ts: B, go: e, dur: e + 1.2 })); K.G.buzz(c, 14);
   },
   cancel: function (c) { DS.ultMotion.cancelCast(c); c3cut('gg2')(c); },
   beat: function (c, i, L) { c.sfx(i ? 'heal' : 'ward').light(c.ux, c.uy, 42, GG.b, .5, .5);
@@ -629,7 +629,7 @@ two('grievous', function (id, big, B) { var e = B[B.length - 1]; reg(id, big, { 
     [0.5, 0.65, 0.8].forEach(function (t) { c.at(t, function (c2) { if (!c.gvCut) c2.sfx('step'); }); }); },
   cancel: c3cut('gv'),
   beat: function (c, i, L) { var P = [], G = K.G;
-    if (L) c.at(0.35, function (c2) { if (c.gvCut) return; c3keep(c, 'gv', c2.fx('a2gv_trophy', { B: (big ? 1.5 : 1), x: c.ux, y: c.uy, big: big, dur: big ? 5 : 4.4 })); [0.22, 0.4, 0.58, 0.76].forEach(function (d) { c2.at(b0.unw(d, (big ? 1.5 : 1)), function (c3) { if (!c.gvCut) { c3.sfx('hf_laser').shake(0.12); K.G.buzz(c3, 20); } }); }); }); if (L) { c3keep(c, 'gv', c.fx('a2gv_swirl', { x: c.ux, y: c.uy, R: big ? 92 : 78, dur: 4.3 })); c3keep(c, 'gv', c.fx('a2gv_fan', { x: c.ux, y: c.uy, R: big ? 96 : 82, dur: 1.1 })); c3keep(c, 'gv', c.fx('gv_cross', { x: c.ux, y: c.uy, r: big ? 42 : 36, dur: 0.8 })); c.sfx('whirl'); c.at(0.3, function (c2) { if (!c.gvCut) c2.sfx('hf_laser').shake(0.14); }); } else c3keep(c, 'gv', c.fx('c2gv_sweep', { x: c.ux, y: c.uy, R: big ? 40 : 36, odd: i % 2, dur: 0.42 }));
+    if (L) c.at(0.35, function (c2) { if (c.gvCut) return; c3keep(c, 'gv', c2.fx('a2gv_trophy', { B: (big ? 1.5 : 1), x: c.ux, y: c.uy, big: big, dur: big ? 5 : 4.4 })); [0.22, 0.4, 0.58, 0.76].forEach(function (d) { c2.at(b0.unw(d, (big ? 1.5 : 1)), function (c3) { if (!c.gvCut) { c3.sfx('hf_laser').shake(0.12); K.G.buzz(c3, 20); } }); }); }); if (L) { c3keep(c, 'gv', c.fx('a2gv_swirl', { x: c.ux, y: c.uy, R: big ? 92 : 78, dur: 2.8 })); c3keep(c, 'gv', c.fx('a2gv_fan', { x: c.ux, y: c.uy, R: big ? 96 : 82, dur: 1.1 })); c3keep(c, 'gv', c.fx('gv_cross', { x: c.ux, y: c.uy, r: big ? 42 : 36, dur: 0.8 })); c.sfx('whirl'); c.at(0.3, function (c2) { if (!c.gvCut) c2.sfx('hf_laser').shake(0.14); }); } else c3keep(c, 'gv', c.fx('c2gv_sweep', { x: c.ux, y: c.uy, R: big ? 40 : 36, odd: i % 2, dur: 0.42 }));
     c.hits(function (x, y) { P.push([(x - c.ux) * 16, (y - c.uy) * 16]); bits(c, x, y, [GV.b, GV.g], 2); }, 6);
     if (P.length && !L) c3keep(c, 'gv', c.fx('c3_nick', { x: c.ux, y: c.uy, pts: P, cc: c2gvC[i % 2 ? 1 : 0], c2: c2gvC[i % 2 ? 2 : 3], an: i * 1.2, R: 11, dur: 0.28 }));
     c.sfx('slash').shake(L ? 0.3 : 0.14).stop(L ? 0.06 : 0.02); G.buzz(c, 24);
@@ -1140,9 +1140,10 @@ kind('bk_snow', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {    
   var G = K.G; if (!G) return; var i, a = min(1, f * 5) * min(1, (1 - f) * 4), el = f * p.dur, t = V.calmN ? 0 : el, bl = max(0, el - p.go), w = G.out(bl / 0.5) * 120;
   g.save(); g.globalAlpha *= a * (1 - u01(bl / 0.9)); for (i = 0; i < p.n; i++) { var u = (hs(i, 3) + t * (0.24 + hs(i, 5) * 0.2)) % 1, px = x + (hs(i, 7) - 0.5) * 190 + sin(t * 1.6 + i) * 6 + cos(p.a) * w * (0.5 + hs(i, 11)), py = y - 80 + u * 130 + sin(p.a) * w * (0.5 + hs(i, 11)), r = 1 + hs(i, 9) * 1.4; if (i % 3 === 0) G.glow(g, px, py, r * 3.4, BK.ice, 0.5); if (bl > 0 && bl < 0.5) G.streak(g, px - cos(p.a) * 14, py - sin(p.a) * 14, px, py, r * 0.8, W, 0.7); g.fillStyle = BK.snow; g.beginPath(); g.arc(px, py, r, 0, PI * 2); g.fill(); } g.restore();
 } });
+function bkSnow() { return b0.bake('bkSnow', 256, 160, function (q) { var G = K.G, i; q.translate(128, 80); G.soft(q, 0, 0, 120, '#eaf2fc', 0.9, 0.6); G.soft(q, 0, 0, 96, '#eaf2fc', 0.9, 0.6); for (i = 0; i < 12; i++) { var b = i * PI / 6; G.soft(q, cos(b) * 56, sin(b) * 30, 44, '#eaf2fc', 0.85, 0.6); G.soft(q, cos(b + 0.3) * 26, sin(b + 0.3) * 14, 40, '#f6faff', 0.7, 0.6); } }); }      // 스물여섯 겹의 번짐을 한 장으로 굽는다
 kind('bk_ground', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {      // 눈밭: 가장자리가 풀린 흰 바닥. 주먹이 닿으면 눈이 둥글게 밀려나 맨땅이 드러난다
   var G = K.G; if (!G) return; var el = f * p.dur, a = min(1, f * 4) * min(1, (1 - f) * 3), h = sg(el, p.go, p.go + 0.25), r = X.ease(h) * 44, i, tx = p.x1 * 16 + 8, ty = p.y1 * 16 + 8;
-  g.save(); g.globalAlpha *= a; G.soft(g, x, y + 4, 120, '#eaf2fc', 0.9, 0.6); G.soft(g, x, y + 4, 96, '#eaf2fc', 0.9, 0.6); for (i = 0; i < 12; i++) { var b = i * PI / 6; G.soft(g, x + cos(b) * 56, y + 4 + sin(b) * 30, 44, '#eaf2fc', 0.85, 0.6); G.soft(g, x + cos(b + 0.3) * 26, y + 4 + sin(b + 0.3) * 14, 40, '#f6faff', 0.7, 0.6); } G.glow(g, x, y + 4, 80, '#9cc0ff', 0.12, 0.6);
+  g.save(); g.globalAlpha *= a; b0.stamp(g, bkSnow(), x, y + 4, 128, 80, 0, 1); G.glow(g, x, y + 4, 80, '#9cc0ff', 0.12, 0.6);
   if (r > 1) { G.soft(g, tx, ty, r * 1.7, '#2c261c', 0.95, 0.6); G.soft(g, tx, ty, r * 1.2, '#3a3020', 0.9, 0.6); G.ring(g, tx, ty, r, W, 0.8 * (1 - h * 0.5), { w: 3, sq: 0.6, core: false }); }
   if (h && h < 1) for (i = 0; i < 10; i++) { var c = i * PI / 5; G.soft(g, tx + cos(c) * r, ty + sin(c) * r * 0.6 - sin(PI * h) * 12, 7, W, 1 - h); }
   g.restore();
