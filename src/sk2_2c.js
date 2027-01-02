@@ -722,7 +722,6 @@ kind('ml_wheel', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {   
   for (k = 0; k < n; k++) { var v = X.ease(u), sf = 1 - sg(u, 0.86, 1), q = mlAt(p, v, k, x, y - 6), X1 = p.zz ? x + cos(p.a) * v * p.D + (q[0] - x - cos(p.a) * v * p.D) * sf : q[0], Y1 = p.zz ? y - 6 + sin(p.a) * v * p.D + (q[1] - y + 6 - sin(p.a) * v * p.D) * sf : q[1], P = []; for (i = 0; i <= 14; i++) P.push(mlAt(p, max(0, v - (14 - i) * 0.05), k, x, y - 2));
     g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha *= 0.3; bf(g, ML.r, P, function (m) { return (p.zz ? 9 : 15) * m; }); g.globalAlpha *= 2.6; bf(g, ML.r, P, function (m) { return (p.zz ? 4.4 : 8) * m; }); bf(g, ML.lit, P, function (m) { return (p.zz ? 1.8 : 3) * m; }); g.restore();
     var th = V.calmN ? 0.5 : el * 26, R = p.zz ? 26 : 36; G.glow(g, X1, Y1, R * 1.5, ML.r, 0.5); G.soft(g, X1, Y1 + R * 0.75, R * 0.9, ML.k, 0.5, 0.3);
-    if (!p.zz) for (i = 0; i < 3; i++) { var b = th * 0.4 + i * 2.1; put(g, X1 + cos(b) * R * 0.6, Y1 + sin(b) * R * 0.46, 0.8, 0.8, b, function () { sil(g, [['p', [[-5, 8], [-5, -4], [5, -4], [5, 8]]], ['d', 0, -9, 4.4, 4.8], ['l', [[-4, -2], [-12, 3]], 1.8], ['l', [[4, -2], [12, 4]], 1.8]], ML.foe, ML.foeL, 1); }); g.globalAlpha = a; }
     mlArc(g, X1, Y1, R, th - 2.3, th, 1); mlArc(g, X1, Y1, R, th + PI - 2.3, th + PI, 1); if (!p.zz) { mlArc(g, X1, Y1, R * 0.66, th - 1.2, th + 0.4, 0.5); mlArc(g, X1, Y1, R * 0.66, th + PI - 1.2, th + PI + 0.4, 0.5); }
     U.frame(g, X1, Y1, th, function () { g.scale(1, 0.9); bf(g, ML.ink, [[-8, 0], [8, 0]], 2.6); bf(g, ML.st, [[-7, 0], [7, 0]], 1.5); g.save(); g.translate(7, 0); c3saber(g, R - 7, 2.3, ML.r, 1, el); g.restore(); if (!p.zz) { g.save(); g.translate(-7, 0); g.scale(-1, 1); c3saber(g, R - 7, 2.3, ML.r, 1, el); g.restore(); } });
     if (!V.lite) G.sparks(g, X1 - cos(p.a) * R * 0.5, Y1 + R * 0.7, (el * 7) % 1, Math.floor(el * 7) + k, ML.hot, { n: 5, r: 18, up: 0.6, len: 6 });      // 땅을 긁는 불티
@@ -1427,7 +1426,7 @@ two('yelena', function (id, big, B) { var S = DS.SKILLS[DS.wiUlt(id, big)], n = 
 // 8.9.32 다시 그렸다 (붓은 K.G): 사람 모습은 거두고 두 주먹으로 바꿨다. 금빛 주먹(그림판 fx-palmwind) 뒤에는 작은 해가, 똑같이 생긴 새까만 주먹 뒤에는 보랏빛 테의 검은 해가 뜬다.
 //   바닥은 반은 금빛, 반은 어둠. 번갈아 치다가 한 점에서 만나면 화면이 반은 환하게 반은 까맣게 갈라지고, 가운데로 흰 빛줄기가 화면 위 끝까지 선다. 금 간 자리는 반쪽만 빛난다
 var SE = { ink: '#2c1c08', y: '#ffd040', hot: '#fffbe0', o: '#ff9c28', k: '#08060c', kl: '#584c78', v: '#9a7cff' };
-function lone(g, C, R, ar) { sil(g, [['l', [[-4, -16], [-6, 0]], 4], ['l', [[4, -16], [7, 0]], 4], ['p', [[-10, -36], [10, -36], [6, -14], [-6, -14]]], ['d', 0, -43, 5.6, 6.6], ['l', [[-9, -34], [-17, -26], [-12, -18]], 3], ['l', [[8, -33], [14 + ar * 14, -31]], 3.2], ['d', 16 + ar * 16, -31, 4.2, 4.2]], C, R, 1.6); }
+function lone(g, C, R, ar) { [[R, 2.2], [C, 0]].forEach(function (m) { [[0, -52, 13], [-9, -34, 8], [10 + ar * 4, -38, 8]].forEach(function (q, k) { bf(g, m[0], [[q[0] * 0.5, 2], [q[0] - 3, q[1] * 0.45], [q[0] + 4, q[1] * 0.75], [q[0] + (k ? 2 : -2), q[1] - m[1]]], function (v) { return (q[2] * Math.pow(1 - v, 0.75) * (0.75 + 0.5 * sin(PI * v)) + 0.3) + m[1]; }); }); }); }      // 사람 꼴이 아니라 선 채로 타는 까만 불꽃
 var seInk = null;
 function seFist(g, G, x, y, s, R, dark, a) {      // 구워 둔 주먹 (오른쪽을 본다). 까만 쪽은 같은 그림을 한 번 어둡게 물들여 둔다
   var im = DS.blImg ? DS.blImg('fx-palmwind') : null, iw = R * 2.7, ih = iw * 117 / 157, src = im, sx = 161, sy = 182;
