@@ -12780,6 +12780,18 @@ html body #app#app .ov:is(.fv-home,.fv-fight,.fv-ask)>.sheet::after{inset:0}
 #app .fv-report .fv-score{display:flex;justify-content:space-evenly;gap:4px;margin:10px 0;padding:10px 2px;border-block:1px solid #71818977;font-size:13px;color:#ffe3a6;background:#123043}
 #app .fv-score span{color:#8deee4}
 #app .fv-score span:last-child{color:#ffba80}
+#app .fv-rescue{display:grid;grid-template-columns:auto auto;align-items:center;text-align:left;gap:3px 4px;margin:0 0 10px;width:100%;min-height:56px;padding:7px 10px;border:1px solid #65b7a7;border-radius:7px;background:linear-gradient(110deg,#154947,#102839);color:#cbf7ec;touch-action:manipulation}
+#app .fv-rescue:active{background:#316055}
+#app .fv-rescue b{color:#a4ffdf;font-size:15px}
+#app .fv-rescue small{font-size:12px}
+#app .fv-rescue :is(strong,em){font-size:13px;text-align:right;font-style:normal}
+#app .fv-rescue em{color:#ffe1a0}
+#app .fv-survivors{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin-bottom:10px;font-size:12px;color:#ccefe9;line-height:1.45}
+#app .fv-survivors b,#app .fv-survivors div:first-of-type{grid-column:1/-1;font-size:13px}
+#app .fv-survivors b{color:#ffe1a0;font-size:15px}
+#app .fv-survivors div+div{padding:3px 0;border-radius:5px;background:#194345}
+#app .fv-survivors .fv-saved{background:#294c3b;color:#ffeaab;box-shadow:inset 0 0 0 1px #dcb967}
+#app .fv-survivors .fv-fell{background:#1e2c39;color:#b2c2cc}
 #app .fv-trial{display:flex;align-items:center;justify-content:space-between;gap:4px;width:100%;min-height:46px;margin:0 0 10px;padding:6px 10px;border:1px solid #488a89;border-radius:6px;background:linear-gradient(#20474e,#132f38);color:#b3e3df;font-size:13px;touch-action:manipulation}
 #app .fv-trial b{flex-shrink:0;font-size:14px;color:#a2ffdf}
 #app .fv-trial:active{background:#315960}
