@@ -17,7 +17,7 @@ module.exports = async function (page, shot, L) {
   A(c.z.beyond === 2 && c.z.starfall === 3 && c.g.beyond > c.g.end && c.g.starfall > c.g.beyond, 'drops are 2x and 3x as likely there, and kills pay more gold than in 한빛탑 가는 길');
   // ② 지도: 두 칸이 보이고 단이 적혀 있다
   await ev(() => DS.openMenu('map')); await L.sleep(700);
-  c = await ev(() => { const o = document.querySelector('.ov'), t = id => { const el = o.querySelector('[data-zone="' + id + '"], [data-z="' + id + '"]'); return el ? el.textContent.replace(/\s+/g, ' ') : ''; }; return { b: t('beyond'), s: t('starfall'), all: o.textContent.indexOf('식장산 눈길') >= 0 && o.textContent.indexOf('대전시민천문대') >= 0, sw: o.scrollWidth <= innerWidth + 2 }; });
+  c = await ev(() => { const o = document.querySelector('.ov'), t = id => { const el = o.querySelector('[data-zone="' + id + '"], [data-z="' + id + '"]'); return el ? el.textContent.replace(/\s+/g, ' ') : ''; }; return { b: t('beyond'), s: t('starfall'), all: o.textContent.indexOf('식장산 눈길') >= 0 && o.textContent.indexOf('십만대산') >= 0, sw: o.scrollWidth <= innerWidth + 2 }; });
   A(c.all && c.sw, 'the map shows both lands (' + (c.b || '').slice(0, 30) + ' / ' + (c.s || '').slice(0, 30) + ')');
   await shot('map');
   // ③ 들어간다: 경고 뒤에 들어가고, 무리가 선다. 그림이 깨지지 않는다
@@ -26,7 +26,7 @@ module.exports = async function (page, shot, L) {
     await L.sleep(1500);
     const st = await ev(() => { const G = DS.G, sim = G.sim, en = sim.units.filter(u => u.side === 'enemy' && !u.dead); return { z: G.zone.id, en: en.length, Ls: en.length ? [Math.min(...en.map(u => u.L)), Math.max(...en.map(u => u.L))] : [], err: (window.__errs || []).length, cv: (() => { const cv = document.querySelector('canvas'); try { const x = cv.getContext('2d').getImageData(cv.width >> 1, cv.height >> 1, 1, 1).data; return x[3]; } catch (e) { return -1; } })() }; });
     A(st.z === id && st.en > 0 && st.Ls[0] >= 98, 'entered ' + id + ': ' + st.en + ' monsters around, levels ' + st.Ls.join('~') + (id === 'starfall' ? '' : '') + ' (warning: ' + (c.warn || 'none') + ')');
-    if (id === 'starfall') A(/11단/.test(c.warn), 'a 10단 party is warned before 대전시민천문대 (' + c.warn + ')');
+    if (id === 'starfall') A(/11단/.test(c.warn), 'a 10단 party is warned before 십만대산 (' + c.warn + ')');
     await shot(id);
   }
   // ④ 마을은 해밀 하나: 도담 · 가온이 없다. 그 마을의 물건은 때가 되면 해밀에 들어온다. 그 마을에 서 있던 저장은 해밀에서 깬다
