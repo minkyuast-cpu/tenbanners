@@ -832,7 +832,7 @@ function e2dwBeast(g, G, big, t) {      // 발밑이 원점, 머리가 +x
   ell(g, 20, -15, 4.4, 4.6); g.lineWidth = 1.8; g.strokeStyle = DW.ink; g.stroke(); gr = g.createRadialGradient(18.6, -16.6, 0.4, 20, -15, 4.6); gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.4, DW.bell); gr.addColorStop(1, '#9c6c10'); g.fillStyle = gr; g.fill(); disc(g, '#50380c', 20, -13, 1);
   if (G) { G.glow(g, 25, -60, 8 + 2 * sin(t * 7), '#ffe890', 0.8); G.glow(g, 20, -15, 7, DW.bell, 0.6); }
 }
-kind('dw_cloud', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 구름이 풀린 자리에 해태가 선다. 부르르 털 때 온몸이 떤다
+kind('dw_cloud', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {      // 구름이 풀린 자리에 해태가 선다. 부르르 털 때 온몸이 떤다
   var G = K.G, el = f * p.dur, a = min(1, f * 8) * min(1, (1 - f) * 5), op = X.ease(sg(el, p.t0 - 0.22, p.t0)), t = V.calmN ? 0 : el, sh = op >= 1 && !V.calmN ? sin(el * 46) * 3.6 * (1 - sg(el, p.t0 + 0.3, p.t0 + 0.5)) : 0, X1 = x + p.s * 22, z = p.sz;
   if (!(op > 0)) return; g.save(); if (G) { g.globalAlpha = 1; G.soft(g, X1, y + 10, 40 * z, '#000000', 0.35 * a, 0.3); G.glow(g, X1 + p.s * 10 * z, y - 24 * z, 46 * z, DW.b, 0.3 * a); }
   if (G && !V.lite && sh) [-5, 5].forEach(function (d) { put(g, X1 + d, y + 9, p.s * z, z * op, 0, function () { g.globalAlpha = a * 0.16; e2dwBeast(g, null, p.big, t); }); });
@@ -919,7 +919,7 @@ kind('a2dw_rain', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
 two('daewi', function (id, big, B) { reg(id, big, { motion: big ? '집채만 한 해태와 비를 부르기' : '주먹을 맞대 해태 부르기',
   cast: function (c) { con(c); var e = B[B.length - 1]; c.dw = { };
     e5fx(c, 'dw_wet', { x: c.o[0], y: c.o[1], big: big, ts: B, track: c.dw, dur: e + 2.8 });
-    c.dim(e + (big ? 0.8 : 0.15), 0.8).castPose(DW.b).sfx('chant').fx('dw_cloud', { x: c.o[0], y: c.o[1], s: c.s0, big: big, sz: big ? 1.4 : 1, t0: B[0], dur: e + 0.3 }); K.G.buzz(c, 16);
+    c.dim(0.65).castPose(DW.b).sfx('chant').fx('dw_cloud', { x: c.o[0], y: c.o[1], s: c.s0, big: big, sz: big ? 1.4 : 1, t0: B[0], dur: e + 0.3 }); K.G.buzz(c, 16);
     e5fx(c, 'dw_fists', { x: c.o[0], y: c.o[1], s: c.s0, t0: B[0], dur: B[0] + 0.1 });
     c.fx('sk2_say', { x: c.ux, y: c.uy, tid: c.u.id, lx: c.ux, ly: c.uy, T: big ? '비야 와라!' : '해태야!', s: c.s0, dur: 0.9 });
     c.at(0.16, function (c2) { if (c.e5Cut) return; c.sfx('tellTick'); c2.shake(0.08); K.G.buzz(c2, 20); }); if (big) c.at(B[0] + 0.1, function () { if (c.e5Cut) return; c.sfx('shout').fx('dw_rain', { x: c.o[0], y: c.o[1], n: c.lite ? 20 : 48, go: e - B[0] - 0.1, dur: e - B[0] + 0.7 }); }); },
@@ -2274,7 +2274,7 @@ kind('yw_pop', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
     g.globalAlpha = 1; if (f < 0.5) G.flare(g, px, py - 6, 7 * (1 - f / 0.5) + 1, YW.star, 1 - f / 0.5, j); }
   g.restore(); g.globalAlpha = 1;
 } });
-kind('yw_jump', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 땅에서 솟아 크게 휘어 넘고 다시 땅으로. 물방울이 별처럼 빛난다
+kind('yw_jump', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {      // 땅에서 솟아 크게 휘어 넘고 다시 땅으로. 물방울이 별처럼 빛난다
   var u = f, W0 = p.w, i, ang = PI * u, X1 = x - p.s * cos(ang) * W0, Y1 = y + 8 - sin(ang) * p.h, r = -0.95 + 1.9 * u, a = min(1, f * 12) * min(1, (1 - f) * 12); g.save(); g.beginPath(); g.rect(x - 220, y - 260, 440, 260 + 10); g.clip(); put(g, X1, Y1, p.s * p.z, p.z, r, function () { g.globalAlpha = 1; whaleb(g, V.calmN ? 0 : f * 12); }); g.restore(); [[-W0, sg(f, 0, 0.5)], [W0, sg(f, 0.55, 1)]].forEach(function (q) { if (!q[1] || q[1] >= 1) return; for (i = 0; i < 9; i++) { var b = -PI * (0.08 + i * 0.105), d = (12 + hs(i, 3) * 16) * p.z; g.globalAlpha = 1 - q[1]; bf(g, YW.sea, [[x + p.s * q[0] + cos(b) * 8, y + 9], [x + p.s * q[0] + cos(b) * d * (0.6 + q[1]), y + 9 + sin(b) * d * 1.9 * sin(PI * min(1, q[1] * 1.2 + 0.1))]], function (v) { return 4.4 * (1 - v); }); } }); for (i = 0; i < 10; i++) { g.globalAlpha = a * sg(f, 0.15, 0.4); var c = PI * max(0, u - 0.05 - i * 0.03); star4(g, i % 2 ? YW.star : YW.w, x - p.s * cos(c) * W0 + (hs(i, 5) - 0.5) * 18, y + 12 - sin(c) * p.h * 0.9 + (hs(i, 7) - 0.5) * 18, 4); } g.globalAlpha = 1;
 } });
 kind('yw_tail', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 꼬리가 먼저 솟아 물기둥을 세운다

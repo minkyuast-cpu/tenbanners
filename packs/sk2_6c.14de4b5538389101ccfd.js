@@ -533,7 +533,7 @@ both('frieren', function (big, S, B) {
   var last = B[B.length - 1];
   K.reg('frieren', big, { motion: big ? '숨겨 둔 마력으로 진을 여섯 펴기' : '공중에 마법진 넷을 펴고 빛살',
     cast: function (c) {
-      open(c).dim(big ? last + 2.3 : 0.35).castPose(FR.b).sfx('holy'); c.frS = c.dx < 0 ? -1 : 1;
+      open(c).dim(big ? last - 0.35 : 0.35).castPose(FR.b).sfx('holy'); c.frS = c.dx < 0 ? -1 : 1;
       c.fx('fr_floor', { x: c.ux, y: c.uy, big: big, dur: last + 1.3 });
       if (big) { c.fx('fr_aura', { x: c.ux, y: c.uy, dur: 1.05 }); c.shake(0.2).boom('shieldUp'); }
       c.light(c.ux, c.uy, 34, FR.b, 0.55, B[0] + 0.2); K.G.buzz(c, big ? [24, 40, 24, 40, 24] : 16);
@@ -559,7 +559,7 @@ both('frieren', function (big, S, B) {
         return;
       }
       if (c.frSky) { c.frSky.at = c.V.gclk; c.frSky.pin = [t.x * 16 + 8, t.y * 16 + 4]; }
-      c.fx('fr_bloom', { x: t.x, y: t.y, ring: 1, wait: 0.75, dur: 3 });
+      c.fx('p3_trace', { x: t.x, y: t.y, key: 'p3_meadow', open: 0.7, rc: '#e8f4ff', d: 0.15, dur: 3.9 }); c.fx('p3_fr_gates', { x: t.x, y: t.y, d: 0.05, dur: 3.9 });      // 그림은 sk2_3e 의 p3_ 조각
       c.boom('thunder').sfx('holy').flash(W, 0.1).wash(FR.b, 0.1, 0.8).light(t.x, t.y, 44, FR.w, 0.85, 0.6).shake(0.45).stop(0.08);
       c.burst(t.x, t.y - 0.4, [FR.w, FR.b, FR.f], 14, { spd: 100, up: 60, life: 0.6, size: 2 }); K.G.buzz(c, [80, 40, 150, 40, 120]);
       [0.2, 0.4].forEach(function (d, j) { c.at(d, function (c2) { c2.shake(0.26 - 0.08 * j); }); });

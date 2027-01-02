@@ -798,8 +798,9 @@ X.kind('d3cm_char', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
   var S = DS.SKILLS[DS.wiUlt('choemuseon', big)], B = S.beats, n = B.length;
   K.reg('choemuseon', big, { motion: big ? '화포 셋을 세워 불화살을 다섯 번' : '화포를 세워 불화살을 세 번 쏘아 올리기',
     cast: function (c) {
-      con(c); c.dim(B[n - 1] + 2.0).castPose('#ff7a2a').sfx('fire'); K.G.buzz(c, 18); c.cmShots = [];
+      con(c); c.dim(big ? 0.3 : B[n - 1] + 2.0).castPose('#ff7a2a').sfx('fire'); K.G.buzz(c, 18); c.cmShots = [];
       var a = c.cmk = { t0: c.V.gclk, B: B, big: big, side: c.dx < 0 ? -1 : 1, x0: tx(c.ux), y0: tx(c.uy + 1), x1: tx(c.cx), y1: tx(c.cy) };
+      if (big) c.fx('p3_cm_cart', { x: (c.ux + c.cx) / 2, y: Math.min(c.uy, c.cy) - 0.6, track: a, B: B, s: a.side, dur: B[n - 1] + 0.9 });
       c.fx('d3cm_scorch', { x: c.cx, y: c.cy, track: a, dur: B[n - 1] + 4.2 }); c.fx('d3cm_salvo', { x: c.ux, y: c.uy, track: a, dur: B[n - 1] + 1.2 });
       c.prime = c.fx('cm_prime', { x: c.ux, y: c.uy + 1, qx: c.cx, qy: c.cy, side: c.dx < 0 ? -1 : 1, start: B[0] - 0.5, dur: B[0] + 0.28 });
       for (var k = 0; k < n; k++) c.cmShots.push(c.fx('cm_volley', { x: c.ux, y: c.uy + 1, x1: c.cx, y1: c.cy, big: big, sd: k * 3, d: B[k] - 0.5, dur: 0.5 }));
