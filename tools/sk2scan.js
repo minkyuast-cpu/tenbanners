@@ -1,5 +1,5 @@
 // sk2 의 모든 영웅 · 두 기술을 실제 화면으로 한 번씩 돌려, 그리다 터지는 것을 찾는다 (다른 영웅의 조각을 빌려 쓰다 깨진 것을 잡는다).
-//   [ID=a,b] [SECS=3] PAGE=<…/dist/test.html> OUT=<폴더> DSF=1 W=390 H=844 node tools/shot.js tools/sk2scan.js
+//   [ID=a,b] [SHARD=1/3] [SECS=3] PAGE=<…/dist/test.html> OUT=<폴더> DSF=1 W=390 H=844 node tools/shot.js tools/sk2scan.js
 //   한 영웅에 0.2초쯤. 390명이면 서너 분. 터진 기술과 첫 오류, 조각 오류 수(skfx.stat.err)가 늘어난 기술을 적는다.
 //   기술이 부른 효과음 가운데 없는 이름도 적는다 (오류 없이 소리만 안 난다: 조건식이나 boom( ) 안에 숨은 것도 잡힌다)
 'use strict';
@@ -7,7 +7,8 @@ module.exports = async (page, shot, L, env) => {
   await L.newGame(page, { cls: 'inf', name: '훑기' }); await L.closeAll(page);
   const E = process.env, only = E.ID ? E.ID.split(',') : null, secs = +E.SECS || 3;
   const ids = await page.evaluate(() => Object.keys(DS.sk2.HERO));
-  const list = only ? ids.filter(i => only.includes(i)) : ids, bad = [], mute = [];
+  const sh = (E.SHARD || '1/1').split('/').map(Number);      // SHARD=2/3 : 셋으로 나눈 둘째 몫
+  const list = (only ? ids.filter(i => only.includes(i)) : ids).filter((x, i) => i % sh[1] === sh[0] - 1), bad = [], mute = [];
   for (let i = 0; i < list.length; i += 20) {
     const part = list.slice(i, i + 20);
     const r = await page.evaluate(([part, secs]) => {

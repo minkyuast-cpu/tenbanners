@@ -108,3 +108,30 @@ for t in sk2crest sk2ember sk2forge sk2gale sk2prism sk2silk sk2tide sk214; do P
 - `docs/sk2/GFX.md` 에 「첫 스물네 명을 검수하며 돌려보낸 까닭」을 더했다. 먼저 읽는다.
 - 붓에 새로 올라온 것: `sk2_say`(말풍선), `K.G.dust`(먼지 덩이), 그림판 `fx-palmwind` 의 자리.
 - 한 영웅에 쓰는 시간보다 결과를 본다. 지치면 눈높이가 내려간다: 열 명마다 다시 찍어 보는 것이 그것을 잡는 장치다.
+
+---
+
+# 이어받기 (8.9.47 뒤)
+
+앞선 일꾼 여섯이 도중에 멈춰, 새 일꾼 여섯이 같은 몫과 같은 가지를 이어받는다. 눈높이는 그대로다: **본보기 둘과 한 장에 나란히 놓고 8.** 빨리 끝내려고 낮추지 않는다.
+
+## 시작하는 법
+1. `git fetch origin && git checkout -B claude/fx-f<k> origin/claude/fx-f<k> && git merge origin/claude/sk2` (가지에 있던 것은 모두 `claude/sk2` 에 합쳐져 있다).
+2. 이 글 전체와 `docs/sk2/GFX.md` 를 처음부터 끝까지 읽는다. 특히 「셋째 바퀴에서 더 배운 것」.
+3. `node build.js` 뒤 GFX.md 에 적힌 본보기 둘와 제 몫에서 점수가 높은 영웅 셋을 찍어 눈을 맞춘다. 그다음 아래 차례로 간다.
+
+## 몫마다 남은 것 (앞선 일꾼의 마지막 보고에서)
+- **1**: iida 7.5 (푸른 불길이 어느 쪽으로 달려도 화면 위로 솟게 하던 중이었다. 커밋되지 않았으니 다시 한다. 땅의 자국이 유닛 발밑의 어두운 두 줄로만 보인다) → 공용 여운(`f1a_after` ~ `f1e_after`, `_field`)을 아직 쓰는 영웅을 한 명씩 제 끝내기로: denji · hisoka · elssa · itadori · shoto · 후지토라 · 핸콕 · 스모커 · 프랑키 · 호크스 · 마키 · 아르민 · 네테로 · 리커버리 걸 · 무면 라이더 · 브리엔느 · 드로고 · 오베린 · 아키 · 올라프 · 주디 · 닉 · 레오리오 · 하니 · 훈이 · 이시다 · 오리히메 · 윈리. 다 걷으면 공용 조각을 지운다.
+- **2**: 기본기를 본보기 두 줄과 한 장에 놓고 다시 매기기 (1초 번쩍하고 맨 풀밭으로 돌아가는가). 8 아래를 유명한 차례로 다시. rocket 이 세운 뒤 10초 서 있는 소환수 그림도 위아래를 보게.
+- **3**: 식은 자국이 「사방으로 뻗은 검고 뾰족한 세모」로 남는 셋(cheokjungyeong · kizaru · harry)과 같은 꼴을 쓰는 다른 영웅을 저마다 다르게. 그다음 턱걸이 여덟(krillin 기본 · harry 기본 · dende · endorsi · akaza · jinbe · koby · brook)을 8.3 으로. 방향 찍기(왼쪽 · 아래).
+- **4**: dokja 의 책과 junghyuk 의 금 간 허공을 쓰는 이 머리 위에서 비킨다 (이름표 자리) · yoruichi 의 여운을 길게 → sue · reed → namor · shuri → chopper → daenerys · joker · rukia · namora · mbaku · attuma → 본그림이 낮은 것: incredible · dash · sinbi · seolhwa · seongdol · dalma · bitna (7), mulan · genghis · blackbeard · byeol · elasti · douma · youngi · leonidas · achilles · sooyoung (7.5). youngi 의 큰 술래 인형은 화면을 많이 차지한다: 작게 하거나 그림자로.
+- **5**: **기본기의 타격 박자** (앞 바퀴는 끝내기와 여운만 붙였다). 이순신 · 세종 · 관우의 기본기와 진심 펀치를 맨 위에 놓고 62명의 기본기를 매겨, 얇은 영웅을 유명한 차례로. panda · hyunsu · gwakjaeu 7.5 는 각성도 함께. kamo 의 가시와 megumi 의 가닥은 검사만 하고 찍어 보지 않았다: 먼저 찍는다.
+- **6**: 그림을 다시 짜야 하는 다섯: beru (화면의 빛깔과 가운데로 모이는 그림자 떼) · fern (옆으로 끝까지 가는 빛살의 비) · tenten (위로 솟는 두루마리와 쏟아지는 무기) · profx (가운데로 모이는 빛) · gambit (땅에 넓게 깔리는 카드) → heiter · blackmanta · puss · byunggu · tsunade · dpool · donkey → 다시 매기지 않은 열셋 (kakashi · jiraiya · sakura · neji · magneto · orochimaru · quicksilver · himmel · denken · aura · igris · jongin · chahaein) → 다른 개발자의 열두 명 (김유신 · 장보고 · 선덕여왕 · 나폴레옹 · 항우부터).
+
+## 일하는 법에서 달라진 것
+- **보고는 다섯 명마다.** 답을 기다리지 않고 다음 영웅으로 간다.
+- 점수는 찍은 그림을 **눈으로 보고** 매긴다. 찍지 않고 매긴 점수는 보고에 「찍지 않음」이라고 적는다.
+- `tools/sk2scan.js` 는 `SHARD=1/3` · `2/3` · `3/3` 으로 나눠 함께 돌릴 수 있다 (셋이 모두 「터진 기술 0」이어야 한다). 고치는 동안에는 `ID=` 로 제 영웅만, 올리기 전에는 390명 모두.
+- 줄 가운데에 `//` 주석을 넣으면 그 뒤의 코드가 먹힌다 (문법 검사는 통과한다). 주석은 줄 끝에만.
+- 제 둘레 기술은 cast 때 `c.cx` 가 쓰는 이의 자리다. 맞은 쪽을 알려면 `c.V.vu` 에서 곁의 적을 세어 가운데를 낸다 (ran).
+- 방향 찍기에 `SIDE=U|D|L|R` 이 생겼다 (적을 그쪽에만 세움. `tools/sk2dirfilm.js` 맨 위).
