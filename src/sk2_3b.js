@@ -562,6 +562,7 @@ X.kind('b3ino_rip', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
       c.hits(function (x, y) { Q.push([x, y]); c.burst(x, y - 0.3, [INO.b, INO.w, '#8a7a5a'], c.lite ? 2 : L ? 6 : 3, { spd: 50, up: 30, life: 0.35 }); }, 6);
       if (!L) { if (Q.length) c.fx('ino_nick', { x: Q[0][0], y: Q[0][1], Q: Q, i: i, dur: 0.28 }); c.sfx('slash').shake(0.1 + 0.015 * i); K.G.buzz(c, 20); return; }
       a.end = c.V.gclk;
+      if (big) { var hs3 = c.dx < -0.05 ? -1 : 1, hx3 = a.e[0] - c.dx * 2.4, hy3 = c.dy > 0.7 ? c.uy : a.e[1] - c.dy * 2.4; c.fx('p3_ino_herd', { x: hx3, y: hy3 - 0.3, s: hs3, track: a, dur: 4.3 }); [0.3, 0.6, 0.9, 1.2].forEach(function (d) { c.at(d, function (c2) { if (!a.cancel) { c2.shake(0.14).sfx('step'); K.G.buzz(c2, 18); } }); }); }      // 그림은 sk2_3e 의 p3_ 조각
       c.fx('b3ino_rip', { x: a.e[0] - c.dx * S.len, y: a.e[1] - c.dy * S.len, track: a, ca: c.dx, sa: c.dy, len: S.len * 16, dur: 4.5 }); c.at(0.16, function (c2) { if (a.cancel) return; c2.fx('b3ino_rip', { x: a.e[0] - c.dx * S.len, y: a.e[1] - c.dy * S.len, L: 1, up: 1, track: a, ca: c.dx, sa: c.dy, len: S.len * 16, big: big, dur: 1.0 }); c2.sfx('whirl').shake(0.26); K.G.buzz(c2, [30, 30, 30, 30, 90]); });
       c.fx('ino_slam', { x: a.e[0], y: a.e[1], track: a, Q: Q, big: big, dur: 1.7 });
       c.boom('slam').sfx('slash').shake(big ? 0.4 : 0.3).stop(big ? 0.08 : 0.06).flash(INO.w, 0.07).light(a.e[0], a.e[1], 40, INO.b, 0.7, 0.45); K.G.buzz(c, [80, 40, 150]);

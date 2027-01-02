@@ -944,7 +944,7 @@ X.kind('d3cj_fin', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
         sx: -16 * sqrt(dx * dx + dy * dy), ex: moved ? 16 * (ex * cos(a) + ey * sin(a)) : -10, ey: moved ? 16 * (ey * cos(a) - ex * sin(a)) * flip : 0,
         calm: c.calm, lite: c.lite, dur: L ? big ? 0.95 : 0.9 : B[i + 1] - B[i] });
       if (!L) T.cuts.push({ x0: tx(c.cjx), y0: tx(c.cjy), x1: tx(c.u.x), y1: tx(c.u.y), t: c.V.gclk }); else { T.end = { x: tx(x), y: tx(y), t: c.V.gclk };
-        if (!T.cancel) { c.fx('d3cj_fin', { x: x, y: y, track: T, big: big, dur: 2.7 }); c.at(0.5, function (c2) { if (T.cancel) return; T.fin = c.V.gclk; c2.boom('slam').shake(0.3).stop(0.05).flash(CJ.light, 0.05).light(x, y, 44, big ? CJ.red : CJ.gold, 0.7, 0.5); K.G.buzz(c2, [60, 30, 120]); }); } }      // 끝내기: 큰 칼이 한가운데에 내리꽂힌다 (그림만, 숫자는 없다)
+        if (!T.cancel) { c.fx('d3cj_fin', { x: x, y: y, L: 0, track: T, big: big, dur: 2.7 }); c.at(0.5, function (c2) { if (T.cancel) return; T.fin = c.V.gclk; c2.boom('slam').shake(0.3).stop(0.05).flash(CJ.light, 0.05).light(x, y, 44, big ? CJ.red : CJ.gold, 0.7, 0.5); K.G.buzz(c2, [60, 30, 120]); }); } }      // 끝내기: 큰 칼이 한가운데에 내리꽂힌다 (그림만, 숫자는 없다)
       if (!L && !c.calm) c.ghost(-cos(a) * 1.2, -sin(a) * 1.2, big ? CJ.red : CJ.gold, 0.28, 0.5);
       c.cjx = c.u.x; c.cjy = c.u.y;
       c.hits(function (hx, hy) { c.burst(hx, hy, [CJ.light, CJ.gold, big ? CJ.red : '#a0b6d4'], c.lite ? 2 : L ? 6 : 4, { spd: L ? 70 : 60, up: 24, life: L ? 0.45 : 0.35 }); }, L ? 8 : 2);
