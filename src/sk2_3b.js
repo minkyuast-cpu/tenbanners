@@ -565,7 +565,7 @@ X.kind('b3ino_rip', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
       c.fx('b3ino_rip', { x: a.e[0] - c.dx * S.len, y: a.e[1] - c.dy * S.len, track: a, ca: c.dx, sa: c.dy, len: S.len * 16, dur: 4.5 }); c.at(0.16, function (c2) { if (a.cancel) return; c2.fx('b3ino_rip', { x: a.e[0] - c.dx * S.len, y: a.e[1] - c.dy * S.len, L: 1, up: 1, track: a, ca: c.dx, sa: c.dy, len: S.len * 16, big: big, dur: 1.0 }); c2.sfx('whirl').shake(0.26); K.G.buzz(c2, [30, 30, 30, 30, 90]); });
       c.fx('ino_slam', { x: a.e[0], y: a.e[1], track: a, Q: Q, big: big, dur: 1.7 });
       c.boom('slam').sfx('slash').shake(big ? 0.4 : 0.3).stop(big ? 0.08 : 0.06).flash(INO.w, 0.07).light(a.e[0], a.e[1], 40, INO.b, 0.7, 0.45); K.G.buzz(c, [80, 40, 150]);
-      if (big) { c.fx('w3_prop', { x: a.e[0] - c.dx * 2.4, y: c.dy > 0.7 ? c.uy : a.e[1] - c.dy * 2.4, track: a, key: 'p3_boar', way: 'rise', z: 0.84, dy: 15, gy: 50, gl: '#5abcf4', gr: 124, hot: 0.1, sway: 0.02, d: 0.14, dur: 3.9 }); c.at(0.16, function (c2) { c2.shake(0.2).boom('quakeHit'); }); }
+      if (big) { c.at(0.16, function (c2) { c2.shake(0.2).boom('quakeHit'); }); }
     } });
 });
 
