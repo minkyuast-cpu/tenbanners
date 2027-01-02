@@ -174,6 +174,8 @@ P.add = function (s) {
   u.gauge = u.gauge == null ? 100 : u.gauge; u.busy = this.rand() * 0.3; u.cd = {}; u.buffs = {}; u.st = {}; u.face = u.side === 'ally' ? 1 : -1;
   u.aggro = false; u.order = null; u.auto = u.auto !== false; u.dead = false; u.tags = u.tags || []; u.skills = u.skills || [];
   u.gcd = 2 + this.rand() * 2; u.seen = 0; u.acc = 0;
+  // 마존만 등장 직후 평타에 게이지를 다 쓰지 않도록 첫 무공을 일찍 연다. 난수 순서와 시전 예고는 그대로.
+  if (u.maLord) u.gcd = 0.6;
   this.units.push(u); this.byId[u.id] = u; this.place(u); this._ver++;
   this.emit({ t: 'spawn', id: u.id });
   if (u.fin === 'herald' && !this.fin && DS.FinalCtl && DS.FINAL && DS.FINAL.on) this.fin = new DS.FinalCtl(this, u);      // 2.9 마지막 싸움 (final.js): 30번의 다섯 막을 엔진 안에서 (엔진 시간 · 엔진 난수만)
