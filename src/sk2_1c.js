@@ -391,6 +391,7 @@ both(function (big) { K.reg('allmight', big, { motion: big ? '받아 내고 하�
 // 8.9.48: 점으로 찍은 얼음과 불을 거두고 다시 그렸다. 얼음은 면마다 빛이 다른 수정 기둥, 불은 구워 둔 불 혀. 조각 이름과 칸은 그대로다.
 var SH = { i: '#73eaff', iw: '#f4ffff', f: '#ff5229', fy: '#ffdc58' }, SHF = ['#e82a0c', '#ff7a1c', '#ffc04a'];
 // 얼음 기둥 한 자루 (44×130, 밑동 가운데가 (22,128)). n 으로 여섯 모양. 왼쪽은 밝은 면, 오른쪽은 깊은 면, 모서리에 흰 결
+Q.b.ice = function (n) { return shIce(n); };
 function shIce(n) { return bake('sh_ice' + n, 44, 130, function (q) { var w = 15 + 4 * hs(n, 3), m = (hs(n, 5) - 0.5) * 7, h1 = 34 + 16 * hs(n, 6), i;
   function face(P, f) { q.fillStyle = f; q.beginPath(); q.moveTo(P[0], P[1]); for (i = 2; i < P.length; i += 2) q.lineTo(P[i], P[i + 1]); q.closePath(); q.fill(); }
   face([22 - w * 0.8 - 1, 129, 22 - w - 1, h1 + 11, 21 + m, 1, 23 + m, 1, 22 + w + 1, h1 + 17, 22 + w * 0.8 + 1, 129], '#0e3566');
