@@ -1192,7 +1192,7 @@ X.kind('d3do_dial', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
   K.reg('dio', big, { motion: big ? '멈춘 시간 속에 칼과 쇠 굴대를 깔기' : '시간을 멈추고 칼을 둘레에 꽂아 두기',
     cast: function (c) {
       con(c); var a = c.dio = { kn: [], foe: [], hit: [], dir: c.dx >= 0 ? 1 : -1 }, id = c.u ? c.u.id : null;
-      c.dim(Z + 0.7).sfx('dark').castPose(DO.g).shake(0.08); K.G.buzz(c, [20, 40, 20]);
+      c.dim(Z + (big ? -0.3 : 0.7)).sfx('dark').castPose(DO.g).shake(0.08); K.G.buzz(c, [20, 40, 20]);
       c.fx('d3do_clock', { x: c.ux, y: c.uy, track: a, r: 56, hand: !big, c: C, dur: Z + 3.0 }); if (!big) c.fx('d3do_clock', { x: c.ux, y: c.uy, track: a, r: 56, top: 1, L: 1, c: C, dur: Z + 1.1 });
       c.fx('d3do_dial', { x: c.ux, y: c.uy, track: a, big: big, stop: B[0], dur: Z + 3.2 });
       c.fx('dio_knives', { x: c.ux, y: c.uy, track: a, dur: Z + 2.4 });
@@ -1207,6 +1207,7 @@ X.kind('d3do_dial', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
       c.hits(function (x, y, k) { var px = tx(x), py = tx(y) - 7, j; E.push([px, py]); sx += x; sy += y; m++; if (L) return;
         for (j = 0; j < (big ? 1 : i % 2 ? 1 : 2); j++) a.kn.push({ t: now + j * 0.05, x: px, y: py, an: i * 1.26 + k * 0.7 + j * PI, r: 20 + 3 * (i % 3) + 2 * j }); }, big ? 5 : 6);
       if (!L) { a.foe = E; if (m && a.mx == null) { a.mx = sx / m; a.my = sy / m; } c.sfx('sword').shake(0.05); K.G.buzz(c, 14); return; }
+      if (big) c.fx('p3_do_night', { x: c.ux, y: c.uy, track: a, d: 0.3, dur: 4.2 });
       a.end = now; c.fx('dio_snap', { x: c.ux, y: c.uy, E: E, s: a.dir, track: a, dur: 1.5 });
       c.hits(function (x, y) { c.burst(x, y, [DO.g, DO.st, DO.d], c.lite ? 3 : 6, { spd: 70, up: 30, life: 0.45 }); }, 8);
       c.boom(big ? 'quakeHit' : 'slash').shake(big ? 0.45 : 0.28).stop(big ? 0.09 : 0.06).flash(DO.w, big ? 0.09 : 0.06).light(c.ux, c.uy, 44, DO.g, 0.7, 0.4); K.G.buzz(c, big ? [90, 30, 160, 40, 100] : [70, 30, 120]);
@@ -1531,7 +1532,7 @@ X.kind('d3rk_bite', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
     cast: function (c) {
       con(c); var a = c.rk = {}, top = null, hp = -1;
       c.who(false, function (x, y, k, u) { if (u && u.hp > hp) { hp = u.hp; top = [x, y, u.id]; } }, 8);
-      c.dim(Z + 0.7).sfx('charge'); K.G.buzz(c, [10, 50, 10, 50, 10, 50, 10]);
+      c.dim(Z + (big ? -0.3 : 0.7)).sfx('charge'); K.G.buzz(c, [10, 50, 10, 50, 10, 50, 10]);
       if (top) c.fx('rk_mark', { x: top[0], y: top[1], tid: top[2], lx: top[0], ly: top[1], z: B[0], big: big, track: a, dur: Z + 2.9 });
       c.fx('rk_aim', { x: c.ux, y: c.uy, dir: c.dx >= 0 ? 1 : -1, big: big, track: a, dur: B[0] }); if (!c.calm) c.pose('back', B[0] - 0.05, 2);
     },
@@ -1542,7 +1543,7 @@ X.kind('d3rk_bite', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
         a.top = top || far; c.fx('rk_spear', { x: c.ux, y: c.uy, x1: a.top[0], y1: a.top[1], big: big, E: E, pull: big ? B[1] - B[0] + 0.1 : null, track: a, d: -0.1, dur: big ? B[1] - B[0] + 0.8 : 2.8 }); c.fx('d3rk_furrow', { x: c.ux, y: c.uy, x1: a.top[0], y1: a.top[1], big: big, track: a, d: -0.1, dur: Z - B[0] + 3.0 }); if (!big) a.end = c.V.gclk; }
       else a.end = c.V.gclk;
       c.hits(function (x, y) { c.burst(x, y, [RK.g, RK.l, RK.wd], c.lite ? 2 : 5, { spd: 60, up: 30, life: 0.4 }); }, 6);
-      c.boom(i ? 'slash' : 'slam').shake(L ? 0.36 : 0.26).stop(L ? 0.08 : 0.05).light(a.top ? a.top[0] : c.cx, a.top ? a.top[1] : c.cy, 40, RK.g, 0.7, 0.4); K.G.buzz(c, L ? [80, 40, 150] : [50, 20, 80]); if (L) { c.flash(RK.l, 0.06); var bt = a.top || [c.cx, c.cy]; c.fx('d3rk_bite', { x: bt[0], y: bt[1], track: a, R: big ? 54 : 48, dur: 4.6 }); c.fx('d3rk_bite', { x: bt[0], y: bt[1], L: 0, up: 1, track: a, s: c.dx < -0.05 ? -1 : 1, big: big, R: big ? 54 : 48, dur: 1.3 }); c.at(0.34, function (c2) { if (a.cancel) return; c2.boom('slam').shake(0.4).stop(0.07); K.G.buzz(c2, [90, 40, 150]); }); }
+      c.boom(i ? 'slash' : 'slam').shake(L ? 0.36 : 0.26).stop(L ? 0.08 : 0.05).light(a.top ? a.top[0] : c.cx, a.top ? a.top[1] : c.cy, 40, RK.g, 0.7, 0.4); K.G.buzz(c, L ? [80, 40, 150] : [50, 20, 80]); if (L) { c.flash(RK.l, 0.06); var bt = a.top || [c.cx, c.cy]; if (big) c.fx('w3_prop', { x: bt[0], y: bt[1], track: a, key: 'p3_rspear', way: 'fall', z: 0.84, dy: 12, gy: 56, gl: '#6ad86a', gr: 104, hot: 0.06, d: 0.62, dur: 3.9 }); c.fx('d3rk_bite', { x: bt[0], y: bt[1], track: a, R: big ? 54 : 48, dur: big ? 2.4 : 4.6 }); c.fx('d3rk_bite', { x: bt[0], y: bt[1], L: 0, up: 1, track: a, s: c.dx < -0.05 ? -1 : 1, big: big, R: big ? 54 : 48, dur: 1.3 }); c.at(0.34, function (c2) { if (a.cancel) return; c2.boom('slam').shake(0.4).stop(0.07); K.G.buzz(c2, [90, 40, 150]); }); }
     } });
 });
 
@@ -1601,7 +1602,7 @@ X.kind('d3bm_hole', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
   K.reg('bam', big, { motion: big ? '푸른 꽃잎 소용돌이와 바늘 다섯' : '검은 신수 소용돌이와 빛나는 바늘',
     cast: function (c) {
       con(c); var a = c.bm = { nd: [] };
-      c.dim(Z + 0.7).castPose(BM.b).sfx('dark').shake(0.06); K.G.buzz(c, [14, 40, 14]);
+      c.dim(Z + (big ? -0.3 : 0.7)).castPose(BM.b).sfx('dark').shake(0.06); K.G.buzz(c, [14, 40, 14]);
       c.fx('bm_vortex', { x: c.cx, y: c.cy, r: R0, big: big, track: a, dur: Z + 2.0 });
       c.fx('bm_needle', { x: c.cx, y: c.cy, r: R0, big: big, track: a, dur: Z + 2.2 });
     },
@@ -1612,6 +1613,7 @@ X.kind('d3bm_hole', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
       a.nd.push({ t: now - 0.07, o: big ? (hs(i, 3) - 0.5) * 50 : 0, r: big ? (i % 2 ? 1 : -1) * (0.12 + 0.1 * (i % 3)) : 0, big: L });
       c.hits(function (x, y) { c.burst(x, y, [BM.p, BM.w], c.lite ? 1 : 3, { spd: 50, up: 20, life: 0.35 }); }, 6);
       c.sfx(L ? 'thunder' : 'zap').shake(L ? 0.34 : 0.14).stop(L ? 0.07 : 0.02); K.G.buzz(c, L ? [70, 30, 130] : 22);
+      if (L && big) c.fx('p3_bm_gate', { x: c.cx, y: c.cy, track: a, d: 0.62, dur: 4 });
       if (L) { c.fx('d3bm_hole', { x: c.cx, y: c.cy, track: a, R: big ? 76 : 64, dur: 4.7 }); c.fx('d3bm_hole', { x: c.cx, y: c.cy, L: 1, up: 1, track: a, R: big ? 76 : 64, big: big, d: 0.14, dur: 1.25 }); c.at(0.82, function (c2) { if (a.cancel) return; c2.boom('thunder').shake(0.34).stop(0.05); K.G.buzz(c2, [70, 30, 120]); }); a.end = now; c.flash(BM.p, 0.07).light(c.cx, c.cy, 44, BM.l, 0.7, 0.4).boom('quakeHit'); }
     } });
 });
