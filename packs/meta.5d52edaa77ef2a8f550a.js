@@ -3976,6 +3976,7 @@ DS.LAPSE_TXT = {
   again: '1번 시나리오부터 다시 걷는다. 처음 깬 보상은 다시 받는다.',
   egEnd: '{g}대째의 장도 닫혔다. 32번을 다시 깨면 다음 장이 열린다.'
 };
+DS.LIN_TXT.ascHeir = ['{a}{이가} {b}의 길을 이어 혼자 11단에 올랐다.'];      // 8.9.56
 DS.LIN_TXT.lapse = ['{house}의 대가 끊기고 스무 해가 흘렀다. {a}{이가} 옛 깃발을 다시 들었다. 이야기는 처음으로 돌아갔다.'];
 DS.linAutoHeir = function (s, chId, opt) { if (DS.linEnded(s, chId)) { var lp = DS.linLapse(s, chId, opt); if (lp) return lp.evs; } return DS.linSucceed(s, chId, DS.linAutoPick(s, chId, opt), opt); };      // r35: 가문이 끊겼으면 스무 해가 흐른다 (화면 없이도 갇히지 않게)
 DS.linAutoAll = function (s) { var evs = []; DS.linVacant(s).forEach(function (ch) { evs = evs.concat(DS.linAutoHeir(s, ch.id) || []); }); return evs; };
@@ -4023,6 +4024,8 @@ DS.linAscRec = function (s, LA) {
     logE(s, 'fuseIn', q.id, rp ? rp.id : 0, { cls: g.cls, names: (LA.trio || []).slice(), asc: LA.tk });
     ins.push(q.id);
   });
+  if (rp) { rp.asT = LA.tk; if (Array.isArray(LA.repWho.asU)) rp.asU = LA.repWho.asU.slice(); }      // 8.9.56: 죽은 뒤 후계가 이을 길 (DS.ascLegacy)
+  if (rp && LA.heir) { rp.as3 = (LA.trio || []).slice(); logE(s, 'ascHeir', rp.id, LA.heirPid || 0, { asc: LA.tk }); return; }
   if (rp) { rp.as3 = (LA.trio || []).slice(); rp.asIn = ins; logE(s, 'fuse', rp.id, 0, { ids: (LA.ids || []).slice(), names: (LA.trio || []).slice(), rep: LA.repCls || '', shut: (LA.gone || []).map(function (g) { return g.cls; }), asc: LA.tk }); }
 };
 

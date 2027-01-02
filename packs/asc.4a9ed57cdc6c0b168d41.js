@@ -263,7 +263,7 @@ DS.ascDone = function (s) { return DS.persons(s).filter(function (p) { return DS
 DS.ascProg = function (s) {
   var pool = DS.ascPool(s), ready = pool.filter(function (c) { return c.L >= DS.ASC_MIN; });
   var cls = {}; ready.forEach(function (c) { cls[c.cls] = 1; });
-  return { ready: ready, pool: pool, n: Math.min(DS.ASC_N, ready.length), of: DS.ASC_N, ok: Object.keys(cls).length >= DS.ASC_N, done: DS.ascDone(s), shut: DS.fzShutList ? DS.fzShutList(s).length : 0 };
+  return { ready: ready, pool: pool, n: Math.min(DS.ASC_N, ready.length), of: DS.ASC_N, ok: Object.keys(cls).length >= DS.ASC_N, done: DS.ascDone(s), heir: DS.ascHeir(s), shut: DS.fzShutList ? DS.fzShutList(s).length : 0 };
 };
 DS.ascOk3 = function (s, keys, opt) {
   if (!(keys instanceof Array) || keys.length !== DS.ASC_N) return { ok: false, why: '10단 Lv10 가주 ' + DS.ASC_N + '명을 고른다' };
@@ -318,6 +318,40 @@ DS.ascend = function (s, keys, opt) {
   if (DS.linAscRec) { try { DS.linAscRec(s, DS.lastAsc); } catch (x) { /* 가계도 기록이 없어도 초월은 그대로 */ } }
   s.ascN = (+s.ascN || 0) + 1; (s.ascSeen = s.ascSeen && typeof s.ascSeen === 'object' && !Array.isArray(s.ascSeen) ? s.ascSeen : {})[chk.tk] = 1;      // 도감
   return rw;
+};
+
+
+
+
+DS.ascLegacy = function (s) {
+  var Lr = s && s.lin, P = Lr && Lr.P, best = null, k, p, log = Lr && Array.isArray(Lr.log) ? Lr.log : []; if (!P) return null;
+  for (k in P) { p = P[k]; if (!p || !Array.isArray(p.as3)) continue; if (p.st === 'live' && p.hand) return null; if (p.st === 'dead' && (p.seat || p.hand) && (!best || p.id > best.id || (p.d && best.d && +p.d.tm > +best.d.tm))) best = p; }
+  if (!best) return null;
+  var tk = own(DS.ASC, best.asT) ? best.asT : '';
+  if (!tk) log.forEach(function (e) { if (e && e.a === best.id && e.x && own(DS.ASC, e.x.asc)) tk = e.x.asc; });      // 8.9.56 앞의 저장: 연대기 → 흡수된 사람 → 도감
+  if (!tk) (best.asIn || []).forEach(function (id) { var q = P[id]; if (q && q.fuAt && own(DS.ASC, q.fuAt.asc)) tk = q.fuAt.asc; });
+  if (!tk) Object.keys(s.ascSeen || {}).forEach(function (x) { if (own(DS.ASC, x)) tk = x; });
+  return tk ? { p: best, tk: tk, cls: best.snap && best.snap.cls || '', name: best.ttl || best.n || '선대 맹주', ults: DS.ascUFix(best.asU) || [] } : null;
+};
+DS.ascHeir = function (s) {      // { ok, why, tk, from, L } · 이을 선대가 없으면 null
+  var w = DS.heroPs(s), h = s && s.chars && s.chars[s.hero], g = w && h && !h.down && !DS.ascOk(w) ? DS.ascLegacy(s) : null; if (!g) return null;
+  if (!h.cls || DS.CLASSES[h.cls].master || !(DS.RISE_OF && DS.RISE_OF[h.cls])) return null;
+  var cs = g.tk.split('+'), tk = g.tk; if (cs.indexOf(h.cls) < 0) { var i = Math.max(0, cs.indexOf(g.cls)); cs[i] = h.cls; tk = DS.ascKey(cs); }
+  if (!own(DS.ASC, tk)) return null;
+  var L = DS.pL(w); return { ok: L >= DS.ASC_MIN, why: L >= DS.ASC_MIN ? '' : '맹주가 10단 Lv10이 되면 할 수 있다', tk: tk, from: g.name, pid: g.p.id, L: L, ults: g.ults };
+};
+DS.ascendHeir = function (s) {
+  var H = DS.ascHeir(s); if (!H || !H.ok) return null;
+  var w = DS.heroPs(s), h = s.chars[s.hero], gen = DS.genNow(s), me = h.name || s.name || '맹주', from = { L: DS.pL(w), tier: DS.tierOfL(DS.pL(w)) }, u = null;
+  try { u = DS.ultFor(s, w); } catch (x) { u = null; }
+  var ul = [u].concat(H.ults.slice(1)).filter(DS.ascUltOk).filter(function (x, i, a) { return a.indexOf(x) === i; }).slice(0, 3);      // 제 필살기 + 선대에게 흡수된 두 사람의 것 (모르면 병과의 것 — ascUlts)
+  w.tz = 1; w.tk = H.tk; w.fz = 1; w.L = 101; w.exp = 0; w.as3 = [me]; w.asG = gen; w.asU = ul;
+  h.dae = gen; if (DS.hAdd) DS.hAdd(s, h, DS.ASC_HX); else h.hx = (+h.hx || 0) + DS.ASC_HX;
+  DS.pSync(s); if (DS.sortieFix) DS.sortieFix(s); if (DS.partySync) DS.partySync(s);
+  DS.lastAsc = { tk: H.tk, A: DS.ASC[H.tk], ults: DS.ascUlts(w), ids: ['h'], rk: 'h', repWho: w, rep: h.id, repCls: h.cls, trio: [me], names: [me], gone: [], gen: gen, from: from, hx: DS.ASC_HX, heir: H.from, heirPid: H.pid };
+  if (DS.linAscRec) { try { DS.linAscRec(s, DS.lastAsc); } catch (x) { /* 가계도 기록이 없어도 초월은 그대로 */ } }
+  s.ascN = (+s.ascN || 0) + 1; (s.ascSeen = s.ascSeen && typeof s.ascSeen === 'object' && !Array.isArray(s.ascSeen) ? s.ascSeen : {})[H.tk] = 1;
+  return w;
 };
 
 var fx0 = DS.fixSave;
