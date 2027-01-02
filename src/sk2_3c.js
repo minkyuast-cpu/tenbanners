@@ -531,10 +531,9 @@ X.kind('db_orb', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   g.save(); g.globalAlpha *= a;
   G.shadow(g, x, y + 2, R * 0.9, 0.4); G.ring(g, x, y + 6, R * (0.6 + 0.7 * ((t * 1.2) % 1)), DB.l, 0.5 * (1 - (t * 1.2) % 1), { w: 1, core: false }); G.pool(g, x, y + 4, R * 1.3, DB.w, 0.45);
   for (i = 0; i < (V.lite ? 6 : 12); i++) { an = hs(i, 4) * PI * 2 + tm * 1.5; q = (t * (0.9 + hs(i, 5)) + hs(i, 6)) % 1; G.streak(g, x + cos(an) * (R + 34 * (1 - q) + 8), cy + sin(an) * (R + 34 * (1 - q) + 8) * 0.7, x + cos(an + 0.25) * (R + 34 * (1 - q)), cy + sin(an + 0.25) * (R + 34 * (1 - q)) * 0.7, 1.3, DB.l, 0.8 * sin(PI * q)); }      // 빨려 드는 물방울
-  G.glow(g, x, cy, R * 1.5, DB.w, 0.35);
-  gr = g.createRadialGradient(x - R * 0.3, cy - R * 0.35, R * 0.05, x, cy, R); gr.addColorStop(0, '#f0faffe0'); gr.addColorStop(0.3, '#9ad0ffb0'); gr.addColorStop(0.75, '#3a86d8a0'); gr.addColorStop(0.95, '#1a4a8ad0'); gr.addColorStop(1, '#1a4a8a00'); g.fillStyle = gr; g.beginPath(); g.arc(x, cy, R, 0, PI * 2); g.fill();
+  gr = g.createRadialGradient(x, cy, R * 0.05, x, cy, R);      // 속은 비우고 테두리만 진하게: 안에 든 적이 보인다 gr.addColorStop(0, '#9ad0ff10'); gr.addColorStop(0.55, '#9ad0ff18'); gr.addColorStop(0.8, '#5aa8f060'); gr.addColorStop(0.94, '#2a6ac8e0'); gr.addColorStop(1, '#1a4a8a00'); g.fillStyle = gr; g.beginPath(); g.arc(x, cy, R, 0, PI * 2); g.fill();
   g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = DB.l; g.lineWidth = 1; for (i = 0; i < 4; i++) { an = -tm * (2 + i * 0.4) + i * 1.7; g.globalAlpha = a * 0.6; g.beginPath(); g.ellipse(x, cy, R * (0.45 + 0.13 * i), R * (0.3 + 0.1 * i), an * 0.3, an, an + 1.5); g.stroke(); } g.restore();      // 속을 도는 물결
-  G.glow(g, x - R * 0.35, cy - R * 0.4, R * 0.28, '#ffffff', 0.8); G.ring(g, x, cy, R * 0.98, DB.l, 0.5, { w: 0.9, sq: 1 });
+  G.glow(g, x - R * 0.35, cy - R * 0.4, R * 0.28, '#ffffff', 0.8); G.ring(g, x, cy, R * 0.96, DB.l, 0.85, { w: 2.2, sq: 1 });
   g.restore();
 } });
 X.kind('db_bird', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 불새: 날개를 펴며 솟고, 구슬이 김과 물보라로 터진다. 젖은 땅에서 김이 오른다
@@ -1625,8 +1624,8 @@ X.kind('c3gh_gouge', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) 
       c.fx('gh_beam', { x: c.ux, y: c.uy, track: a, ca: c.dx, sa: c.dy, len: L0 * 16 + 10, w: big ? (L ? 21 : 12) : 16, i: i, dur: big && !L ? 0.45 : 0.85 });
       c.hits(function (x, y) { c.burst(x, y - 0.2, [GH.y, GH.w, GH.o], c.lite ? 3 : 6, { spd: 70, up: 30, life: 0.45 }); }, 6);
       c.boom(L ? 'thunderBig' : 'thunder').shake(L ? 0.42 : 0.24).stop(L ? 0.08 : 0.04).flash(GH.w, L ? 0.1 : 0.05).pose('back', 0.5, 4); K.G.buzz(c, L ? [90, 30, 160, 40, 110] : [60, 30, 60]);
-      if (L && big) c.fx('w3_prop', { x: c.ux + c.dx * L0 * 0.56, y: c.dy > 0.7 ? c.uy : c.uy + c.dy * L0 * 0.56, track: a, key: 'p3_ridge', way: 'rise', z: 0.94, dy: 8, gy: 58, gl: '#ffc83a', gr: 120, hot: 0.06, em: '#ffe89a', d: 0.1, dur: 4 });      // 그림은 sk2_3e 의 p3_ 조각
-      if (L) { c.fx('c3gh_gouge', { x: c.ux, y: c.uy, track: a, ca: c.dx, sa: c.dy, len: L0 * 16 + 8, w: big ? 19 : 15, big: big, dur: 4.7 }); c.fx('c3gh_gouge', { x: c.ux, y: c.uy, L: 1, up: 1, track: a, ca: c.dx, sa: c.dy, len: L0 * 16 + 8, w: big ? 19 : 15, big: big, d: 0.06, dur: 1.2 }); c.wash(GH.y, 0.08, 0.6); [0.15, 0.3, 0.45].forEach(function (d, j) { c.at(d, function (c2) { if (!a.cancel) c2.shake(0.24 - 0.05 * j); }); });
+      if (L && big) c.fx('p3_gh_ridge', { x: c.ux, y: c.uy, track: a, ca: c.dx, sa: c.dy, len: L0 * 16 + 8, d: 0.08, dur: 4.1 });      // 산은 줄의 끝에, 구멍은 빛줄기가 지나간 줄에 (그림은 sk2_3e 의 p3_ 조각)
+      if (L) { c.fx('c3gh_gouge', { x: c.ux, y: c.uy, track: a, ca: c.dx, sa: c.dy, len: L0 * 16 + 8, w: big ? 19 : 15, big: big, dur: 4.7 }); if (big) c.fx('p3_gh_ridge', { x: c.ux, y: c.uy, up: 1, track: a, ca: c.dx, sa: c.dy, len: L0 * 16 + 8, d: 0.08, dur: 4.1 }); c.fx('c3gh_gouge', { x: c.ux, y: c.uy, L: 1, up: 1, track: a, ca: c.dx, sa: c.dy, len: L0 * 16 + 8, w: big ? 19 : 15, big: big, d: 0.06, dur: 1.2 }); c.wash(GH.y, 0.08, 0.6); [0.15, 0.3, 0.45].forEach(function (d, j) { c.at(d, function (c2) { if (!a.cancel) c2.shake(0.24 - 0.05 * j); }); });
         c.at(0.95, function (c2) { if (!a.cancel) c2.fx('sk2_say', { x: c.ux, y: c.uy, tid: c.u.id, lx: c.ux, ly: c.uy, T: '하아, 하아.', s: c.dx < -0.05 ? -1 : 1, dur: 0.9 }); }); }      // 다 쏜 뒤 숨을 몰아쉰다
     } });
 });
