@@ -382,6 +382,7 @@ X.kind('dd_bless', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
       if (!i && !big) { if (w) { c.fx('dd_ray', { x: c.ux, y: c.uy, x1: w[0], y1: w[1], dir: a.dir, track: a, dur: 1.15 }); a.A.push({ x: tx(w[0]), y: tx(w[1]) - 7, t: now + 0.2 }); } c.sfx('heal'); K.G.buzz(c, 18); return; }
       if (!a.sown) { a.sown = 1; A.forEach(function (q) { if (!a.A.some(function (o) { return Math.abs(o.x - q[0]) < 3 && Math.abs(o.y - q[1]) < 3; })) a.A.push({ x: q[0], y: q[1], t: now + q[2] }); }); }
       if (L) a.end = now + 0.5;
+      if (L && big && c.ddp) c.ddp.push(c.fx('w3_prop', { x: c.ux, y: c.uy, track: a, key: 'p3_ajisa', way: 'rise', z: 0.98, dy: 15, gy: 70, gl: '#7af0d0', gr: 128, hot: 0.08, em: '#d8fff0', sway: 0.015, d: 0.05, dur: 4.2 }));
       c.fx('dd_bless', { x: c.ux, y: c.uy, A: A, col: big, fin: L, bi: i, track: a, dur: L ? 2.0 : 1.0 });
       c.who(true, function (x, y) { c.burst(x, y - 0.5, [DD.g, DD.w], c.lite ? 1 : 2, { spd: 14, up: 36, life: 0.6 }); }, 10);
       c.sfx(L ? 'heal' : 'buff'); K.G.buzz(c, L ? [30, 20, 60] : 18); if (L) c.light(c.ux, c.uy, 40, DD.g, big ? 0.35 : 0.5, 0.6);

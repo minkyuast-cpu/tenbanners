@@ -947,7 +947,7 @@ X.kind('b3zn_roar', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   K.reg('zenitsu', big, { motion: big ? '번개가 여섯 번 오가고 하늘에서 내리꽂기' : '졸다가 번개 한 줄, 늦게 오는 천둥',
     cast: function (c) {
       var a = c.zn = { n: 0, at: [], o: [c.ux, c.uy], e: [c.ux + c.dx * 5, c.uy + c.dy * 5], ang: atan2(c.dy, c.dx) }, s = c.dx < -0.05 ? -1 : 1, lead = big ? B[0] - 0.02 : 0.28;
-      con(c); c.dim(Z + (big ? 0.9 : 1.6)).pose('sink', lead, 3); K.G.buzz(c, [8, 30, 8, 30, 8]);
+      con(c); c.dim(Z + (big ? -0.3 : 1.6)).pose('sink', lead, 3); K.G.buzz(c, [8, 30, 8, 30, 8]);
       c.fx('zn_ground', { x: c.ux, y: c.uy, track: a, ca: c.dx, sa: c.dy, len: 80, one: !big, dur: Z + (big ? 2.3 : 3.2) });
       c.fx('zn_charge', { x: c.ux, y: c.uy, track: a, s: s, dur: lead });
       if (!big) { c.fx('sk2_say', { x: c.ux, y: c.uy, tid: c.u.id, lx: c.ux, ly: c.uy, T: '쿨…', s: s, dur: 0.3 });
@@ -968,6 +968,7 @@ X.kind('b3zn_roar', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
       a.end = c.V.gclk;
       if (!big) { c.fx('zn_thunder', { x: mx, y: my, track: a, Q: Q, a: a.ang, o: a.o, e: a.e, dur: 1.4 }); c.wash('#141020', 0.08, 0.5); c.at(0.55, function (c2) { if (!a.cancel) { c2.sfx('zap').shake(0.12); K.G.buzz(c2, [10, 40, 10, 40, 10]); } }); }
       Q.forEach(function (q) { c.burst(q[0], q[1] - 0.3, [ZN.y, ZN.w], c.lite ? 3 : 7, { spd: 80, up: 30, life: 0.4 }); });
+      if (big) { c.fx('p3_zn_storm', { x: mx, y: my, track: a, d: 0.1, dur: 4.2 }); [0.7, 1.3, 1.9].forEach(function (d) { c.at(d, function (c2) { if (!a.cancel) { c2.sfx('zap').shake(0.12); K.G.buzz(c2, 18); } }); }); }
       c.fx('b3zn_fern', { x: a.o[0], y: a.o[1], a: a.ang, track: a, dur: 4.4 }); c.fx('b3zn_roar', { x: mx, y: my, a: a.ang, big: big, track: a, dur: 0.85 });
       c.boom('thunderBig').shake(big ? 0.45 : 0.34).stop(big ? 0.09 : 0.07).flash(ZN.w, 0.1).light(mx, my, 44, ZN.y, 0.8, 0.45); K.G.buzz(c, [80, 40, 150]);
       if (big) [0.15, 0.3].forEach(function (d, j) { c.at(d, function (c2) { c2.shake(0.22 - 0.08 * j); }); });
