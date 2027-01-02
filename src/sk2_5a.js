@@ -1844,6 +1844,53 @@ K.w5last = function (id, fn) { [false, true].forEach(function (big) { var sp = D
 function w5hit(c, col, pale, big) { c.flash(pale, 0.07).wash(col, 0.06, 0.7).shake(big ? 0.42 : 0.32).stop(0.06).light(c.cx, c.cy, 60, col, 0.7, 0.6); K.G.buzz(c, [80, 40, 150]); c.at(0.22, function (c2) { c2.shake(0.18); }); }
 function w5calm(c, col, pale) { c.flash(pale, 0.05).wash(col, 0.04, 0.7).shake(0.1).light(c.ux, c.uy, 60, col, 0.6, 0.6); K.G.buzz(c, [40, 30, 90]); }
 K.w5hit = w5hit; K.w5calm = w5calm;
+// ── 5번 몫의 붓 (이어받은 바퀴). 물체와 불, 금을 손으로 그린 결로 낸다. 장면은 나누지 않는다: 붓만 함께 쓰고 그림은 영웅마다 따로 짠다.
+//   rib  끝이 가늘어지는 띠 (P 는 [x, y] 여럿, wf(q) 는 반쪽 굵기, C 는 [테, 몸, 밝은 면]). glow 를 주면 빛나는 띠 [번짐, 몸, 심]
+//   crk  가지 치는 금: 굵은 줄기가 꺾이며 가늘어지고 곁가지가 난다. 한 번 구워 두고 식는다 (hot 0~1). r0 까지만 드러난다
+//   fire 겹불꽃: 밑동의 뭉친 빛, 떨어져 나가 오르는 혀, 불티. C 는 [속, 몸, 바깥]
+//   smoke 몸 있는 연기, rock 깎인 돌 한 덩이
+K.B5 = (function () {
+  var B = {}, CK = {}, TG = {}, NO = typeof document === 'undefined', max = Math.max, min = Math.min;
+  function poly(g, P, wf, grow) { var n = P.length, i, L = [], R = [], dx, dy, m, w, a, b; for (i = 0; i < n; i++) { a = P[max(0, i - 1)]; b = P[min(n - 1, i + 1)]; dx = b[0] - a[0]; dy = b[1] - a[1]; m = Math.sqrt(dx * dx + dy * dy) || 1; w = wf(i / (n - 1)); w = w > 0.02 ? w + (grow === 1.1 ? min(1.1, 0.25 + w * 0.3) : grow) : 0; if (w < 0) w = 0; L.push(P[i][0] - dy / m * w, P[i][1] + dx / m * w); R.push(P[i][0] + dy / m * w, P[i][1] - dx / m * w); }
+    g.beginPath(); g.moveTo(L[0], L[1]); for (i = 1; i < n; i++) g.lineTo(L[i * 2], L[i * 2 + 1]); for (i = n - 1; i >= 0; i--) g.lineTo(R[i * 2], R[i * 2 + 1]); g.closePath(); g.fill(); }
+  B.rib = function (g, P, wf, C, a, glow) { if (!(a > 0) || P.length < 2) return; g.save(); g.globalAlpha *= min(1, a); var A = g.globalAlpha;
+    if (glow) { g.globalCompositeOperation = 'lighter'; g.fillStyle = C[0]; g.globalAlpha = A * 0.16; poly(g, P, wf, 5); g.globalAlpha = A * 0.3; poly(g, P, wf, 2); g.globalAlpha = A * 0.9; g.fillStyle = C[1]; poly(g, P, wf, 0); g.globalAlpha = A; g.fillStyle = C[2]; poly(g, P, function (q) { return wf(q) * 0.42; }, 0); }
+    else { g.fillStyle = C[0]; poly(g, P, wf, 1.1); g.fillStyle = C[1]; poly(g, P, wf, 0); if (C[2]) { g.fillStyle = C[2]; g.translate(-0.3, -0.5); poly(g, P.map(function (q, i) { var w = wf(i / (P.length - 1)) * 0.45; return [q[0] - w, q[1] - w * 0.6]; }), function (q) { return wf(q) * 0.3; }, 0); } }
+    g.restore(); };
+  // 굽는 금: 땅의 평면에서 걷는 가지를 그리고, 놓을 때 납작하게 누른다
+  function bake(seed, n, col, lit) {
+    var S = 128, sc = 2, mk = function () { var c = document.createElement('canvas'); c.width = c.height = S * 2 * sc; var q = c.getContext('2d'); q.scale(sc, sc); q.translate(S, S); q.lineCap = 'round'; return [c, q]; }, D = mk(), H = mk(), id = 0;
+    function walk(x, y, an, len, w, dep) { var k, m = max(3, Math.round(len / 9)), s = seed * 13 + (++id) * 17, x1, y1, ww; for (k = 0; k < m; k++) { an += (hs(k, s) - 0.5) * 1.15; x1 = x + cos(an) * 9 * (0.7 + 0.6 * hs(k, s + 1)); y1 = y + sin(an) * 9 * (0.7 + 0.6 * hs(k, s + 1)); ww = w * (1 - k / m) + 0.3;
+        D[1].strokeStyle = '#0d080a'; D[1].lineWidth = ww * 2.1 + 1.4; D[1].beginPath(); D[1].moveTo(x, y); D[1].lineTo(x1, y1); D[1].stroke();
+        H[1].globalCompositeOperation = 'lighter'; H[1].strokeStyle = col; H[1].globalAlpha = 0.2; H[1].lineWidth = ww * 5 + 3; H[1].beginPath(); H[1].moveTo(x, y); H[1].lineTo(x1, y1); H[1].stroke(); H[1].globalAlpha = 0.95; H[1].lineWidth = ww * 1.35; H[1].stroke(); H[1].strokeStyle = lit; H[1].lineWidth = ww * 0.55; H[1].stroke();
+        if (dep < 2 && k > 0 && hs(k, s + 2) < 0.3) walk(x1, y1, an + (hs(k, s + 3) < 0.5 ? -1 : 1) * (0.5 + 0.6 * hs(k, s + 4)), len * (1 - k / m) * 0.6, ww * 0.62, dep + 1); x = x1; y = y1; } }
+    for (var i = 0; i < n; i++) { var an = (i + (hs(i, seed) - 0.5) * 0.9) / n * TAU; walk(cos(an) * 5, sin(an) * 5, an, 62 + 56 * hs(i, seed + 1), 2.8 + 3 * hs(i, seed + 2), 0); }
+    return [D[0], H[0]]; }
+  B.crk = function (g, x, y, R, seed, a, hot, col, lit, o) { if (NO || !(a > 0)) return; o = o || {}; var key = seed + col + (o.n || 7), c = CK[key] || (CK[key] = bake(seed, o.n || 7, col, lit || '#ffffff')), s = R * 2.1, sq = o.sq || 0.48, k = o.r0 == null ? 1 : o.r0;
+    g.save(); g.translate(x, y); g.scale(1, sq); if (o.rot) g.rotate(o.rot); g.imageSmoothingEnabled = true; if (k < 1) { g.beginPath(); g.arc(0, 0, max(0.1, R * 1.05 * k), 0, TAU); g.clip(); } g.globalAlpha *= min(1, a); g.drawImage(c[0], -s / 2, -s / 2, s, s); if (hot > 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha *= min(1, hot); g.drawImage(c[1], -s / 2, -s / 2, s, s); } g.restore(); };
+  // 불꽃 혀 한 장 (밑이 둥글고 끝이 휘는 물방울꼴, 세 겹). 밑동이 (24, 88)
+  function tongue(C) { var k = C.join(''); if (TG[k]) return TG[k]; var c = document.createElement('canvas'); c.width = 96; c.height = 192; var q = c.getContext('2d'), i, gr; q.scale(2, 2); q.globalCompositeOperation = 'lighter';
+    for (i = 0; i < 5; i++) { var s = [1.15, 1, 0.84, 0.6, 0.36][i], h = 84 * (i < 2 ? 1 : 1 - i * 0.14), w = 15 * s; gr = q.createLinearGradient(0, 88, 0, 88 - h); gr.addColorStop(0, i > 2 ? C[0] : C[1]); gr.addColorStop(0.45, i > 3 ? C[0] : i > 1 ? C[1] : C[2]); gr.addColorStop(1, 'rgba(0,0,0,0)'); q.fillStyle = gr; q.globalAlpha = [0.18, 0.4, 0.55, 0.7, 0.85][i];
+      q.beginPath(); q.moveTo(24, 91); q.bezierCurveTo(24 - w * 1.5, 90, 24 - w * 1.25, 88 - h * 0.42, 24 + w * 0.1, 88 - h * 0.66); q.bezierCurveTo(24 + w * 0.5, 88 - h * 0.8, 24 + w * 0.1, 88 - h * 0.9, 24 + w * 0.55, 88 - h); q.bezierCurveTo(24 + w * 0.95, 88 - h * 0.74, 24 + w * 1.5, 88 - h * 0.45, 24 + w * 1.12, 88 - h * 0.16); q.bezierCurveTo(24 + w * 0.9, 90, 24 + w * 0.4, 91, 24, 91); q.fill(); }
+    return (TG[k] = c); }
+  B.FIRE = ['#fff6c8', '#ffa62c', '#ff3c0a'];
+  B.fire = function (g, x, y, w, h, time, seed, a, C, n) { if (NO || !(a > 0) || !(h > 1)) return; C = C || B.FIRE; n = n || 6; var t = tongue(C), i, q, s, hh, ww, px; g.save(); g.globalCompositeOperation = 'lighter'; g.imageSmoothingEnabled = true; var A = g.globalAlpha * min(1, a);
+    var wb = min(w, h * 0.55); g.globalAlpha = A; K.G.glow(g, x, y - h * 0.12, wb * 1.1 + 3, C[2], 0.5, 0.8); K.G.glow(g, x, y - h * 0.1, wb * 0.6 + 1, C[1], 0.35, 0.9);
+    for (i = 0; i < n; i++) { s = 1.5 + 1.1 * hs(i, seed); q = (time * s + hs(i, seed + 1)) % 1; px = (i / max(1, n - 1) - 0.5) * w * 0.85 * (1 - 0.35 * q) + sin(time * 6 + i * 2.1) * w * 0.06; hh = h * (0.5 + 0.6 * hs(i, seed + 2)) * (0.45 + 0.75 * q) * (1 - 0.5 * Math.abs(i / max(1, n - 1) - 0.5)); ww = (w * 0.34 + 4) * (1.15 - 0.6 * q); g.globalAlpha = A * (q < 0.15 ? q / 0.15 : 1 - Math.pow((q - 0.15) / 0.85, 2)) * 0.8;
+      g.save(); g.translate(x + px, y - h * 0.3 * q * q); g.scale((hs(i + Math.floor(time * s + hs(i, seed + 1)), seed + 3) < 0.5 ? -1 : 1) * ww / 15, hh / 84); g.drawImage(t, -24, -88, 48, 96); g.restore(); }
+    g.restore(); };
+  B.smoke = function (g, x, y, w, H, time, seed, C, a, n) { var i, q, r, px, py, al; for (i = 0; i < n; i++) { q = (time * (0.22 + 0.16 * hs(i, seed)) + hs(i, seed + 1)) % 1; r = (7 + 12 * hs(i, seed + 2)) * (0.5 + 1.1 * q); px = x + (hs(i, seed + 3) - 0.5) * w * (0.6 + q) + sin(q * 5 + i) * 6; py = y - H * q; al = a * min(1, q * 6) * (1 - q); K.G.soft(g, px, py, r * 1.5, C[0], al * 0.9); K.G.soft(g, px - r * 0.3, py - r * 0.35, r * 0.95, C[1], al * 0.75); } };
+  B.rock = function (g, x, y, r, seed, rot, C) { C = C || ['#1a1412', '#6a5a4e', '#b09c86', '#3c302a']; var n = 7, i, P = [], an; for (i = 0; i < n; i++) { an = (i + 0.5 * hs(i, seed)) / n * TAU + (rot || 0); P.push([cos(an) * r * (0.75 + 0.4 * hs(i, seed + 1)), sin(an) * r * (0.68 + 0.34 * hs(i, seed + 2))]); }
+    g.save(); g.translate(x, y); g.lineJoin = 'round'; g.beginPath(); P.forEach(function (q) { g.lineTo(q[0], q[1]); }); g.closePath(); g.strokeStyle = C[0]; g.lineWidth = max(1, min(2.2, r * 0.22)); g.stroke(); g.fillStyle = C[1]; g.fill(); g.clip(); g.fillStyle = C[3]; g.beginPath(); g.moveTo(r * 1.3, -r * 0.5); g.lineTo(r * 0.1, r * 0.15); g.lineTo(-r * 1.3, r * 0.45); g.lineTo(-r * 1.3, r * 1.4); g.lineTo(r * 1.3, r * 1.4); g.fill(); g.fillStyle = C[2]; g.beginPath(); g.moveTo(-r * 1.2, -r * 1.2); g.lineTo(r * 0.5, -r * 1.2); g.lineTo(-r * 0.05, -r * 0.35); g.lineTo(-r * 0.8, -r * 0.05); g.fill(); g.restore(); };
+  // 물결치는 가장자리의 둥근 자리 (그림자, 물, 그을음). C 는 [바깥 번짐, 몸]
+  B.blot = function (g, x, y, R, time, seed, C, a, amp) { if (!(a > 0)) return; var i, q, r, n = 40; g.save(); g.globalAlpha *= min(1, a); K.G.soft(g, x, y, R * 1.5, C[0], 0.8, 0.5); g.fillStyle = C[1]; g.beginPath(); for (i = 0; i <= n; i++) { q = i / n * TAU; r = R * (1 + (amp || 0.1) * (sin(q * 3 + seed + time * 1.1) * 0.6 + sin(q * 7 - time * 1.7 + seed) * 0.35 + sin(q * 13 + seed * 2) * 0.3)); g.lineTo(x + cos(q) * r, y + sin(q) * r * 0.47); } g.closePath(); g.fill(); g.restore(); };
+  B.scr = function (V) { return { x0: V.cam.x, x1: V.cam.x + V.W / V.k, y0: V.cam.y, top: V.cam.y + 58 / V.k, y1: V.cam.y + V.H / V.k, w: V.W / V.k }; };      // 화면의 네 끝 (top 은 HUD 아래)
+  B.zig = function (x0, y0, x1, y1, seed, jit, n) { var P = [], i, q, dx = x1 - x0, dy = y1 - y0, L = Math.sqrt(dx * dx + dy * dy) || 1, j; n = n || 8; for (i = 0; i <= n; i++) { q = i / n; j = i && i < n ? (hs(i, seed) - 0.5) * 2 * jit : 0; P.push([x0 + dx * q - dy / L * j, y0 + dy * q + dx / L * j]); } return P; };      // 꺾이는 번개 길 (rib 로 긋는다)
+  B.drop = function (z) { return z < 0.58 ? z / 0.58 : Math.sqrt(max(0, 1 - Math.pow((z - 0.58) / 0.42, 2))); };      // 꼬리는 뾰족하고 머리는 둥근 물방울 굵기
+  B.tr = function (fn, q0, q1, n) { var P = [], i; n = n || 10; for (i = 0; i <= n; i++) P.push(fn(q0 + (q1 - q0) * i / n)); return P; };      // 길 위의 한 토막
+  B.sync = function (q, Bt, i) { if (!q) return; if (q.hits === Bt) q.hits = Bt.slice(); var j; for (j = i; j < Bt.length; j++) q.hits[j] = q.t + Bt[j] - Bt[i]; };      // 멈칫으로 밀린 만큼 남은 박자를 다시 맞춘다 (p.hits)
+  return B;
+})();
 // 장영실: 마지막 화살 뒤, 땅에 꽂힌 신기전들이 한동안 타오른다 (그을린 자리와 불티).
 kind('a5jy_stuck', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
   var G = K.G; if (!G) return; var t = f * p.dur, i, an, d, cool = 1 - u01((t - 0.9) / (p.dur - 0.9)), R = 40, n = V.lite ? 5 : 9, k = out(u01(t / 0.15)); y += 4;
