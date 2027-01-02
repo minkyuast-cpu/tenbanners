@@ -327,7 +327,7 @@ X.kind('c3hr_fling', { L: 1, ink: true, draw: function (g, p, f, time, V) {     
   if (k < 1) G.flare(g, x, y, 8, '#ffffff', 0.8, t * 8); else { G.flare(g, x1 - cos(an) * 18, y1 - sin(an) * 18, 5 + 2 * sin(time * 6), '#ffffff', 0.8 * fo, time); G.glow(g, x1 - cos(an) * 18, y1 - sin(an) * 18, 9, HR.s, 0.45 * fo); }
 } });
 // 번개 꼴로 꺾인 골 (오른쪽으로 뻗는다 · 한 번 구워 둔다): [식은 골, 너비, 반높이, 단 빛, 은빛 서리]
-var HRB = {};
+var HRB = (K.G && K.G.store ? K.G.store() : {});
 function hrBolt(len) {
   var o = HRB[len], i, W, H = 36, P, cv, q, k; if (o) return o; if (typeof document === 'undefined') return null; W = len * 1.15 + 24;
   // 꺾인 줄기 하나(갈수록 가늘다)와 잔가지 넷. [길이의 몫, 옆, 굵기]
@@ -1429,7 +1429,7 @@ X.kind('c3kr_groove', { L: 0, ink: true, draw: function (g, p, f, time, V) {
   if (h < n - 1) { j = Math.floor(h); k = h - j; x0 = tx(P[j][0] + (P[j + 1][0] - P[j][0]) * k); y0 = tx(P[j][1] + (P[j + 1][1] - P[j][1]) * k) + 6; if (!V.lite) G.sparks(g, x0, y0, (t * 9) % 1, j + (t * 9 | 0), KR.w, { n: 4, r: 12, up: 0.8, len: 4, w: 1 }); G.glow(g, x0, y0, 9, KR.y, 0.8, 0.6); }      // 원반 밑에서 갈리는 땅의 불티
 } });
 // 8.9.48 기본기의 끝내기: 금이 벌어지는 순간 집채만 한 톱날 원반이 반쯤 땅에 박힌 채 줄을 가르며 화면 끝까지 달린다. 지나간 자리에는 톱니 자국이 이 빠진 듯 난 긴 골이 남아 금빛으로 달았다 식는다
-var KRB = {};
+var KRB = (K.G && K.G.store ? K.G.store() : {});
 function krSaw() {      // 옆에서 본 큰 톱날 (한 번 구워 둔다)
   if (KRB.s) return KRB.s; if (typeof document === 'undefined') return null; var R = 62, S = 82, cv = document.createElement('canvas'), q, i, a, b, gr, n = 22; cv.width = cv.height = S * 4; q = cv.getContext('2d'); q.scale(2, 2); q.translate(S, S); q.lineJoin = 'round';
   q.shadowColor = '#ff8a10'; q.shadowBlur = 24; q.fillStyle = KR.o; q.beginPath(); for (i = 0; i < n; i++) { a = i / n * PI * 2; b = (i + 0.72) / n * PI * 2; q.lineTo(cos(a) * R * 0.93, sin(a) * R * 0.93); q.lineTo(cos(b) * R * 1.12, sin(b) * R * 1.12); } q.closePath(); q.fill(); q.shadowBlur = 0; q.strokeStyle = '#fff3b0'; q.lineWidth = 1.6; q.stroke();      // 한쪽으로 누운 톱니
