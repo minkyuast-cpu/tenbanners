@@ -489,7 +489,7 @@ both(function (big) { K.reg('leorio', big, { motion: big ? '가방에 넣은 주
 
 // ───────── 히소카 ─────────
 var HI = { p: '#ff479e', d: '#53103f', l: '#ffbfde', w: '#ffffff', y: '#ffe38a', s: '#85798e' };
-// 8.9.48 에 결을 다시 그렸다 (조각 이름과 칸은 그대로): 젤리처럼 속이 비치는 껌 줄과 방울, 윤이 나는 카드, 끝에는 껌이 커다랗게 부풀었다가 터져 바닥에 늘어붙는다
+// 8.9.48 에 결을 다시 그렸다 (조각 이름과 칸은 그대로): 말랑하게 속이 비치는 껌 줄과 방울, 윤이 나는 카드, 끝에는 껌이 커다랗게 부풀었다가 터져 바닥에 늘어붙는다
 // 줄이 늘어날수록 가늘어지고 양쪽 매듭에만 두께가 남는다. 바깥 번짐 · 깊은 분홍 · 밝은 속 · 젖은 윤기
 function hiThread(g, P, w, silk) {
   if (P.length > 2 && P.length < 7) { var S = [], i, j; for (i = 0; i < P.length - 1; i++) { var a = P[i ? i - 1 : 0], b = P[i], c = P[i + 1], d = P[min(P.length - 1, i + 2)]; for (j = 0; j < 5; j++) { var t = j / 5, u = t * t, v3 = u * t; S.push([0, 1].map(function (k) { return 0.5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * u + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * v3); })); } } S.push(P[P.length - 1]); P = S; }      // 점이 몇 없는 가닥은 매끈하게 잇는다
