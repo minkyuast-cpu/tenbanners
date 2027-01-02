@@ -634,7 +634,7 @@ X.kind('q4th_wind', { L:1, ink:true, draw:function (g,p,f,time,V) {
 } });
 both(function (big) { K.reg('thor', big, { motion: big ? '먹구름 아래 망치와 벼락 함께 튕기기' : '망치를 던져 튕기고 되받기',
   cast: function (c) {
-    open(c).dim(c.Z+0.2).castPose(TH.b).sfx('charge');
+    open(c).dim(big?c.Z+0.2:0.25).castPose(TH.b).sfx('charge');
     var q=tgt(c), lean=c.lite||c.calm;
     if (big) c.cloud=c.fx('q4th_cloud',{ x:(c.ux+q.x)/2,y:(c.uy+q.y)/2,lean:lean,wane:lean?0.45:1.3,dur:c.Z+(lean?0.27:1.7) });
     c.scar=c.fx('q4th_scar',on({ id:c.u.id,x:c.ux,y:c.uy },{ big:big,z:c.Z,dur:c.Z+2.3 }));      // 발밑의 전기와 남는 자국 (8.9.30)
@@ -656,6 +656,7 @@ both(function (big) { K.reg('thor', big, { motion: big ? '먹구름 아래 망�
       return;
     }
     c.boom('thunder').shake(big?0.34:0.23).stop(0.04).flash(W,0.06); K.G.buzz(c,40);
+    if (!big) { var tq=tgt(c); c.cutT={ get cancel() { return c.cut; }, get cut() { return c.cut; } }; c.fx('p3_trace',{ x:tq.x,y:tq.y,key:'p3_knot',track:c.cutT,cool:2.4,keep:0.25,rc:'#bfe8ff',dur:c.Z-c.T[0]+2.9 }); c.fx('w3_prop',{ x:tq.x,y:tq.y,track:c.cutT,key:'p3_mjol',way:'fall',z:0.82,dy:13,gy:50,gl:'#3aa8ff',gr:116,tilt:0.08,hot:0.14,dur:c.Z-c.T[0]+2.7 }); c.fx('p3_zap',{ x:tq.x,y:tq.y,track:c.cutT,c:'#5ac4ff',r:70,h:58,d:0.1,dur:c.Z-c.T[0]+2.4 }); c.at(0.2,function (c2) { if (!c.cut) c2.sfx('slam').shake(0.28); }); }      // 그림은 sk2_3e 의 p3_ 조각
     for (var j=1;j<=(big?6:4);j++) (function (k) {
       c.at(k*0.2+0.03,function () {
         var st=K.has(c.u,'q4th_hammer');

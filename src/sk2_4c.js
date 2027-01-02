@@ -295,7 +295,7 @@ kind('ic_edge', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {    
   K.reg('ichigo', big, { motion: big ? '검은 칼바람이 맞물려 베기' : '초승달 칼바람으로 네 번 가르기',
     cast: function (c) {
       var B = start(c, big ? '#ff3a2a' : '#ffffff', 'back'), T = B[B.length - 1], a = c.ica = { n: 0, at: [], ang: c.ang }, s = c.dx < -0.01 ? -1 : 1;
-      c.dim(T + 1.5).sfx('charge');
+      c.dim(T + (big ? 1.5 : -0.4)).sfx('charge');
       c.fx('ic_lane', { x: c.ux, y: c.uy, a: a, len: S.len, dark: big, dur: T + 2.6 });
       if (c.u) c.fx('ic_aura', { x: c.ux, y: c.uy, tid: c.u.id, lx: c.ux, ly: c.uy, a: a, s: s, dark: big, dur: T + 1.2 });
       if (c.u && !c.lite) c.fx('sk2_say', { x: c.ux, y: c.uy, tid: c.u.id, lx: c.ux, ly: c.uy, s: s, T: '벤다!', dur: Math.max(0.6, B[0] + 0.35) });
@@ -305,7 +305,8 @@ kind('ic_edge', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {    
     beat: function (c, i, L) {
       var a = c.ica || (c.ica = { n: 0, at: [], ang: c.ang }), now = c.V.gclk, B = c.S.beats, x = c.ux, y = c.uy, P = pts(c, 8).map(function (q) { return [q[0] - x, q[1] - y]; }), tilt = [-0.5, 0.55, -0.2, 0.35][i % 4], ex = x + cos(a.ang) * (S.len - 0.6), ey = y + sin(a.ang) * (S.len - 0.6);
       a.n = i + 1; a.at[i] = now; if (L) a.end = now;
-      if (L) c.fx('ic_fang', { x: ex, y: ey, a: a.ang, dark: big, d: 0.16, dur: big ? 2.1 : 1.9 });      // 끝내기의 큰 조각을 먼저 (초승달이 길 끝에 닿을 때 솟는다)
+      if (L && !big) { c.fx('p3_trace', { x: x, y: y, key: 'p3_cliff', a: a.ang, zx: (S.len * 16 + 22) / 138, track: a, cool: 2.4, keep: 0.15, em: '#9ad4ff', dur: 3.5 }); c.fx('p3_ic_fangs', { x: x, y: y, a: a.ang, len: S.len * 16, track: a, d: 0.05, dur: 2.9 }); }
+      if (L && big) c.fx('ic_fang', { x: ex, y: ey, a: a.ang, dark: big, d: 0.16, dur: big ? 2.1 : 1.9 });      // 끝내기의 큰 조각을 먼저 (초승달이 길 끝에 닿을 때 솟는다)
       c.fx('ic_moon', { x: x, y: y, a: a.ang, len: S.len, i: i, fin: L, cross: L && big, tilt: L ? 0 : tilt, dark: big, dur: L ? 0.55 : 0.46 });
       if (P.length) c.fx('ic_nick', { x: x, y: y, pts: P, a: a.ang, tilt: L ? 0 : tilt, fin: L, dark: big, dur: L ? 0.45 : 0.32 });
       c.sfx(L ? 'slam' : i % 2 ? 'swoosh' : 'slash').light(x + cos(a.ang) * 2.5, y + sin(a.ang) * 2.5, 40, big ? '#ff2a1a' : '#9ad8ff', 0.5, 0.25);

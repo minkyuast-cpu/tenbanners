@@ -329,7 +329,7 @@ kind('bt_scar', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
 } });
 [false, true].forEach(function (big) {
   K.reg('batman', big, { motion: big ? '박쥐 떼로 휩쓸고 망토로 터뜨리기' : '연막 속 표창을 망토로 터뜨리기',
-    cast: function (c) { var B = start(c, BT.y, 'sink'), G = btG(); c.dim(B[1] + 1).sfx('hf_pop');
+    cast: function (c) { var B = start(c, BT.y, 'sink'), G = btG(); c.dim(big ? B[1] + 1 : B[1] - 0.35).sfx('hf_pop');
       if (big) { c.fx('bt_sky', { x: c.ux, y: c.uy, go: B[1], dur: B[1] + 3 }); c.fx('bt_night', { x: c.ux, y: c.uy, b0: B[0], go: B[1], dur: B[1] + 0.3 }); c.sfx('dark'); }
       c.fx('bt_smoke', { tid: c.u.id, lx: c.ux, ly: c.uy, x: c.ux, y: c.uy, r: 42, thin: big ? 0.6 : 1, go: B[1], dur: B[1] + (big ? 1.2 : 2) });
       c.light(c.ux, c.uy, 26, BT.mn, 0.35, 0.3); if (G) G.buzz(c, 18); },
@@ -340,6 +340,7 @@ kind('bt_scar', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
       c.fx('bt_cape', { tid: c.u.id, lx: c.ux, ly: c.uy, x: c.ux, y: c.uy, w: big ? 104 : 72, h: big ? 58 : 40, lit: 1, hold: big ? 0.3 : 0.24, dur: big ? 0.72 : 0.6 });      // 끝내기: 큰 조각부터. 망토가 덮은 위에서 표창이 터진다
       if (P.length) c.fx('bt_pop', { x: c.ux, y: c.uy, pts: P, stag: stag, big: big, d: 0.1, dur: 0.6 + P.length * stag });
       c.fx('bt_flock', { x: c.ux, y: c.uy, n: big ? 22 : 9, d: 0.16, dur: big ? 1.7 : 1.3 });
+      if (!big) { c.fx('p3_trace', { x: c.ux, y: c.uy, key: 'p3_night', cool: 3, keep: 0.3, rc: '#ffe08a', dur: 3.5 }); c.fx('w3_prop', { x: c.ux, y: c.uy, key: 'p3_bat', way: 'bloom', z: 0.74, dy: 66, gy: 1, gl: '#ffc83a', gr: 124, sway: 0.03, d: 0.09, dur: 3 }); }      // 그림은 sk2_3e 의 p3_ 조각
       if (P.length) c.fx('bt_scar', { x: c.ux, y: c.uy, pts: P, dur: big ? 3.2 : 2.6 });
       c.boom('curse').boom('boom').sfx('swoosh').shake(big ? 0.42 : 0.28).stop(big ? 0.08 : 0.05).flash(BT.w, big ? 0.1 : 0.06).light(c.ux, c.uy, 44, BT.y, 0.75, 0.45).pose('rise', 0.4, 3);
       if (big) { c.wash(BT.y, 0.08, 0.5).ring(c.ux, c.uy + 0.3, 46, BT.y, { dur: 0.5, w: 2 }); c.at(0.2, function (c2) { c2.shake(0.22); }); if (G) G.buzz(c, [80, 40, 150, 40, 90]); }
@@ -519,14 +520,15 @@ kind('su_cross', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
 [false, true].forEach(function (big) {
   var S = DS.SKILLS[DS.wiUlt('superman', big)], T0 = (S.fall && S.fall.delay || 0) + S.beats[0], GAP = big ? S.beats[1] - S.beats[0] : 0, HGT = big ? 100 : 84;
   K.reg('superman', big, { motion: big ? '높이 올라 빛을 모아 십자로 태우기' : '하늘에서 눈빛을 내리쏘기',
-    cast: function (c) { var G = suG(); start(c, SU.r, 'rise'); c.dim(T0 + GAP + 1.2).sfx('charge'); c.at(0.04, function (c2) { c2.sfx('swoosh'); });
+    cast: function (c) { var G = suG(); start(c, SU.r, 'rise'); c.dim(big ? T0 + GAP + 1.2 : 0.2).sfx('charge'); c.at(0.04, function (c2) { c2.sfx('swoosh'); });
       c.fx('su_aim', { x: c.cx, y: c.cy, r: 40, go: T0, dur: T0 + 0.15 });
       c.fx('su_sky', { x: c.ux, y: c.uy, qx: c.cx, qy: c.cy, hgt: HGT, big: big, go: T0, hold: big ? GAP + 0.75 : 0.55, dur: T0 + (big ? GAP + 1.5 : 1.2) });
       c.light(c.cx, c.cy, 30, SU.r, 0.4, T0); if (G) G.buzz(c, big ? [14, 90, 14, 90, 14, 90, 18] : [14, 90, 18]); },
     beat: function (c, i, L) { var G = suG(), P = []; c.hits(function (hx, hy) { P.push([hx - c.cx, hy - c.cy]); }, 12);
       if (i === 0) {
         c.fx('su_ray', { x: c.cx, y: c.cy, sx: c.ux * 16 + 8, sy: c.uy * 16 + 8, hgt: HGT, big: big, w: big ? 3.4 : 2.6, r: 40, hold: big ? GAP + 0.7 : 0.5, dur: big ? GAP + 1 : 0.75 });
-        c.fx('su_melt', { x: c.cx, y: c.cy, r: big ? 38 : 34, big: big, ct: big ? GAP : null, cl: 54, dur: big ? 4.2 : 3.2 });
+        if (!big) { var sa4 = Math.atan2(c.cy - c.uy, c.cx - c.ux), sx4 = c.cx - Math.cos(sa4) * 4.4, sy4 = c.cy - Math.sin(sa4) * 4.4; c.fx('p3_trace', { x: sx4, y: sy4, key: 'p3_melt', a: sa4, zx: 0.74, open: 0.6, cool: 2.8, keep: 0.2, em: '#ffa03a', dc: '#5a3424', rc: '#ffb05a', dur: 3.7 }); c.fx('p3_su_eyes', { x: sx4, y: sy4, a: sa4, len: 142, hx: (c.ux - sx4) * 16, hy: (c.uy - sy4) * 16 - HGT, dur: 0.95 }); c.fx('w3_prop', { x: c.cx, y: c.cy, key: 'p3_slag', way: 'rise', z: 0.84, dy: 12, gy: 40, gl: '#ff5a1a', gr: 112, hot: 0.3, em: '#ffc05a', d: 0.3, dur: 3.1 }); }      // 그림은 sk2_3e 의 p3_ 조각
+        else c.fx('su_melt', { x: c.cx, y: c.cy, r: big ? 38 : 34, big: big, ct: big ? GAP : null, cl: 54, dur: big ? 4.2 : 3.2 });
         c.fx('su_blast', { x: c.cx, y: c.cy, r: big ? 44 : 40, big: big, dur: 0.6 }); if (P.length) c.fx('su_hits', { x: c.cx, y: c.cy, pts: P, big: !big, dur: 0.45 });
         c.boom('hf_laser').boom('fireRoar').shake(big ? 0.3 : 0.34).stop(0.06).flash(SU.w, 0.08).wash(SU.r, 0.07, 0.6).light(c.cx, c.cy, 44, SU.o, 0.8, 0.5);
         [0.12, 0.24, 0.36].forEach(function (t, j) { c.at(t, function (c2) { c2.shake(0.2 - 0.04 * j); }); }); if (G) G.buzz(c, big ? [60, 30, 60, 30, 60, 30, 60] : [70, 40, 120, 40, 70]);

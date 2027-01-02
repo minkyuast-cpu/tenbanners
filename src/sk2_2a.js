@@ -418,7 +418,7 @@ function tnPts(c) { var Q = []; c.hits(function (hx, hy) { Q.push([hx - c.cx, hy
 two('toni', function (id, big, B) { reg(id, big, { motion: big ? '갑옷들의 가슴 빛을 한 줄로 모으기' : '빈 갑옷을 불러 나란히 쏘기',
   cast: function (c) { con(c); var last = B[B.length - 1], P = [], G = tnG(); if (c.v) c.v.tn = { s: c.s0, big: big, qx: c.cx };
     c.who(false, function (hx, hy) { P.push([hx - c.cx, hy - c.cy]); }, 9);
-    c.dim(last + (big ? 1.4 : 0.9)).castPose(TN.cy).sfx('ready'); c.at(0.08, function (c2) { c2.sfx('swoosh'); }); if (big) c.at(0.3, function (c2) { c2.sfx('swoosh'); });
+    c.dim(last + (big ? 1.4 : -0.4)).castPose(TN.cy).sfx('ready'); c.at(0.08, function (c2) { c2.sfx('swoosh'); }); if (big) c.at(0.3, function (c2) { c2.sfx('swoosh'); });
     c.fx('tn_lock', { x: c.cx, y: c.cy, r: 40, pts: P, go: last, hot: big ? B[1] + 0.15 : last - 0.22, dur: last + 0.22 });
     c.fx('tn_squad', { x: c.o[0], y: c.o[1], qx: c.cx, qy: c.cy, s: c.s0, big: big, n: big ? 4 : 2, bt: B.slice(), dur: last + (big ? 1.35 : 0.24) });
     c.light(c.cx, c.cy, 30, TN.cy, 0.45, 0.5); if (G) G.buzz(c, 18);
@@ -429,7 +429,7 @@ two('toni', function (id, big, B) { reg(id, big, { motion: big ? '갑옷들의 �
     if (!big) {      // 기본: 셋이 한 번에
       palm(0); palm(1); src.push([ox + s * 7, oy - 3]);
       c.fx('tn_blast', { x: c.cx, y: c.cy, r: 40, dur: 0.6 }); c.fx('tn_shot', { x: c.o[0], y: c.o[1], qx: c.cx, qy: c.cy, src: src, w: 3.4, dur: 0.5 });
-      if (P.length) c.fx('tn_hits', { x: c.cx, y: c.cy, pts: P, big: 1, dur: 0.45 }); c.fx('tn_burn', { x: c.cx, y: c.cy, r: 34, dur: 3 });
+      if (P.length) c.fx('tn_hits', { x: c.cx, y: c.cy, pts: P, big: 1, dur: 0.45 }); c.fx('p3_trace', { x: c.cx, y: c.cy, key: 'p3_hexa', zx: 0.84, z: 0.84, cool: 2.6, keep: 0.12, em: '#ffb05a', rc: '#bff6ff', dur: 3.6 }); c.fx('w3_prop', { x: c.cx, y: c.cy, key: 'p3_core', way: 'bloom', z: 0.8, dy: 78, gy: 1, gl: '#3ac8ff', gr: 120, spin: 0.9, hot: 0.3, dur: 3.1 }); c.fx('p3_tn_beam', { x: c.cx, y: c.cy, d: 0.1, dur: 1 });
       c.boom('boom').sfx('thunder').shake(0.3).stop(0.06).flash(TN.w, 0.08).wash(TN.cy, 0.06, 0.5).light(c.cx, c.cy, 42, TN.cy, 0.8, 0.45).lunge(); if (G) G.buzz(c, [60, 30, 90]);
       c.at(0.25, function (c2) { c2.shake(0.14); }); bits(c, c.cx, c.cy, [TN.gold, TN.hot, TN.cy], 8); return; }
     if (!L) {      // 각성의 두 번: 왼쪽 둘이 곧게, 오른쪽 둘이 엇갈려 훑는다
@@ -771,13 +771,14 @@ kind('pt_net', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
 } });
 function ptPts(c, cx, cy) { var Q = []; c.hits(function (hx, hy) { Q.push([hx - cx, hy - cy]); }, 12); return Q; }
 two('pito', function (id, big, B) { reg(id, big, { motion: big ? '그물로 들어 올렸다 떨어뜨리기' : '줄을 한 손에 모아 휙 당기기',
-  cast: function (c) { con(c); var last = B[B.length - 1], G = ptG(); c.dim(last + 0.9).castPose(PT.web).pose('hop', 0.4, 4).sfx('swoosh');
+  cast: function (c) { con(c); var last = B[B.length - 1], G = ptG(); c.dim(last + (big ? 0.9 : -0.35)).castPose(PT.web).pose('hop', 0.4, 4).sfx('swoosh');
     c.fx('pt_floor', { x: c.o[0], y: c.o[1], r: 56, tw: B[1], sd: 3, dur: last + (big ? 0.2 : 2.6) });
     if (big) { c.fx('pt_sense', { tid: c.u.id, lx: c.ux, ly: c.uy, x: c.ux, y: c.uy, dur: 0.5 }); c.sfx('tap'); }
     c.light(c.ux, c.uy, 30, PT.gl, 0.4, 0.5); if (G) G.buzz(c, 16); },
   beat: function (c, i, L) { var o = c.o, H = marks(c), G = ptG(), P = ptPts(c, o[0], o[1]);
     if (!i) { c.sfx('arrow').fx('pt_web', { x: o[0], y: o[1], s: c.s0, Q: H.slice(0, 9), go: B[1] - B[0], dur: B[1] - B[0] + 0.32 }); if (P.length) c.fx('pt_hits', { x: o[0], y: o[1], pts: P, d: 0.14, dur: 0.34 }); c.shake(0.12).stop(0.02).pose('back', B[1] - B[0], 3); if (G) G.buzz(c, 22); c.at(B[1] - B[0] - 0.16, function (c2) { c2.sfx('hf_whip'); }); return; }
     if (big && !L) { c.sfx('whirl').sfx('swoosh').shake(0.2).stop(0.03).fx('pt_net', { x: o[0], y: o[1], r: 58, go: B[2] - B[1], dur: B[2] - B[1] + 0.3 }); if (P.length) c.fx('pt_hits', { x: o[0], y: o[1], pts: P, sd: 4, dur: 0.34 }); c.light(o[0], o[1], 40, PT.gl, 0.5, 0.3).pose('rise', B[2] - B[1] - 0.1, 5); if (G) G.buzz(c, [24, 60, 12, 90, 12, 90, 12, 90, 16]); c.at(0.32, function (c2) { c2.sfx('charge'); }); return; }
+    if (!big) { c.fx('p3_trace', { x: o[0], y: o[1], key: 'p3_splat', rc: '#ffffff', dur: 3.5 }); c.fx('w3_prop', { x: o[0], y: o[1], key: 'p3_web', way: 'bloom', z: 0.8, dy: 74, gy: 1, gl: '#8ab8e8', gr: 112, sway: 0.03, d: 0.06, dur: 3.3 }); }      // 그림은 sk2_3e 의 p3_ 조각
     c.fx('pt_slam', { x: o[0], y: o[1], r: big ? 52 : 38, big: big, dur: big ? 0.75 : 0.6 });      // 끝내기: 큰 조각부터
     if (big) c.fx('pt_floor', { x: o[0], y: o[1], r: 62, pop: 1, sd: 7, dur: 3.4 });
     c.fx('pt_ball', { x: o[0], y: o[1], r: big ? 26 : 21, dur: big ? 2.2 : 1.8 }); if (P.length) c.fx('pt_hits', { x: o[0], y: o[1], pts: P, big: 1, sd: 8, dur: 0.45 });
