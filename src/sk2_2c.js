@@ -483,7 +483,7 @@ kind('c2lk_fin', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {   
   });
 } });
 kind('lk_scar', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {      // 길에 남은 칼자국: 푸르게 달았다가 천천히 식는다. 끝에는 터진 자리
-  var G = K.G; if (!G) return; var el = f * p.dur, a = 1 - u01((el - p.dur + 1.2) / 1.2), hot = 1 - u01(el / 2.5), D = p.D, q = u01(el / (p.dur - 0.2)), i;
+  var G = K.G; if (!G) return; var el = f * p.dur, a = 1 - u01((el - p.dur + 1.2) / 1.2), hot = 1 - u01(el / 3.8), D = p.D, q = u01(el / (p.dur - 0.2)), i;
   g.save(); g.globalAlpha *= a;
   U.frame(g, x, y + 2, p.a, function () {
     G.soft(g, D / 2, 0, D * 0.7, LK.k, 1, 40 / (D * 0.7)); G.soft(g, D / 2, 0, D * 0.62, LK.k, 1, 26 / (D * 0.62)); G.soft(g, D / 2, 0, D * 0.58, LK.k, 1, 16 / (D * 0.58));
@@ -501,6 +501,21 @@ kind('lk_rise', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {    
   G.pillar(g, x, y + 4, 36 * (0.6 + 0.4 * a), h * G.out(el * 5), LK.b, a * 0.85); G.pillar(g, x, y + 4, 15 * a + 2, h * G.out(el * 5), W, a * 0.9); G.ring(g, x, y + 5, 10 + c3far(V) * G.out(el / 0.8), LK.b, max(0, 1 - el / 0.8), { w: 2.6 }); G.ring(g, x, y + 5, 10 + c3far(V) * 0.6 * G.out(el / 0.8), LK.lit, max(0, 1 - el / 0.8) * 0.7, { w: 1.4 });
   (p.pts || []).forEach(function (q, j) { var u = u01((el - 0.12 - j * 0.04) / 0.3); if (u <= 0) return; G.pillar(g, x + q[0], y + 4 + q[1], 5, 38 * G.out(u), LK.lit, a * 0.7); G.ring(g, x + q[0], y + 5 + q[1], 5 + 9 * u, LK.b, a * 0.8, { w: 1 }); });
 } });
+// 끝내기 뒤의 저녁: 화면 위에 해가 둘, 나란히 진다. 땅에는 긴 노을빛이 깔린다
+kind('a2lk_dusk', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) { var S = b0.scr(V), el = f * p.dur, a = c3env(el, p.dur, 0.35, 1.5), gr = g.createLinearGradient(0, S.y, 0, S.y + S.h); gr.addColorStop(0, '#ff9a48b0'); gr.addColorStop(0.35, '#d8505480'); gr.addColorStop(0.7, '#40286880'); gr.addColorStop(1, '#181438c0'); g.save(); g.globalAlpha = a * 0.72; g.fillStyle = gr; g.fillRect(S.x - 4, S.y - 4, S.w + 8, S.h + 8); g.restore(); } });
+kind('a2lk_suns', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G) return; var S = b0.scr(V), el = f * p.dur, a = c3env(el, p.dur, 0.35, 1.4), y0 = S.top, H = min(112, S.h * 0.34), dn = 10 * u01(el / p.dur), cx = S.x + S.w * 0.5, gr = g.createLinearGradient(0, y0 - 20, 0, y0 + H), i, t = G.t(V, time);
+  gr.addColorStop(0, '#3a2468f0'); gr.addColorStop(0.3, '#a83c60d8'); gr.addColorStop(0.62, '#ff8844a8'); gr.addColorStop(1, '#ffc06000'); g.save(); g.globalAlpha = a; g.fillStyle = gr; g.fillRect(S.x - 4, S.y - 4, S.w + 8, y0 + H - S.y + 4);
+  [[-0.17, 0.44, 17, '#fff4c8', '#ffb040'], [0.14, 0.62, 11.5, '#ffd0a0', '#ff5a38']].forEach(function (o, j) { var sx = cx + o[0] * S.w, sy = y0 + H * o[1] + dn * (j ? 1.3 : 1), r = o[2]; G.glow(g, sx, sy, r * 4.6, o[4], 0.8); G.glow(g, sx, sy, r * 2.2, o[3], 0.7); var q = g.createRadialGradient(sx - r * 0.3, sy - r * 0.35, 1, sx, sy, r); q.addColorStop(0, '#ffffff'); q.addColorStop(0.5, o[3]); q.addColorStop(1, o[4]); disc(g, q, sx, sy, r); });
+  for (i = 0; i < 7; i++) { var cy = y0 + H * (0.3 + 0.1 * i) + 4 * hs(i, 2), cw = 34 + 40 * hs(i, 3), px = S.x + ((hs(i, 4) * 1.3 + t * 0.006 * (1 + i % 3)) % 1.3 - 0.15) * S.w; g.globalAlpha = a * 0.5; G.soft(g, px, cy, cw, i % 2 ? '#5c2c60' : '#8c3c58', 1, 0.09); G.soft(g, px + 4, cy - 1.4, cw * 0.8, '#ffc888', 0.75, 0.05); }      // 길게 누운 저녁 구름
+  g.restore();
+} });
+// 각성: 고요한 힘에 돌과 흙이 스르르 떠올라 푸른 빛을 받고, 마지막에 한꺼번에 툭 내려앉는다
+kind('a2lk_rocks', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G) return; var el = f * p.dur, n = V.lite ? 7 : 15, i, t = V.calmN ? 0 : el; for (i = 0; i < n; i++) {
+    var s = i % 2 ? 1 : -1, d = -24 + (i / n) * (p.D + 44), e = s * (26 + 34 * hs(i, 3)), bx = x + cos(p.a) * d - sin(p.a) * e, by = y + 8 + sin(p.a) * d + cos(p.a) * e * 0.9, T = 0.05 + hs(i, 5) * 0.5, u = G.io((el - T) / 1.1), fall = p.dur - 0.55 + hs(i, 6) * 0.12, v = u01((el - fall) / 0.24), h = (24 + 46 * hs(i, 7)) * u * (1 - v * v) + sin(t * 2 + i) * 2 * u * (1 - v), z = 4 + 6 * hs(i, 8), a = min(1, (el - T) * 6) * (1 - u01((el - p.dur + 0.2) / 0.2)), an = i + t * (i % 3 - 1) * 0.5 * (1 - v);
+    if (!(a > 0)) continue; g.save(); g.globalAlpha *= a; G.shadow(g, bx, by, z * 1.5, 0.45 * (1 - h / 110)); G.glow(g, bx, by - h, z * 2.3, LK.b, 0.55 * u * (1 - v)); g.save(); g.translate(bx, by - h); g.rotate(an); var P = [], j; for (j = 0; j < 7; j++) P.push([cos(j * 0.9) * z * (0.75 + 0.35 * hs(j, i)), sin(j * 0.9) * z * (0.6 + 0.3 * hs(j, i + 4))]); pk(g, '#14181f', '#5a6470', P, 1.8); g.rotate(-an); poly(g, '#8c98a8', [[-z * 0.6, -z * 0.1], [-z * 0.1, -z * 0.55], [z * 0.5, -z * 0.35], [z * 0.1, z * 0.05]]); poly(g, '#dff0ff', [[-z * 0.45, -z * 0.2], [-z * 0.1, -z * 0.5], [z * 0.3, -z * 0.38], [0, -z * 0.22]]); g.restore(); if (v > 0 && v < 1) G.puff(g, bx, by, v, i, '#b8b0a0', 0.5, { n: 4, r: 11, s: 5, flat: 1 }); g.restore(); }
+} });
 two('luke', function (id, big, B) { var D = big ? 106 : 92; reg(id, big, { motion: big ? '들리는 대로 동료의 것까지 튕기기' : '눈 감고 받아 낸 뒤 두 번 긋기',
   cast: function (c) { con(c); c.lk = []; c.dim(B[1] + 0.8).castPose(LK.b).sfx('hf_laser');
     c3keep(c, 'lk', c.fx('c2lk_open', { x: c.o[0], y: c.o[1], an: c.a0, D: D, dur: B[1] + 0.45 }));
@@ -509,7 +524,7 @@ two('luke', function (id, big, B) { var D = big ? 106 : 92; reg(id, big, { motio
     K.G.buzz(c, 20); [0.16, 0.3, 0.44].forEach(function (t) { c.at(t, function (c2) { if (c.lkCut) return; c2.sfx('guard').shake(0.06); K.G.buzz(c2, 12); }); }); },
   cancel: c3cut('lk'),
   beat: function (c, i, L) { var P = [], G = K.G; c.hits(function (x, y) { P.push([(x - c.o[0]) * 16, (y - c.o[1]) * 16]); }, 6);
-    if (L) c3keep(c, 'lk', c.fx('lk_scar', { x: c.o[0], y: c.o[1], a: c.a0, D: D, dur: 2.8 }));
+    if (L) { c3keep(c, 'lk', c.fx('a2lk_dusk', { x: c.o[0], y: c.o[1], dur: big ? 4 : 3.8 })); c3keep(c, 'lk', c.fx('lk_scar', { x: c.o[0], y: c.o[1], a: c.a0, D: D, dur: 4.4 })); c3keep(c, 'lk', c.fx('a2lk_suns', { x: c.o[0], y: c.o[1], dur: big ? 4 : 3.8 })); if (big) c3keep(c, 'lk', c.fx('a2lk_rocks', { x: c.o[0], y: c.o[1], a: c.a0, D: D, dur: 3.2 })); }
     if (L) c3keep(c, 'lk', c.fx('c2lk_fin', { x: c.o[0], y: c.o[1], a: c.a0, D: D, dur: 0.8 }));
     c3keep(c, 'lk', c.fx('lk_wave', { x: c.o[0], y: c.o[1], a: c.a0, D: D, w: L ? 27 : 20, s: i ? -1 : 1, fin: L ? 1 : 0, dur: 0.55 }));
     if (P.length) c3keep(c, 'lk', c.fx('c3_nick', { x: c.o[0], y: c.o[1], pts: P, cc: LK.b, c2: LK.lit, an: c.a0 + (i ? 0.9 : -0.9), R: L ? 15 : 12, dur: 0.3 }));
