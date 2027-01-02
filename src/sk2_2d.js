@@ -163,7 +163,7 @@ kind('gh_mist', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
   for (i = 0; i < 7; i++) { d = 8 + i / 6 * (p.D - 8) * k; G.soft(g, x + ca * d, y + 6 + sa * d, 46, '#100c1c', 0.9, 0.6); G.soft(g, x + ca * d, y + 6 + sa * d, 28, '#08060e', 0.8, 0.6); }
   for (i = 0; i < 7; i++) { d = 8 + i / 6 * (p.D - 8) * k; G.soft(g, x + ca * d + sin(tt * 1.1 + i * 1.9) * 7, y + 5 + sa * d + cos(tt * 0.8 + i) * 2.4, 15 + 4 * sin(tt * 1.7 + i), '#f4f0ff', 0.5 + 0.1 * z, 0.6); G.glow(g, x + ca * d, y + 6 + sa * d, 24, GH.v, 0.2, 0.5); }
   for (i = -1; i <= 1; i += 2) G.streak(g, x - sa * i * 14, y + 6 + ca * i * 10, x + ca * p.D * k - sa * i * 14, y + 6 + sa * p.D * k + ca * i * 10, 1.3, GH.m, 0.55 * (1 - z * 0.7));
-  if (z > 0) { q = u01((t - p.go) / 2.4); for (i = 0; i < 3; i++) G.dust(g, x + ca * (20 + i * 30), y + 6 + sa * (20 + i * 30), q, i * 3 + 2, 0.6 * (1 - q * q), i === 1, ['#6c6488', '#b8b0d0', '#f4f0ff']);
+  if (z > 0) { q = u01((t - p.go) / 2.4); 
     if (p.big && !V.lite) for (i = 0; i < 7; i++) { d = sin(PI * ((t * 0.9 + hs(i, 5)) % 1)); g.globalAlpha = a * d; star4(g, i % 2 ? GH.w : GH.v, x + ca * p.D + (hs(i, 7) - 0.5) * 70, y + 8 + sa * p.D + (hs(i, 9) - 0.5) * 34, 3.2 * d); } }
   g.restore(); g.globalAlpha = 1;
 } });
@@ -203,6 +203,19 @@ kind('gh_glass', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
     g.globalAlpha = 1; if (!V.lite && i % 3 === 0) G.flare(g, x + cos(b) * d * 1.1, y - 12 + sin(b) * d * 0.9 + k * k * 30, 7 * (1 - k), W, 1 - k, b); }
   g.globalAlpha = 1;
 } });
+// 서린 소용돌이 (한 번 구워 둔다): 희고 보랏빛 나는 안개 결이 가운데로 감겨 든다
+function ghSwirl() { return b0.bake('ghSwirl', 420, 420, function (q) { var i, j; q.translate(210, 210); q.globalCompositeOperation = 'lighter'; for (i = 0; i < 90; i++) { var b = hs(i, 2) * PI * 2, r0 = 200 * (0.35 + 0.65 * hs(i, 3)), c = ['#9a88e8', '#d8ccff', '#6c58c0', '#ffffff'][i % 4], w = 3 + 15 * hs(i, 4) * hs(i, 5), P = []; for (j = 0; j <= 24; j++) { var u = j / 24, r = r0 * Math.pow(1 - u, 0.9) + 8, a = b + u * (2.4 + 1.6 * hs(i, 6)); P.push([cos(a) * r, sin(a) * r]); } [[1, 0.05], [0.5, 0.09], [0.16, 0.3]].forEach(function (m) { q.globalAlpha = m[1]; bf(q, c, P, function (v) { return w * m[0] * sin(PI * v); }); }); } q.globalAlpha = 1; q.globalCompositeOperation = 'destination-in'; var gr = q.createRadialGradient(0, 0, 90, 0, 0, 206); gr.addColorStop(0, '#000'); gr.addColorStop(1, '#0000'); q.fillStyle = gr; q.fillRect(-210, -210, 420, 420); }); }
+kind('a2gh_well', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G, im = ghSwirl(); if (!G || !im) return; var el = f * p.dur, a = min(1, el / 0.3) * (1 - u01((el - p.dur + 1.5) / 1.5)), t = V.calmN ? 0 : el, r = p.R * (0.5 + 0.5 * G.out(el / 0.6)), i; y += 6; g.save(); g.globalAlpha *= a; G.soft(g, x, y, r * 1.8, '#0a0618', 1, 0.58); G.soft(g, x, y, r * 1.4, '#0a0618', 1, 0.58);
+  for (i = 0; i < 2; i++) { g.save(); g.translate(x, y); g.scale(1, 0.58); g.rotate(t * (i ? 1.1 : 0.55) + i * 2); g.globalCompositeOperation = 'lighter'; g.imageSmoothingEnabled = true; g.globalAlpha *= i ? 0.7 : 1; var z = r * (i ? 0.66 : 1.05); g.drawImage(im, -z, -z, z * 2, z * 2); g.restore(); } G.glow(g, x, y, r * 0.35, '#ffffff', 0.35 + 0.15 * sin(t * 3), 0.6); G.ring(g, x, y, r * 0.95, GH.v, 0.5, { w: 1.4, sq: 0.58 }); g.restore();
+} });
+// 끝내기: 뽑혀 나온 넋들이 소용돌이를 타고 하늘로 솟는다. 길게 꼬리를 끄는 두건 그림자들이 서로 엇갈려 감기며 화면 위로 사라진다
+kind('a2gh_rise', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+  var G = K.G; if (!G) return; var el = f * p.dur, S = b0.scr(V), H = y - S.y + 40, n = V.lite ? 5 : p.big ? 14 : 10, i, j, t = V.calmN ? el * 0.6 : el; y += 4; var q0 = u01(el / 1.2); if (q0 < 1) G.pillar(g, x, y, 42 * (1 - q0 * 0.6), H * 1.1 * G.out(q0 * 3), GH.v, (1 - q0) * 0.7);
+  for (i = 0; i < n; i++) { var T = i * 0.13, u = (t - T) / 1.5, P = [], al, z = 0.6 + 0.5 * hs(i, 4); if (u <= 0 || u >= 1.25) continue; al = min(1, u * 5) * (1 - u01((u - 0.85) / 0.4)); function at2(v) { v = max(0, v); var b = i * 2.4 + v * (i % 2 ? 7 : -7), r = (16 + 46 * sin(PI * min(1, v * 0.8 + 0.1))) * (0.7 + 0.5 * hs(i, 5)); return [x + cos(b) * r, y - 12 - Math.pow(v, 1.35) * H + sin(b) * r * 0.28, sin(b)]; }
+    for (j = 0; j <= 12; j++) { var o = at2(u - 0.3 * (1 - j / 12)); P.push([o[0], o[1]]); } var hd = at2(u), fr = 0.62 + 0.38 * (hd[2] + 1) / 2; g.save(); g.globalCompositeOperation = 'lighter'; [[11, GH.v, 0.22], [6, '#c8b8ff', 0.4], [2, '#ffffff', 0.7]].forEach(function (m) { g.globalAlpha = al * fr * m[2]; bf(g, m[1], P, function (v) { return m[0] * v * z; }); }); g.restore(); G.glow(g, hd[0], hd[1], 22 * z, '#e8e0ff', al * fr * 0.7);
+    put(g, hd[0], hd[1] + 15 * z, (at2(u + 0.02)[0] > hd[0] ? 1 : -1) * z * 0.72, z * 0.72, 0, function () { ghWisp(g, t * 10 + i, al * fr, false); }); g.globalAlpha = 1; }
+} });
 two('ghost', function (id, big, B) { var Z = B[B.length - 1]; reg(id, big, { motion: big ? '때를 달리해 세 번 걷고 겹치기' : '적들을 걸어서 지나가기',
   cast: function (c) {
     con(c); var D = 100, o = c.o;
@@ -214,7 +227,7 @@ two('ghost', function (id, big, B) { var Z = B[B.length - 1]; reg(id, big, { mot
     var X1 = c.o[0] + cos(c.a0) * 6.2, Y1 = c.o[1] + sin(c.a0) * 6.2, Q = [];
     if (!L) { c.hits(function (x, y) { Q.push([x, y]); bits(c, x, y, [GH.w, GH.v], 2); }, 6); c.fx('gh_chill', { x: c.o[0], y: c.o[1], a: c.a0, Q: Q, i: i, dur: 0.4 }); c.sfx('dark').shake(0.13).stop(0.02).light(c.cx, c.cy, 34, GH.v, 0.5, 0.3); K.G.buzz(c, 24); return; }
     Q = marks(c).slice(0, 6);
-    if (big) c.fx('gh_glass', { x: X1, y: Y1, r: 34, dur: 1.1 });
+    var GX = c.o[0] + cos(c.a0) * 3.6, GY = c.o[1] + sin(c.a0) * 3.6; c.gh.push(c.fx('a2gh_well', { x: GX, y: GY, R: big ? 96 : 84, dur: 4.5 })); c.gh.push(c.fx('a2gh_rise', { x: GX, y: GY, big: big, dur: big ? 3.6 : 3.2 })); c.sfx('sha_soul'); if (big) c.fx('gh_glass', { x: X1, y: Y1, r: 34, dur: 1.1 });
     if (Q.length) c.fx('gh_pull', { x: X1, y: Y1, s: c.s0, Q: Q, dur: 1.0 });
     c.boom('dark').shake(big ? 0.4 : 0.3).stop(big ? 0.09 : 0.07).flash(W, 0.12).wash(GH.v, 0.08, 0.6).light(X1, Y1, 46, GH.w, 0.7, 0.5); K.G.buzz(c, [80, 40, 150]); if (big) c.sfx('iceBreak');
     Q.forEach(function (q) { bits(c, q[0], q[1], [GH.w, GH.m], c.lite ? 2 : 5); });
