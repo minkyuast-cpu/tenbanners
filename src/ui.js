@@ -1224,7 +1224,7 @@ function ascAsk(s, pick, rk, closeFn) {
   });
 }
 // 8.9.56 혼자 초월: 11단이던 선대 맹주가 죽었을 때, 뒤를 이은 맹주 한 사람
-// 8.9.81 선대에게 이어받는 기술 이름들 (제 것과 겹치는 것은 뺀다). 많으면 앞의 여덟과 「외 N개」
+// 8.9.82 선대에게 이어받는 기술 이름들 (제 것과 겹치는 것은 뺀다). 많으면 앞의 여덟과 「외 N개」
 function kitNames(ids, own) { return (ids || []).filter(function (k) { return DS.SKILLS[k] && (own || []).indexOf(k) < 0; }).map(function (k) { return DS.SKILLS[k].name; }).filter(function (n, i, a) { return a.indexOf(n) === i; }); }
 function kitLine(ns) { return ns.length > 8 ? ns.slice(0, 8).join(', ') + ' 외 ' + (ns.length - 8) + '개' : ns.join(', '); }
 function heirKit(s, H) { var ch = s.chars[s.hero]; return kitNames(H.kit, DS.charSkills({ cls: ch.cls, L: 100 }).concat([DS.ASC[H.tk].sk])); }

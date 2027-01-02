@@ -31,7 +31,7 @@ s=mk();D.ascend(s,trio(s));const P=s.lin.P[hero(s).pid];P.hand=1;P.seat=s.hero;c
 for(const cls of ['inf','cav','fly','mar','pike','arc','cle','mon','mag','sha']){const q=mk();D.ascend(q,trio(q));die(q);hero(q).cls=cls;up(q,100);const h=D.ascHeir(q);A.ok(h&&h.ok&&h.tk.split('+').includes(cls)&&D.ASC[h.tk],cls);A.ok(D.ascendHeir(q));}
 // 셋이 하는 초월은 그대로
 s=mk();const c0=D.charList(s).length;A.ok(D.ascend(s,trio(s)));A.equal(D.charList(s).length,c0-2);A.equal(D.lastAsc.gone.length,2);
-// ── 8.9.81 선대가 죽기 전에 쓰던 기술을 모두 이어받는다 ──
+// ── 8.9.82 선대가 죽기 전에 쓰던 기술을 모두 이어받는다 ──
 const sks=q=>D.charSkills(hero(q)),has=(q,L,m)=>L.forEach(k=>A.ok(sks(q).includes(k),(m||'')+' 빠진 기술 '+k)),ten=c=>D.charSkills({cls:c,L:100});
 for(const cls of ['inf','cav','fly','mar','pike','arc','cle','mon','mag','sha']){      // 같은 병과 · 짝 안의 병과 · 짝 밖의 병과
   const q=mk();A.ok(D.ascend(q,trio(q)));const was=sks(q).slice();A.ok(was.length>=8);die(q);hero(q).cls=cls;up(q,100);const own=ten(cls),h=D.ascHeir(q);A.ok(h.kit.length>=was.length-1,cls);

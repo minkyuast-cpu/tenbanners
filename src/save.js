@@ -327,7 +327,7 @@ DS.fixSave = function (s) {
     if (m.nc != null && !(own(DS.CLASSES, m.nc) && !DS.CLASSES[m.nc].master)) delete m.nc;      // 2.2.0: 받은 가문 병과
     delete m.gm;
     if (m.asU != null) { var mu = m.tz && DS.ascUFix ? DS.ascUFix(m.asU) : null; if (mu) m.asU = mu; else delete m.asU; }
-    if (m.asK != null) { if (m.tz && DS.ascKFix && Array.isArray(m.asK)) m.asK = DS.ascKFix(m.asK) || []; else delete m.asK; }      // 8.9.81: 선대에게 이어받은 기술      // 2.28.3: 하나가 되기 전 세 사람의 필살기
+    if (m.asK != null) { if (m.tz && DS.ascKFix && Array.isArray(m.asK)) m.asK = DS.ascKFix(m.asK) || []; else delete m.asK; }      // 8.9.82: 선대에게 이어받은 기술      // 2.28.3: 하나가 되기 전 세 사람의 필살기
     if (m.as3 != null) { if (Array.isArray(m.as3) && m.tz) m.as3 = m.as3.slice(0, 3).map(function (x) { return String(x == null ? '' : x).slice(0, 16); }); else delete m.as3; }      // 2.28.0: 초월한 셋의 이름
     if (m.fu3 != null) { if (Array.isArray(m.fu3) && m.fz) m.fu3 = m.fu3.slice(0, 3).map(function (x) { return String(x == null ? '' : x).slice(0, 16); }); else delete m.fu3; }      // 2.2.9: 합일한 셋의 이름 (대표 가주에게만)
     mid = Math.max(mid, m.id);

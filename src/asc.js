@@ -238,7 +238,7 @@ DS.ascSkills = function (ch) {
   // 7.4.0 (주인의 말: 「10단 맹주의 기술들은 모두 가지고 올라오도록」): 대표가 10단까지 쓰던 기술을 하나도 잃지 않는다
   return [A.sk].concat(DS.ascUlts(ch).map(DS.ascUltSk).filter(Boolean), DS.charSkills(base), DS.ascKFix(ch.asK) || []).filter(function (id, i, a) { return id && a.indexOf(id) === i; });      // asK = 선대 맹주에게 이어받은 기술 (맨 뒤)
 };
-// ── 8.9.81 선대의 기술: 11단 맹주가 죽은 뒤 후계가 다시 11단이 되면, 선대가 죽기 전에 쓰던 기술을 모두 이어받는다 (주인의 말: 「다시 11단되면 죽기전의 기술들을 가지고 갈 수 있게」) ──
+// ── 8.9.82 선대의 기술: 11단 맹주가 죽은 뒤 후계가 다시 11단이 되면, 선대가 죽기 전에 쓰던 기술을 모두 이어받는다 (주인의 말: 「다시 11단되면 죽기전의 기술들을 가지고 갈 수 있게」) ──
 //   asK = 제 것이 아닌 선대의 기술 이름들 (11단 기술 · 기술이 된 필살기 xu_ · 10단까지의 기술). 사람(ps · m) · 가문 줄 · 가계도(P)에 asU 와 나란히 남고, 대를 이어 쌓인다
 DS.ASC_KMAX = 40;
 var KSET = null;
@@ -401,7 +401,7 @@ if (fx0) DS.fixSave = function (s0) {
   var r = fx0.apply(this, arguments), z = r && r.ascSeen;
   if (r && z != null) { if (typeof z !== 'object' || Array.isArray(z)) delete r.ascSeen; else { for (var k in z) if (!own(DS.ASC, k)) delete z[k]; else z[k] = 1; } }
   if (r) r.ascN = Math.max(0, Math.round(+r.ascN || 0)) || undefined;
-  if (r) try { DS.ascKBack(r); DS.ascStamp(r); DS.pSync(r); } catch (x) { if (DS.DEBUG) throw x; }      // 8.9.81
+  if (r) try { DS.ascKBack(r); DS.ascStamp(r); DS.pSync(r); } catch (x) { if (DS.DEBUG) throw x; }      // 8.9.82
   return r;
 };
 // 봇 · 시험용: 셋을 골라 차례로

@@ -942,7 +942,7 @@ DS.pSyncRow = function (ch, b, vac) {      // vac: 맹주 가문이 아닌 빈 �
   b.L = DS.pL(b); ch.L = b.L; ch.exp = +b.exp || 0; ch.Ls = ch.L;
   if (DS.ascOk(b)) ch.tk = b.tk; else delete ch.tk;      // 2.28.0: 가문 줄은 11단 가주의 짝을 비춘다
   if (ch.tk && Array.isArray(b.asU)) ch.asU = b.asU.slice(); else delete ch.asU;      // 2.28.3: 하나가 되기 전 세 사람의 필살기
-  if (ch.tk && Array.isArray(b.asK)) ch.asK = b.asK.slice(); else delete ch.asK;      // 8.9.81: 선대 맹주에게 이어받은 기술
+  if (ch.tk && Array.isArray(b.asK)) ch.asK = b.asK.slice(); else delete ch.asK;      // 8.9.82: 선대 맹주에게 이어받은 기술
 };
 DS.pSync = function (s) {
   if (!s || !s.chars) return s;
