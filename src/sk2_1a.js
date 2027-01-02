@@ -274,7 +274,7 @@ function stOf(V, p, name) { var w = V.vu && V.vu[p.tid], u = w && w.u; if (u && 
 function now(V, p) { var w = V.vu && V.vu[p.tid]; return p.dur ? p.t : 0; }
 var F = U.follow; Q.b = { poly: poly, col: col, box: box, ball: ball, ring: ring, at: at, star: star, band: band, env: env, bolt: bolt, open: open, tgt: tgt, on: on, bang: bang, chips: chips, both: both, stOf: stOf, bake: bake, stamp: stamp, grad: grad, tongue: tongue, prop: prop, line2: line2, warm: warm, tail: tail };
 // 겨눈 줄의 끝: 쓰는 이에서 맞은 적 가운데 가장 먼 이의 조금 바깥까지 (픽셀). 맞은 이가 없으면 기술의 길이. 기술이 남긴 자국은 이 끝이나 줄 위에 둔다
-function tail(c, more) { var d = 0, x0 = c.o ? c.o[0] : c.ux, y0 = c.o ? c.o[1] : c.uy; c.hits(function (x, y) { d = max(d, (x - x0) * cos(c.a0) + (y - y0) * sin(c.a0)); }, 10); return (d > 0.5 ? d : c.S.len || 4) * 16 + (more == null ? 22 : more); }
+function tail(c, more) { var d = 0, z = c.a0 == null ? c.ang : c.a0, x0 = c.o ? c.o[0] : c.ux, y0 = c.o ? c.o[1] : c.uy; c.hits(function (x, y) { d = max(d, (x - x0) * cos(z) + (y - y0) * sin(z)); }, 10); return (d > 0.5 ? d : c.S.len || 4) * 16 + (more == null ? 22 : more); }
 // 그림판 하나를 밑변 가운데에 맞춰 세운다 (zx · zy 크기, a 진하기, r 기울기). 아래는 테두리 있는 굵은 선
 function prop(g, c, x, y, zx, zy, a, r) { if (!c || !(a > 0) || !zx || !zy) return; g.save(); g.globalAlpha *= min(1, a); g.translate(x, y); if (r) g.rotate(r); g.scale(zx, zy); g.imageSmoothingEnabled = true; g.drawImage(c, -c.bw / 2, -c.bh, c.bw, c.bh); g.restore(); }
 function line2(q, P, w, dk, c, hi) { [[dk, w + 3], [c, w], [hi, w * 0.3]].forEach(function (L, n) { if (!L[0]) return; q.strokeStyle = L[0]; q.lineWidth = L[1]; q.beginPath(); for (var i = 0; i < P.length; i += 2) q.lineTo(P[i] - (n > 1 ? w * 0.22 : 0), P[i + 1]); q.stroke(); }); }
