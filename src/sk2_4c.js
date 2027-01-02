@@ -295,7 +295,7 @@ kind('ic_edge', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {    
   K.reg('ichigo', big, { motion: big ? '검은 칼바람이 맞물려 베기' : '초승달 칼바람으로 네 번 가르기',
     cast: function (c) {
       var B = start(c, big ? '#ff3a2a' : '#ffffff', 'back'), T = B[B.length - 1], a = c.ica = { n: 0, at: [], ang: c.ang }, s = c.dx < -0.01 ? -1 : 1;
-      c.dim(T + (big ? 1.5 : -0.4)).sfx('charge');
+      c.dim(T + 1.5).sfx('charge');
       c.fx('ic_lane', { x: c.ux, y: c.uy, a: a, len: S.len, dark: big, dur: T + 2.6 });
       if (c.u) c.fx('ic_aura', { x: c.ux, y: c.uy, tid: c.u.id, lx: c.ux, ly: c.uy, a: a, s: s, dark: big, dur: T + 1.2 });
       if (c.u && !c.lite) c.fx('sk2_say', { x: c.ux, y: c.uy, tid: c.u.id, lx: c.ux, ly: c.uy, s: s, T: '벤다!', dur: Math.max(0.6, B[0] + 0.35) });
@@ -305,8 +305,7 @@ kind('ic_edge', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {    
     beat: function (c, i, L) {
       var a = c.ica || (c.ica = { n: 0, at: [], ang: c.ang }), now = c.V.gclk, B = c.S.beats, x = c.ux, y = c.uy, P = pts(c, 8).map(function (q) { return [q[0] - x, q[1] - y]; }), tilt = [-0.5, 0.55, -0.2, 0.35][i % 4], ex = x + cos(a.ang) * (S.len - 0.6), ey = y + sin(a.ang) * (S.len - 0.6);
       a.n = i + 1; a.at[i] = now; if (L) a.end = now;
-      if (L && !big) { c.fx('p3_trace', { x: x, y: y, key: 'p3_cliff', a: a.ang, zx: (S.len * 16 + 22) / 138, track: a, cool: 2.4, keep: 0.15, em: '#9ad4ff', dur: 3.5 }); c.fx('p3_ic_fangs', { x: x, y: y, a: a.ang, len: S.len * 16, track: a, d: 0.05, dur: 2.9 }); }
-      if (L && big) c.fx('ic_fang', { x: ex, y: ey, a: a.ang, dark: big, d: 0.16, dur: big ? 2.1 : 1.9 });      // 끝내기의 큰 조각을 먼저 (초승달이 길 끝에 닿을 때 솟는다)
+      if (L) c.fx('ic_fang', { x: ex, y: ey, a: a.ang, dark: big, d: 0.16, dur: big ? 2.1 : 1.9 });      // 끝내기의 큰 조각을 먼저 (초승달이 길 끝에 닿을 때 솟는다)
       c.fx('ic_moon', { x: x, y: y, a: a.ang, len: S.len, i: i, fin: L, cross: L && big, tilt: L ? 0 : tilt, dark: big, dur: L ? 0.55 : 0.46 });
       if (P.length) c.fx('ic_nick', { x: x, y: y, pts: P, a: a.ang, tilt: L ? 0 : tilt, fin: L, dark: big, dur: L ? 0.45 : 0.32 });
       c.sfx(L ? 'slam' : i % 2 ? 'swoosh' : 'slash').light(x + cos(a.ang) * 2.5, y + sin(a.ang) * 2.5, 40, big ? '#ff2a1a' : '#9ad8ff', 0.5, 0.25);
@@ -500,7 +499,7 @@ kind('rk_snow', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) { if 
   K.reg('rukia', big, { motion: big ? '하얀 원에서 달까지 얼리고 깨뜨리기' : '하얀 원을 그려 기둥으로 얼리기',
     cast: function (c) { start(c, '#ffffff', 'spin'); c.sfx('frost').sfx('hf_blade'); var x = c.cx, y = c.cy; c.rkA = [c.fx('rk_circle', { x: x, y: y, R: R, hit: Z, dur: Z + 0.5 }), c.fx('rk_moon', { x: x, y: y, R: R, hit: Z, dur: Z + BR + 1.6 })]; K.G.buzz(c, 12); },
     cancel: function (c) { (c.rkA || []).forEach(function (o) { if (o) o.dur = 0; }); },
-    beat: function (c) { var x = c.cx, y = c.cy; c.fx('rk_pillar', { x: x, y: y, R: R, big: big, brk: BR, dur: BR + 1.8 }); c.fx('rk_snow', { x: x, y: y, dur: 5 }); c.sfx('iceShot').boom('quakeHit').shake(0.34).stop(0.07).flash('#eaf8ff', 0.06).light(x, y, 44, '#cfeaff', 0.8, 0.8); K.G.buzz(c, [60, 30, 60]);
+    beat: function (c) { var x = c.cx, y = c.cy; K.F4.under(c, c.fx('rk_pillar', { x: x, y: y, R: R, big: big, brk: BR, dur: BR + 1.8 }), BR + 0.35); c.fx('rk_snow', { x: x, y: y, dur: 5 }); c.sfx('iceShot').boom('quakeHit').shake(0.34).stop(0.07).flash('#eaf8ff', 0.06).light(x, y, 44, '#cfeaff', 0.8, 0.8); K.G.buzz(c, [60, 30, 60]);
       c.at(BR, function (c2) { c2.sfx('iceBreak').boom('hf_ice').shake(0.44).stop(0.07).flash('#ffffff', 0.05); K.G.buzz(c, [80, 40, 150]); }); },
     zone: function (c) { c.fx('rk_ice', { x: c.cx, y: c.cy, R: R, dur: S.zone.dur + 0.4 }); } });
 });
@@ -561,8 +560,8 @@ kind('c4ym_ash', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {   
     cast: function (c) { var B = start(c, '#ff6a1a', 'sink'), e = B[B.length - 1]; c.sfx('fire'); c.ymAll = [c.fx('c4ym_sword', { x: c.ux, y: c.uy, s: c.dx < -0.01 ? -1 : 1, hit: B[0], dur: e + 0.15 })]; if (big) c.at(e - 0.5, function (c2) { if (c.ymX) return; for (var k = 0; k < 2; k++) c.ymAll.push(c2.fx('c4ym_wall', { x: c.ux, y: c.uy, inward: 1, back: !k, L: k, R: 84, n: 5, dur: 0.52 })); c2.sfx('charge'); }); K.G.buzz(c, 14); },
     cancel: function (c) { c.ymX = 1; (c.ymAll || []).forEach(function (o) { if (o) o.dur = 0; }); },
     beat: function (c, i, L) { var P = w4pts(c, 10), k; c.ymAll = c.ymAll || [];
-      if (L) { c.ymAll.push(c.fx('c4ym_pillar', { x: c.ux, y: c.uy, big: big, dur: big ? 1.45 : 1.15 })); c.fx('c4ym_scar', { x: c.ux, y: c.uy, dur: big ? 4.6 : 4 }); c.fx('c4ym_ash', { x: c.ux, y: c.uy, dur: big ? 5 : 4.2 }); }
-      if (!(big && L)) for (k = 0; k < 2; k++) c.ymAll.push(c.fx('c4ym_wall', { x: c.ux, y: c.uy, back: !k, L: k, R: RR[Math.min(2, i)], n: i, dur: 0.72 })); c.fx('c4ym_hit', { x: c.ux, y: c.uy, pts: P, fin: L, dur: L ? 1.3 : 0.8 });
+      if (L) { c.ymAll.push(K.F4.under(c, c.fx('c4ym_pillar', { x: c.ux, y: c.uy, big: big, dur: big ? 1.45 : 1.15 }), 0.5)); c.fx('c4ym_scar', { x: c.ux, y: c.uy, dur: big ? 4.6 : 4 }); c.fx('c4ym_ash', { x: c.ux, y: c.uy, dur: big ? 5 : 4.2 }); }
+      if (!(big && L)) for (k = 0; k < 2; k++) c.ymAll.push(c.fx('c4ym_wall', { x: c.ux, y: c.uy, back: !k, L: k, R: RR[Math.min(2, i)], n: i, dur: 0.72 })); if (!(big && L)) K.F4.under(c, c.ymAll[c.ymAll.length - 1], 0.3); c.fx('c4ym_hit', { x: c.ux, y: c.uy, pts: P, fin: L, dur: L ? 1.3 : 0.8 });
       c.boom(L ? 'fireRoar' : 'fire').shake(L ? 0.5 : 0.22).stop(L ? 0.09 : 0.03).light(c.ux, c.uy, 50, '#ff7a1a', 0.9, L ? 1 : 0.3); K.G.buzz(c, L ? [80, 40, 150] : 26); if (L) c.boom('quakeHit').flash('#ffb04a', 0.05); } });
 });
 
@@ -712,7 +711,7 @@ kind('mb_fist', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {    
     cast: function (c) { start(c, '#c8a060', 'rise'); c.sfx('charge'); c.mbO = { x: c.ux, y: c.uy, s: c.dx < -0.01 ? -1 : 1 }; var o = c.mbO; c.mbA = [c.fx('mb_peak', { x: o.x, y: o.y, at: B, big: big, dur: e + 4 })]; c.at(e - FL, function (c2) { if (c2.mbX) return; var z = c2.fx('mb_club', { x: o.x, y: o.y, hx: o.x * 16 + 8 + o.s * 22, hy: o.y * 16 + 12, s: o.s, big: big, fl: FL, dur: FL + 1.35 }); c2.mbA.push(z); c2.sfx('whirl'); }); K.G.buzz(c, 14); },
     cancel: function (c) { c.mbX = 1; (c.mbA || []).forEach(function (o) { if (o) o.dur = 0; }); },
     beat: function (c, i, L) { var o = c.mbO; if (!L) { c.fx('mb_roar', { x: c.ux, y: c.uy, n: i, pts: w4pts(c, 8), dur: 0.75 }); c.sfx('hf_roar').boom('shout').pose('shake', 0.3, 2).shake(0.26).stop(0.04); K.G.buzz(c, [30, 20, 30]); return; }
-      c.fx('mb_slab', { x: o.x, y: o.y, hx: o.x * 16 + 8 + o.s * 22, hy: o.y * 16 + 12, big: big, dur: 3.4 }); c.sfx('slam').boom('quakeHit').shake(0.45).stop(0.08).flash('#fff4d8', 0.07).light(o.x + o.s, o.y, 44, '#ffd88a', 0.8, 0.5); K.G.buzz(c, [80, 40, 150]); c.at(0.3, function (c2) { c2.sfx('cav_stomp').shake(0.2); }); c.who(true, function (x, y, n, u) { c.fx('mb_fist', { x: x, y: y, tid: u && u.id, lx: x, ly: y, dur: 2.4 }); }, 6); } });
+      c.fx('mb_slab', { x: o.x, y: o.y, hx: o.x * 16 + 8 + o.s * 22, hy: o.y * 16 + 12, big: big, dur: 3.4 }); c.sfx('slam').boom('quakeHit').shake(0.45).stop(0.08).flash('#fff4d8', 0.07).light(o.x + o.s, o.y, 44, '#ffd88a', 0.8, 0.5); K.G.buzz(c, [80, 40, 150]); c.at(0.3, function (c2) { c2.sfx('cav_stomp').shake(0.2); }); c.who(true, function (x, y, n, u) { K.F4.under(c, c.fx('mb_fist', { x: x, y: y, tid: u && u.id, lx: x, ly: y, dur: 2.4 }), 0.7); }, 6); } });
 });
 
 // ───────── 슈리 · 빛으로 그린 육각 판과 두 손의 대포 ─────────
