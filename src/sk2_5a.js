@@ -502,7 +502,7 @@ both('yisunsin', function (big) { var B = S('yisunsin', big).beats, L = B[B.leng
   function px(q) { return [q[0] * 16 + 8, q[1] * 16 + 8]; }
   function each(c, fn) { (c.ysAll || []).forEach(function (o) { if (o) fn(o); }); }
   return { motion: big ? '판옥선과 거북선을 불러 함께 쏘기' : '거북선을 불러 줄을 따라 쏘기',
-    cast: function (c) { open(c, '#7ac0e8', big ? L + 0.9 : L - 0.4, 'water'); var s = c.dx < -0.01 ? -1 : 1; var mid = c.tiles[Math.min(c.tiles.length - 1, 2)] || [c.ux + s * 2, c.uy];
+    cast: function (c) { open(c, '#7ac0e8', L - 0.4, 'water'); var s = c.dx < -0.01 ? -1 : 1; var mid = c.tiles[Math.min(c.tiles.length - 1, 2)] || [c.ux + s * 2, c.uy];
       // 배 뒤에 다른 부대가 있으면 체력 막대를 위해 함대를 땅의 겹으로 내린다.
       var layer = 1;
       for (var id in c.V.vu) {
@@ -531,6 +531,7 @@ both('yisunsin', function (big) { var B = S('yisunsin', big).beats, L = B[B.leng
       c.shot = c.fx('ys_shot', { x: c.ux, y: c.uy, a: c.ang, len: c.tiles.length * 16, pts: T, fin: last2, big: big, dur: last2 ? (big ? 2.6 : 2.2) : 1.1 }); (c.ysAll = c.ysAll || []).push(c.shot);
       if (last2) (c.ysAll = c.ysAll || []).push(c.fx('ys_float', { x: c.ux, y: c.uy, a: c.ang, len: c.tiles.length * 16, big: big, dur: 4 }));
       c.sfx('water'); c.boom(last2 ? 'quakeHit' : 'boom');
+      if (last2 && big) { var yn = c.tiles[Math.min(c.tiles.length - 1, 2)] || [c.ux, c.uy]; c.ysAll.push(c.fx('p3_trace', { x: c.ux, y: c.uy, key: 'p3_sea', a: c.ang, zx: (c.tiles.length * 16 + 18) / 196, z: 1.1, dur: 4 }), c.fx('p3_ys_fleet', { x: yn[0], y: c.dy > 0.7 ? c.uy + 0.3 : yn[1], c: c, d: 0.05, dur: 3.9 })); }
       if (last2 && !big) { var ym = c.tiles[Math.min(c.tiles.length - 1, 2)] || [c.ux, c.uy]; c.ysAll.push(c.fx('p3_trace', { x: c.ux, y: c.uy, key: 'p3_sea', a: c.ang, zx: (c.tiles.length * 16 + 12) / 196, dur: 3.5 }), c.fx('w3_prop', { x: ym[0], y: c.dy > 0.7 ? c.uy + 0.3 : ym[1], key: 'p3_turtle', way: 'rise', z: 0.76, dy: 12, gy: 50, gl: '#5ac0f0', gr: 118, hot: 0.08, sway: 0.025, sink: 40, d: 0.06, dur: 3.24 })); }      // 그림은 sk2_3e 의 p3_ 조각
       if (last2) { c.shake(big ? 0.45 : 0.32).stop(big ? 0.09 : 0.06).flash('#eaffff', big ? 0.1 : 0.07); c.sfx('thunder'); K.G.buzz(c, [80, 40, 150]); }
       else { c.shake(0.16).stop(0.03); K.G.buzz(c, 26); } },
@@ -1009,7 +1010,7 @@ both('sejong',function(big){var Bt=S('sejong',big).beats;
     cast:function(c){
       var V=c.V, span=V.W/V.k||160, x=c.ux*16+8-V.cam.x,y=c.uy*16+8-V.cam.y;
       var book=c.book={big:big,beats:Bt,marks:{},pieces:[]};
-      open(c,sjGold,big?Bt[Bt.length-1]+2.4:0.1,'chant'); book.cast=c.v&&c.v.cast;
+      open(c,sjGold,big?Bt[Bt.length-1]-0.4:0.1,'chant'); book.cast=c.v&&c.v.cast;
       c.readBeat=sjRead;
       var gap=Math.max(50,Math.min(span-50,x+9*c.dx))-x;
       book.pieces.push(c.fx('sj_ink',{x:c.cx,y:c.cy,book:book,dur:Bt[Bt.length-1]+4.2}));      // 여는 장면: 겨눈 자리에 먹이 번지고 활자가 놓인다
@@ -1027,6 +1028,7 @@ both('sejong',function(big){var Bt=S('sejong',big).beats;
       c.sfx('runeTick').sfx('slash');if(!c.calm)c.shake(0.14);c.stop(0.03);K.G.buzz(c,24);
       var pts=[];c.hits(function(tx,ty){pts.push([tx*16+8,ty*16+8]);},12);
       book.pieces.push(c.fx('sj_stamp',{x:c.cx,y:c.cy,book:book,back:i%2===1,pts:pts,dur:0.6}));
+      if(last2&&big)book.pieces.push(c.fx('p3_sj_sphere',{x:c.cx,y:c.cy,book:book,d:0.05,dur:3.95}),c.fx('p3_sj_rays',{x:c.cx,y:c.cy,book:book,d:0.3,dur:3.6}));
       if(last2&&!big)book.pieces.push(c.fx('w3_prop',{x:c.cx,y:c.cy,key:'p3_hangul',way:'rise',z:0.86,dy:22,gy:60,gl:'#ffc83a',gr:122,hot:0.12,dur:3.6}),c.fx('p3_sj_rays',{x:c.cx,y:c.cy,book:book,d:0.2,dur:3.4}));
       if(last2)book.pieces.push(c.fx('sj_line',{x:c.cx,y:c.cy,book:book,ids:ids,dur:2.2}));
       ids.forEach(function(id,j){
