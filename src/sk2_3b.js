@@ -944,7 +944,7 @@ function znFern(hot) {
     (hot ? [['#ff9a10', 1.8, 0.16], ['#ffd23a', 0.5, 0.95], ['#ffffff', -0.4, 1]] : [['#0c0a06', 0.5, 0.62], ['#3a2c18', -0.9, 0.5]]).forEach(function (L) { if (hot) q.globalCompositeOperation = 'lighter'; q.strokeStyle = L[0]; q.globalAlpha = L[2]; S.forEach(function (s) { q.lineWidth = Math.max(0.35, s[4] * (L[0] === '#ffffff' ? 0.4 : hot ? 1 : 0.62) + Math.max(0, L[1]) * Math.min(1, s[4])); q.beginPath(); q.moveTo(s[0], s[1]); q.lineTo(s[2], s[3]); q.stroke(); }); }); });
 }
 X.kind('b3zn_fern', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
-  var G = K.G; if (!G || p.track.cancel) return; var t = f * p.dur, tm = V.calmN ? 0 : time, al = u01((p.dur - t) / 0.9), hot = 1 - u01((t - 0.3) / 0.9), k = V.calmN ? 1 : out(u01(t / 0.25)), fl = hs(Math.floor(tm * 14), 3) > 0.72 ? 1.5 : 1, i, q; y += 6;
+  var G = K.G; if (!G || p.track.cancel) return; var t = f * p.dur, tm = V.calmN ? 0 : time, al = u01((p.dur - t) / 0.9), hot = 1 - u01((t - 0.3) / 0.9), k = V.calmN ? 1 : out(u01(t / 0.25)), fl = hs(Math.floor(tm * 14), 3) > 0.72 ? 1.5 : 1, i, q; y += 6; if (p.big) hot = Math.max(hot, 0.2 + 0.7 * Math.pow(0.5 + 0.5 * sin(tm * 5.4), 2));      // 각성: 번개 사이사이 땅의 금이 금빛으로 맥박친다
   G.soft(g, x + cos(p.a) * 40, y + sin(p.a) * 40, 72, '#120c04', 0.5 * al, 0.6);
   g.save(); g.translate(x, y); g.rotate(p.a); g.beginPath(); g.rect(-35 * k, -52 * k, 150 * k, 104 * k); g.clip(); b3Put(g, znFern(0), 0, 0, 1, 1, al); b3Put(g, znFern(1), 0, 0, 1, 1, al * Math.min(1, (0.05 + 0.95 * hot) * fl), 1); g.restore();
   if (!V.calmN) for (i = 0; i < (V.lite ? 2 : 4); i++) { q = (tm * 1.1 + i * 0.25) % 1; var u = hs(Math.floor(tm * 1.1 + i * 0.25) + i * 9, 2); if (q < 0.28) G.bolt(g, x + cos(p.a) * 80 * u, y + sin(p.a) * 80 * u, x + cos(p.a) * 80 * u + (hs(i, 7) - 0.5) * 40, y + sin(p.a) * 80 * u - 26 - 30 * hs(i, 8), '#ffd23a', (1 - q / 0.28) * al, Math.floor(tm * 20) + i, { w: 1.3, fork: 1 }); }      // 남은 전기가 이따금 튄다
@@ -982,7 +982,7 @@ X.kind('b3zn_roar', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
       if (!big) { c.fx('zn_thunder', { x: mx, y: my, track: a, Q: Q, a: a.ang, o: a.o, e: a.e, dur: 1.4 }); c.wash('#141020', 0.08, 0.5); c.at(0.55, function (c2) { if (!a.cancel) { c2.sfx('zap').shake(0.12); K.G.buzz(c2, [10, 40, 10, 40, 10]); } }); }
       Q.forEach(function (q) { c.burst(q[0], q[1] - 0.3, [ZN.y, ZN.w], c.lite ? 3 : 7, { spd: 80, up: 30, life: 0.4 }); });
       if (big) { c.fx('p3_zn_storm', { x: mx, y: my, track: a, d: 0.1, dur: 4.2 }); [0.7, 1.3, 1.9].forEach(function (d) { c.at(d, function (c2) { if (!a.cancel) { c2.sfx('zap').shake(0.12); K.G.buzz(c2, 18); } }); }); }
-      c.fx('b3zn_fern', { x: a.o[0], y: a.o[1], a: a.ang, track: a, dur: 4.4 }); c.fx('b3zn_roar', { x: mx, y: my, a: a.ang, big: big, track: a, dur: 0.85 });
+      c.fx('b3zn_fern', { x: a.o[0], y: a.o[1], big: big, a: a.ang, track: a, dur: 4.4 }); c.fx('b3zn_roar', { x: mx, y: my, a: a.ang, big: big, track: a, dur: 0.85 });
       c.boom('thunderBig').shake(big ? 0.45 : 0.34).stop(big ? 0.09 : 0.07).flash(ZN.w, 0.1).light(mx, my, 44, ZN.y, 0.8, 0.45); K.G.buzz(c, [80, 40, 150]);
       if (big) [0.15, 0.3].forEach(function (d, j) { c.at(d, function (c2) { c2.shake(0.22 - 0.08 * j); }); });
     } });
