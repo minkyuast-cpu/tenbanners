@@ -1925,7 +1925,7 @@ function townBadges(s) {
   var hp = 0, mhp = 0; if (G.sim) G.sim.units.forEach(function (u) { if (u.side === 'ally' && !u.dead) { hp += u.hp; mhp += u.mhp; } });
   var hurt = mhp > 0 && hp / mhp < 0.7;      // 부대 체력이 일곱 할 아래면 성당에 「치료」 딱지
   var dn = Array.isArray(s.dxn) ? s.dxn.length : 0;      // 5.17.0: 새로 적힌 몬스터 (dexslip.js)
-  return { merc: DS.ticketLabel(s), church: AP && AP.ok ? '초월 가능' : FP && FP.ok ? '합일 가능' : hurt ? '치료' : '', item: !((s.items && s.items.herb) > 0) ? '약초 없음' : '', dxh: dn ? '새 기록 ' + (dn > 9 ? '9+' : dn) : '', more: bl === 1 ? '근린공원' : '' };
+  return { merc: DS.ticketLabel(s), church: AP && (AP.ok || AP.heir && AP.heir.ok) ? '초월 가능' : FP && FP.ok ? '합일 가능' : hurt ? '치료' : '', item: !((s.items && s.items.herb) > 0) ? '약초 없음' : '', dxh: dn ? '새 기록 ' + (dn > 9 ? '9+' : dn) : '', more: bl === 1 ? '근린공원' : '' };
 }
 DS.townBadges = townBadges;
 var TOWN_TILES = [['forge', 'shop_weapon', '대장간'], ['merc', 'shop_merc', '영웅관'], ['item', 'shop_item', '잡화점'], ['church', 'church', '성당'], ['dxh', 'tw_book', '도감소'], ['more', 'house', '마을 일']];
