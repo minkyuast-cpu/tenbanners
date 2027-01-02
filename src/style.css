@@ -1347,14 +1347,18 @@ html.calm body #app#app #s-game #bot.dock .arow.sk .act.ult.full { animation: no
 .ex8 { color: #ff5a6e; text-shadow: 0 1px 0 #13111f, 0 0 4px rgba(255,90,110,.75), 0 0 1px #ffd0d6; animation: exPulse 1s steps(4) infinite; }
 .ex9 { color: #ff6fd0; text-shadow: 0 1px 0 #13111f, 0 0 5px rgba(255,111,208,.8), 0 0 1px #ffe0f4; animation: exFlick 1.4s steps(6) infinite; }
 .ex10 { color: #fff4dc; text-shadow: 0 1px 0 #13111f, 0 0 6px rgba(255,244,220,.85); animation: exPrism 3s steps(12) infinite; }
+.ex11 { color: #ffb04a; text-shadow: 0 1px 0 #13111f, 0 0 6px rgba(255,120,20,.95), 2px 0 5px rgba(255,210,90,.6); animation: exPulse .9s steps(6) infinite; }
+.ex12 { color: #d49bff; text-shadow: 0 1px 0 #13111f, 0 0 6px rgba(178,92,255,.95), 2px 0 6px rgba(90,235,255,.7); animation: exFlick 1.1s steps(8) infinite; }
+.ex13 { color: #fffbe8; text-shadow: 0 1px 0 #13111f, 0 0 8px #ffd66b; animation: exPrism 2s steps(16) infinite; }
 @keyframes exPulse { 50% { filter: brightness(1.25); } }
 @keyframes exFlick { 0%, 100% { filter: brightness(1); } 40% { filter: brightness(1.35); } 45% { filter: brightness(.9); } 50% { filter: brightness(1.4); } }
 @keyframes exPrism { 0% { text-shadow: 0 1px 0 #13111f, 0 0 6px #ff9a9a; } 25% { text-shadow: 0 1px 0 #13111f, 0 0 6px #ffe08a; } 50% { text-shadow: 0 1px 0 #13111f, 0 0 6px #8affc8; } 75% { text-shadow: 0 1px 0 #13111f, 0 0 6px #9ab8ff; } 100% { text-shadow: 0 1px 0 #13111f, 0 0 6px #ff9a9a; } }
-@media (prefers-reduced-motion: reduce) { .ex5, .ex6, .ex7, .ex8, .ex9, .ex10 { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .ex5, .ex6, .ex7, .ex8, .ex9, .ex10, .ex11, .ex12, .ex13 { animation: none; } }
 /* 대장간 소문 띠(.hband)·줄(.hrow): 같은 표 — 통합 담당이 클래스에 x3~x10 을 덧붙이면(DS.enhStep) 띠 왼쪽 테가 단계 색이 된다 */
 .hband.x3, .hrow.x3 { box-shadow: inset 3px 0 0 #cfe0ee; } .hband.x4, .hrow.x4 { box-shadow: inset 3px 0 0 #7fdcff; } .hband.x5, .hrow.x5 { box-shadow: inset 4px 0 0 #3d68ff; }
 .hband.x6, .hrow.x6 { box-shadow: inset 4px 0 0 #2fe887; } .hband.x7, .hrow.x7 { box-shadow: inset 5px 0 0 #cfff3a; } .hband.x8, .hrow.x8 { box-shadow: inset 5px 0 0 #ff5a6e, inset 0 0 8px rgba(255,90,110,.25); }
 .hband.x9, .hrow.x9 { box-shadow: inset 6px 0 0 #ff6fd0, inset 0 0 10px rgba(255,111,208,.3); } .hband.x10, .hrow.x10 { box-shadow: inset 6px 0 0 #fff4dc, inset 0 0 12px rgba(255,244,220,.35); }
+.hband.x11, .hrow.x11 { box-shadow: inset 7px 0 0 #ff8a1e, inset 0 0 14px rgba(255,138,30,.45); } .hband.x12, .hrow.x12 { box-shadow: inset 7px 0 0 #b25cff, inset 0 0 16px rgba(120,160,255,.45); } .hband.x13, .hrow.x13 { box-shadow: inset 8px 0 0 #ffe08a, inset 0 0 18px rgba(255,224,138,.5); }
 .gfx-crest { display: inline-block; vertical-align: middle; image-rendering: pixelated; }
 
 /* ── r12 screen ── 4.0 화면: 먹 판 창 · 단추 위치 문법 · 깃발 카드 · 여럿 고르기 · 등급 눈금. 기존 규칙은 두고 여기서 덧씌운다.
