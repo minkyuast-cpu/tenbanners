@@ -834,7 +834,7 @@ both('kisame', function (big, S, B) {
       c.sfx(L ? 'mar_surge' : 'mar_splash').shake(L ? (big ? 0.46 : 0.36) : 0.2).stop(L ? 0.07 : 0.03).light(c.ux, c.uy, 44, KS.wl, 0.6, 0.3); if (L) c.flash(KS.foam, big ? 0.09 : 0.05); if (big && L) { c.boom('quakeHit').wash(KS.w, 0.08, 0.7); c.at(0.2, function (c2) { c2.shake(0.24); }); } if (G) G.buzz(c, L ? [70, 30, 110] : 26); } });
 });
 
-// ── 텐텐 (넷째 바퀴에서 다시 짬): 두 두루마리가 땅에서 화면 위 끝까지 용처럼 굽이치며 솟고, 종이의 둥근 봉인에서 연기와 함께 온갖 무기가 쏟아져 땅에 숲처럼 꽂힌다. 끝에는 큰 칼 한 자루가 떨어진다. 각성은 모든 무기의 꼬리표가 타들어 가다 한꺼번에 터진다 ──
+// ── 텐텐 (넷째 바퀴에서 다시 그림): 두 두루마리가 땅에서 화면 위 끝까지 용처럼 굽이치며 솟고, 종이의 둥근 봉인에서 연기와 함께 온갖 무기가 쏟아져 땅에 숲처럼 꽂힌다. 끝에는 큰 칼 한 자루가 떨어진다. 각성은 모든 무기의 꼬리표가 타들어 가다 한꺼번에 터진다 ──
 var TT = { pap: '#f4ecd8', red: '#c8302a', sl: '#ffffff', tag: '#ffe07a', fire: '#ff8a2a' };
 function ttSteel(q, y0, y1) { return F6.lg(q, 0, y0, 0, y1, [0, '#f8fbff', 0.28, '#d4dbe6', 0.5, '#98a2b4', 0.52, '#6a7488', 1, '#394154']); }
 function ttArm(k) { return F6.bake('tt_arm' + k, 84, 44, 60, 22, function (q) {      // 무기 여섯: 끝이 오른쪽(원점 근처)을 본다. 0 쿠나이 · 1 도끼 · 2 낫 · 3 칼 · 4 창 · 5 수리검

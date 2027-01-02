@@ -356,7 +356,7 @@ both('stark', function (big, S, B) {
   });
 });
 
-// ── 페른 (넷째 바퀴에서 다시 짬): 지팡이 앞에 마법진이 부채처럼 늘어서고, 같은 빛살이 적을 꿰뚫고 화면 끝까지 달린다. 지나간 땅에는 곧은 홈이 남아 식는다. 각성은 마법진이 하나로 겹쳐 굵은 한 줄기를 쏜다 ──
+// ── 페른 (넷째 바퀴에서 다시 그림): 지팡이 앞에 마법진이 부채처럼 늘어서고, 같은 빛살이 적을 꿰뚫고 화면 끝까지 달린다. 지나간 땅에는 곧은 홈이 남아 식는다. 각성은 마법진이 하나로 겹쳐 굵은 한 줄기를 쏜다 ──
 var FN = { v: '#b890ff', w: '#f6f0ff', d: '#5a30b0', dd: '#170c30' };
 function fnSeal() { return F6.bake('fn_seal', 56, 56, 28, 28, function (q) {      // 마법진: 겹 고리, 여섯 모 별, 눈금과 작은 동그라미
   var i, an, pass; for (pass = 0; pass < 2; pass++) {
@@ -739,7 +739,7 @@ both('igris', function (big, S, B) {
       if (L) { c.flash(IG.st, 0.06); c.fx('ig_mark', { x: c.ux, y: c.uy, dur: 2.4 }); c.hits(function (x, y) { c.burst(x, y - 0.4, [IG.r, IG.st], 6, { spd: 80, up: 30, life: 0.4, size: 2 }); }, 8); } } });
 });
 
-// ── 베르 (넷째 바퀴에서 다시 짬): 땅이 그림자로 물들고, 날개 달린 그림자 개미 떼가 화면 사방에서 소용돌이치며 모여들어 박자마다 적을 훑고 지나간다. 끝에는 떼가 한 점으로 뭉치고 큰 턱 한 쌍이 양옆에서 다물린다. 땅에는 이빨 자국이 식어 간다 ──
+// ── 베르 (넷째 바퀴에서 다시 그림): 땅이 그림자로 물들고, 날개 달린 그림자 개미 떼가 화면 사방에서 소용돌이치며 모여들어 박자마다 적을 훑고 지나간다. 끝에는 떼가 한 점으로 뭉치고 큰 턱 한 쌍이 양옆에서 다물린다. 땅에는 이빨 자국이 식어 간다 ──
 var BR = { d: '#2a1a4a', k: '#07060f', b: '#a8e0ff', v: '#9a7af0', r: '#ff5a8a', g: '#7affc8' };
 function brAnt() { return F6.bake('br_ant', 44, 30, 22, 15, function (q) {      // 그림자 병정개미 (오른쪽을 본다): 배 · 가슴 · 머리, 굽은 다리 여섯, 큰 턱, 푸른 눈
   var i; q.strokeStyle = '#0a0816'; q.lineWidth = 1.7;
@@ -770,7 +770,7 @@ function brMark() { return F6.bake('br_mark', 190, 110, 95, 55, function (q) {  
   var i, s, an, x, y, r; q.fillStyle = F6.rg(q, 0, 0, 0, 1, [0, '#05030ce6', 0.55, '#0a0618c0', 1, '#0a061800']); q.save(); q.scale(92, 52); q.fillStyle = F6.rg(q, 0, 0, 0, 1, [0, '#05030cf0', 0.55, '#0a0618c8', 0.82, '#0a061850', 1, '#0a061800']); q.fillRect(-1, -1, 2, 2); q.restore();
   for (s = -1; s <= 1; s += 2) for (i = -4; i <= 4; i++) { an = i * 0.3; x = s * (18 + 46 * cos(an)) ; y = 40 * sin(an); r = 5.4 - Math.abs(i) * 0.6; q.save(); q.translate(x, y); q.rotate(Math.atan2(-y, -x)); q.fillStyle = F6.lg(q, -r * 1.6, 0, r * 2, 0, [0, '#4a2ab0', 0.6, '#9a7af0', 1, '#d8f0ff']); q.beginPath(); q.moveTo(-r * 1.2, -r * 0.62); q.quadraticCurveTo(r, -r * 0.5, r * 2, 0); q.quadraticCurveTo(r, r * 0.5, -r * 1.2, r * 0.62); q.quadraticCurveTo(-r * 1.9, 0, -r * 1.2, -r * 0.62); q.fill(); q.fillStyle = '#040208'; q.beginPath(); q.ellipse(-r * 0.2, 0, r * 0.95, r * 0.4, 0, 0, PI * 2); q.fill(); q.restore(); }
 }, 2); }
-X.kind('br_field', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {      // 그림자로 물드는 땅 (유닛 아래에 깔려 적과 숫자를 가리지 않는다)
+X.kind('f6_brfield', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {      // 그림자로 물드는 땅 (유닛 아래에 깔려 적과 숫자를 가리지 않는다)
   var G = K.G; if (!G) return; var t = f * p.dur, v = F6.view(V), last = p.last, on = G.io(t / 0.3) * (1 - G.io((t - last - 0.5) / 1.3)), c = F6.mid(V, p, p.to, x, y), tm = G.t(V, time), i, j, e, al;
   if (on > 0) { g.save(); g.globalAlpha *= on * 0.62; g.fillStyle = '#120a34'; g.fillRect(v.x0 - 8, v.y0 - 8, v.w + 16, v.h + 16); g.restore();
     G.glow(g, c[0], c[1], 120, '#4a2ab8', 0.5 * on, 0.66);
@@ -786,7 +786,7 @@ function brAt(p, V, i, t, C, T) {      // 개미 한 마리의 자리: 멀리서
   else { z = out((t - last) / 0.9); an = a0 * 1.7 + i; x = T[0] + cos(an) * 190 * z; y = T[1] - 10 + sin(an) * 150 * z - 30 * z; }
   return [x, y];
 }
-X.kind('br_swarm', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
+X.kind('f6_brswarm', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   var G = K.G; if (!G) return; var t = f * p.dur, last = p.last, C = F6.mid(V, p, p.to, x, y), T = F6.pos(V, p, p.top) || C, n = V.lite ? 12 : p.big ? 22 : 17, i, j, q, P, O, D, al, sc, an, A = brAnt(), w = brWing(p.big), fl, k, z, s;
   if (t < 0.5) for (i = 0; i < 3; i++) { z = u01((t - i * 0.09) / 0.38); if (z > 0 && z < 1) { g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = i === 1 ? BR.b : BR.v; g.globalAlpha *= 0.9 * (1 - z); g.lineWidth = 3.4 - i * 0.8; g.beginPath(); for (j = 0; j <= 48; j++) { an = j / 48 * PI * 2; s = 8 + z * 92 + (j % 2 ? 3.6 : -3.6) * (1 - z); g[j ? 'lineTo' : 'moveTo'](x + cos(an) * s, y - 2 + sin(an) * s * 0.6); } g.stroke(); g.restore(); } }      // 울부짖음: 톱니 진 물결
   al = Math.min(1, t * 7) * (1 - u01((t - last - 0.25) / 0.6)); if (al > 0) for (i = 0; i < n; i++) {
@@ -811,7 +811,7 @@ both('beru', function (big, S, B) {
   var last = B[B.length - 1];
   K.reg('beru', big, { motion: big ? '그림자 떼로 몰아치고 큰 턱으로 물기' : '울부짖어 그림자 떼를 부르고 물기',
     cast: function (c) { open(c).castPose(BR.v).pose('shake', 0.3, 2).sfx('shout').sfx('dark'); var to = F6.aims(c, 4), o; if (!to.length) return; o = { x: c.cx, y: c.cy, to: to, top: F6.top(c, to), at: B.slice(), last: last, big: big };
-      c.fx('br_field', { x: c.cx, y: c.cy, to: to, top: o.top, last: last, big: big, dur: last + 4 }); c.fx('br_swarm', { x: c.ux, y: c.uy, to: to, top: o.top, at: o.at, last: last, big: big, al: big ? allies(c) : null, dur: last + 1.9 }); c.shake(0.2).wash(BR.d, 0.08, 0.6); if (K.G) K.G.buzz(c, [30, 30, 50]);
+      c.fx('f6_brfield', { x: c.cx, y: c.cy, to: to, top: o.top, last: last, big: big, dur: last + 4 }); c.fx('f6_brswarm', { x: c.ux, y: c.uy, to: to, top: o.top, at: o.at, last: last, big: big, al: big ? allies(c) : null, dur: last + 1.9 }); c.shake(0.2).wash(BR.d, 0.08, 0.6); if (K.G) K.G.buzz(c, [30, 30, 50]);
       c.at(last - 0.24, function (c2) { c2.sfx('leap'); }); },
     beat: function (c, i, L) { var G = K.G; c.sfx(L ? 'slam' : 'slash').shake(L ? 0.5 : 0.12).stop(L ? 0.1 : 0); if (G) G.buzz(c, L ? [80, 40, 150] : 20);
       if (L) c.flash(big ? '#ffc8e0' : BR.b, 0.1).boom('slam').boom('quakeHit').at(0.14, function (c2) { c2.shake(0.25); });
