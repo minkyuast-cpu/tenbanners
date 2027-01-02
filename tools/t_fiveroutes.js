@@ -109,6 +109,7 @@ module.exports=async function(p,shot,L){
     return b.hash()===2706139389 && f?.innerText==='첫 4초 · 공격한 맹주 수와 받은 피해\n옮긴 2대　3명 · 19,543 → 2명 · 10,985\n직접 준 피해　9,380 → 7,646\n상대 1대에게 받은 피해\n우리 2대 8,355 → 1대 8,405\n우리 1대　2명 · 10,294 → 3명 · 20,090\n상대 4대　2명 · 16,495 → 3명 · 25,180\n우리 4대 협공 합류 · 8,528 피해' &&
       f.scrollWidth<=f.clientWidth;
   }),'2대 이동 뒤 양쪽에서 받은 피해가 가장 크게 달라진 1대와 4대');
+  check(!await p.locator('.fv-pair').count(),'같은 구역에서 붙은 적 수까지 같으면 두 칸 떨어진 적의 움직임으로 비교를 늘리지 않음');
   await shot('turn');
   check(await ev(()=>!DS.G.save.five && !Object.keys(db.docs).length),'체험 배치와 결과를 저장하거나 공개하지 않음');
   await cd.detach();

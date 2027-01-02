@@ -163,11 +163,42 @@ D.fiveMoves=function(last,team) {
   return moves;
 };
 // 복기에는 전투 객체와 상대 명단을 보관하지 않는다.
-function lossSite(b,u) {
+function site(b,u,detail) {
   if(u.y!==10)return u.y>10?'우리 진영':'상대 진영';
-  if(b.rows[u.y][u.x]!=='=')return '여울';
-  return (u.x===6?'가운데':u.x<6?'왼쪽':'오른쪽')+' 다리';
+  var bank=u.x===6?'가운데':u.x<6?'왼쪽':'오른쪽';
+  if(b.rows[u.y][u.x]==='=')return bank+' 다리';
+  return detail?bank+' 여울':'여울';
 }
+// 첫 지휘 바로 전 한 번만, 살아 있는 맹주의 칸만 남긴다. 가운데에서
+// 상하좌우 한 칸의 적과 그동안 직접 때린 적은 서로 다를 수 있다.
+function openingField(b) {
+  var field={}, units=b.A.concat(b.B);
+  b.A.forEach(function(u){
+    if(u.dead)return;
+    var near=0, cells=[];
+    units.forEach(function(v){
+      var x=v.x-u.x, y=v.y-u.y;
+      if(v.dead || u===v || Math.abs(x)>2 || Math.abs(y)>2)return;
+      var enemy=v.side!==u.side;
+      if(enemy && Math.abs(x)+Math.abs(y)===1)near++;
+      cells[(y+2)*5+x+2]=enemy?'foe':'ally';
+    });
+    field[u.generation]={where:site(b,u,true),near:near,cells:cells};
+  });
+  return field;
+}
+D.fiveCloseup=function(opening,g){
+  var f=opening.field && opening.field[g], dots='';
+  if(!f)return '';
+  f.cells.forEach(function(side,i){
+    dots+='<path transform="translate('+(3.5+i%5*7)+' '+(3.5+Math.floor(i/5)*7)+')" '+
+      (side==='foe'?'fill="#ff9374" d="M0 -3L3 2H-3Z"':'fill="#71eddb" d="M-2 -2h4v4h-4z"')+'/>';
+  });
+  return '<span class="fv-closeup"><svg viewBox="0 0 35 35" role="img" aria-label="4초 위치, 가운데가 우리 '+g+'대, 네모는 아군, 세모는 상대">'+
+    '<path fill="#295058" d="M14 7h7v21h-7zM7 14h21v7H7z"/>'+dots+
+    '<path fill="#ffdc83" d="M17.5 14L21 17.5 17.5 21 14 17.5Z"/></svg>'+
+    '<span>'+f.where+'<br>'+(f.near?'붙은 적 '+f.near+'명':'붙은 적 없음')+'</span></span>';
+};
 function review(b,mine,foe,turns,peaks,trace,lastLoss) {
   var fall=fallen(mine,0), first=fall && !fall.tie && mine.find(function(u){return u.generation===fall.g;});
   var attacker=first && foe.find(function(u){return u.id===b.defeatedBy[first.id];});
@@ -177,7 +208,7 @@ function review(b,mine,foe,turns,peaks,trace,lastLoss) {
   // 사소한 연타를 결정적인 고비처럼 강조하지 않는다.
   if(peak && peak.damage*10<first.mhp)peak=null;
   var loss=focus && !peak ? trace.loss(first) : null;
-  if(loss)loss.site=lossSite(b,first);
+  if(loss)loss.site=site(b,first);
   var tracked=lastLoss && mine.find(function(u){return u.generation===lastLoss.g;});
   // 소환수는 맹주 수에 들지 않는다. 마지막 지휘 때 양쪽이 한 명씩 남았을 때만 시각을 기억한다.
   var left=alive(foe), end=null;
@@ -329,7 +360,7 @@ function openingNote(before,after,moves) {
     }
     return '';
   }
-  var text=line('ally','우리')+line('enemy','상대');
+  var view='', text=line('ally','우리')+line('enemy','상대');
   if(moved){
     var a=D.fiveOpening(before,moved), b=D.fiveOpening(after,moved);
     if(change || a.received!==b.received || a.count!==b.count || a.dealt!==b.dealt)
@@ -337,8 +368,13 @@ function openingNote(before,after,moves) {
         '<small>직접 준 피해　'+amount(a.dealt)+' → '+amount(b.dealt)+'</small>'+assist('ally',before.ally[moved],after.ally[moved])+
         (change?'<small class="fv-target">상대 '+change.attacker+'대에게 받은 피해<br>우리 '+change.old.g+'대 '+amount(change.old.damage)+
           ' → '+change.now.g+'대 '+amount(change.now.damage)+'</small>':'')+'</div>'+text;
+    // 먼 칸만 달라졌을 때에는 피해 비교를 아래로 밀지 않는다.
+    var was=before.field && before.field[moved], now=after.field && after.field[moved];
+    if(was && now && (was.where!==now.where || was.near!==now.near))
+      view='<div class="fv-positions"><b>'+moved+'대 · '+FIRST/20+'초 위치</b><span>■ 아군　<i>▲ 상대</i></span></div>'+
+        '<div class="fv-pair">'+D.fiveCloseup(before,moved)+'→'+D.fiveCloseup(after,moved)+'</div>';
   }
-  return text?'<div class="fv-turn fv-opening"><b>첫 '+FIRST/20+'초 · 공격한 맹주 수와 받은 피해</b>'+text+'</div>':'';
+  return view+(text?'<div class="fv-turn fv-opening"><b>첫 '+FIRST/20+'초 · 공격한 맹주 수와 받은 피해</b>'+text+'</div>':'');
 }
 // 돌아가기 직전의 한 수만 남긴다. 다른 판으로 가거나 같은 지휘를 끝까지 못 본 경우에는 비교하지 않는다.
 function branchAt(match,sec) {
@@ -986,6 +1022,7 @@ D.fiveField=function(a,b,opt,resume) {
           turn.rival=standing(foe).generation;
         }
         hits={}; turns.push(turn); trace.begin(gate,turn.afterFall);
+        if(!round)trace.opening().field=openingField(battle);
       }
       battle.guard(side,my,hits); battle.guard(opposite(side),other);
       previous=battle.active(side) || battle.queued(side);
