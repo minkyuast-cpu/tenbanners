@@ -189,9 +189,9 @@ function buildField(id, Z) {
 }
 
 
-var SHOPS = [['forge', 2, 3], ['arena', 6, 3], ['item', 12, 3], ['house', 15, 3], ['merc', 2, 9], ['church', 12, 9], ['hall', 6, 9], ['blades', 15, 9]];      // 5.3.0: 셋째 민가 자리에 전설의 전당 (PvP 의 집)      // 넷째 민가 자리에 근린공원 (같은 3×2칸 · 같은 문 칸 — 길과 마을 사람 자리, 가운데 깃대는 그대로)
-DS.SHOP_NAME = { forge: '대화공단', weapon: '대화공단', armor: '대화공단', item: '엑스포코아', merc: '영웅관', church: '성당', house: '민가', blades: '근린공원', arena: '중앙광장', hall: '전설의 전당' };      // weapon·armor: 옛 이름으로 부르는 곳(시험 도구 등)도 대장간으로
-DS.SHOP_USE = { arena: '연무장', forge: '대장간', item: '잡화점', blades: '칼 뽑기' };
+var SHOPS = [['forge', 2, 3], ['arena', 6, 3], ['item', 12, 3], ['shrine', 15, 3], ['merc', 2, 9], ['church', 12, 9], ['hall', 6, 9], ['blades', 15, 9]];      // 첫째 민가 자리에 전설의 성소 (sanctum.js: 전 서버에서 가장 값진 장비 다섯 점). 집주인은 그 곁에 선다      // 5.3.0: 셋째 민가 자리에 전설의 전당 (PvP 의 집)      // 넷째 민가 자리에 근린공원 (같은 3×2칸 · 같은 문 칸 — 길과 마을 사람 자리, 가운데 깃대는 그대로)
+DS.SHOP_NAME = { forge: '대화공단', weapon: '대화공단', armor: '대화공단', item: '엑스포코아', merc: '영웅관', church: '성당', house: '민가', blades: '근린공원', arena: '중앙광장', hall: '전설의 전당', shrine: '전설의 성소' };      // weapon·armor: 옛 이름으로 부르는 곳(시험 도구 등)도 대장간으로
+DS.SHOP_USE = { arena: '연무장', forge: '대장간', item: '잡화점', blades: '칼 뽑기', shrine: '가장 값진 장비' };
 function buildTown(id, Z) {
   var w = 19, h = 17, g = grid(w, h, Z.theme === 'coast' ? 'd' : '.'), x, y, pois = [], rnd = DS.rng(id.length * 131 + 7);
   for (y = 0; y < h; y++) for (x = 0; x < w; x++) if (x === 0 || y === 0 || x === w - 1 || y === h - 1) g[y][x] = 'F';
@@ -212,6 +212,7 @@ function buildTown(id, Z) {
   });
   var spots = [[8, 8], [11, 13], [4, 13], [14, 7]];
   (Z.npcs || []).forEach(function (t, i) { pois.push({ t: 'npc', x: spots[i][0], y: spots[i][1], text: t, look: i }); });
+  pois.push({ t: 'npc', kind: 'house', x: 17, y: 5, text: '밤마다 북쪽 하늘이 어스름해요. 조심해서 다니세요.', look: 2 });      // 민가에 살던 집주인 (하던 말은 그대로)
   if (DS.poleInfo && '.d'.indexOf(g[9][10]) >= 0) pois.push({ t: 'npc', kind: 'pole', x: 10, y: 9, look: 0, sprite: 'pole', text: '', label: DS.poleInfo(DS.G && DS.G.save).name, lx: 10, ly: 6.8 });      // 2.6.0: 마을 한가운데의 깃대 — 마을 사람처럼 한 칸을 막고 곁에서 누르면 열린다 (stage.js DS.poleOpen · 20번 전에는 「낡은 깃발」)
   return { w: w, h: h, rows: rowsOf(g), pois: pois, spawns: [], seed: 3 };
 }

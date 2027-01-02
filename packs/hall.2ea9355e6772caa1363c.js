@@ -57,6 +57,7 @@ function okId(id) { return typeof id === 'string' && /^[A-Za-z0-9_.~:@+-]{1,200}
 function kstDay(ms) { return Math.floor(((ms == null ? Date.now() : ms) + 32400000) / 86400000); }
 function persist() { try { if (U() && U().persist) U().persist(); } catch (x) {} }
 function shownOK(n) { n = String(n || ''); if (!/^[가-힣ㄱ-ㅎㅏ-ㅣA-Za-z0-9 ·.,!?~()\-]{1,16}$/.test(n.replace(/^大 /, ''))) return false; var low = n.toLowerCase(); try { return !(DS.NAME_BAN || []).some(function (w) { return low.indexOf(String(w).toLowerCase()) >= 0; }); } catch (x) { return true; } }      // 남이 적은 글(챔프 이름 · 가문 · 자리)을 보여도 되나
+DS.shownOK = shownOK;      // 전설의 성소도 같은 잣대로 남의 이름을 거른다
 function allyOK(n) { try { return !!(n && (DS.allyOK ? DS.allyOK(n) : DS.nameOK(n))); } catch (x) { return false; } }
 function nameOK(n) { try { return !!(n && DS.nameOK && DS.nameOK(n)); } catch (x) { return false; } }
 function josa(n, j) { try { return U().josa(n, j); } catch (x) { return n + j; } }

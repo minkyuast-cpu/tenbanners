@@ -568,6 +568,7 @@ DS.bladeMoundCanvas = function (theme, se, frame, o) {
   var cv = document.createElement('canvas'); cv.width = 48; cv.height = 46; bladeMound(cv.getContext('2d'), 0, 14, theme || 'grass', frame || 0, se == null ? 0 : se, o); return cv; };
 function building(g, kind, ox, oy, theme, frame, hv, se) {
   if (DS.streetArt && (kind === 'forge' || kind === 'item' || kind === 'arena')) return g.drawImage(DS.streetArt(kind, se), ox, oy-14, 48, 46);
+  if (kind === 'shrine') return;      // 전설의 성소는 지도에 굽지 않고 그때그때 그린다 (sanctum.js)
   if (kind === 'blades') return bladeMound(g, ox, oy, theme, frame, se);
   var K = '#1b1626', c = (kind === 'house' && hv >= 0 ? HROOF[hv % 4] : ROOF[kind]) || ROOF.house, W = WALLS[theme] || WALLS.grass, st = theme === 'highland' ? 1 : theme === 'coast' ? 2 : 0, x, y;
   if (st === 1) c = [mix(c[0], '#66728a', 0.36), mix(c[1], '#3f4a60', 0.36)]; else if (st === 2) c = [mix(c[0], '#e8804c', 0.3), mix(c[1], '#a04e2a', 0.3)];      // 2.14 gfx: 고원 마을은 푸른 돌기와, 바닷가 마을은 붉은 기와 빛이 돈다 (가게 빛깔은 알아볼 만큼 남긴다)

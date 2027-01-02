@@ -671,7 +671,7 @@ function markPois() {
       p.label = s.pit ? '바닥 없는 갱도' : s.id + '. ' + s.name; p.lx = p.x; p.ly = p.y - 2.9; p.lyw = DS.w3LmLy ? DS.w3LmLy(p) : null;
       p.sub = lock ? '잠김' : s.pit ? (sv.pitBest ? '최고 ' + sv.pitBest + '층' : '1층부터') : done ? '완료 (다시 도전)' : '권장 ' + lvText(recL(s));
       if (!s.pit && p.ids && p.ids.length > 1) p.sub += ', ' + p.ids.filter(function (id) { return id !== s.id; }).join(' · ') + '번도 여기';      // 2.14.0: 한 입구에 여럿이면 나머지 번호도 적는다
-    } else if (p.t === 'shop' && p.kind !== 'house') { p.label = DS.SHOP_NAME[p.kind]; p.sub = DS.SHOP_USE[p.kind] || ''; p.lx = p.bx + 1; p.ly = p.by - (p.sub ? 1.42 : 0.55); }
+    } else if (p.t === 'shop' && p.kind !== 'house') { p.label = DS.SHOP_NAME[p.kind]; p.sub = DS.SHOP_USE[p.kind] || ''; p.lx = p.bx + 1; p.ly = p.by - (p.kind === 'shrine' ? 2.5 : p.sub ? 1.42 : 0.55); }
     else if (p.t === 'exit') {
       p.label = (p.side === 'W' ? '← ' : p.side === 'N' ? '↑ ' : '') + DS.ZONES[p.to].name + (p.side === 'E' ? ' →' : p.side === 'S' ? ' ↓' : '');
       p.lx = p.x + (p.side === 'E' ? -1.6 : p.side === 'W' ? 1.6 : 0); p.ly = p.y + (p.side === 'S' ? -1.2 : p.side === 'N' ? 1.2 : -1.1);
@@ -1599,7 +1599,7 @@ function openPoi(p) {
   if (pressed()) { toast('적이 가까이 있어 들어갈 수 없다'); return; }
   if (p.kind === 'pole' && DS.poleOpen) { A('ok'); DS.poleOpen(); return; }      // 2.6.0: 마을 한가운데의 깃대 (stage.js)
   if (p.kind === 'visit' && DS.visitOpen) { A('ok'); DS.visitOpen(p); return; }      // 2.16.0 lt: 마을에 들른 길손 (visit.js)
-  if (p.t === 'npc') { A('tap'); var nsp = p.sprite || 'npc_' + (p.look % 4); story((npcLine(p.look) || [p.text]).map(function (l) { return l && typeof l === 'object' ? (l.c ? l : { w: l.w, c: nsp, t: l.t }) : { w: '', c: nsp, t: l }; }), null, '마을 사람'); return; }      // 2.6: 마을 사람은 제 얼굴로 말한다 (초상 = 지도에 선 그 모습)
+  if (p.t === 'npc') { A('tap'); var nsp = p.sprite || 'npc_' + (p.look % 4); story((npcLine(p.kind === 'house' ? 'house' : p.look) || [p.text]).map(function (l) { return l && typeof l === 'object' ? (l.c ? l : { w: l.w, c: nsp, t: l.t }) : { w: '', c: nsp, t: l }; }), null, p.kind === 'house' ? '집주인' : '마을 사람'); return; }      // 2.6: 마을 사람은 제 얼굴로 말한다 (초상 = 지도에 선 그 모습)
   if (p.t === 'shop') {
     var hl = p.kind === 'house' ? npcLine('house') : null;
     if (hl) { A('tap'); story(hl, null, '집주인'); return; }

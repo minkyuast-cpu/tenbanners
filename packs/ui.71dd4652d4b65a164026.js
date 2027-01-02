@@ -1515,6 +1515,7 @@ DS.openShop = function (kind, opt) {
   if (kind === 'blades') return DS.openBlades ? DS.openBlades() : null;      // 근린공원 (blades.js)
   if (kind === 'arena') return DS.arenaOpen ? DS.arenaOpen() : null;
   if (kind === 'hall') return DS.hallOpen ? DS.hallOpen() : null;      // 5.3.0 전설의 전당 (hall.js)
+  if (kind === 'shrine') return DS.sanctumOpen ? DS.sanctumOpen() : null;      // 전설의 성소 (sanctum.js)
   if (kind === 'town') return DS.openTownWork();
 };
 
