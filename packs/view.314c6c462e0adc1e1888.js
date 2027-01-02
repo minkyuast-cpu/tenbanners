@@ -3196,6 +3196,7 @@ V.drawFieldMarks = function (g, boxes, arrow) {
 
 
 function floatSeat(v, boxes, p, x, y, half, tall) {
+  if (v.placeLabel) return v.placeLabel(boxes, p, x, y, half, tall);
   var left = half + 1, right = v.W - left, top = v.inset.top + tall + 3, bottom = v.H - v.inset.bottom - tall - 3;
   var a = Math.max(left, Math.min(right, x + (p.seatX || 0))), b = Math.max(top, Math.min(bottom, y + (p.seatY || 0)));
   var dir = 0;
@@ -3273,7 +3274,7 @@ V.drawText = function (g, dt) {
   }
 
   if (this.sim && this.sim.sky && DS.skyArt) DS.skyArt.tag(this, g, boxes, hudRects(this));
-  for (i = 0; i < this.floats.length; i++) {
+  if (!this.placeLabel) for (i = 0; i < this.floats.length; i++) {
     p = this.floats[i];
     if (p.num && p.t > 0 && p.t < p.life * .7 && p.numW) boxes.push((p.numX - this.cam.x) * k, (p.numY - this.cam.y) * k, p.numW * k);
   }
