@@ -51,6 +51,17 @@ module.exports=async function(page,shot,L,{OUT,W,H,errs}){
       await get(second,'[data-fv-yes]').click({timeout:7500});
       await both(p=>p.waitForFunction(()=>document.querySelector('.fv-fight:not(.ghost)')?.five?.view.vu.fiveA0,null,{timeout:8000}));
     };
+    // 두 브라우저가 전장 준비를 마친 시각은 다르다. 첫 이동 전에 각자 그린 0틱 배치를 복사한다.
+    await both(p=>p.evaluate(()=>{
+      const start=new MutationObserver(()=>{
+        const f=document.querySelector('.fv-fight:not(.ghost)')?.five;
+        if(!f?.view.sim)return;
+        start.disconnect();
+        const m=f.view.sim;
+        window.firstView={tick:f.battle.tick,positions:[m.w,m.h,...m.units.map(u=>[u.id,u.x,u.y,u.side])]};
+      });
+      start.observe(document.querySelector('#app'),{childList:true,subtree:true});
+    }));
     await request();
     // fiveSun은 fiveMoon보다 뒤다. 짝수면 위에서, 홀수면 아래에서 출발한다.
     check(Number.isInteger(seeds[0]),'도전에서 경기 시드 확인');
@@ -90,7 +101,15 @@ module.exports=async function(page,shot,L,{OUT,W,H,errs}){
         ];
         return events;
       };
-      return [f.view.sim.w,f.view.sim.h, ...f.view.sim.units.map(u=>[u.id,u.x,u.y,u.side])];
+      if(firstView.tick!==0)throw Error('첫 배치 시점 '+firstView.tick);
+      // 한 창에서 먼저 이동했더라도 현재 화면과 그 창의 같은 틱 전투 좌표는 일치해야 한다.
+      const m=f.view.sim;
+      for(const v of m.units){
+        const u=ft.sim.byId[v.id], flip=m!==ft.sim;
+        if(v.x!==(flip?m.w-1-u.x:u.x) || v.y!==(flip?m.h-1-u.y:u.y) || (v.side!==u.side)!==flip)
+          throw Error('현재 전장 좌표 '+v.id+' '+ft.tick);
+      }
+      return firstView.positions;
     },upper));
     check(pos[0].length===12 && pos[0][1]>pos[0][0], '맹주 10명과 세로 전장');
     for(let i=2;i<pos[0].length;i++){
@@ -167,7 +186,7 @@ module.exports=async function(page,shot,L,{OUT,W,H,errs}){
     check(leaders.every(Boolean),'양쪽 모두 지휘가 적용된 맹주의 실적을 자기 시점에 표시');
     check(!res[0][5]&&!res[1][5]&&res[0][6]===1000&&res[1][6]===1000,'통신 종료, 개인전 점수 유지');
     check(Object.values(res[0][3]).some(x=>x>0)&&Object.values(res[0][4]).some(x=>x>0),'자동 필살기와 실제 방어 발동');
-    check((await both(p=>p.evaluate(()=>!document.querySelector('.fv-fight [data-back],.fv-fight [data-rewind],.fv-fight [data-return],.fv-fight [data-lineup],.fv-fight .fv-slip,.fv-fight .fv-branch')))).every(Boolean),'실시간 양쪽에 되돌리기 없음');
+    check((await both(p=>p.evaluate(()=>!document.querySelector('.fv-fight [data-trial],.fv-fight .fv-trials,.fv-fight [data-back],.fv-fight [data-rewind],.fv-fight [data-return],.fv-fight [data-lineup],.fv-fight .fv-slip,.fv-fight .fv-branch')))).every(Boolean),'실시간 양쪽에 되돌리기 없음');
     await shot('result');
     await both(p=>p.evaluate(()=>document.querySelector('.fv-fight:not(.ghost)').close()));
     await L.sleep(550);
