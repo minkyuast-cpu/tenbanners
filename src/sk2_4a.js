@@ -1085,7 +1085,7 @@ kind('c4lg_leaves', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
     cast: function (c) { var B = start(c, '#9ae86a', 'sink'), s = c.dx < -0.01 ? -1 : 1, P = []; c.sfx('charge'); c.lgS = s; c.lgAll = [c.fx('c4lg_bow', { x: c.ux, y: c.uy, s: s, at: B, dur: B[B.length - 1] + 0.5 })];
       if (big) c.lgAll.push(c.fx('c4lg_shield', { x: c.ux, y: c.uy, s: s, dur: B[B.length - 1] + 0.2 })); c.lgT = c.who ? (c.who(false, function (x, y) { P.push([x * 16 + 8, y * 16 + 8]); }, 6), P) : P;
       if (P.length) B.forEach(function (T, i) { var ld = Math.min(0.16, T * 0.8); c.at(T - ld, function (c2) { if (c.lgX) return; var Q = []; c.who(false, function (x, y) { Q.push([x * 16 + 8, y * 16 + 8]); }, 6); if (Q.length) c.lgAll.push(c2.fx('c4lg_rain', { x: c.cx, y: c.cy, pts: Q, lead: ld, fin: i === B.length - 1, s: s, dur: i === B.length - 1 ? 1.5 : 1 })); }); }); K.G.buzz(c, 12); },
-    beat: function (c, i, L) { var P = w4pts(c, 6); if (L && P.length) { c.fx('c4lg_wood', { x: c.cx, y: c.cy, pts: P, big: big, d: 0.15, dur: big ? 4.6 : 4 }); c.fx('c4lg_leaves', { x: c.cx, y: c.cy, pts: P, s: c.lgS || 1, d: 0.5, dur: big ? 4.2 : 3.6 }); }
+    beat: function (c, i, L) { var P = w4pts(c, 6); if (L && P.length) { c.fx('c4lg_wood', { x: c.cx, y: c.cy, pts: P, big: big, d: 0.15, dur: big ? 2 : 4 }); c.fx('c4lg_leaves', { x: c.cx, y: c.cy, pts: P, s: c.lgS || 1, d: 0.5, dur: big ? 4.2 : 3.6 }); }
       c.sfx('arrow').shake(L ? 0.4 : 0.2).stop(L ? 0.07 : 0.03).light(c.cx, c.cy, 46, L ? '#ffd24a' : '#9aff5a', 0.7, L ? 0.8 : 0.25); K.G.buzz(c, L ? [60, 30, 110] : 24); if (L) { c.flash('#e8ffc8', 0.05).sfx('wind').boom('quakeHit'); } },
     cancel: function (c) { c.lgX = 1; (c.lgAll || []).forEach(function (o) { if (o) o.dur = 0; }); } });
 });
