@@ -15,8 +15,9 @@ module.exports = async (page, shot, L) => {
       for (let pass = 0; pass < 2; pass++) try {
         const s = DS.skillSample(w.cls, w, sid, !!aw), cv = document.createElement('canvas'); cv.style.cssText = 'position:fixed;left:0;top:0;width:390px;height:620px'; document.body.appendChild(cv);
         const v = new DS.View(cv); v.setScene(s.sim, { rows: s.rows, theme: 'grass', seed: 61, pois: [], decor: [] }); v.trans = null; v.focus = null; v.sfx = () => {}; v.W = 390; v.H = 620;
-        const px = cv.getContext('2d'); let max = 0, f = false; for (let k = 0; k < 6; k++) v.frame(0.03, []);
-        for (let t = 0; t < 4.5; t += 0.06) { s.sim.update(0.06); if (!f && s.sim.t >= 0.3) { f = true; s.cast(); } const a = performance.now(); v.frame(0.03, s.sim.drain()); if (f) { const d = performance.now() - a; if (d > max) max = d; if (pass) { sum += d; n++; } } }
+        const px = v.ctx || v.g || cv.getContext('2d'); let max = 0, f = false; for (let k = 0; k < 6; k++) { v.frame(0.03, []); px.getImageData(0, 0, 1, 1); }
+        for (let t = 0; t < 4.5; t += 0.06) { s.sim.update(0.06); if (!f && s.sim.t >= 0.3) { f = true; s.cast(); } const a = performance.now(); v.frame(0.03, s.sim.drain()); px.getImageData(0, 0, 1, 1); if (f) { const d = performance.now() - a;      // 모아 둔 그리기를 장마다 끝낸다 (안 그러면 몇십 장의 몫이 한 장에 몰려 500ms 로 찍힌다)
+          if (d > max) max = d; if (pass) { sum += d; n++; } } }
         r.push(max); cv.remove();
       } catch (e) { r.push(-1); }
       out.push([sid, r[0], r[1], n ? sum / n : 0]);
