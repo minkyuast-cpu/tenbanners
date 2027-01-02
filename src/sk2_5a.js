@@ -285,10 +285,16 @@ kind('ys_sea', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
   var G = K.G, t = f * p.dur, calm = V.calmN, low = calm || V.lite || V.fxK < 1, grow = calm ? 1 : out(t / 0.5), a = Math.min(1, t / 0.18) * u01((p.dur - t) / 1.3);
   var ca = cos(p.a), sa = sin(p.a), n = Math.ceil(p.len / 9), w = p.big ? 33 : 28, i, q, px, py, d, lat, al, ww;
   if (!(a > 0)) return;
+  if (grow > 0.995 && K.w3) {      // 다 퍼진 물은 한 장으로 구워 두고 쓴다 (번짐 서른 장을 겹치던 자리)
+    var bx = p.len + w * 2 + 90, dx = p.qx - x, dy = p.qy - y; if (!p.bk) p.bk = K.w3.bake('ys_sea' + [Math.round(p.a * 50), Math.round(p.len), w, Math.round(dx), Math.round(dy)].join('_'), bx * 2, bx * 2, bx, bx, function (q2) { var j; q2.scale(1, 1);
+      G.soft(q2, dx, dy + 2, 78, '#04213a', 0.9, 0.5); for (j = 0; j <= n; j++) G.soft(q2, ca * j / n * p.len, 4 + sa * j / n * p.len, w * 1.9, '#04213a', 0.8, 0.62); for (j = 0; j <= n; j++) G.soft(q2, ca * j / n * p.len, 4 + sa * j / n * p.len, w * 1.25, '#0e6fa3', 0.7, 0.55); G.soft(q2, dx, dy + 2, 52, '#0e6fa3', 0.7, 0.45); });
+    K.w3.put(g, p.bk, x, y, 1, 1, a);
+  } else {
   G.soft(g, p.qx, p.qy + 2, 78 * grow, '#04213a', a * 0.9, 0.5);                                   // 배가 뜬 물
   for (i = 0; i <= n; i++) { q = i / n; if (q > grow + 0.01) break; G.soft(g, x + ca * q * p.len, y + 4 + sa * q * p.len, w * 1.9, '#04213a', a * 0.8, 0.62); }
   for (i = 0; i <= n; i++) { q = i / n; if (q > grow + 0.01) break; G.soft(g, x + ca * q * p.len, y + 4 + sa * q * p.len, w * 1.25, '#0e6fa3', a * 0.7, 0.55); }
   G.soft(g, p.qx, p.qy + 2, 52 * grow, '#0e6fa3', a * 0.7, 0.45);
+  }
   // 물마루: 줄을 따라 앞으로 밀려가는 짧은 물결. 포가 터진 뒤에는 더 빨리 달린다
   g.lineCap = 'round';
   for (i = 0; i < (low ? 9 : 20); i++) {
