@@ -5537,7 +5537,7 @@ function review(b,mine,foe,turns,peaks,trace,lastLoss) {
     }
   }
   return {lost:lost, together:lost && fall && fall.tie, opening:trace.opening(), left:left, end:end, focus:focus, peak:peak, loss:loss, closing:peak && recent, compared:tracked && trace.compare(b.tick,tracked),
-    attacker:attacker && attacker.generation, time:first?first.deadT:fall && fall.tick/20, casts:first && b.ults[first.id], outcome:outcomes[b.win],
+    attacker:attacker && attacker.generation, time:first?first.deadT:fall && fall.tick/20, casts:first && b.ults[first.id], outcome:outcomes[b.win], survivors:alive(mine), seconds:b.t,
     places:mine.map(function(u){return {g:u.generation,p:u.slot};}), turns:turns};
 }
 function firstChange(now,last) {
@@ -5546,7 +5546,7 @@ function firstChange(now,last) {
   return -1;
 }
 
-function compareOrders(now,last) {
+function compareOrders(now,last,challenge) {
   var old=last.trials, i=firstChange(now,last);
   if(i<0 && old)i=old.index;
   if(i<0 || !now.turns[i])return null;
@@ -5554,11 +5554,13 @@ function compareOrders(now,last) {
 
   var a=last.turns[i], b=now.turns[i], duel=!!(a.duel && b.duel);
   if((a.duel || b.duel) && (!duel || a.ours!==b.ours || a.rival!==b.rival))return null;
-  var scores=old && old.index===i && old.duel===duel?old.scores.slice():[null,null,null,null];
+
+  var finals=!!challenge && !duel;
+  var scores=old && old.index===i && old.duel===duel && old.finals===finals?old.scores.slice():[null,null,null,null];
   [last,now].forEach(function(match){
     var t=match.turns[i];
     if(duel){scores[t.grade-1]=t.duel;return;}
-    if(!t.grade || !t.score)return;
+    if(!t.grade || (!t.score && !finals))return;
     var follow=[];
     for(var k=i+1;k<match.turns.length;k++){
       var next=match.turns[k];
@@ -5566,10 +5568,11 @@ function compareOrders(now,last) {
       follow.push({grade:next.grade,foe:next.foe,us:next.score.us,them:next.score.them});
       if(!next.grade || !next.foe)break;
     }
-    scores[t.grade-1]={us:t.score.us,them:t.score.them,follow:follow};
+    scores[t.grade-1]={us:t.score && t.score.us,them:t.score && t.score.them,follow:follow,
+      finish:finals && {outcome:match.outcome,n:match.survivors,seconds:match.seconds}};
   });
   var left=scores.map(function(s,k){return s?'':k===0?'자동 방어':orders[k+1];}).filter(Boolean);
-  return {index:i,scores:scores,left:left,duel:duel};
+  return {index:i,scores:scores,left:left,duel:duel,finals:finals};
 }
 
 function trialGap(rows,sec) {
@@ -5588,7 +5591,7 @@ function trialGap(rows,sec) {
 function winningTrial(now) {
   if(!now || now.outcome!==outcomes.ally || !now.trials)return null;
   var book=now.trials, t=now.turns[book.index], n=book.left.length;
-  return t && (t.score || t.duel) && t.grade && n>0 && n<=2?t:null;
+  return t && t.grade && book.scores[t.grade-1] && n>0 && n<=2?t:null;
 }
 
 
@@ -5604,9 +5607,14 @@ function rescueGoal(now,mine,foe,best) {
     return t.fall && t.fall.tick===Math.round(now.time*20);
   });
   if(!best && !turn)return null;
-  return {best:best,current:current,record:record,better:better,turn:turn};
+
+  var point=turn || winningTrial(now);
+  var earlier=best && !better && point?now.turns.filter(function(t,i){
+    return t.sec<point.sec && (!i || point.sec-t.sec<=2*EVERY/20);
+  }):[];
+  return {best:best,current:current,record:record,better:better,turn:turn,earlier:earlier};
 }
-function rescueNote(goal,mine) {
+function rescueNote(goal,mine,next) {
   if(!goal)return '';
   var t=goal.turn, best=goal.best, n=goal.record.length, text='';
   if(best){
@@ -5618,6 +5626,12 @@ function rescueNote(goal,mine) {
         return '<div'+(!u.dead && !was?' class="fv-saved"':u.dead?' class="fv-fell"':'')+'>'+u.generation+'대<br>'+label+'</div>';
       }).join('')+'</div>';
   }
+
+  var keys=goal.earlier.slice(next?0:1);
+  if(keys.length)text+='<div class="fv-points"><div><b>앞선 지휘 바꾸기</b>이번 판에 둔 수</div><div>'+
+    keys.map(function(turn){
+      return '<button type="button" data-return="'+turn.sec+'"><b>'+turn.sec+'초</b><small>'+orders[turn.grade]+'</small></button>';
+    }).join('')+'</div></div>';
   if(!t)return text;
   var lost=t.fall.tie?t.fall.tie+'명 동시':t.fall.g+'대';
   return text+'<button type="button" class="fv-rescue" data-rescue><b>한 명 더 살리기</b><strong>'+n+'명 → '+(n+1)+'명 이상</strong>'+
@@ -5627,11 +5641,17 @@ function trialNote(now,next) {
   var book=now.trials;
   if(!book)return '';
   var rows=book.scores.filter(Boolean), t=now.turns[book.index];
-  if(rows.length<2 || !(t.score || t.duel) || !t.grade)return '';
-  var sec=t.sec+EVERY/20, view=book.duel?{}:trialGap(rows,sec), gap=view.gap, trial=winningTrial(now);
+  if(rows.length<2 || !t.grade || !book.scores[t.grade-1])return '';
+  var timed=!book.duel && rows.every(function(s){return s.us!=null;});
+  var sec=t.sec+EVERY/20, view=timed?trialGap(rows,sec):{}, gap=view.gap, trial=winningTrial(now);
   function pair(s){return '<strong>'+s.us+'</strong> : <em>'+s.them+'</em>';}
   function resultCell(s){
     if(!s)return '미기록';
+    if(s.finish){
+      var f=s.finish, tag=f.outcome===outcomes.ally?'strong':f.outcome===outcomes.enemy?'em':'span';
+      var top=timed?pair(gap?s.follow[gap-1]:s):f.seconds.toFixed(1)+'초';
+      return top+'<br><'+tag+'>'+f.outcome+' '+f.n+'명</'+tag+'>';
+    }
     if(!book.duel)return pair(gap?s.follow[gap-1]:s);
     return s.win?'<strong>우리 '+s.hp+'%</strong>':'<em>상대 '+s.hp+'%</em>';
   }
@@ -5639,6 +5659,10 @@ function trialNote(now,next) {
     '<b>'+t.sec+'초 지휘 → '+sec+'초 생존</b>　'+
     (gap?'모두 '+pair(t.score)+'<br>이후 같은 지휘 · <b>'+(sec+gap*EVERY/20)+'초 생존</b>　':'')+
     '<strong>우리</strong> : <em>상대</em>'+(view.stop?'<br>'+view.stop:'');
+  if(book.finals){
+    if(!timed)title='<b>'+t.sec+'초 지휘</b> · 각 판 종료 시각';
+    title+='<br>각 판 최종 승패 · 우리 생존';
+  }
   return '<div class="fv-trials"><div>'+title+'</div>'+
     book.scores.map(function(s,i){
       var current=t.grade===i+1;
@@ -5926,6 +5950,7 @@ function finishLine(b,guest) {
 }
 function result(b,mine,foe,opt,next,now,retry,back,goal) {
   var draw=b.win==='draw', win=b.win===(opt.guest?'enemy':'ally');
+  var restart=goal && goal.earlier.length && !next;
   var st=b.stats[opt.guest?'enemy':'ally'];
   function stats(line,title,red) {
     var first=fallen(line,0);
@@ -5940,11 +5965,11 @@ function result(b,mine,foe,opt,next,now,retry,back,goal) {
   return '<div class="fv-report"><h2>'+(draw?'무승부':win?'승리':'패배')+'</h2><p>'+
     finishLine(b,opt.guest)+'</p>'+
     '<div class="fv-score"><b>정확한 지휘 '+st.perfect+'회</b><span>막은 피해 '+amount(st.blocked)+'</span><span>추가 피해 '+amount(st.extra)+'</span></div>'+
-    rescueNote(goal,mine)+(now?trialNote(now,next):'')+retryLine(retry,back)+(opt.guest?'':returnPoints(now,retry,back))+previousLine(back)+(now?reportDiff(b,mine,foe,now,opt.last,opt.restored||'지난 판',opt.branch):'')+
+    rescueNote(goal,mine,next)+(now?trialNote(now,next):'')+retryLine(retry,back)+(opt.guest?'':returnPoints(now,retry,back))+previousLine(back)+(now?reportDiff(b,mine,foe,now,opt.last,opt.restored||'지난 판',opt.branch):'')+
     '<div class="fv-stats"><span>맹주</span><b>피해</b><b>회복</b><b>방어</b></div>'+
     stats(mine,'우리 진형',false)+stats(foe,opt.foe,true)+'</div>'+
     '<footer><button class="btn" data-close>돌아가기</button>'+
-    (opt.link?'':'<button class="btn" data-edit>'+(now && now.focus?now.focus+'대 이동':'진형 수정')+'</button><button class="btn gold" data-retry>'+(next?'다음 상대':'다시 도전')+'</button>')+'</footer>';
+    (opt.link?'':'<button class="btn" data-edit>'+(now && now.focus?now.focus+'대 이동':'진형 수정')+'</button><button class="btn gold" data-retry'+(restart?' data-return="'+FIRST/20+'"':'')+'>'+(next?'다음 상대':restart?'4초부터 바꾸기':'다시 도전')+'</button>')+'</footer>';
 }
 var WINDOW=36, FIRST=80, EVERY=200, PREVIEW=40;
 var SAFE=13, END=35, GOLD=8;
@@ -6414,7 +6439,7 @@ D.fiveField=function(a,b,opt,resume) {
       if(turns)settle();
       var nowReview=link?null:review(battle,mine,foe,turns,peaks,trace,lastLoss);
       if(nowReview && nowReview.lost && same)nowReview.lineup=otherLineup(same,moves);
-      if(opt.sameBout && !guest && (rematch || retryWin) && !opt.restored)nowReview.trials=compareOrders(nowReview,same);
+      if(opt.sameBout && !guest && (rematch || retryWin) && !opt.restored)nowReview.trials=compareOrders(nowReview,same,best);
       var retry=!guest && retryTurn(nowReview);
 
       var back=opt.sameBout && !guest && rematch &&
@@ -6446,8 +6471,8 @@ D.fiveField=function(a,b,opt,resume) {
         if(saveKey)saveKey.onclick=function(){again(goal.turn,false,true);};
         var pick=winningTrial(nowReview), tryKey=sheet.querySelector('[data-trial]');
         if(tryKey)tryKey.onclick=function(){again(pick);};
-
-        sheet.querySelector('[data-retry]').onclick=function(){again(tryKey?null:pick);};
+        var retryKey=sheet.querySelector('[data-retry]');
+        if(!retryKey.hasAttribute('data-return'))retryKey.onclick=function(){again(tryKey?null:pick);};
         if(back)sheet.querySelector('[data-back]').onclick=function(){again(back.turn,true);};
         var rewind=sheet.querySelector('[data-rewind]');
         if(rewind)rewind.onclick=function(){again(retry);};
