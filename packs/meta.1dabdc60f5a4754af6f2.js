@@ -936,12 +936,13 @@ DS.whoHouse = function (s, who) {      // 그 사람이 선 가문 (맹주 = 대
 };
 DS.pSyncRow = function (ch, b, vac) {      // vac: 맹주 가문이 아닌 빈 가문 — 가주와 함께 레벨·단을 잃는다
   if (!ch) return;
-  if (!b) { if (vac) { ch.L = 1; ch.exp = 0; } if (ch.L > 100 || vac) delete ch.tk; if (ch.L > 100 && !ch.tk) ch.L = 100; if (!ch.tk) delete ch.asU; ch.Ls = ch.L; return; }
+  if (!b) { if (vac) { ch.L = 1; ch.exp = 0; } if (ch.L > 100 || vac) delete ch.tk; if (ch.L > 100 && !ch.tk) ch.L = 100; if (!ch.tk) { delete ch.asU; delete ch.asK; } ch.Ls = ch.L; return; }
   if (b.L == null || !(+b.L >= 1)) { b.L = ch.L; b.exp = +ch.exp || 0; if (ch.L > 70) b.fz = 1; }
   else if (ch.L !== b.L && (ch.Ls == null || ch.L !== ch.Ls)) { b.L = ch.L; b.exp = +ch.exp || 0; if (ch.L > 70) b.fz = 1; }      // 바깥이 가문 줄의 레벨을 바꿨다 → 가주에게
   b.L = DS.pL(b); ch.L = b.L; ch.exp = +b.exp || 0; ch.Ls = ch.L;
   if (DS.ascOk(b)) ch.tk = b.tk; else delete ch.tk;      // 2.28.0: 가문 줄은 11단 가주의 짝을 비춘다
   if (ch.tk && Array.isArray(b.asU)) ch.asU = b.asU.slice(); else delete ch.asU;      // 2.28.3: 하나가 되기 전 세 사람의 필살기
+  if (ch.tk && Array.isArray(b.asK)) ch.asK = b.asK.slice(); else delete ch.asK;      // 8.9.82: 선대 맹주에게 이어받은 기술
 };
 DS.pSync = function (s) {
   if (!s || !s.chars) return s;
@@ -3801,7 +3802,7 @@ DS.linSucceed = function (s, chId, pick, opt) {
   }
   var ps = { type: m.type, g: m.g, t: m.t, v: m.v || 0, L: nL, exp: nL > DS.pL(m) ? 0 : +m.exp || 0, k: m.k || 0, b: m.b || 0 };      // r42: 제 레벨 + 계승 몫
   if (m.fz) ps.fz = 1; if (m.pot) ps.pot = m.pot;
-  if (DS.ascOk && DS.ascOk(m)) { ps.tz = 1; ps.tk = m.tk; if (Array.isArray(m.asU)) ps.asU = m.asU.slice(); }      // 2.28.0: 11단은 맹주가 되어도 11단
+  if (DS.ascOk && DS.ascOk(m)) { ps.tz = 1; ps.tk = m.tk; if (Array.isArray(m.asU)) ps.asU = m.asU.slice(); if (Array.isArray(m.asK)) ps.asK = m.asK.slice(); }      // 2.28.0: 11단은 맹주가 되어도 11단
   var ub = DS.ultBorn ? DS.ultBorn(m) : null; if (ub) { ps.ul = ub; ps.ulr = 1; }      // 2.1.0: 타고난 필살기는 맹주가 되어도 제 것 (5단에 깨어난다)
   ['q', 'bk', 'sv', 's', 'nk', 'pk'].forEach(function (k) { if (m[k] != null) ps[k] = m[k]; });
   if (DS.tmCarry) { DS.tmCarry(m, ps); p.tm = ps.tm.slice(); if (dp && !dp.tm && dps.tm) dp.tm = dps.tm.slice(); }      // r41 temper: 기질·받은 성장은 사람을 따라간다
@@ -4024,7 +4025,7 @@ DS.linAscRec = function (s, LA) {
     logE(s, 'fuseIn', q.id, rp ? rp.id : 0, { cls: g.cls, names: (LA.trio || []).slice(), asc: LA.tk });
     ins.push(q.id);
   });
-  if (rp) { rp.asT = LA.tk; if (Array.isArray(LA.repWho.asU)) rp.asU = LA.repWho.asU.slice(); }      // 8.9.56: 죽은 뒤 후계가 이을 길 (DS.ascLegacy)
+  if (rp) { rp.asT = LA.tk; if (Array.isArray(LA.repWho.asU)) rp.asU = LA.repWho.asU.slice(); if (Array.isArray(LA.repWho.asK)) rp.asK = LA.repWho.asK.slice(); if (LA.heirPid) rp.asH = LA.heirPid; }      // 8.9.56: 죽은 뒤 후계가 이을 길 (DS.ascLegacy)
   if (rp && LA.heir) { rp.as3 = (LA.trio || []).slice(); logE(s, 'ascHeir', rp.id, LA.heirPid || 0, { asc: LA.tk }); return; }
   if (rp) { rp.as3 = (LA.trio || []).slice(); rp.asIn = ins; logE(s, 'fuse', rp.id, 0, { ids: (LA.ids || []).slice(), names: (LA.trio || []).slice(), rep: LA.repCls || '', shut: (LA.gone || []).map(function (g) { return g.cls; }), asc: LA.tk }); }
 };
@@ -4086,7 +4087,7 @@ DS.linHandOver = function (s, mid) {
 
   var m = { id: s.mnid++, type: type, g: Math.max(4, +ps.g || 1), o: s.hero, kn: 1, hp: ch.hp == null ? 1 : ch.hp, n: A.n, v: +ps.v || 0, t: own(DS.TRAITS, ps.t) ? ps.t : keys[Math.floor(hsh(A.id, 61, 3) * keys.length) % keys.length],
     L: DS.pL(ps), exp: +ps.exp || 0, k: +ps.k || 0, b: +ps.b || 0, sn: A.sn, sx: A.sx, ttl: call, pk: ps.pk || 100000 + A.id };
-  if (DS.ascOk && DS.ascOk(ps)) { m.tz = 1; m.tk = ps.tk; if (Array.isArray(ps.asU)) m.asU = ps.asU.slice(); }      // 2.28.0: 물러난 11단도 11단
+  if (DS.ascOk && DS.ascOk(ps)) { m.tz = 1; m.tk = ps.tk; if (Array.isArray(ps.asU)) m.asU = ps.asU.slice(); if (Array.isArray(ps.asK)) m.asK = ps.asK.slice(); }      // 2.28.0: 물러난 11단도 11단
   if (ps.fz) m.fz = 1; if (ps.tm) m.tm = ps.tm.slice(); if (ps.pgn) m.pgn = ps.pgn; if (A.osn) m.osn = A.osn;
   ['q', 'bk', 'sv', 's', 'nk'].forEach(function (k) { if (ps[k] != null) m[k] = ps[k]; });
   if (by != null) { m.by = by; m.ls = ls; }
@@ -4869,7 +4870,7 @@ function fixPs(ps) {
   if (!own(DS.MERCS, ps.type)) ps.type = 'm_sword';
   ps.g = Math.max(1, Math.min(5, Math.round(+ps.g || 1)));
   if (!own(DS.TRAITS, ps.t)) delete ps.t;
-  ps.x = Math.max(0, +ps.x || 0); if (ps.tz != null || ps.tk != null) { if (DS.ascOk && DS.ascOk(ps)) { ps.tz = 1; ps.fz = 1; } else { delete ps.tz; delete ps.tk; } } if (ps.as3 != null && !(Array.isArray(ps.as3) && ps.tz)) delete ps.as3; if (ps.asU != null) { var pu = ps.tz && DS.ascUFix ? DS.ascUFix(ps.asU) : null; if (pu) ps.asU = pu; else delete ps.asU; } if (ps.L != null) { ps.L = DS.pL(ps); ps.exp = Math.max(0, +ps.exp || 0); } ps.k = Math.max(0, Math.round(+ps.k || 0)); ps.b = Math.max(0, Math.round(+ps.b || 0)); ps.v = Math.max(0, Math.min(3, Math.round(+ps.v || 0)));
+  ps.x = Math.max(0, +ps.x || 0); if (ps.tz != null || ps.tk != null) { if (DS.ascOk && DS.ascOk(ps)) { ps.tz = 1; ps.fz = 1; } else { delete ps.tz; delete ps.tk; } } if (ps.as3 != null && !(Array.isArray(ps.as3) && ps.tz)) delete ps.as3; if (ps.asU != null) { var pu = ps.tz && DS.ascUFix ? DS.ascUFix(ps.asU) : null; if (pu) ps.asU = pu; else delete ps.asU; } if (ps.asK != null) { if (ps.tz && DS.ascKFix && Array.isArray(ps.asK)) ps.asK = DS.ascKFix(ps.asK) || []; else delete ps.asK; } if (ps.L != null) { ps.L = DS.pL(ps); ps.exp = Math.max(0, +ps.exp || 0); } ps.k = Math.max(0, Math.round(+ps.k || 0)); ps.b = Math.max(0, Math.round(+ps.b || 0)); ps.v = Math.max(0, Math.min(3, Math.round(+ps.v || 0)));
   if (ps.q != null && !(DS.QUIRKS && own(DS.QUIRKS, ps.q))) delete ps.q;
   if (ps.s != null && !own(DS.SKILLS, ps.s)) delete ps.s;
   return ps;
