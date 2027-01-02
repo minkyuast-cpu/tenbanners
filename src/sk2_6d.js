@@ -845,7 +845,7 @@ X.kind('dn_chatter', { L: 1, ink: true, draw: function (g, p, f, time, V) {
 } });
 X.kind('dn_run', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {      // 달려간 길의 흙먼지와 끝의 뒷발차기
   var G = K.G; if (!G) return; var t = f * p.dur, ca = cos(p.a), sa = sin(p.a), L = p.len, ex = x + ca * L, ey = y + sa * L, i, n = 5, k = u01(t / 0.6), a = 1 - u01((t - 0.1) / 0.3);
-  var gi; g.save(); for (gi = 1; gi <= 3; gi++) { var gq = u01(t / 0.16) * (1 - gi * 0.2), ga = (1 - u01((t - 0.06 * gi) / 0.4)) * 0.5; if (ga <= 0) continue; var gx = x + ca * L * gq, gy = y - 2 + sa * L * gq, fl2 = ca >= 0 ? 1 : -1; g.globalAlpha = ga; g.fillStyle = '#6a6a78'; g.beginPath(); el(g, gx, gy, 7, 4.4); el(g, gx + fl2 * 7, gy - 4, 3.6, 3); g.fill(); poly(g, [gx + fl2 * 6, gy - 6, gx + fl2 * 5, gy - 13, gx + fl2 * 7.6, gy - 7]); poly(g, [gx + fl2 * 8.4, gy - 6, gx + fl2 * 9, gy - 12.4, gx + fl2 * 10, gy - 6]); g.fillRect(gx - 5, gy + 3, 1.6, 4.4); g.fillRect(gx + 3.4, gy + 3, 1.6, 4.4); } g.restore();      // 달려간 길의 잿빛 잔상 셋
+  var gi; g.save(); for (gi = 1; gi <= 3; gi++) { var gq = u01(t / 0.16) * (1 - gi * 0.24), ga = (1 - u01((t - 0.1 * gi) / 0.7)) * 0.6; if (ga <= 0) continue; var gx = x + ca * L * gq, gy = y - 2 + sa * L * gq, fl2 = ca >= 0 ? 1 : -1; g.save(); g.globalAlpha = Math.min(1, ga * 1.8); g.translate(gx, gy - 4); g.scale(1.9, 1.9); g.translate(-gx, -gy); g.fillStyle = '#4a4a58'; g.beginPath(); el(g, gx, gy, 7, 4.4); el(g, gx + fl2 * 7, gy - 4, 3.6, 3); g.fill(); poly(g, [gx + fl2 * 6, gy - 6, gx + fl2 * 5, gy - 13, gx + fl2 * 7.6, gy - 7]); poly(g, [gx + fl2 * 8.4, gy - 6, gx + fl2 * 9, gy - 12.4, gx + fl2 * 10, gy - 6]); g.fillRect(gx - 5, gy + 3, 1.6, 4.4); g.fillRect(gx + 3.4, gy + 3, 1.6, 4.4); g.restore(); } g.restore();      // 달려간 길의 잿빛 잔상 셋
   if (a > 0) { G.streak(g, x, y - 4, ex, ey - 4, 9, DN.y, a * 0.6); G.streak(g, x + ca * L * 0.4, y - 4 + sa * L * 0.4, ex, ey - 4, 1.8, '#ffffff', a * 0.8); }
   g.save(); g.globalAlpha *= fade(f, 0.5) * 0.6; g.fillStyle = '#1a140e'; for (i = 0; i * 11 < L; i++) { g.beginPath(); g.ellipse(x + ca * i * 11 - sa * (i % 2 ? 3 : -3), y + 8 + sa * i * 11 + ca * (i % 2 ? 3 : -3), 2.6, 1.8, p.a, 0, PI * 2); g.fill(); } g.restore();      // 발굽 자국
   n = Math.max(2, Math.min(5, Math.round(L / 20))); for (i = 0; i < n; i++) { var dq = u01((t - i * 0.03) / 0.9); if (dq <= 0 || dq >= 1) continue; G.dust(g, x + ca * L * (i + 0.5) / n, y + 6 + sa * L * (i + 0.5) / n, dq, i + 3, 0.5 * (1 - dq * dq), false); }
@@ -876,16 +876,17 @@ X.kind('sr_roll', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {  
 } });
 X.kind('sr_roar', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   var G = K.G; if (!G) return; var i; y -= 8;
-  for (i = 0; i < 3; i++) { var z = u01(f * 1.3 - i * 0.15); if (z <= 0 || z >= 1) continue; G.ring(g, x, y, 12 + z * (p.big ? 62 : 46), i % 2 ? SR.g2 : '#f0f8c8', (1 - z) * 0.9, { w: 4.4 - i, sq: 0.66 }); }
+  for (i = 0; i < 3; i++) { var z = u01(f * 1.3 - i * 0.15); if (z <= 0 || z >= 1) continue; G.ring(g, x, y, 12 + z * (p.big ? 120 : 70), i % 2 ? SR.g2 : '#f0f8c8', (1 - z) * 0.9, { w: (p.big ? 7 : 4.4) - i, sq: 0.66 }); }
+  if (p.big) { var m, mq = u01(f * 1.2); for (m = 0; m < (V.lite ? 5 : 10); m++) { var ma = m / 10 * PI * 2 + 0.3, md = 24 + 70 * G.out(mq), mx = x + cos(ma) * md, my = y + 14 + sin(ma) * md * 0.66; G.pillar(g, mx, my, 5 * (1 - mq), (16 + 14 * hs(m, 3)) * sin(PI * mq), SR.m, (1 - mq) * 0.9); G.dust(g, mx, my, mq, m + 21, 0.45 * (1 - mq * mq), false, [SR.md, '#6a5a30', '#a89a60']); } }      // 끝의 포효: 진흙이 둥글게 솟으며 밀려 나간다
   if (f < 0.5) { G.lines(g, x, y, 14, 30 + 50 * f, 14, 3, '#f0f8c8', (1 - f / 0.5) * 0.6, 0.7); G.glow(g, x, y, 26, SR.g2, (1 - f / 0.5) * 0.6); if (f < 0.2) G.glow(g, x, y, 40, '#ffffff', (1 - f / 0.2) * 0.4); }
-  if (p.big && !V.lite) G.debris(g, x, y + 14, f, 9, SR.m, { n: 10, r: 50, h: 26, s: 3, dark: SR.md });
+  if (p.big && !V.lite) G.debris(g, x, y + 14, f, 9, SR.m, { n: 14, r: 86, h: 34, s: 3.4, dark: SR.md });
 } });
 both('shrek', function (big, S, B) {
   var last = B[B.length - 1], span = last + 0.3 + (big ? 8 : 6);
   K.reg('shrek', big, { motion: big ? '굴러다니고 두 번 포효하기' : '굴러다니며 들이받고 으르렁',
-    cast: function (c) { open(c).dim(last + 0.5).castPose(SR.g2).pose('sink', 0.2, 3).sfx('shout'); c.fx('sr_swamp', { x: c.ux, y: c.uy, r: 40, lean: c.lite, dur: span }); if (K.G) K.G.buzz(c, 18); },
+    cast: function (c) { open(c).dim(last + 0.5).castPose(SR.g2).pose('sink', 0.2, 3).sfx('shout'); c.fx('sr_swamp', { x: c.ux, y: c.uy, r: 54, lean: c.lite, dur: span }); if (K.G) K.G.buzz(c, 18); },
     beat: function (c, i, L) { var roar = big ? i >= 3 : L, G = K.G;
-      if (roar) { c.fx('sr_roar', { x: c.ux, y: c.uy, big: L, dur: 0.7 }); c.sfx('shout').boom(L ? 'quakeHit' : 'slam').shake(L ? 0.42 : 0.34).stop(L ? 0.07 : 0.03).pose('shake', 0.3, 2); if (L) c.flash('#f0f8c8', 0.06).wash(SR.g, 0.06, 0.5); if (G) G.buzz(c, L ? [80, 40, 130] : [50, 30, 70]); }
+      if (roar) { c.fx('sr_roar', { x: c.ux, y: c.uy, big: L, dur: L ? 1 : 0.7 }); c.sfx('shout').boom(L ? 'quakeHit' : 'slam').shake(L ? 0.42 : 0.34).stop(L ? 0.07 : 0.03).pose('shake', 0.3, 2); if (L) c.flash('#f0f8c8', 0.06).wash(SR.g, 0.06, 0.5); if (G) G.buzz(c, L ? [80, 40, 130] : [50, 30, 70]); }
       else { c.fx('sr_roll', { x: c.ux, y: c.uy, r: 30 + (i % 2) * 6, an: i * 2.1, dir: i % 2 ? -1 : 1, sd: i + 3, dur: 0.45 }); c.pose('spin', 0.25, 3); c.sfx('quakeHit').sfx('water').shake(0.2).stop(0.02); if (G) G.buzz(c, 28); }
       c.hits(function (x, y) { c.burst(x, y, [SR.g2, SR.m], roar ? 4 : 2, { spd: 60, up: 40, life: 0.4, size: 2 }); }, 8); } });
 });
