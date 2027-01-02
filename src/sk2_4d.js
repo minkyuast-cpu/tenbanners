@@ -717,7 +717,7 @@ kind('c4jo_nova', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {  
       c.sfx('fire').shake(L ? 0.5 : 0.22).stop(L ? 0.09 : 0.03).light(c.ux, c.uy, 52, '#ff8a2a', 0.9, L ? 0.9 : 0.25); K.G.buzz(c, L ? [80, 40, 150] : 24); if (L) c.boom('fireRoar').boom('quakeHit').flash('#ffb04a', 0.05); } });
 });
 
-// ───────── 씽 · 바위 주먹과 솟구치는 돌기둥 ─────────
+// ───────── 벤 그림 · 바위 주먹과 솟구치는 돌기둥 ─────────
 //   두 팔을 벌리면 주황빛 바위 조각이 몸 둘레에 떠올라 갑옷처럼 맴돌고 (th_glow), 맞을수록 틈이 밝게 달아오른다 → 하늘에 집채만 한 바위 주먹 둘이 깍지를 끼고 내려온다 (c4th_fist)
 //   → 내리찍는 순간 땅이 물결치며 여섯모 돌기둥이 둘레에서 줄줄이 솟구치고 (c4th_pillar) → 기둥은 들쭉날쭉 선 채 남았다가 하나씩 무너져 내린다 (이 영웅만의 여운)
 function thRock(k) { return K.F4.bake('th_rock' + k, 40, 36, 3, function (q) { var F = K.F4, P = [[[4, 20], [9, 6], [24, 2], [36, 11], [35, 26], [20, 34]], [[3, 13], [16, 3], [32, 5], [37, 20], [26, 33], [9, 30]], [[6, 8], [22, 3], [36, 14], [32, 30], [14, 33], [3, 22]]][k], m = [19, 15]; F.path(q, P); q.lineJoin = 'round'; q.lineWidth = 3.4; q.strokeStyle = '#3a1204'; q.stroke(); P.forEach(function (b, i) { F.path(q, [b, P[(i + 1) % 6], m]); q.fillStyle = ['#f0a04a', '#ffc87a', '#f8b060', '#c8702a', '#8a4214', '#a8561e'][i]; q.fill(); }); }); }
