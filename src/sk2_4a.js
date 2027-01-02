@@ -369,7 +369,7 @@ kind('tn_fin', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   K.reg('tanjiro', big, { motion: big ? '불길 칼로 둘레를 감아 돌고 큰 원 긋기' : '몸을 비틀어 물결 칼로 감아 돌기',
     cast: function (c) {
       var B = start(c, big ? '#ff6a1a' : '#3aa8ff', 'back'), T = B[B.length - 1], a = c.tna = { n: 0, at: [], tx: c.cx, ty: c.cy }, s = c.cx < c.ux - 0.05 ? -1 : 1;
-      c.dim(T + (big ? 1.4 : -0.35)).sfx('charge');
+      c.dim(T - 0.35).sfx('charge');
       c.fx('tn_pool', { x: c.ux, y: c.uy, a: a, fire: big, dur: T + (big ? 2.8 : 2.4) });
       if (c.u && !c.lite) c.fx('sk2_say', { x: c.ux, y: c.uy, tid: c.u.id, lx: c.ux, ly: c.uy, s: s, T: '후우…', c: big ? ['#3a0a06', '#fff0d0'] : ['#0a2a5a', '#f0faff'], dur: Math.max(0.55, B[0] + 0.3) });
       c.ring(c.ux, c.uy + 0.3, 30, big ? '#ffd05a' : '#bfe6ff', { dur: 0.4, inv: true });
@@ -378,6 +378,7 @@ kind('tn_fin', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
     beat: function (c, i, L) {
       var a = c.tna || (c.tna = { n: 0, at: [], tx: c.cx, ty: c.cy }), id = c.ids && c.ids[0], q = id != null && c.pos(id) || [a.tx, a.ty], now = c.V.gclk, pts = [], x = c.ux, y = c.uy, C = TN[big ? 'f' : 'w'];
       a.n = i + 1; a.at[i] = now; a.tx = q[0]; a.ty = q[1];
+      if (L && big) { c.fx('p3_trace', { x: q[0], y: q[1], key: 'p3_fwave', track: a, cool: 3, keep: 0.25, rc: '#ffd08a', dur: 4 }); c.fx('p3_tn_dawn', { x: q[0], y: q[1], a: a, d: 0.07, dur: 3.83 }); }      // 그림은 sk2_3e 의 p3_ 조각
       if (L) { a.end = now; c.fx(big ? 'tn_fin' : 'p3_tn_drake', { x: q[0], y: q[1], fire: big, a: a, s: q[0] < x - 0.05 ? -1 : 1, dur: big ? 2.3 : 3.5 }); }      // 끝내기의 큰 조각을 먼저
       c.fx('tn_cut', { x: x, y: y, qx: q[0] - x, qy: q[1] - y, cut: L ? (big ? 3 : 2) : i % 3, dir: i % 2 ? -1 : 1, fire: big, dur: L ? 0.8 : 0.55 });
       c.hits(function (tx, ty) { pts.push([tx - x, ty - y]); }, 6);
@@ -798,8 +799,9 @@ function cut(c) { if (c.lf) c.lf.t = c.lf.dur; }
     var id = c.ids && c.ids[0], q = id != null ? c.pos(id) : [c.cx, c.cy], B = c.S.beats, a = c.lfa;
     if (!q || !c.u) return;
     var span = L ? 0.4 : B[i + 1] - (B[i] || 0);
+    if (L && big) { c.fx('p3_trace', { x: q[0], y: q[1], key: 'p3_lava', track: a, cool: 3.2, keep: 0.35, rc: '#ffd08a', dc: '#5a2a1e', dur: 4 }); c.fx('w3_prop', { x: q[0], y: q[1], track: a, key: 'p3_volcano', way: 'rise', z: 0.84, dy: 12, gy: 50, gl: '#ff5a1c', gr: 130, hot: 0.1, dur: 3.9 }); c.fx('p3_lf_erupt', { x: q[0], y: q[1] - 0.1, a: a, d: 0.22, dur: 3.6 }); }      // 그림은 sk2_3e 의 p3_ 조각
     if (i === 0 && !big) c.fx('p3_lf_rain', { x: q[0], y: q[1], a: a, fin: B[B.length - 1] - B[0], dur: B[B.length - 1] - B[0] + 3.3 });
-    if (L && big) c.fx('lf_blast', { x: q[0], y: q[1], a: Math.atan2(q[1] - c.uy, q[0] - c.ux), fire: big, kn: big ? 2 : 1, dur: big ? 2.5 : 2.1 });      // 끝내기의 큰 조각을 먼저
+    if (L && big) c.fx('lf_blast', { x: q[0], y: q[1], a: Math.atan2(q[1] - c.uy, q[0] - c.ux), fire: big, kn: big ? 2 : 1, dur: 1.3 });      // 끝내기의 큰 조각을 먼저
     c.lf = c.fx('lf_fists', { x: c.ux, y: c.uy, uid: c.u.id, tid: id, lx: q[0], ly: q[1], i: i, fin: L, fire: big, lean: c.lite, span: span, dur: L ? span : span + 0.12, d: L ? 0 : c.V.gdt });
     if (i < 0) return;
     if (a) { a.n = i + 1; a.at[i] = c.V.gclk; a.tid = id; if (L) { a.end = c.V.gclk; a.hx = q[0]; a.hy = q[1]; a.ang = Math.atan2(q[1] - c.uy, q[0] - c.ux); } }
@@ -814,7 +816,7 @@ function cut(c) { if (c.lf) c.lf.t = c.lf.dur; }
   K.reg('luffy', big, { motion: big ? '불붙은 주먹 구름을 퍼붓기' : '고무 팔로 주먹 구름을 퍼붓기',
     cast: function (c) {
       var B = start(c, '#ff3a2a', 'back'), T = B[B.length - 1], a = c.lfa = { n: 0, at: [], tid: null }, s = c.cx < c.ux - 0.05 ? -1 : 1;
-      c.dim(big ? T + 1.3 : 0.4).sfx('charge');
+      c.dim(big ? T - 0.35 : 0.4).sfx('charge');
       c.fx('lf_stage', { x: c.ux, y: c.uy, lx: c.cx, ly: c.cy, a: a, fire: big, kn: big ? 2 : 1, dur: T + (big ? 2.6 : 2.2) });
       if (c.u) c.fx('lf_cloud', { x: c.ux, y: c.uy, uid: c.u.id, lx: c.cx, ly: c.cy, a: a, fire: big, wind: B[0], dur: T + 1.5 });
       if (c.u && !c.lite) c.fx('sk2_say', { x: c.ux, y: c.uy, tid: c.u.id, lx: c.ux, ly: c.uy, s: s, T: big ? '타올라라!' : '간다!', c: big ? ['#3a0a06', '#fff0d0', '#3a0a06'] : null, dur: Math.max(0.6, T) });
@@ -919,7 +921,7 @@ kind('nr_orb', { L: 1, ink: true, draw: function (g, p, f, time, V) {
   K.reg('naruto', big, { motion: big ? '분신이 던져 올린 하늘에서 회오리 꽂기' : '연기 속 분신과 회오리 주먹',
     cast: function (c) {
       var B = start(c, '#ff9a2a', 'sink'), T = B[B.length - 1], a = c.nra = { s: face(c) };
-      c.dim(T + (big ? 1.5 : -0.35)).sfx('magic');
+      c.dim(T - 0.35).sfx('magic');
       c.fx('nr_field', { x: c.ux, y: c.uy, a: a, big: big, dur: T + (big ? 3 : 2.6) });
       if (c.u) { c.fx('nr_orb', { x: c.ux, y: c.uy, tid: c.u.id, lx: c.ux, ly: c.uy, a: a, big: big, tail: big ? 1.9 : 1.6, dur: T + (big ? 2.2 : 1.9) });
         if (!c.lite) c.fx('sk2_say', { x: c.ux, y: c.uy, tid: c.u.id, lx: c.ux, ly: c.uy, s: a.s, T: '분신술!', c: ['#3a1a06', '#fff6dc', '#3a1a06'], dur: Math.max(0.6, B[0] + 0.3) }); }
@@ -936,7 +938,7 @@ kind('nr_orb', { L: 1, ink: true, draw: function (g, p, f, time, V) {
         c.at(0.08, function (c2) { if (!a.cancel) { c2.sfx('charge'); f1buzz(c2, [10, 60, 10, 60, 10]); } });
         return;
       }
-      a.end = now; a.ix = x + (big ? 0 : a.s * 0.85); a.iy = y; if (!big) { c.fx('p3_nr_drill', { x: a.ix, y: a.iy, a: a, dur: 3.6 }); c.at(1.15, function (c2) { if (!a.cancel) c2.boom('whirl').shake(0.24); }); }
+      a.end = now; a.ix = x + (big ? 0 : a.s * 0.85); a.iy = y; if (big) { c.fx('p3_trace', { x: a.ix, y: a.iy, key: 'p3_claw', track: a, cool: 3, keep: 0.3, rc: '#ffd08a', d: 0.05, dur: 3.95 }); c.fx('p3_nr_tails', { x: a.ix, y: a.iy, a: a, d: 0.1, dur: 3.9 }); } if (!big) { c.fx('p3_nr_drill', { x: a.ix, y: a.iy, a: a, dur: 3.6 }); c.at(1.15, function (c2) { if (!a.cancel) c2.boom('whirl').shake(0.24); }); }
       c.boom('whirl').boom('quakeHit').sfx('slam').shake(big ? 0.45 : 0.32).stop(big ? 0.09 : 0.07).flash('#ffffff', big ? 0.1 : 0.08).light(a.ix, a.iy, 44, NR.b, 0.8, 0.5);
       if (big) c.wash(NR.a, 0.1, 0.8);
       c.hits(function (tx, ty) { c.burst(tx, ty - 0.3, [NR.a, '#cfeaff', '#ffffff'], c.lite ? 3 : 6, { spd: 70, up: 20, life: 0.4 }); }, 8);
