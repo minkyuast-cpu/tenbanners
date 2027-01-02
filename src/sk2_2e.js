@@ -671,7 +671,7 @@ kind('mr_moon', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   if (!V.lite) G.sparks(g, px, py, f, p.i * 7, MR.lit, { n: 5, r: 18, up: 0.5, len: 5, w: 1.1 });
   g.restore(); g.globalAlpha = 1;
 } });
-kind('mr_scale', { L: 0, draw: function (g, p, f, time, V, x, y) { var i, k, a = 1 - sg(f, 0.5, 1), n = DS.ultMotion.compact(V) ? 2 : p.n; for (k = 1; k <= n; k++) { var u = V.calmN ? 1 : X.ease(sg(f, k * 0.03, k * 0.03 + 0.18)); if (!u) continue; for (i = 0; i < k * 7; i++) { var b = i / (k * 7) * PI * 2 + k * 0.4, r = k * 13 * u; g.globalAlpha = a * (V.calmN ? 0.45 : 0.8); g.strokeStyle = k % 2 ? MR.b : MR.lit; g.lineWidth = 1.7; g.beginPath(); g.arc(x + cos(b) * r, y + 6 + sin(b) * r * 0.6, 5, b - 1.4, b + 1.4); g.stroke(); } } g.globalAlpha = 1; } });
+kind('mr_scale', { L: 0, draw: function (g, p, f, time, V, x, y) { var i, k, a = 1 - sg(f, 0.5, 1), n = DS.ultMotion.compact(V) ? 2 : p.n > 2 ? 5 : 4; for (k = 1; k <= n; k++) { var u = V.calmN ? 1 : X.ease(sg(f, k * 0.03, k * 0.03 + 0.18)); if (!u) continue; for (i = 0; i < k * 7; i++) { var b = i / (k * 7) * PI * 2 + k * 0.4, r = k * 13 * u; g.globalAlpha = a * (V.calmN ? 0.45 : 0.8); g.strokeStyle = k % 2 ? MR.b : MR.lit; g.lineWidth = 1.7; g.beginPath(); g.arc(x + cos(b) * r, y + 6 + sin(b) * r * 0.6, 5, b - 1.4, b + 1.4); g.stroke(); } } g.globalAlpha = 1; } });
 // 바람과 구름은 같은 박자를 읽는다. 마지막에 떨어진 자국은 밀리는 적을 따라가지 않는다.
 function mrActive(V, a) {
   var w = V.vu[a.tid];
@@ -807,7 +807,7 @@ two('mori', function (id, big, B) { reg(id, big, { motion: big ? '구름 위에�
     c.mr.tid = c.ids[0]; c.mr.done = L;
     c.mr.hit = c.V.gclk - c.mr.at;
     if (L) c.fx('mr_break', { x: q[0], y: q[1], big: big, dur: big ? .84 : .67 });
-    c.sfx(L ? 'slam' : 'kick').shake(L ? (big ? 0.46 : 0.34) : 0.13).stop(L ? 0.09 : 0.02); if (L) { c.boom('slam').light(q[0], q[1], 42, MR.b, 0.6, 0.4).fx('mr_scale', { x: q[0], y: q[1], n: big ? 5 : 4, dur: 4.2 }); c.fx('shock', { x: q[0], y: q[1] + 0.3, r0: 8, r: big ? 60 : 42, w: 5, c: MR.lit, dust: '#d8d0b8', dur: 0.42 }); if (big) c.flash(W, 0.09); bits(c, q[0], q[1], ['#c8b890', W, MR.b], 10);
+    c.sfx(L ? 'slam' : 'kick').shake(L ? (big ? 0.46 : 0.34) : 0.13).stop(L ? 0.09 : 0.02); if (L) { c.boom('slam').light(q[0], q[1], 42, MR.b, 0.6, 0.4).fx('mr_scale', { x: q[0], y: q[1], n: big ? 4 : 2, dur: 4.2 }); c.fx('shock', { x: q[0], y: q[1] + 0.3, r0: 8, r: big ? 60 : 42, w: 5, c: MR.lit, dust: '#d8d0b8', dur: 0.42 }); if (big) c.flash(W, 0.09); bits(c, q[0], q[1], ['#c8b890', W, MR.b], 10);
       e5fx(c, 'a2mr_night', { x: q[0], y: q[1], dur: big ? 4.2 : 3.8 }); e5fx(c, 'a2mr_dragon', { x: q[0], y: q[1], s: c.s0, big: big, dur: big ? 3.8 : 3.4 }); c.sfx('hf_roar'); [0.5, 1].forEach(function (t) { c.at(t, function (c2) { if (c.e5Cut) return; c2.sfx('thunder').shake(0.14); K.G.buzz(c2, 20); }); }); e5fx(c, 'mr_quake', { x: q[0], y: q[1], big: big, dur: big ? 1.2 : 1 }); if (c.mrT) c.mrT.end = c.V.gclk; e5end(c, MR.b, big ? 0.28 : 0.22); K.G.buzz(c, [80, 40, 150]);
     } else { e5fx(c, 'mr_moon', { x: q[0], y: q[1], qx: q[0], qy: q[1] - (i ? (big ? 4.4 : 3) : 0.4), i: i, dur: 0.34 }); K.G.buzz(c, 24); } } }); });
 
