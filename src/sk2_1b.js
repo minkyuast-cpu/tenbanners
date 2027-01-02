@@ -175,24 +175,22 @@ var sin = Math.sin, cos = Math.cos, PI = Math.PI, max = Math.max, min = Math.min
 var poly = G.poly, col = G.col, box = G.box, ball = G.ball, ring = G.ring, at = G.at, star = G.star, band = G.band, env = G.env, bolt = G.bolt, open = G.open, tgt = G.tgt, on = G.on, bang = G.bang, chips = G.chips, both = G.both, stOf = G.stOf, bake = G.bake, stamp = G.stamp, grad = G.grad, tongue = G.tongue;
 // ───────── 호크스 ─────────
 var EA = { d: '#480e32', b: '#aa0a37', r: '#fa203f', l: '#ff7759', y: '#ffcb56', w: '#fff9da' };
-// 깃판의 갈라진 결, 휜 깃대와 칼끝을 한 번만 찍고, 날아갈 때는 같은 그림의 방향만 바꾼다.
-function eaInk() {
-  var rows = ['             ddd ddddddd', '         dd ddllldlllyyyydd', '      dddlldllrrllrrryywd', '     dllrrllrrrrrryyyydd', '    dlrrrrrrryywwwrrdd', '   ddrrryywwwlrrrbdd', 'dyyyywwwlrbrrdbbdd', ' ddddbbrddbbd dd', '      dbd dd', '      dd'];
-  var cv = document.createElement('canvas'), i, j, g;
-  cv.width = 27; cv.height = rows.length; g = cv.getContext('2d');
-  for (j = 0; j < rows.length; j++) for (i = 0; i < rows[j].length; i++) if (EA[rows[j][i]]) box(g, EA[rows[j][i]], i, j, 1, 1);
-  return EA.quill = cv;
-}
-function plume(g, x, y, a, len, h) {
-  g.save(); g.translate(Math.round(x), Math.round(y)); g.rotate(a); g.imageSmoothingEnabled = false;
-  g.drawImage(EA.quill || eaInk(), -len / 2, -h / 2, len, h); g.restore();
-}
-function eaStar(g, x, y, r) {
-  if (r < 1) return;
-  x = Math.round(x); y = Math.round(y); r = Math.round(r);
-  box(g, EA.y, x - 1, y - 1, 3, 3);
-  box(g, EA.w, x - r, y, 2 * r + 1, 1); box(g, EA.w, x, y - r, 1, 2 * r + 1);
-}
+// 8.9.48: 점으로 찍은 깃을 거두고 한 올씩 결이 있는 붉은 깃으로 다시 그렸다 (132×44, 깃대 밑동이 왼쪽, 칼끝이 오른쪽). 조각 이름과 칸, 박자는 그대로다
+function eaQuill() { return bake('ea_quill', 132, 44, function (q) { var i, s, x, k, l; function vane(m, c) { q.fillStyle = c; q.beginPath(); q.moveTo(20, 23); q.bezierCurveTo(30, 23 - 20 * m, 78, 23 - 21 * m, 130, 20); q.bezierCurveTo(96, 23 + 13 * m, 46, 23 + 17 * m, 20, 23); q.fill(); } vane(1.06, '#3a0618'); vane(0.96, grad(q, 0, 4, 0, 40, [0, '#ff8a6a', 0.3, '#fa2c48', 0.55, '#c8123a', 1, '#6a0828']));
+  q.lineCap = 'round'; for (i = 0; i < 24; i++) { x = 26 + i * 4; k = i / 24; for (s = -1; s <= 1; s += 2) { l = (s < 0 ? 15 : 11) * sin(PI * (0.12 + 0.86 * k)); q.strokeStyle = s < 0 ? (i % 3 ? '#ffb09080' : '#8a0c3070') : (i % 3 ? '#ff5a6a60' : '#4a061c90'); q.lineWidth = 0.9; q.beginPath(); q.moveTo(x, 23 - 1.8 * k); q.quadraticCurveTo(x + 6, 23 + s * l * 0.5, x + 13, 23 + s * l); q.stroke(); } }
+  [[52, 1], [84, -1], [98, 1]].forEach(function (n) { q.globalCompositeOperation = 'destination-out'; q.beginPath(); q.moveTo(n[0], 22 + n[1] * 4); q.lineTo(n[0] + 14, 22 + n[1] * 22); q.lineTo(n[0] + 5, 22 + n[1] * 22); q.fill(); q.globalCompositeOperation = 'source-over'; }); q.strokeStyle = '#3a0618'; q.lineWidth = 3.6; q.beginPath(); q.moveTo(2, 27); q.quadraticCurveTo(50, 22, 129, 20); q.stroke(); q.strokeStyle = grad(q, 0, 0, 130, 0, [0, '#fff4d0', 0.5, '#ffd078', 1, '#ffffff']); q.lineWidth = 1.9; q.stroke(); }); }
+function plume(g, x, y, a, len, h) { g.save(); g.translate(x, y); g.rotate(a); stamp(g, eaQuill(), -len * 0.66, -len * 0.23, len * 1.34, len * 0.45); g.restore(); }
+function eaStar(g, x, y, r) { if (r < 1 || !K.G) return; K.G.flare(g, x, y, r * 2.1, '#ff6a4a', g.globalAlpha, 0.3); }
+// 큰 날개 한 짝 (150×130, 어깨가 왼쪽 아래 (8,118)): 짧은 덮깃 두 겹 위로 긴 칼깃 아홉
+function eaWing() { return bake('ea_wing', 150, 130, function (q) { var i, fe = eaQuill(); if (!fe) return; function row(n, r0, r1, a0, a1, l0, l1) { for (i = 0; i < n; i++) { var v = i / (n - 1), z = a0 + (a1 - a0) * v, r = r0 + (r1 - r0) * sin(PI * (0.15 + 0.6 * v)), l = l0 + (l1 - l0) * sin(PI * (0.2 + 0.62 * v)); q.save(); q.translate(10 + cos(z * 0.9) * r, 112 + sin(z * 0.9) * r); q.rotate(z); q.drawImage(fe, 0, -l * 0.17, l, l * 0.34); q.restore(); } } row(10, 16, 46, 0.12, -1.42, 52, 92); row(9, 10, 38, 0.06, -1.36, 34, 58); row(8, 4, 26, 0, -1.3, 22, 36); q.globalCompositeOperation = 'source-atop'; q.fillStyle = grad(q, 10, 112, 120, 20, [0, '#3a061880', 0.5, '#3a061800', 1, '#ffd0a040']); q.fillRect(0, 0, 150, 130); }); }
+function eaWings(g, x, y, sz, op, a) { for (var s = -1; s <= 1; s += 2) { g.save(); g.globalAlpha *= a; g.translate(x + s * 3, y); g.scale(s, 1); g.rotate(0.9 * (1 - op)); g.scale(0.35 + 0.65 * op, 1); stamp(g, eaWing(), -sz * 0.06, -sz * 0.8, sz, sz * 0.867); g.restore(); } }
+// 등 뒤의 큰 날개 (유닛 뒤): 처음에 활짝 펼쳤다 깃을 모두 내보내고, 끝에 깃이 돌아와 다시 크게 펼쳐지며 바람을 일으킨다
+X.kind('ea_wings', { L: 0, ink: true, draw: function (g, p, f, time, V) { var q = F(V, p), el = f * p.dur, B = K.G, t = V.calmN ? 0 : el, o1 = B && B.back(u01(el / 0.24)) * (1 - u01((el - p.out + 0.1) / 0.16)), e2 = el - p.back, o2 = e2 > 0 ? B.back(u01(e2 / 0.28)) : 0, a2 = 1 - u01((el - p.dur + 0.9) / 0.9), fl = 0.06 * sin(t * 7), i; if (!B) return; B.soft(g, q[0], q[1] + 8, 54 * max(o1, o2 * a2), '#14040a', 0.5, 0.4);
+  if (o1 > 0.02) { B.glow(g, q[0], q[1] - 26, 90 * o1, '#ff2a40', 0.5); eaWings(g, q[0], q[1] + 2, 112 * o1, 1 + fl, u01(o1 * 2)); } if (o2 > 0) { B.glow(g, q[0], q[1] - 34, 130 * o2, '#ff2a40', 0.5 * a2); eaWings(g, q[0], q[1] + 4, 142 * o2, 1 + fl, a2); if (e2 < 0.7) { var k = e2 / 0.7; for (i = 0; i < 2; i++) B.ring(g, q[0], q[1] + 7, 20 + (110 - i * 30) * B.out(k), i ? '#ff6a5a' : '#ffe0d0', (1 - k) * (1 - k), { w: 6 * (1 - k) + 0.4, sq: 0.5 }); B.puff(g, q[0], q[1] + 8, k, 4, '#e8d8c8', 0.6, { n: 9, r: 74, s: 15, flat: 1 }); } } } });
+// 꽂힌 깃 (바닥): 맞은 자리와 둘레에 붉은 깃들이 비스듬히 박혀 바람에 떨고, 위에서는 잔깃이 팔랑이며 내린다
+X.kind('ea_bed', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) { var B = K.G, el = f * p.dur, a = 1 - u01((el - p.dur + 1.1) / 1.1), t = V.calmN ? 0 : time, n = V.lite ? 9 : p.n || 18, i; if (!B) return; y += 6; B.soft(g, x, y, p.r * 1.3, '#1a050c', 0.5 * a, 0.64); B.glow(g, x, y, p.r * 1.1, '#ff2a48', 0.35 * a * (1 - u01(el / 2.4)), 0.62);
+  for (i = 0; i < n; i++) { var z = i * 2.4, r = p.r * Math.sqrt((i + 0.6) / n), T = 0.03 * i * (18 / n) * 0.4, e = u01((el - T) / 0.13), px = x + cos(z) * r, py = y + sin(z) * r * 0.62, an = PI / 2 + (hs(i, 3) - 0.5) * 0.9, l = 26 + 15 * hs(i, 4), wob = e >= 1 ? 0.16 * sin((el - T) * 38) * (1 - u01((el - T - 0.13) / 0.5)) + 0.04 * sin(t * 3 + i) : 0; if (!e) continue; var ee = 1 - e * e; B.soft(g, px + 3, py + 1, 8, '#0a0206', 0.55 * a, 0.4); g.save(); g.globalAlpha = a; g.translate(px - cos(an) * 150 * ee, py - sin(an) * 150 * ee); if (ee > 0) { B.streak(g, -cos(an) * 60, -sin(an) * 60, 0, 0, 3, '#ff5a4a', 0.9); } g.rotate(an + wob); g.scale(1, i % 2 ? 1 : -1); stamp(g, eaQuill(), -l, -l * 0.17, l, l * 0.34); g.restore(); if (e >= 1 && el - T < 0.4) { var k = (el - T - 0.13) / 0.27; B.ring(g, px, py, 3 + 15 * k, '#ff9a7a', (1 - k) * a, { w: 1.6, sq: 0.5 }); } }
+  for (i = 0; i < (V.lite ? 4 : 10); i++) { var v = (t * 0.2 + hs(i, 7)) % 1, sw = sin(t * 1.9 + i * 2); g.globalAlpha = a * sin(PI * v) * u01(el * 2); plume(g, x + (hs(i, 8) - 0.5) * 150 + 12 * sw, y - 120 + 124 * v, 0.7 * sw + (i % 2 ? PI : 0), 15 + 5 * hs(i, 9)); } g.globalAlpha = 1; } });
 // 같은 포물선에서 깃, 깃 끝의 각도, 남은 선을 뽑아 적이 옮겨도 서로 떨어지지 않는다.
 function eaFlight(g, x, y, X1, Y1, dx, dy, q, len, slim) {
   var i, v, b, pts = [], n = slim ? 3 : 7, px, py;
@@ -202,6 +200,7 @@ function eaFlight(g, x, y, X1, Y1, dx, dy, q, len, slim) {
     pts.push([px, py]);
   }
   if (!slim) { g.fillStyle = EA.b; band(g, pts, function (t) { return t * 2; }); }
+  if (K.G && !slim) K.G.glow(g, px, py, len * 0.5, '#ff3a48', 0.6);
   g.fillStyle = EA.y; band(g, pts, function (t) { return t * 0.94; });
   b = 4 - 8 * q; plume(g, px, py, Math.atan2(Y1 - y + b * dy, X1 - x + b * dx), len, len * 0.4);
 }
@@ -221,17 +220,17 @@ X.kind('ea_plumes', { L: 1, ink: true, draw: function (g, p, f, time, V) {
       fan = s * (9 + j), lift = s * 8, r = calm ? 0 : out(b * 7) * u01(-end * 5);
     g.globalAlpha = a * (1 - wings);
     if (b < 0) {
-      if (q && !calm) eaFlight(g, hx, hy, tx, ty, fan, -9, q * q, 20, slim);
-      else plume(g, hx, hy, -PI / 2 + s * 0.64, 20, 8);
+      if (q && !calm) eaFlight(g, hx, hy, tx, ty, fan, -9, q * q, 34, slim);
+      else plume(g, hx, hy, -PI / 2 + s * 0.64, 30, 8);
     } else if (end < 0) {
-      plume(g, tx + fan * r, ty + lift * r, (s > 0 ? PI : 0) + 0.57 + (calm ? 0 : 0.3 * sin(b * 7)), 16, 6);
+      plume(g, tx + fan * r, ty + lift * r, (s > 0 ? PI : 0) + 0.57 + (calm ? 0 : 0.3 * sin(b * 7)), 27, 6);
       if (i < n) eaStar(g, tx, ty, 8 - 48 * b);
     } else if (!calm) {
-      eaFlight(g, tx, ty, x + s * 15, y - 11 + 4 * j, -fan, lift, u01(end * 4.6), 18, slim);
+      eaFlight(g, tx, ty, x + s * 15, y - 11 + 4 * j, -fan, lift, u01(end * 4.6), 30, slim);
       if (i < n) eaStar(g, tx, ty, 9 - 42 * end);
     }
   }
-  if (wings) for (i = 0; i < (slim ? 8 : 12); i++) {
+  if (false) for (i = 0; i < (slim ? 8 : 12); i++) {
     var side = i % 2 ? 1 : -1, k = i >> 1, z = (-0.83 + k * (slim ? 0.47 : 0.32)) * (calm ? 1 : out(wings));
     g.globalAlpha = a * wings;
     plume(g, x + side * (5 + (19 - k) * cos(z)), y + (18 - k) * sin(z), side > 0 ? z : PI - z, 32 - k * 3, 9);
@@ -239,26 +238,9 @@ X.kind('ea_plumes', { L: 1, ink: true, draw: function (g, p, f, time, V) {
   }
   g.globalAlpha = 1;
 } });
-// 깃칼 둘이 서로 마주 보고 뽑힌다. 베는 쪽에만 끊긴 빛의 자국을 남긴다.
-function eaCut(g, x, y, s, r, b, a, calm) {
-  if (b > 0.33 || b < -0.75) return;
-  var q = calm ? (b < 0 ? 0 : 1) : u01(0.5 + b * 3.6), len = 46 * out((b + 0.75) * 3.5), reach = r * 1.36;
-  g.save(); g.translate(x, y); g.rotate(s * 0.51); g.scale(s, 1);
-  g.globalAlpha = a * u01((0.33 - b) * 4);
-  if (q) {
-    var x0 = -reach, dx = 2 * reach * q, k = 1 - u01(b * 3);
-    g.fillStyle = EA.d; lens(g, x0, x0 + dx, 12 * k); g.fill();
-    g.fillStyle = EA.r; lens(g, x0, x0 + dx, 9 * k); g.fill();
-    g.fillStyle = EA.w; lens(g, x0, x0 + dx, 3 * k); g.fill();
-    for (var i = 3; i < dx - 4; i += 6) {
-      var h = Math.round(9 * sin(i * PI / dx) * k);
-      box(g, EA.y, x0 + i, -h, 4, 1); box(g, EA.l, x0 + i - 3, h, 3, 1);
-    }
-  }
-  var X1 = reach * (2 * q - 1) * 0.84;
-  plume(g, X1, 0, 0.15, len, 13); eaStar(g, X1 + len * 0.43, 0, 6);
-  g.restore();
-}
+// 깃칼 둘이 서로 마주 보고 뽑힌다. 사람 키만 한 깃칼이 크게 지나가며 굵은 붉은 호를 남긴다.
+function eaCut(g, x, y, s, r, b, a, calm) { if (b > 0.5 || b < -0.5) return; var B = K.G, q = calm ? (b < 0 ? 0 : 1) : u01(0.18 + b * 5.5), e = B ? B.out(q) : q, R = r * 1.25, i; if (!B) return; if (b < 0) e = 0; if (b > -0.02) { B.slash(g, x - s * 4, y + 34, -PI / 2 + s * 0.35, R, u01((b + 0.02) / 0.5), '#ff2a48', { arc: 2.7, w: 0.42, dir: s, sq: 0.8, tail: 0.55 }); B.slash(g, x - s * 4, y + 34, -PI / 2 + s * 0.35, R * 0.86, u01((b + 0.02) / 0.42), '#ffb070', { arc: 2.5, w: 0.2, dir: s, sq: 0.8 }); B.glow(g, x, y, r * 1.3, '#ff2a40', 0.5 * (1 - u01(b / 0.4))); }
+  for (i = 2; i >= 0; i--) { var v = max(0, e - i * 0.12), z = -PI / 2 + s * 0.35 + s * 2.7 * (v - 0.5); g.save(); g.globalAlpha = a * (i ? 0.25 : 1) * (1 - u01((b - 0.16) / 0.14)) * u01((b + 0.5) * 5); g.translate(x - s * 4, y + 34); g.scale(1, 0.8); g.rotate(z); g.scale(1, s); stamp(g, eaQuill(), R * 0.16, -R * 0.17, R * 1.04, R * 0.35); g.restore(); } g.globalAlpha = 1; }
 X.kind('ea_cage', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   var el = eaTime(p, V), D = p.at, calm = V.calmN, slim = calm || V.lite || V.lowFx, a = env(el, p.dur, 0.14, 0.22), i, n = slim ? 10 : 16,
     b = el - D[3], grow = calm ? 1 : out(el / D[0]), R = p.r * grow, fall = u01((b + 0.29) / 0.29), phase = calm ? 0 : min(el, D[3] - 0.29) * 2.1;
@@ -272,9 +254,9 @@ X.kind('ea_cage', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
       var z = i * PI * 2 / n + phase, X0 = x + cos(z) * R, Y0 = y + sin(z) * R * 0.62;
       if (fall && !calm) {
         var T = F(V, p.to[i % p.to.length]);
-        eaFlight(g, X0, Y0, T[0], T[1] - 5, cos(z) * 12, -17, fall * fall, 17, slim);
+        eaFlight(g, X0, Y0, T[0], T[1] - 5, cos(z) * 12, -17, fall * fall, 30, slim);
       } else {
-        plume(g, X0, Y0, Math.atan2(cos(z) * 0.62, -sin(z)) + 0.64, 20, 8);
+        plume(g, X0, Y0, Math.atan2(cos(z) * 0.62, -sin(z)) + 0.5, 34, 8);
         if (!(i % 4)) eaStar(g, X0, Y0, 4);
       }
     }
@@ -287,7 +269,7 @@ X.kind('ea_cage', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
       d = min(p.r, 44) * (0.86 - k0 * 0.29) + (i % 2 ? 0 : 4),
       dx = cos(ang), dy = sin(ang), px = x + d * dx, py = y + d * dy * 0.8;
     g.globalAlpha = a;
-    plume(g, px, py, ang + PI + 0.34, i % 2 ? 22 : 29, 10);
+    plume(g, px, py, ang + PI + 0.34, i % 2 ? 34 : 46, 10);
     if (!slim) {
       g.save(); g.translate(px, py); g.rotate(ang);
       box(g, EA.y, -13, -1, 21, 2); box(g, EA.w, -17, -1, 19, 1);
@@ -304,17 +286,17 @@ X.kind('ea_cage', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
 } });
 X.kind('ea_guard', { L: 1, ink: true, draw: function (g, p, f, time, V) {
   var q = F(V, p), s = V.vu[p.tid] && V.vu[p.tid].u && V.vu[p.tid].u.face < 0 ? -1 : 1, x = q[0] + s * 9, y = q[1] - 7 + (V.calmN ? 0 : 1.5 * sin(time * 4));
-  g.globalAlpha = env(f * p.dur, p.dur, 0.2, 0.2); plume(g, x, y, -PI / 2 + s * 0.28, 22, 8);
+  g.globalAlpha = env(f * p.dur, p.dur, 0.2, 0.2); plume(g, x, y, -PI / 2 + s * 0.28, 34, 8);
   eaStar(g, x - s, y + 6, 4); g.globalAlpha = 1;
 } });
 X.kind('ea_block_go', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
   g.globalAlpha = 1 - f;
-  if (!V.calmN) for (var i = 0; i < (V.lite || V.lowFx ? 3 : 7); i++) plume(g, x + cos(i) * 26 * out(f), y - 8 + sin(i * 1.3) * 20 * out(f) + 14 * f * f, i + f * 4, 9, 4);
+  if (!V.calmN) for (var i = 0; i < (V.lite || V.lowFx ? 3 : 7); i++) plume(g, x + cos(i) * 26 * out(f), y - 8 + sin(i * 1.3) * 20 * out(f) + 14 * f * f, i + f * 4, 16, 4);
   eaStar(g, x, y - 8, 16 * (1 - f)); g.globalAlpha = 1;
 } });
 both(function (big) { K.reg('earhart', big, { motion: big ? '깃으로 가두고 두 깃칼로 가르기' : '깃을 흩어 보냈다가 날개로 거두기',
   cast: function (c) {
-    open(c).dim(c.Z + 0.8).castPose(EA.r).pose('rise', 0.5, 5).sfx('swoosh'); if (K.G) K.G.buzz(c, 16);
+    open(c).dim(c.Z + 1.8).castPose(EA.r).pose('rise', 0.5, 5).sfx('swoosh'); if (K.G) K.G.buzz(c, 16);
     if (c.v) { c.eaPose = c.v.skp; if (c.mine && c.on) c.eaDim = c.V.ultDim; }
     var T = [], r = 30;
     (c.tiles || []).forEach(function (q) {
@@ -326,7 +308,8 @@ both(function (big) { K.reg('earhart', big, { motion: big ? '깃으로 가두고
       r = max(r, Math.sqrt((q[0] - c.cx) * (q[0] - c.cx) + (q[1] - c.cy) * (q[1] - c.cy)) * 16 + 18);
     });
     if (!T.length) T.push(on(tgt(c), {}));
-    c.m = [c.cx, c.cy];
+    c.m = [c.cx, c.cy]; c.eaR = r;
+    c.fx('ea_wings', on({ id: c.u.id, x: c.ux, y: c.uy }, { out: c.T[0], back: c.Z + (big ? 0.1 : 0.16), dur: c.Z + 3.4 }));
     var o = { mark: c.V.gclk, hit: -1, to: T.slice(0, 6), at: c.T, dur: c.Z + (big ? 0.45 : 0.6), battleOnly: true };
     if (big) { o.x = c.cx; o.y = c.cy; o.r = min(74, r); c.ea = c.fx('ea_cage', o); }
     else c.ea = c.fx('ea_plumes', on({ id: c.u.id, x: c.ux, y: c.uy }, o));
@@ -340,7 +323,8 @@ both(function (big) { K.reg('earhart', big, { motion: big ? '깃으로 가두고
     if (c.ea) { c.ea.hit = i; c.ea.mark = c.V.gclk; }
     c.boom(big && (i === 1 || i === 2) ? 'slash' : 'arrow').shake(L ? 0.28 : 0.16).stop(L ? 0.05 : 0.03).light(c.m[0], c.m[1], 40, EA.r, 0.5, 0.25);
     if (K.G) K.G.buzz(c, L ? [60, 40, 110] : 24);      // 8.9.32: 박자마다 진동과 빛 (그림은 그대로)
-    if (L) { c.flash(EA.w, 0.06); c.ring(c.m[0], c.m[1] + 0.3, 44, EA.l, { dur: 0.5, w: 2 }); }
+    if (L || (!big && !i)) c.fx('ea_bed', { x: c.m[0], y: c.m[1], r: min(74, c.eaR) * (L && big ? 1.05 : 0.9), n: big ? 24 : L ? 10 : 16, dur: L ? 4.4 : 3.6 });
+    if (L) c.flash(EA.w, 0.08).wash('#8a0c24', 0.34, 1);
     chips(c, [EA.r, EA.w, EA.l], c.calm ? 1 : 4);
     if (big && L) bang(c, true, 'arrow', c.m[0], c.m[1], EA.w, [EA.r, EA.l, EA.w], -PI / 2, 3);
   } }); });
