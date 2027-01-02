@@ -73,6 +73,55 @@ function squad(a,team,foe) {
   }).join('')+'</div>';
 }
 function alive(a){return a.reduce(function(n,u){return n+(!u.dead?1:0);},0);}
+// 문구가 뜨는 프레임에만, 아직 절반 이상 보이는 피해 숫자와 살아 있는 맹주의 몸통을 비워 둔다.
+// 숫자는 먼저 그린 그대로 둔다. 공통 이름표의 [x,y,너비]에 맹주전에서만 반높이를 붙인다.
+function labelSpace(v,boxes){
+  var k=v.k, i, heights=boxes.heights=[];
+  for(i=0;i<v.floats.length;i++){
+    var n=v.floats[i];
+    if(!n.numW || n.t<=0 || n.t>n.life*.85)continue;
+    heights[boxes.length/3]=n.numH*k/2+1.5;
+    boxes.push((n.numX-v.cam.x)*k,(n.numY-v.cam.y)*k,n.numW*k);
+  }
+  for(i=0;i<v.sim.units.length;i++){
+    var u=v.sim.units[i], z=v.vu[u.id];
+    if(u.role!=='cmd' || u.dead || !z)continue;
+    var pt=v.screenOf(z.x,z.y);
+    heights[boxes.length/3]=7*k;
+    boxes.push(pt.x,pt.y-4*k,11*k);
+  }
+}
+function placeLabel(boxes,p,x,y,half,tall){
+  if(!boxes.heights)labelSpace(this,boxes);
+  var left=half+1, right=this.W-left, top=this.inset.top+tall+3;
+  var a=Math.max(left,Math.min(right,x+(p.seatX||0)));
+  var b=Math.max(top,Math.min(this.H-this.inset.bottom-tall-3,y+(p.seatY||0)));
+  var bx=a, by=b, best=Infinity;
+  // 지난 자리가 비었으면 즉시 확정. 막히면 반 줄씩 올리며 좌우 장애물 가장자리도 비교한다.
+  // 가로로 다른 맹주까지 넘어가지 않도록 같은 거리라면 위를 먼저 쓴다.
+  for(var dy=0;dy<best && b-dy>=top && y-b+dy<=96;dy+=6){
+    for(var side=-1;side<=1;side+=2){
+      var at=a;
+      for(var i=0;i<6;i++){
+        var cost=dy+Math.abs(at-a)*3;
+        if(cost>=best)break;
+        var next=at;
+        for(var j=0;j<boxes.length;j+=3){
+          var dx=boxes[j+2]/2+half+2;
+          if(Math.abs(boxes[j]-at)>=dx-.01 || Math.abs(boxes[j+1]-b+dy)>=tall+(boxes.heights[j/3]||11)-.01)continue;
+          next=side<0?Math.min(next,boxes[j]-dx):Math.max(next,boxes[j]+dx);
+        }
+        if(next===at){bx=at;by=b-dy;best=cost;break;}
+        if(next<left || next>right || Math.abs(next-x)>108)break;
+        at=next;
+      }
+    }
+  }
+  p.seatX=bx-x;p.seatY=by-y;
+  boxes.heights[boxes.length/3]=tall;
+  boxes.push(bx,by,half*2);
+  return {x:bx,y:by};
+}
 function vitality(u){return u.dead?0:Math.max(0,Math.ceil(u.hp*100/u.mhp));}
 function standing(line){return line.find(function(u){return !u.dead;});}
 function amount(n){return Math.round(n).toLocaleString('ko-KR');}
@@ -505,6 +554,7 @@ D.fiveField=function(a,b,opt,resume) {
   // 전원이 보여야 하므로 필살기 도중에도 한 사람만 확대하지 않는다.
   V.spotZ=function(){return 1;};
   V.placeNumber=placeNumber;
+  V.placeLabel=placeLabel;
   // 한꺼번에 맞는 열 명의 상태 문구가 전장을 덮지 않도록 한다. 기술 외침과 피해·회복 수치는 남긴다.
   var label=V.float;
   V.float=function(x,y,text,color,op){
@@ -735,6 +785,10 @@ D.fiveField=function(a,b,opt,resume) {
   var lastWatch=-1;
   function labelFighter(c){
     var info=c.solo?' · '+c.life.textContent+(c.u.ult?' · '+c.charge.textContent:''):'';
+    if(!c.solo){
+      put(c.life,c.crowd?c.hp+'%':'');
+      if(c.crowd)info+=' · 체력 '+c.hp+'%';
+    }
     if(c.crowd)info+=' · 최근 1초간 '+(c.u.side===side?'상대':'우리')+' 맹주 '+c.crowd+'명에게 피격';
     if(c.best)info+=' · '+(c.stance===2?'패링으로 막은 피해 ':'돌파로 추가한 피해 ')+amount(c.best);
     c.el.setAttribute('aria-label',c.label+info);
@@ -803,6 +857,8 @@ D.fiveField=function(a,b,opt,resume) {
           c.trail=battle.tick+12; c.el.style.setProperty('--fv-loss',c.hp+'%');
         }
         c.hp=pct; c.bar.style.width=pct+'%'; c.el.classList.toggle('down',pct===0);
+        // 공격자 수가 그대로여도 추가 피해나 회복을 바로 표시한다.
+        if(c.crowd && !solo)labelFighter(c);
       }
       if(power!==c.uc){c.uc=power; c.power.style.width=power+'%';}
       var g=battle.active(c.u.side), stance=g && g.grade>1?g.grade:0;

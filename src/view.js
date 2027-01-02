@@ -3196,6 +3196,7 @@ V.drawFieldMarks = function (g, boxes, arrow) {
 // 이미 그린 줄을 피해 위로 올리고, 천장에 닿으면 옆으로 비킨다. 먼저 뜬 말이
 // 사라질 때 남은 말이 제자리로 튀지 않도록 그 말이 떠 있는 동안만 옮긴 거리를 둔다.
 function floatSeat(v, boxes, p, x, y, half, tall) {
+  if (v.placeLabel) return v.placeLabel(boxes, p, x, y, half, tall);
   var left = half + 1, right = v.W - left, top = v.inset.top + tall + 3, bottom = v.H - v.inset.bottom - tall - 3;
   var a = Math.max(left, Math.min(right, x + (p.seatX || 0))), b = Math.max(top, Math.min(bottom, y + (p.seatY || 0)));
   var dir = 0;
@@ -3273,7 +3274,7 @@ V.drawText = function (g, dt) {
   }
   // 피해 숫자는 먼저 그려진다. 기술과 이름표도 같은 픽셀 자리를 피한다.
   if (this.sim && this.sim.sky && DS.skyArt) DS.skyArt.tag(this, g, boxes, hudRects(this));
-  for (i = 0; i < this.floats.length; i++) {
+  if (!this.placeLabel) for (i = 0; i < this.floats.length; i++) {
     p = this.floats[i];
     if (p.num && p.t > 0 && p.t < p.life * .7 && p.numW) boxes.push((p.numX - this.cam.x) * k, (p.numY - this.cam.y) * k, p.numW * k);
   }
