@@ -1,6 +1,6 @@
 // 열 개의 깃발 — 전리품: 옵션(접두·접미) 장비, 고유 장비, 드랍 굴림, 소모품, 용병 물건, 가방의 장비 구역
 // 이 파일 하나로 끝낸다: data.js·meta.js·game.js·ui.js 는 고치지 않고 DS.gear·gearScore·charStats·cmdSpec·mercSpec 을 감싼다.
-//   식별자 문법 (2.1.0 — 단이 없다):  계열.형[~접두N][~접미N][+강화]     예) 'lance.A~keen6~fang3+2' · 고유는 새 '형' 'sword.grok' · 'robe.nuri~dew4' · 강화는 +1~+20
+//   식별자 문법 (2.1.0 — 단이 없다):  계열.형[~접두N][~접미N][+강화]     예) 'lance.A~keen6~fang3+2' · 고유는 새 '형' 'sword.grok' · 'robe.nuri~dew4' · 강화는 +1~+20 (부서지지 않는 장비는 +30)
 //   - 수치의 크기는 입은 사람의 레벨이 정한다 (meta.js DS.gearAt). 장비는 계수(g.k)와 옵션만 지닌다 — 아끼는 물건을 끝까지 쓰고, 강화로 키운다.
 //   - 옵션은 '+' 앞에 온다 → meta.js 의 enhance 가 만드는  g.base + '+' + n  이 옵션을 그대로 지닌다 (enhance 는 손대지 않는다)
 //   - N = 굴림 눈금 1~9 (값이 고정인 옵션은 눈금 없음). 접두 하나 + 접미 하나까지, 접두가 먼저 (같은 물건이 두 이름을 갖지 않게)
@@ -362,7 +362,7 @@ function build(id) {
   var ax = q[0].split('~'); if (ax.length > 3) return null;
   var p = ax[0].split('.'); if (p.length !== 2 || !own(DS.GEAR_CAT, p[0])) return null;
   var C = DS.GEAR_CAT[p[0]], U = own(UNIQ, p[0]) && own(UNIQ[p[0]], p[1]) ? UNIQ[p[0]][p[1]] : null, aD = DS.aDef(refTe()), g, k, i;
-  if (!C || !C.slot || (en && ((C.slot !== 'w' && C.slot !== 'a') || en > DS.ENH.max))) return null;
+  if (!C || !C.slot || (en && ((C.slot !== 'w' && C.slot !== 'a') || en > (U && U.x && U.x.nobrk ? DS.ENH.rateN.length - 1 : DS.ENH.max)))) return null;
   var X = (U && U.x) || {}, ex = X.enx || 1;
   if (X.pouch && (ax.length !== 1 || en >= DS.bellNotice.chance.length)) return null;
   if (U) {
@@ -396,7 +396,7 @@ function build(id) {
       else if (k === 'eng') { f.eng = DS.fxMerge(f.eng, X.eng); g.special = g.special.concat(engText(X.eng)); }
       else if (k === 'enx') g.special.push('강화 효과가 ' + X.enx + '배 (단계마다 공격, 마공 +' + pct(DS.ENH.amp * X.enx) + '%, 치명타 +' + pct(DS.ENH.crit * X.enx) + '%)');
       else if (k === 'anycls') { g.anycls = true; g.special.push('어느 병과든 제 힘을 낸다: 병과가 맞지 않아도 수치가 깎이지 않는다'); }      // 8.9.27 (주인의 말): 아수라파천검
-      else if (k === 'nobrk') { g.nobrk = true; g.special.push('닳지 않는다: 강화에 실패해도 부서지지 않는다. 대신 +5부터 잘 안 된다 (40%, 30%, 20%, 그 뒤 10%)'); }
+      else if (k === 'nobrk') { g.nobrk = true; g.special.push('닳지 않는다: 강화에 실패해도 부서지지 않는다. 대신 +5부터 잘 안 된다 (40%, 30%, 20%, 그 뒤 10%)'); g.special.push('+' + (DS.ENH.rateN.length - 1) + '까지 강화된다. +' + DS.ENH.big.from + '부터는 성공 ' + DS.ENH.big.top + '%, 그대로 ' + (100 - DS.ENH.big.top - DS.ENH.big.p) + '%, 대실패 ' + DS.ENH.big.p + '%. 대실패하면 한 단계 내려간다'); }
       else if (k === 'pair') {
         f.eng = DS.fxMerge(f.eng, { pair: X.pair + '.' + p[0] });
         var pn = PAIR_NAME[X.pair] || [], other = pn.filter(function (n) { return n !== U.n; })[0] || '짝';

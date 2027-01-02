@@ -199,6 +199,7 @@ function enhBtn(g, attr) {      // 목록 줄 끝의 작은 단추: 「강화 45
   var c = enhCostOf(g), poor = G.save.gold < c;
   return '<button class="btn small enhb ' + (poor ? 'poor' : 'gold') + '" ' + attr + '>강화 ' + r + '%<small>' + (poor ? '골드 부족, ' : '') + fmtN(c) + '골드</small></button>';
 }
+function enhBigP(g) { return DS.enhBig ? DS.enhBig(g) : 0; }      // 8.9.85: 대실패(한 단계 내려감) 확률
 function enhFailTxt(g, prot) { return g.pouch ? '강화 단계만 +0' : DS.enhSafe && DS.enhSafe(g) ? '그대로 남는다' : prot ? '그대로 남는다 (부적 1개)' : enhWord(g) + '가 부서진다'; }
 // 한 번 더 묻는 장비: 잠금·유니크·전설·+4 이상 (r37: 실패해도 부서지지 않는 +3 까지는 묻지 않는다)
 function enhRisk(g, ref) {
@@ -264,7 +265,8 @@ function forgeOpen(ref, opt) {
     sh.innerHTML = '<div class="result enhq"><h2><span class="' + ((g.grade || 1) >= 2 ? 'lg lg' + g.grade : enhCls(g.enh)) + '">' + esc(g.name) + '</span></h2>' +
       (risk.length ? '<p class="risk">' + risk.map(function (t) { return '<i>' + esc(t) + '</i>'; }).join('') + '<span>한 번 더 확인</span></p>' : '') +
       enhPv(g, own) +
-      '<div class="odds"><div class="win"><b>' + r + '%</b><span>성공</span><small>' + esc(nx.name) + '</small></div><div class="lose"><b>' + (100 - r) + '%</b><span>실패</span><small>' + (cp ? '부적을 바르면 그대로 남는다' : enhFailTxt(g, false)) + '</small></div></div>' +
+      (enhBigP(g) ? '<div class="odds o3"><div class="win"><b>' + r + '%</b><span>성공</span><small>+' + (g.enh + 1) + '</small></div><div class="keep"><b>' + (100 - r - enhBigP(g)) + '%</b><span>실패</span><small>+' + g.enh + ' 그대로</small></div><div class="lose"><b>' + enhBigP(g) + '%</b><span>대실패</span><small>+' + (g.enh - 1) + '가 돼요</small></div></div>' :
+      '<div class="odds"><div class="win"><b>' + r + '%</b><span>성공</span><small>' + esc(nx.name) + '</small></div><div class="lose"><b>' + (100 - r) + '%</b><span>실패</span><small>' + (cp ? '부적을 바르면 그대로 남는다' : enhFailTxt(g, false)) + '</small></div></div>') +
       (own && !g.pouch && !cp && !(DS.enhSafe && DS.enhSafe(g)) ? '<p class="lock">' + esc(DS.charName(own)) + '의 ' + enhWord(g) + '다. 부서지면 ' + enhBare(g) + '이다.</p>' : '') +
       enhPay(g) + '<button class="btn wide" data-close>취소</button></div>';
   }
@@ -334,23 +336,26 @@ function forgeOpen(ref, opt) {
         var r2 = DS.enhRate(to);
         if (r2) {
           var risk = canProt(to) ? [] : enhRisk(to, ref);
-          dn.insertAdjacentHTML('beforeend', '<p class="enhnext">다음 <b class="' + enhCls(to.enh + 1) + '">+' + (to.enh + 1) + '</b>' + enhNextGain(to, own) + ' <span class="sch"><i>성공</i><b>' + r2 + '%</b></span>' + (risk.length ? '<small class="enrk">' + risk.map(function (t) { return '<i>' + esc(t) + '</i>'; }).join('') + '한 번 더 확인</small>' : '') + '</p>');
+          dn.insertAdjacentHTML('beforeend', '<p class="enhnext">다음 <b class="' + enhCls(to.enh + 1) + '">+' + (to.enh + 1) + '</b>' + enhNextGain(to, own) + ' <span class="sch"><i>성공</i><b>' + r2 + '%</b></span>' + (risk.length ? '<small class="enrk">' + risk.map(function (t) { return '<i>' + esc(t) + '</i>'; }).join('') + '한 번 더 확인</small>' : '') + (enhBigP(to) ? '<small class="enrk"><i>대실패 ' + enhBigP(to) + '%</i></small>' : '') + '</p>');
           again('한 번 더', to, r2);
         } else dn.insertAdjacentHTML('beforeend', '<p class="enhnext">최고 단계다.</p>');
         if (res.prot) dn.insertAdjacentHTML('afterbegin', '<p class="hint sm enhpu">바른 부적이 사라졌다. ' + (s.items.prot || 0) + '장 남았다.</p>');
       } else if (res.kept) {      // r37: 장비가 남은 실패. 복주머니는 되돌아간 단계에서 다시 시도한다
         box.classList.add('fail', 'kept');
         var left = to || res.from;
-        if (left.pouch) {
+        if (res.big) {
+          box.classList.add('bigfail'); blade.className = 'blade ' + enhCls(left.enh); blade.textContent = left.name;
+          $('.fr', o).textContent = '대실패, 한 단계 내려갔다'; $('.fr2', o).textContent = '+' + res.from.enh + ' → +' + left.enh + '. 장비는 부서지지 않았다.';
+        } else if (left.pouch) {
           blade.className = 'blade ' + enhCls(0); blade.textContent = left.name;
           $('.fr', o).textContent = '강화 실패 · +0';
           $('.fr2', o).textContent = left.name + '는 그대로 남아요. 사냥 골드 ' + left.pouch + '배가 적용돼요.';
         } else {
           $('.fr', o).textContent = '실패, 그대로다'; $('.fr2', o).textContent = res.from.name + '. 부서지지 않았다. ' + (res.prot ? DS.ITEMS.prot.name + '이 지켰다. ' + (s.items.prot || 0) + '장 남았다.' : res.from.nobrk ? '닳지 않는 장비다.' : '+' + DS.ENH.safe + '까지는 실패해도 남는다.');
         }
-        A('cancel');
+        A(res.big ? 'crit' : 'cancel');
         var rk2 = DS.enhRate(left);
-        dn.innerHTML = '<p class="enhnext">다시 <b class="' + enhCls(left.enh + 1) + '">+' + (left.enh + 1) + '</b> <span class="sch"><i>성공</i><b>' + rk2 + '%</b></span></p>'; dn.hidden = false;
+        dn.innerHTML = '<p class="enhnext">다시 <b class="' + enhCls(left.enh + 1) + '">+' + (left.enh + 1) + '</b> <span class="sch"><i>성공</i><b>' + rk2 + '%</b></span>' + (enhBigP(left) ? '<small class="enrk"><i>대실패 ' + enhBigP(left) + '%</i></small>' : '') + '</p>'; dn.hidden = false;
         again('다시', left, rk2);
       } else {
         box.classList.add('fail'); blade.classList.add('broken');
@@ -402,7 +407,7 @@ function fgStep(g, pn) {
   if (g.pouch || g.enh >= DS.protMax) pn = 0;
   var r = DS.enhRate(g); if (!r) return '<small class="fgst"><b class="' + enhCls(g.enh) + '">+' + g.enh + '</b><i class="fgk">끝까지 올렸어요</i></small>';
   var safe = DS.enhSafe && DS.enhSafe(g);
-  return '<small class="fgst"><b class="' + enhCls(g.enh) + '">+' + g.enh + '</b><em aria-hidden="true">→</em><b class="' + enhCls(g.enh + 1) + '">+' + (g.enh + 1) + '</b><i class="fgk ' + (safe ? 'ok' : pn ? 'amb' : 'warn') + '">' + (g.pouch ? '실패하면 +0' : safe ? '실패해도 남아요' : pn ? '부적 쓰면 남아요' : '실패하면 부서져요') + '</i></small>';
+  return '<small class="fgst"><b class="' + enhCls(g.enh) + '">+' + g.enh + '</b><em aria-hidden="true">→</em><b class="' + enhCls(g.enh + 1) + '">+' + (g.enh + 1) + '</b><i class="fgk ' + (enhBigP(g) ? 'amb' : safe ? 'ok' : pn ? 'amb' : 'warn') + '">' + (g.pouch ? '실패하면 +0' : enhBigP(g) ? '대실패하면 +' + (g.enh - 1) : safe ? '실패해도 남아요' : pn ? '부적 쓰면 남아요' : '실패하면 부서져요') + '</i></small>';
 }
 var FORGE_SL = 'w', FORGE_HELP = false;      // 대장간의 탭: 'w' 무기 · 'a' 방어구 (DS.openShop('armor') 로 열면 방어구부터)
 function forge(parent, sl0) {
@@ -419,7 +424,7 @@ function forge(parent, sl0) {
     if (FORGE_HELP) html += '<div class="kvbox fgrule"><h5>강화 규칙 <small>한 번에 한 단계, +' + DS.ENH.max + '까지</small></h5><dl class="kvr"><dt>무기</dt><dd>' + DS.chip('공격·마공', '+' + Math.round(DS.ENH.amp * 100) + '%', 1) + '<small>단계마다</small></dd><dt>방어구</dt><dd>' + DS.chip('방어·마방', '+' + Math.round(DS.ENH.ad * 100) + '%', 1) + '<small>단계마다</small></dd>' +
       '<dt>값</dt><dd>단계가 오를수록 비싸다</dd><dt class="warn">일반 실패</dt><dd><b class="warn">' + (DS.ENH.safe ? '+' + (DS.ENH.safe + 1) + '부터 부서진다' : '부서진다') + '</b>' + (DS.ENH.safe ? '<small>+' + DS.ENH.safe + '까지는 남는다</small>' : '') + '</dd>' +
       (pn ? '<dt>보호 부적</dt><dd>' + DS.chip('가진 것', pn + '개', 0) + '<small>+15까지 사용 가능. 성공해도 사라진다</small></dd>' : '') + '</dl><h5 class="sub">단계별 기본 성공 확률</h5>' + rateTable(0) +
-      '<p class="hint sm">신년복주머니는 첫 강화부터 보호 부적을 쓸 수 없고 실패하면 강화 단계만 +0이 돼요.</p><p class="hint sm">부서지지 않는 맹세의 검은 +5 40%, +6 30%, +7 20%, +8부터 10%다.</p>' +
+      '<p class="hint sm">신년복주머니는 첫 강화부터 보호 부적을 쓸 수 없고 실패하면 강화 단계만 +0이 돼요.</p><p class="hint sm">부서지지 않는 장비(맹세의 검, 아수라파천검)는 +5 40%, +6 30%, +7 20%, +8부터 10%다. +' + (DS.ENH.rateN.length - 1) + '까지 올릴 수 있다.</p><p class="hint sm">+' + DS.ENH.big.from + '부터는 성공 ' + DS.ENH.big.top + '%, 그대로 ' + (100 - DS.ENH.big.top - DS.ENH.big.p) + '%, 대실패 ' + DS.ENH.big.p + '%다. 대실패하면 한 단계 내려간다. 성공률은 ' + DS.ENH.big.top + '%를 넘지 않는다.</p>' +
       '<p class="hint sm">장비는 싸움에서 얻거나 근린공원에서 뽑는다. 장비의 힘은 입은 사람의 레벨을 따르니, 아끼는 장비를 강화해 오래 쓴다.</p></div>';
     html += '<h4>쓰고 있는 ' + W + ' <i class="own">병과 순서</i></h4>';
     var any = false;

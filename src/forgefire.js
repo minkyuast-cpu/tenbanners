@@ -71,7 +71,7 @@ DS.forgeFire = function (box, res, reveal) {
     var t = clamp(d/620), wave = 1-Math.pow(1-t,3), impact = 0, i;
     for (i=0;i<blows.length;i++) if (time>=blows[i]) impact=clamp(1-(time-blows[i])/220);
     c.fillStyle='#0f101e'; c.fillRect(0,0,320,150);
-    var heat = fin ? win ? '#23839d' : snap ? '#7c2230' : '#324466' : '#b34b26';
+    var heat = fin ? win ? '#23839d' : snap || res.big ? '#7c2230' : '#324466' : '#b34b26';
     light(160,95,220,121,heat);
     // 두 기둥과 화로, 아래로 길게 비친 모루
     for (var side=-1;side<=1;side+=2) {
@@ -117,8 +117,12 @@ DS.forgeFire = function (box, res, reveal) {
         c.restore();
         light(0,y,90,84,'#6dfaff');
       } else if (!fin) light(0,y,76,57,'#ffb143');
-      gear(y,win ? 65+wave*13 : 65);
-      if (fin && res.kept) {
+      if (fin && res.big) { y += wave*9; c.translate(Math.sin(t*40)*5*(1-t),0); }      // 8.9.85 대실패: 떨며 한 단계 가라앉는다
+      gear(y,win ? 65+wave*13 : fin && res.big ? 65-wave*9 : 65);
+      if (fin && res.big) {
+        for (i=0;i<3;i++) { c.globalAlpha=wave*(1-i*.28); fill([-54,y-26+i*17,-44,y-26+i*17,-49,y-15+i*17],'#ff8a78'); fill([44,y-26+i*17,54,y-26+i*17,49,y-15+i*17],'#ff8a78'); }
+        c.globalAlpha=1;
+      } else if (fin && res.kept) {
         c.strokeStyle='#abcfff'; c.lineWidth=2; c.beginPath(); c.arc(0,y,40,0,Math.PI*2); c.stroke();
       }
     }

@@ -12884,3 +12884,10 @@ html body #app#app .ov:is(.fv-home,.fv-fight,.fv-ask)>.sheet::after{inset:0}
 /* 8.9.82 선대의 기술: 이어받는 기술 줄 */
 html body #app#app#app .ahkit small { display:block; margin-top:2px; font-size:12px; line-height:1.45; color:#c9d4ec; overflow-wrap:anywhere; word-break:keep-all; }
 html body #app#app#app .aheir .ahkit { margin:8px 0; color:#f3e2b0; font-size:13px; text-align:left; }
+/* 8.9.85 부서지지 않는 장비의 +20 뒤: 성공 · 그대로 · 대실패 */
+.odds.o3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.odds.o3 > div { padding-inline: 2px; }
+.odds.o3 small { font-size: 12px; white-space: nowrap; }
+.odds .keep { border-color: #4b6390; background: #18233c; }
+.odds .keep b, .odds .keep span { color: #b9cff5; }
+.enhov .forge.bigfail .fr { color: #ff9b8a; }

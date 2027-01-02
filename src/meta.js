@@ -127,7 +127,7 @@ DS.gearLive = function (g) {
 };
 var gcache = Object.create(null);      // 'constructor'·'__proto__' 같은 저장 속 식별자가 Object 의 것을 장비로 꺼내지 않게
 DS.gearId = function (cat, line) { return cat + '.' + line; };
-DS.ENH_RE = /^(?:[1-9]|1[0-9]|20)$/;      // 강화 단계 글자 (+1 ~ +20)
+DS.ENH_RE = /^(?:[1-9]|[12][0-9]|30)$/;      // 강화 단계 글자 (+1 ~ +30. +21 부터는 부서지지 않는 장비만 — DS.enhMax)
 DS.gear = function (id) {
   if (gcache[id] !== undefined) return gcache[id];
   // 'sword.A+2' = 계열.형 + 강화 단계 (무기·방어구. 무기는 amp·crit, 방어구는 ad)
@@ -177,7 +177,7 @@ DS.autoEquip = function (save, ch) {
 // 강화: 골드(DS.enhCost)를 내고 굴린다. 실패하면 장비가 부서진다 — 강화 보호 부적(ref.prot, save.items.prot)을 바르면 실패해도 그대로 (바른 부적은 성공해도 사라진다). 무기·방어구 같은 확률표, 부서지지 않는 장비만 rateN.
 //   골드가 모자라면 null (화면은 단추에서 미리 막는다). 돌려주는 것에 cost(낸 골드)·kept(실패했지만 남음)·prot(부적을 썼다)
 // ref = { ch: 지휘관 id, sl: 'w'|'a' (없으면 'w'), prot: 부적을 쓸까 } (입고 있는 장비) 또는 { id: 가방의 장비, prot }
-DS.enhRate = function (g) { return g && (g.slot === 'w' || g.slot === 'a') && g.enh < DS.ENH.max ? DS.enhTable(g)[g.enh + 1] || 0 : 0; };
+DS.enhRate = function (g) { return g && (g.slot === 'w' || g.slot === 'a') ? DS.enhTable(g)[g.enh + 1] || 0 : 0; };
 DS.enhance = function (save, ref, rnd) {
   var sl = ref.sl === 'a' ? 'a' : 'w', ch = ref.ch ? save.chars[ref.ch] : null, id = ch ? ch[sl] : ref.id, g = DS.gear(id);
   if (!g || (ch ? g.slot !== sl : !(g.slot === 'w' || g.slot === 'a')) || !DS.enhRate(g)) return null;
@@ -189,10 +189,10 @@ DS.enhance = function (save, ref, rnd) {
   var safe = DS.enhSafe && DS.enhSafe(g), prot = !!ref.prot && !safe && save.items && save.items.prot > 0;
   var rate = DS.enhTable(g)[g.enh + 1];
   save.gold -= cost; if (prot) save.items.prot--;      // 7.0.1 (주인의 말): 바른 부적은 성공해도 사라진다
-  var ok = (rnd || Math.random)() * 100 < rate;
-  if (!ok && (safe || prot)) return { ok: false, kept: true, prot: prot, from: g, to: null, rate: rate, cost: cost };      // 안전 구간·닳지 않는 장비·부적: 골드만 들고 그대로
+  var roll = (rnd || Math.random)() * 100, ok = roll < rate, big = !ok && !!DS.enhBig && roll >= 100 - DS.enhBig(g);      // 8.9.85: 한 번 굴려 아래쪽은 성공, 위쪽 끝은 대실패, 사이는 그대로
+  if (!ok && !big && (safe || prot)) return { ok: false, kept: true, prot: prot, from: g, to: null, rate: rate, cost: cost };      // 안전 구간·닳지 않는 장비·부적: 골드만 들고 그대로
   // 복주머니는 실패해도 같은 등급의 +0이 남는다. 가방과 착용 칸, 잠금 모두 같은 식별자를 따라간다.
-  var nid = ok ? g.base + '+' + (g.enh + 1) : g.pouch ? g.base : null;
+  var nid = ok ? g.base + '+' + (g.enh + 1) : big ? g.base + '+' + (g.enh - 1) : g.pouch ? g.base : null;
   if (nid !== id) {
     if (ch) ch[sl] = nid;
     else {
@@ -206,6 +206,7 @@ DS.enhance = function (save, ref, rnd) {
   }
   var res = { ok: ok, from: g, to: nid ? DS.gear(nid) : null, prot: prot, rate: rate, cost: cost };
   if (!ok && nid) res.kept = true;
+  if (big) res.big = true;
   return res;
 };
 // 캐릭터 능력치 (장비 포함). 2.1.0: 장비 수치는 그 깃발 줄의 레벨(= 든 사람의 개인 레벨)과 병과로 (DS.gearAt)
