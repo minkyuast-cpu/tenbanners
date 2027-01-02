@@ -202,7 +202,7 @@ function volt(g, P, w, core, rim, a) { [[3, rim, 0.25], [1.5, rim, 1], [0.7, cor
 function zig(x0, y0, x1, y1, n, amp, sd, k) { var P = [], i, d = Math.hypot(x1 - x0, y1 - y0) || 1, j; for (i = 0; i <= n; i++) { j = i && i < n ? ((i % 2 ? 1 : -1) * (0.45 + hs(i + k * 13, sd) * 0.55)) * amp : 0; P.push([x0 + (x1 - x0) * i / n - (y1 - y0) / d * j, y0 + (y1 - y0) * i / n + (x1 - x0) / d * j]); } return P; }
 function puffs(g, L) { g.beginPath(); L.forEach(function (q) { g.moveTo(q[0] + q[2], q[1]); g.arc(q[0], q[1], max(0, q[2]), 0, PI * 2); }); g.fill(); }      // 뭉게구름 한 덩어리
 // 승패가 나면 그림 시계가 멎는다: 남은 조각이 화면에 얼어붙지 않게 그 순간부터 그리지 않는다 (t_impactend)
-function kind(name, spec) { var d = spec.draw; spec.draw = function (g, p, f, time, V) { if (V.sim && V.sim.result) return; return d.apply(this, arguments); }; return X.kind(name, spec); }
+function kind(name, spec) { var d = spec.src = spec.draw; spec.draw = function (g, p, f, time, V) { if (V.sim && V.sim.result) return; return d.apply(this, arguments); }; return X.kind(name, spec); }
 function st(V, p, n) { var w = V.vu && V.vu[p.tid]; return w && w.u && w.u.sk2S && w.u.sk2S[n] || null; }      // 화면이 엔진의 상태를 읽는다 (고치지 않는다)
 Q.b = { kind: kind, sg: sg, pts: pts, poly: poly, ell: ell, disc: disc, band: band, bf: bf, pk: pk, dk: dk, lim: lim, sil: sil, kn: kn, put: put, star4: star4, con: con, marks: marks, mid: mid, pals: pals, bits: bits, trail: trail, at: at, volt: volt, zig: zig, puffs: puffs, st: st, hs: hs, u01: u01, out: out, sin: sin, cos: cos, PI: PI, max: max, min: min, W: W, X: X, U: U };
 // 둘레에 놓기: 둥글게 벌여 놓은 자리를 뒤에서 앞 순서로 준다 (b0ring). 구운 그림을 밑동에 맞춰 찍기 (b0stamp)
