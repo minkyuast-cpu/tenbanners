@@ -1184,6 +1184,7 @@ function j4jkPull(c, ev, i) {
   var ids = c.jk.ids; ids.length = 0;
   while (++i < ev.length) { var e = ev[i]; if (DS.ultMotion.beatBoundary(e.t) || e.t === 'wiPull') break; if (e.t === 'knock' && e.pull && ids.length < 4) ids.push(e.id); }
 }
+K.F4.foot('j4jk_fort', { y: -4, tone: 0, at: function () { return 2; } });
 both('jeongyakyong', function (big) { var Bt = S('jeongyakyong', big).beats;
   return { motion: big ? '거중기 둘로 성돌을 쌓아 화성 세우기' : '거중기로 끌어모아 큰 돌 떨어뜨리기',
     cast: function (c) { var end = Bt[Bt.length - 1], sc = big ? 0.72 : 1; open(c, '#c8a46a', end + 0.8, 'magic');

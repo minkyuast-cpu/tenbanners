@@ -330,7 +330,7 @@ kind('bt_scar', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
 [false, true].forEach(function (big) {
   K.reg('batman', big, { motion: big ? '박쥐 떼로 휩쓸고 망토로 터뜨리기' : '연막 속 표창을 망토로 터뜨리기',
     cast: function (c) { var B = start(c, BT.y, 'sink'), G = btG(); c.dim(B[1] + 1).sfx('hf_pop');
-      if (big) { c.fx('bt_sky', { x: c.ux, y: c.uy, go: B[1], dur: B[1] + 3 }); c.fx('bt_night', { x: c.ux, y: c.uy, b0: B[0], go: B[1], dur: B[1] + 0.3 }); c.sfx('dark'); }
+      if (big) { c.fx('bt_sky', { x: c.ux, y: c.uy, go: B[1], dur: B[1] + 0.9 }); c.fx('bt_night', { x: c.ux, y: c.uy, b0: B[0], go: B[1], dur: B[1] + 0.3 }); c.sfx('dark'); }
       c.fx('bt_smoke', { tid: c.u.id, lx: c.ux, ly: c.uy, x: c.ux, y: c.uy, r: 42, thin: big ? 0.6 : 1, go: B[1], dur: B[1] + (big ? 1.2 : 2) });
       c.light(c.ux, c.uy, 26, BT.mn, 0.35, 0.3); if (G) G.buzz(c, 18); },
     beat: function (c, i, L) { var G = btG(), B = c.S && c.S.beats || DS.SKILLS[c.id].beats, P = []; c.hits(function (tx, ty) { P.push([tx - c.ux, ty - c.uy]); }, 12);
@@ -650,7 +650,7 @@ kind('c4ka_cape', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {  
   K.reg('kara', big, { motion: big ? '별똥별로 내리꽂힌 뒤 두 주먹으로 내려치기' : '빨간 망토를 끌며 별똥별로 내리꽂히기',
     cast: function (c) { start(c, '#ff3a3a', 'rise'); c.sfx('wind'); var s = c.dx < -0.01 ? -1 : 1; c.kaAll = [c.fx('c4ka_mark', { x: c.cx, y: c.cy, dur: D + 0.02 }), c.fx('c4ka_dive', { x: c.cx, y: c.cy, s: s, hit: D, dur: D + 0.18 })]; K.G.buzz(c, 12); },
     cancel: function (c) { (c.kaAll || []).forEach(function (o) { if (o) o.dur = 0; }); },
-    beat: function (c, i, L) { var s = c.dx < -0.01 ? -1 : 1; c.fx('c4ka_boom', { x: c.cx, y: c.cy, pts: w4pts(c, 8), dur: 1.05 }); if (!i) { c.fx('c4ka_crater', { x: c.cx, y: c.cy, big: big, T2: big ? B[1] - B[0] : 0, dur: (Z ? Z.dur : 3.6) + 0.6 }); c.fx('c4ka_cape', { x: c.cx, y: c.cy, s: s, big: big, d: L ? 0.3 : B[1] - B[0] + 0.25, dur: big ? 4 : 3.5 }); }
+    beat: function (c, i, L) { var s = c.dx < -0.01 ? -1 : 1; K.F4.under(c, c.fx('c4ka_boom', { x: c.cx, y: c.cy, pts: w4pts(c, 8), dur: 1.05 }), 0.45); if (!i) { c.fx('c4ka_crater', { x: c.cx, y: c.cy, big: big, T2: big ? B[1] - B[0] : 0, dur: (Z ? Z.dur : 3.6) + 0.6 }); c.fx('c4ka_cape', { x: c.cx, y: c.cy, s: s, big: big, d: L ? 0.3 : B[1] - B[0] + 0.25, dur: big ? 4 : 3.5 }); }
       c.boom('slam').boom('quakeHit').shake(L ? 0.52 : 0.46).stop(0.09).flash('#ffb07a', 0.05).light(c.cx, c.cy, 50, '#ff7a3a', 0.9, 0.8); K.G.buzz(c, [80, 40, 150]); } });
 });
 
