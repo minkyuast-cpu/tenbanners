@@ -963,7 +963,7 @@ kind('c4yd_calm', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {  
     cast: function (c) { start(c, '#7aff8a', 'sink'); c.sfx('magic'); var s = c.dx < -0.01 ? -1 : 1, P = []; c.ydIds = [];
       c.who(false, function (tx, ty, j, u) { P.push([tx * 16 + 8, ty * 16 + 8]); var w = u && c.V.vu[u.id]; if (w && !c.calm) { if (!w.skp) c.V.skPoses.push(w); w.skp = { k: 'rise', t: 0, dur: Z + 0.12, amp: big ? 15 : 12, dx: 0, dy: 0, ox: 0, oy: 0 }; c.ydIds.push(u.id); } }, 8);
       c.ydAll = [c.fx('c4yd_rocks', { x: c.ux, y: c.uy, pts: P, big: big, hit: Z, dur: Z + 0.7 }), c.fx('sk2_say', { x: c.ux, y: c.uy, tid: c.u.id, lx: c.ux, ly: c.uy, T: '음…', s: s, c: ['#0a3a14', '#f0fff0', '#0a3a14'], dur: Math.min(0.7, Z - 0.05) })];
-      if (big) c.ydAll.push(c.fx('c4yd_isle', { x: c.ux, y: c.uy, hit: Z, dur: Z + 2.6 })); K.G.buzz(c, 12); },
+      if (big) c.ydAll.push(c.fx('c4yd_isle', { x: c.ux, y: c.uy, hit: Z, dur: Z + 1.1 })); K.G.buzz(c, 12); },
     beat: function (c, i, L) { var k; c.ydAll = c.ydAll || [];
       if (L) { for (k = 0; k < 2; k++) c.ydAll.push(c.fx('c4yd_calm', { x: c.ux, y: c.uy, big: big, back: !k, L: k, d: 0.15, dur: big ? 5 : 4.2 })); c.boom('quakeHit').boom('slam').flash('#c8ffd0', 0.05).stop(0.08); K.G.buzz(c, [80, 40, 150]); }
       else { c.hits(function (tx, ty) { c.ring(tx, ty + 0.2, 15, '#7aff8a', { dur: 0.45, w: 2.4 }); }, 8); K.G.buzz(c, 24); }
@@ -1085,7 +1085,7 @@ kind('c4lg_leaves', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {
     cast: function (c) { var B = start(c, '#9ae86a', 'sink'), s = c.dx < -0.01 ? -1 : 1, P = []; c.sfx('charge'); c.lgS = s; c.lgAll = [c.fx('c4lg_bow', { x: c.ux, y: c.uy, s: s, at: B, dur: B[B.length - 1] + 0.5 })];
       if (big) c.lgAll.push(c.fx('c4lg_shield', { x: c.ux, y: c.uy, s: s, dur: B[B.length - 1] + 0.2 })); c.lgT = c.who ? (c.who(false, function (x, y) { P.push([x * 16 + 8, y * 16 + 8]); }, 6), P) : P;
       if (P.length) B.forEach(function (T, i) { var ld = Math.min(0.16, T * 0.8); c.at(T - ld, function (c2) { if (c.lgX) return; var Q = []; c.who(false, function (x, y) { Q.push([x * 16 + 8, y * 16 + 8]); }, 6); if (Q.length) c.lgAll.push(c2.fx('c4lg_rain', { x: c.cx, y: c.cy, pts: Q, lead: ld, fin: i === B.length - 1, s: s, dur: i === B.length - 1 ? 1.5 : 1 })); }); }); K.G.buzz(c, 12); },
-    beat: function (c, i, L) { var P = w4pts(c, 6); if (L && P.length) { c.fx('c4lg_wood', { x: c.cx, y: c.cy, pts: P, big: big, d: 0.15, dur: big ? 4.6 : 4 }); c.fx('c4lg_leaves', { x: c.cx, y: c.cy, pts: P, s: c.lgS || 1, d: 0.5, dur: big ? 4.2 : 3.6 }); }
+    beat: function (c, i, L) { var P = w4pts(c, 6); if (L && P.length) { c.fx('c4lg_wood', { x: c.cx, y: c.cy, pts: P, big: big, d: 0.15, dur: big ? 2 : 4 }); c.fx('c4lg_leaves', { x: c.cx, y: c.cy, pts: P, s: c.lgS || 1, d: 0.5, dur: big ? 4.2 : 3.6 }); }
       c.sfx('arrow').shake(L ? 0.4 : 0.2).stop(L ? 0.07 : 0.03).light(c.cx, c.cy, 46, L ? '#ffd24a' : '#9aff5a', 0.7, L ? 0.8 : 0.25); K.G.buzz(c, L ? [60, 30, 110] : 24); if (L) { c.flash('#e8ffc8', 0.05).sfx('wind').boom('quakeHit'); } },
     cancel: function (c) { c.lgX = 1; (c.lgAll || []).forEach(function (o) { if (o) o.dur = 0; }); } });
 });
