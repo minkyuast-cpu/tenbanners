@@ -44,4 +44,15 @@ module.exports=async function(p,shot,L){
   await parry();
   const small=await end();
   check(small.includes('4대가 먼저') && !small.includes('회 피격'),'작은 연타는 강조하지 않는다 '+small);
+  await tap('[data-edit]');await tap('[data-drill="1"]');
+  check(!await p.locator('.fv-home:not(.ghost) [data-fv=period]').count(),'상대 교체 뒤 다른 판의 기록 숨김');
+  await start('[data-fv=test]');await end();await tap('[data-edit]');
+  const strike=()=>ev(()=>document.querySelector('.fv-home:not(.ghost) .fv-strike').innerText);
+  const peak=await strike();
+  await tap('[data-fv=period]');
+  check((await strike()).includes('첫 4초 · 우리 5대') &&
+    await ev(()=>document.querySelector('.fv-home:not(.ghost) [data-fv=period]').textContent.includes('24초 지휘 뒤 보기')),
+    '지휘 직후 피격은 탈락 직전과 구분');
+  await tap('[data-fv=period]');
+  check(peak.includes('24초 지휘 뒤') && await strike()===peak,'첫 4초에서 다시 고비로 복귀');
 };
