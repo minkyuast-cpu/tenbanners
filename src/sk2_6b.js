@@ -52,14 +52,14 @@ hero('wolvie', { arch: 'form', c: ['#ffd23a', '#3a3a44', '#e8ecf4'],
       { t: 'wForm', dur: 10, r: 0, k: 'wv_form', hit: [D(0.18, 0, { drain: 0.4 }), D(0.18, 0, { drain: 0.4 })], b: 6 }]),
     desc: '고함과 함께 등이 굽는다. 둘레 적을 여섯 번 할퀴고 크게 찢어 모두 420%, 준 피해의 40% 회복, 표식(+25%, 10초). 10초 동안 사나운 몸: 공격 +20%, 평타가 세 번 할퀴기 (두 번 더 18%씩).' } });
 
-// 데드풀: 쌍권총을 사방에 쏘다가 탄창이 떨어지면 칼로 긋는다. 각성은 마지막에 수류탄을 뒤로 던진다
+// 데드풀: 쌍권총을 사방에 쏘다가 탄창이 떨어지면 칼로 긋는다. 각성은 마지막에 물풍선을 뒤로 던진다
 hero('dpool', { arch: 'barrage', c: ['#c8102a', '#1a0a0a', '#ffd27a'],
   base: { name: '최대한 노력', tg: 'multi', area: 'single', n: 4, fx: 'slash', ic: 'gust', beats: [0.2, 0.35, 0.5, 0.65, 1.0],
     eff: nD(4, 0.46, 0).concat([D(0.86, 4), { t: 'status', s: 'mark', dur: 8, p: 20, b: 4 }, { t: 'blink', b: 4 }]),
     desc: '두 손에 총을 들고 몸을 돌리며 적 넷에게 네 번 마구 쏜다. 탄창이 떨어지면 등의 두 칼을 뽑아 엇갈려 긋는다. 모두 270%, 표식(+20%, 8초). 그 사이 화면 쪽을 한 번 본다.' },
   aw: { name: '속편을 위하여', tg: 'multi', area: 'single', n: 4, fx: 'slash', ic: 'gust', beats: [0.2, 0.32, 0.44, 0.56, 0.68, 1.05, 1.5],
     eff: nD(5, 0.4, 0, { drain: 0.3 }).concat([D(1.19, 5, { drain: 0.3 }), { t: 'status', s: 'mark', dur: 10, p: 25, b: 5 }, { t: 'blink', b: 5 }, D(0.77, 6, { to: 'foe', r: 1, at: 'tgt' })]),
-    desc: '총알을 다섯 번 비 오듯 쏟고, 칼을 돌리며 넷을 긋는다. 모두 320%, 준 피해의 30% 회복, 표식(+25%, 10초). 끝에 수류탄을 핀만 뽑아 뒤로 던진다. 둘레 1칸 75%. 펑 소리에 엄지를 세운다.' } });
+    desc: '총알을 다섯 번 비 오듯 쏟고, 칼을 돌리며 넷을 긋는다. 모두 320%, 준 피해의 30% 회복, 표식(+25%, 10초). 끝에 커다란 물풍선을 뒤로 던진다. 둘레 1칸 75%. 펑 소리에 엄지를 세운다.' } });
 
 // 갬빗: 분홍빛 카드를 꽂아 두면 2초 뒤에 펑. 각성은 마지막 한 장이 바닥에 닿는 순간 모두 함께 터진다
 hero('gambit', { arch: 'mark', c: ['#ff5ab8', '#2a0a2a', '#ffe0f4'],
@@ -245,7 +245,7 @@ both('wolvie', function (big, S, B) {
     beat: function (c, i, L) { var P = [], G = K.G; c.hits(function (x, y) { P.push([x * 16 + 8, y * 16 + 5]); }, 8); c.fx('wv_rake', { x: c.ux, y: c.uy, pts: P, an: L ? 0.72 : [-0.62, 2.5, 0.2, 3.9, 1.2, -1.3][i % 6], fin: L, big: big, sd: i + 2, dur: L ? 0.85 : 0.34 }); c.boom(L ? 'slam' : 'slash').shake(L ? (big ? 0.6 : 0.52) : 0.24).stop(L ? 0.09 : 0.02).lunge(cos(i * 1.7), sin(i * 1.7)); if (G) G.buzz(c, L ? [80, 30, 130] : 22); if (L) { c.boom('quakeHit').flash('#fff2c0', 0.08).wash(big ? WV.red : WV.yl, 0.08, 0.5); c.at(0.16, function (c2) { c2.shake(0.3); }); } },
     cancel: function (c) { if (c.lnd) c.lnd.dur = c.lnd.t; if (c.clw) c.clw.dur = c.clw.t; } });
 });
-// ── 데드풀 (넷째 바퀴에서 다시 그림): 싸움터가 통째로 만화책의 한 쪽이 된다. 붉은 집중선과 망점 위로 커다란 장난감 쌍권총이 빙글 돌며 총알을 쏟고, 화면을 대각선으로 두 번 베면 만화 칸이 네 조각으로 갈라져 어긋난다. 각성은 뒤로 던진 수류탄이 별 모양으로 터진다 ──
+// ── 데드풀 (넷째 바퀴에서 다시 그림): 싸움터가 통째로 만화책의 한 쪽이 된다. 붉은 집중선과 망점 위로 커다란 장난감 쌍권총이 빙글 돌며 총알을 쏟고, 화면을 대각선으로 두 번 베면 만화 칸이 네 조각으로 갈라져 어긋난다. 각성은 뒤로 던진 물풍선이 별 모양으로 터진다 ──
 var DP = { red: '#e0182e', rd: '#7a0a18', blk: '#1a0a0a', fl: '#ffd27a', fl2: '#ff8a2a', st: '#c8ccd4', br: '#d8a83a' };
 function dpGun() { return F6.bake('dp_gn', 128, 84, 34, 34, function (q) {      // 권총 (오른쪽을 겨눈다, 원점이 손잡이 위)
   q.lineJoin = 'round'; q.strokeStyle = '#08060a'; q.lineWidth = 3.2; q.fillStyle = F6.lg(q, 0, 4, 0, 44, [0, '#5ac8ff', 0.5, '#2a7ae0', 1, '#1a3a9a']); q.beginPath(); q.moveTo(-22, 4); q.lineTo(8, 4); q.lineTo(2, 40); q.quadraticCurveTo(-12, 48, -26, 42); q.closePath(); q.fill(); q.stroke(); q.lineWidth = 1.4; for (var i = 0; i < 5; i++) { q.beginPath(); q.moveTo(-20 - i * 0.6, 12 + i * 6); q.lineTo(2 - i * 1.2, 12 + i * 6); q.stroke(); } q.lineWidth = 3.2; q.fillStyle = '#3a3e4c'; q.beginPath(); q.arc(16, 10, 9, 0, PI * 2); q.stroke(); q.fillStyle = F6.lg(q, 0, -22, 0, 10, [0, '#fff6b0', 0.3, '#ffd23a', 0.55, '#ff9a1e', 1, '#d85a14']); q.beginPath(); q.moveTo(-28, -18); q.lineTo(82, -18); q.lineTo(86, -14); q.lineTo(86, -2); q.lineTo(40, 0); q.lineTo(34, 7); q.lineTo(-28, 7); q.closePath(); q.fill(); q.stroke(); q.lineWidth = 1.6; q.beginPath(); q.moveTo(-28, -4); q.lineTo(84, -4); q.stroke(); for (i = 0; i < 6; i++) { q.beginPath(); q.moveTo(-22 + i * 5, -16); q.lineTo(-22 + i * 5, -6); q.stroke(); } q.fillStyle = '#ff5a3a'; q.fillRect(22, -14, 20, 7); q.strokeRect(22, -14, 20, 7); q.fillRect(74, -23, 6, 6); q.fillRect(-26, -24, 8, 7); q.fillStyle = DP.red; q.beginPath(); q.arc(-8, 0, 3.4, 0, PI * 2); q.fill(); q.stroke(); q.fillStyle = '#ff3a2a'; q.beginPath(); q.ellipse(87, -10, 8, 12, 0, 0, PI * 2); q.fill(); q.stroke(); q.fillStyle = '#fff6c8'; q.beginPath(); q.ellipse(89, -10, 3.4, 6, 0, 0, PI * 2); q.fill();
@@ -291,7 +291,7 @@ X.kind('z6_comic', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y) {
 } });
 both('dpool', function (big, S, B) {
   var last = B[B.length - 1], nb = big ? 5 : 4;
-  K.reg('dpool', big, { motion: big ? '총알 비와 칼, 뒤로 던진 수류탄' : '쌍권총을 돌며 쏘고 칼로 긋기',
+  K.reg('dpool', big, { motion: big ? '총알 비와 칼, 뒤로 던진 물풍선' : '쌍권총을 돌며 쏘고 칼로 긋기',
     cast: function (c) { open(c).castPose(DP.red).sfx('arrow'); c.dpP = c.fx('f6_dppage', { x: c.ux, y: c.uy, cut: B[nb], last: last, dur: last + 3.9 }); c.dpG = c.fx('dp_guns', { x: c.ux, y: c.uy, at: B.slice(0, nb), big: big, dur: B[nb - 1] + 0.22 }); c.o = [c.ux, c.uy]; if (K.G) K.G.buzz(c, 14); },
     beat: function (c, i, L) { var G = K.G; if (i < nb) { c.fx('dp_shot', { x: c.o[0], y: c.o[1], to: ids(c, 4), ids: [], sd: i, dur: 0.34 }); c.sfx('arrow').boom('tap').shake(0.2); if (G) G.buzz(c, 18); return; }
       if (i === nb) { var P = [], mx = 0, my = 0; c.hits(function (x, y) { P.push([x * 16 + 8, y * 16 + 8]); }, 4); if (P.length) { P.forEach(function (q) { mx += q[0] / P.length; my += q[1] / P.length; }); if (c.dpP) c.dpP.o = [mx, my]; c.fx('dp_x', { x: c.ux, y: c.uy, o: [mx, my], big: big, dur: 0.75 }); c.fx('dp_cross', { x: c.ux, y: c.uy, pts: P, dur: 0.5 }); } c.boom('slash').boom('slam').shake(0.48).stop(big ? 0.05 : 0.09).flash('#ffffff', 0.07); if (G) G.buzz(c, [50, 20, 90]); if (big) { var t = tgt(c); c.fx('dp_nade', { x: c.ux, y: c.uy, tid: t.id, lx: t.x, ly: t.y, go: B[nb + 1] - B[nb], dur: B[nb + 1] - B[nb] + 1.1 }); c.sfx('swoosh'); } else { var w = tgt(c); c.at(0.55, function (c2) { c2.sfx('flip').sfx('swoosh'); c2.fx('z6_comic', { x: w.x, y: w.y, big: big, dur: 3.3 }); for (var k = 0; k < 4; k++) c2.at(0.3 + k * 0.1, function (c3) { c3.sfx('pike_thrust').shake(0.13); if (K.G) K.G.buzz(c3, 22); }); }); } return; }

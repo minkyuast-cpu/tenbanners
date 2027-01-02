@@ -69,12 +69,42 @@ module.exports=async function(p,shot,L){
   check(win.includes('처음 달라진 지휘 · 44초') && win.includes('상대 '+g+'대 '+hp+'% → 탈락') && win.includes('패배 → 승리'),'44초 돌파 한 번으로 역전');
   check(await ev(()=>!DS.G.save.five && !Object.keys(db.docs).length),'연습 기록과 상대 명단 분리');
   await shot('win');
+  const table=()=>ev(()=>[...document.querySelectorAll('.fv-fight:not(.ghost) .fv-trials>div>div')].map(x=>x.textContent).join());
+  const ours=await ev(()=>{const u=b.A.find(x=>!x.dead);return {hp:u.hp,mhp:u.mhp};});
+  const winHP='우리 '+Math.ceil(100*ours.hp/ours.mhp)+'%', lossHP='상대 '+hp+'%';
+  check(await table()===[lossHP,'미기록',winHP,'미기록'].join() && await ev(()=>{
+    const panel=document.querySelector('.fv-fight:not(.ghost) .fv-trials');
+    return panel.innerText.includes('44초 맞대결 · 우리 3대 : 상대 5대') &&
+      !panel.innerText.includes('54초') && panel.querySelector('[aria-current]').textContent.startsWith('돌파');
+  }),'다음 지휘 전에 끝난 맞대결은 실제 승자와 남은 체력으로 비교');
+  for(const [width,height] of [[390,844],[844,390],[320,640]]){
+    await p.setViewportSize({width,height});await L.sleep(260);
+    check(await ev(()=>{
+      const o=document.querySelector('.fv-fight:not(.ghost)'), key=o.querySelector('[data-trial]');
+      return key && key.textContent.includes('44초 다시 지휘') && key.textContent.includes('패링 / 엇박 돌파') &&
+        key.getBoundingClientRect().bottom<=o.querySelector('footer').getBoundingClientRect().top+1 &&
+        [key,...o.querySelectorAll('.fv-trials div')].every(el=>el.scrollWidth<=el.clientWidth+1);
+    }),width+'폭에서 맞대결 네 칸과 다시 지휘 버튼');
+  }
+  await start('[data-trial]');
+  await p.waitForFunction(()=>document.querySelector('.fv-fight:not(.ghost)')?.five?.view.map);
+  check(await ev(()=>b.tick===800 && b.stats.ally.perfect===1),'이긴 뒤에도 같은 맞대결로 돌아간다');
+  await until(826);await order(2);await end();
+  check(await table()===[lossHP,lossHP,winHP,'미기록'].join() && await ev(()=>b.win==='enemy'),'패링 패배 뒤에도 돌파 승리 기록 유지');
+  await start('[data-rewind]');
+  await p.waitForFunction(()=>document.querySelector('.fv-fight:not(.ghost)')?.five?.view.map);
+  await until(826);await order(4);
+  const late=await end();
+  check(late.includes('이번 판　엇박 돌파 · 발동 전 종료') && !late.includes('엇박 돌파 0 추가 피해'),'엇박 대기 중 종료는 발동 후 추가 피해가 없었던 판과 구분');
+  check(await table()===[lossHP,lossHP,winHP,lossHP].join() && await ev(()=>b.win==='enemy'),'네 수를 같은 맹주와 같은 상대 지휘로 비교');
+  await shot('choices');
 
   // 수비대 917. 같은 상대 팀이라도 다른 맹주끼리의 잔여 체력을 증감으로 표시하지 않는다.
   await L.closeAll(p);await ev(()=>DS.hallOpen());
   await tap('[data-hl=five]');await tap('[data-drill="1"]');
   await start('[data-fv=test]');await order(3);
   const first=await end();
+  check(!await table(),'다른 상대와는 비교하지 않음');
   check(first.includes('상대 3대 남은 체력'),'수비대 첫 생존자');
   await tap('[data-edit]');await tap('[data-fv=auto]');
   await start('[data-fv=test]');await order(3);
