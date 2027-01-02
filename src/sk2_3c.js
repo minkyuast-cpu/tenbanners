@@ -571,7 +571,7 @@ X.kind('c3db_phoenix', { L: 0, ink: true, draw: function (g, p, f, time, V, x, y
 [false, true].forEach(function (big) {
   var S = DS.SKILLS[DS.wiUlt('dumbledore', big)], B = S.beats, R = big ? 32 : 25;
   K.reg('dumbledore', big, { motion: big ? '큰 물 구슬에 가두고 불새가 날개를 펴 터뜨리기' : '물 구슬로 빨아들여 가두고 불새 불길로 터뜨리기',
-    cast: function (c) { var a = c.db = {}; con(c); c.dim(B[1] + 1.0).castPose(DB.w).sfx('water'); K.G.buzz(c, [14, 40, 14]); c.fx('db_orb', { x: c.cx, y: c.cy, L: 0, track: a, r: R, d: Math.max(0, B[0] - 0.3), dur: B[1] - B[0] + 0.3 }); },
+    cast: function (c) { var a = c.db = {}; con(c); c.dim(B[1] + 1.0).castPose(DB.w).sfx('water'); K.G.buzz(c, [14, 40, 14]); c.fx('db_orb', { x: c.cx, y: c.cy, track: a, r: R, d: Math.max(0, B[0] - 0.3), dur: B[1] - B[0] + 0.3 }); },
     cancel: function (c) { if (c.db) c.db.cancel = true; },
     beat: function (c, i, L) {
       var a = c.db || (c.db = { cancel: true });
