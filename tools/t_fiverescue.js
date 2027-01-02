@@ -46,15 +46,21 @@ module.exports=async function(p,shot,L){
   const tied=await order('[data-rescue]',4,3332192);
   check(tied.includes('최고 2명 → 이번 2명') && !tied.includes('성공') &&
     await p.$(field+' [data-trial]') && !await p.$(goal),'엇박 승리, 목표 유지와 미기록 수 우선');
+  check(await p.$$eval(field+' [data-return]',keys=>keys.length===1 && keys[0].dataset.return==='4') &&
+    await p.$eval(field+' .fv-trials',k=>(k.innerText.match(/승리 2명/g)||[]).length===2),'생존 동률일 때 첫 수를 한 번만 표시');
   await shot('same');
   const better=await order('[data-trial]',3,899362351);
   check(better.includes('성공') && better.includes('최고 2명 → 이번 3명') &&
     await p.$eval(panel+' .fv-saved',k=>k.textContent==='3대구출' && getComputedStyle(k).display==='block') &&
     await p.$eval(field+' [data-retry]',k=>k.textContent==='다음 상대'),'돌파 승리, 추가 생존자와 다음 상대 유지');
+  check(!await p.$(field+' [data-return]') && await p.$eval(field+' .fv-trials',k=>
+    k.innerText.includes('승리 3명') && (k.innerText.match(/승리 2명/g)||[]).length===2),'최고 기록을 넘으면 앞선 지휘 제안 없이 세 판의 결과 비교');
   await shot('more');
   const lost=await order('[data-trial]',2,939156699);
   check(lost.includes('최고 3명 → 이번 0명') && lost.includes('4명 이상') &&
     !await p.$(goal) && await p.$(field+' [data-rewind]'),'패링 패배, 최고 기록 유지와 패배 복기');
+  check(await p.$eval(field+' .fv-trials',k=>k.innerText.includes('패배 0명') && k.innerText.includes('승리 3명') &&
+    (k.innerText.match(/승리 2명/g)||[]).length===2),'네 수의 승패와 실제 생존 인원 보존');
   await shot('loss');
   await tap('[data-edit]');
   check(await ev(()=>document.querySelector('.fv-drills small').textContent.includes('1 / 3')),'승리 기록 보존');
