@@ -245,9 +245,30 @@ function on(q, o) { o.x = o.x == null ? q.x : o.x; o.y = o.y == null ? q.y : o.y
 function bang(c, big, snd, x, y, cl, cols, an, sp) { c.boom(snd).shake(big ? 0.45 : 0.28).stop(big ? 0.09 : 0.06).light(x, y, 44, cl, 0.75, 0.3).spray(x, y - 0.2, cols, big ? 18 : 12, an, sp, { spd: 125, up: 44, life: 0.55, size: 2 }); if (big) c.flash(cl, 0.09); return c; }
 function chips(c, cols, n) { c.hits(function (x, y) { c.burst(x, y - 0.2, cols, n || 4, { spd: 50, up: 38, life: 0.45, size: 2 }); }, 6); return c; }
 function both(fn) { fn(false); fn(true); }
+// 한 번 구워 두는 그림판 (세 배로 또렷하게). fn 은 보통 붓을 받아 (0,0)~(w,h) 에 그린다. 화면이 없는 검사에서는 null
+var BAKED = {};
+function bake(key, w, h, fn) {
+  var c = BAKED[key]; if (c !== undefined) return c; if (typeof document === 'undefined') return (BAKED[key] = null);
+  c = document.createElement('canvas'); c.width = Math.ceil(w * 3); c.height = Math.ceil(h * 3); var q = c.getContext('2d'); q.scale(3, 3); q.lineJoin = 'round'; q.lineCap = 'round'; fn(q); c.bw = w; c.bh = h; return (BAKED[key] = c);
+}
+function stamp(g, c, x, y, w, h) { if (!c) return; g.imageSmoothingEnabled = true; g.drawImage(c, x, y, w || c.bw, h || c.bh); }
+function grad(g, x0, y0, x1, y1, S) { var q = g.createLinearGradient(x0, y0, x1, y1), i; for (i = 0; i < S.length; i += 2) q.addColorStop(S[i], S[i + 1]); return q; }
+// 타오르는 혀 한 줄기 (40×120, 밑동 가운데가 (20,116)). cols = [바깥, 몸, 속]. 네 벌을 구워 두고 번갈아 찍는다
+function tongueArt(cols, n) {
+  return bake('tongue' + cols.join('') + n, 40, 120, function (q) { var L, j, k, s, soft; q.globalCompositeOperation = 'lighter';
+    for (L = 0; L < 3; L++) for (soft = 0; soft < 4; soft++) { var w = [15, 10, 5][L] * (1 - soft * 0.11), h = [112, 86, 52][L] * (1 - soft * 0.05), A = [], B2 = [];
+      for (j = 0; j <= 12; j++) { k = j / 12; s = sin(k * 5 + n * 1.9 + L * 0.5) * k * 6.5 + sin(k * 11 + n * 2.7) * k * 2.2; var r = w * Math.pow(1 - k, 0.75) * (0.62 + 0.9 * k * (1 - k) * 2) * (1 + 0.16 * sin(k * 14 + n * 3)); A.push([20 + s - r, 116 - h * k]); B2.push([20 + s + r, 116 - h * k]); }
+      q.fillStyle = grad(q, 0, 116, 0, 116 - h, [0, cols[L] + '70', 0.3, cols[L] + '7c', 0.72, cols[L] + '50', 1, cols[L] + '08']); q.beginPath(); q.moveTo(A[0][0], A[0][1]); A.forEach(function (v) { q.lineTo(v[0], v[1]); }); B2.reverse().forEach(function (v) { q.lineTo(v[0], v[1]); }); q.closePath(); q.fill(); } });
+}
+// (x, y) 밑동에 폭 w, 높이 h 로 불 혀를 세운다 (더하는 겹). i 는 그 자리의 씨앗
+function tongue(g, x, y, w, h, t, i, cols, a) {
+  if (!(a > 0.01) || h < 1) return; var z = t * 9 + i * 1.7, n = Math.floor(z), q = z - n, k, A; g.save(); g.globalCompositeOperation = 'lighter'; A = g.globalAlpha;
+  for (k = 0; k < 2; k++) { var c = tongueArt(cols, (n + k) % 4); if (!c) break; g.globalAlpha = A * min(1, a) * (k ? q : 1 - q); g.save(); g.translate(x, y); if ((i + n + k) % 2) g.scale(-1, 1); stamp(g, c, -w / 2, -h, w, h * 1.035); g.restore(); }
+  g.restore();
+}
 function stOf(V, p, name) { var w = V.vu && V.vu[p.tid], u = w && w.u; if (u && u.sk2S && u.sk2S[name]) p.st0 = u.sk2S[name]; return p.st0 || null; }      // 엔진의 상태를 읽는다 (끝난 뒤에도 마지막 것을 기억한다)
 function now(V, p) { var w = V.vu && V.vu[p.tid]; return p.dur ? p.t : 0; }
-var F = U.follow; Q.b = { poly: poly, col: col, box: box, ball: ball, ring: ring, at: at, star: star, band: band, env: env, bolt: bolt, open: open, tgt: tgt, on: on, bang: bang, chips: chips, both: both, stOf: stOf };
+var F = U.follow; Q.b = { poly: poly, col: col, box: box, ball: ball, ring: ring, at: at, star: star, band: band, env: env, bolt: bolt, open: open, tgt: tgt, on: on, bang: bang, chips: chips, both: both, stOf: stOf, bake: bake, stamp: stamp, grad: grad, tongue: tongue };
 
 // ───────── 바쿠고 ─────────
 var IC = { o: '#ff8a24', d: '#c22e10', y: '#ffd24a', w: '#fff6d0', k: '#3a2418', sm: '#6b5a52' };

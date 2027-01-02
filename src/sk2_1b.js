@@ -172,7 +172,7 @@ if (K.art) (function () {
 
 if (!X || !U || !Q.b) return;
 var sin = Math.sin, cos = Math.cos, PI = Math.PI, max = Math.max, min = Math.min, hs = X.hs, u01 = U.u01, out = U.out, frame = U.frame, lens = U.lens, W = '#ffffff', F = U.follow, G = Q.b;
-var poly = G.poly, col = G.col, box = G.box, ball = G.ball, ring = G.ring, at = G.at, star = G.star, band = G.band, env = G.env, bolt = G.bolt, open = G.open, tgt = G.tgt, on = G.on, bang = G.bang, chips = G.chips, both = G.both, stOf = G.stOf;
+var poly = G.poly, col = G.col, box = G.box, ball = G.ball, ring = G.ring, at = G.at, star = G.star, band = G.band, env = G.env, bolt = G.bolt, open = G.open, tgt = G.tgt, on = G.on, bang = G.bang, chips = G.chips, both = G.both, stOf = G.stOf, bake = G.bake, stamp = G.stamp, grad = G.grad, tongue = G.tongue;
 // ───────── 호크스 ─────────
 var EA = { d: '#480e32', b: '#aa0a37', r: '#fa203f', l: '#ff7759', y: '#ffcb56', w: '#fff9da' };
 // 깃판의 갈라진 결, 휜 깃대와 칼끝을 한 번만 찍고, 날아갈 때는 같은 그림의 방향만 바꾼다.
