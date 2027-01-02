@@ -9,6 +9,24 @@ function E(o, b) { if (b) o.b = b; return o; }
 // 옛 병과 방향 장면(direction.js)도 그리지 않는다: 틀의 QUIET 에는 scene 이 없어 옛 줄기 그림이 새 장면 위에 남는다
 var MUTE = { floor: 0, delay: 0, span: 0.01, draw: function () {}, scene: function () {} };
 
+// ── 4번 몫의 도구 (그림이 아니라 그리는 손이다: 굽기, 화면 끝, 번짐 색). 그림은 영웅마다 따로 그린다 ──
+K.F4 = {
+  bk: {},
+  // 한 번 구워 두는 그림: 크기 w × h (칸 좌표), s 배로 또렷하게. fn(q) 는 왼쪽 위가 (0, 0)
+  bake: function (key, w, h, s, fn) { var B = K.F4.bk, c = B[key]; if (c) return c; if (typeof document === 'undefined') return null; c = document.createElement('canvas'); c.width = Math.ceil(w * s); c.height = Math.ceil(h * s); var q = c.getContext('2d'); q.scale(s, s); q.lineCap = q.lineJoin = 'round'; fn(q); c.bw = w; c.bh = h; return (B[key] = c); },
+  // 구운 그림을 (x, y) 를 가운데로 찍는다. kx · ky 배율, rot 기울기, add 더하는 겹
+  put: function (g, c, x, y, kx, ky, rot, a, add) { if (a == null) a = 1; if (!c || !(a > 0)) return; g.save(); g.translate(x, y); if (rot) g.rotate(rot); g.scale(kx, ky == null ? kx : ky); g.globalAlpha *= Math.min(1, a); if (add) g.globalCompositeOperation = 'lighter'; g.imageSmoothingEnabled = true; g.drawImage(c, -c.bw / 2, -c.bh / 2, c.bw, c.bh); g.restore(); },
+  // 지금 보이는 화면의 네 끝 (맨 위는 HUD 아래)
+  scr: function (V) { var k = V.k || 2; return { x0: V.cam.x, x1: V.cam.x + V.W / k, y0: V.cam.y + 58 / k, y1: V.cam.y + V.H / k }; },
+  lg: function (g, x0, y0, x1, y1, S) { var r = g.createLinearGradient(x0, y0, x1, y1), i; for (i = 0; i < S.length; i += 2) r.addColorStop(S[i], S[i + 1]); return r; },
+  rg: function (g, x, y, r0, r1, S) { var r = g.createRadialGradient(x, y, r0, x, y, r1), i; for (i = 0; i < S.length; i += 2) r.addColorStop(S[i], S[i + 1]); return r; },
+  path: function (g, P, open) { g.beginPath(); for (var i = 0; i < P.length; i++) g[i ? 'lineTo' : 'moveTo'](P[i][0], P[i][1]); if (!open) g.closePath(); },
+  // 점들을 지나는 부드러운 선
+  curve: function (g, P, open) { var n = P.length, i, a, b; g.beginPath(); if (open) { g.moveTo(P[0][0], P[0][1]); for (i = 1; i < n - 1; i++) { a = P[i]; b = P[i + 1]; g.quadraticCurveTo(a[0], a[1], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); } g.lineTo(P[n - 1][0], P[n - 1][1]); } else { a = P[n - 1]; b = P[0]; g.moveTo((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); for (i = 0; i < n; i++) { a = P[i]; b = P[(i + 1) % n]; g.quadraticCurveTo(a[0], a[1], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); } g.closePath(); } },
+  // 빛나는 길: 바깥 번짐 · 몸 · 흰 심. path(g) 가 길을 놓는다
+  neon: function (g, path, w, col, a, core) { if (!(a > 0)) return; var A; g.save(); A = g.globalAlpha * Math.min(1, a); g.globalCompositeOperation = 'lighter'; g.lineCap = g.lineJoin = 'round'; [[w * 4, 0.16, col], [w * 2.1, 0.4, col], [w, 0.95, col], [w * 0.42, 1, core || '#ffffff']].forEach(function (C) { g.lineWidth = C[0]; g.globalAlpha = A * C[1]; g.strokeStyle = C[2]; path(g); g.stroke(); }); g.restore(); }
+};
+
 // ───────── 드라큘라 · 망토가 찢어져 피박쥐 떼가 된다 ─────────
 K.pet('dr_bat', { name: '피박쥐', base: 'm_griffin', sprite: 'sk2_dr_bat', size: 1.15, hp: 0.5, leech: 0.5, over: { rng: [1, 1] }, c: ['#e0304a', '#1a0610', '#ffc8d0'] });
 K.hero('dracula', { solo: MUTE, arch: 'legion', c: ['#e0304a', '#1a0610', '#ffc8d0'],
