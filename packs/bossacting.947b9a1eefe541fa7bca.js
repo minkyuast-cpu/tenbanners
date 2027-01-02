@@ -891,11 +891,15 @@ X.lords = [
   { group:'g39', type:'banshee', name:'탈혼마존', tip:'울음소리가 퍼지면 거리를 벌리자.', taunt:'내 노래를 들어라.' },
   { group:'g30', type:'mistFake', name:'환영마존', tip:'세 칸 안에서 마음을 홀린다.', taunt:'나만 바라보아라.' }
 ];
+
 X.station = function (u,o) {
   if (!u || u.role==='boss' || o.gi == null || !/^g[0-9]+$/.test(o.grp) || !X.ranks[u.type] || u.treasure) return u;
   u.maGuard = 1 + o.gi + Number(o.grp.slice(1)); u.alt6 = 1; u.sprite = X.ranks[u.type][1];
   if (!o.gi) for (var i=0;i<X.lords.length;i++) if (o.grp===X.lords[i].group) {
     u.maLord=i+1;
+
+
+    u.hp=u.mhp=u.hp*20;
     u.name=X.lords[i].name+(u.elite!=null ? ' · '+u.name : '');
     u.sprite='ma_lord'+i; u.big=true; break;
   }
@@ -907,8 +911,14 @@ X.guard = function (sim,u,md) {
   var dx=u.x-u.home.x, dy=u.y-u.home.y;
   var sky=sim.sky && sim.sky.u, yieldRoad=sky && !sky.dead && D.fpDist(u,sky)<9;
   var radius=yieldRoad || u.maLord ? 5 : 3;
-  if (Math.abs(dx)+Math.abs(dy)>radius) return false;
-  if (u.hp<u.mhp) u.hp=Math.min(u.mhp,u.hp+u.mhp*(md > 22 ? .30 : .08));
+
+  var retreat=u.maLord && md<=12 && u.calmT>sim.t;
+  if (Math.abs(dx)+Math.abs(dy)>radius) {
+    if (!retreat) return false;
+    sim.goNear(u,u.home.x,u.home.y,2,40);
+    return true;
+  }
+  if (!retreat && u.hp<u.mhp) u.hp=Math.min(u.mhp,u.hp+u.mhp*(md > 22 ? .30 : .08));
   var start=u.maDir==null ? u.maGuard%4 : u.maDir, step=u.maGuard%2?1:3, j=-1, best=99;
   for (var i=0;i<4;i++) {
     var k=(start+i*step)%4, d=dirs[k], x=u.x+d[0], y=u.y+d[1], dest=y*sim.w+x;
