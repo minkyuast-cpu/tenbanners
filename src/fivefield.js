@@ -162,11 +162,12 @@ D.fiveMoves=function(last,team) {
   }
   return moves;
 };
-// 지난 지휘로 비교할 맹주를 첫 탈락자부터 돌려준다. 구출은 빈칸 한 곳,
-// 패배는 그 사람과 동료 한 명이 서로의 칸을 정확히 바꾼 경우에 한한다.
+// 같은 다섯 명 중 첫 탈락자만 빈칸으로 이동하거나, 패배 뒤 그 맹주와 동료 한 명을 맞바꾼 경우.
+// 공동 탈락이거나 첫 지휘 기록이 없으면 패배 복기에 exits가 없다.
 D.fiveShift=function(last,moves){
   if(!last || !moves)return null;
-  if(last.shift && moves.length===1 && moves[0].g===last.shift)return [last.shift];
+  var first=last.shift || (last.exits && last.focus);
+  if(moves.length===1 && moves[0].g===first)return [first];
   if(!last.exits || moves.length!==2)return null;
   var a=moves[0], b=moves[1];
   if(a.to!==b.from || b.to!==a.from || (a.g!==last.focus && b.g!==last.focus))return null;
@@ -483,9 +484,11 @@ function branchNote(last,match){
 function otherLineup(last,moves){
   if(!moves.length)return last.lineup;
   var saved={places:last.places,orders:last.outcome===outcomes.ally?last.turns.map(function(t){return t.grade;}):null};
-  // 교환 뒤 다시 졌을 때만 비교 기준 한 판을 남긴다. 그 이전 배치와 갈림길은 잇지 않는다.
-  if(last.exits && D.fiveShift(last,moves))
-    saved.pair=Object.assign({},last,{lineup:null,trials:null,reselect:false});
+  // 다시 졌다면 이동 전 한 판으로 돌아가 다른 칸도 시험할 수 있다. 과거 복기를 이어 붙이지 않는다.
+  if(last.exits && D.fiveShift(last,moves)){
+    saved.from=moves.length===1?'이동 전':'교환 전';
+    saved.base=Object.assign({},last,{lineup:null,trials:null,reselect:false});
+  }
   return saved;
 }
 function changes(now,last,from) {
@@ -493,7 +496,7 @@ function changes(now,last,from) {
   var layout=D.fiveFlipLabel(moves,now.places) ||
     (!moves?'편성 변경':!moves.length?'같은 진형':moves.length===1?moves[0].g+'대 이동':moves.length+'명 이동');
   function title(tail){
-    var label='<b>'+(from==='교환 전'?from+' ':'')+last.outcome+' → '+now.outcome+'</b> · '+layout+tail;
+    var label='<b>'+(from==='교환 전' || from==='이동 전'?from+' ':'')+last.outcome+' → '+now.outcome+'</b> · '+layout+tail;
     var saved=now.lineup;
     if(!saved)return label;
     var diff=moves.length?moves:D.fiveMoves(saved,now.places), map='';
@@ -502,7 +505,7 @@ function changes(now,last,from) {
       map+='<i'+(old?' class="'+(diff.some(function(m){return m.from===i;})?'moved':'fixed')+'"':'')+'></i>';
     }
     return '<button type="button" class="fv-recall" data-lineup><span>'+label+
-      '<strong>'+(saved.pair?'교환 전으로 · '+saved.pair.focus+'대 짝 바꾸기':(saved.orders?'이긴':moves.length?'직전':'앞선')+' 배치로 돌아가기')+' 〉</strong></span>'+
+      '<strong>'+(saved.base?saved.from+'으로 · '+saved.base.focus+'대 다시 배치':(saved.orders?'이긴':moves.length?'직전':'앞선')+' 배치로 돌아가기')+' 〉</strong></span>'+
       '<span aria-hidden="true">'+map+'</span></button>';
   }
   var opening=moves && moves.length?openingNote(last.opening,now.opening,moves,moves.length===2 && D.fiveShift(last,moves)):'';
@@ -711,7 +714,7 @@ function result(b,mine,foe,opt,next,now,retry,back,goal,shifted) {
       }).join('')+'</section>';
   }
   var moved='';
-  if(shifted && shifted.length===1)moved=shiftNote(opt.last,now,mine);
+  if(shifted && opt.last.shift)moved=shiftNote(opt.last,now,mine);
   if(shifted && shifted.length===2 && now.opening)moved=swapNote(opt.last,now,mine,shifted,opt.restored||'지난 판');
   U.A(win?'win':'open');
   return '<div class="fv-report"><h2>'+(draw?'무승부':win?'승리':'패배')+'</h2><p>'+
@@ -837,7 +840,7 @@ D.fiveField=function(a,b,opt,resume) {
     return {el:el, life:el.querySelector('strong'), charge:el.querySelector('small'),
       tag:el.querySelector('b'), solo:false, label:el.getAttribute('aria-label'), crowd:0, bar:el.querySelector('i'), power:el.querySelector('em'), u:battle.sim.byId[el.dataset.fighter]};
   });
-  // 맞바꾼 두 맹주의 체력은 협공이 끊겨도 함께 추적한다.
+  // 옮긴 맹주는 협공이 끊겨도 체력을 계속 보여 준다.
   if(shifted)cells.forEach(function(c){
     if(c.u.side!==side || shifted.indexOf(c.u.generation)<0)return;
     c.follow=true;
@@ -845,7 +848,7 @@ D.fiveField=function(a,b,opt,resume) {
     if(c.u.generation!==shifted[0])c.el.classList.add('fv-partner');
   });
   // 얼굴 테두리 색에 맞춰 발밑에 한 줄과 두 줄을 그린다. 시전 막대 윗줄까지 쓴다.
-  if(shifted && shifted.length===2){
+  if(shifted){
     var unit=V.drawUnit;
     V.drawUnit=function(g,v){
       unit.call(this,g,v);
@@ -981,13 +984,15 @@ D.fiveField=function(a,b,opt,resume) {
       pin.style.left=p*100/(3*(gate-WINDOW-runFrom))+'%';
     }
   }
+  var tookOver=false;
   function prompt(p,grade,forecast,us,them){
     if(input!=null){
+      if(tookOver)return '재생 종료 · '+(input>=2?orders[input]+' 준비':(at<zone?'빠름':'늦음')+' · '+orders[input]);
       if(input>=2)return '정확해요! '+orders[input]+' 준비';
       return (input?'한 번 방어 준비':'타이밍을 놓쳤어요')+' · 금빛보다 '+(at<zone?'빨랐어요':'늦었어요');
     }
     var action=grade===2?'지금 지휘!':grade===1?(p<zone?'지금은 한 번 방어':'금빛 지남 · 한 번 방어'):p<zone?'금빛까지 기다려요':'늦었어요';
-    if(repeat)action=grade===2?'지금 바꾸기!':p<zone?'금빛에 변경':'금빛 지남';
+    if(repeat)action=grade===2?'지금 바꾸기!':grade===1?'누르면 방어':'누르면 실패';
     var status=repeat?orders[past.grade]+' 재생'+(forecast?' · '+forecast:''):forecast || (us+them?'필살기 임박　우리 '+us+'명 · 상대 '+them+'명':wonOrder?'이긴 판 '+wonOrder:'');
     return action+(status?' · '+status:'');
   }
@@ -1001,7 +1006,7 @@ D.fiveField=function(a,b,opt,resume) {
     var grade=timing(p,zone);
     var wanted=+e.currentTarget.dataset.order;
     // 직접 누른 차례부터는 그 뒤의 수까지 플레이어에게 맡긴다.
-    repeat=false;
+    tookOver=repeat; repeat=false;
     input=grade===2?wanted:grade;
     // 금빛의 마지막 유효 틱도 성공이다. 자동 방어에는 표시를 남기지 않는다.
     if(grade!==2){
@@ -1128,7 +1133,7 @@ D.fiveField=function(a,b,opt,resume) {
     });
     watch(!battle.done && !wait && p>=-PREVIEW && p<WINDOW?battle.tick:-1);
     if(marked || duel || risk || survivor || phase)pressure(p,ours,theirs);
-    put(banner,wait?'상대와 맞추는 중':last<start?(repeat?'지난 지휘 재생 · 누르면 직접 지휘':resume?intro:'우리 진영은 아래쪽'):'');
+    put(banner,wait?'상대와 맞추는 중':last<start?(repeat?'지휘 재생 중 · 누르면 재생 종료':resume?intro:'우리 진영은 아래쪽'):'');
     var grade=open && input==null?timing(p,zone):-1;
     pad.classList.toggle('open',open);
     pad.classList.toggle('fv-miss',grade===0);

@@ -183,11 +183,15 @@ function open() {
       '<p>연습전과 등록전에서 지면 먼저 쓰러진 맹주가 지휘 직후 2.5초 동안 가장 크게 다친 때를 짚어 줘요. 두 번 이상 맞아 최대 체력의 10% 이상을 잃었을 때만 나와요. 상대의 출발 칸에는 그때 각 맹주가 직접 준 피해가 나와요. 맹주를 누르거나 끌면 지난 판 첫 4초 동안 누구에게 얼마나 맞았는지 보여요. 작은 지도는 4초에 그 맹주를 중심으로 본 모습이에요. 십자 안의 세모는 바로 붙은 적이고 네모는 아군이에요. 한 명만 옮겨 다시 싸우면 위치와 포위가 어떻게 바뀌었는지, 처음에 주고받은 피해가 얼마인지 비교할 수 있어요. 같은 맹주들의 자리를 바꾸고 지면 결과에서 직전 배치를 다시 불러올 수 있어요. 먼저 쓰러진 맹주의 이름을 누르면 첫 4초와 고비를 번갈아 볼 수 있어요. 먼저 쓰러진 맹주가 크게 다친 시각이 다가오면 얼굴에 금빛 테가 생겨요. 지난 판 마지막 지휘 때 한 명씩 남았다면 같은 시각에 같은 둘이 남았을 때 지난 지휘와 상대가 끝까지 남긴 체력을 보여 줘요.</p>'+
       '<p>양쪽의 공격 피해는 '+D.FIVE_BATTLE.heat+'초마다 2배, 3배로 커져요. 다음 배율과 남은 시간은 화면 위에서 확인하세요. 상대를 모두 쓰러뜨리면 승리해요. 90초가 지나면 살아남은 맹주 수, 남은 체력 비율의 합 순으로 겨뤄요. 개인전 점수와 본편은 그대로예요.</p></details>';
   }
-  // 결과에서 교환 전으로 돌아온 경우만 기준을 바꾼다. 일반 출전은 직전 판과 비교한다.
+  // 결과에서 이전 배치를 고른 경우만 기준을 바꾼다. 일반 출전은 직전 판과 비교한다.
   function latest(){return rematch?rematch.last:lastDrill;}
   function lastMatch(){
     var last=latest();
-    return last && last.reselect?last.lineup.pair:last;
+    return last && last.reselect?last.lineup.base:last;
+  }
+  function restored(){
+    var last=latest();
+    return last && last.reselect?last.lineup.from:'';
   }
   function moves(){return D.fiveMoves(lastMatch(),team) || [];}
   function mirrored(){
@@ -263,16 +267,16 @@ function open() {
     }
     var pick=record(selected), move=moved[0];
     var change=flip || move && (moved.length===1?move.g+'대 · '+spot(move.from)+' → '+spot(move.to):moved.length+'명의 자리를 바꿨어요.');
-    var repeat=D.fiveShift(last,diff), back=diff && last!==latest();
+    var repeat=D.fiveShift(last,diff), back=diff && restored();
     if(repeat)change=repeat.length===2?repeat[0]+'대 ↔ '+repeat[1]+'대':move.g+'대 · '+spot(move.to);
     var who=pick?'<b>'+U.esc(label(pick))+' · '+D.CLASSES[pick.c.cls].name+'</b>':'';
     if(history && history.focus===selected && pick && (history.loss || history.peak))
       who='<button type="button" data-fv="period">'+who+'<span>'+openingLabel+'</span></button>';
     h+='</div><div class="fv-line fv-pick'+(move || pick?'':' fv-tip')+'">'+(pick?who+
       (current(selected)?button('out','편성에서 빼기'):'<span>'+(team.length===5?'교체할 자리 선택':'자리를 골라 주세요')+'</span>'):
-      move?(repeat?'<button type="button" data-fv="repeat"><b>'+change+'</b><span>'+(back?'교환 전':'지난')+' 지휘로 재대결 〉</span></button>':
+      move?(repeat?'<button type="button" data-fv="repeat"><b>'+change+'</b><span>'+(back || '지난')+' 지휘로 재대결 〉</span></button>':
         '<span>'+change+'</span>')+button('restore','이전 배치',false,writing):
-      back?'<span>교환 전 · '+last.focus+'대를 눌러 다시 교환하세요.</span>'+button('restore','직전 배치',false,writing):
+      back?'<span>'+back+' · '+last.focus+'대를 눌러 옮기세요.</span>'+button('restore','직전 배치',false,writing):
       '<span>맹주를 끌거나, 맹주와 옮길 칸을 차례로 누르세요.</span>')+'</div>';
     var d=drills[drill], pinned=rematch && rematch.practice;
     h+='<div class="fv-drills"><b>연습 상대</b><small>5 대 5 승리 '+cleared.filter(Boolean).length+' / 3</small><div>'+
@@ -330,15 +334,15 @@ function open() {
       !team.length?'출전할 맹주를 골라 주세요.':registered?'다른 사람도 이 진형에 도전할 수 있어요.':'등록하면 맹주의 모습과 장비, 능력, 배치와 작전을 공개해요.');
     if(lastDrill && placing)hint=drills[drill].name+' · 연습전에서 지난 판과 비교해 보세요.';
     if(retry)hint=retry.practice?'같은 상대 · 첫 배치와 '+plans[retry.plan]+' 유지':retry.foe+' · '+plans[retry.plan]+' 상대 재도전';
-    if(placing && !selected && latest() && latest().reselect && D.fiveShift(lastMatch(),moves()))
-      hint='재대결을 누르면 교환 전 지휘를 써요.';
+    if(placing && !selected && D.fiveShift(lastMatch(),moves()))
+      hint='재대결을 누르면 '+(restored() || '지난')+' 지휘를 써요.';
     var last=placing && selected && lastMatch();
     if(last && current(selected)){
       hint=selected+'대 선택 · 칸을 누르거나 다른 맹주를 끌어 보세요.';
       if(selected===last.shift)hint='첫 탈락 '+selected+'대 · 빈칸으로 옮겨 지난 지휘로 겨뤄 보세요.';
       var diff=last.exits && selected===last.focus && D.fiveMoves(last,team);
       if(diff && !diff.length)
-        hint=last!==latest()?'교환 전 '+selected+'대 선택 · 다른 동료를 눌러 보세요.':'첫 탈락 '+selected+'대 · 동료를 눌러 자리를 맞바꿔 보세요.';
+        hint=(restored() || '첫 탈락')+' '+selected+'대 · 빈칸으로 옮기거나 동료와 맞바꿔 보세요.';
     }
     foot.innerHTML='<small role="status">'+U.esc(hint)+'</small><div>'+
       button('test',trial?team.length+' 대 '+team.length+' 체험전':retry && retry.practice?'새 연습':'연습전',trial,!team.length)+
@@ -371,8 +375,8 @@ function open() {
     if(match)lastDrill=null;
     // 이번 패배의 복기를 남겨, 배치를 되돌린 뒤에도 방금 진 자리로 다시 갈 수 있다.
     if(places && !writing && D.fiveMoves({places:places},team)){
-      last.reselect=!!last.lineup.pair;
-      return applyPlaces(places,true,last.reselect?last.lineup.pair.focus:0);
+      last.reselect=!!last.lineup.base;
+      return applyPlaces(places,true,last.reselect?last.lineup.base.focus:0);
     }
     var target=last && (last.focus || last.shift);
     selected=current(target)?target:0;
@@ -380,8 +384,8 @@ function open() {
   }
   function fight(foe,opt){
     if(opt.repeat && opt.last && opt.last.reselect){
-      opt.last=opt.last.lineup.pair;
-      opt.restored='교환 전';
+      opt.restored=opt.last.lineup.from;
+      opt.last=opt.last.lineup.base;
     }
     D.fiveField(team,foe,opt);
   }
