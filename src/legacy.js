@@ -346,7 +346,7 @@ var en0 = DS.enhance, er0 = DS.enhRate;
 function enhAdd(r, v) { return r > 0 ? Math.min(95, r + v) : r; }
 if (en0) DS.enhance = function (save) {
   var v = DS.lgVal(save, 'enh'); if (!v || !DS.ENH) return en0.apply(this, arguments);
-  var R = DS.ENH.rate, N = DS.ENH.rateN, up = function (x) { return enhAdd(x, v); }; DS.ENH.rate = R.map(up); DS.ENH.rateN = N.map(function (x, i) { return i > DS.ENH.big.from ? Math.min(Math.max(x, DS.ENH.big.top), up(x)) : up(x); });      // 8.9.85: +21 부터는 가호를 더해도 상한을 넘지 않는다
+  var R = DS.ENH.rate, N = DS.ENH.rateN, up = function (x) { return enhAdd(x, v); }; DS.ENH.rate = R.map(up); DS.ENH.rateN = N.map(function (x, i) { return i > DS.ENH.big.from ? Math.min(Math.max(x, DS.ENH.big.top), up(x)) : up(x); });      // 8.9.86: +21 부터는 가호를 더해도 상한을 넘지 않는다
   try { return en0.apply(this, arguments); } finally { DS.ENH.rate = R; DS.ENH.rateN = N; }
 };
 if (er0) DS.enhRate = function (g) { var r = er0.apply(this, arguments), v = g && g.pouch ? 0 : DS.lgVal(null, 'enh'); return v ? (DS.enhBig && DS.enhBig(g) ? Math.min(Math.max(r, DS.ENH.big.top), enhAdd(r, v)) : enhAdd(r, v)) : r; };

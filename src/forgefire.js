@@ -117,7 +117,7 @@ DS.forgeFire = function (box, res, reveal) {
         c.restore();
         light(0,y,90,84,'#6dfaff');
       } else if (!fin) light(0,y,76,57,'#ffb143');
-      if (fin && res.big) { y += wave*9; c.translate(Math.sin(t*40)*5*(1-t),0); }      // 8.9.85 대실패: 떨며 한 단계 가라앉는다
+      if (fin && res.big) { y += wave*9; c.translate(Math.sin(t*40)*5*(1-t),0); }      // 8.9.86 대실패: 떨며 한 단계 가라앉는다
       gear(y,win ? 65+wave*13 : fin && res.big ? 65-wave*9 : 65);
       if (fin && res.big) {
         for (i=0;i<3;i++) { c.globalAlpha=wave*(1-i*.28); fill([-54,y-26+i*17,-44,y-26+i*17,-49,y-15+i*17],'#ff8a78'); fill([44,y-26+i*17,54,y-26+i*17,49,y-15+i*17],'#ff8a78'); }

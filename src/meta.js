@@ -189,7 +189,7 @@ DS.enhance = function (save, ref, rnd) {
   var safe = DS.enhSafe && DS.enhSafe(g), prot = !!ref.prot && !safe && save.items && save.items.prot > 0;
   var rate = DS.enhTable(g)[g.enh + 1];
   save.gold -= cost; if (prot) save.items.prot--;      // 7.0.1 (주인의 말): 바른 부적은 성공해도 사라진다
-  var roll = (rnd || Math.random)() * 100, ok = roll < rate, big = !ok && !!DS.enhBig && roll >= 100 - DS.enhBig(g);      // 8.9.85: 한 번 굴려 아래쪽은 성공, 위쪽 끝은 대실패, 사이는 그대로
+  var roll = (rnd || Math.random)() * 100, ok = roll < rate, big = !ok && !!DS.enhBig && roll >= 100 - DS.enhBig(g);      // 8.9.86: 한 번 굴려 아래쪽은 성공, 위쪽 끝은 대실패, 사이는 그대로
   if (!ok && !big && (safe || prot)) return { ok: false, kept: true, prot: prot, from: g, to: null, rate: rate, cost: cost };      // 안전 구간·닳지 않는 장비·부적: 골드만 들고 그대로
   // 복주머니는 실패해도 같은 등급의 +0이 남는다. 가방과 착용 칸, 잠금 모두 같은 식별자를 따라간다.
   var nid = ok ? g.base + '+' + (g.enh + 1) : big ? g.base + '+' + (g.enh - 1) : g.pouch ? g.base : null;

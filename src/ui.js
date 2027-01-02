@@ -199,7 +199,7 @@ function enhBtn(g, attr) {      // 목록 줄 끝의 작은 단추: 「강화 45
   var c = enhCostOf(g), poor = G.save.gold < c;
   return '<button class="btn small enhb ' + (poor ? 'poor' : 'gold') + '" ' + attr + '>강화 ' + r + '%<small>' + (poor ? '골드 부족, ' : '') + fmtN(c) + '골드</small></button>';
 }
-function enhBigP(g) { return DS.enhBig ? DS.enhBig(g) : 0; }      // 8.9.85: 대실패(한 단계 내려감) 확률
+function enhBigP(g) { return DS.enhBig ? DS.enhBig(g) : 0; }      // 8.9.86: 대실패(한 단계 내려감) 확률
 function enhFailTxt(g, prot) { return g.pouch ? '강화 단계만 +0' : DS.enhSafe && DS.enhSafe(g) ? '그대로 남는다' : prot ? '그대로 남는다 (부적 1개)' : enhWord(g) + '가 부서진다'; }
 // 한 번 더 묻는 장비: 잠금·유니크·전설·+4 이상 (r37: 실패해도 부서지지 않는 +3 까지는 묻지 않는다)
 function enhRisk(g, ref) {
