@@ -170,7 +170,7 @@ function stroke(g, c, w, P) { g.strokeStyle = c; g.lineWidth = w; g.beginPath();
 function ring(g, x, y, R, c, w) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.ellipse(x, y, Math.max(0.1, R), Math.max(0.1, R * 0.5), 0, 0, PI2); g.stroke(); }
 function star(g, x, y, r, c) { var P = []; for (var i = 0; i < 10; i++) { var a = -PI / 2 + i * PI / 5, q = i % 2 ? r * 0.45 : r; P.push([x + cos(a) * q, y + sin(a) * q]); } poly(g, P, c); }
 
-function kind(n, spec) { var d = spec.draw; spec.draw = function (g, p, f, time, V) { if (V && V.sim && V.sim.result) return; return d.apply(this, arguments); }; X.kind(n, spec); }
+function kind(n, spec) { var d = spec.src = spec.draw; spec.draw = function (g, p, f, time, V) { if (V && V.sim && V.sim.result) return; return d.apply(this, arguments); }; X.kind(n, spec); }
 function at(V, p) { var w = p.tid != null && V.vu ? V.vu[p.tid] : null; if (w && !w.gone) { p.lx = w.x; p.ly = w.y; } return [p.lx * 16 + 8, p.ly * 16 + 4]; }
 function env(f, a, b) { return Math.min(1, f / a, (1 - f) / b); }
 function start(c, col, back) { if (DS.WI_FXH && DS.WI_FXH.con) DS.WI_FXH.con(c); var S = DS.SKILLS[c.id], B = S.beats || [0.3]; c.dim(B[B.length - 1] + 0.9).castPose(col); if (!c.calm && back) c.pose(back, B[0] * 0.8, 2); return B; }

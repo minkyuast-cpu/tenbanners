@@ -265,7 +265,7 @@ X.kind = function (name, spec) {
       if (shade && K.paint) arguments[0] = K.paint(g, W);
       return draw.apply(this, arguments);
     };
-    spec.draw.sk2 = 1;
+    spec.draw.sk2 = 1; if (!spec.src) spec.src = draw;      // 원문: skfx.js 의 ruled 가 엔진의 상태를 읽는 그림을 가려낸다
   }
   return kind0.call(this, name, spec);
 };

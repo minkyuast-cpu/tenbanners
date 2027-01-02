@@ -19,7 +19,7 @@ X.BUDGET = {
   5: { dur: 2.8, parts: 96, shapes: 40, light: [44, 0.85], shake: 0.45, stop: 0.09, flash: 0.10, wash: 0.10, decal: 4, ghost: 5, dim: 1, streak: 12, snd: 5 },
   6: { dur: 3.6, parts: 130, shapes: 52, light: [58, 0.95], shake: 0.6, stop: 0.13, flash: 0.15, wash: 0.15, decal: 5, ghost: 7, dim: 1, streak: 18, snd: 5 }      // 2.28.3: 11단 필살기 (삼합기 4단계보다 크다)
 };
-X.CAP = { fx: 56, q: 96, rings: 64, lines: 56 };      // 온 화면의 상한: 새 그림 조각 · 기다리는 안무 · 고리 · 선 (알갱이 240 · 모양 48 은 view.js)
+X.CAP = { fx: 80, big: 130, q: 96, rings: 64, lines: 56 };      // 온 화면의 상한 (big = 2초 넘는 큰 장면까지 친 끝 상한: 끝의 장면이 먼저 버려지지 않게): 새 그림 조각 · 기다리는 안무 · 고리 · 선 (알갱이 240 · 모양 48 은 view.js)
 X.stat = { runs: {}, err: 0, fx: 0, parts: 0, shapes: 0, rings: 0, lines: 0, q: 0, over: 0 };      // 시험이 읽는다 (tools/t_skfx.js): 돈 횟수 · 오류 · 가장 많았던 때의 수
 var tierC = {};
 
@@ -174,6 +174,31 @@ CP.line = function (x0, y0, x1, y1, col, o) {
   if (V.lines.length >= X.CAP.lines || !(V.onScreen(x0, y0) || V.onScreen(x1, y1)) || !this.ok()) return this;
   V.lines.push({ x0: x0 * 16 + 8, y0: y0 * 16 + 6, x1: x1 * 16 + 8, y1: y1 * 16 + 6, c: col, life: o.dur || 0.2, t: 0, w: o.w || 1, zig: !!o.zig }); return this;
 };
+
+
+
+
+var TAIL = X.TAIL = { keep: 2, hold: 0.8, out: 0.4, max: 7 }, RULE = /stOf|\.sim\b|sk2S|sk2F|K\.has|\.buffs|_w[A-Z]|\.zn\b|onGallop|hgT\(|sjLive/, ruleC = {};
+function ruled(k) { var q = ruleC[k], K0; if (q != null) return q; K0 = X.KINDS[k]; return (ruleC[k] = !K0 || K0.keep || RULE.test(String(K0.src || K0.draw).replace(/\w+\.sim\s*&&\s*\w+\.sim\.result|\.sim\.result/g, '')) ? 1 : 0) === 1; }
+
+function marks(c, o) { var T = c.S.beats || [0], z = T[T.length - 1], L = (c.S.eff || []).concat(c.S.wx || []), i, d; for (i = 0; i < L.length; i++) { d = L[i].dur || (L[i].ds && L[i].ds.dur) || 0; if (d && (Math.abs(o.dur - d) < 1.2 || Math.abs(o.dur - z - d) < 1.2)) return true; } return false; }
+function tail(c, o) { return !!(c.S && c.S.sk2 && !c.zoned && (o.tid == null || o.dur >= 2.2 && !marks(c, o)) && !o.ids && !o.end && !o.keep && !o.uid && !(o.dur > TAIL.max) && !ruled(o.k)); }
+VP.skTail = function (d) {
+  var L = this.skfx, i, p, C = [], now = this.gclk || 0, old, n = 0;
+  for (i = 0; i < L.length; i++) { p = L[i]; if (p._o != null) p._o += d; else if (p._c && p.t >= 0 && p.dur >= 2.2 && p._c.doneT != null && !p._c.gone && C.indexOf(p._c) < 0) C.push(p._c); }
+  if (C.length <= TAIL.keep) return;
+  C.sort(function (a, b) { return a.doneT - b.doneT; });
+  for (n = 0; C.length - n > TAIL.keep; n++) { old = C[n]; if (!old.over || now - old.doneT < TAIL.hold) break; old.gone = 1; X.stat.tail = (X.stat.tail || 0) + 1; for (i = 0; i < L.length; i++) { p = L[i]; if (p._c === old && p._o == null && p.dur - p.t > TAIL.out) p._o = 0; } }
+};
+
+VP.skFade = function (g, p) {
+  var a = 1 - p._o / TAIL.out, cv, q; if (a <= 0 || p.t < 0) return;
+  cv = this._skOut || (this._skOut = document.createElement('canvas')); if (!g.getTransform || !g.canvas) return;
+  if (cv.width !== g.canvas.width || cv.height !== g.canvas.height) { cv.width = g.canvas.width; cv.height = g.canvas.height; }
+  q = cv.getContext('2d'); q.setTransform(1, 0, 0, 1, 0, 0); q.globalAlpha = 1; q.globalCompositeOperation = 'source-over'; q.clearRect(0, 0, cv.width, cv.height);
+  q.save(); q.setTransform(g.getTransform()); drawSk(q, p, p.t / p.dur, this.time, this); q.restore();
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = a; g.globalCompositeOperation = 'source-over'; g.drawImage(cv, 0, 0); g.restore();
+};
 var DECAL = { stain: 1, crack: 1 }, LAYER = { sigil: 0, shock: 0, crack: 0, stain: 0, shadow: 0, ghost: 0, streak: 2 };
 
 CP.fx = function (k, o) {
@@ -181,7 +206,8 @@ CP.fx = function (k, o) {
   if (DECAL[k]) { if (this.dn >= (this.lite ? Math.min(1, this.B.decal) : this.B.decal)) return null; }
   if (o.x != null && !V.onScreen(o.x, o.y) && !(o.x1 != null && V.onScreen(o.x1, o.y1))) return null;
   if (o.x == null && o.x0 != null && !V.onScreen(o.x0, o.y0) && !V.onScreen(o.x1, o.y1)) return null;
-  if (V.skfx.length >= X.CAP.fx) { X.stat.over++; return null; }
+  if (V.skfx.length >= ((o.dur || 0) >= 2 ? X.CAP.big : X.CAP.fx)) { X.stat.over++; return null; }
+  if (this.gone && (o.dur || 0) >= 1.2 && tail(this, o)) return null;      // 이미 걷은 시전이 늦게 거는 여운
   if (!this.ok()) return null;
   if (DECAL[k]) this.dn++;
   o.t = -(o.d || 0); o.dur = o.dur || 0.4; o.L = o.L != null ? o.L : (LAYER[k] != null ? LAYER[k] : X.KINDS[k] && X.KINDS[k].L != null ? X.KINDS[k].L : 1); o.sd = o.sd != null ? o.sd : (V.skfx.length * 7 + (o.x || 0) * 3 + (o.y || 0)) % 97;
@@ -191,6 +217,7 @@ CP.fx = function (k, o) {
   if (k === 'zap' && this.calm) o.nf = 1;      // 움직임 줄이기: 깜빡이지 않는 번개
   if (k === 'emit') { var tot = Math.ceil((o.rate || 8) * o.dur) * (o.n || 1); tot = Math.min(tot, this.B.parts - this.pn); if (tot <= 0) { this.sn--; return null; } this.pn += tot; o.left = Math.ceil(tot * this.pk); o.acc = 0; }
   if (o.c2 == null && (k === 'cloud')) o.c2 = '#5a5478';
+  if (tail(this, o)) o._c = this;
   V.skfx.push(o); return o;
 };
 CP.light = function (x, y, r, col, a, life) { if (this.V.onScreen(x, y)) this.V.light(x * 16 + 8, y * 16 + 6, Math.min(r, this.B.light[0]), col, Math.min(a, this.B.light[1]), life || 0.4); return this; };
@@ -274,6 +301,7 @@ VP.skSkill = function (e, v, u) {
   try {
     if (F.cast) F.cast(c);
     if (S.wa) X.awakeStart(c);
+    if (!e.qid) { c.doneT = this.gclk || 0; c.over = 1; }
     if (!e.qid && F.beat) { var ids = []; c.who(S.side === 'ally' || S.tg === 'ally', function (x, y, k, w) { ids.push(w.id); }, 12); c.ids = ids; F.beat(c, 0, true); }
     if (S.wa && !e.qid) X.awakeEnd(c);
   } catch (x) { skErr(x, e.sk); }
@@ -308,7 +336,7 @@ VP.skEv = function (e, v, u) {
       if (c && F) {
         c.t0 = this.gclk || 0; c.i = e.i; c.ids = e.ids; c.cn = 0;
         if (c.v) { c.ux = c.v.x; c.uy = c.v.y; }
-        c.setTiles(e.tiles);
+        c.setTiles(e.tiles); if (e.last) c.doneT = this.gclk || 0;
         try {
           if (F.beat) F.beat(c, e.i, e.last);
           if (e.last && S.wa) X.awakeEnd(c);
@@ -320,11 +348,12 @@ VP.skEv = function (e, v, u) {
       delete this.tele['q' + e.qid]; c = this.skSeq[e.qid]; F = c && DS.SKFX[c.id];
       if (c && e.cancel && c.S.wa) X.awakeEnd(c,true);
       if (c && e.cancel && F && F.cancel) { try { F.cancel(c); } catch (x) { skErr(x, e.sk); } }
+      if (c) c.over = 1;
       delete this.skSeq[e.qid];
       break;
     case 'zone':
       S = DS.SKILLS[e.sk]; if (!S) break; F = DS.SKFX[S.asx || e.sk];
-      c = new Ctx(this, e, S, u, v, X.tierOf(e.sk)); c.B = X.BUDGET[1];      // 자리: 깔릴 때 T1 예산 · 맥박마다 T2 까지 · 다할 때 T3 까지 (기술 단계가 낮으면 그 단계)
+      c = new Ctx(this, e, S, u, v, X.tierOf(e.sk)); c.B = X.BUDGET[1]; c.zoned = 1;      // 자리: 깔릴 때 T1 예산 · 맥박마다 T2 까지 · 다할 때 T3 까지 (기술 단계가 낮으면 그 단계)
       this.skZone[e.zid] = { c: c, k: e.k, pulse: 0, edge: null };
       if (F && F.zone) { try { F.zone(c, e); } catch (x) { skErr(x, e.sk); } }
       break;
@@ -349,9 +378,10 @@ VP.skFrame = function (fdt) {
   if (this.sim && this.sim.result && !this.skOver) { this.skOver = true; for (k in this.tele) if (k.charAt(0) === 'q') delete this.tele[k]; } else if (this.sim && !this.sim.result) this.skOver = false;      // 판이 끝나면 남은 예고 표시를 지운다 (연무장은 끝난 뒤 틱이 돌지 않는다)
   for (i = 0; i < q.length; i++) { it = q[i]; if (it.T <= now + 1e-6) { try { it.fn(it.c); } catch (x) { skErr(x, it.c.id); } } else q[n++] = it; }
   q.length = n;
+  this.skTail(d);
   n = 0;
   for (i = 0; i < L.length; i++) {
-    p = L[i]; p.t += d;
+    p = L[i]; p.t += d; if (p._o >= TAIL.out) continue;
     if (p.t >= p.dur) { if (p.end) { try { p.end.call(this, p); } catch (x) { skErr(x, 'end:' + p.k); } } continue; }
     if (p.k === 'emit' && p.t > 0 && p.left > 0) { p.acc += d * (p.rate || 8); while (p.acc >= 1 && p.left > 0) { p.acc -= 1; k = Math.min(p.left, p.n || 1); p.left -= k; this.burst(p.x + (Math.random() - 0.5) * (p.sp || 0), p.y + (Math.random() - 0.5) * (p.sp || 0) * 0.6, p.cols, k, p.o); } }
     L[n++] = p;
@@ -658,7 +688,7 @@ VP.skDraw = function (g, layer) {
   if (DS.direction) {
     try { DS.direction.draw(this,g,layer); } catch (x) { skErr(x,'direction'); this.scenes.length=0; this.blessings.length=0; }
   }
-  for (i = 0; i < L.length; i++) { p = L[i]; if (p.L !== layer || p.t < 0 || p.k === 'emit' || (ended && p.battleOnly)) continue; f = p.t / p.dur; drawSk(g, p, f, this.time, this); }
+  for (i = 0; i < L.length; i++) { p = L[i]; if (p.L !== layer || p.t < 0 || p.k === 'emit' || (ended && p.battleOnly)) continue; if (p._o > 0) { this.skFade(g, p); g.globalAlpha = 1; continue; } f = p.t / p.dur; drawSk(g, p, f, this.time, this); }
   if (DS.ultMotion && this.scenes && this.scenes.length && layer<2) {
     try { DS.ultMotion.draw(this,g,layer); }
     catch (x) { skErr(x,'ultMotion'); this.scenes.length=0; }
