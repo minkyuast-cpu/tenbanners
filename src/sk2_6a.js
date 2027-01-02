@@ -549,7 +549,7 @@ both('sasuke', function (big, S, B) {
   K.reg('sasuke', big, { motion: big ? '하늘의 번개 짐승을 끌어내리기' : '손에 번개를 모아 꿰뚫기',
     cast: function (c) {
       var t = tgt(c), s = t.x < c.ux ? -1 : 1, a = c.ss = { n: 0, at: [], s: s }, id = c.u ? c.u.id : null;
-      open(c).dim(Z + (big ? 1.2 : 0.8)).castPose(SS.b).sfx('zap'); c.shake(0.08); K.G.buzz(c, [8, 30, 8, 30, 8, 30, 8, 30, 8]);
+      open(c).dim(Z + (big ? 1.2 : -0.35)).castPose(SS.b).sfx('zap'); c.shake(0.08); K.G.buzz(c, [8, 30, 8, 30, 8, 30, 8, 30, 8]);
       if (!big) {
         c.fx('ss_ground', { x: c.ux, y: c.uy, track: a, ex: (t.x - c.ux) * 16, ey: (t.y - c.uy) * 16, dur: Z + 2.0 });
         c.fx('ss_chirp', { x: c.ux, y: c.uy, track: a, s: s, full: B[0], dur: B[0] + 0.06 }); c.pose('sink', B[0], 4);
@@ -575,11 +575,14 @@ both('sasuke', function (big, S, B) {
         [0.14, 0.3].forEach(function (d, j) { c.at(d, function (c2) { c2.shake(0.24 - 0.08 * j); }); }); c.at(0.25, function (c2) { c2.boom('quakeHit'); });
         return;
       }
+      var sa3 = Math.atan2(t.y - c.uy, t.x - c.ux);
       if (i === 0) {
+        c.fx('p3_ss_rift', { x: c.ux, y: c.uy, a: sa3, len: Math.hypot(t.x - c.ux, t.y - c.uy) * 16 + 74, track: a, dur: Z - B[0] + 3.3 });      // 그림은 sk2_3e 의 p3_ 조각
         c.fx('ss_pierce', { x: c.ux, y: c.uy, track: a, qx: (t.x - c.ux) * 16, qy: (t.y - c.uy) * 16, dur: 0.5 }); c.lunge().ghost(-c.dx * 0.7, -c.dy * 0.7, SS.b, 0.3, 0.5);
         c.fx('ss_arc', { tid: t.id, lx: t.x, ly: t.y, x: t.x, y: t.y, track: a, dur: Z - B[0] });
         c.boom('zap').sfx('thunder').shake(0.34).stop(0.07).flash(SS.p, 0.05).light(t.x, t.y, 36, SS.b, 0.7, 0.4); K.G.buzz(c, [50, 20, 70]);
       } else {
+        c.fx('p3_ss_hawk', { x: t.x, y: t.y, track: a, dur: 1.6 });
         c.fx('ss_cut', { tid: t.id, lx: t.x, ly: t.y, x: t.x, y: t.y, track: a, a: Math.atan2(c.dy, c.dx) + s * 0.9, s: -s, dur: 1.5 }); c.pose('spin', 0.25, 3);
         c.sfx('slash').boom('thunderBig').shake(0.32).stop(0.07).flash(SS.core, 0.08).light(t.x, t.y, 40, SS.b, 0.8, 0.5); K.G.buzz(c, [80, 40, 150]);
       }
