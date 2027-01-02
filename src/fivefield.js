@@ -207,7 +207,11 @@ function review(b,mine,foe,turns,peaks,trace,lastLoss) {
   var peak=peaks[focus];
   // 사소한 연타를 결정적인 고비처럼 강조하지 않는다.
   if(peak && peak.damage*10<first.mhp)peak=null;
-  var loss=focus && !peak ? trace.loss(first) : null;
+  // 지휘 직후와 쓰러지기 직전이 겹치지 않을 때만 두 구간을 나란히 복기한다.
+  // 진형 수정과 재경기 예고는 기존처럼 한 구간만 쓴다.
+  var separate=peak && Math.round(first.deadT*20)>=peak.sec*20+2*D.FIVE_BATTLE.rally;
+  var recent=focus && (!peak || separate)?trace.loss(first):null;
+  var loss=peak?null:recent;
   if(loss)loss.site=site(b,first);
   var tracked=lastLoss && mine.find(function(u){return u.generation===lastLoss.g;});
   // 소환수는 맹주 수에 들지 않는다. 마지막 지휘 때 양쪽이 한 명씩 남았을 때만 시각을 기억한다.
@@ -221,7 +225,7 @@ function review(b,mine,foe,turns,peaks,trace,lastLoss) {
       end.grade=turn.grade;
     }
   }
-  return {lost:lost, together:lost && fall && fall.tie, opening:trace.opening(), left:left, end:end, focus:focus, peak:peak, loss:loss, compared:tracked && trace.compare(b.tick,tracked),
+  return {lost:lost, together:lost && fall && fall.tie, opening:trace.opening(), left:left, end:end, focus:focus, peak:peak, loss:loss, closing:peak && recent, compared:tracked && trace.compare(b.tick,tracked),
     attacker:attacker && attacker.generation, time:first?first.deadT:fall && fall.tick/20, casts:first && b.ults[first.id], outcome:outcomes[b.win],
     places:mine.map(function(u){return {g:u.generation,p:u.slot};}), turns:turns};
 }
@@ -274,6 +278,39 @@ function winningTrial(now) {
   if(!now || now.outcome!==outcomes.ally || !now.trials)return null;
   var book=now.trials, t=now.turns[book.index], n=book.left.length;
   return t && (t.score || t.duel) && t.grade && n>0 && n<=2?t:null;
+}
+// 마지막까지 살아남아 이긴 맹주만 기준에 넣는다. 같은 진형으로 결과 화면에서
+// 바로 이어 간 동안만 대수 다섯 개 이내를 들고 다닌다. 전투나 복기 전체를 잇지 않는다.
+function rescueGoal(now,mine,foe,best) {
+  if(!now || mine.length!==5 || foe.length!==5)return null;
+  var win=now.outcome===outcomes.ally;
+  var current=mine.filter(function(u){return !u.dead;}).map(function(u){return u.generation;});
+  var better=win && (!best || current.length>best.length);
+  var record=better?current:best;
+  // 첫 지휘보다 먼저 쓰러졌으면 이후의 지휘로 그 탈락을 막을 수 없다.
+  // 같은 순간에 여럿을 잃었으면 한 사람만 지목하지 않는다. 미기록 수 버튼을 우선한다.
+  var turn=win && record.length<5 && !winningTrial(now) && now.turns.find(function(t){
+    return t.fall && t.fall.tick===Math.round(now.time*20);
+  });
+  if(!best && !turn)return null;
+  return {best:best,current:current,record:record,better:better,turn:turn};
+}
+function rescueNote(goal,mine) {
+  if(!goal)return '';
+  var t=goal.turn, best=goal.best, n=goal.record.length, text='';
+  if(best){
+    var title=goal.better?(n===5?'전원 생존 성공':'한 명 더 살리기 성공'):'목표 · '+(n+1)+'명 이상 살려 승리';
+    text='<div class="fv-survivors"><b>'+title+'</b><div>종전 최고 '+best.length+'명 → 이번 '+goal.current.length+'명 생존</div>'+
+      mine.map(function(u){
+        var was=best.indexOf(u.generation)>=0;
+        var label=u.dead?'탈락':was?'생존':'구출';
+        return '<div'+(!u.dead && !was?' class="fv-saved"':u.dead?' class="fv-fell"':'')+'>'+u.generation+'대<br>'+label+'</div>';
+      }).join('')+'</div>';
+  }
+  if(!t)return text;
+  var lost=t.fall.tie?t.fall.tie+'명 동시':t.fall.g+'대';
+  return text+'<button type="button" class="fv-rescue" data-rescue><b>한 명 더 살리기</b><strong>'+n+'명 → '+(n+1)+'명 이상</strong>'+
+    '<small>첫 탈락 '+lost+' · '+(t.fall.tick/20).toFixed(1)+'초</small><em>'+t.sec+'초 다시 지휘 〉</em></button>';
 }
 function trialNote(now,next) {
   var book=now.trials;
@@ -508,8 +545,9 @@ function reportDiff(b,mine,foe,now,last,from,branch) {
     if(now.attacker)text+='<br>결정타 · 상대 '+now.attacker+'대　'+now.time.toFixed(1)+'초';
     if(now.peak)text+='<div class="fv-turn"><b>'+now.peak.sec+'초 지휘 뒤 '+D.FIVE_BATTLE.rally/20+'초간</b><br>'+
       now.focus+'대 '+now.peak.count+'회 피격 · 받은 피해 '+amount(now.peak.damage)+'<br>'+peakNote(now.peak)+'</div>';
-    if(now.loss)text+='<div class="fv-turn"><b>'+now.loss.site+' · 탈락 전 '+D.FIVE_BATTLE.rally/20+'초간</b><br>'+
-      peakNote(now.loss,true)+'</div>';
+    var closing=now.closing || now.loss;
+    if(closing)text+='<div class="fv-turn"><b>'+(now.loss?now.loss.site+' · ':now.time.toFixed(1)+'초 ')+
+      '탈락 전 '+D.FIVE_BATTLE.rally/20+'초간</b><br>'+peakNote(closing,true)+'</div>';
   }
   if(now.lost)text+=counterNote(now);
   return text?'<div class="fv-review">'+text+'</div>':'';
@@ -575,7 +613,7 @@ function finishLine(b,guest) {
   function pct(hp){return (exact?hp/10000:Math.round(hp/1000)/10)+'%';}
   return line+'<br>체력 비율 합　우리 '+pct(us.hp)+' : 상대 '+pct(them.hp);
 }
-function result(b,mine,foe,opt,next,now,retry,back) {
+function result(b,mine,foe,opt,next,now,retry,back,goal) {
   var draw=b.win==='draw', win=b.win===(opt.guest?'enemy':'ally');
   var st=b.stats[opt.guest?'enemy':'ally'];
   function stats(line,title,red) {
@@ -591,7 +629,7 @@ function result(b,mine,foe,opt,next,now,retry,back) {
   return '<div class="fv-report"><h2>'+(draw?'무승부':win?'승리':'패배')+'</h2><p>'+
     finishLine(b,opt.guest)+'</p>'+
     '<div class="fv-score"><b>정확한 지휘 '+st.perfect+'회</b><span>막은 피해 '+amount(st.blocked)+'</span><span>추가 피해 '+amount(st.extra)+'</span></div>'+
-    (now?trialNote(now,next):'')+retryLine(retry,back)+(opt.guest?'':returnPoints(now,retry,back))+previousLine(back)+(now?reportDiff(b,mine,foe,now,opt.last,opt.restored||'지난 판',opt.branch):'')+
+    rescueNote(goal,mine)+(now?trialNote(now,next):'')+retryLine(retry,back)+(opt.guest?'':returnPoints(now,retry,back))+previousLine(back)+(now?reportDiff(b,mine,foe,now,opt.last,opt.restored||'지난 판',opt.branch):'')+
     '<div class="fv-stats"><span>맹주</span><b>피해</b><b>회복</b><b>방어</b></div>'+
     stats(mine,'우리 진형',false)+stats(foe,opt.foe,true)+'</div>'+
     '<footer><button class="btn" data-close>돌아가기</button>'+
@@ -608,7 +646,9 @@ D.fiveField=function(a,b,opt,resume) {
   var team=guest?b:a, moves=!link && D.fiveMoves(opt.last,team), same=moves?opt.last:null;
   var sameLayout=same && !moves.length, rematch=sameLayout && same.lost;
   var trial=sameLayout && opt.sameBout && !guest && !!resume && winningTrial(same)===resume;
-  var replay=rematch || trial;
+  var best=sameLayout && opt.sameBout && !guest && opt.best;
+  var retryWin=trial || (best && resume && same.outcome===outcomes.ally);
+  var replay=rematch || retryWin;
   // 이름이나 배치 순서가 아니라 같은 대진의 모든 맹주와 칸이 맞아야 이긴 판을 짚는다.
   var saved=same && same.lineup;
   var match=saved && saved.orders && D.fiveMoves(saved,team);
@@ -770,6 +810,7 @@ D.fiveField=function(a,b,opt,resume) {
       openingTitle=score.us+' : '+score.them+' · ';
       intro+='\n'+from+' '+resume.sec+'초 판정 때　우리 '+score.us+' : 상대 '+score.them;
     }
+    if(best && !trial)intro+='\n목표 · '+(best.length+1)+'명 이상 살려 승리';
     if(book && book.index===i && !opt.restored){
       var left=book.left;
       if(left.length && left.length<=2)intro+='\n'+(!book.scores[0]?'안 누르면 방어'+(left[1]?' · 금빛에 '+left[1]:''):'미기록 · '+left.join(' / '));
@@ -797,7 +838,7 @@ D.fiveField=function(a,b,opt,resume) {
     var round=(gate-FIRST)/EVERY;
     past=!link && opt.last && opt.last.turns[round];
     wonOrder=won && won[round]?shortOrder(won[round]):'';
-    // 같은 배치와 같은 지휘로 돌아온 패배만 짚는다. 맞대결과 첫 탈락자 복기를 우선한다.
+    // 같은 배치와 같은 지휘로 돌아온 판만 짚는다. 맞대결과 첫 탈락자 복기를 우선한다.
     showExchange(replay && past && past.exchange);
     var fall=replay && past && past.fall;
     risk=fall && !fall.tie && !(duel && duel.sec===past.sec) &&
@@ -1062,13 +1103,14 @@ D.fiveField=function(a,b,opt,resume) {
       if(turns)settle();
       var nowReview=link?null:review(battle,mine,foe,turns,peaks,trace,lastLoss);
       if(nowReview && nowReview.lost && same)nowReview.lineup=otherLineup(same,moves);
-      if(opt.sameBout && !guest && (rematch || trial) && !opt.restored)nowReview.trials=compareOrders(nowReview,same);
+      if(opt.sameBout && !guest && (rematch || retryWin) && !opt.restored)nowReview.trials=compareOrders(nowReview,same);
       var retry=!guest && retryTurn(nowReview);
       // 바로 전 판에서 더 나은 시점을 찾으면 교체한다. 복기끼리는 연결하지 않는다.
       var back=opt.sameBout && !guest && rematch &&
         (earlierPoint(nowReview,same) || earlierPoint(nowReview,opt.reserve));
       if(back)back.label=back.match===same?'지난 판':'앞선 판';
-      sheet.innerHTML=result(battle,mine,foe,opt,next,nowReview,retry,back);
+      var goal=!guest && rescueGoal(nowReview,mine,foe,best);
+      sheet.innerHTML=result(battle,mine,foe,opt,next,nowReview,retry,back,goal);
       if(nowReview && opt.remember)opt.remember(nowReview);
       if(!link){
         var lineup=sheet.querySelector('[data-lineup]');
@@ -1077,7 +1119,7 @@ D.fiveField=function(a,b,opt,resume) {
           o.close();opt.edit(nowReview,seed,nowReview.lineup.places);
         };
         sheet.querySelector('[data-edit]').onclick=function(){o.close();opt.edit(nowReview,seed);};
-        function again(turn,restore){
+        function again(turn,restore,challenge){
           if(!o.isConnected)return;
           o.close();
           if(next && !turn)next();
@@ -1085,9 +1127,12 @@ D.fiveField=function(a,b,opt,resume) {
             // 같은 갈림길 이후를 시험할 때만 한 자리 유지한다. 처음부터, 더 이른 지휘, 복귀 때는 비운다.
             var keep=!restore && turn && back && turn.sec>=back.turn.sec;
             D.fiveField(a,b,Object.assign({},opt,{seed:seed,last:restore?back.match:nowReview,sameBout:true,
+              best:goal && (challenge || best) && goal.record.length<5?goal.record:null,
               reserve:keep?back.match:null,restored:restore?back.label:'',branch:restore?branchAt(nowReview,turn.sec):null}),turn);
           }
         }
+        var saveKey=sheet.querySelector('[data-rescue]');
+        if(saveKey)saveKey.onclick=function(){again(goal.turn,false,true);};
         var pick=winningTrial(nowReview), tryKey=sheet.querySelector('[data-trial]');
         if(tryKey)tryKey.onclick=function(){again(pick);};
         // 첫 지휘로 돌아가는 것과 다시 도전이 같으면 기존 버튼 하나만 쓴다.

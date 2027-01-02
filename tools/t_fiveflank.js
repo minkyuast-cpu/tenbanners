@@ -8,7 +8,11 @@ module.exports=async function(p,shot,L){
   await ev(()=>{DS.G.quiet=true;DS.hallMock(window.db={me:'flank',docs:{}});DS.hallOpen();});
   await tap('[data-hl=five]');await tap('[data-fv=tactics]');
   check(await start(play)==='1,3,5,12,9','2대 앞줄 4칸');
-  await end();
+  const loss=await end();
+  check(loss.includes('4초 지휘 뒤 2.5초간') && loss.includes('12,402') &&
+    loss.includes('18.9초 탈락 전 2.5초간') && loss.includes('상대 맹주 3명에게 직접 받은 피해 15,966') &&
+    loss.includes('최다 피해 1대 7,676'),'지휘 뒤 고비와 탈락 직전의 공격자를 구분');
+  await shot('before-fall');
   check(await ev(()=>b.hash()===1897920733 && b.win==='enemy' && !document.querySelector('.fv-pair')),'첫 판 패배, 비교 없음');
   await tap('[data-edit]');
   const top=()=>ev(()=>document.querySelector('.fv-home:not(.ghost) [data-slot="3"]').getBoundingClientRect().top);
