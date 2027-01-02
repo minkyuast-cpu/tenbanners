@@ -13,7 +13,9 @@ var MUTE = { floor: 0, delay: 0, span: 0.01, draw: function () {}, scene: functi
 K.F4 = {
   bk: (K.G && K.G.store ? K.G.store() : {}),      // 공용 창고: 오래 안 쓴 것은 버린다
   // 한 번 구워 두는 그림: 크기 w × h (칸 좌표), s 배로 또렷하게. fn(q) 는 왼쪽 위가 (0, 0)
-  bake: function (key, w, h, s, fn) { var B = K.F4.bk, c = B[key]; if (c) return c; if (typeof document === 'undefined') return null; c = document.createElement('canvas'); c.width = Math.ceil(w * s); c.height = Math.ceil(h * s); var q = c.getContext('2d'); q.scale(s, s); q.lineCap = q.lineJoin = 'round'; fn(q); c.bw = w; c.bh = h; return (B[key] = c); },
+  //   한 장에 몰아 굽지 않는다: 방금 많이 구웠으면 이번에는 빈 그림을 돌려주고 다음 장에 굽는다 (처음 쓸 때 화면이 멈칫하지 않게). 굽는 도중에 부른 것은 바로 굽는다
+  bq: { t: 0, n: 0, d: 0 },
+  bake: function (key, w, h, s, fn) { var B = K.F4.bk, c = B[key], Q = K.F4.bq, T; if (c) return c; if (typeof document === 'undefined') return null; if (!Q.d) { T = performance.now(); if (T - Q.t > 28) { Q.t = T; Q.n = 0; } if (Q.n > 300000) { if (!Q.b) { Q.b = document.createElement('canvas'); Q.b.width = Q.b.height = 1; } Q.b.bw = w; Q.b.bh = h; return Q.b; } Q.n += w * h * s * s + 30000; } c = document.createElement('canvas'); c.width = Math.ceil(w * s); c.height = Math.ceil(h * s); var q = c.getContext('2d'); q.scale(s, s); q.lineCap = q.lineJoin = 'round'; Q.d++; try { fn(q); } finally { Q.d--; } c.bw = w; c.bh = h; return (B[key] = c); },
   // 구운 그림을 (x, y) 를 가운데로 찍는다. kx · ky 배율, rot 기울기, add 더하는 겹
   put: function (g, c, x, y, kx, ky, rot, a, add) { if (a == null) a = 1; if (!c || !(a > 0)) return; g.save(); g.translate(x, y); if (rot) g.rotate(rot); g.scale(kx, ky == null ? kx : ky); g.globalAlpha *= Math.min(1, a); if (add) g.globalCompositeOperation = 'lighter'; g.imageSmoothingEnabled = true; g.drawImage(c, -c.bw / 2, -c.bh / 2, c.bw, c.bh); g.restore(); },
   // 지금 보이는 화면의 네 끝 (맨 위는 HUD 아래)
