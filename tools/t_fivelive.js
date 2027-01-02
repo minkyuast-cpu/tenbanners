@@ -195,6 +195,15 @@ module.exports=async function(page,shot,L,{OUT,W,H,errs}){
     // 동시 요청은 ID가 앞선 fiveMoon의 초대를 쓴다. 신청자가 달라져도 같은 배정 규칙이다.
     const swapped=await assigned(seeds[1]%2===0);
     check(Number.isInteger(seeds[1]) && swapped.every(Boolean),'동시 도전을 한 판으로 합치고 시드에 맞춰 배정');
+    // 재대전에서 한쪽만 일찍 누른다. 판정이 공개된 뒤에도 누른 버튼과 시차는 본인만 본다.
+    await second.waitForFunction(()=>{
+      const key=document.querySelector('.fv-fight:not(.ghost) .fv-pad.open.fv-miss button[data-order="3"]');
+      if(!key)return false;
+      key.click();return true;
+    },null,{timeout:15000});
+    await both(p=>p.waitForFunction(()=>document.querySelector('.fv-fight:not(.ghost)')?.five?.battle.tick>=82,null,{timeout:16000}));
+    const privateHint=await both(p=>p.evaluate(()=>document.querySelector('.fv-fight:not(.ghost) .fv-offset')?.innerText||''));
+    check(!privateHint[0] && privateHint[1].includes('빠름'),'지휘 시차는 입력한 화면에만 남음');
     await second.evaluate(()=>document.querySelector('.fv-fight:not(.ghost)').close());
     await both(p=>p.waitForFunction(()=>!DS.liveNet.busy()&&!document.querySelector('.fv-fight:not(.ghost)'),null,{timeout:6000}));
     check(true,'재대전과 중도 이탈 정리');

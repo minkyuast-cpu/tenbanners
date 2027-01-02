@@ -20,6 +20,17 @@ module.exports=async function(p,shot,L){
     document.querySelector('.fv-fight:not(.ghost) [data-order="4"]').click();
   });
   check((await cue())[3]==='한 번 방어 준비 · 금빛보다 늦었어요','금빛 직후의 엇박은 한 번 방어');
+  const feedback=()=>ev(()=>{
+    const pad=document.querySelector('.fv-fight:not(.ghost) .fv-pad'), key=pad.querySelector('.fv-offset');
+    return key && key.dataset.order==='4' && key.lastChild.textContent==='0.05초 늦음' &&
+      key.scrollWidth<=key.clientWidth+1 && !pad.querySelector('.chosen') && pad.querySelectorAll('.fv-offset').length===1;
+  });
+  check(await feedback(),'누른 엇박에만 마지막 유효 틱과의 간격 표시');
+  await until(282);
+  check(await feedback() && await ev(()=>document.querySelector('.fv-clash b').textContent.includes('한 번 방어')),'실제 방어 판정과 늦은 입력 분리');
+  await shot('late');
+  await until(350);
+  check(await ev(()=>!document.querySelector('.fv-offset') && document.querySelector('.fv-pad [data-order="4"] small').textContent==='2.5초 뒤 돌파'),'교전 뒤 원래 설명 복원');
   await end();
   const retry='.fv-fight:not(.ghost) [data-rewind]';
   check(await ev(sel=>{
@@ -41,6 +52,7 @@ module.exports=async function(p,shot,L){
     if(!k)return false;
     k.click();return true;
   });
+  check(!await p.locator('.fv-offset').count(),'금빛에 성공하면 오차 없음');
   const win=await end();
   check(await ev(()=>b.hash()===1493930797 && b.win==='ally') && win.includes('처음 달라진 지휘 · 14초') &&
     win.includes('18.9~24초에 준 피해 9,538'),'처음부터 엇박 돌파로 이긴 판과 결과 및 4대의 추가 활약 일치');

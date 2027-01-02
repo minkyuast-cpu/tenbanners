@@ -1,7 +1,7 @@
 // 돌격대 812. 진형과 상대 작전을 두고 첫 지휘만 바꿔 본다.
 'use strict';
 module.exports=async function(p,shot,L){
-  const check=L.assert, {ev,tap,start,parry,end,cue}=require('./fiveplay')(p);
+  const check=L.assert, {ev,tap,start,parry,end,cue,until}=require('./fiveplay')(p);
   await p.setViewportSize({width:320,height:640});
   await L.newGame(p,{cls:'inf',plain:true});await L.closeAll(p);
   await ev(()=>{DS.G.quiet=true;DS.hallMock(window.db={me:'trial',docs:{}});DS.hallOpen();});
@@ -111,4 +111,12 @@ module.exports=async function(p,shot,L){
   check((await cue())[3]==='한 번 방어 준비 · 금빛보다 늦었어요','금빛을 지난 푸른 구간');
   await p.waitForFunction(()=>b.tick>80);
   check(await ev(()=>b.stats.ally.perfect===0 && !b.queued('ally')),'엇박 돌파 예약 없음');
+  await until(244);
+  check(await ev(()=>{
+    const key=document.querySelector('.fv-fight:not(.ghost) [data-order="2"]');
+    const p=b.tick-244;
+    key.click();
+    return p>=0 && p<13 && key.classList.contains('fv-offset') &&
+      key.lastChild.textContent===(19-p)/20+'초 빠름' && key.scrollWidth<=key.clientWidth+1;
+  }),'너무 이른 실패는 금빛 첫 틱까지 남은 시간을 표시');
 };
