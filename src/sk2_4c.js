@@ -421,7 +421,7 @@ kind('c4hg_burst', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) { 
     cast: function (c) { var B = start(c, '#9ad8ff', 'rise'), s2 = c.dx < -0.01 ? -1 : 1, e = B[B.length - 1]; c.sfx('frost').sfx('hf_roar'); c.hgAll = []; for (var i = 0; i < (big ? 2 : 1); i++) c.hgAll.push(c.fx('c4hg_wyrm', { x: c.cx, y: c.cy, ux: c.ux * 16 + 8, uy: c.uy * 16 + 4, cx: c.cx * 16 + 8, cy: c.cy * 16 + 2, s: i ? -s2 : s2, T0: B[0], T1: e, dur: e + 0.75 })); K.G.buzz(c, 14); },
     cancel: function (c) { (c.hgAll || []).forEach(function (o) { if (o) o.dur = 0; }); },
     beat: function (c, i, L) { c.hgAll = c.hgAll || []; c.fx('c4hg_burst', { x: c.cx, y: c.cy, pts: w4pts(c, 6), fin: L, dur: L ? 3.2 : 0.7 });
-      if (L) { c.fx('c4hg_lotus', { x: c.cx, y: c.cy, big: big, dur: big ? 4.8 : 4.2 }); c.boom('quakeHit').flash('#dff4ff', 0.05); }
+      if (L) { c.fx('c4hg_lotus', { x: c.cx, y: c.cy, big: big, dur: 1.7 }); c.boom('quakeHit').flash('#dff4ff', 0.05); }
       c.sfx(L ? 'iceBreak' : 'frost').shake(L ? 0.44 : 0.2).stop(L ? 0.08 : 0.03).light(c.cx, c.cy, 46, '#8ad0ff', 0.8, L ? 0.7 : 0.25); K.G.buzz(c, L ? [80, 40, 150] : 26); } });
 });
 
@@ -625,7 +625,7 @@ kind('nm_spout', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) { va
 [false, true].forEach(function (big) {
   var B = DS.SKILLS[DS.wiUlt('namor', big)].beats, e = B[B.length - 1];
   K.reg('namor', big, { motion: big ? '큰 소용돌이로 끌고 하늘까지 물기둥' : '삼지창을 꽂아 소용돌이로 끌어오기',
-    cast: function (c) { start(c, '#3a9aff', 'rise'); c.sfx('water'); var s = c.dx < -0.01 ? 1 : -1; c.nmW = [c.fx('nm_whirl', { x: c.ux, y: c.uy, big: big, fz: e, dur: e + (big ? 4.4 : 3.9) }), c.fx('nm_tri', { x: c.ux, y: c.uy, s: s, dur: e + (big ? 4.1 : 3.6) })]; c.at(0.2, function (c2) { c2.sfx('mar_anchor').shake(0.2); }); K.G.buzz(c, 14); },
+    cast: function (c) { start(c, '#3a9aff', 'rise'); c.sfx('water'); var s = c.dx < -0.01 ? 1 : -1; c.nmW = [c.fx('nm_whirl', { x: c.ux, y: c.uy, big: big, fz: e, dur: e + 1.9 }), c.fx('nm_tri', { x: c.ux, y: c.uy, s: s, dur: e + 1.8 })]; c.at(0.2, function (c2) { c2.sfx('mar_anchor').shake(0.2); }); K.G.buzz(c, 14); },
     cancel: function (c) { (c.nmW || []).forEach(function (o) { if (o) o.dur = 0; }); },
     beat: function (c, i, L) { c.fx('nm_spout', { x: c.ux, y: c.uy, n: i, fin: L, big: big, pts: w4pts(c, 10), dur: L ? 3.9 : 0.65 });
       c.sfx(L ? 'mar_surge' : 'water').boom(L ? 'mar_deep' : 'mar_splash').shake(L ? 0.44 : 0.2).stop(L ? 0.08 : 0.03).light(c.ux, c.uy, 44, '#7ae8ff', 0.8, 0.5); K.G.buzz(c, L ? [80, 40, 150] : 26); if (L) c.flash('#dffaff', 0.05); } });
@@ -667,7 +667,7 @@ kind('na_glow', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) { var
   K.reg('namora', big, { motion: big ? '하늘에서 빚은 물창 세 자루를 내리꽂기' : '하늘에서 빚은 물창을 내리꽂기',
     cast: function (c) { start(c, '#5ad0e8', 'rise'); c.sfx('water').sfx('charge'); var x = c.cx, y = c.cy; c.naD = [c.fx('na_call', { x: x, y: y, dur: D + B[0] - FL })]; B.forEach(function (T, i) { var L = i === n - 1; c.at(D + T - FL, function (c2) { if (c2.naX) return; var o = c2.fx('na_spear', { x: x + (L ? 0 : i ? 1.5 : -1.5), y: y + (L ? 0 : 0.3), fl: FL, n: i, fin: L, tilt: L ? 0 : i ? 0.42 : -0.42, dur: L ? FL + 1 : FL + 0.85 }); c2.naS = o; c2.naD.push(o); c2.sfx('fallWhistle'); }); }); K.G.buzz(c, 12); },
     cancel: function (c) { c.naX = 1; (c.naD || []).forEach(function (o) { if (o) o.dur = 0; }); },
-    beat: function (c, i) { var L = i === n - 1; if (c.naS) c.naS.pts = w4pts(c, 8); if (!i) c.fx('na_pool', { x: c.cx, y: c.cy, big: big, dur: B[n - 1] - B[0] + (big ? 5.2 : 4.2) }); if (L) c.fx('na_glow', { x: c.cx, y: c.cy, big: big, dur: 4 });
+    beat: function (c, i) { var L = i === n - 1; if (c.naS) c.naS.pts = w4pts(c, 8); if (!i) c.fx('na_pool', { x: c.cx, y: c.cy, big: big, dur: B[n - 1] - B[0] + (big ? 5.2 : 1.9) }); if (L) c.fx('na_glow', { x: c.cx, y: c.cy, big: big, dur: 4 });
       c.sfx(L ? 'mar_surge' : 'mar_splash').boom('mar_splash').shake(L ? 0.42 : 0.24).stop(L ? 0.08 : 0.03).light(c.cx, c.cy, 44, '#8af8f2', 0.8, 0.5); K.G.buzz(c, L ? [80, 40, 150] : 28); if (L) c.boom('quakeHit').flash('#dffffc', 0.05); },
     zone: function () {} });
 });
@@ -792,9 +792,9 @@ kind('at_fluke', { L: 1, ink: true, draw: function (g, p, f, time, V, x, y) {   
 [false, true].forEach(function (big) {
   var B = DS.SKILLS[DS.wiUlt('attuma', big)].beats, n = B.length, e = B[n - 1], FL = 0.62;
   K.reg('attuma', big, { motion: big ? '고래 셋이 엇갈려 솟구치기' : '휘돌린 뒤 고래가 솟구쳐 덮치기',
-    cast: function (c) { start(c, '#2a5a8a', 'back'); c.sfx('water'); var x = c.ux, y = c.uy, s0 = c.dx < -0.01 ? -1 : 1, SP = []; c.atA = [c.fx('at_sea', { x: x, y: y, big: big, sp: SP, dur: e + 4 })];
+    cast: function (c) { start(c, '#2a5a8a', 'back'); c.sfx('water'); var x = c.ux, y = c.uy, s0 = c.dx < -0.01 ? -1 : 1, SP = []; c.atA = [c.fx('at_sea', { x: x, y: y, big: big, sp: SP, dur: e + 1.9 })];
       B.forEach(function (T, i) { if (i < 2) return; var L = i === n - 1, d = (i % 2 ? -1 : 1) * s0, oy = big ? [0, 0, -0.9, 1.0, 0.1][i] : 0.2, sp = L ? 168 : 138, fl = Math.min(FL, T - 0.12); SP.push([x * 16 + 8 + d * (sp / 2 - 12), (y + oy) * 16 + 12, T], [x * 16 + 8 - d * sp / 2, (y + oy) * 16 + 12, T - fl]); c.at(T - fl, function (c2) { if (c2.atX) return; var o = c2.fx('at_whale', { x: x, y: y + oy, dir: d, sp: sp, h: L ? 92 : 66, s: L ? 1 : 0.68, fl: fl, fin: L, dur: fl + 1 }); c2['atW' + i] = o; c2.atA.push(o); c2.sfx('mar_deep'); }); });
-      c.at(e + 1.15, function (c2) { if (!c2.atX) c2.atA.push(c2.fx('at_fluke', { x: x + s0 * 3, y: y - 0.6, dur: 2.5 })); }); K.G.buzz(c, 14); },
+      K.G.buzz(c, 14); },
     cancel: function (c) { c.atX = 1; (c.atA || []).forEach(function (o) { if (o) o.dur = 0; }); },
     beat: function (c, i, L) { var P = w4pts(c, 10);
       if (i < 2) { c.fx('at_swing', { x: c.ux, y: c.uy, dir: i ? -1 : 1, pts: P, dur: 0.5 }); c.sfx('whirl').sfx('hf_heavy').pose('spin', 0.22, 3).shake(0.2).stop(0.03); K.G.buzz(c, 24); }
