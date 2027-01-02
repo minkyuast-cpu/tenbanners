@@ -246,7 +246,7 @@ function bang(c, big, snd, x, y, cl, cols, an, sp) { c.boom(snd).shake(big ? 0.4
 function chips(c, cols, n) { c.hits(function (x, y) { c.burst(x, y - 0.2, cols, n || 4, { spd: 50, up: 38, life: 0.45, size: 2 }); }, 6); return c; }
 function both(fn) { fn(false); fn(true); }
 // 한 번 구워 두는 그림판 (세 배로 또렷하게). fn 은 보통 붓을 받아 (0,0)~(w,h) 에 그린다. 화면이 없는 검사에서는 null
-var BAKED = {};
+var BAKED = (K.G && K.G.store ? K.G.store() : {});      // 공용 창고: 오래 안 쓴 것은 버린다
 function bake(key, w, h, fn) {
   var c = BAKED[key]; if (c !== undefined) return c; if (typeof document === 'undefined') return (BAKED[key] = null);
   c = document.createElement('canvas'); c.width = Math.ceil(w * 3); c.height = Math.ceil(h * 3); var q = c.getContext('2d'); q.scale(3, 3); q.lineJoin = 'round'; q.lineCap = 'round'; fn(q); c.bw = w; c.bh = h; return (BAKED[key] = c);
